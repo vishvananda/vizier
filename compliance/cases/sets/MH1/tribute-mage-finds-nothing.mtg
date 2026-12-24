@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH1.tribute-mage-finds-nothing";
+case = "The search of Tribute Mage finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Tribute Mage"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top { card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonart;
+  }
+  card oracle "c2b51295-8820-425f-a517-55231123c7de" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

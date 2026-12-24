@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LRW.flamekin-harbinger-finds-nothing";
+case = "The search of Flamekin Harbinger finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Flamekin Harbinger"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "d6585e30-4ca0-4701-b274-b24f3508dd97" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

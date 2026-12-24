@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.slimefoot-s-survey-finds-nothing";
+case = "The search of Slimefoot's Survey finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Slimefoot's Survey"];
+covers = ["701.23a", "701.24a"];
+
+seed = 1666;
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "8ace9425-fcdd-45b0-abf0-1a7d601de25e" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bplains { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bswamp { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes;
+  }
+}
+
+actions {
+  A cast $card;
+}

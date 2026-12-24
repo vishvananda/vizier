@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MMQ.cateran-overlord-finds-nothing";
+case = "The search of Cateran Overlord finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cateran Overlord"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "c2223cdf-419d-4153-9551-705557461664" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "c2223cdf-419d-4153-9551-705557461664" as $ly; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

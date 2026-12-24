@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WAR.nissa-s-triumph-finds-nothing";
+case = "The search of Nissa's Triumph finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Nissa's Triumph"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "8d4ef98d-228e-41ff-9133-53f0987e58d8" as $card { owner = A; zone = hand; }
+  card oracle "b0f36bf7-bdde-4576-9eca-ec02d41326ab" as $theirs { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $lx; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $ly;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t;
+  }
+}
+
+actions {
+  A cast $card;
+}

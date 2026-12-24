@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH1.goblin-engineer-finds-nothing";
+case = "The search of Goblin Engineer finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Goblin Engineer"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c1d6cce8-085f-42cb-8b0c-b6fbbf88b16a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ly; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

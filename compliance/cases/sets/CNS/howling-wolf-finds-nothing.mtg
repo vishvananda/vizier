@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CNS.howling-wolf-finds-nothing";
+case = "The search of Howling Wolf finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Howling Wolf"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d95d0b24-2e6f-4f61-8668-26effeaaf2fb" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

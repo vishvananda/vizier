@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDM.sultai-monument-finds-nothing";
+case = "The search of Sultai Monument finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sultai Monument"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "9db71b76-eda7-49dd-af5a-3de18acb8ccb" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "f1750962-a87c-49f6-b731-02ae971ac6ea" as $lx; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $ly; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t; }
+}
+
+actions {
+  A cast $card;
+}

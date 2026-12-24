@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LRW.faerie-harbinger-finds-nothing";
+case = "The search of Faerie Harbinger finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Faerie Harbinger"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a171a01c-43f7-488a-870d-b1a9bcc501d1" as $harb { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bd; }
+}
+
+actions {
+  B pass priority;
+  A cast $harb hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  A choose for $harb choice 0 = true;
+}

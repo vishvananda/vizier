@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.HOB.old-thrush-finds-nothing";
+case = "The search of Old Thrush finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Old Thrush"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c8259b0e-131f-44f0-86d4-7c4d711b328d" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $nonbasic; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

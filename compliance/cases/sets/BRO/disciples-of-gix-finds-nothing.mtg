@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BRO.disciples-of-gix-finds-nothing";
+case = "The search of Disciples of Gix finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Disciples of Gix"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "cb7e451b-a9d2-4f50-9651-b5df34e34d99" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ly; }
+}
+
+actions {
+  A cast $card;
+}

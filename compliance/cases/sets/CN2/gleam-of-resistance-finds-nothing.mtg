@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CN2.gleam-of-resistance-finds-nothing";
+case = "The search of Gleam of Resistance finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Gleam of Resistance"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "c4c0a391-4549-4041-bc6d-09f8b756868e" as $spell { owner = A; zone = hand; }
+  card oracle "c4c0a391-4549-4041-bc6d-09f8b756868e" as $cycle { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; }
+}
+
+actions {
+  A cast $spell;
+  A activate $cycle ability printed 2;
+}

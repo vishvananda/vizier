@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.flooded-strand-finds-nothing";
+case = "The search of Flooded Strand finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Flooded Strand"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f3c7af78-a77d-4134-82a2-a5ce84285a84" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3c7af78-a77d-4134-82a2-a5ce84285a84" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3c7af78-a77d-4134-82a2-a5ce84285a84" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $lx; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $wrong; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.5DN.trinket-mage-finds-nothing";
+case = "The search of Trinket Mage finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Trinket Mage"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top { card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $lx; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ly;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+  card oracle "ffc95093-24a2-4616-a44a-24788e8df9c8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

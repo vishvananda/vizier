@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.APC.wild-research-finds-nothing";
+case = "The search of Wild Research finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Wild Research"];
+seed = 1;
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d4721c7e-1a55-42cf-99c9-9118e386f48b" as $card { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

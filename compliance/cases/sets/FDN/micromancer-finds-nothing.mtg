@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FDN.micromancer-finds-nothing";
+case = "The search of Micromancer finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Micromancer"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d2605782-09f1-4d52-b3e7-5ec1442bd9b5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $lx; card oracle "aa5e9269-b1db-4bf0-a548-24f999f60e44" as $zero; card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $ly; card oracle "744fcf77-b597-48a0-92ec-f3a617c03df1" as $creature; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

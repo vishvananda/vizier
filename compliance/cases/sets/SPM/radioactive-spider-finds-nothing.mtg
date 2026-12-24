@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SPM.radioactive-spider-finds-nothing";
+case = "The search of Radioactive Spider finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Radioactive Spider"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "f15bd5c0-99ff-42c6-8eed-48de6df81b61" as $seeker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f15bd5c0-99ff-42c6-8eed-48de6df81b61" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider_only { owner = A; zone = library; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero_only { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $seeker ability printed 2;
+}

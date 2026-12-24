@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.the-restoration-of-eiganjo-finds-nothing";
+case = "The search of The Restoration of Eiganjo // Architect of Restoration finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "The Restoration of Eiganjo // Architect of Restoration"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9d9b52b2-2edc-4f7f-a8d9-e024b1398847" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $sliver { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $oldshock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $lx; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ly; card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2; }
+}
+
+actions {
+  A cast $card;
+}

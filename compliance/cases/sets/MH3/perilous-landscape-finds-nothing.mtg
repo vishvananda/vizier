@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.perilous-landscape-finds-nothing";
+case = "The search of Perilous Landscape finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Perilous Landscape"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e2b472dd-047d-47eb-9ebb-df6aa4b52dd4" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e2b472dd-047d-47eb-9ebb-df6aa4b52dd4" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e2b472dd-047d-47eb-9ebb-df6aa4b52dd4" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e2b472dd-047d-47eb-9ebb-df6aa4b52dd4" as $tapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $lx; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $ly; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wrong; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic; }
+}
+
+actions {
+  A activate $s1 ability printed 2;
+}

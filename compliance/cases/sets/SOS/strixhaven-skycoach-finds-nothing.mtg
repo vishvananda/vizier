@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.strixhaven-skycoach-finds-nothing";
+case = "The search of Strixhaven Skycoach finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Strixhaven Skycoach"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "e286a191-39d4-4073-b844-11d2aba911b4" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; card oracle "a659c29f-aaca-44c5-8426-cdafcb195f86" as $nonbasic; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $nonland; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

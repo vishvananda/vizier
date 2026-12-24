@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.scour-for-scrap-finds-nothing";
+case = "The search of Scour for Scrap finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Scour for Scrap"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "da422b3e-1092-47ad-97d6-a7a3ef060a53" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $dead { owner = A; zone = graveyard; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $corpse { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$dead]; };
+  A pass priority;
+  B pass priority;
+}

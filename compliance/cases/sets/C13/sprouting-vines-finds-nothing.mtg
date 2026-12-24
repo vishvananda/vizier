@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C13.sprouting-vines-finds-nothing";
+case = "The search of Sprouting Vines finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Sprouting Vines"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "a38ad1aa-fc12-49be-b9f7-fe287597a5ca" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A pass priority;
+  B cast $s2 targeting A;
+  A cast $card;
+}

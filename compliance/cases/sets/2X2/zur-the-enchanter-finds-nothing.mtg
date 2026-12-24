@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.zur-the-enchanter-finds-nothing";
+case = "The search of Zur the Enchanter finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Zur the Enchanter"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d7950018-d744-48a8-81aa-0d8384703f48" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "99f9a4c8-b59f-4a41-8577-6c1e4684b240" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

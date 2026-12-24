@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NPH.birthing-pod-finds-nothing";
+case = "The search of Birthing Pod finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Birthing Pod"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f8b9dd54-0837-47f4-ad14-7a0322d46d5f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $lx; card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $ly; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $food; };
+}

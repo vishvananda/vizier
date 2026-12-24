@@ -1,0 +1,15 @@
+legal;
+$t.zone = B.graveyard;
+$card.zone = A.graveyard;
+$w1.tapped = true;
+$w2.tapped = true;
+$af.zone = battlefield;
+$af.controller = A;
+$af.tapped = false;
+$bt.zone = B.library;
+$at.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];
+$lx.zone = B.library;
+$ly.zone = B.library;
+B.library.identity_epoch = 1;

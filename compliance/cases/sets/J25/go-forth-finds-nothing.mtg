@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.go-forth-finds-nothing";
+case = "The search of Go Forth finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Go Forth"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "a4f3df30-383b-47ad-8576-0ee69349faf5" as $search { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $maze;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $nonland;
+  }
+}
+
+actions {
+  A cast $search choosing { mode_group 1 = [mode 1]; };
+}

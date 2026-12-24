@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.from-father-to-son-finds-nothing";
+case = "The search of From Father to Son finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "From Father to Son"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "87864421-505c-4bdb-b1e3-3e44e05f2beb" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $lx;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $card;
+}

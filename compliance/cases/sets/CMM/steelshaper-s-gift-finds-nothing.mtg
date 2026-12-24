@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.steelshaper-s-gift-finds-nothing";
+case = "The search of Steelshaper's Gift finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Steelshaper's Gift"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "d9abda7e-6ca2-42ea-ab24-c542e57014f1" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $lx;
+    card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $other;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $filler;
+  }
+}
+
+actions {
+  A cast $card;
+}

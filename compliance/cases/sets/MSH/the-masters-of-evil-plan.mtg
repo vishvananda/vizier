@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.the-masters-of-evil-plan";
+case = "The search of The Masters of Evil finds a Plan card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Masters of Evil"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fcb1caea-e1ac-48f0-a67a-d4aadad490d9" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "0bbceb51-1fb8-44d7-8afc-b4746d292262" as $plan; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $plan;
+}

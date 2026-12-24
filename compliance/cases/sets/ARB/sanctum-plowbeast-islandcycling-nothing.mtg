@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ARB.sanctum-plowbeast-islandcycling-nothing";
+case = "The islandcycling of Sanctum Plowbeast does not find a Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Sanctum Plowbeast"];
+covers = ["701.23a", "702.29e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "ff3fae6e-d8a1-46b3-a6cc-fb4e8800ee68" as $c1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lx; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $ly; }
+}
+
+actions {
+  A activate $c1 ability printed 1;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RNA.open-the-gates-finds-nothing";
+case = "The search of Open the Gates finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Open the Gates"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "f38e43b6-9a8c-4f6a-bd1c-d5c4913a28a1" as $first { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $maze;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $first;
+}

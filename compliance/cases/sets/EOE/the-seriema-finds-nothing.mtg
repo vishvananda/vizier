@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EOE.the-seriema-finds-nothing";
+case = "The search of The Seriema finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "The Seriema"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "a6bcec1f-f515-4e63-9e84-8eb04cc582ff" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "de2440de-e948-4811-903c-0bbe376ff64d" as $ly; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p; }
+}
+
+actions {
+  A cast $card;
+}

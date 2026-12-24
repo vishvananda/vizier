@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DFT.transit-mage-finds-nothing";
+case = "The search of Transit Mage finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Transit Mage"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top { card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $lx; card oracle "c761af28-d7d8-46d3-9bc7-1e44fdf6d0a0" as $ly;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $nonart;
+  }
+  card oracle "991efbf1-299d-4892-aeab-8ff9827f7168" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

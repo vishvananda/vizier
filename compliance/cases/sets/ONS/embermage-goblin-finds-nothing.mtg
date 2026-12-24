@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONS.embermage-goblin-finds-nothing";
+case = "The search of Embermage Goblin finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Embermage Goblin"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f6e75db5-b119-4401-942c-bbaeeb694761" as $card { owner = A; zone = hand; }
+  card oracle "f6e75db5-b119-4401-942c-bbaeeb694761" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "50608184-90d3-43d2-a221-deb186c78323" as $other; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

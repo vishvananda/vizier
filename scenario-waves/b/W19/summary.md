@@ -12,7 +12,7 @@
 
 **The cards.** The new cases have names of their own. The old cases are not changed and stay in the tree. Apart from the points under "Not shown", each card now has a proof for every printed paragraph, mode and amount, and for every limit that the depth rule asks for.
 
-**What the blind reader found.** The reader objected to 15 cards whose scripts had passed on both boundaries. The most useful objection: *Seize the Soul* showed "nonwhite" and "nonblack" with White Knight and Black Knight, and the refusal came from their protection. A scan of the whole wave found no second case of this kind. *Vodalian Knights* and *Pirate Ship* were sacrificed without any land, so "no lands" would have passed in place of "no Islands"; *Island Fish Jasconius* had the same gap and is repaired too. *Rock Hydra* showed a shield of 1 that a shield of 2 would have passed as well.
+**What the blind reader found.** The reader objected to 15 cards whose scripts had passed on both boundaries. The most useful objection: *Seize the Soul* showed "nonwhite" with White Knight, and the refusal came from its protection from black. (An earlier form of this summary also named Black Knight. That was wrong: it has protection from white, and a black spell is refused for "nonblack".) A scan of the whole wave found no second case of this kind. *Vodalian Knights* and *Pirate Ship* were sacrificed without any land, so "no lands" would have passed in place of "no Islands"; *Island Fish Jasconius* had the same gap and is repaired too. *Rock Hydra* showed a shield of 1 that a shield of 2 would have passed as well.
 
 **Not shown.** The rows of `wave.jsonl` name each of these points with its reason.
 

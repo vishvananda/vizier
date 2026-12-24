@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KTK.embodiment-of-spring-finds-nothing";
+case = "The search of Embodiment of Spring finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Embodiment of Spring"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e12bba04-b10f-4bbd-959c-560f31630951" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other; }
+}
+
+actions {
+  A activate $card ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

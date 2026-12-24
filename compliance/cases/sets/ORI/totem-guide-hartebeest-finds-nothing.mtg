@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ORI.totem-guide-hartebeest-finds-nothing";
+case = "The search of Totem-Guide Hartebeest finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Totem-Guide Hartebeest"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c3a1bb65-556a-4016-a06a-3894710cb190" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $lx; card oracle "4692740f-be90-459f-8d90-c4ae71771595" as $other; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.jennika-bad-apple-big-sister-finds-nothing";
+case = "The search of Jennika, Bad Apple Big Sister finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Jennika, Bad Apple Big Sister"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "b55da4d3-2cad-4c89-ad3f-7d8397b64d52" as $card { owner = A; zone = hand; }
+  card oracle "b55da4d3-2cad-4c89-ad3f-7d8397b64d52" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lx; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn; }
+}
+
+actions {
+  A cast $card;
+  A activate $second ability printed 2;
+}

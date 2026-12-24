@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M11.primeval-titan-finds-nothing";
+case = "The search of Primeval Titan finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Primeval Titan"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 6 };
+  mana B = {};
+  card oracle "ae83ef2c-960f-4c5b-97cc-52465c687c18" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae83ef2c-960f-4c5b-97cc-52465c687c18" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest; }
+}
+
+actions {
+  A cast $second;
+  A choose for $second choice 0 = true;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEC.rampant-rejuvenator-finds-nothing";
+case = "The search of Rampant Rejuvenator finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Rampant Rejuvenator"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "b5f5d6e3-e72e-40a5-a5c7-410617b6f933" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ly; }
+}
+
+actions {
+  A cast $card;
+  A cast $murder targeting $card;
+}

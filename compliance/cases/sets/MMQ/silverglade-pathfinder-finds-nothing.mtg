@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MMQ.silverglade-pathfinder-finds-nothing";
+case = "The search of Silverglade Pathfinder finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Silverglade Pathfinder"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "ac00d3db-d9e4-4fc3-a4ea-dd1187f406bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $d { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $d; };
+}

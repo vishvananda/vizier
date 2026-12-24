@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOW.dig-up-finds-nothing";
+case = "The search of Dig Up finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Dig Up"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "ae96fe7e-8d89-4f44-9cc4-3c9b124fdc4b" as $first { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly;
+    card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual;
+  }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; };
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LTC.monstrosity-of-the-lake-finds-nothing";
+case = "The search of Monstrosity of the Lake finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Monstrosity of the Lake"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c5f52c7f-5dba-4d4c-8acc-068732964031" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lx; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

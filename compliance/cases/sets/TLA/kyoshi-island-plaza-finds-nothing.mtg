@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TLA.kyoshi-island-plaza-finds-nothing";
+case = "The search of Kyoshi Island Plaza finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Kyoshi Island Plaza"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c0cdc333-6c5a-401c-9810-220d2027f2fe" as $card { owner = A; zone = hand; }
+  card oracle "45beca46-480c-4771-ba46-78b6ac7d5c2c" as $winds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $bshrine { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $nonbasic; }
+}
+
+actions {
+  A cast $card;
+}

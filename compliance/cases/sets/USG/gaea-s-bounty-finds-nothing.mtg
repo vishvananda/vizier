@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.USG.gaea-s-bounty-finds-nothing";
+case = "The search of Gaea's Bounty finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Gaea's Bounty"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c5a61e61-d5fe-41ef-afd6-ba5e0399b986" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lx;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m;
+  }
+}
+
+actions {
+  A cast $card;
+}

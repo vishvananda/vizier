@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFR.neverwinter-dryad-finds-nothing";
+case = "The search of Neverwinter Dryad finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Neverwinter Dryad"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "a6e654fb-3567-4b92-ae9b-d064bba7112a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $lx; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $ly; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

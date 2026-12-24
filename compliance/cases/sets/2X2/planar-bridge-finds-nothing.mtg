@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.2X2.planar-bridge-finds-nothing";
+case = "The search of Planar Bridge finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Planar Bridge"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "853c6cc0-ed2b-4d65-add1-2449ade8cf68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $lx; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

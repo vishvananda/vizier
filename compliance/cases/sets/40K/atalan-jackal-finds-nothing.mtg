@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.40K.atalan-jackal-finds-nothing";
+case = "The search of Atalan Jackal finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Atalan Jackal"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8be11473-6edf-4f45-b541-11858655fb5f" as $card { owner = A; zone = hand; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $other;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$imp -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$imp: 1, B: 1];
+  A choose for $card choice 0 = true;
+}

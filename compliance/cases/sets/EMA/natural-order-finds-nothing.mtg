@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EMA.natural-order-finds-nothing";
+case = "The search of Natural Order finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Natural Order"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  card oracle "8c1fe337-375a-4add-93b6-0ac39ed72b4f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $lx; card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $ly; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $bears; };
+}

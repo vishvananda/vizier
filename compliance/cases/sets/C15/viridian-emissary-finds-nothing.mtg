@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C15.viridian-emissary-finds-nothing";
+case = "The search of Viridian Emissary finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Viridian Emissary"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2;
+  }
+  card oracle "c93bce5a-48cc-4dc5-930b-1e084c2bae7d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = true;
+}

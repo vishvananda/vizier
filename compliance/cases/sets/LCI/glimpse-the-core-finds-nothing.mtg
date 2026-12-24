@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCI.glimpse-the-core-finds-nothing";
+case = "The search of Glimpse the Core finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Glimpse the Core"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fa44fa48-d270-4f0f-b672-d63e1c1942ce" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $lx; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $ly; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

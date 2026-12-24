@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOE.seedship-impact-finds-nothing";
+case = "The Lander token of Seedship Impact finds nothing in a library without a basic land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Seedship Impact"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c6d89c4a-351f-4d63-ba57-b978a695191e" as $card { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; }
+}
+
+actions {
+  A cast $card targeting $stone;
+  A activate $created_token_1 ability printed 1;
+}

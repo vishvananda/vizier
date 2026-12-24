@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M20.pattern-matcher-finds-nothing";
+case = "The search of Pattern Matcher finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Pattern Matcher"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $lx;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs_name;
+    card oracle "d5b33c1a-6e15-4a08-b834-38b0465b0cfb" as $self_name;
+  }
+  card oracle "d5b33c1a-6e15-4a08-b834-38b0465b0cfb" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

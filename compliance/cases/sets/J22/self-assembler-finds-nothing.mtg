@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J22.self-assembler-finds-nothing";
+case = "The search of Self-Assembler finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Self-Assembler"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $construct;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+  card oracle "8f36e058-e5fa-48f9-9996-09b77fc193b3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}
