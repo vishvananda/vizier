@@ -347,6 +347,9 @@ impl MagicEngine {
             && vizier_content_magic::prototype_face(self.pack.catalog(), definition).is_none()
             && !super::disturb::can_cast(self, object, meta.player)
             && !super::converted_cast::can_elect(self, object, meta.player)
+            // A defeated Siege is cast as its back face (rule 310.12b).
+            && !(self.pack.is_battle_card(definition)
+                && super::resolution_evaluation::draw_cast::casts_transformed(self))
         {
             return rejected(CommandRejection::NotInHand);
         }

@@ -320,6 +320,7 @@ pub const fn kind_id(counter: vizier_content_magic::CounterKind) -> CounterKindI
         CounterKind::Silver => CounterKindId(247),
         CounterKind::Vow => CounterKindId(248),
         CounterKind::Voyage => CounterKindId(249),
+        CounterKind::Defense => crate::state::DEFENSE_COUNTER,
     }
 }
 

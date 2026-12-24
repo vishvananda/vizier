@@ -554,6 +554,7 @@ mod sequences_tests;
 #[cfg(test)]
 mod shared_filters_tests;
 pub(crate) mod shared_objects;
+pub(crate) mod siege;
 #[cfg(test)]
 mod spell_cost_tests;
 mod spell_rule_effect;

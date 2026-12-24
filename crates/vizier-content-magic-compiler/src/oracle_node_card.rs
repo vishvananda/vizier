@@ -1594,6 +1594,7 @@ fn lower_face<'e>(
         }
     }
     bind_additional_costs(card, index, &mut abilities)?;
+    append_siege_defeat(card, index, &mut abilities)?;
     let maximum = bind_variable(
         &mut abilities,
         face.mana_symbols.iter().any(|symbol| symbol == "X"),
@@ -1620,6 +1621,43 @@ fn lower_face<'e>(
         link_inputs,
         printed,
     })
+}
+
+/// A Siege has its defeat as an intrinsic ability, which only reminder text
+/// states (rule 310.12b). It has no printed text of its own.
+fn append_siege_defeat(
+    card: &NormalizedCard,
+    index: usize,
+    abilities: &mut Vec<NodeLine>,
+) -> Result<(), FaceRefusal> {
+    if !siege_front(card, index) {
+        return Ok(());
+    }
+    let ability = oracle_node::siege::defeat(abilities.len()).map_err(|_| FaceRefusal::Ability)?;
+    let line = abilities.last().map_or(0, |last| last.line + 1);
+    abilities.push(NodeLine {
+        ability,
+        line,
+        source: String::new(),
+        display: SourceDisplay { tokens: Vec::new() },
+        companion_of: None,
+        following_lines: Vec::new(),
+    });
+    Ok(())
+}
+
+/// Whether this face is the front of a Siege, which casts its other face.
+pub(super) fn siege_front(card: &NormalizedCard, index: usize) -> bool {
+    index == 0
+        && card.layout == Layout::Transform
+        && card.faces.len() == 2
+        && card.faces.first().is_some_and(|face| {
+            face.type_line
+                .card_types
+                .iter()
+                .any(|kind| kind == "Battle")
+                && face.type_line.subtypes.iter().any(|kind| kind == "Siege")
+        })
 }
 
 /// Complete global procedures from independently lowered operands. A shared
@@ -2508,7 +2546,14 @@ impl Assembly {
         for (ordinal, (mut printed, read)) in lowered
             .abilities
             .into_iter()
-            .zip(&parsed.abilities)
+            // An intrinsic ability that no text states has no reading.
+            .zip(
+                parsed
+                    .abilities
+                    .iter()
+                    .map(Some)
+                    .chain(std::iter::repeat(None)),
+            )
             .enumerate()
         {
             if matches!(printed.ability, NodeAbility::Prototype) {
@@ -2528,7 +2573,9 @@ impl Assembly {
             self.performed
                 .extend(printed.ability.keyword_actions().iter().copied());
             let frame_start = declared.len();
-            record_ability_word(read, printed.line, &mut keyword_positions);
+            if let Some(read) = read {
+                record_ability_word(read, printed.line, &mut keyword_positions);
+            }
             let NodeLine {
                 ability,
                 line,

@@ -416,6 +416,7 @@ fn read(
             NodeCapability::Engine("condition on a land played during a resolution"),
         ));
     }
+    spell.face.transformed = lowering.casts_transformed;
     Ok(Offer {
         player,
         cards,

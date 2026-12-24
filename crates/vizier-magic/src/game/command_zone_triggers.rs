@@ -87,6 +87,17 @@ pub(super) fn collect_boundary_zone_triggers(
             removal.collect(query, context.observed_triggers)?;
         }
     }
+    if let MagicEventKind::DamageDealt(damage) = &event.kind
+        && let Ok(query) = context.queries.for_flow(
+            transaction.state(),
+            transaction.state().active_flow_address(),
+        )
+    {
+        for battle in super::super::battle::defeated_by(query, damage, context.observed_triggers) {
+            LastRemoval::by_damage(battle, event.sequence)
+                .collect(query, context.observed_triggers)?;
+        }
+    }
     super::super::saga::collect_triggers(
         transaction.state(),
         context.queries,

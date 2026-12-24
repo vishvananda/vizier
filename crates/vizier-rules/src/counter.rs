@@ -312,6 +312,7 @@ counter_kinds! {
     Silver = 247 => "silver",
     Vow = 248 => "vow",
     Voyage = 249 => "voyage",
+    Defense = 250 => "defense",
 }
 
 impl CounterKind {

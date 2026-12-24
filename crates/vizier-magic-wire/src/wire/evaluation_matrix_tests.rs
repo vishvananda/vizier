@@ -661,6 +661,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
                     excluded_types: 4,
                     colors: 8,
                     exact_value: true,
+                    transformed: false,
                 },
                 subtype: Some("Aura".to_owned()),
                 maximum_mana_value: Some(2),

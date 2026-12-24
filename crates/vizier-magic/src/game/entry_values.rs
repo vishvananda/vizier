@@ -62,7 +62,8 @@ pub(super) fn declarations(
         },
         |copy| Some(copy.copiable.abilities.to_vec()),
     )?;
-    let choices = engine.pack.entry_value_choices(&abilities);
+    let mut choices = engine.pack.entry_value_choices(&abilities);
+    super::battle::add_protector_choice(engine, spell.controller, &abilities, &mut choices);
     (choices.len() <= 16).then_some((spell.controller, choices))
 }
 

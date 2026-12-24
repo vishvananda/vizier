@@ -269,6 +269,7 @@ message AttackDefender {
   oneof kind {
     vizier.core.v1.PlayerId player = 1;
     vizier.core.v1.ViewHandle planeswalker = 2;
+    vizier.core.v1.ViewHandle battle = 3;
   }
 }
 

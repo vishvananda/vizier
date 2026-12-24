@@ -41,12 +41,12 @@ impl MagicEngine {
         let defender = self.as_unblocked_defender(combat, source)?;
         let target = match defender {
             DefenderRef::Player(player) => CombatDamageTarget::Player(player),
-            DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
+            DefenderRef::Planeswalker(ObjectReference::Live(object))
+            | DefenderRef::Battle(ObjectReference::Live(object)) => {
                 CombatDamageTarget::Object(object)
             }
-            DefenderRef::Planeswalker(ObjectReference::LastKnown(_)) | DefenderRef::Battle(_) => {
-                return None;
-            }
+            DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+            | DefenderRef::Battle(ObjectReference::LastKnown(_)) => return None,
         };
         let mut selected = None;
         let mut seen = Vec::new();

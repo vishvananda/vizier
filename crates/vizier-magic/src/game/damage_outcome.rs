@@ -3,8 +3,8 @@
 use super::{EngineFault, MagicEngine};
 use crate::game::query::RulesQuery;
 use crate::state::{
-    DamageEvent, DamageOutcome, DamageRecipient, DamageRecipientOutcome, LOYALTY_COUNTER,
-    MagicEventKind, ObjectRole, TargetRef,
+    DEFENSE_COUNTER, DamageEvent, DamageOutcome, DamageRecipient, DamageRecipientOutcome,
+    LOYALTY_COUNTER, MagicEventKind, ObjectRole, TargetRef,
 };
 use std::collections::BTreeMap;
 use vizier_content_magic::CardTypeId;
@@ -109,6 +109,13 @@ fn excess(
     if is(query.pack.planeswalker_type()) {
         excess = amount.saturating_sub(bound).max(0);
     }
+    if super::battle::is_battle(query.pack, &characteristics.type_line) {
+        let defense = query
+            .object(object)
+            .and_then(|state| state.counters.get(&DEFENSE_COUNTER).copied())
+            .map_or(0, CheckedI64::get);
+        excess = excess.max(amount.saturating_sub(defense).max(0));
+    }
     if is(query.pack.creature_type())
         && let Some(toughness) = characteristics.toughness
     {
@@ -200,20 +207,26 @@ pub(super) fn recipient_bound(
             let characteristics = engine
                 .current_characteristics(*object)
                 .map_err(|_| EngineFault::Characteristics)?;
-            if engine.pack.planeswalker_type().is_some_and(|planeswalker| {
+            let kind = if engine.pack.planeswalker_type().is_some_and(|planeswalker| {
                 characteristics.type_line.card_types.contains(&planeswalker)
             }) {
-                let loyalty = mutations.iter().rev().find_map(|mutation| match mutation {
+                Some(LOYALTY_COUNTER)
+            } else {
+                super::battle::is_battle(&engine.pack, &characteristics.type_line)
+                    .then_some(DEFENSE_COUNTER)
+            };
+            if let Some(kind) = kind {
+                let changed = mutations.iter().rev().find_map(|mutation| match mutation {
                     MagicEventKind::ObjectCounterChanged {
                         object: affected,
-                        kind: LOYALTY_COUNTER,
+                        kind: of,
                         after,
                         ..
-                    } if affected == object => Some(*after),
+                    } if affected == object && *of == kind => Some(*after),
                     _ => None,
                 });
-                return Ok(loyalty
-                    .or_else(|| state.counters.get(&LOYALTY_COUNTER).copied())
+                return Ok(changed
+                    .or_else(|| state.counters.get(&kind).copied())
                     .map_or(0, CheckedI64::get));
             }
             Ok(characteristics.toughness.map_or(0, CheckedI64::get))

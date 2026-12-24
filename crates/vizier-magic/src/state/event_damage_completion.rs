@@ -1,8 +1,8 @@
 //! Magic's rider and state-access hooks for shared damage completion.
 use super::super::infect::InfectTotals;
 use crate::state::{
-    DamageEvent, DamageLifeLoss, DamagePrevention, DamageRecipient, DamageSourceAssignment,
-    EventApplyError, GameInstanceId, GameInt, LOYALTY_COUNTER, MagicState, ObjectReference,
+    DAMAGE_COUNTERS, DamageEvent, DamageLifeLoss, DamagePrevention, DamageRecipient,
+    DamageSourceAssignment, EventApplyError, GameInstanceId, GameInt, MagicState, ObjectReference,
     ObjectRole, reduce_loyalty,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -195,11 +195,14 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
             let ObjectRole::Permanent(permanent) = &mut object_state.role else {
                 return Err(EventApplyError::WrongObjectRole);
             };
-            if let Some(loyalty) = object_state.counters.get(&LOYALTY_COUNTER).copied() {
-                if let Some(loyalty) = reduce_loyalty(loyalty, amount)? {
-                    object_state.counters.insert(LOYALTY_COUNTER, loyalty);
+            for kind in DAMAGE_COUNTERS {
+                let Some(before) = object_state.counters.get(&kind).copied() else {
+                    continue;
+                };
+                if let Some(after) = reduce_loyalty(before, amount)? {
+                    object_state.counters.insert(kind, after);
                 } else {
-                    object_state.counters.remove(&LOYALTY_COUNTER);
+                    object_state.counters.remove(&kind);
                 }
             }
             permanent.damage.marked = permanent

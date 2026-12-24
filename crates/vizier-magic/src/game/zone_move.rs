@@ -450,6 +450,17 @@ fn to_controller_battlefield<'a>(
         if let Some(loyalty) = loyalty {
             counters.insert(LOYALTY_COUNTER, loyalty);
         }
+        let defense = if let Some(face) = selected_face {
+            let printed = engine
+                .pack
+                .catalog()
+                .face(face)
+                .and_then(|row| row.defense.as_ref());
+            super::battle::printed_defense(printed)?
+        } else {
+            super::battle::initial_defense(engine.pack, definition, None)?
+        };
+        super::battle::add_entry_counters(&mut counters, defense);
     }
     Ok(ZoneChangeRequest::move_to(
         object,

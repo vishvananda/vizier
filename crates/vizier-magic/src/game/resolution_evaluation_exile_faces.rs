@@ -60,7 +60,17 @@ fn spell_view(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Option<
     Some(view)
 }
 
-fn forms(engine: &MagicEngine, definition: CardDefId) -> [Option<Play>; 2] {
+fn forms(engine: &MagicEngine, definition: CardDefId, transformed: bool) -> [Option<Play>; 2] {
+    // A card that is cast transformed has only its back face, which a card
+    // without one does not have (rule 310.12b).
+    if transformed {
+        let back = engine
+            .pack
+            .is_battle_card(definition)
+            .then(|| engine.pack.cast_back_face(definition))
+            .flatten();
+        return [None, back.map(|_| Play::Spell(CastFace::ModalBack))];
+    }
     if let Some(halves) = engine.pack.split_halves(definition) {
         // Fuse grants the combined cast only from hand. The face offer still
         // checks restrictions such as Aftermath separately for each half.
@@ -122,7 +132,7 @@ fn accepts(
     };
     let face = match face {
         CastFace::Front => pack.default_face(definition).map(|face| face.id),
-        CastFace::ModalBack => pack.modal_back_face(definition),
+        CastFace::ModalBack => pack.cast_back_face(definition),
         CastFace::Adventure => crate::game::adventure_layout::spell_face(pack, definition),
         CastFace::Split(face) => Some(face),
     };
@@ -165,7 +175,11 @@ fn options(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Vec<(ModeI
     let mut casting = None;
     [FRONT, BACK]
         .into_iter()
-        .zip(forms(engine, definition))
+        .zip(forms(
+            engine,
+            definition,
+            offer.is_some_and(|offer| offer.face.transformed),
+        ))
         .filter_map(|(mode, play)| {
             let play = play?;
             let permitted = match play {

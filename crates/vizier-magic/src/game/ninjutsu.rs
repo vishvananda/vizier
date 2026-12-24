@@ -184,7 +184,7 @@ pub(super) fn enter_attacking_in_combat(
     }
     let defender = match &entry.defender {
         TargetRef::Player(player) => DefenderRef::Player(*player),
-        TargetRef::Object(object) => DefenderRef::Planeswalker(ObjectReference::Live(*object)),
+        TargetRef::Object(object) => super::attack_defenders::permanent_defender(query, *object),
         TargetRef::Team(_) => return Err(EngineFault::InvalidResolutionEffect),
     };
     let current_defender = match &entry.defender {

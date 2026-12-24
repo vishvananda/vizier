@@ -234,12 +234,13 @@ impl MagicEngine {
         if let Some(defender) = self.as_unblocked_defender(combat, source) {
             return Ok(match defender {
                 DefenderRef::Player(player) => (blockers, vec![player]),
-                DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
+                DefenderRef::Planeswalker(ObjectReference::Live(object))
+                | DefenderRef::Battle(ObjectReference::Live(object)) => {
                     blockers.push(object);
                     (blockers, Vec::new())
                 }
                 DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
-                | DefenderRef::Battle(_) => (blockers, Vec::new()),
+                | DefenderRef::Battle(ObjectReference::LastKnown(_)) => (blockers, Vec::new()),
             });
         }
         let players = combat
@@ -429,8 +430,10 @@ impl MagicEngine {
             let (mut objects, players) = self
                 .combat_damage_recipients(combat, source)
                 .map_err(CombatAssignmentError::Faulted)?;
-            if let Some(DefenderRef::Planeswalker(ObjectReference::Live(object))) =
-                self.as_unblocked_defender(combat, source)
+            if let Some(
+                DefenderRef::Planeswalker(ObjectReference::Live(object))
+                | DefenderRef::Battle(ObjectReference::Live(object)),
+            ) = self.as_unblocked_defender(combat, source)
             {
                 objects.retain(|recipient| *recipient != object);
             }
@@ -706,16 +709,17 @@ impl MagicEngine {
                                 amount: division.amount,
                             })
                         }
-                        CombatDamageRecipient::Defender(DefenderRef::Planeswalker(
-                            ObjectReference::Live(object),
-                        )) => Ok(DamageRecipient::Object {
+                        CombatDamageRecipient::Defender(
+                            DefenderRef::Planeswalker(ObjectReference::Live(object))
+                            | DefenderRef::Battle(ObjectReference::Live(object)),
+                        ) => Ok(DamageRecipient::Object {
                             object: *object,
                             amount: division.amount,
                         }),
                         CombatDamageRecipient::Object(ObjectReference::LastKnown(_))
                         | CombatDamageRecipient::Defender(
                             DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
-                            | DefenderRef::Battle(_),
+                            | DefenderRef::Battle(ObjectReference::LastKnown(_)),
                         ) => Err(EngineFault::UnsupportedCombatRecipient),
                     })
                     .collect::<Result<Vec<_>, _>>();

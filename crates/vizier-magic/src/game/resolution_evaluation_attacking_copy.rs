@@ -141,11 +141,12 @@ pub(super) fn groups(
                     .into_iter()
                     .filter_map(|defender| match defender {
                         DefenderRef::Player(player) => Some(Target::Player(player)),
-                        DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
+                        DefenderRef::Planeswalker(ObjectReference::Live(object))
+                        | DefenderRef::Battle(ObjectReference::Live(object)) => {
                             Some(Target::Object(object))
                         }
                         DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
-                        | DefenderRef::Battle(_) => None,
+                        | DefenderRef::Battle(ObjectReference::LastKnown(_)) => None,
                     })
                     .collect();
             PendingTargetGroup {
@@ -330,9 +331,10 @@ fn plan(
                 after.had_attackers = true;
                 let defender = match target {
                     Target::Player(player) => DefenderRef::Player(*player),
-                    Target::Object(object) => {
-                        DefenderRef::Planeswalker(ObjectReference::Live(*object))
-                    }
+                    Target::Object(object) => crate::game::attack_defenders::permanent_defender(
+                        engine.rules_query(),
+                        *object,
+                    ),
                 };
                 after.attackers.push(AttackerAssignment {
                     attacker: object.id,

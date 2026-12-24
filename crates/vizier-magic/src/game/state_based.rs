@@ -141,6 +141,20 @@ pub(super) fn mutations_with_legend_victims(
     })
 }
 
+fn to_graveyard(
+    state: &MagicState,
+    object: vizier_core::ObjectId,
+) -> Result<ZoneChangeRequest, ActionError> {
+    let owner = owner(state, object).ok_or(EngineFault::CreatureOwner)?;
+    Ok(ZoneChangeRequest::move_to(
+        object,
+        state.active_game_id(),
+        location(state, ZoneKind::Graveyard, Some(owner)),
+        RegionPlacement::Top,
+        ObjectRole::ZoneCard,
+    ))
+}
+
 pub(super) fn mutations_with_choices(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
@@ -236,14 +250,7 @@ pub(super) fn mutations_with_choices(
             continue;
         }
         if legend_victims.contains(object) {
-            let object_owner = owner(state, *object).ok_or(EngineFault::CreatureOwner)?;
-            requests.push(ZoneChangeRequest::move_to(
-                *object,
-                state.active_game_id(),
-                location(state, ZoneKind::Graveyard, Some(object_owner)),
-                RegionPlacement::Top,
-                ObjectRole::ZoneCard,
-            ));
+            requests.push(to_graveyard(state, *object)?);
             continue;
         }
         let face = object_state
@@ -254,14 +261,7 @@ pub(super) fn mutations_with_choices(
             && aura_type.is_some_and(|aura| characteristics.type_line.subtypes.contains(&aura))
             && !valid_aura_attachment(state, queries, *object, face)?
         {
-            let object_owner = owner(state, *object).ok_or(EngineFault::CreatureOwner)?;
-            requests.push(ZoneChangeRequest::move_to(
-                *object,
-                state.active_game_id(),
-                location(state, ZoneKind::Graveyard, Some(object_owner)),
-                RegionPlacement::Top,
-                ObjectRole::ZoneCard,
-            ));
+            requests.push(to_graveyard(state, *object)?);
             continue;
         }
         if planeswalker_type.is_some_and(|planeswalker| {
@@ -273,14 +273,18 @@ pub(super) fn mutations_with_choices(
             .unwrap_or(CheckedI64::ZERO)
             <= CheckedI64::ZERO
         {
-            let object_owner = owner(state, *object).ok_or(EngineFault::CreatureOwner)?;
-            requests.push(ZoneChangeRequest::move_to(
+            requests.push(to_graveyard(state, *object)?);
+            continue;
+        }
+        if super::battle::is_battle(pack, &characteristics.type_line)
+            && super::battle::is_lost(
+                queries.query(state),
                 *object,
-                state.active_game_id(),
-                location(state, ZoneKind::Graveyard, Some(object_owner)),
-                RegionPlacement::Top,
-                ObjectRole::ZoneCard,
-            ));
+                &object_state.counters,
+                waiting,
+            )
+        {
+            requests.push(to_graveyard(state, *object)?);
             continue;
         }
         if creature_type.is_none_or(|creature_type| {
@@ -303,14 +307,7 @@ pub(super) fn mutations_with_choices(
             destroyed.push(*object);
             continue;
         }
-        let object_owner = owner(state, *object).ok_or(EngineFault::CreatureOwner)?;
-        requests.push(ZoneChangeRequest::move_to(
-            *object,
-            state.active_game_id(),
-            location(state, ZoneKind::Graveyard, Some(object_owner)),
-            RegionPlacement::Top,
-            ObjectRole::ZoneCard,
-        ));
+        requests.push(to_graveyard(state, *object)?);
     }
     let destruction = super::umbra_armor::plan_with_protections(
         queries.query(state),

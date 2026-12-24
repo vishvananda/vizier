@@ -157,10 +157,12 @@ impl VisibleActionPreview {
                     crate::VisibleDefender::Player(player) => {
                         (option.defender == player).then_some(option.requirement_count)
                     }
-                    crate::VisibleDefender::Planeswalker(_) => option
-                        .defender_choices
-                        .contains(&defender)
-                        .then_some(option.other_requirement_count),
+                    crate::VisibleDefender::Planeswalker(_) | crate::VisibleDefender::Battle(_) => {
+                        option
+                            .defender_choices
+                            .contains(&defender)
+                            .then_some(option.other_requirement_count)
+                    }
                 })
                 .max()
                 .unwrap_or(0)
@@ -169,9 +171,11 @@ impl VisibleActionPreview {
             declared.iter().any(|(_, defender)| {
                 demand.defender.is_none_or(|named| match defender {
                     crate::VisibleDefender::Player(player) => *player == named,
-                    crate::VisibleDefender::Planeswalker(_) => self.attacks.iter().any(|option| {
-                        option.defender == named && option.defender_choices.contains(defender)
-                    }),
+                    crate::VisibleDefender::Planeswalker(_) | crate::VisibleDefender::Battle(_) => {
+                        self.attacks.iter().any(|option| {
+                            option.defender == named && option.defender_choices.contains(defender)
+                        })
+                    }
                 })
             })
         });

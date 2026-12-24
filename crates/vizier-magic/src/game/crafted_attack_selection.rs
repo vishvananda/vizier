@@ -149,7 +149,7 @@ pub(super) fn answer(
                     }
                     Target::Object(id) => (
                         TargetRef::Object(id),
-                        DefenderRef::Planeswalker(ObjectReference::Live(id)),
+                        attack_defenders::permanent_defender(engine.rules_query(), id),
                     ),
                 };
                 Some(AttackingEntry {

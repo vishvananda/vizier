@@ -16,6 +16,7 @@ pub struct AttackerDefender {
 pub enum VisibleDefender {
     Player(PlayerId),
     Planeswalker(u64),
+    Battle(u64),
 }
 
 pub(super) fn project(
@@ -27,7 +28,11 @@ pub(super) fn project(
         DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
             Some(VisibleDefender::Planeswalker(projection.handle(*object)))
         }
-        DefenderRef::Planeswalker(ObjectReference::LastKnown(_)) | DefenderRef::Battle(_) => None,
+        DefenderRef::Battle(ObjectReference::Live(object)) => {
+            Some(VisibleDefender::Battle(projection.handle(*object)))
+        }
+        DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+        | DefenderRef::Battle(ObjectReference::LastKnown(_)) => None,
     }
 }
 
@@ -47,11 +52,10 @@ pub(super) fn plan(
     let mut defenders = BTreeMap::new();
     let declared = attackers.iter().copied().collect::<BTreeSet<_>>();
     for choice in choices {
+        let defender = as_declared(engine, &choice.defender);
         if !declared.contains(&choice.attacker)
-            || defenders
-                .insert(choice.attacker, choice.defender.clone())
-                .is_some()
-            || defending_player(engine, player, &choice.defender).is_none()
+            || defending_player(engine, player, &defender).is_none()
+            || defenders.insert(choice.attacker, defender).is_some()
         {
             return Err(CommandRejection::IllegalDefender);
         }
@@ -84,6 +88,38 @@ pub(super) fn plan(
     })
 }
 
+/// The defender that attacking this permanent is: a permanent that is a
+/// battle and no planeswalker is attacked as a battle (rule 506.4e keeps the
+/// planeswalker of one that is both).
+pub(super) fn permanent_defender(
+    query: super::query::RulesQuery<'_>,
+    object: ObjectId,
+) -> DefenderRef {
+    let battle = query
+        .current_characteristics_shared(object)
+        .is_ok_and(|current| {
+            super::battle::is_battle(query.pack, &current.type_line)
+                && !query
+                    .pack
+                    .planeswalker_type()
+                    .is_some_and(|kind| current.type_line.card_types.contains(&kind))
+        });
+    if battle {
+        DefenderRef::Battle(ObjectReference::Live(object))
+    } else {
+        DefenderRef::Planeswalker(ObjectReference::Live(object))
+    }
+}
+
+/// A simulation names the attacked permanent without its kind.
+fn as_declared(engine: &MagicEngine, defender: &DefenderRef) -> DefenderRef {
+    if let DefenderRef::Planeswalker(ObjectReference::Live(object)) = defender {
+        permanent_defender(engine.rules_query(), *object)
+    } else {
+        defender.clone()
+    }
+}
+
 pub(super) fn defending_player(
     engine: &MagicEngine,
     attacker: PlayerId,
@@ -107,7 +143,20 @@ pub(super) fn defending_player(
             }
             engine.controller(*object)?
         }
-        DefenderRef::Planeswalker(ObjectReference::LastKnown(_)) | DefenderRef::Battle(_) => {
+        // A battle is attacked by a player whose defending player is its
+        // protector, who can be its controller (rule 310.9b).
+        DefenderRef::Battle(ObjectReference::Live(object)) => {
+            let state = engine.state.active_object(*object)?;
+            let ObjectRole::Permanent(permanent) = &state.role else {
+                return None;
+            };
+            if permanent.phased_out {
+                return None;
+            }
+            super::battle::protector(engine.rules_query(), *object)?
+        }
+        DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+        | DefenderRef::Battle(ObjectReference::LastKnown(_)) => {
             return None;
         }
     };
@@ -125,6 +174,10 @@ pub(super) fn choices(
     let mut choices = vec![DefenderRef::Player(defender)];
     for object in engine.objects_in(engine.location(crate::state::ZoneKind::Battlefield, None)) {
         let candidate = DefenderRef::Planeswalker(ObjectReference::Live(*object));
+        if defending_player(engine, player, &candidate) == Some(defender) {
+            choices.push(candidate);
+        }
+        let candidate = DefenderRef::Battle(ObjectReference::Live(*object));
         if defending_player(engine, player, &candidate) == Some(defender) {
             choices.push(candidate);
         }

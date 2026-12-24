@@ -15,12 +15,10 @@ pub(in crate::game) fn domain(view: &MagicEngine, player: PlayerId) -> Vec<Targe
         .flat_map(|defender| crate::game::attack_defenders::choices(view, player, defender))
         .filter_map(|defender| match defender {
             DefenderRef::Player(player) => Some(Target::Player(player)),
-            DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
-                Some(Target::Object(object))
-            }
-            DefenderRef::Planeswalker(ObjectReference::LastKnown(_)) | DefenderRef::Battle(_) => {
-                None
-            }
+            DefenderRef::Planeswalker(ObjectReference::Live(object))
+            | DefenderRef::Battle(ObjectReference::Live(object)) => Some(Target::Object(object)),
+            DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+            | DefenderRef::Battle(ObjectReference::LastKnown(_)) => None,
         })
         .collect()
 }
@@ -186,7 +184,7 @@ pub(super) fn answer(
         TargetRef::Player(player) => (Target::Player(*player), DefenderRef::Player(*player)),
         TargetRef::Object(object) => (
             Target::Object(*object),
-            DefenderRef::Planeswalker(ObjectReference::Live(*object)),
+            crate::game::attack_defenders::permanent_defender(view.rules_query(), *object),
         ),
         TargetRef::Team(_) => return Err(EngineFault::InvalidInFlightTargets),
     };

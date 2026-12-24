@@ -221,7 +221,11 @@ impl Known {
                     }
                 }
                 for limit in &preview.limits.attackers {
-                    if let Some(crate::VisibleDefender::Planeswalker(handle)) = limit.defender {
+                    if let Some(
+                        crate::VisibleDefender::Planeswalker(handle)
+                        | crate::VisibleDefender::Battle(handle),
+                    ) = limit.defender
+                    {
                         self.check(handle)?;
                     }
                 }

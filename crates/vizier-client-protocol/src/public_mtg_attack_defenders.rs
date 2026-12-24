@@ -10,6 +10,9 @@ pub(super) fn validate(value: &mtg::AttackDefender) -> Result<(), FrameError> {
         mtg::attack_defender::Kind::Planeswalker(value) => {
             view_handle(Some(value), "attack.defender.planeswalker").map(drop)
         }
+        mtg::attack_defender::Kind::Battle(value) => {
+            view_handle(Some(value), "attack.defender.battle").map(drop)
+        }
     }
 }
 
@@ -38,6 +41,9 @@ pub(super) fn known(
         mtg::attack_defender::Kind::Player(_) => Ok(()),
         mtg::attack_defender::Kind::Planeswalker(value) => {
             known_handle(Some(value), defined, "attack.defender.planeswalker")
+        }
+        mtg::attack_defender::Kind::Battle(value) => {
+            known_handle(Some(value), defined, "attack.defender.battle")
         }
     }
 }

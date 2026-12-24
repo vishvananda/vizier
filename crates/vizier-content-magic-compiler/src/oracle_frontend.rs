@@ -290,21 +290,21 @@ fn compile_with_reading<'e>(
     {
         return Err(refuse(coverage, None, None, "unsupported card components"));
     }
-    // A battle's rules come from its type line, which no node carries: it
-    // enters with defense counters, has a protector and is defeated (rules
-    // 310.4b, 310.9 and 310.12).
-    if let Some((index, face)) = card.faces.iter().enumerate().find(|(_, face)| {
+    // A battle's rules come from its type line. The engine has those of a
+    // Siege, the front face of a transforming card (rules 310 and 712).
+    if let Some((index, face)) = card.faces.iter().enumerate().find(|(index, face)| {
         face.type_line
             .card_types
             .iter()
             .any(|kind| kind == "Battle")
+            && !node::siege_front(&card, *index)
     }) {
         let location = Some((index, face.oracle_text.len()));
         return Err(refuse(
             coverage,
             location,
             None,
-            "the engine has no defense counters, protector or Siege defeat for a battle",
+            "the engine has only a Siege with a back face among battles",
         ));
     }
     if card.dungeon.is_some() {

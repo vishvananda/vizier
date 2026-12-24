@@ -14,9 +14,18 @@ impl CardPack {
                 (card.layout == Layout::Transform
                     && card.faces.len() == 2
                     && (self.default_face(id)?.disturb_cost.is_some()
-                        || self.default_face(id)?.converted_cast_cost.is_some()))
+                        || self.default_face(id)?.converted_cast_cost.is_some()
+                        || self.is_battle_card(id)))
                 .then(|| card.faces[1])
             })
+    }
+
+    /// A battle is cast transformed by its defeat (rule 310.12b).
+    pub(crate) fn is_battle_card(&self, id: CardDefId) -> bool {
+        self.damageable_types()[2].is_some_and(|battle| {
+            self.default_face(id)
+                .is_some_and(|face| face.type_line.card_types.contains(&battle))
+        })
     }
 
     pub(crate) fn cast_back_cost(&self, id: CardDefId) -> Option<vizier_content_magic::CostExprId> {

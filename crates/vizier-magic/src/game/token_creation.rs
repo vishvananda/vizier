@@ -449,6 +449,7 @@ fn plan_with_copiable_values(
     {
         counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }
+    super::battle::add_entry_counters(&mut counters, copiable.defense);
     let entry = CopyEntry {
         copy: CopyState {
             copiable,

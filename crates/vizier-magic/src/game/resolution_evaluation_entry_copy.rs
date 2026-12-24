@@ -363,6 +363,7 @@ pub(in crate::game) fn apply_to_move(
         .is_empty()
         || crate::game::planeswalker_loyalty::initial_loyalty(&view.pack, definition, None)?
             .is_some()
+        || crate::game::battle::initial_defense(&view.pack, definition, None)?.is_some()
     {
         return Err(EngineFault::UnsupportedSpellProgram);
     }
@@ -378,6 +379,7 @@ pub(in crate::game) fn apply_to_move(
     {
         copied.insert(LOYALTY_COUNTER, loyalty);
     }
+    crate::game::battle::add_entry_counters(&mut copied, replacement.copiable.defense);
     add_counters(counters, &copied.into_iter().collect())?;
     if let Some((added, _)) = added {
         add_counters(counters, added)?;

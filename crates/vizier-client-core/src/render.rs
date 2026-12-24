@@ -531,7 +531,7 @@ fn render_attack_defender(value: &mtg::AttackDefender) -> Result<RenderTarget, R
             kind: "player".to_owned(),
             value: u64::from(player.value),
         }),
-        Kind::Planeswalker(handle) => Ok(RenderTarget {
+        Kind::Planeswalker(handle) | Kind::Battle(handle) => Ok(RenderTarget {
             kind: "object".to_owned(),
             value: handle.value,
         }),

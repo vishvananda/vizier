@@ -34,6 +34,15 @@ impl LastRemoval {
         })
     }
 
+    /// The removal that damage made: it changes no counter by a counter event.
+    pub(in crate::game) fn by_damage(object: ObjectId, sequence: EventSeq) -> Self {
+        Self {
+            object,
+            kind: super::battle::DEFENSE_COUNTER,
+            sequence,
+        }
+    }
+
     pub(in crate::game) fn is_state_based_cancellation(&self, source: &RulesSource) -> bool {
         *source == RulesSource::Rule(super::state_based::STATE_BASED_RULE)
             && super::state_based::counter_cancellation::is_opposing_kind(self.kind)

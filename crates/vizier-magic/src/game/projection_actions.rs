@@ -1050,6 +1050,9 @@ impl MagicEngine {
             || vizier_content_magic::prototype_face(self.pack.catalog(), definition).is_some()
             || super::super::disturb::can_cast(self, object, viewer)
             || super::super::converted_cast::can_elect(self, object, viewer)
+            // A defeated Siege offers its own back face.
+            || self.pack.is_battle_card(definition)
+                && super::super::resolution_evaluation::draw_cast::casts_transformed(self)
     }
 
     fn cast_payment_choices(

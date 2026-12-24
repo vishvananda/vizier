@@ -806,66 +806,8 @@ fn admission_artifact(source: &str) -> Vec<u8> {
 
 const PREVENT: &str = "{0}: Prevent the next 1 damage that would be dealt to any target this turn.";
 
-/// An artifact without a battle. Its second ability names permanent cards, so
-/// the pack registers the Battle type.
-fn battleless_artifact() -> Vec<u8> {
-    let text = format!(
-        "{PREVENT}\\n{{T}}: You may put a Goblin permanent card from your hand onto the battlefield."
-    );
-    admission_artifact(&admission_source("Artifact", &text))
-}
-
-/// The compiler refuses a printed battle. The engine refuses a catalog that
-/// holds one, so no other producer of a pack can bring one in.
 #[test]
-fn unsupported_permanent_types_fail_shared_cardpack_admission() {
-    for types in ["Battle", "Artifact Battle"] {
-        let source = admission_source(types, PREVENT);
-        let Err(crate::CardPackError::Compilation(coverage)) = CardPack::from_json_lines(&source)
-        else {
-            panic!("a printed battle compiles: {types}");
-        };
-        let details = coverage
-            .diagnostics
-            .iter()
-            .map(|diagnostic| diagnostic.detail.as_str())
-            .collect::<Vec<_>>();
-        assert_eq!(
-            details,
-            ["the engine has no defense counters, protector or Siege defeat for a battle"]
-        );
-    }
-    let bytes = battleless_artifact();
-    CardPack::from_artifact(&bytes).expect("a registered battle type without a battle");
-    // A battle alone, and an artifact that is also a battle.
-    for keeps_artifact in [false, true] {
-        let mut loaded = vizier_content_magic::load_cardpack(&bytes).unwrap();
-        let card_type = loaded
-            .catalog
-            .registries
-            .card_types
-            .id_for("Battle")
-            .unwrap();
-        let types = &mut loaded.catalog.faces[0].type_line.card_types;
-        if !keeps_artifact {
-            types.clear();
-        }
-        types.push(card_type);
-        types.sort_by_key(|id| id.index());
-        let expected = crate::CardPackError::UnsupportedPermanentType(card_type);
-        assert_eq!(
-            CardPack::from_compiled_catalog(
-                loaded.catalog.clone(),
-                loaded.ruleset.clone(),
-                loaded.artifact_hash,
-            ),
-            Err(expected.clone())
-        );
-        // Recompute only this in-memory fixture's manifest, never publications.
-        loaded.manifest.catalog_hash = loaded.catalog.canonical_hash();
-        let changed = vizier_content_magic::encode_cardpack(&loaded).unwrap();
-        assert_eq!(CardPack::from_artifact(&changed), Err(expected));
-    }
+fn planeswalkers_and_battles_pass_shared_cardpack_admission() {
     for types in ["Planeswalker", "Artifact Creature Planeswalker"] {
         let source = admission_source(types, PREVENT);
         let bytes = admission_artifact(&source);
@@ -875,65 +817,8 @@ fn unsupported_permanent_types_fail_shared_cardpack_admission() {
             .expect("compiled planeswalker admitted");
         CardPack::from_artifact(&bytes).expect("serialized planeswalker admitted");
     }
-}
-
-#[test]
-fn unsupported_token_types_fail_shared_cardpack_admission() {
-    let mut loaded = vizier_content_magic::load_cardpack(&battleless_artifact()).unwrap();
-    let card_type = loaded
-        .catalog
-        .registries
-        .card_types
-        .id_for("Battle")
-        .unwrap();
-    let face = &mut loaded.catalog.faces[0];
-    let token = vizier_content_magic::TokenDefinition {
-        transform_into: None,
-        id: vizier_content_magic::TokenDefId::from_index(0),
-        name: face.name,
-        mana_cost: face.mana_cost,
-        colors: face.colors,
-        printed_colors: Vec::new(),
-        type_line: {
-            let mut type_line = face.type_line.clone();
-            type_line.card_types.push(card_type);
-            type_line.card_types.sort_by_key(|id| id.index());
-            type_line
-        },
-        power: None,
-        toughness: None,
-        loyalty: None,
-        abilities: Vec::new(),
-        keywords: Vec::new(),
-        abilities_as_sentence: false,
-        self_reference_is_creature: false,
-        copy_changes: Vec::new(),
-    };
-    face.loyalty = None;
-    face.defense = None;
-    loaded.catalog.tokens.push(token);
-    // Recompute only this in-memory fixture's manifest, never publications.
-    loaded.manifest.catalog_hash = loaded.catalog.canonical_hash();
-    let bytes = vizier_content_magic::encode_cardpack(&loaded).unwrap();
-    let expected = crate::CardPackError::UnsupportedPermanentType(card_type);
-    assert_eq!(
-        CardPack::from_compiled_catalog(
-            loaded.catalog.clone(),
-            loaded.ruleset.clone(),
-            loaded.artifact_hash,
-        ),
-        Err(expected.clone())
-    );
-    assert_eq!(CardPack::from_artifact(&bytes), Err(expected));
-    loaded.catalog.tokens[0]
-        .type_line
-        .card_types
-        .retain(|id| *id != card_type);
-    loaded.manifest.catalog_hash = loaded.catalog.canonical_hash();
-    let bytes = vizier_content_magic::encode_cardpack(&loaded).unwrap();
-    CardPack::from_compiled_catalog(loaded.catalog, loaded.ruleset, loaded.artifact_hash)
-        .expect("supported artifact token with an unused registered type");
-    CardPack::from_artifact(&bytes).expect("supported serialized artifact token");
+    // A battle is admitted only as a Siege with its back face.
+    assert!(CardPack::from_json_lines(&admission_source("Battle", PREVENT)).is_err());
 }
 
 #[test]

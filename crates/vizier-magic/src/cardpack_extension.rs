@@ -1,5 +1,5 @@
 //! Reuse an admitted parent's program work after checking its exact prefix.
-use super::{CardPack, CardPackError, permanent_types};
+use super::{CardPack, CardPackError};
 use vizier_content_magic::{DefinitionCatalog, decode_static_restriction};
 use vizier_core::Hash256;
 use vizier_rules::Ruleset;
@@ -37,7 +37,6 @@ impl CardPack {
             return Self::from_release_catalog(catalog, ruleset, canonical_hash);
         }
         // This gate retains its global face/token checks.
-        permanent_types::verify(&catalog)?;
         let prefix = parent.catalog.programs.len();
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_programs_verified_at_load(catalog.programs.len() - prefix);

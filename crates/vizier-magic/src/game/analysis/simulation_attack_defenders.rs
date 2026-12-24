@@ -23,7 +23,7 @@ pub(super) fn issued(
                 .iter()
                 .map(|target| match target {
                     VisibleDefender::Player(player) => Ok(SimulationTarget::Player(*player)),
-                    VisibleDefender::Planeswalker(handle) => {
+                    VisibleDefender::Planeswalker(handle) | VisibleDefender::Battle(handle) => {
                         context.handle(*handle).map(SimulationTarget::Card)
                     }
                 })
@@ -49,14 +49,19 @@ pub(super) fn within_limits(
         .attacks
         .iter()
         .flat_map(|option| {
-            std::iter::once(option.attacker).chain(option.defender_choices.iter().filter_map(
-                |target| match target {
-                    VisibleDefender::Planeswalker(handle) => Some(*handle),
-                    VisibleDefender::Player(_) => None,
-                },
-            ))
+            std::iter::once((option.attacker, VisibleDefender::Player(defender))).chain(
+                option
+                    .defender_choices
+                    .iter()
+                    .filter_map(|target| match target {
+                        VisibleDefender::Planeswalker(handle) | VisibleDefender::Battle(handle) => {
+                            Some((*handle, *target))
+                        }
+                        VisibleDefender::Player(_) => None,
+                    }),
+            )
         })
-        .filter_map(|handle| Some((context.handle(handle).ok()?, handle)))
+        .filter_map(|(handle, shown)| Some((context.handle(handle).ok()?, (handle, shown))))
         .collect::<BTreeMap<_, _>>();
     let chosen = attacker_defenders
         .iter()
@@ -67,12 +72,10 @@ pub(super) fn within_limits(
         .map(|attacker| {
             let target = match chosen.get(attacker) {
                 Some(SimulationTarget::Player(player)) => VisibleDefender::Player(*player),
-                Some(SimulationTarget::Card(handle)) => {
-                    VisibleDefender::Planeswalker(*shown.get(handle)?)
-                }
+                Some(SimulationTarget::Card(handle)) => shown.get(handle)?.1,
                 None => VisibleDefender::Player(defender),
             };
-            Some((*shown.get(attacker)?, target))
+            Some((shown.get(attacker)?.0, target))
         })
         .collect::<Option<Vec<_>>>();
     declared.is_some_and(|declared| preview.admits_attack(&declared))

@@ -66,12 +66,16 @@ impl InfectTotals {
                 .ok_or(EventApplyError::UnknownObject)?;
             let after = counter_after(&object.counters, MINUS_ONE_MINUS_ONE_COUNTER, amount)?;
             object.counters.insert(MINUS_ONE_MINUS_ONE_COUNTER, after);
-            // A creature that's also a planeswalker suffers both consequences.
-            if let Some(loyalty) = object.counters.get(&super::super::LOYALTY_COUNTER).copied() {
-                if let Some(after) = super::super::reduce_loyalty(loyalty, amount)? {
-                    object.counters.insert(super::super::LOYALTY_COUNTER, after);
+            // A creature that's also a planeswalker or a battle suffers both
+            // consequences.
+            for kind in super::super::DAMAGE_COUNTERS {
+                let Some(before) = object.counters.get(&kind).copied() else {
+                    continue;
+                };
+                if let Some(after) = super::super::reduce_loyalty(before, amount)? {
+                    object.counters.insert(kind, after);
                 } else {
-                    object.counters.remove(&super::super::LOYALTY_COUNTER);
+                    object.counters.remove(&kind);
                 }
             }
         }

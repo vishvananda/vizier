@@ -14,6 +14,7 @@ pub(super) fn encode_visible(value: VisibleDefender) -> wire::AttackDefender {
             VisibleDefender::Planeswalker(handle) => {
                 Kind::Planeswalker(core::ViewHandle { value: handle })
             }
+            VisibleDefender::Battle(handle) => Kind::Battle(core::ViewHandle { value: handle }),
         }),
     }
 }
@@ -28,6 +29,11 @@ pub(super) fn decode_visible(value: wire::AttackDefender) -> Result<VisibleDefen
         Kind::Planeswalker(_) => Err(WireError::new(
             WireErrorKind::InvalidDomain,
             "attack.defender.planeswalker",
+        )),
+        Kind::Battle(handle) if handle.value > 0 => Ok(VisibleDefender::Battle(handle.value)),
+        Kind::Battle(_) => Err(WireError::new(
+            WireErrorKind::InvalidDomain,
+            "attack.defender.battle",
         )),
     }
 }
@@ -46,7 +52,11 @@ pub(super) fn encode(
         DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
             VisibleDefender::Planeswalker(handle(*object)?)
         }
-        DefenderRef::Planeswalker(ObjectReference::LastKnown(_)) | DefenderRef::Battle(_) => {
+        DefenderRef::Battle(ObjectReference::Live(object)) => {
+            VisibleDefender::Battle(handle(*object)?)
+        }
+        DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+        | DefenderRef::Battle(ObjectReference::LastKnown(_)) => {
             return Err(WireError::new(
                 WireErrorKind::InvalidDomain,
                 "attack.defender",
@@ -74,6 +84,9 @@ pub(super) fn decode(
         VisibleDefender::Player(player) => DefenderRef::Player(player),
         VisibleDefender::Planeswalker(handle) => {
             DefenderRef::Planeswalker(ObjectReference::Live(object(handle)?))
+        }
+        VisibleDefender::Battle(handle) => {
+            DefenderRef::Battle(ObjectReference::Live(object(handle)?))
         }
     };
     Ok(AttackerDefender { attacker, defender })

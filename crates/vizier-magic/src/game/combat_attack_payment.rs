@@ -102,6 +102,11 @@ pub(super) fn target_cost(
     }) else {
         return Ok(0);
     };
+    // A creature that attacks a battle attacks neither its protector nor a
+    // planeswalker of that player (rule 508.1b).
+    if matches!(target, DefenderRef::Battle(_)) {
+        return Ok(0);
+    }
     defender_charge(
         engine,
         attacker,

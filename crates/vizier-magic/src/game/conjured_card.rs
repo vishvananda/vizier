@@ -107,6 +107,8 @@ fn enter(
     if let Some(loyalty) = super::planeswalker_loyalty::starting_loyalty(face.loyalty.as_ref())? {
         counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }
+    let defense = super::battle::printed_defense(face.defense.as_ref())?;
+    super::battle::add_entry_counters(&mut counters, defense);
     object.keyword_counter_stamps =
         crate::state::keyword_counter_stamps::initial(&counters, timestamp);
     object.counters = counters;

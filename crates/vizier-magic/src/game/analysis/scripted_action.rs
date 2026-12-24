@@ -361,7 +361,8 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
                                                     SimulationTarget::Player(b),
                                                 ) => a == b,
                                                 (
-                                                    crate::VisibleDefender::Planeswalker(a),
+                                                    crate::VisibleDefender::Planeswalker(a)
+                                                    | crate::VisibleDefender::Battle(a),
                                                     SimulationTarget::Card(b),
                                                 ) => *a == b.0,
                                                 (
@@ -369,7 +370,8 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
                                                     SimulationTarget::Card(_),
                                                 )
                                                 | (
-                                                    crate::VisibleDefender::Planeswalker(_),
+                                                    crate::VisibleDefender::Planeswalker(_)
+                                                    | crate::VisibleDefender::Battle(_),
                                                     SimulationTarget::Player(_),
                                                 ) => false,
                                             }

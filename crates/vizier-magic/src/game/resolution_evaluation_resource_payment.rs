@@ -856,6 +856,13 @@ pub(in crate::game) mod draw_cast {
         })
     }
 
+    /// Whether the offer casts each card transformed.
+    pub(in crate::game) fn casts_transformed(engine: &MagicEngine) -> bool {
+        instruction(engine)
+            .and_then(|request| request.offer.as_ref())
+            .is_some_and(|offer| offer.face.transformed)
+    }
+
     /// Whether the offer can ask again after a play.
     pub(in crate::game) fn repeats(engine: &MagicEngine) -> bool {
         instruction(engine).is_some_and(|request| {

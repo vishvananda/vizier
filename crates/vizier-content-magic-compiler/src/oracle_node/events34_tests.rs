@@ -307,3 +307,11 @@ fn a_card_in_a_graveyard_sees_the_first_act_of_a_turn() {
         "When you gain life for the first time each turn, return this card from your graveyard to your hand.",
     );
 }
+
+/// Rule 310.12b: a Siege has its defeat as an ability that no text states. A
+/// battle without a back face stays refused.
+#[test]
+fn the_defeat_of_a_siege_lowers_without_text() {
+    assert!(super::siege::defeat(0).is_ok());
+    assert!(compile("Battle — Siege", "When this Siege enters, draw a card.").is_err());
+}

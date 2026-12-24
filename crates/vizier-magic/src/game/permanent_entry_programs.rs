@@ -76,5 +76,8 @@ pub(super) fn counters(
     {
         counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }
+    let defense =
+        super::battle::initial_defense(&engine.pack, definition, copy.map(|copy| &copy.copiable))?;
+    super::battle::add_entry_counters(&mut counters, defense);
     Ok(counters)
 }

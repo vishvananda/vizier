@@ -14,11 +14,14 @@ pub(super) fn export(
         .map(|choice| {
             let target = match &choice.defender {
                 DefenderRef::Player(player) => SimulationTarget::Player(*player),
-                DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
+                DefenderRef::Planeswalker(ObjectReference::Live(object))
+                | DefenderRef::Battle(ObjectReference::Live(object)) => {
                     SimulationTarget::Card(context.bound_object(*object)?)
                 }
                 DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
-                | DefenderRef::Battle(_) => return Err(SimulationError::InvalidAction),
+                | DefenderRef::Battle(ObjectReference::LastKnown(_)) => {
+                    return Err(SimulationError::InvalidAction);
+                }
             };
             Ok((context.bound_object(choice.attacker)?, target))
         })

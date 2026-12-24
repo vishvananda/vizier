@@ -215,6 +215,9 @@ pub(super) struct StaticGuards {
     reason = "each flag is one independent fact about the ability"
 )]
 pub struct Lowering<'a> {
+    /// The ability casts the cards that it offers transformed, which no
+    /// grammar node states: a Siege's defeat (rule 310.12b).
+    pub(super) casts_transformed: bool,
     pub(super) meld: Option<super::meld::Stage>,
     pub(super) forest_guard: Option<super::conditional_stats::CombatRole>,
     pub(super) forest_definition: Option<super::conditional_stats::ForestDefinition>,

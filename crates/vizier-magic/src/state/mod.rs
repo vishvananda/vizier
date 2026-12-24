@@ -270,7 +270,9 @@ pub use instance_access::{FlowAccessError, FlowContext};
 #[doc(hidden)]
 pub use merkle_hash::IncrementalStateHash;
 pub use opening_hand::{OpeningHandState, OpeningHandStatus};
-pub(crate) use planeswalker_damage::{LOYALTY_COUNTER, reduce_loyalty};
+pub(crate) use planeswalker_damage::{
+    DAMAGE_COUNTERS, DEFENSE_COUNTER, LOYALTY_COUNTER, reduce_loyalty,
+};
 pub use player_tally::PlayerTally;
 pub use proposal::*;
 pub(crate) use proposal_effect_index::ProposalEffectIndexCache;

@@ -48,11 +48,16 @@ impl MagicEngine {
                     crate::state::DefenderRef::Player(player) => CombatDamageTarget::Player(player),
                     crate::state::DefenderRef::Planeswalker(
                         crate::state::ObjectReference::Live(object),
-                    ) => CombatDamageTarget::Object(object),
+                    )
+                    | crate::state::DefenderRef::Battle(crate::state::ObjectReference::Live(
+                        object,
+                    )) => CombatDamageTarget::Object(object),
                     crate::state::DefenderRef::Planeswalker(
                         crate::state::ObjectReference::LastKnown(_),
                     )
-                    | crate::state::DefenderRef::Battle(_) => return None,
+                    | crate::state::DefenderRef::Battle(
+                        crate::state::ObjectReference::LastKnown(_),
+                    ) => return None,
                 },
                 amount: self.power(source)?.get().max(0),
             }]);

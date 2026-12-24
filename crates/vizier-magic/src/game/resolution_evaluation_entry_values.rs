@@ -159,7 +159,14 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
             let declarations = if tribute {
                 vec![EntryValueChoice::Value(EntryValueKind::Opponent)]
             } else {
-                view.pack.entry_value_choices(&abilities)
+                let mut declarations = view.pack.entry_value_choices(&abilities);
+                crate::game::battle::add_protector_choice(
+                    view,
+                    player,
+                    &abilities,
+                    &mut declarations,
+                );
+                declarations
             };
             let reserved_life = amount_of(&payments, player);
             let needs_answer = declarations.iter().any(|choice| {

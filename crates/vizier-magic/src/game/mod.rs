@@ -41,6 +41,7 @@ mod aura_entry;
 mod aura_reanimation;
 mod aura_reattachment;
 mod aura_reincarnation;
+mod battle;
 mod cast_record;
 mod crime_history;
 mod cumulative_upkeep_act;

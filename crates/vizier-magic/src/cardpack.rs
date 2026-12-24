@@ -102,8 +102,6 @@ mod modal_face;
 #[cfg(test)]
 #[path = "cardpack_node_admission_tests.rs"]
 mod node_admission_tests;
-#[path = "cardpack_permanent_types.rs"]
-mod permanent_types;
 #[cfg(test)]
 #[path = "cardpack_resolution_tests.rs"]
 mod resolution_tests;
@@ -378,7 +376,6 @@ impl CardPack {
         ruleset: Ruleset,
         canonical_hash: Hash256,
     ) -> Result<Self, CardPackError> {
-        permanent_types::verify(&catalog)?;
         let reports = verify_programs(&catalog, &ruleset)?;
         crate::game::verify_resolution_invocations(&catalog)?;
         let reports = catalog.programs.indices().zip(reports).collect();
@@ -487,7 +484,6 @@ impl CardPack {
     /// Refuses permanent types and program invocations the engine cannot serve.
     pub fn from_parts(content: LoadedMatchContent) -> Result<Self, CardPackError> {
         let (catalog, ruleset, reports, flags, release, closure) = content.into_parts();
-        permanent_types::verify(&catalog)?;
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_programs_verified_at_load(catalog.programs.len());
         crate::game::verify_resolution_invocations(&catalog)?;
@@ -531,7 +527,6 @@ impl CardPack {
         CardPackError,
     > {
         let (loaded, reports) = artifact.into_parts();
-        permanent_types::verify(&loaded.catalog)?;
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_programs_verified_at_load(loaded.catalog.programs.len());
         crate::game::verify_resolution_invocations(&loaded.catalog)?;
@@ -1526,7 +1521,6 @@ pub enum CardPackError {
         ability: AbilityDefId,
         program: ProgramId,
     },
-    UnsupportedPermanentType(CardTypeId),
     UnsupportedResolutionInvocation {
         ability: AbilityDefId,
         program: ProgramId,
@@ -1561,12 +1555,6 @@ impl fmt::Display for CardPackError {
             ),
             Self::EntryCounterOverflow => write!(formatter, "entry-counter total overflowed"),
             Self::OracleGrammar(error) => write!(formatter, "cardpack Oracle Grammar: {error}"),
-            Self::UnsupportedPermanentType(card_type) => {
-                write!(
-                    formatter,
-                    "unsupported runtime permanent type: {card_type:?}"
-                )
-            }
             Self::RulesText(error) => write!(formatter, "cardpack rules text: {error}"),
             Self::UnansweredCondition { ability, program } => write!(
                 formatter,
@@ -1593,8 +1581,7 @@ impl std::error::Error for CardPackError {
             | Self::EntryCounterOverflow
             | Self::OracleGrammar(_)
             | Self::UnansweredCondition { .. }
-            | Self::UnsupportedResolutionInvocation { .. }
-            | Self::UnsupportedPermanentType(_) => None,
+            | Self::UnsupportedResolutionInvocation { .. } => None,
         }
     }
 }

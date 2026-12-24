@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events34.a_defeated_siege_is_cast_transformed";
+case = "A burn spell and combat damage remove every defense counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "battle"];
+covers = ["120.3h", "310.4b", "310.9b", "310.12b", "508.1b", "704.5v"];
+
+state {
+  mana A = { red: 1, white: 1, colorless: 2 };
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $siege;
+  A cast $bolt choosing { target_group 1 = [$siege]; };
+  A attack [$bears -> $siege] at B;
+  A choose for $siege choice 0 = $siege;
+  A pass priority;
+  B pass priority;
+}
