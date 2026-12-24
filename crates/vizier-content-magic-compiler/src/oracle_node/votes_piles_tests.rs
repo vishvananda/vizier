@@ -97,10 +97,10 @@ fn two_piles_are_a_choice_of_objects_and_a_choice_of_one_pile() {
     );
 }
 
-/// The engine separates cards into a face-down pile. The rebuild of a pause
-/// does not yet read the pile that the earlier choice made.
+/// The engine separates library cards into a face-down pile. The view of the
+/// player who separates them does not hold these cards yet.
 #[test]
-fn a_face_down_pile_waits_for_a_record_of_the_first_choice() {
+fn a_face_down_pile_of_library_cards_waits_for_the_view_of_a_player() {
     for (type_line, text) in [
         (
             "Sorcery",
@@ -115,7 +115,7 @@ fn a_face_down_pile_waits_for_a_record_of_the_first_choice() {
              piles. Put that pile into your hand and the other into your graveyard.",
         ),
     ] {
-        assert_gap(type_line, text, "value that an earlier choice writes");
+        assert_gap(type_line, text, "face-down pile of library cards");
     }
 }
 

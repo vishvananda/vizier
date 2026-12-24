@@ -265,6 +265,15 @@ fn separate(
     }
     let separator = player(lowering, scope, separator)?;
     let owner = card_sets::library_owner(scope, printed_objects);
+    // The view of the player who separates these cards has no record of them
+    // yet, so a face-down pile of library cards cannot pause there.
+    if owner.is_some() && face_down != 0 {
+        return Err(refuse(
+            lowering,
+            printed,
+            "no face-down pile of library cards in a player's view",
+        ));
+    }
     let candidates = lowering.field("objects", |lowering| {
         if let Some(cards) = card_sets::read(lowering, scope, printed_objects) {
             return cards.map(|cards| objects::Objects::Set(cards, MAXIMUM_BOUNDED_ITEMS));
@@ -292,6 +301,7 @@ fn separate(
             required: false,
             ordered: false,
             open: None,
+            every: None,
         };
         (candidates, card_sets::select(scope, &selection))
     } else {

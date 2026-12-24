@@ -1170,6 +1170,7 @@ fn choose_cards(
                 required: amount.required,
                 ordered: false,
                 open: None,
+                every: None,
             },
         )
     } else {
@@ -1201,6 +1202,8 @@ pub(super) struct Selection {
     /// searcher also looks through the library. `candidates` are then the
     /// cards of hidden zones, and `required` holds only for these others.
     pub(super) open: Option<(Register, Register)>,
+    /// The cards of a public zone that the search finds without a choice.
+    pub(super) every: Option<Register>,
 }
 
 /// The choice of a library search, bound as its instruction's result.
@@ -1227,6 +1230,10 @@ pub(super) fn found(scope: &mut Scope, result: u32, selections: &[Selection]) {
                 ..*selection
             },
         );
+        let chosen = match selection.every {
+            Some(every) => union(scope, chosen, every),
+            None => chosen,
+        };
         taken = Some(match taken {
             Some(taken) => union(scope, taken, chosen),
             None => chosen,
@@ -1241,7 +1248,9 @@ pub(super) fn found(scope: &mut Scope, result: u32, selections: &[Selection]) {
     let domain = selections
         .iter()
         .flat_map(|selection| {
-            std::iter::once(selection.candidates).chain(selection.open.map(|(open, _)| open))
+            std::iter::once(selection.candidates)
+                .chain(selection.open.map(|(open, _)| open))
+                .chain(selection.every)
         })
         .collect();
     scope.searched_domains.insert(result, domain);
@@ -1521,6 +1530,7 @@ fn place(
                     required: true,
                     ordered: true,
                     open: None,
+                    every: None,
                 },
             );
             (ordered, false)

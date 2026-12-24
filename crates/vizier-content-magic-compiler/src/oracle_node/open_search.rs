@@ -13,7 +13,8 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, MAXIMUM_BOUNDED_ITEMS, Operation, RegionKind, Register, SelectorKind, ValueType,
+    ActionKind, Capability, MAXIMUM_BOUNDED_ITEMS, Operation, RegionKind, Register, SelectorKind,
+    ValueType,
 };
 
 use super::bindings::Scope;
@@ -33,16 +34,6 @@ pub(super) fn lower(
     operation: &ir::Operation,
 ) -> Lowered<usize> {
     let search = parts(operation).map_err(|gap| lowering.refuse("Operation", operation, gap))?;
-    // Also another player's zones: this count stays refused when those can be
-    // searched.
-    if search.also.contains(&ir::EventZone::Graveyard)
-        && search
-            .choices
-            .iter()
-            .any(|choice| matches!(choice.count, ir::Count::All))
-    {
-        return Err(lowering.refuse("Operation", operation, PUBLIC_ZONE_COUNT));
-    }
     let zones = Zones::of(&search).map_err(|gap| lowering.refuse("Operation", operation, gap))?;
     if let Some(constraint) = search
         .choices
@@ -83,6 +74,13 @@ pub(super) fn lower(
         .top
         .map(|top| lowering.field("top", |lowering| values::nonnegative(lowering, scope, top)))
         .transpose()?;
+    // The searcher looks through the hand of another player before the
+    // choice shows a card of it (rule 701.23a).
+    if zones.as_ref().is_some_and(|zones| zones.hand)
+        && !matches!(search.library_owner, ir::PlayerRef::AbilityController)
+    {
+        look_through_hand(scope, chooser, owner);
+    }
     for choice in search.choices {
         selections.push(selection(
             lowering,
@@ -100,11 +98,6 @@ pub(super) fn lower(
     }
     Ok(1)
 }
-
-/// "All cards" finds every card of a public zone, and those that the searcher
-/// names in a hidden one (rule 701.23b).
-const PUBLIC_ZONE_COUNT: NodeCapability =
-    NodeCapability::Engine("every card of a public zone and a choice in hidden ones");
 
 /// Whether the search goes through the library: the searcher's answer, or a
 /// new constant for each reader. A constant that a pick and a later step both
@@ -131,9 +124,7 @@ impl Zones {
             }
             return Ok(None);
         }
-        if !matches!(search.searcher, ir::PlayerRef::AbilityController)
-            || !matches!(search.library_owner, ir::PlayerRef::AbilityController)
-        {
+        if !matches!(search.searcher, ir::PlayerRef::AbilityController) {
             return Err(NodeCapability::Engine("search of another player's zones"));
         }
         let mut zones = Self {
@@ -159,6 +150,20 @@ impl Zones {
         }
         Ok(Some(zones))
     }
+}
+
+fn look_through_hand(scope: &mut Scope, viewer: Register, owner: Register) {
+    let random = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: random,
+        value: false,
+    });
+    super::operation::apply(
+        scope,
+        ActionKind::InspectHand,
+        vec![viewer, owner, random],
+        1,
+    );
 }
 
 /// The candidates and the count of one description.
@@ -202,6 +207,7 @@ fn selection(
         None => region_cards(scope, RegionKind::Library, owner),
     };
     let mut shown = None;
+    let mut every = None;
     if let Some((zones, asked)) = zones {
         // A card of a hidden zone need not be found (rule 701.23b). With
         // "and/or" nothing need be found, so the hand is with the others.
@@ -227,6 +233,16 @@ fn selection(
             && matches!(choice.count, ir::Count::AsManyAsCan(_))
         {
             hidden = card_sets::union(scope, hidden, others);
+        } else if let Some(others) = others
+            && matches!(choice.count, ir::Count::All)
+        {
+            every = Some(objects::select_matching(
+                lowering,
+                scope,
+                others,
+                MAXIMUM_BOUNDED_ITEMS,
+                test.clone(),
+            )?);
         } else if let Some(others) = others {
             let others = objects::select_matching(
                 lowering,
@@ -248,6 +264,7 @@ fn selection(
         required,
         ordered: false,
         open: shown,
+        every,
     })
 }
 
@@ -277,12 +294,12 @@ fn count_of<'a>(
         {
             Ok((Some(count), false))
         }
-        // In the library alone "all" is a free choice too, because its cards
-        // are hidden (rule 701.23b).
-        ir::Count::All if zones.is_none() => Ok((None, false)),
+        // Among hidden cards "all" is a free choice too (rule 701.23b). The
+        // matching cards of a public zone are found without one.
+        ir::Count::All if zones.is_none_or(|zones| !zones.either) => Ok((None, false)),
         ir::Count::AnyNumber => Ok((None, false)),
-        ir::Count::All => Err(PUBLIC_ZONE_COUNT),
-        ir::Count::AsManyAsCan(_)
+        ir::Count::All
+        | ir::Count::AsManyAsCan(_)
         | ir::Count::Exactly(_)
         | ir::Count::AtLeast(_)
         | ir::Count::Between { .. }

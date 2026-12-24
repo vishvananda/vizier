@@ -254,9 +254,15 @@ pub(super) fn restore(
             let graveyard = engine.location(crate::state::ZoneKind::Graveyard, Some(owner));
             let hand = engine.location(crate::state::ZoneKind::Hand, Some(owner));
             bindings.get(handle).is_none_or(|object| {
+                // A hand of another player is offered only as far as the
+                // searcher's view shows it.
                 !engine.objects_in(graveyard).contains(object)
-                    && (owner != choice.decision_player
-                        || !engine.objects_in(hand).contains(object))
+                    && (!engine.objects_in(hand).contains(object)
+                        || (owner != choice.decision_player
+                            && !graph
+                                .visible_other_hands
+                                .iter()
+                                .any(|card| card.handle == *handle && card.owner == owner)))
             })
         });
         if unseen_offer

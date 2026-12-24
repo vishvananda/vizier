@@ -981,7 +981,7 @@ const fn reads_controller(operation: &Operation) -> bool {
 }
 
 /// Whether each permanent that stays keeps its controller through the
-/// operation. A move, a sacrifice, a discard, a counter, a copy of a spell or
+/// operation. A look, a move, a sacrifice, a discard, a counter, a copy of a spell or
 /// a new target gives no permanent to another player, so "its controller" from before it is still that player
 /// (rule 608.2h).
 fn keeps_controllers(operation: &Operation) -> bool {
@@ -1045,7 +1045,8 @@ fn keeps_controllers(operation: &Operation) -> bool {
                         | ActionKind::PlayersObjectSelection
                         | ActionKind::Connive
                         | ActionKind::BindLibrarySelection
-                        | ActionKind::ShuffleLibrary,
+                        | ActionKind::ShuffleLibrary
+                        | ActionKind::InspectHand,
                     ..
                 }
         )

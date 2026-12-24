@@ -90,3 +90,20 @@ fn a_shuffle_stands_beside_other_instructions() {
     let error = compile("Sorcery", text).expect_err(text);
     assert!(error.contains("shuffle within a sequence"), "{error}");
 }
+
+/// A searcher looks through the hand of another player and then chooses (rule
+/// 701.23a). "All" finds each matching card of a public zone (rule 701.23b).
+#[test]
+fn a_search_takes_the_zones_of_another_player() {
+    for text in [
+        "Choose a card name. Search target opponent's graveyard, hand, and library for up to four cards with that name and exile them. Then that player shuffles.",
+        "Exile target nonbasic land. Search its controller's graveyard, hand, and library for any number of cards with the same name as that land and exile them. Then that player shuffles.",
+    ] {
+        compile("Sorcery", text).unwrap();
+    }
+    compile(
+        "Sorcery",
+        "Choose a nonland card name. Search target player's graveyard, hand, and library for all cards with that name and exile them. Then that player shuffles.",
+    )
+    .unwrap();
+}

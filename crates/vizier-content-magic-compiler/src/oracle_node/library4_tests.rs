@@ -177,23 +177,6 @@ fn a_search_of_several_zones_lowers() {
     ]);
 }
 
-/// The view of another player's zones has no root.
-#[test]
-fn a_search_of_zones_that_the_view_cannot_hold_is_refused() {
-    for text in [
-        "Choose a card name. Search target opponent's graveyard, hand, and library for up to four cards with that name and exile them. Then that player shuffles.",
-        "Choose a creature card name. Search target opponent's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.",
-    ] {
-        let refusals = refusals("Sorcery", text);
-        assert!(
-            refusals
-                .iter()
-                .any(|refusal| refusal.contains("search of another player's zones")),
-            "{text}: {refusals:?}"
-        );
-    }
-}
-
 /// A walk within a loop faults when it resolves.
 #[test]
 fn a_walk_within_a_loop_is_refused() {
@@ -434,15 +417,13 @@ fn a_held_card_takes_a_library_position() {
 /// Several cards can reach one library, where their owner orders them, and the
 /// typed tree does not tell "all cards" from "any number of cards".
 #[test]
-fn several_positions_and_an_open_public_count_stay_refused() {
-    refuses(&[
-        (
-            "Instant",
-            "For each attacking creature, its owner puts it on their choice of the top or bottom of their library.",
-        ),
-        (
-            "Instant",
-            "Choose target card in a graveyard other than a basic land card. Search its owner's graveyard, hand, and library for all cards with the same name as that card and exile them. Then that player shuffles.",
-        ),
-    ]);
+fn several_positions_stay_refused_and_an_open_public_count_lowers() {
+    refuses(&[(
+        "Instant",
+        "For each attacking creature, its owner puts it on their choice of the top or bottom of their library.",
+    )]);
+    lowers(&[(
+        "Instant",
+        "Choose target card in a graveyard other than a basic land card. Search its owner's graveyard, hand, and library for all cards with the same name as that card and exile them. Then that player shuffles.",
+    )]);
 }
