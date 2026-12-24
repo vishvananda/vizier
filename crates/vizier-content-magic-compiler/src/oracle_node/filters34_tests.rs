@@ -279,3 +279,11 @@ fn plainswalk_is_a_granted_keyword() {
         );
     }
 }
+
+/// Rule 208.3: only a creature has a power, so an aggregate of power over
+/// permanents of a subtype is over the creatures among them.
+#[test]
+fn a_power_aggregate_reads_the_creatures_of_a_set() {
+    let text = "When this creature enters, draw cards equal to the greatest power among Dinosaurs you control.";
+    assert_eq!(refusals("Creature — Elf", text), Vec::<String>::new());
+}

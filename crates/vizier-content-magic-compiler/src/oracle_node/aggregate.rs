@@ -421,19 +421,19 @@ fn members(
     } = objects
         && domain == Domain::Permanents
     {
-        let selected = lowering.field("Zone", |lowering| {
+        let mut selected = lowering.field("Zone", |lowering| {
             objects::zone_filter(lowering, scope, zone, kind, filter)
         })?;
-        // A missing toughness on a noncreature is not a queryable
-        // characteristic. Require a creature domain for both PT reads.
+        // A noncreature permanent has no power or toughness (rule 208.3), so
+        // an aggregate of either is over the creatures of the set.
         if creature_number && !selected.predicate.as_ref().is_some_and(requires_creature) {
-            return Err(lowering.refuse(
-                "ObjectFilter",
-                filter,
-                NodeCapability::Engine(
-                    "power or toughness aggregate over objects that need not be creatures",
-                ),
-            ));
+            let creature = vizier_rules::ObjectPredicate::CardTypes(
+                crate::PermanentType::Creature.runtime_bit(),
+            );
+            selected.predicate = Some(match selected.predicate.take() {
+                Some(stated) => vizier_rules::ObjectPredicate::All(vec![creature, stated]),
+                None => creature,
+            });
         }
         return Ok(Members::Region(objects::Region::Battlefield, selected));
     }
@@ -538,7 +538,9 @@ mod tests {
             ir::Property::Toughness,
             ir::Aggregation::Maximum,
         );
-        assert!(values::lower_int(&mut lowering, &mut scope, &opaque).is_err());
+        // A toughness is read from the creatures of a set only.
+        let mut creatures = Scope::default();
+        assert!(values::lower_int(&mut Lowering::default(), &mut creatures, &opaque).is_ok());
         let mv = expression(
             ir::ObjectFilter::Any,
             ir::Property::ManaValue,
