@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.acts34.the_token_of_a_spell_mode_is_sacrificed_at_the_next_end_step";
+case = "The token that one mode creates is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "persistence:the-token-of-a-spell-mode-is-sacrificed-at-the-next-end-step"];
+covers = ["700.2", "603.7a", "603.7c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "e190f086-ebee-447f-907f-7b37ec8824ac" as $pur { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A cast $pur hold choosing { mode_group 1 = [mode 1]; variable x = 2; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

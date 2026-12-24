@@ -62,10 +62,21 @@ fn a_delayed_movement_captures_exactly_the_created_tokens() {
         value: created,
     }));
     assert!(body.scheduled.is_some());
-    // The capture would reach a later instruction of the same resolution.
-    assert!(refuses(
-        "Create three 2/2 white Knight creature tokens. Exile them at the beginning of the next cleanup step. You gain 1 life."
-    ));
+    // The captured set is for the schedule, so instructions can follow it and
+    // a mode can state it.
+    for text in [
+        "Create three 2/2 white Knight creature tokens. Exile them at the beginning of the next cleanup step. You gain 1 life.",
+        "Choose one —\n• Create a 2/2 white Knight creature token. Sacrifice it at the beginning of the next end step.\n• You gain 3 life.",
+    ] {
+        assert!(!refuses(text), "{text}");
+    }
+    // One ability holds one scheduled part, and its modes share it.
+    for text in [
+        "Create a 2/2 white Knight creature token. Exile it at the beginning of the next end step. Create a 1/1 white Soldier creature token. Exile it at the beginning of the next end step.",
+        "Choose one —\n• Create a 2/2 white Knight creature token. Sacrifice it at the beginning of the next end step.\n• Create a 1/1 white Soldier creature token. Exile it at the beginning of the next end step.",
+    ] {
+        assert!(refuses(text), "{text}");
+    }
 }
 
 #[test]

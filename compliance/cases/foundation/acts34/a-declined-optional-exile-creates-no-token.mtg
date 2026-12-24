@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.acts34.a_declined_optional_exile_creates_no_token";
+case = "Declining the exile creates no token and exiles nothing later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "persistence:a-declined-optional-exile-creates-no-token"];
+covers = ["603.7a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "a375b935-c02b-44bc-a942-37c5de58b1e4" as $seance { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $seance choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  A choose for $seance choice 0 = false;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

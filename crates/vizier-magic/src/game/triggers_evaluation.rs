@@ -14,10 +14,6 @@ use crate::state::{
     TypedValue,
 };
 
-/// The program of a modal trigger is selected by its announced mode, while
-/// the stack record retains the trigger's base program for an unannounced
-/// ability. Mode choices are themselves authoritative stack state, so this
-/// remains stable across replay without duplicating the selected program.
 /// Whether a modal ability has no chosen mode, so that no program of it is the
 /// one that resolves. [`selected_resolution_program`] then names the program of
 /// the ability itself, which can be the program of one mode. A reader that
@@ -29,6 +25,10 @@ pub(in crate::game) fn awaits_modes(
     definition.mode_choice.is_some() && choices.modes.is_empty()
 }
 
+/// The program of a modal trigger is selected by its announced mode, while
+/// the stack record retains the trigger's base program for an unannounced
+/// ability. Mode choices are themselves authoritative stack state, so this
+/// remains stable across replay without duplicating the selected program.
 pub(in crate::game) fn selected_resolution_program(
     definition: &AbilityDefinition,
     ability: &StackAbilityState,

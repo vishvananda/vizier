@@ -7,6 +7,7 @@ use super::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicO
 use crate::state::{
     ObjectReference, ObjectRole, RegionPlacement, RulesSource, ZoneChangeRequest, ZoneKind,
 };
+use vizier_content_magic::ProgramId;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{ActionKind, Operation};
 
@@ -19,14 +20,32 @@ pub(super) fn handles(effects: &[ProgramEffect]) -> bool {
     )
 }
 
+/// The program that the object resolves. A modal ability without a chosen
+/// mode has none.
+fn resolving_program(engine: &MagicEngine, role: &ObjectRole) -> Option<ProgramId> {
+    match role {
+        ObjectRole::Spell(spell) => Some(spell.program),
+        ObjectRole::StackAbility(ability) => {
+            let definition = engine.pack.catalog().ability(ability.definition)?;
+            (!super::triggers::awaits_modes(definition, &ability.choices)).then(|| {
+                super::triggers::selected_resolution_program(definition, ability, &ability.choices)
+            })
+        }
+        _ => None,
+    }
+}
+
 fn instruction(engine: &MagicEngine, stack: ObjectId) -> Option<(PlayerId, u16)> {
     let object = engine.state.active_object(stack)?;
-    let (player, program) = match &object.role {
-        ObjectRole::Spell(spell) => (spell.controller, spell.program),
-        ObjectRole::StackAbility(ability) => (ability.controller, ability.program),
+    let player = match &object.role {
+        ObjectRole::Spell(spell) => spell.controller,
+        ObjectRole::StackAbility(ability) => ability.controller,
         _ => return None,
     };
-    let program = engine.pack.catalog().program(program)?;
+    let program = engine
+        .pack
+        .catalog()
+        .program(resolving_program(engine, &object.role)?)?;
     program.operations.iter().find_map(|operation| {
         let Operation::ApplyAction {
             kind: ActionKind::PlotLibraryTop,
@@ -133,10 +152,11 @@ pub(super) fn finish(
         Err(error) => return faulted(error),
     }
     if let Some(card) = selected {
-        let program = match &engine.state.active_object(stack).expect("stack").role {
-            ObjectRole::Spell(spell) => spell.program,
-            ObjectRole::StackAbility(ability) => ability.program,
-            _ => return faulted(EngineFault::StackObject),
+        let Some(program) = resolving_program(
+            engine,
+            &engine.state.active_object(stack).expect("stack").role,
+        ) else {
+            return faulted(EngineFault::StackObject);
         };
         let Some(id) = engine
             .state

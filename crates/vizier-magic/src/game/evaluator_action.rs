@@ -1841,6 +1841,14 @@ fn program_captures(
 ) -> Result<Vec<ProgramCapture>, EvaluationError> {
     captures
         .iter()
+        // A set that the resolution named for its schedule belongs to that
+        // schedule. A later instruction creates its effect without it.
+        .filter(|(tag, value)| {
+            !matches!(
+                **tag,
+                vizier_rules::SCHEDULED_SET_CAPTURE | vizier_rules::CREATED_OBJECTS_CAPTURE
+            ) || value.value_type() != ValueType::ObjectSet
+        })
         .map(|(tag, value)| {
             let value = match value {
                 RuntimeValue::Ability(value) => ProgramCaptureValue::Ability(*value),

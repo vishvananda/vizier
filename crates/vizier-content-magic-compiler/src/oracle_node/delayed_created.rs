@@ -8,7 +8,7 @@ use vizier_rules::{
     ValueType,
 };
 
-use super::super::bindings::{Extent, Resolution, Scope};
+use super::super::bindings::{Resolution, Scope};
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::objects::Objects;
 
@@ -102,20 +102,17 @@ fn schedule(
             NodeCapability::Engine("delayed trigger of a created set that waits for an event"),
         ));
     };
-    // The capture stays for the rest of the resolution, so no instruction can
-    // follow this one.
-    if scope.resolution == Resolution::Other
+    // A mode of a spell or of a trigger is a resolution of its own ability.
+    // The captured set is for the schedule, so instructions can follow.
+    if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode)
         || scope.scheduled.is_some()
-        || scope.extent == Extent::Branch
-        || scope.extent == Extent::Step && !scope.final_step
+        || scope.loop_player.is_some()
         || !scope.emitter.capture_available(CREATED_OBJECTS_CAPTURE)
     {
         return Err(lowering.refuse(
             "Operation",
             operation,
-            NodeCapability::Engine(
-                "delayed trigger of created tokens in a mode or before a later instruction",
-            ),
+            NodeCapability::Engine("delayed trigger of created tokens in this frame"),
         ));
     }
     let Objects::Set(created, _) =
