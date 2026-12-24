@@ -29,6 +29,24 @@ struct Counted<'a> {
     actor: Option<ir::ObjectFilter>,
 }
 
+/// The zones that the events of a union of moves leave, when no move can be
+/// two of them: "put into your graveyard from your hand or library".
+fn separate_origins(event: &ir::EventSpec) -> Option<&[ir::EventSpec]> {
+    let ir::EventSpec::AnyOf(events) = event else {
+        return None;
+    };
+    let mut origins = std::collections::BTreeSet::new();
+    let separate = events.len() > 1
+        && events.iter().all(|event| {
+            matches!(
+                event,
+                ir::EventSpec::ZoneChange { from: Some(from), .. }
+                    if zone(from).is_some_and(|from| origins.insert(from.tag()))
+            )
+        });
+    separate.then_some(events.as_slice())
+}
+
 /// The number that `measure` makes from this turn's events that `event` names.
 pub(super) fn count(
     lowering: &mut Lowering,
@@ -37,6 +55,23 @@ pub(super) fn count(
     event: &ir::EventSpec,
     measure: &ir::HistoryMeasure,
 ) -> Lowered<Register> {
+    // The count of a union of separate moves is the sum of their counts.
+    if matches!(measure, ir::HistoryMeasure::Occurrences)
+        && let Some(events) = separate_origins(event)
+    {
+        let mut total = count(lowering, scope, expr, &events[0], measure)?;
+        for event in &events[1..] {
+            let part = count(lowering, scope, expr, event, measure)?;
+            let out = scope.emitter.register(ValueType::Int);
+            scope.emitter.push(Operation::CheckedAdd {
+                out,
+                left: total,
+                right: part,
+            });
+            total = out;
+        }
+        return Ok(total);
+    }
     let Some(counted) = counted(event) else {
         return Err(lowering.refuse("Expr", expr, NodeCapability::Engine("record of this event")));
     };
