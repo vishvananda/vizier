@@ -69,7 +69,7 @@ fn definition_inputs(mut predicate: &TargetPredicate) -> Vec<&TargetPredicateInp
         }
     }
     if let TargetPredicate::ObjectMatching { inputs, .. }
-    | TargetPredicate::SpellOrPermanentMatching { inputs, .. } = predicate
+    | TargetPredicate::KindsMatching { inputs, .. } = predicate
     {
         found.extend(inputs);
     } else if let TargetPredicate::StackObject(vizier_content_magic::StackObjectTarget {

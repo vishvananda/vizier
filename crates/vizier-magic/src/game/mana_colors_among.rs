@@ -49,7 +49,8 @@ pub(super) fn narrow(
         | TargetObjectDomain::Spell
         | TargetObjectDomain::SpellOrPermanent
         | TargetObjectDomain::PermanentOrPlayer
-        | TargetObjectDomain::PermanentOrOpponent => return Vec::new(),
+        | TargetObjectDomain::PermanentOrOpponent
+        | TargetObjectDomain::Exile => return Vec::new(),
         TargetObjectDomain::CommanderIdentity => return in_identity(query, controller, offered),
     };
     let matching = candidates

@@ -1854,7 +1854,14 @@ fn lower_mode(lowering: &mut Lowering, frame: Frame, mode: &ir::Mode) -> Lowered
             NodeCapability::Engine("a condition on one mode"),
         ));
     }
-    let spell = lower_frame(lowering, frame, true, false, &mode.announcement, &mode.body)?;
+    // A mode can hold one target over several kinds of object.
+    let kinds = mode.announcement.modes.as_ref().and_then(|selection| {
+        two_kinds::lower(lowering, frame, &mode.announcement, selection, &mode.body)
+    });
+    let spell = match kinds {
+        Some(joined) => joined?,
+        None => lower_frame(lowering, frame, true, false, &mode.announcement, &mode.body)?,
+    };
     // The engine copies a target spell for a mode of a spell only. The copy
     // owner of an ability reads no announced mode.
     if frame != Frame::Spell

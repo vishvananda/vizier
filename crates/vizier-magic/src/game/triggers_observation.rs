@@ -1351,7 +1351,7 @@ pub(super) fn object_matches(
         // the fixed forms.
         | TargetPredicate::ObjectMatching { .. }
         // Only an announced target takes this form.
-        | TargetPredicate::SpellOrPermanentMatching { .. } => false,
+        | TargetPredicate::KindsMatching { .. } => false,
         TargetPredicate::PermanentCharacteristics { .. } => observation.permanent_departure.matches(
             destination,
             predicate,

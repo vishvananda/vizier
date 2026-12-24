@@ -1250,14 +1250,13 @@ pub(super) fn hash_target_predicate(hash: &mut CanonicalHasher, value: &TargetPr
             vizier_rules::program_hash::hash_predicate(hash, predicate);
             hash_target_inputs(hash, inputs);
         }
-        TargetPredicate::SpellOrPermanentMatching {
-            spell,
-            permanent,
-            inputs,
-        } => {
-            hash.tag(98);
-            vizier_rules::program_hash::hash_predicate(hash, spell);
-            vizier_rules::program_hash::hash_predicate(hash, permanent);
+        TargetPredicate::KindsMatching { kinds, inputs } => {
+            hash.tag(110);
+            hash.u32(u32::try_from(kinds.len()).unwrap_or(u32::MAX));
+            for (domain, predicate) in kinds {
+                hash.tag(domain.predicate_tag());
+                vizier_rules::program_hash::hash_predicate(hash, predicate);
+            }
             hash_target_inputs(hash, inputs);
         }
         TargetPredicate::ActivatedOrTriggeredAbility => hash.tag(77),

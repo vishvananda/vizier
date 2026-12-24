@@ -38,7 +38,7 @@ pub(super) fn read(
     event_object: Option<&ObjectReference>,
 ) -> Option<TargetPredicate> {
     let inputs = if let TargetPredicate::ObjectMatching { inputs, .. }
-    | TargetPredicate::SpellOrPermanentMatching { inputs, .. } = predicate
+    | TargetPredicate::KindsMatching { inputs, .. } = predicate
     {
         inputs
     } else if let TargetPredicate::StackObject(StackObjectTarget {
@@ -92,13 +92,12 @@ pub(super) fn read(
             }
         })
         .collect();
-    if let TargetPredicate::SpellOrPermanentMatching {
-        spell, permanent, ..
-    } = predicate
-    {
-        return Some(TargetPredicate::SpellOrPermanentMatching {
-            spell: Box::new(bounded(spell, &bounds)),
-            permanent: Box::new(bounded(permanent, &bounds)),
+    if let TargetPredicate::KindsMatching { kinds, .. } = predicate {
+        return Some(TargetPredicate::KindsMatching {
+            kinds: kinds
+                .iter()
+                .map(|(domain, predicate)| (*domain, bounded(predicate, &bounds)))
+                .collect(),
             inputs,
         });
     }

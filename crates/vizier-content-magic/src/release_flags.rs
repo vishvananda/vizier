@@ -745,11 +745,8 @@ fn target_tests(target: &TargetPredicate, test: fn(&ObjectPredicate) -> bool) ->
     {
         return target_tests(each, test);
     }
-    if let TargetPredicate::SpellOrPermanentMatching {
-        spell, permanent, ..
-    } = target
-    {
-        return test(spell) || test(permanent);
+    if let TargetPredicate::KindsMatching { kinds, .. } = target {
+        return kinds.iter().any(|(_, predicate)| test(predicate));
     }
     matches!(
         target,

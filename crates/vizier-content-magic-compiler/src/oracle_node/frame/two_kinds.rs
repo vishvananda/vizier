@@ -1,19 +1,33 @@
-//! "Target spell or nonland permanent": one target slot over two kinds of
-//! object (rule 115.1). The IR writes it as two implied modes, or as one
-//! target whose filter names either kind, which is read as the same two
-//! modes. Each mode is lowered on its own. When they differ only in what may
-//! be targeted, they are one body whose target keeps a predicate for each
-//! kind.
+//! "Target spell or nonland permanent", "target permanent or suspended
+//! card": one target slot over several kinds of object (rule 115.1). The IR
+//! writes it as implied modes, or as one target whose filter names either
+//! kind, which is read as the same modes. Each mode is lowered on its own.
+//! When they differ only in what may be targeted, they are one body whose
+//! target keeps a predicate for each kind.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
+use vizier_content_magic::TargetObjectDomain as Domain;
 use vizier_rules::ObjectPredicate;
 
 use super::{Frame, NodeBody, lower_mode};
 use crate::TargetSpecPredicate;
 use crate::oracle_node::bindings::Scope;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
+use crate::oracle_node::filter::CardZone;
 use crate::oracle_node::{filter, targets};
+
+/// The engine reads at most this many kinds for one target.
+const MAXIMUM_KINDS: usize = 4;
+
+/// The zone and the object that one option of the target names.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Spell,
+    Permanent,
+    GraveyardCard,
+    ExiledCard,
+}
 
 /// `None` is a mode selection of another kind.
 pub(super) fn lower(
@@ -23,43 +37,68 @@ pub(super) fn lower(
     selection: &ir::ModeSelection,
     program: &ir::Program,
 ) -> Option<Lowered<NodeBody>> {
-    let [first, second] = selection.options.as_slice() else {
-        return None;
-    };
     if !matches!(selection.mechanism, ir::ModeMechanism::Implied)
         || !announcement.targets.is_empty()
         || !program.instructions.is_empty()
+        || !(2..=MAXIMUM_KINDS).contains(&selection.options.len())
         || !one_of_them(selection)
     {
         return None;
     }
-    let targets = [
-        targets::single_target(&first.announcement)?,
-        targets::single_target(&second.announcement)?,
-    ];
-    let kinds = targets.map(|target| {
-        (
-            targets::target_domain(target, &ir::ObjectKind::Spell, ir::EventZone::Stack),
-            targets::target_domain(
-                target,
-                &ir::ObjectKind::Permanent,
-                ir::EventZone::Battlefield,
-            ),
-        )
-    });
-    let (spell, permanent) = match kinds {
-        [(true, _), (_, true)] => (0, 1),
-        [(_, true), (true, _)] => (1, 0),
-        _ => return None,
+    let options = selection
+        .options
+        .iter()
+        .map(|mode| {
+            let target = slot(&mode.announcement)?;
+            Some((mode, target, kind(target)?))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some(join(lowering, frame, selection, &options))
+}
+
+/// The one target of an option: "target X" or "up to one target X".
+fn slot(announcement: &ir::Announcement) -> Option<&ir::TargetSpec> {
+    let [target] = announcement.targets.as_slice() else {
+        return None;
     };
-    let modes = [first, second];
-    Some(join(
-        lowering,
-        frame,
-        selection,
-        (modes[spell], targets[spell]),
-        (modes[permanent], targets[permanent]),
-    ))
+    let one = |count: &ir::Expr| matches!(count, ir::Expr::Constant(1));
+    let counted = match &target.count {
+        ir::Count::Exactly(count) | ir::Count::UpTo(count) => one(count),
+        ir::Count::AnyNumber
+        | ir::Count::AtLeast(_)
+        | ir::Count::Between { .. }
+        | ir::Count::AsManyAsCan(_)
+        | ir::Count::PerPlayer { .. }
+        | ir::Count::All => false,
+    };
+    (announcement.modes.is_none()
+        && target.slot.0 == 0
+        && target.distribute.is_none()
+        && target.constraints.is_empty()
+        && target.chooser.is_none()
+        && target.players.is_none()
+        && counted)
+        .then_some(target)
+}
+
+fn kind(target: &ir::TargetSpec) -> Option<Kind> {
+    [
+        (Kind::Spell, ir::ObjectKind::Spell, ir::EventZone::Stack),
+        (
+            Kind::Permanent,
+            ir::ObjectKind::Permanent,
+            ir::EventZone::Battlefield,
+        ),
+        (
+            Kind::GraveyardCard,
+            ir::ObjectKind::Card,
+            ir::EventZone::Graveyard,
+        ),
+        (Kind::ExiledCard, ir::ObjectKind::Card, ir::EventZone::Exile),
+    ]
+    .into_iter()
+    .find(|(_, object, zone)| targets::target_domain(target, object, zone.clone()))
+    .map(|(kind, ..)| kind)
 }
 
 /// `None` is an announcement of another shape.
@@ -94,8 +133,14 @@ pub(super) fn lower_union(
         lowering,
         frame,
         announcement,
-        (&spell, &spell.announcement.targets[0]),
-        (&permanent, &permanent.announcement.targets[0]),
+        &[
+            (&spell, &spell.announcement.targets[0], Kind::Spell),
+            (
+                &permanent,
+                &permanent.announcement.targets[0],
+                Kind::Permanent,
+            ),
+        ],
     ))
 }
 
@@ -185,86 +230,114 @@ fn join<N: serde::Serialize>(
     lowering: &mut Lowering,
     frame: Frame,
     node: &N,
-    (spell_mode, spell_target): (&ir::Mode, &ir::TargetSpec),
-    (permanent_mode, permanent_target): (&ir::Mode, &ir::TargetSpec),
+    options: &[(&ir::Mode, &ir::TargetSpec, Kind)],
 ) -> Lowered<NodeBody> {
-    let mut spell = lower_mode(lowering, frame, spell_mode)?;
-    let mut permanent = lower_mode(lowering, frame, permanent_mode)?;
-    let (spell_predicate, spell_inputs) = predicate(lowering, spell_target)?;
-    let (permanent_predicate, permanent_inputs) = predicate(lowering, permanent_target)?;
-    // The catalog admits a spell predicate that reads recorded qualities
-    // alone.
-    if !filter::spell_quality(&spell_predicate) || filter::reads_adventure(&spell_predicate) {
-        return Err(lowering.refuse(
-            "TargetSpec",
-            spell_target,
-            NodeCapability::Engine("target predicate"),
-        ));
+    let mut bodies = Vec::with_capacity(options.len());
+    for (mode, _, _) in options {
+        bodies.push(lower_mode(lowering, frame, mode)?);
     }
-    let inputs = if spell_inputs.is_empty() || spell_inputs == permanent_inputs {
-        permanent_inputs
-    } else if permanent_inputs.is_empty() {
-        spell_inputs
-    } else {
-        return Err(lowering.refuse(
-            "TargetSpec",
-            node,
-            NodeCapability::Engine("different operands for each kind of one target"),
-        ));
-    };
-    let (Some(spell_spec), Some(permanent_spec)) = (spell.targets.pop(), permanent.targets.pop())
-    else {
-        return Err(lowering.refuse(
-            "TargetSpec",
-            node,
-            NodeCapability::Engine("one target slot over two kinds of object"),
-        ));
-    };
-    let union = TargetSpecPredicate::SpellOrPermanentMatching {
-        spell: Box::new(spell_predicate),
-        permanent: Box::new(permanent_predicate),
-        inputs,
-    };
-    let mut joined = spell_spec.clone();
-    joined.predicate = union.clone();
-    let mut other = permanent_spec;
-    other.predicate = union;
-    // Both modes must have lowered to one program over one target.
-    if joined != other || spell != permanent || !permanent.targets.is_empty() {
+    let mut kinds = Vec::with_capacity(options.len());
+    let mut inputs = Vec::new();
+    for (_, target, kind) in options {
+        let (domain, predicate, own) = predicate(lowering, target, *kind)?;
+        if !own.is_empty() {
+            if !inputs.is_empty() && inputs != own {
+                return Err(lowering.refuse(
+                    "TargetSpec",
+                    node,
+                    NodeCapability::Engine("different operands for each kind of one target"),
+                ));
+            }
+            inputs = own;
+        }
+        if kinds.iter().any(|(earlier, _)| *earlier == domain) {
+            return Err(lowering.refuse(
+                "TargetSpec",
+                node,
+                NodeCapability::Engine("one target slot over two kinds of object"),
+            ));
+        }
+        kinds.push((domain, predicate));
+    }
+    let union = TargetSpecPredicate::KindsMatching { kinds, inputs };
+    // Each option must have lowered to one program over one target.
+    let mut joined = None;
+    for body in &mut bodies {
+        let (Some(mut spec), true) = (body.targets.pop(), body.targets.is_empty()) else {
+            return Err(lowering.refuse(
+                "TargetSpec",
+                node,
+                NodeCapability::Engine("one target slot over two kinds of object"),
+            ));
+        };
+        spec.predicate = union.clone();
+        if joined.get_or_insert_with(|| spec.clone()) != &spec {
+            return Err(lowering.refuse(
+                "TargetSpec",
+                node,
+                NodeCapability::Engine("a different operation for each kind of one target"),
+            ));
+        }
+    }
+    let first = bodies.swap_remove(0);
+    if bodies.iter().any(|body| *body != first) {
         return Err(lowering.refuse(
             "TargetSpec",
             node,
             NodeCapability::Engine("a different operation for each kind of one target"),
         ));
     }
-    permanent.targets.push(joined);
-    Ok(permanent)
+    let mut result = first;
+    result.targets.extend(joined);
+    Ok(result)
 }
 
-/// The predicate of one kind, and the values its atoms read.
+/// The domain and the predicate of one kind, and the values its atoms read.
 fn predicate(
     lowering: &mut Lowering,
     target: &ir::TargetSpec,
-) -> Lowered<(ObjectPredicate, Vec<crate::TargetSpecPredicateInput>)> {
+    kind: Kind,
+) -> Lowered<(
+    Domain,
+    ObjectPredicate,
+    Vec<crate::TargetSpecPredicateInput>,
+)> {
     let lowered = filter::lower_target_reading(
         lowering,
         &mut Scope::default(),
         targets::target_reads(&target.kind),
         &target.filter,
     )?;
+    let zone = lowered.zone;
     let inputs = targets::target_inputs(lowered.inputs);
-    let (None, Some(inputs)) = (lowered.zone, inputs) else {
+    // A filter that adds no condition accepts every object of its kind.
+    let predicate = lowered
+        .predicate
+        .unwrap_or_else(|| ObjectPredicate::All(Vec::new()));
+    let domain = match (kind, zone) {
+        // The catalog admits a spell predicate that reads recorded
+        // qualities alone.
+        (Kind::Spell, None)
+            if filter::spell_quality(&predicate) && !filter::reads_adventure(&predicate) =>
+        {
+            Some(Domain::Spell)
+        }
+        (Kind::Permanent, None) => Some(Domain::Permanent),
+        (Kind::GraveyardCard, None | Some(CardZone::AnyGraveyard)) => Some(Domain::Graveyard),
+        (Kind::GraveyardCard, Some(CardZone::YourGraveyard)) => Some(Domain::ControllerGraveyard),
+        (Kind::ExiledCard, None | Some(CardZone::Exile))
+            if targets::face_down_card_fails(&predicate) =>
+        {
+            Some(Domain::Exile)
+        }
+        (Kind::Spell | Kind::Permanent | Kind::GraveyardCard | Kind::ExiledCard, _) => None,
+    };
+    let (Some(domain), Some(inputs)) = (domain, inputs) else {
         return Err(lowering.refuse(
             "TargetSpec",
             target,
             NodeCapability::Engine("target predicate"),
         ));
     };
-    // A filter that adds no condition accepts every object of its kind.
-    Ok((
-        lowered
-            .predicate
-            .unwrap_or_else(|| ObjectPredicate::All(Vec::new())),
-        inputs,
-    ))
+    Ok((domain, predicate, inputs))
 }

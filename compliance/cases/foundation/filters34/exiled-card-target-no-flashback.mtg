@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.filters34.exiled_card_target_no_flashback";
+case = "An exiled card without flashback is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["115.2", "601.2c"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "8ab99b5e-c9e0-45c2-8df2-864ab0ad1caf" as $rep { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gone { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $rep targeting $gone;
+}

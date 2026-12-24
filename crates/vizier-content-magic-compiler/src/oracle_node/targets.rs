@@ -1290,6 +1290,8 @@ pub(super) fn target_reads(kind: &ir::TargetKind) -> filter::Reads {
         names: true,
         card_subtypes: card || on_stack,
         arrivals: graveyard,
+        exile: matches!(kind, ir::TargetKind::Object(domain)
+            if domain.kind == ir::ObjectKind::Card && domain.zones == [ir::EventZone::Exile]),
         stack: on_stack,
         on_stack,
         spell_or_permanent: either,
@@ -1414,7 +1416,7 @@ fn lower_target(
                 ValueType::Target,
                 crate::compiler_zone_move::nonland_permanent_predicate(),
             ))
-        } else if graveyard || predicate.zone.is_some() {
+        } else if graveyard || predicate.zone.is_some() || exiled_card(target) {
             card_predicate(target, predicate)
         } else if let Some(kinds) = ability_kinds(&target.kind)
             && target.players.is_none()
@@ -1791,6 +1793,41 @@ fn lower_count(
         })
 }
 
+/// A target that names a card in exile.
+fn exiled_card(target: &ir::TargetSpec) -> bool {
+    matches!(&target.kind, ir::TargetKind::Object(domain)
+        if domain.kind == ir::ObjectKind::Card && domain.zones == [ir::EventZone::Exile])
+}
+
+/// A card that is face down in exile has no characteristics (rule 406.3),
+/// and the engine's exile domain holds only face-up cards. So the predicate
+/// must be one that no face-down card passes.
+pub(super) fn face_down_card_fails(predicate: &ObjectPredicate) -> bool {
+    if let ObjectPredicate::All(members) = predicate {
+        return members.iter().any(face_down_card_fails);
+    }
+    if let ObjectPredicate::Any(members) = predicate {
+        return !members.is_empty() && members.iter().all(face_down_card_fails);
+    }
+    if let ObjectPredicate::Not(inner) = predicate {
+        return matches!(
+            inner.as_ref(),
+            ObjectPredicate::State(vizier_rules::ObjectStateFact::FaceDown)
+        );
+    }
+    matches!(
+        predicate,
+        ObjectPredicate::CardTypes(_)
+            | ObjectPredicate::Supertype(_)
+            | ObjectPredicate::Subtype(_)
+            | ObjectPredicate::Colors(_)
+            | ObjectPredicate::Keyword(_)
+            | ObjectPredicate::KeywordFamily(_)
+            | ObjectPredicate::CardName(_)
+            | ObjectPredicate::State(vizier_rules::ObjectStateFact::Suspended)
+    )
+}
+
 /// The catalog predicate of a target card in a graveyard (rule 115.1:
 /// a target is an object in a zone, and a card in a graveyard is one).
 /// "Target creature card in your graveyard" is a card of those types in the
@@ -1801,6 +1838,14 @@ fn card_predicate(
     target: &ir::TargetSpec,
     filter: Filter,
 ) -> Option<(ValueType, TargetSpecPredicate)> {
+    if exiled_card(target) {
+        let known = filter.predicate.as_ref().is_some_and(face_down_card_fails);
+        return (target.players.is_none()
+            && matches!(filter.zone, None | Some(CardZone::Exile))
+            && known)
+            .then(|| matching(vizier_content_magic::TargetObjectDomain::Exile, filter))
+            .flatten();
+    }
     let zone = filter.zone.unwrap_or(CardZone::AnyGraveyard);
     let ir::TargetKind::Object(domain) = &target.kind else {
         return None;

@@ -1050,7 +1050,7 @@ pub fn lower_objects(
     } = objects
         && (matches!(zone, ir::EventZone::Exile) || matches!(zone, ir::EventZone::Battlefield))
     {
-        return in_named_zone(lowering, scope, objects, inner, zone);
+        return in_named_zone(lowering, scope, inner, zone);
     }
     if let Some(top) = super::take::lower(lowering, scope, objects) {
         return top;
@@ -1201,7 +1201,6 @@ pub fn lower_objects(
 fn in_named_zone(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    objects: &ir::ObjectSet,
     inner: &ir::ObjectSet,
     zone: &ir::EventZone,
 ) -> Lowered<Objects> {
@@ -1226,14 +1225,12 @@ fn in_named_zone(
         let outer = scope.zone_restriction.replace(zone.clone());
         let inner = lower_objects(lowering, scope, inner);
         scope.zone_restriction = outer;
-        let Objects::Set(set, bound) = inner? else {
-            return Err(lowering.refuse(
-                "ObjectSet",
-                objects,
-                NodeCapability::Engine("zone filter on a set of one object"),
-            ));
-        };
-        (set, bound)
+        match inner? {
+            Objects::Set(set, bound) => (set, bound),
+            // "That card, if it is still in exile": one object is a set of
+            // one, which the zone can leave empty.
+            Objects::One(one) => (super::union_sets::one_member(scope, one), 1),
+        }
     };
     let kind = if matches!(zone, ir::EventZone::Exile) {
         RegionKind::Exile

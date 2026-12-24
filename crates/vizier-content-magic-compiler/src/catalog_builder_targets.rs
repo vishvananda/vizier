@@ -235,13 +235,8 @@ fn lower_standard_target(
                 inner: Box::new(target_predicate_reading(registries, inner, values)?),
             }
         }
-        TargetSpecPredicate::SpellOrPermanentMatching {
-            spell,
-            permanent,
-            inputs,
-        } => TargetPredicate::SpellOrPermanentMatching {
-            spell: spell.clone(),
-            permanent: permanent.clone(),
+        TargetSpecPredicate::KindsMatching { kinds, inputs } => TargetPredicate::KindsMatching {
+            kinds: kinds.clone(),
             inputs: target_inputs(registries, inputs, values)?,
         },
         TargetSpecPredicate::ObjectMatching {

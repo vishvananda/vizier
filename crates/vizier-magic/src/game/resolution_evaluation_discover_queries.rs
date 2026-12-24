@@ -145,7 +145,7 @@ impl<'a> Queries<'a> {
             | TargetPredicate::WhiteEnchantmentWithoutCumulativeUpkeep
             | TargetPredicate::PermanentWithoutKeyword { .. }
             | TargetPredicate::ObjectMatching { .. }
-            | TargetPredicate::SpellOrPermanentMatching { .. }
+            | TargetPredicate::KindsMatching { .. }
             | TargetPredicate::SourceControllerPermanentTypes(_)
             | TargetPredicate::PermanentAttachedToTypes { .. }
             | TargetPredicate::PermanentTypesMatchingTarget { .. }

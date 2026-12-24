@@ -188,7 +188,7 @@ fn one_slot_over_a_spell_and_a_permanent_keeps_a_predicate_for_each() {
                 .iter()
                 .any(|ability| ability.spec.targets.iter().any(|target| matches!(
                     target.predicate,
-                    crate::TargetSpecPredicate::SpellOrPermanentMatching { .. }
+                    crate::TargetSpecPredicate::KindsMatching { .. }
                 ))),
             "{text}"
         );

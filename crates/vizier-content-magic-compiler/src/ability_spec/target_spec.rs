@@ -175,7 +175,7 @@ impl TargetSpecPredicate {
             }
         }
         let inputs = if let Self::ObjectMatching { inputs, .. }
-        | Self::SpellOrPermanentMatching { inputs, .. } = predicate
+        | Self::KindsMatching { inputs, .. } = predicate
         {
             inputs.as_slice()
         } else if let Self::StackObject {
@@ -227,10 +227,12 @@ pub enum TargetSpecPredicate {
         predicate: vizier_rules::ObjectPredicate,
         inputs: Vec<TargetSpecPredicateInput>,
     },
-    /// One target over a spell and a permanent, each with its own predicate.
-    SpellOrPermanentMatching {
-        spell: Box<vizier_rules::ObjectPredicate>,
-        permanent: Box<vizier_rules::ObjectPredicate>,
+    /// One target over several kinds of object, each with its own predicate.
+    KindsMatching {
+        kinds: Vec<(
+            vizier_content_magic::TargetObjectDomain,
+            vizier_rules::ObjectPredicate,
+        )>,
         inputs: Vec<TargetSpecPredicateInput>,
     },
     Any,

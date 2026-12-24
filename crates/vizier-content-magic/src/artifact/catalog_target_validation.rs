@@ -110,24 +110,37 @@ fn tests_a_player(program: &vizier_rules::Program) -> bool {
     program.kind == ProgramKind::TriggerCondition && program.captures.is_empty() && parameters
 }
 
-/// Admit an object predicate the engine evaluates for a target. It reads
-/// each input by position with the input's type, names registered subtypes,
-/// and uses only supertypes, keywords and colors the evaluator knows.
-/// The two predicates of one target over two kinds. An empty conjunction
-/// accepts every object of its kind, and an input can belong to one kind
-/// alone, so the two are checked as one predicate.
-fn validate_two_kinds(
-    spell: &vizier_rules::ObjectPredicate,
-    permanent: &vizier_rules::ObjectPredicate,
+/// Two to four kinds, each of another domain. A kind with no condition
+/// accepts every object of its domain.
+fn validate_kinds(
+    kinds: &[(crate::TargetObjectDomain, vizier_rules::ObjectPredicate)],
     inputs: &[crate::TargetPredicateInput],
     subtype_count: usize,
 ) -> Result<(), ArtifactError> {
+    use crate::TargetObjectDomain as Domain;
     use vizier_rules::ObjectPredicate;
+    let domains = kinds.iter().enumerate().all(|(index, (domain, _))| {
+        matches!(
+            domain,
+            Domain::Permanent
+                | Domain::Spell
+                | Domain::Graveyard
+                | Domain::ControllerGraveyard
+                | Domain::Exile
+        ) && kinds[..index].iter().all(|(earlier, _)| earlier != domain)
+    });
+    let both_graveyards = kinds.iter().any(|(domain, _)| *domain == Domain::Graveyard)
+        && kinds
+            .iter()
+            .any(|(domain, _)| *domain == Domain::ControllerGraveyard);
+    if !(2..=4).contains(&kinds.len()) || !domains || both_graveyards {
+        return Err(ArtifactError::InvalidReference);
+    }
     let every = ObjectPredicate::All(Vec::new());
-    let members = [spell, permanent]
-        .into_iter()
-        .filter(|predicate| **predicate != every)
-        .cloned()
+    let members = kinds
+        .iter()
+        .filter(|(_, predicate)| *predicate != every)
+        .map(|(_, predicate)| predicate.clone())
         .collect::<Vec<_>>();
     if members.is_empty() {
         return if inputs.is_empty() {
@@ -352,12 +365,8 @@ fn validate_target_predicate_order(
                 validate_matching_predicate(predicate, inputs, subtype_count)?;
                 (None, false)
             }
-            TargetPredicate::SpellOrPermanentMatching {
-                spell,
-                permanent,
-                inputs,
-            } => {
-                validate_two_kinds(spell, permanent, inputs, subtype_count)?;
+            TargetPredicate::KindsMatching { kinds, inputs } => {
+                validate_kinds(kinds, inputs, subtype_count)?;
                 (None, false)
             }
             TargetPredicate::StackObject(filter) => {

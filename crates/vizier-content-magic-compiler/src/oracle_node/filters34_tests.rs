@@ -335,3 +335,51 @@ fn an_attack_trigger_asks_what_is_attached_to_the_attacker() {
         );
     }
 }
+
+/// Rule 115.1: one target slot can hold several kinds of object, each with
+/// its own predicate.
+#[test]
+fn one_target_holds_several_kinds_of_object() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Choose one —\n• Destroy target artifact.\n• Remove two time counters from target permanent or suspended card.",
+        ),
+        (
+            "Planeswalker",
+            "−6: Choose target artifact card in a graveyard or artifact on the battlefield. Create three tokens that are copies of it.",
+        ),
+        (
+            "Instant",
+            "The owner of target spell, nonland permanent, or card in a graveyard puts it on their choice of the top or bottom of their library.",
+        ),
+        (
+            "Sorcery",
+            "Return target exiled card with flashback you own to your hand.",
+        ),
+        (
+            "Instant",
+            "Put target face-up exiled card into its owner's graveyard.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+/// Rule 406.3: a face-down card in exile has no characteristics. A target
+/// in exile is read only when no such card can satisfy its predicate.
+#[test]
+fn an_exiled_target_needs_a_characteristic() {
+    use super::targets::face_down_card_fails as fails;
+    use vizier_rules::{ObjectPredicate as P, ObjectStateFact as S};
+    let creature = P::CardTypes(crate::PermanentType::Creature.runtime_bit());
+    assert!(fails(&creature));
+    assert!(fails(&P::State(S::Suspended)));
+    assert!(fails(&P::Not(Box::new(P::State(S::FaceDown)))));
+    assert!(fails(&P::All(vec![P::OwnedBy(0), creature.clone()])));
+    // Ownership alone also accepts a face-down card.
+    assert!(!fails(&P::OwnedBy(0)));
+    assert!(!fails(&P::All(Vec::new())));
+    assert!(!fails(&P::Any(vec![creature.clone(), P::OwnedBy(0)])));
+    assert!(!fails(&P::Not(Box::new(creature))));
+}

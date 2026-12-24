@@ -974,24 +974,22 @@ impl TargetSpecPredicate {
                 matching: Some(matching),
                 ..
             } => matching.subtypes().collect(),
-            Self::ObjectMatching { inputs, .. } | Self::SpellOrPermanentMatching { inputs, .. } => {
-                inputs
-                    .iter()
-                    .filter_map(|input| match input {
-                        crate::TargetSpecPredicateInput::Subtype(subtype) => Some(subtype.as_str()),
-                        crate::TargetSpecPredicateInput::Controller
-                        | crate::TargetSpecPredicateInput::Source
-                        | crate::TargetSpecPredicateInput::ChosenX
-                        | crate::TargetSpecPredicateInput::Counted(_)
-                        | crate::TargetSpecPredicateInput::EventPlayer
-                        | crate::TargetSpecPredicateInput::SourceSuccessor
-                        | crate::TargetSpecPredicateInput::DefendingPlayer
-                        | crate::TargetSpecPredicateInput::ActivePlayer
-                        | crate::TargetSpecPredicateInput::EventObject(_)
-                        | crate::TargetSpecPredicateInput::EventAmount => None,
-                    })
-                    .collect()
-            }
+            Self::ObjectMatching { inputs, .. } | Self::KindsMatching { inputs, .. } => inputs
+                .iter()
+                .filter_map(|input| match input {
+                    crate::TargetSpecPredicateInput::Subtype(subtype) => Some(subtype.as_str()),
+                    crate::TargetSpecPredicateInput::Controller
+                    | crate::TargetSpecPredicateInput::Source
+                    | crate::TargetSpecPredicateInput::ChosenX
+                    | crate::TargetSpecPredicateInput::Counted(_)
+                    | crate::TargetSpecPredicateInput::EventPlayer
+                    | crate::TargetSpecPredicateInput::SourceSuccessor
+                    | crate::TargetSpecPredicateInput::DefendingPlayer
+                    | crate::TargetSpecPredicateInput::ActivePlayer
+                    | crate::TargetSpecPredicateInput::EventObject(_)
+                    | crate::TargetSpecPredicateInput::EventAmount => None,
+                })
+                .collect(),
             Self::SpellSubtypes(subtypes)
             | Self::PermanentSubtypes(subtypes)
             | Self::PermanentTypesOrSubtypes { subtypes, .. }

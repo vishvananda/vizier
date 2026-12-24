@@ -70,7 +70,7 @@ fn append_target_phrase(
         // A node-lowered ability prints its display template instead.
         TargetPredicate::ObjectMatching { .. }
         | TargetPredicate::PlayerHolding { .. }
-        | TargetPredicate::SpellOrPermanentMatching { .. } => {
+        | TargetPredicate::KindsMatching { .. } => {
             return Err(RulesTextErrorKind::InvalidProgramShape("object predicate target"));
         }
         TargetPredicate::Any => output.text("any target"),

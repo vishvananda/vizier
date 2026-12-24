@@ -413,18 +413,13 @@ pub(super) fn target_matches_with_context<'a>(
             *object,
             filter,
         )
-    } else if let TargetPredicate::SpellOrPermanentMatching {
-        spell,
-        permanent,
-        inputs,
-    } = predicate
-    {
-        matches!(target, crate::state::TargetRef::Object(object) if spell_or_permanent_matches(
+    } else if let TargetPredicate::KindsMatching { kinds, inputs } = predicate {
+        matches!(target, crate::state::TargetRef::Object(object) if kinds_match(
             engine,
             (source_controller, context.observation.event_player()),
             Some(source),
             *object,
-            (spell, permanent, inputs),
+            (kinds, inputs),
             &super::text_words::substitutions(engine, source),
         ))
     } else {
@@ -628,6 +623,7 @@ fn domain_admits_player(
         | TargetObjectDomain::Spell
         | TargetObjectDomain::SpellOrPermanent
         | TargetObjectDomain::ExiledWithSource
+        | TargetObjectDomain::Exile
         | TargetObjectDomain::CommanderIdentity => false,
     }
 }
@@ -686,6 +682,7 @@ fn target_object_matches_for_event(
         TargetObjectDomain::ExiledWithSource => source
             .and_then(|source| super::evaluator::RuntimeQueries::cards_exiled_with(&engine, source))
             .is_some_and(|cards| cards.contains(&crate::state::ObjectReference::Live(object))),
+        TargetObjectDomain::Exile => face_up_exiled_card(engine, object),
         // A color identity is no set of targets.
         TargetObjectDomain::CommanderIdentity => false,
     };
@@ -703,38 +700,50 @@ fn target_object_matches_for_event(
     )
 }
 
-/// One target over two kinds of object: a spell satisfies the spell's
-/// predicate and every other object the permanent's (rule 115.1).
-fn spell_or_permanent_matches(
+/// One target over several kinds of object: the object is of the domain of
+/// one kind and satisfies that kind's predicate (rule 115.1). The kinds are
+/// at most four.
+fn kinds_match(
     engine: RulesQuery<'_>,
     (controller, event_player): (PlayerId, Option<PlayerId>),
     source: Option<&crate::state::ObjectReference>,
     object: vizier_core::ObjectId,
-    (spell, permanent, inputs): (
-        &vizier_rules::ObjectPredicate,
-        &vizier_rules::ObjectPredicate,
+    (kinds, inputs): (
+        &[(
+            vizier_content_magic::TargetObjectDomain,
+            vizier_rules::ObjectPredicate,
+        )],
         &[vizier_content_magic::TargetPredicateInput],
     ),
     substitutions: &[crate::state::TextWordSubstitution],
 ) -> bool {
-    use vizier_content_magic::TargetObjectDomain;
-    let on_stack = engine
-        .object(object)
-        .is_some_and(|state| matches!(state.role, ObjectRole::Spell(_)));
-    let domain = if on_stack {
-        (TargetObjectDomain::Spell, spell, inputs)
-    } else {
-        (TargetObjectDomain::Permanent, permanent, inputs)
-    };
-    target_object_matches_for_event(
-        engine,
-        controller,
-        event_player,
-        source,
-        object,
-        domain,
-        substitutions,
-    )
+    kinds.iter().any(|(domain, predicate)| {
+        target_object_matches_for_event(
+            engine,
+            controller,
+            event_player,
+            source,
+            object,
+            (*domain, predicate, inputs),
+            substitutions,
+        )
+    })
+}
+
+/// A card that is face down in exile has no characteristics (rule 406.3).
+fn face_up_exiled_card(engine: RulesQuery<'_>, object: vizier_core::ObjectId) -> bool {
+    engine.object(object).is_some_and(|state| {
+        matches!(state.role, ObjectRole::ZoneCard)
+            && engine
+                .active_game()
+                .regions
+                .get(state.location.region)
+                .is_some_and(|region| region.kind == crate::state::ZoneKind::Exile)
+            && state
+                .representation
+                .card_like()
+                .is_some_and(|card| card.face.face_down.is_none())
+    })
 }
 
 /// Whether an object satisfies a predicate whose inputs name the ability's
@@ -927,18 +936,14 @@ pub(super) fn predicate_matches<'a>(
             &[],
         ),
         (
-            TargetPredicate::SpellOrPermanentMatching {
-                spell,
-                permanent,
-                inputs,
-            },
+            TargetPredicate::KindsMatching { kinds, inputs },
             crate::state::TargetRef::Object(object),
-        ) => spell_or_permanent_matches(
+        ) => kinds_match(
             engine,
             (source_controller, None),
             None,
             *object,
-            (spell, permanent, inputs),
+            (kinds, inputs),
             &[],
         ),
         (TargetPredicate::ActivatedOrTriggeredAbility, crate::state::TargetRef::Object(object)) => {

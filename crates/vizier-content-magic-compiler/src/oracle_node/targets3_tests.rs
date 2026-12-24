@@ -162,7 +162,7 @@ fn one_target_can_be_a_spell_or_a_permanent() {
             TargetSpecPredicate::ObjectMatching {
                 domain: TargetObjectDomain::SpellOrPermanent,
                 ..
-            } | TargetSpecPredicate::SpellOrPermanentMatching { .. }
+            } | TargetSpecPredicate::KindsMatching { .. }
         )
     });
     assert!(found);

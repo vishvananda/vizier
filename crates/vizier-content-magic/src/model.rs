@@ -759,6 +759,8 @@ pub enum TargetObjectDomain {
     /// The color identity of the controller's commanders (rule 903.4). It
     /// names no object; only a mana color choice reads it.
     CommanderIdentity,
+    /// A face-up card in exile (rules 115.2 and 406.3).
+    Exile,
 }
 
 impl TargetObjectDomain {
@@ -775,6 +777,7 @@ impl TargetObjectDomain {
             Self::PermanentOrOpponent => 102,
             Self::ExiledWithSource => 106,
             Self::CommanderIdentity => 107,
+            Self::Exile => 111,
         }
     }
 
@@ -790,6 +793,7 @@ impl TargetObjectDomain {
             102 => Some(Self::PermanentOrOpponent),
             106 => Some(Self::ExiledWithSource),
             107 => Some(Self::CommanderIdentity),
+            111 => Some(Self::Exile),
             _ => None,
         }
     }
@@ -863,12 +867,12 @@ pub enum TargetPredicate {
         predicate: vizier_rules::ObjectPredicate,
         inputs: Vec<TargetPredicateInput>,
     },
-    /// "Target spell or nonland permanent": one target over two kinds of
-    /// object (rule 115.1), each of which satisfies its own predicate. Input
-    /// atoms of both read `inputs` by position.
-    SpellOrPermanentMatching {
-        spell: Box<vizier_rules::ObjectPredicate>,
-        permanent: Box<vizier_rules::ObjectPredicate>,
+    /// "Target spell or nonland permanent", "target permanent or suspended
+    /// card": one target over several kinds of object (rule 115.1). An object
+    /// is legal when it is of the domain of one kind and satisfies that
+    /// kind's predicate. Input atoms of all kinds read `inputs` by position.
+    KindsMatching {
+        kinds: Vec<(crate::TargetObjectDomain, vizier_rules::ObjectPredicate)>,
         inputs: Vec<TargetPredicateInput>,
     },
     Any,

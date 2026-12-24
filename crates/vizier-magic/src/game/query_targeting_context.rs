@@ -49,7 +49,7 @@ fn targets_read_event(ability: &vizier_content_magic::AbilityDefinition) -> bool
             predicate = inner;
         }
         let (TargetPredicate::ObjectMatching { inputs, .. }
-        | TargetPredicate::SpellOrPermanentMatching { inputs, .. }) = predicate
+        | TargetPredicate::KindsMatching { inputs, .. }) = predicate
         else {
             return false;
         };

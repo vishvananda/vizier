@@ -299,6 +299,44 @@ impl RulesQuery<'_> {
         self.attached_object(*aura)
     }
 
+    /// The objects of the zones that a domain names. The domains of one
+    /// predicate name each zone once.
+    fn push_domain_candidates(
+        &self,
+        domain: vizier_content_magic::TargetObjectDomain,
+        controller: PlayerId,
+        candidates: &mut Vec<Target>,
+    ) {
+        use vizier_content_magic::TargetObjectDomain as Domain;
+        let mut zone = |kind, player| {
+            candidates.extend(
+                self.objects_in(self.location(kind, player))
+                    .iter()
+                    .copied()
+                    .map(Target::Object),
+            );
+        };
+        match domain {
+            Domain::Permanent => zone(ZoneKind::Battlefield, None),
+            Domain::Exile => zone(ZoneKind::Exile, None),
+            Domain::ControllerGraveyard => zone(ZoneKind::Graveyard, Some(controller)),
+            Domain::Graveyard => {
+                for player in self.active_game().player_ring.iter().copied() {
+                    zone(ZoneKind::Graveyard, Some(player));
+                }
+            }
+            Domain::Spell => {
+                candidates.extend(self.stack_objects().iter().copied().map(Target::Object));
+            }
+            // No kind of a union names these.
+            Domain::SpellOrPermanent
+            | Domain::PermanentOrPlayer
+            | Domain::PermanentOrOpponent
+            | Domain::ExiledWithSource
+            | Domain::CommanderIdentity => {}
+        }
+    }
+
     pub(super) fn targets_for_predicate(
         &self,
         predicate: &TargetPredicate,
@@ -345,6 +383,19 @@ impl RulesQuery<'_> {
                             .copied()
                             .map(Target::Object),
                     );
+                }
+            }
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Exile,
+                ..
+            } => self.push_domain_candidates(
+                vizier_content_magic::TargetObjectDomain::Exile,
+                source_controller,
+                &mut candidates,
+            ),
+            TargetPredicate::KindsMatching { kinds, .. } => {
+                for (domain, _) in kinds {
+                    self.push_domain_candidates(*domain, source_controller, &mut candidates);
                 }
             }
             TargetPredicate::AnteCard => {

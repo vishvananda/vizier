@@ -544,10 +544,13 @@ fn encode_standard_target_predicate(
             vizier_content_codec::encode_predicate(encoder, predicate)?;
             encode_target_inputs(encoder, inputs)?;
         }
-        super::TargetPredicate::SpellOrPermanentMatching { spell, permanent, inputs } => {
-            encoder.u8(98);
-            vizier_content_codec::encode_predicate(encoder, spell)?;
-            vizier_content_codec::encode_predicate(encoder, permanent)?;
+        super::TargetPredicate::KindsMatching { kinds, inputs } => {
+            encoder.u8(110);
+            encoder.u8(u8::try_from(kinds.len()).map_err(|_| ArtifactError::InvalidReference)?);
+            for (domain, predicate) in kinds {
+                encoder.u8(domain.predicate_tag());
+                vizier_content_codec::encode_predicate(encoder, predicate)?;
+            }
             encode_target_inputs(encoder, inputs)?;
         }
         super::TargetPredicate::CapturedCombatDamageGraveyardSpell => encoder.u8(78),
@@ -1091,15 +1094,14 @@ fn decode_target_predicate_leaf(
             colors: decode_mana_colors(decoder)?,
         },
         12 => super::TargetPredicate::PermanentSubtypes(decode_ids(decoder)?),
-        94..=97 | 100..=102 | 106 | 107 => super::TargetPredicate::ObjectMatching {
+        94..=97 | 100..=102 | 106 | 107 | 111 => super::TargetPredicate::ObjectMatching {
             domain: crate::TargetObjectDomain::from_predicate_tag(tag)
                 .ok_or_else(|| unknown("target_predicate", tag))?,
             predicate: vizier_content_codec::decode_predicate(decoder)?,
             inputs: decode_target_inputs(decoder)?,
         },
-        98 => super::TargetPredicate::SpellOrPermanentMatching {
-            spell: Box::new(vizier_content_codec::decode_predicate(decoder)?),
-            permanent: Box::new(vizier_content_codec::decode_predicate(decoder)?),
+        110 => super::TargetPredicate::KindsMatching {
+            kinds: decode_target_kinds(decoder)?,
             inputs: decode_target_inputs(decoder)?,
         },
         68 => super::TargetPredicate::PermanentTypesOrSubtypes {
@@ -1206,6 +1208,21 @@ fn decode_target_predicate_leaf(
         18 => super::TargetPredicate::AnteCard,
         tag => return Err(unknown("target_predicate", tag)),
     })
+}
+fn decode_target_kinds(
+    decoder: &mut Decoder<'_>,
+) -> Result<Vec<(crate::TargetObjectDomain, vizier_rules::ObjectPredicate)>, ArtifactError> {
+    let count = decoder.u8()?;
+    (0..count)
+        .map(|_| {
+            let tag = decoder.u8()?;
+            Ok((
+                crate::TargetObjectDomain::from_predicate_tag(tag)
+                    .ok_or_else(|| unknown("target_predicate_domain", tag))?,
+                vizier_content_codec::decode_predicate(decoder)?,
+            ))
+        })
+        .collect()
 }
 fn decode_permanent_characteristics(
     decoder: &mut Decoder<'_>,
