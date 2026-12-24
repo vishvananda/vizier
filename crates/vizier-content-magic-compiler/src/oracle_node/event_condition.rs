@@ -87,6 +87,7 @@ pub(super) fn filtered(
         event_object_present: false,
         live: attacking_source,
         event_spell: false,
+        source_attacked: attacking_source,
     };
     // "During their turn" of an event that only you can cause is your turn.
     // The condition then reads no value of the event.
@@ -153,6 +154,7 @@ pub(super) fn state(lowering: &mut Lowering, condition: &ir::Condition) -> Lower
         event_object_present: false,
         live: false,
         event_spell: false,
+        source_attacked: false,
     };
     let mut program = lowering.field("condition", |lowering| {
         condition_frame::lower(lowering, condition, frame)

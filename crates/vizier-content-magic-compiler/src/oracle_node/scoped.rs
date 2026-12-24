@@ -1072,6 +1072,7 @@ fn read_program(
             event_object_present: false,
             live: true,
             event_spell: false,
+            source_attacked: false,
         },
     )?;
     if admits(&program) {

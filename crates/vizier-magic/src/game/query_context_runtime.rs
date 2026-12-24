@@ -1358,18 +1358,15 @@ impl RuntimeQueries for RulesQuery<'_> {
                         .collect::<BTreeSet<_>>()
                 }
             },
-            // Rule 508.5. An object that is not attacking has no defending
-            // player, so the set is empty.
+            // Rules 508.5 and 508.5a. An object that is not attacking has no
+            // defending player, so the set is empty. An attacker that left
+            // combat keeps the one it attacked.
             vizier_rules::ObjectRelationKind::DefendingPlayerPermanents => {
-                let ObjectReference::Live(attacker) = object else {
-                    return Some(Vec::new());
-                };
-                let defender = self.active_flow().combat.as_ref().and_then(|combat| {
-                    combat
-                        .attackers
-                        .iter()
-                        .find(|entry| entry.attacker == *attacker)
-                        .map(|entry| entry.defending_player)
+                let defender = self.active_flow().combat.as_ref().and_then(|_| {
+                    match self.object_player(vizier_rules::QueryKind::DefendingPlayer, object) {
+                        RuntimeLookup::Present(player) => Some(player),
+                        RuntimeLookup::Absent | RuntimeLookup::Unavailable => None,
+                    }
                 });
                 match defender {
                     Some(defender) => self

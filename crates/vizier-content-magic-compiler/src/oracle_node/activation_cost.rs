@@ -32,6 +32,7 @@ const FRAME: Frame = Frame {
     event_object_present: false,
     live: true,
     event_spell: false,
+    source_attacked: false,
 };
 
 /// The printed generic mana, and what it is multiplied by.

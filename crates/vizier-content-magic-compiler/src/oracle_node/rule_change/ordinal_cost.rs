@@ -20,6 +20,7 @@ const FRAME: Frame = Frame {
     event_object: false,
     event_object_present: false,
     event_spell: false,
+    source_attacked: false,
     live: true,
 };
 

@@ -147,6 +147,7 @@ pub(super) fn program(
             event_object_present: false,
             live: false,
             event_spell: false,
+            source_attacked: false,
         },
     )
 }

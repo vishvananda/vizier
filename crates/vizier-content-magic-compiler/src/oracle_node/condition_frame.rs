@@ -10,8 +10,8 @@
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::EventRole;
 use vizier_rules::{
-    ObjectPredicate, ObjectStateFact, Operation, Program, ProgramKind, QueryKind, Register,
-    ValueType,
+    ObjectPredicate, ObjectRelationKind, ObjectStateFact, Operation, Program, ProgramKind,
+    QueryKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{Bindings, EventAmount, EventPlayer, Scope};
@@ -47,6 +47,9 @@ pub(super) struct Frame {
     pub live: bool,
     /// The event is a cast, and the trigger keeps the mana spent on the spell.
     pub event_spell: bool,
+    /// Each event is an attack by the source, so the source has a defending
+    /// player for this condition even after it leaves combat (rule 508.5a).
+    pub source_attacked: bool,
 }
 
 impl Frame {
@@ -257,7 +260,7 @@ fn program(
         )?;
         scope.emitter.push(Operation::Fail { code: 1 });
     } else {
-        if inverted && (counts_defender(test) || tests_top_card(test)) {
+        if inverted && (counts_defender(test) && !frame.source_attacked || tests_top_card(test)) {
             return Err(lowering.refuse(
                 "Condition",
                 condition,
@@ -456,7 +459,7 @@ fn when(
     }
     // The test that the source attacks ends the program when it fails, so
     // the count cannot be negated or be one of several ways to hold.
-    if (inverted || alternative) && counts_defender(condition) {
+    if (inverted || alternative) && counts_defender(condition) && !frame.0.source_attacked {
         return Err(lowering.refuse(
             "Condition",
             condition,
@@ -636,6 +639,12 @@ fn leaf(
 ) -> Lowered<Register> {
     // A comparison and the active player have their own owners. The other
     // readings of `flow` depend on the frame of a resolving ability.
+    if counts_defender(condition) && frame.source_attacked && source.is_some() {
+        scope.defending_player_tested = true;
+        let holds = flow::lower_condition(lowering, scope, condition);
+        scope.defending_player_tested = false;
+        return holds;
+    }
     if counts_defender(condition) {
         let Some(source) = source.filter(|_| frame.live) else {
             // A source that left combat keeps its defending player (rule
@@ -868,12 +877,33 @@ fn reads_retained_source(operations: &[Operation], source: Register) -> bool {
                 || matches!(
                     kind,
                     QueryKind::ObjectInSet
+                        // The engine keeps the declared defender with the
+                        // object (rule 508.5a).
+                        | QueryKind::DefendingPlayer
                         | QueryKind::AttachedObject
                         | QueryKind::ObjectPower
                         | QueryKind::ObjectToughness
                         | QueryKind::ObjectManaValue
                         | QueryKind::ObjectReferenceCounterCount
                 );
+        }
+        // The engine keeps the defending player of an attacker that left
+        // (rule 508.5a), so their permanents can still be selected.
+        if let Operation::Select {
+            selector: SelectorKind::RelatedObjectsOfObject,
+            inputs,
+            ..
+        } = operation
+            && let [subject, tag] = inputs[..]
+            && subject == source
+        {
+            return operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    Operation::ConstInt { out, value } if *out == tag
+                        && *value == ObjectRelationKind::DefendingPlayerPermanents.runtime_tag()
+                )
+            });
         }
         !matches!(operation, Operation::Select { inputs, .. } if inputs.contains(&source))
     })

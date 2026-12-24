@@ -287,3 +287,19 @@ fn a_power_aggregate_reads_the_creatures_of_a_set() {
     let text = "When this creature enters, draw cards equal to the greatest power among Dinosaurs you control.";
     assert_eq!(refusals("Creature — Elf", text), Vec::<String>::new());
 }
+
+/// Rule 508.5a: an attacker that left combat keeps its defending player, so
+/// the trigger can negate a count of their permanents and read their facts.
+#[test]
+fn an_attack_trigger_reads_its_defending_player() {
+    for text in [
+        "Whenever this creature attacks, if defending player controls no Walls, draw a card.",
+        "Whenever this creature attacks, if defending player is poisoned, draw a card.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Elf", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+}

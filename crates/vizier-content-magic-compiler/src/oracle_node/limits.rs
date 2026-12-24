@@ -554,6 +554,7 @@ fn condition_program(
                 // in, so the source is read as it is now.
                 live: true,
                 event_spell: false,
+                source_attacked: false,
             },
         )
     });

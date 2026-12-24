@@ -26,6 +26,7 @@ fn solve_condition(lowering: &mut Lowering, condition: &ir::Condition) -> Lowere
         event_object_present: false,
         live: false,
         event_spell: false,
+        source_attacked: false,
     };
     condition_frame::lower(lowering, condition, frame)
         .map(|program| EffectCondition::Program(Box::new(program)))

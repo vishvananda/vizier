@@ -166,6 +166,7 @@ fn caster_program(
                     step_player: false,
                     live: false,
                     event_spell: false,
+                    source_attacked: false,
                 },
             )
         })?

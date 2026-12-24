@@ -156,6 +156,7 @@ pub(super) fn per_attacker(
         // The test is one of the event, not of the resolving ability.
         event_object_present: !source,
         event_spell: false,
+        source_attacked: false,
         // The condition is tested as the attack is declared, so the attacker
         // and the source are read as they are now.
         live: true,

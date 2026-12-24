@@ -387,6 +387,7 @@ pub(super) fn count_condition(
                     event_object: false,
                     event_object_present: false,
                     event_spell: false,
+                    source_attacked: false,
                     live: false,
                 },
             )

@@ -82,6 +82,15 @@ pub(super) fn frame(trigger: Option<&NodeTrigger>) -> Frame {
                 && trigger.spec.additional_events.is_empty()
                 && trigger.alternatives.is_empty()
         }),
+        source_attacked: trigger.is_some_and(|trigger| {
+            std::iter::once(&trigger.spec)
+                .chain(&trigger.alternatives)
+                .all(|spec| {
+                    spec.event == TriggerEventKind::AttackersDeclared
+                        && spec.additional_events.is_empty()
+                        && spec.subject == TriggerSubject::Source
+                })
+        }),
     }
 }
 
