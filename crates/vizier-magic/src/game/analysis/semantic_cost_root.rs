@@ -440,6 +440,7 @@ fn source_independent_stored_designations<H>(row: &SemanticObjectState<H>) -> bo
         matches!(
             designation.value,
             TypedValue::CreatureType(_)
+                | TypedValue::CardName(_)
                 | TypedValue::CardType(_)
                 | TypedValue::BasicLandType(_)
                 | TypedValue::Color(_)

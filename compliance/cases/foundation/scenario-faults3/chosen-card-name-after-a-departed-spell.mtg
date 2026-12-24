@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.scenario_faults3.chosen_card_name_after_a_departed_spell";
+case = "A player pays for a spell after another spell dealt damage and left the stack, while a permanent holds a chosen card name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "chosen-card-name"];
+covers = ["601.2h", "607.2d", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1 };
+  mana B = { red: 4 };
+  card oracle "df9ab83c-850a-4be7-89cd-5122353081f6" as $silencer { owner = A; zone = hand; }
+  card oracle "0462e985-c99e-4404-b212-e9d8baecce72" as $flame { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $silencer;
+  A choose for $silencer choice 0 = "Shock";
+  A pass priority;
+  B cast $flame targeting A;
+  A pass priority;
+  B cast $shock targeting A;
+}
