@@ -72,7 +72,7 @@ def main():
             continue
         tasks.setdefault(name, json.loads(path.read_text())["cards"])
     # A task file of mktasks.py has no TEST group: the newest file that has one gives it.
-    for path in sorted(HERE.glob("*-tasks.json"), reverse=True):
+    for path in sorted(HERE.glob("*-tasks.json"), key=lambda p: p.stat().st_mtime, reverse=True):
         if not tasks.get("TEST"):
             tasks["TEST"] = json.loads(path.read_text()).get("TEST", [])
     kit.mkdir(exist_ok=True)
@@ -137,7 +137,8 @@ def main():
             count.update(kinds + [shape])
             extra.append(o)
     extra += [by_name[n] for o in tasks.get("TEST", ()) for c in scripts[o] for n in re.findall(r'"([^"\n]+)"', c["mtg"]) if n in by_name]
-    written = {o for p in (HERE.parent / "task").rglob("*.mtg") for o in re.findall(r'"([0-9a-f-]{36})"', p.read_text())} & verified.keys()
+    named = [set(re.findall(r'"([0-9a-f-]{36})"', p.read_text())) for p in (HERE.parent / "task").rglob("*.mtg")]
+    written = {o for ids in named if ids & wanted.keys() for o in ids} & verified.keys()    # what the older scripts of the kit's cards name
     # "Partner with NAME" searches for that card, so the kit needs it, verified or not (rule 702.124j)
     by_print = {names[o]: o for o in sources}
     named = {n for o in wanted for n in re.findall(r"(?m)^Partner with ([^\n(]+?)(?: \(|$)", sources[o].get("oracle_text") or "")}

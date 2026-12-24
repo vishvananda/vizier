@@ -34,7 +34,7 @@ the engine share. The lead gives you a task directory.
    ```
 
    A counter that is not there is `absent`, not 0. `ordered [$x]` in a scry or surveil lists the cards that leave the top (bottom or
-   graveyard). A cast or an activation without `hold` runs on by itself until the stack is empty. If a script line answers a prompt on the way (`payment cancel`, `payment auto`, `choose`),
+   graveyard); of two cards that go to the bottom in a scry, the first one named is the **lowest**. A cast or an activation without `hold` runs on by itself until the stack is empty. If a script line answers a prompt on the way (`payment cancel`, `payment auto`, `choose`),
    the automatic run ends there: an older spell below stays on the stack until the script passes for it (405.5). In combat a cast or an activation without `hold` runs on
    through the rest of combat to the postcombat main phase, also if more actions follow. A last `attack` or `block` does the same,
    but it stops when the attacker must divide its damage (two blockers, trample), or a creature that blocks two attackers, and no `assign` line follows: then nobody has dealt damage yet.
@@ -45,7 +45,8 @@ the engine share. The lead gives you a task directory.
    `payment` lines directly after a `cast` without `hold` can also belong to its enters trigger: the spell has paid by itself before. A "may pay" or "unless you pay" without a `payment` line is paid if the player can.
    `payment auto` for a ward or an "unless" cost takes mana that a later spell of the script does not need, if there is such mana.
    `upcoming = [A, B]` in the state block names who takes the next turns, in this order. **Read it first:** with `[A, B]` A also takes the next turn, untaps and draws; with `[B, A]` B does. `choose for $card` can also answer a question of the rules, such as the discard in the cleanup step.
-   `true` and `false` answer a "may". Numbers in a `choose` line start at 1 and follow the order of the offer: `choice 0 = 1` is the first mode or keyword. **For objects and cards the numbers follow the alphabet
+   Every `choose` line must answer a question that is really open: a line without a question makes the case fail, it is never skipped.
+   `true` and `false` answer a "may". Numbers in a `choose` line start at 1 (only "enters with your choice of a ... counter" starts at 0) and follow the order of the offer: `choice 0 = 1` is the first mode or keyword. **For objects and cards the numbers follow the alphabet
    of the names**, of those that match the text: `$bear` comes before `$wurm`, also in a search and in a look at the top cards; the order in the library has no effect. The offers of a land that asks for life are in the list at the end.
    A die roll, a coin flip or a random choice (`seed = N;`): nobody can derive the result from the seed. Take the row of the table that the case seems to be about. If only the row differs, give `ok`
    and say so: the lead decides. Check that the cases together show each row.
@@ -137,9 +138,12 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
   give `A.mana[0].amount = 1` and `A.mana[1].amount = 1`; one "Add {C}{C}" gives one entry with 2 (only if the ability adds one kind of mana; mixed mana has one entry for each symbol). For an empty pool the value is `absent`, not 0.
 - A player without a `life` line in the state block has 20 life.
 - "As this land enters, you may pay 2 life": `choice 0 = 2` pays, `= 1` does not. "You may pay 2 life. When you do, ..." on resolution (Ambulatory Edifice) is the other way round: `choice 0 = 1` pays,
-  and `payment cancel` right after a cast without `hold` declines the "you may pay" of its trigger. It does not take the cast back.
+  and `payment cancel` right after a cast without `hold` declines the "you may pay" of its trigger. It does not take the cast back. The same holds after an activation without `hold`: its cost stays paid. In a cast with gift, `choice 0 = B` promises the gift to B and `choice 0 = false` promises none.
 - "Any opponent may have it deal 4 damage to them": the empty answer `choice 0 = []` means **yes**; no is `cancel decision`.
 - "Put two cards from your hand on top of your library in any order" with `ordered [$x, $y]`: the first one named is the top card (Brainstone).
+- A card from outside the game: `choose ... component "Name"` names it, and `$materialized_component_1` is the first card that came into the game this way (`.zone = absent` if none did).
+- A permanent that is no creature (a Vehicle without crew) has the power and toughness `absent`.
+- "Put two cards from your hand on the bottom of your library" has a line with the two cards and then `ordered [$x, $y]`: the first one named is the lowest card.
 - "Add two mana in any combination of colors" as `mode N`: 1 WW, 2 WU, 3 WB, 4 WR, 5 WG, 6 UU, 7 UB, 8 UR, 9 UG, 10 BB, 11 BR, 12 BG, 13 RR, 14 RG, 15 GG (Flamebraider).
   With fewer printed colors the order is the same: {U}, {B}, {R} gives 1 UU, 2 UB, 3 UR, 4 BB, 5 BR, 6 RR (Relic of Sauron).
   Three mana in any combination go on in the same way: 1 WWW, 2 WWU, 3 WWB, 4 WWR, 5 WWG, 6 WUU, 7 WUB, ... (Conversion Apparatus).
@@ -159,7 +163,8 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - Two piles: the first line lists one pile. `false` takes the listed pile, `true` takes the other one.
 - "The rest on the bottom in any order" is one line `ordered [...]`, or it is answered card by card, without a line for the last card. If exactly one card goes to the hand (Anticipate), the first card named is
   the lowest card of the library. In the general form (several cards, or a computed number) the first card named is the highest of them. A computed number ("the top X cards") is always the general form, also when
-  only one card goes to the hand. One single card put on the bottom "in a random order" still counts for `identity_epoch`.
+  only one card goes to the hand. So is every look that can end in more than one way: with "instead", with "you may reveal", or when no card goes to the hand. There one single card left for the bottom can have
+  its own line. One single card put on the bottom "in a random order" still counts for `identity_epoch`.
 - A "you may" on cards that were looked at asks nothing when no card fits; if the script answers such a question all the same, the answer changes nothing. A "you may search" asks yes or no (`choice 0 = true`), and
   when no card fits no card is asked for: only the shuffle follows.
 - A `cast` or `activate` without `hold` passes and resolves by itself, with the triggers that it causes. A pass after it belongs to the next
@@ -180,7 +185,7 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - Surveil: `ordered [$x]`, or one `choose` line for each card, names the cards that go to the **graveyard**; the others stay on top.
 - "Venture into the dungeon" with a new dungeon enters its first room: Tomb of Annihilation: each player loses 1 life; Lost Mine of Phandelver: scry 1; Dungeon of the Mad Mage: you gain 1 life; Undercity (the initiative): search for a basic land card.
 - Riot and "you may": `choice 0 = 1` is the counter, `choice 0 = 0` is haste; for "you may draw a card" 1 is yes and 0 is no. `true` and `false` mean yes and no.
-- A mana ability that also causes a trigger: the trigger waits on the stack until the next two passes.
+- A trigger caused by a mana ability: after an `activate` line without `hold` it has already resolved, like any other trigger. With `hold`, or when the mana pays for a spell with `hold`, it waits on the stack until the next two passes.
 - On a double-faced card `ability printed N` counts the lines of the face that is up. Two keyword abilities with a cost on one line (two landcycling abilities) have a number each, not always in the printed order.
 - `activate ... ability printed N` counts the lines of the whole card, as `./scn ask` numbers them. A line with only keywords counts (Reach is `printed 1`). A line that is only a reminder has no number (the first line of a
   Class, so `printed 2` is Level 2; `({T}: Add {R}.)` of a land). On a Room the numbers run on from the first half: 2 unlocks the first door, 4 the second one. "This land enters tapped. As it enters, choose a color." counts

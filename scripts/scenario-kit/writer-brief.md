@@ -115,7 +115,7 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
      | `later` ("return it **at the beginning of the next end step**", "at the next upkeep") | a second case that stops before that time: nothing has happened yet. If that is `C1-blank`, let the main case do something in between that is possible only before that time: a creature that will be destroyed attacks first |
      | `for-each`, `x-one` | two or more of the counted objects. With one object a fixed number passes too |
      | `targets` | the full printed number of targets, and for "up to N" a refused case with N + 1 |
-   - Yes or no as a number in `choice`: 2 is yes and 1 is no (pay life for a shock land, reveal a card; tribute is the exception, 1 is yes and 0 is no). Kicker is `choice 0 = true` or `false`. The back face
+   - Yes or no as a number in `choice`: 2 is yes and 1 is no (pay life for a shock land, reveal a card; tribute is the exception, 1 is yes and 0 is no). Kicker is `choice 0 = true` or `false`. Some kicker cards answer "modal cast requires exactly one mode group per decision": then write `mode_group 1 = [mode 2]` (kicked) or `[mode 1]` (not kicked). A kicker spell on which you choose several modes takes no kicker line: the modes alone decide it. Teamwork takes one `sacrifice = $x;` line per tapped creature. If the cast then stops with "chosen object cannot pay the additional cost", add `choice 0 = true` before it. Gift ("you may promise an opponent a gift") is `choice 0 = B` (promised to B) or `choice 0 = false`. The back face
      of a two-faced card is cast with `A cast $x face back;`. In a `.check`, a card type or subtype is a quoted string with a capital (`["Rabbit"]`, `["Artifact", "Creature"]`), a color is a bare
      word (`[white]`). A reflexive trigger or several cards into a graveyard can need their own `choose` line.
    - Each `run` takes seconds. A command that takes longer than a minute hangs: most often a `cat > FILE` without `<<'EOF'`, which waits for input forever.
@@ -488,20 +488,18 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   (`[$x]`).
 - Never answer `true` to "you may do X" when X is impossible (no creature to sacrifice, no land on top): the rules do not allow that answer (608.2d), but the engine takes it. Show the "may" with `false` while X is possible.
 - "Look at the top card of your library. **If it's a land card**, you may ...": with a card of another kind on top the rules give no such question (608.2c). Write no answer for it, not even
-  `false`, and put this card into a **case of its own** with one trigger. If the engine asks all the same, the case differs: park it with `--kind engine --rule 608.2c` and the words "extra question". If the run ends as a setup error ("no following choice action"), write `hold` and the two passes, then it differs. The land cases stay without it.
+  `false`. The engine asks nothing there since batch 32, so a card of another kind may be part of any case.
 - "Whenever **this creature or another** Ally you control enters": the text without "another" means the same, so no case is needed and this kit does not ask for `limit:another` there. An older kit does: skip it with this reason.
-- **Lost question**, a known fault of the script runner: an answer opens the next question of the game, and the runner does not take it over (`no pending object choice`, then `decision_pending`).
-  It happens (a) after yes to "you may sacrifice a/another X. **When you do**, ... target ..." with exactly **one** X that fits (count the card itself, unless the text says "another"), 603.12;
-  (b) after `choice 0 = tap` or `untap`, if a trigger with a target follows (603.3d): use a plain tap effect such as Flood in place of Twiddle;
-  (c) after the payment of "you may pay. If you do, put **your choice of** A, B, or C counter", 608.2d;
-  (d) after "surveil 1, then you may return a land card" (*Deeproot Wayfinder*), 608.2c;
-  (e) after yes to "you may sacrifice it. If you do, proliferate" (*Cacophony Scamp*), 608.2c. For (a), (c), (d) and (e) write the case with the line for
-  the answer, run it once and park it at once with `--kind harness` and the rule. Do not search for another form.
+- **An answer that opens the next question** (repaired in batch 32): (a) "you may sacrifice a/another X. **When you do**, ... target ..." with exactly **one** X that fits: the yes sacrifices it by itself, and the next line names the target:
+  `A choose for $card choice 0 = true; A choose for $card choice 0 = $target;`, then two passes. With two or more X the sacrifice is a line between them. (b) After `choice 0 = tap` or `untap` (Twiddle) the target of a trigger follows in the same way:
+  `A choose for $card choice 0 = $target;`. (c) After the payment of "you may pay. If you do, put **your choice of** A, B, or C counter": write the line for the answer. If (c) still ends with
+  `no pending object choice`, park it with `--kind harness --rule 608.2d` and do not search for another form.
+  Two more forms failed before batch 32 and were not tried again: "surveil 1, then you may return a land card" (*Deeproot Wayfinder*) and yes to "you may sacrifice it. If you do, proliferate"
+  (*Cacophony Scamp*), both 608.2c. Write the line for the answer and run it once; if it still ends with that message, park it in the same way.
 - "Look at the top card. You may put that card into your graveyard": a list, `choice 0 = [$x];` or `choice 0 = [];`, not `true` or `false`.
 - "Choose target creature **of an opponent's choice**", "an opponent chooses target creature": no `targeting` in the line. Write `A activate $card ability printed 1;` and then
   `B choose for $card choice 0 = $x;`.
-- "{3}, {T} or {B}, {T}: ...", a known fault of the engine: an activated ability takes only the colored half (602.2b). Write one case with the color, and one with {3}
-  that you run once and park with `--kind engine`.
+- "{3}, {T} or {B}, {T}: ..." (602.2b, repaired in batch 32): write one case that pays with the color and one that pays {3}, each with exactly this mana.
 - "You may discard a card. If you do, ..." on resolution: `choice 0 = false;` declines; `choice 0 = true;` and then `choice 0 = $x;` discards. Some cards ask in one step:
   `choice 0 = $x;` or `choice 0 = [];`. If one form is a setup error, use the other.
 - Several casts of different colors from lands: the automatic payment of the player view can take other lands than the native one, and a later cast is refused there only
@@ -536,7 +534,6 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "You may pay {X}. If you do": first the number, `choice 0 = 2;`, then payment **by hand** (`A payment activate $i1;` ... `A payment commit;`) or `A payment cancel;`. `A payment auto;` stops the player view there (a fault of the engine).
 - Restricted mana ("Spend this mana only to cast ..."): the refused case makes the mana by hand and has no other untapped source. In the legal case leave out the explicit activation when the engine would tap the source by itself (`C3-action`). The same holds for every other helper source of mana: activate it by hand only when automatic payment would take another one.
   Lands that only count for something (snow permanents, "a land you control could produce") start tapped (`C6-spare`).
-- An ability "{3}, {T} or {R}, {T}" (the Shards) is a known fault (602.2b): only the color is accepted. Park it with this cause.
 - "Nothing happens on the other player's turn" needs a script that really gets past that step. If you leave out the empty attack, because `C3-action` calls it
   unused, the passes end too early and the case proves nothing. Keep the attack and add a fact from after the step, for example the card drawn on the next turn.
 - `cannot_pay` at an activation or cast of A whose **effect** lets B pay ("counter it unless its controller pays {2}"), when B has no mana: this is no fault. The activation without
@@ -551,6 +548,12 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   that they are tapped, or end the script in that step.
 - "You may cast a spell from your hand" (also "without paying its mana cost") during a resolution: `choice 0 = $spell;` names the card, without `true` before it. `choice 0 = [];` declines, also if no card fits; `false` is wrong.
   "with mana value less than or equal to that damage" (Glamdring): a card named by `$x` proves no limit. Give a card with a too high mana value the first name (`$a_wurm`), the right one a later name (`$b_angel`), and answer `choice 0 = 1;`.
+- "Search your library and/or graveyard for a card named X": after the `true` for "you may" comes a second question. `true` searches the library too (it is shuffled), `false` only the graveyard (no shuffle). Then the card.
+- "You may cast target card ... without paying its mana cost" on resolution: `choice 0 = $spell;`, or `[]` to decline, not `true` or `false`.
+- A generic cost can take the colored mana that a later spell needs. Declare mana for one spell only, or give one untapped land for each later spell.
+- "Total power", "the greatest", "the number of": take values with which another reading fails. Two Phyrexians with power 6 and 3 and an artifact of mana value 6 do not show a **total**; one of mana value 8 does.
+- "An opponent or a planeswalker they control", "you or a planeswalker you control": both halves are needed.
+- "That player creates", "its controller draws": one case in which that player is **not** the player who cast the spell.
 - Reconfigure: attaching is `ability printed N targeting $x`, unattaching is the next number, `ability printed N+1` (*Lion Sash*).
 - "For each +1/+1 counter", "for each Aura attached", "for each Zombie": put a thing of another kind there too (a charge counter, an attached Equipment, a Bear), which
   must not count. A list of types ("a Bird, Frog, Otter, or Rat") needs a case for each type.
@@ -580,7 +583,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Foretell: `A activate $x ability printed N;`, with the number of the Foretell paragraph, exiles the card for {2}. This action does **not** tap lands by itself (`cannot_pay`): declare the mana, or write
   the `activate` lines of the mana sources before it. Look at `./scn like foretell` for the later cast.
 - "Exile a card from your graveyard" as a cost: `choosing { exile = $x; }`. Without it: `cannot_pay`, so an illegal case passes for the wrong reason.
-  The same holds for an "inspired" trigger after an ability without `hold` that untaps the creature (*Aphetto Alchemist*, *Jandor's Saddlebags*). Do not untap it with *Twiddle* when the trigger has a target: the engine does not take the target then (known fault).
+  The same holds for an "inspired" trigger after an ability without `hold` that untaps the creature (*Aphetto Alchemist*, *Jandor's Saddlebags*).
 - `cast` without `hold` while a trigger is on the stack, or during combat, runs on too far: `combat needs an assignment choice absent from the case` means that a
   `hold` is missing. Write `cast ... hold;` and the passes.
 - `./scn trace` counts as a run and freezes your facts. Write the real facts first, no placeholder.
@@ -600,6 +603,10 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   of passes lead to A's next upkeep, three to the draw step. A then draws, so A needs a library.
   The turn after A's second turn is B's: B passes first there, and B draws.
 - One more pair of passes in a round: the draw of the monarch in the end step, each trigger that waits on the stack, first strike damage in combat.
+- "Create a token, then attach this Equipment to it": the engine asks for the token although there is only one: `A choose for $card choice 0 = $created_token_1;` directly after the cast. Without the line the run stops with
+  "committed command opened an object group with no following choice action".
+- "Whenever enchanted land is tapped for mana, its controller adds one mana of any color": the color is chosen for the **land**, `A choose for $land choice 0 = 2;` (1 = white, 2 = blue, 3 = black, 4 = red, 5 = green).
+- Crew N, saddle N: one case in which a creature with power N - 1 is refused (`sacrifice = $weak;`), with a partner in which power N is enough.
 - One object that fits: the engine still asks for "return a creature you control", "sacrifice a creature", "discards a card" (`B choose for $card choice 0 = $theirs;`) and "choose one of them" at a tie
   ("the least toughness"). It does **not** ask for "Sacrifice a creature or land" (Dredge) and "each player sacrifices / chooses a creature" (Exhume, Mire in Misery, Single Combat). It differs from card to
   card: a setup error or "No pending object choice" means: take the `choose` line out.
@@ -711,7 +718,8 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - A land with basic land types ("({T}: Add {G} or {W}.)" in brackets) has one mana ability for each type. They count after the printed abilities, in the order white, blue,
   black, red, green, and take no `producing`: Canopy Vista (one printed ability) has `printed 2` for {W} and `printed 3` for {G}.
 - The color of a mana ability with a choice: `A activate $x ability printed 2 producing red;`. Another cost of that ability goes in the
-  same statement: `... producing red choosing { exile = $y; };`, also with `sacrifice` or `discard`.
+  same statement: `... producing red choosing { exile = $y; };`, also with `sacrifice` or `discard`. "Add one mana of any
+  color" without `producing` stops with `mana_source_unavailable`: that is a fault of the script, not of the engine (a `choose` line does not help).
   `A payment activate $x` refuses such a land ("ambiguous mana choice"): activate it before the cast. When a card proves its own mana, no other source in the script may make that color.
 - The color of a created token is printed text: `$created_token_1.colors = [green];`, and `[]` for a colorless token.
 - "In any combination of colors": choose one color at least twice.
