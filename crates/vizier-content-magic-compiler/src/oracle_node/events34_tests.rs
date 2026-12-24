@@ -114,3 +114,12 @@ fn a_second_object_without_a_record_stays_refused() {
         "Whenever this creature crews a Vehicle, that Vehicle gains haste until end of turn.";
     assert!(compile("Creature — Goblin", text).is_err(), "{text}");
 }
+
+/// Rule 701.23: the history counts the searches of each player this turn.
+#[test]
+fn a_search_of_this_turn_is_history() {
+    admitted(
+        "Instant",
+        "If an opponent searched their library this turn, you may pay {0} rather than pay this spell's mana cost.\nDraw a card.",
+    );
+}

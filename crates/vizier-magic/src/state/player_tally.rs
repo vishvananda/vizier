@@ -48,6 +48,8 @@ pub enum PlayerTally {
     PlusCountersOnYourCreatures,
     /// One loyalty ability that the player activated (rule 606).
     LoyaltyActivated,
+    /// One search of the player's own library (rule 701.23).
+    LibrarySearched,
 }
 
 impl PlayerTally {
@@ -73,6 +75,7 @@ impl PlayerTally {
             Self::PlusCountersOnYourPermanents => 62,
             Self::PlusCountersOnYourCreatures => 63,
             Self::LoyaltyActivated => 64,
+            Self::LibrarySearched => 65,
         }
     }
 
@@ -97,6 +100,7 @@ impl PlayerTally {
             62 => Some(Self::PlusCountersOnYourPermanents),
             63 => Some(Self::PlusCountersOnYourCreatures),
             64 => Some(Self::LoyaltyActivated),
+            65 => Some(Self::LibrarySearched),
             _ => None,
         }
     }

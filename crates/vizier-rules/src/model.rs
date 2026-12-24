@@ -673,6 +673,8 @@ tagged_kinds! {
         PlusCountersOnYourCreatures = 63,
         /// Loyalty abilities this player activated this turn (rule 606).
         LoyaltyActivations = 64,
+        /// Times this player searched their library this turn (rule 701.23).
+        LibrarySearches = 65,
     }
 }
 

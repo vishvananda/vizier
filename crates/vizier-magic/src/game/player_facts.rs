@@ -56,6 +56,7 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
         PlayerFact::LoyaltyActivations => (PlayerTally::LoyaltyActivated, false),
         PlayerFact::Scries => (PlayerTally::Scried, false),
         PlayerFact::Surveils => (PlayerTally::Surveilled, false),
+        PlayerFact::LibrarySearches => (PlayerTally::LibrarySearched, false),
         PlayerFact::Monarch => {
             return Some(i64::from(super::monarch::holder(query) == Some(player)));
         }
@@ -287,7 +288,7 @@ fn commander_casts(query: RulesQuery<'_>, player: PlayerId) -> Option<i64> {
         })
 }
 
-/// A completed scry or surveil. Scry 0 and surveil 0 are no events
+/// A completed scry, surveil or library search. Scry 0 and surveil 0 are no events
 /// (701.22b, 701.25c).
 pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Observations) {
     let one = GameInt::new(1);
@@ -302,10 +303,17 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             PerformedKeywordAction::Scry => {
                 push(state, *game, (*player, PlayerTally::Scried, one), facts);
             }
+            PerformedKeywordAction::SearchLibrary => {
+                push(
+                    state,
+                    *game,
+                    (*player, PlayerTally::LibrarySearched, one),
+                    facts,
+                );
+            }
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
             | PerformedKeywordAction::RingTempts
-            | PerformedKeywordAction::SearchLibrary
             | PerformedKeywordAction::ManifestDread
             | PerformedKeywordAction::Clash
             | PerformedKeywordAction::WinClash

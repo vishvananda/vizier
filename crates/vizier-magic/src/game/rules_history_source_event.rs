@@ -57,11 +57,10 @@ fn records_history(event: &MagicEventKind) -> bool {
             super::filtered_history::declares_attacker(before, after)
         }
         MagicEventKind::KeywordActionPerformed { action, .. } => match action {
-            PerformedKeywordAction::Scry => true,
+            PerformedKeywordAction::Scry | PerformedKeywordAction::SearchLibrary => true,
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
             | PerformedKeywordAction::RingTempts
-            | PerformedKeywordAction::SearchLibrary
             | PerformedKeywordAction::ManifestDread
             | PerformedKeywordAction::Clash
             | PerformedKeywordAction::WinClash

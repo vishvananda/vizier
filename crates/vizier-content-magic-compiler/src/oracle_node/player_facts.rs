@@ -388,6 +388,9 @@ fn this_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Opti
     if matches!(event, ir::PlayerEvent::Scries) {
         return Some((PlayerFact::Scries, players));
     }
+    if matches!(event, ir::PlayerEvent::SearchesLibrary) {
+        return Some((PlayerFact::LibrarySearches, players));
+    }
     matches!(event, ir::PlayerEvent::Surveils).then_some((PlayerFact::Surveils, players))
 }
 
