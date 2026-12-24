@@ -73,6 +73,27 @@ fn targets_read_event(ability: &vizier_content_magic::AbilityDefinition) -> bool
         .any(|group| reads(&group.predicate))
 }
 
+/// Whether the player or the object of the event chooses a target.
+fn chosen_by_event(ability: &vizier_content_magic::AbilityDefinition) -> bool {
+    use vizier_content_magic::TargetChooser;
+    ability
+        .targets
+        .iter()
+        .chain(
+            ability
+                .mode_choice
+                .iter()
+                .flat_map(|choice| &choice.modes)
+                .flat_map(|mode| &mode.targets),
+        )
+        .any(|group| {
+            matches!(
+                group.chooser,
+                TargetChooser::EventPlayer | TargetChooser::EventObjectController
+            )
+        })
+}
+
 /// The defending player where an attached creature attacks (rule 508.5). A
 /// creature that left combat keeps that player only where one player defends.
 fn attached_defender(
@@ -112,7 +133,7 @@ impl TargetObservation {
         captured: &[crate::state::TypedValue],
         combat: Option<&crate::state::CombatState>,
     ) -> Self {
-        if targets_read_event(ability) {
+        if targets_read_event(ability) || chosen_by_event(ability) {
             let player = captured
                 .iter()
                 .find_map(|value| {

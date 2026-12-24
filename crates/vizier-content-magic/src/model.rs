@@ -1159,6 +1159,13 @@ pub enum TargetChooser {
     /// One controller-chosen group for each player, bound to that player.
     AbilityControllerForEachPlayer,
     OpponentChosenByAbilityController,
+    /// The player of the event that the trigger observed: "of their choice"
+    /// (rules 603.3d and 115.1).
+    EventPlayer,
+    /// The player who controls, or last controlled, the object of that event.
+    EventObjectController,
+    /// The defending player of the source's attack (rule 508.5).
+    DefendingPlayer,
 }
 
 /// Where an activated ability moves its source while paying the cost.

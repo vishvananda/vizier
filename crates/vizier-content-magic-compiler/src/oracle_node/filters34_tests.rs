@@ -383,3 +383,38 @@ fn an_exiled_target_needs_a_characteristic() {
     assert!(!fails(&P::Any(vec![creature.clone(), P::OwnedBy(0)])));
     assert!(!fails(&P::Not(Box::new(creature))));
 }
+
+/// Rules 115.1 and 603.3d: a player whom the text names chooses a target: the
+/// player of the event, the controller of its object, the defending player or
+/// an opponent.
+#[test]
+fn a_named_player_chooses_a_target() {
+    for (type_line, text) in [
+        (
+            "Enchantment",
+            "At the beginning of each player's upkeep, that player may put a +1/+1 counter on target creature of their choice.",
+        ),
+        (
+            "Enchantment",
+            "Whenever a creature enters, that creature's controller may have target creature of their choice get -3/-3 until end of turn.",
+        ),
+        (
+            "Creature — Beast",
+            "Whenever this creature attacks, put a +1/+1 counter on target creature of defending player's choice.",
+        ),
+        (
+            "Creature — Zombie",
+            "When this creature enters, return target creature card of an opponent's choice from your graveyard to your hand.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+/// Rule 601.2c: a spell that is being announced is not yet shown to another
+/// player, so an opponent does not choose its target.
+#[test]
+fn an_opponent_does_not_choose_a_target_of_a_spell() {
+    let text = "Gain control of target creature of an opponent's choice they control.";
+    assert!(!refusals("Sorcery", text).is_empty());
+}

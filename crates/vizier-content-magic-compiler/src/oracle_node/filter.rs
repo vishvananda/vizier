@@ -1086,7 +1086,7 @@ fn source_defender(player: &ir::PlayerRef) -> bool {
 
 /// Whether `player` is the player that the trigger of this body stores first:
 /// the player of the event, or the defender of the source's attack.
-fn stored_event_player(scope: &Scope, player: &ir::PlayerRef) -> bool {
+pub(super) fn stored_event_player(scope: &Scope, player: &ir::PlayerRef) -> bool {
     match player {
         ir::PlayerRef::EventSubject => true,
         // The other player of an observed attack is the one attacked.

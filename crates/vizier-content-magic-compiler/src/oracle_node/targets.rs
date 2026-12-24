@@ -6,6 +6,7 @@ use vizier_rules::{Capability, ObjectPredicate, Operation, Register, SelectorKin
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
+use super::target_chooser;
 use super::target_division::{divided_bounds, division};
 use super::target_groups::{self, Shape};
 use super::target_relations as relations;
@@ -18,7 +19,7 @@ use crate::{
 
 /// The target chooser is also the controller named by this predicate. The
 /// runtime narrows opponent-controlled candidates to the selected opponent.
-fn chooser_controlled_creature(target: &ir::TargetSpec) -> Option<TargetSpecPredicate> {
+pub(super) fn chooser_controlled_creature(target: &ir::TargetSpec) -> Option<TargetSpecPredicate> {
     if !matches!(&target.chooser, Some(ir::PlayerRef::OneOf(players))
         if matches!(players.as_ref(), ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)))
         || !target_domain(
@@ -2677,31 +2678,15 @@ fn check_chooser(
     position: u32,
     mut chooser: TargetChooser,
 ) -> Lowered<TargetChooser> {
-    if matches!(&target.chooser, Some(ir::PlayerRef::OneOf(players))
-        if matches!(players.as_ref(), ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)))
-        && scope.resolution == super::bindings::Resolution::Activated
-        && (matches!(target.kind, ir::TargetKind::DamageRecipient)
-            && matches!(target.filter, ir::ObjectFilter::Any)
-            || chooser_controlled_creature(target).is_some()
-            || target_domain(
-                target,
-                &ir::ObjectKind::Permanent,
-                ir::EventZone::Battlefield,
-            ) && matches!(
-                target.filter,
-                ir::ObjectFilter::CardType(CardType::Creature)
-            ))
-        && target.players.is_none()
-        && target.distribute.is_none()
-        && matches!(target.count, ir::Count::Exactly(ir::Expr::Constant(1)))
-        && !scope.opponent_target_chooser
+    let mut other = false;
+    if let Some(player) = &target.chooser
+        && chooser == TargetChooser::AbilityController
+        && let Some(named) = target_chooser::lower(lowering, scope, target, player)?
     {
-        chooser = TargetChooser::OpponentChosenByAbilityController;
-        scope.opponent_target_chooser = true;
+        chooser = named;
+        other = true;
     }
-    let restriction = if target.chooser.is_some()
-        && chooser != TargetChooser::OpponentChosenByAbilityController
-    {
+    let restriction = if target.chooser.is_some() && !other {
         Some("a target chosen by a player other than its usual chooser")
     } else if scope.bindings.division.is_some()
         && (position != 2 || !matches!(target.kind, ir::TargetKind::Player))

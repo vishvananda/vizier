@@ -1563,40 +1563,13 @@ pub(super) fn check_opponent_choices(
     targets: &[crate::TargetSpec],
     program: &ir::Program,
 ) -> Lowered<()> {
-    let single_opponent_controlled = matches!(targets, [target]
-        if target.minimum == 1 && target.maximum == 1
-            && target.chooser == crate::TargetChooser::OpponentChosenByAbilityController
-            && matches!(&target.predicate, crate::TargetSpecPredicate::PermanentCharacteristics {
-                controller: crate::TargetSpecControllerRelation::OpponentOfSourceController,
-                required_types, ..
-            } if required_types.as_slice() == [crate::PermanentType::Creature]))
-        && matches!(frame, Frame::Activated { .. })
-        && !modal;
-    // Each of two players chooses one creature (rule 601.2c).
-    let creature_each = matches!(targets, [first, second]
-        if first.minimum == 1 && first.maximum == 1
-            && second.minimum == 1 && second.maximum == 1
-            && first.chooser == crate::TargetChooser::AbilityController
-            && second.chooser == crate::TargetChooser::OpponentChosenByAbilityController
-            && first.predicate == crate::TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature])
-            && second.predicate == first.predicate)
-        && matches!(frame, Frame::Activated { .. })
-        && !modal;
-    if scope.opponent_target_chooser
-        && !(single_opponent_controlled
-            || creature_each
-            || scope.opponent_target_redirection
-                && matches!(frame, Frame::Activated { .. })
-                && !modal
-                && matches!(targets, [target]
-                    if target.minimum == 1 && target.maximum == 1
-                        && target.chooser == crate::TargetChooser::OpponentChosenByAbilityController
-                        && target.predicate == crate::TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature]))
-            || scope.opponent_target_damage
-                && scope.emitter.is_sole_program()
-                && matches!(frame, Frame::Activated { .. })
-                && !modal
-                && matches!(targets, [first, second]
+    // The one program that deals damage between the chosen targets of two
+    // players holds those two groups and nothing else.
+    if scope.opponent_target_damage
+        && !(scope.emitter.is_sole_program()
+            && matches!(frame, Frame::Activated { .. })
+            && !modal
+            && matches!(targets, [first, second]
                 if first.minimum == 1 && first.maximum == 1
                     && second.minimum == 1 && second.maximum == 1
                     && first.predicate == crate::TargetSpecPredicate::Any

@@ -383,10 +383,15 @@ impl MagicEngine {
                 } else {
                     *definitions.get(usize::try_from(group.id.checked_sub(1)?).ok()?)?
                 };
-                let authority = match definition.chooser {
-                    vizier_content_magic::TargetChooser::AbilityController | vizier_content_magic::TargetChooser::AbilityControllerForEachOpponent | vizier_content_magic::TargetChooser::AbilityControllerForEachPlayer => vizier_content_magic::TargetChooser::AbilityController,
-                    vizier_content_magic::TargetChooser::OpponentChosenByAbilityController => vizier_content_magic::TargetChooser::OpponentChosenByAbilityController,
-                };
+                let (authority, fixed) =
+                    self.target_authority(subject, ability, definition.chooser);
+                // A chooser that the ability names is one player: no other
+                // player is offered the group.
+                if let (Some(fixed), Some(selected)) = (fixed, selected_player)
+                    && fixed != selected
+                {
+                    return None;
+                }
                 if authority != chooser {
                     return None;
                 }
@@ -412,6 +417,47 @@ impl MagicEngine {
                 Some(group)
             })
             .collect()
+    }
+
+    /// Which of the two announcement steps asks for a group, and the one
+    /// player who must choose it where the ability names them (rules 601.2c
+    /// and 603.3d). A named player who controls the ability chooses with its
+    /// other targets, and so does the controller where no player is named.
+    fn target_authority(
+        &self,
+        subject: InFlightSubject,
+        ability: &vizier_content_magic::AbilityDefinition,
+        chooser: vizier_content_magic::TargetChooser,
+    ) -> (vizier_content_magic::TargetChooser, Option<PlayerId>) {
+        use vizier_content_magic::TargetChooser;
+        match chooser {
+            TargetChooser::AbilityController
+            | TargetChooser::AbilityControllerForEachOpponent
+            | TargetChooser::AbilityControllerForEachPlayer => {
+                (TargetChooser::AbilityController, None)
+            }
+            TargetChooser::OpponentChosenByAbilityController => {
+                (TargetChooser::OpponentChosenByAbilityController, None)
+            }
+            TargetChooser::EventPlayer
+            | TargetChooser::EventObjectController
+            | TargetChooser::DefendingPlayer => {
+                let named = super::super::target_chooser::named(self, subject, ability, chooser);
+                if named.is_none() || named == self.controller(subject.object()) {
+                    (TargetChooser::AbilityController, None)
+                } else {
+                    (TargetChooser::OpponentChosenByAbilityController, named)
+                }
+            }
+        }
+    }
+
+    fn names_target_chooser(&self, subject: InFlightSubject, player: PlayerId) -> bool {
+        self.ability_for_subject(subject).is_some_and(|ability| {
+            ability.targets.iter().any(|group| {
+                self.target_authority(subject, ability, group.chooser).1 == Some(player)
+            })
+        })
     }
 
     pub(in crate::game) fn suspend_for_target(
@@ -477,7 +523,14 @@ impl MagicEngine {
         self.participating_players()
             .into_iter()
             .filter(|&player| {
-                if !crate::game::query::players_are_opponents(&self.state, controller, player) {
+                // A named chooser need not be an opponent; only the groups
+                // of that player come back below.
+                if player == controller {
+                    return false;
+                }
+                if !crate::game::query::players_are_opponents(&self.state, controller, player)
+                    && !self.names_target_chooser(subject, player)
+                {
                     return false;
                 }
                 let offered = self.target_groups_with_chooser(

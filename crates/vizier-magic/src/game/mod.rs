@@ -976,6 +976,7 @@ mod survival_tests;
 mod suspend;
 pub(crate) mod suspend_control;
 mod tap_state_choice;
+mod target_chooser;
 mod target_hand_search;
 mod target_player_mana;
 mod target_reassignment;

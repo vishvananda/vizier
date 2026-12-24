@@ -96,6 +96,15 @@ pub(super) fn target_groups(
                     crate::TargetChooser::OpponentChosenByAbilityController => {
                         vizier_content_magic::TargetChooser::OpponentChosenByAbilityController
                     }
+                    crate::TargetChooser::EventPlayer => {
+                        vizier_content_magic::TargetChooser::EventPlayer
+                    }
+                    crate::TargetChooser::EventObjectController => {
+                        vizier_content_magic::TargetChooser::EventObjectController
+                    }
+                    crate::TargetChooser::DefendingPlayer => {
+                        vizier_content_magic::TargetChooser::DefendingPlayer
+                    }
                 },
             })
         })

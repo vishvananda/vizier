@@ -583,6 +583,7 @@ mod subtype_change_tests;
 mod tail_acts_tests;
 mod take;
 mod target_bound;
+mod target_chooser;
 mod target_count_gap;
 mod target_division;
 mod target_groups;

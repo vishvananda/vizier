@@ -21,6 +21,9 @@ pub(crate) fn encode_target(
         crate::TargetChooser::AbilityControllerForEachOpponent => 3,
         crate::TargetChooser::AbilityControllerForEachPlayer => 4,
         crate::TargetChooser::OpponentChosenByAbilityController => 2,
+        crate::TargetChooser::EventPlayer => 5,
+        crate::TargetChooser::EventObjectController => 6,
+        crate::TargetChooser::DefendingPlayer => 7,
     });
     Ok(())
 }
@@ -49,6 +52,9 @@ pub(crate) fn decode_target(
             2 => crate::TargetChooser::OpponentChosenByAbilityController,
             3 => crate::TargetChooser::AbilityControllerForEachOpponent,
             4 => crate::TargetChooser::AbilityControllerForEachPlayer,
+            5 => crate::TargetChooser::EventPlayer,
+            6 => crate::TargetChooser::EventObjectController,
+            7 => crate::TargetChooser::DefendingPlayer,
             tag => return Err(unknown("target_chooser", tag)),
         },
     })

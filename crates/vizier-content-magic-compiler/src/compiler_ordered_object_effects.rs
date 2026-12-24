@@ -35,7 +35,10 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
             | crate::TargetChooser::AbilityControllerForEachPlayer => {
                 vizier_rules::MAXIMUM_BOUNDED_ITEMS
             }
-            crate::TargetChooser::OpponentChosenByAbilityController => return None,
+            crate::TargetChooser::OpponentChosenByAbilityController
+            | crate::TargetChooser::EventPlayer
+            | crate::TargetChooser::EventObjectController
+            | crate::TargetChooser::DefendingPlayer => return None,
         };
         return target_set::lower(spec, kind, maximum);
     }

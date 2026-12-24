@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.filters34.two_kinds_spell";
+case = "One target can be a spell on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["115.1", "405.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 2, colorless: 2 };
+  card oracle "565ba85c-bad8-4cbd-a2ff-b4384b886308" as $setback { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears hold;
+  A pass priority;
+  B cast $setback targeting $bears;
+  A choose for $setback choice 0 = false;
+}

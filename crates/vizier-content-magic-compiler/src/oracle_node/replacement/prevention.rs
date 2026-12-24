@@ -123,10 +123,6 @@ pub(super) fn lower(
                     lowering, scope, recipients,
                 )?)
             };
-            // An opponent who chose the target chose who takes the damage.
-            if scope.opponent_target_chooser && names_announced_target(recipients) {
-                scope.opponent_target_redirection = true;
-            }
             (REDIRECT_DAMAGE_CHANGE, 0, destination)
         }
     };
@@ -251,15 +247,6 @@ fn names_source_controller(recipients: &ir::Recipients) -> bool {
         recipients,
         ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object)))
             if matches!(object.as_ref(), ir::ObjectRef::Damage(ir::DamageSubject::Source))
-    )
-}
-
-fn names_announced_target(recipients: &ir::Recipients) -> bool {
-    matches!(
-        recipients,
-        ir::Recipients::Target { .. }
-            | ir::Recipients::Targets(_)
-            | ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { .. }))
     )
 }
 

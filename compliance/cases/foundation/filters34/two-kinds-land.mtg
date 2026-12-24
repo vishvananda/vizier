@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.filters34.two_kinds_land";
+case = "A land permanent is neither kind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 2, colorless: 2 };
+  card oracle "565ba85c-bad8-4cbd-a2ff-b4384b886308" as $setback { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast $setback targeting $land;
+}

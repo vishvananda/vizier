@@ -51,6 +51,13 @@ pub enum TargetChooser {
     /// An opponent chooses the group; the ability controller chooses which
     /// opponent when more than one is available.
     OpponentChosenByAbilityController,
+    /// The player of the event that the trigger observed: "of their choice"
+    /// (rules 603.3d and 115.1).
+    EventPlayer,
+    /// The player who controls, or last controlled, the object of that event.
+    EventObjectController,
+    /// The defending player of the source's attack (rule 508.5).
+    DefendingPlayer,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

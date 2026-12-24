@@ -370,8 +370,6 @@ pub struct Scope {
     pub(super) opponent_target_chooser: bool,
     /// Equal damage to two independently announced targets was bound by the damage owner.
     pub(super) opponent_target_damage: bool,
-    /// A chosen-source replacement captures an opponent-chosen recipient.
-    pub(super) opponent_target_redirection: bool,
     /// Cards publicly revealed from one player's hand in the previous step.
     pub(super) revealed_hand: Option<(Register, Register)>,
     /// An announced graveyard attachment group awaiting its movement consumer.

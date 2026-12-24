@@ -456,6 +456,9 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                 crate::TargetChooser::AbilityControllerForEachOpponent => 3,
                 crate::TargetChooser::AbilityControllerForEachPlayer => 4,
                 crate::TargetChooser::OpponentChosenByAbilityController => 2,
+                crate::TargetChooser::EventPlayer => 5,
+                crate::TargetChooser::EventObjectController => 6,
+                crate::TargetChooser::DefendingPlayer => 7,
             });
         }
         hash_mode_choice(hash, ability.mode_choice.as_deref());
@@ -960,6 +963,9 @@ fn hash_mode_choice(hash: &mut CanonicalHasher, choice: Option<&crate::ModeChoic
                 crate::TargetChooser::AbilityControllerForEachOpponent => 3,
                 crate::TargetChooser::AbilityControllerForEachPlayer => 4,
                 crate::TargetChooser::OpponentChosenByAbilityController => 2,
+                crate::TargetChooser::EventPlayer => 5,
+                crate::TargetChooser::EventObjectController => 6,
+                crate::TargetChooser::DefendingPlayer => 7,
             });
         }
         hash.u32(mode.program.index());
