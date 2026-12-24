@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.filters34.turned_up_another_permanent";
+case = "A creature of another player turned face up is a permanent turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["603.2", "708.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4591e1e5-5cac-4812-80e0-67c1237862d3" as $farseer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "667c5676-7a18-4fa9-b965-b26797538e23" as $rangers { owner = A; zone = hand; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A activate $rangers ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A activate $rangers ability printed 2;
+}

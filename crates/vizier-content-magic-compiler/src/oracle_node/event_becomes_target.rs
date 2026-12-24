@@ -285,14 +285,18 @@ mod tests {
                 spell: None,
             })
         );
+        // Any permanent can be the target that the trigger observes.
+        let every = event(
+            ir::ObjectFilter::Any,
+            ir::TargetingKind::SpellOrAbility,
+            any(),
+        );
+        let lowered = lower(&mut Lowering::default(), &every).unwrap();
+        assert_eq!(lowered.spec.event, TriggerEventKind::BecomesTarget);
+        assert_ne!(lowered.spec.subject, TriggerSubject::Source);
         for refusal in [
             event(source(), ir::TargetingKind::Spell, any()),
             event(source(), ir::TargetingKind::Ability, any()),
-            event(
-                ir::ObjectFilter::Any,
-                ir::TargetingKind::SpellOrAbility,
-                any(),
-            ),
             event(
                 source(),
                 ir::TargetingKind::SpellOrAbility,

@@ -14,6 +14,7 @@ use super::trigger::{self, NodeTrigger};
 use super::{filter, targets};
 use crate::gather::Gather as _;
 use crate::{TargetSpecPredicate, TriggerEventKind, TriggerSpec, TriggerSubject};
+use vizier_content_magic::RegionCardType;
 
 /// Call this only for an event whose collector tests the filter. The subject
 /// is every matching permanent, or the one creature that attacks alone.
@@ -58,6 +59,11 @@ pub(super) fn lower(
                 NodeCapability::Engine("block state during the declaration"),
             ));
         }
+        // "A permanent": every permanent has a permanent type (rule 110.4).
+        let mut filter = filter;
+        filter
+            .predicate
+            .get_or_insert(ObjectPredicate::CardTypes(RegionCardType::PERMANENT_MASK));
         targets::matching(vizier_content_magic::TargetObjectDomain::Permanent, filter)
             .map(|(_, predicate)| predicate)
             .ok_or_else(|| {

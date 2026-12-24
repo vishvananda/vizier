@@ -83,3 +83,10 @@ fn a_counter_rule_reads_its_source() {
         );
     }
 }
+
+/// Rule 708.8: any permanent can be the one that turns face up.
+#[test]
+fn a_trigger_observes_every_permanent() {
+    let text = "Whenever a permanent is turned face up, put a +1/+1 counter on this creature.";
+    assert_eq!(refusals("Creature — Bird", text), Vec::<String>::new());
+}
