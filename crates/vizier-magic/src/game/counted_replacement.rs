@@ -7,7 +7,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use vizier_content_magic::{RuleOperand, StaticRestriction, TokenDefId};
+use vizier_content_magic::{
+    AbilityDefinition, ProgramId, RuleOperand, StaticRestriction, TokenDefId,
+};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{CountChange, CountEvent, CountPlayers, ObjectPredicate};
 
@@ -143,10 +145,7 @@ const fn rank(change: CountChange) -> u8 {
     match change {
         CountChange::Each => 0,
         // An entry rule adds its counters before any rule changes a number.
-        CountChange::Plus(_)
-        | CountChange::AlsoFixed(_)
-        | CountChange::SourcePower
-        | CountChange::SourceToughness => 1,
+        CountChange::Plus(_) | CountChange::AlsoFixed(_) | CountChange::Computed { .. } => 1,
         CountChange::Also => 2,
         CountChange::Instead => 3,
         CountChange::Times(_) => 4,
@@ -166,8 +165,8 @@ fn changed(amount: i64, change: CountChange) -> Result<i64, EngineFault> {
         | CountChange::AlsoFixed(_)
         | CountChange::Instead
         | CountChange::Each => Some(amount),
-        // Gathering replaces these by the number that they read.
-        CountChange::SourcePower | CountChange::SourceToughness => None,
+        // Gathering replaces this by the number that it reads.
+        CountChange::Computed { .. } => None,
     }
     .ok_or(EngineFault::ProgramEvaluation)
 }
@@ -189,16 +188,17 @@ fn stands(
     }
 }
 
-/// The change with the number of the source that it reads. A negative number
-/// adds nothing (rule 107.1b).
+/// The change with the computed number of the rule. A negative number adds
+/// nothing (rule 107.1b). One gathering runs one program for each rule.
 fn stated_change(
     query: RulesQuery<'_>,
     source: ObjectId,
+    controller: PlayerId,
+    program: ProgramId,
     change: CountChange,
 ) -> Result<CountChange, EngineFault> {
-    let toughness = match change {
-        CountChange::SourcePower => false,
-        CountChange::SourceToughness => true,
+    let register = match change {
+        CountChange::Computed { register } => register,
         CountChange::Times(_)
         | CountChange::Plus(_)
         | CountChange::Half
@@ -207,15 +207,13 @@ fn stated_change(
         | CountChange::Instead
         | CountChange::Each => return Ok(change),
     };
-    let current = query
-        .current_characteristics(source)
-        .map_err(|_| EngineFault::Characteristics)?;
-    let number = if toughness {
-        current.toughness
-    } else {
-        current.power
-    };
-    let number = number.map_or(0, |number| number.get().max(0));
+    let body = rule_ability(query, source, program)?
+        .programs
+        .event_body
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let source = ObjectReference::Live(source);
+    let number =
+        super::condition_program::count(query, body, register, &source, controller)?.max(0);
     Ok(CountChange::Plus(
         u32::try_from(number).map_err(|_| EngineFault::ProgramEvaluation)?,
     ))
@@ -333,7 +331,9 @@ impl CountRules {
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let tokens = if body.rule.names_tokens() {
-                rule_tokens(query, restriction.source, restriction.program)?
+                rule_ability(query, restriction.source, restriction.program)?
+                    .token_definitions
+                    .clone()
             } else {
                 Vec::new()
             };
@@ -345,7 +345,13 @@ impl CountRules {
                         .ok_or(EngineFault::AbilityDefinition)
                 })
                 .transpose()?;
-            let change = stated_change(query, restriction.source, body.rule.change)?;
+            let change = stated_change(
+                query,
+                restriction.source,
+                controller,
+                restriction.program,
+                body.rule.change,
+            )?;
             rules.push(Applicable {
                 source: restriction.source,
                 controller,
@@ -439,12 +445,12 @@ impl CountRules {
     }
 }
 
-/// The token definitions of the ability that states one rule.
-fn rule_tokens(
+/// The ability of `source` that states one rule.
+fn rule_ability(
     query: RulesQuery<'_>,
     source: ObjectId,
-    program: vizier_content_magic::ProgramId,
-) -> Result<Vec<TokenDefId>, EngineFault> {
+    program: ProgramId,
+) -> Result<&AbilityDefinition, EngineFault> {
     let current = query
         .current_characteristics_shared(source)
         .map_err(|_| EngineFault::Characteristics)?;
@@ -453,7 +459,6 @@ fn rule_tokens(
         .iter()
         .filter_map(|ability| query.pack.catalog().ability(*ability))
         .find(|ability| ability.programs.continuous.contains(&program))
-        .map(|ability| ability.token_definitions.clone())
         .ok_or(EngineFault::AbilityDefinition)
 }
 
@@ -543,8 +548,8 @@ fn apply_token_rule(
             extend(batches);
             batches.extend(added(total));
         }
-        // A token rule reads no number of its source.
-        CountChange::SourcePower | CountChange::SourceToughness => {
+        // A token rule computes no number.
+        CountChange::Computed { .. } => {
             return Err(EngineFault::AbilityDefinition);
         }
     }
@@ -987,10 +992,9 @@ struct Question {
 const fn choice_of(change: CountChange) -> ReplacementChoiceKind {
     match change {
         CountChange::Times(_) => ReplacementChoiceKind::CountMultiplied,
-        CountChange::Plus(_)
-        | CountChange::AlsoFixed(_)
-        | CountChange::SourcePower
-        | CountChange::SourceToughness => ReplacementChoiceKind::CountIncreased,
+        CountChange::Plus(_) | CountChange::AlsoFixed(_) | CountChange::Computed { .. } => {
+            ReplacementChoiceKind::CountIncreased
+        }
         CountChange::Half => ReplacementChoiceKind::CountHalved,
         CountChange::Also | CountChange::Instead | CountChange::Each => {
             ReplacementChoiceKind::CountOfTokens

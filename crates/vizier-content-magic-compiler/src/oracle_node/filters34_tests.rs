@@ -36,13 +36,16 @@ fn a_banned_keyword_holds_its_loss() {
 }
 
 /// Rules 614.1c and 614.12: an entry rule adds counters to the permanents
-/// that it describes. A counted number stays refused.
+/// that it describes, a fixed or a computed number. A number that reads the
+/// entering permanent stays refused.
 #[test]
 fn an_entry_rule_adds_counters_to_described_permanents() {
     for text in [
         "Each other creature you control enters with an additional +1/+1 counter on it.",
         "Each other non-Human creature you control enters with an additional +1/+1 counter on it.",
         "Each other creature you control enters with a number of additional +1/+1 counters on it equal to this creature's toughness.",
+        "Each other creature you control enters with an additional +1/+1 counter on it for each opponent who lost life this turn.",
+        "Each other Angel you control enters with an additional +1/+1 counter on it for each Angel you already control.",
     ] {
         assert_eq!(
             refusals("Creature — Elf", text),
@@ -50,8 +53,8 @@ fn an_entry_rule_adds_counters_to_described_permanents() {
             "{text}"
         );
     }
-    let counted = "Each other creature you control enters with an additional +1/+1 counter on it for each opponent who lost life this turn.";
-    assert!(!refusals("Creature — Elf", counted).is_empty());
+    let entering = "Other creatures you control enter with an additional +1/+1 counter on them for each mana from a Treasure spent to cast them.";
+    assert!(!refusals("Creature — Elf", entering).is_empty());
 }
 
 /// Rule 603.2: a cast trigger reads a bound from its source.

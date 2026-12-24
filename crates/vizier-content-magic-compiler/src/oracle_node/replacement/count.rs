@@ -10,7 +10,7 @@ use oracle_ir_grammar::model::ir;
 use vizier_content_magic::{RuleOperand, related_predicate_is_supported};
 use vizier_rules::{
     CountChange, CountEvent, CountPlayers, CountRule, MAXIMUM_COUNT_RULE_AMOUNT, ObjectPredicate,
-    Operation, ProgramKind, ProhibitedAct, Register, ValueType,
+    Operation, Program, ProgramKind, ProhibitedAct, Register, ValueType,
 };
 
 use super::{Lowered, Lowering, NodeAbility, NodeCapability, modification};
@@ -18,7 +18,7 @@ use crate::TokenSpec;
 use crate::gather::Gather as _;
 use crate::oracle_node::bindings::{Scope, SourceBinding};
 use crate::oracle_node::filter::{self, Input, Reads};
-use crate::oracle_node::{NodeStatic, frame::NodeBody, tokens, vocabulary};
+use crate::oracle_node::{NodeStatic, frame::NodeBody, target_bound, tokens, vocabulary};
 
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -63,24 +63,16 @@ fn entry_rule(
     kind: &oracle_ir::counter::CounterKind,
     amount: &ir::Expr,
 ) -> Lowered<NodeAbility> {
-    let change = lowering.field("body", |lowering| {
-        entry_number(amount).ok_or_else(|| {
-            lowering.refuse(
-                "Expr",
-                amount,
-                NodeCapability::Engine("this number of counters of an entry rule"),
-            )
-        })
-    });
+    let change = lowering.field("body", |lowering| entry_number(lowering, amount));
     let counter = lowering.field("body", |lowering| {
         vocabulary::counter_kind(lowering, kind).map(vizier_rules::CounterKind::runtime_tag)
     });
     let mut scope = Scope::default();
     let described = lowering.field("event", |lowering| {
-        let others = others(objects);
+        let others = without(objects, |object| matches!(object, ir::ObjectRef::Source));
         described(lowering, &mut scope, &others)
     });
-    let (change, counter, (predicate, inputs)) = (change?, counter?, described?);
+    let ((change, number), counter, (predicate, inputs)) = (change?, counter?, described?);
     Ok(program(Stated {
         rule: CountRule {
             event: CountEvent::Entry,
@@ -95,22 +87,23 @@ fn entry_rule(
         predicate,
         inputs,
         tokens: Vec::new(),
+        number,
     }))
 }
 
-/// The filter without "other than the source".
-fn others(filter: &ir::ObjectFilter) -> ir::ObjectFilter {
-    let not_source = |part: &ir::ObjectFilter| {
+/// The filter without "other than `object`".
+fn without(filter: &ir::ObjectFilter, object: fn(&ir::ObjectRef) -> bool) -> ir::ObjectFilter {
+    let excludes = |part: &ir::ObjectFilter| {
         matches!(part, ir::ObjectFilter::Not(inner)
         if matches!(
             inner.as_ref(),
-            ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
+            ir::ObjectFilter::SameObject(excluded) if object(excluded)
         ))
     };
     if let ir::ObjectFilter::AllOf(parts) = filter {
         let mut rest: Vec<ir::ObjectFilter> = parts
             .iter()
-            .filter(|part| !not_source(part))
+            .filter(|part| !excludes(part))
             .cloned()
             .gather();
         return match (rest.len(), rest.pop()) {
@@ -122,33 +115,62 @@ fn others(filter: &ir::ObjectFilter) -> ir::ObjectFilter {
             (_, None) => ir::ObjectFilter::Any,
         };
     }
-    if not_source(filter) {
+    if excludes(filter) {
         return ir::ObjectFilter::Any;
     }
     filter.clone()
 }
 
-fn entry_number(amount: &ir::Expr) -> Option<CountChange> {
-    if let ir::Expr::Constant(value) = amount {
-        return u32::try_from(*value)
+/// A fixed number, or the read-only program of the source and its controller
+/// that computes the number as the rules are gathered (rule 614.12).
+fn entry_number(
+    lowering: &mut Lowering,
+    amount: &ir::Expr,
+) -> Lowered<(CountChange, Option<Program>)> {
+    let stated = if let ir::Expr::Constant(value) = amount {
+        u32::try_from(*value)
             .ok()
             .filter(|value| (1..=MAXIMUM_COUNT_RULE_AMOUNT).contains(value))
-            .map(CountChange::Plus);
-    }
-    if let ir::Expr::ObjectProperty {
-        object: ir::ObjectRef::Source,
-        property,
-        information: ir::Information::CurrentOrLastKnown,
-    } = amount
+            .map(|value| (CountChange::Plus(value), None))
+    } else {
+        lowering
+            .trial(|lowering| target_bound::counted(lowering, &already_here(amount)))
+            .map(|value| {
+                let change = CountChange::Computed {
+                    register: value.register,
+                };
+                (change, Some(value.program))
+            })
+    };
+    stated.ok_or_else(|| {
+        lowering.refuse(
+            "Expr",
+            amount,
+            NodeCapability::Engine("this number of counters of an entry rule"),
+        )
+    })
+}
+
+/// "For each Angel you already control": the count without "other than the
+/// entering permanent". That permanent is not on the battlefield when the
+/// number is read, so the words leave out nothing (rule 614.12).
+fn already_here(amount: &ir::Expr) -> ir::Expr {
+    if let ir::Expr::CountObjects(set) = amount
+        && let ir::ObjectSet::Zone {
+            scope,
+            kind,
+            filter,
+        } = set.as_ref()
     {
-        if matches!(property, ir::Property::Power) {
-            return Some(CountChange::SourcePower);
-        }
-        if matches!(property, ir::Property::Toughness) {
-            return Some(CountChange::SourceToughness);
-        }
+        return ir::Expr::CountObjects(Box::new(ir::ObjectSet::Zone {
+            scope: scope.clone(),
+            kind: kind.clone(),
+            filter: without(filter, |object| {
+                matches!(object, ir::ObjectRef::EventSubject)
+            }),
+        }));
     }
-    None
+    amount.clone()
 }
 
 /// A rule with the parts that its program states.
@@ -158,6 +180,8 @@ struct Stated {
     predicate: Option<ObjectPredicate>,
     inputs: Vec<Register>,
     tokens: Vec<TokenSpec>,
+    /// The program that computes the number of the change.
+    number: Option<Program>,
 }
 
 fn program(stated: Stated) -> NodeAbility {
@@ -167,6 +191,7 @@ fn program(stated: Stated) -> NodeAbility {
         predicate,
         mut inputs,
         tokens,
+        number,
     } = stated;
     for operand in rule.operands() {
         inputs.push(scope.emitter.constant(operand));
@@ -179,6 +204,8 @@ fn program(stated: Stated) -> NodeAbility {
     let program = scope.emitter.finish(ProgramKind::ContinuousContribution);
     // The tokens of the rule are definitions of the ability, which its body
     // binds in order.
+    // A rule names tokens or computes a number, never both.
+    let computed = number.map(|program| Box::new(NodeBody::from_program(program)));
     let event_body = (!tokens.is_empty()).then(|| {
         let mut body = Scope::default();
         for _ in &tokens {
@@ -189,6 +216,7 @@ fn program(stated: Stated) -> NodeAbility {
             ..NodeBody::from_program(body.emitter.finish(ProgramKind::TriggerResolution))
         })
     });
+    let event_body = event_body.or(computed);
     NodeAbility::Static(NodeStatic {
         contribution: None,
         effects: Vec::new(),
@@ -350,6 +378,7 @@ fn stated(
             predicate,
             inputs,
             tokens: Vec::new(),
+            number: None,
         });
     }
     if let ir::ReplacementEvent::Tokens {
@@ -379,6 +408,7 @@ fn stated(
             predicate,
             inputs,
             tokens: specs,
+            number: None,
         });
     }
     Err(lowering.refuse("ReplacementEvent", event, super::gaps::event(event)))

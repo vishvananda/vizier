@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.filters34.entry_counter_number_excludes_itself";
+case = "An entering Angel does not count among the Angels already controlled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["614.12", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, white: 2, colorless: 6 };
+  card oracle "48e6d3d8-2f27-4017-acdd-40bce8cdbc02" as $giada { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $serra { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $serra;
+}

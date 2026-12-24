@@ -1311,9 +1311,13 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
         && continuous_group_is_valid(catalog, ability)
         && static_replacement_valid
         && ability.programs.event_body.is_none_or(|program| {
-            catalog
-                .program(program)
-                .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerResolution)
+            catalog.program(program).is_some_and(|program| {
+                // The body of a replaced event, or the read-only number of a
+                // count rule.
+                program.kind == vizier_rules::ProgramKind::TriggerResolution
+                    || (program.kind == vizier_rules::ProgramKind::TriggerCondition
+                        && crate::guards_declared_rule(program))
+            })
         })
         && ability
             .static_contributions

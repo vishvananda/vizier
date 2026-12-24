@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.filters34.entry_counter_number_zero";
+case = "Without life lost this turn the permanent enters with no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["614.12", "107.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, white: 2, colorless: 6 };
+  card oracle "77b832a8-a3af-44fe-bc67-72510d292667" as $gev { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+}

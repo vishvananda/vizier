@@ -36,10 +36,9 @@ pub enum CountChange {
     Instead,
     /// In place of each token, one of each of the rule's tokens.
     Each,
-    /// Entry: as many counters as the power of the rule's source.
-    SourcePower,
-    /// Entry: as many counters as the toughness of the rule's source.
-    SourceToughness,
+    /// Entry: as many counters as the number that the read-only program of
+    /// the rule's ability leaves in `register` as the rules are gathered.
+    Computed { register: u16 },
 }
 
 /// The players of a rule, seen from its controller.
@@ -106,8 +105,7 @@ impl CountRule {
             CountChange::AlsoFixed(amount) => (5, amount),
             CountChange::Instead => (6, 0),
             CountChange::Each => (7, 0),
-            CountChange::SourcePower => (8, 0),
-            CountChange::SourceToughness => (9, 0),
+            CountChange::Computed { register } => (8, u32::from(register)),
         };
         let event = match self.event {
             CountEvent::Counters => 1,
@@ -138,9 +136,15 @@ impl CountRule {
             3 => CountEvent::Entry,
             _ => return None,
         };
+        // A computed change states a register, not an amount.
+        let limit = if head % 16 == 8 {
+            u32::from(u16::MAX)
+        } else {
+            MAXIMUM_COUNT_RULE_AMOUNT
+        };
         let amount = u32::try_from(amount)
             .ok()
-            .filter(|amount| *amount <= MAXIMUM_COUNT_RULE_AMOUNT)?;
+            .filter(|amount| *amount <= limit)?;
         let change = match (head % 16, amount) {
             (1, 2..) => CountChange::Times(amount),
             (2, 1..) => CountChange::Plus(amount),
@@ -149,8 +153,9 @@ impl CountRule {
             (5, 1..) => CountChange::AlsoFixed(amount),
             (6, 0) => CountChange::Instead,
             (7, 0) => CountChange::Each,
-            (8, 0) => CountChange::SourcePower,
-            (9, 0) => CountChange::SourceToughness,
+            (8, register) => CountChange::Computed {
+                register: u16::try_from(register).ok()?,
+            },
             _ => return None,
         };
         let rule = Self {
@@ -188,7 +193,7 @@ impl CountRule {
             CountEvent::Tokens => {
                 !matches!(
                     self.change,
-                    CountChange::Half | CountChange::SourcePower | CountChange::SourceToughness
+                    CountChange::Half | CountChange::Computed { .. }
                 ) && self.players.is_none()
                     && !self.permanents
                     && self.counter.is_none()
@@ -196,7 +201,7 @@ impl CountRule {
             CountEvent::Entry => {
                 matches!(
                     self.change,
-                    CountChange::Plus(_) | CountChange::SourcePower | CountChange::SourceToughness
+                    CountChange::Plus(_) | CountChange::Computed { .. }
                 ) && self.permanents
                     && self.players.is_none()
                     && self.counter.is_some()
@@ -216,8 +221,7 @@ impl CountRule {
             CountChange::Times(_)
             | CountChange::Plus(_)
             | CountChange::Half
-            | CountChange::SourcePower
-            | CountChange::SourceToughness => false,
+            | CountChange::Computed { .. } => false,
         }
     }
 }
