@@ -104,7 +104,7 @@ pub(super) use crate::game::types::venture::projection as venture;
 #[path = "projection_scope_tests.rs"]
 mod scope_tests;
 
-/// Public opaque cards and emblems have graph identities without a
+/// Public opaque cards, emblems and tokens have graph identities without a
 /// definition-bearing card row. Issue them before projection pruning.
 pub(in crate::game) fn unlisted_public_zone_handles(
     engine: &MagicEngine,
@@ -130,6 +130,10 @@ pub(in crate::game) fn unlisted_public_zone_handles(
                 .card_like()
                 .is_some_and(|card| card.face.face_down.is_some())
                 && engine.recipient_definition(viewer, *object).is_none()
+                // A token outside the battlefield stays until state-based
+                // actions are checked (rule 704.5d). No card row names it.
+                || state.representation.card_like().is_some()
+                    && engine.card_definition(*object).is_none()
             {
                 handles.push(projection.handle(*object));
             }

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.acts34.a_face_down_library_pile_is_taken_unseen";
+case = "An opponent splits Fortune's Favor into two piles and the caster takes the face-down one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-a-face-down-library-pile-is-taken-unseen", "choice"];
+covers = ["608.2c", "700.3", "701.20e"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "9baff93e-4ef9-404d-884b-f651a11f3742" as $favor { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hidden;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $fourth;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third;
+    card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $second;
+    card oracle "00e35322-1a9a-41e3-9ce1-359c8eaa3bc7" as $first;
+  }
+}
+
+actions {
+  A cast $favor targeting B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B choose for $favor choice 0 = [$first, $third];
+  checkpoint;
+  A choose for $favor choice 0 = 1;
+}

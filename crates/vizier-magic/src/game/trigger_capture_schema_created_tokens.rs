@@ -6,7 +6,8 @@ use vizier_content_magic::{
     AbilityDefinition, AbilityKind, AbilityLinkRole, DefinitionCatalog, TriggerEventKind,
 };
 use vizier_rules::{
-    ActionKind, CREATED_OBJECTS_CAPTURE, MAXIMUM_BOUNDED_ITEMS, Operation, Program, ProposalKind,
+    ActionKind, CREATED_OBJECTS_CAPTURE, MAXIMUM_BOUNDED_ITEMS, Operation,
+    PERFORMED_ENTRIES_CAPTURE, Program, ProposalKind, Register,
 };
 
 pub(super) fn valid(
@@ -68,8 +69,9 @@ fn payload(program: &Program) -> bool {
         || vizier_content_magic::is_captured_set_destroy(program)
 }
 
-/// The capture names the result of a creation of the same program, and a
-/// schedule follows it.
+/// The capture names what a creation of the same program made, and a schedule
+/// follows it. That is the result of the creation, or the new entries of this
+/// resolution when several instructions or visits create.
 fn schedules_created_tokens(program: &Program) -> bool {
     let operations = &program.operations;
     let Some((index, captured)) = operations
@@ -90,7 +92,7 @@ fn schedules_created_tokens(program: &Program) -> bool {
         return false;
     };
     let (before, after) = operations.split_at(index);
-    before.iter().any(|operation| {
+    (before.iter().any(|operation| {
         matches!(
             operation,
             Operation::ProposeEventWithResult {
@@ -99,13 +101,42 @@ fn schedules_created_tokens(program: &Program) -> bool {
                 ..
             } if *out == captured
         )
-    }) && after.iter().any(|operation| {
-        matches!(
-            operation,
-            Operation::ApplyAction {
-                kind: ActionKind::ScheduleProgram,
-                ..
-            }
-        )
+    }) || before.iter().any(creates) && new_entries(before, captured))
+        && after.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::ScheduleProgram,
+                    ..
+                }
+            )
+        })
+}
+
+/// Whether the operation, or one in its blocks, creates a token.
+fn creates(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ProposeEvent {
+            kind: ProposalKind::CreateToken | ProposalKind::CreateTokenCopy,
+            ..
+        } | Operation::ProposeEventWithResult {
+            kind: ProposalKind::CreateToken | ProposalKind::CreateTokenCopy,
+            ..
+        }
+    ) || vizier_rules::register_flow::blocks(operation)
+        .into_iter()
+        .any(|block| block.iter().any(creates))
+}
+
+/// Whether the register holds the entries that a read of the running total
+/// gives after an earlier one.
+fn new_entries(before: &[Operation], captured: Register) -> bool {
+    before.iter().any(|operation| {
+        matches!(operation, Operation::SelectMatching { out, objects, .. }
+            if *out == captured
+                && before.iter().any(|load| matches!(load,
+                    Operation::LoadCapture { out, capture_tag: PERFORMED_ENTRIES_CAPTURE }
+                        if out == objects)))
     })
 }

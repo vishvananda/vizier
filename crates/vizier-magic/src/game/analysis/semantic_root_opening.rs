@@ -105,6 +105,10 @@ pub(super) fn definitions(
             })
             .collect();
     }
+    // A token in a zone comes from no deck.
+    if row.representation.is_token() {
+        return Ok(Vec::new());
+    }
     Ok(vec![
         row.representation
             .card_definition()

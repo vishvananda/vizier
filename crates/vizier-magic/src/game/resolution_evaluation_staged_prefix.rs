@@ -375,10 +375,26 @@ pub(super) fn start_past(
         && program.operations[..position.at]
             .iter()
             .all(|operation| repeated(operation) && !terminal(operation))
+        && !validates_before_change(&program.operations[..position.at])
     {
         return Ok(false);
     }
     seek(engine, context, object, evaluation, &position, record)
+}
+
+/// Whether an effect follows a check of a target. A linear rebuild would check
+/// the target again after the effect, but a resolving object checks its
+/// targets only before its first instruction (rule 608.2b). The effect can
+/// make the target illegal, as protection does.
+fn validates_before_change(operations: &[Operation]) -> bool {
+    operations
+        .iter()
+        .position(|operation| matches!(operation, Operation::ValidateTarget { .. }))
+        .is_some_and(|first| {
+            operations[first..]
+                .iter()
+                .any(|operation| !super::read_only_operation(operation))
+        })
 }
 
 /// The pending choice of the program and the earlier answers: from the record

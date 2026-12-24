@@ -882,3 +882,33 @@ fn a_pause_after_a_locked_set_keeps_the_target_capture() {
     let staged = staged_choice(&locked, &ChoicePosition::root(2)).unwrap();
     assert_eq!(staged.kept_captures, [0]);
 }
+
+/// A draw changes the running total of drawn cards, so the total that was
+/// read before the draw cannot be read again (rule 608.2h).
+#[test]
+fn a_total_read_before_an_effect_is_kept_in_the_record() {
+    let before = Register::new(2, ValueType::Int);
+    let after = Register::new(3, ValueType::Int);
+    let drawn = Register::new(4, ValueType::Int);
+    let load = |out| Operation::LoadCapture {
+        out,
+        capture_tag: crate::PERFORMED_DRAWS_CAPTURE,
+    };
+    let program = program(vec![
+        load(before),
+        Operation::ProposeEvent {
+            kind: ProposalKind::Draw,
+            inputs: vec![PLAYER],
+        },
+        load(after),
+        Operation::CheckedSubtract {
+            out: drawn,
+            left: after,
+            right: before,
+        },
+        act(ActionKind::DiscardChosen, vec![PLAYER, drawn], true),
+        Operation::Return,
+    ]);
+    let staged = staged_choice(&program, &ChoicePosition::root(4)).unwrap();
+    assert_eq!(staged.kept, [before]);
+}

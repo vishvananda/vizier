@@ -1426,10 +1426,13 @@ fn public_zone_facts(
             zone.cards.len() + zone.emblems.len();
         for row in &zone.cards {
             let Some(definition) = row.representation.card_definition() else {
-                if !matches!(
-                    &row.representation,
-                    crate::SemanticRowRepresentation::OpaqueFaceDown(_)
-                ) {
+                // A token outside the battlefield has no definition.
+                if !row.representation.is_token()
+                    && !matches!(
+                        &row.representation,
+                        crate::SemanticRowRepresentation::OpaqueFaceDown(_)
+                    )
+                {
                     return Err(Wrong("public_zone.definition"));
                 }
                 continue;

@@ -113,6 +113,13 @@ pub(super) fn bind(
         .resolution_progress
         .iter()
         .flat_map(super::super::value_choice::SemanticResolutionProgress::chosen_present)
+        // The same holds for a card that a waiting offer leaves out.
+        .chain(
+            graph
+                .draw_cast_source
+                .iter()
+                .flat_map(|source| source.drawn.iter().copied()),
+        )
         .collect::<BTreeSet<_>>();
     let mut previous = None;
     for row in inspected {

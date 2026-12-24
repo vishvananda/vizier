@@ -384,7 +384,9 @@ fn restore_draw_cast(
         || source.command_player != choice.command_player
         || source.player != choice.decision_player
         || !choice.chosen.is_empty()
-        || !choice.inspected.is_empty()
+        || choice.inspected.iter().any(|card| {
+            request.offer.is_none() || !source.drawn.contains(&card.handle)
+        })
         || !choice.ordered_inspection.is_empty()
     {
         return Err(Error::InvalidObservation);

@@ -97,26 +97,22 @@ fn two_piles_are_a_choice_of_objects_and_a_choice_of_one_pile() {
     );
 }
 
-/// The engine separates library cards into a face-down pile. The view of the
-/// player who separates them does not hold these cards yet.
+/// A pile of library cards can be face down: the player who does not separate
+/// it never sees its cards (rule 701.20e).
 #[test]
-fn a_face_down_pile_of_library_cards_waits_for_the_view_of_a_player() {
-    for (type_line, text) in [
-        (
-            "Sorcery",
-            "Target opponent looks at the top four cards of your library and separates them into \
-             a face-down pile and a face-up pile. Put one pile into your hand and the other into \
-             your graveyard.",
-        ),
-        (
-            "Creature — Sphinx",
-            "When this creature enters, look at the top five cards of your library and separate \
-             them into a face-down pile and a face-up pile. An opponent chooses one of those \
-             piles. Put that pile into your hand and the other into your graveyard.",
-        ),
-    ] {
-        assert_gap(type_line, text, "face-down pile of library cards");
-    }
+fn library_cards_can_make_a_face_down_pile() {
+    assert_node(
+        "Sorcery",
+        "Target opponent looks at the top four cards of your library and separates them into a \
+         face-down pile and a face-up pile. Put one pile into your hand and the other into your \
+         graveyard.",
+    );
+    assert_node(
+        "Creature — Sphinx",
+        "When this creature enters, look at the top five cards of your library and separate them \
+         into a face-down pile and a face-up pile. An opponent chooses one of those piles. Put \
+         that pile into your hand and the other into your graveyard.",
+    );
 }
 
 #[test]

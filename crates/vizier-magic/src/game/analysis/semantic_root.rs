@@ -402,17 +402,20 @@ impl MagicEngine {
             .iter()
             .map(|row| captures::initial_row(row, graph))
             .collect::<Vec<_>>();
+        // A token in another zone stands there until state-based actions are
+        // checked (rule 704.5d). Each index is the place in its own zone.
         let tokens = battlefield
             .iter()
             .map(std::ops::Deref::deref)
             .enumerate()
+            .chain(graph.zones.iter().flat_map(|zone| zone.cards.iter().enumerate()))
             .filter(|(_, row)| is_token(row))
             .collect::<Vec<_>>();
         let rows = battlefield
             .iter()
             .map(std::ops::Deref::deref)
-            .filter(|row| !is_token(row))
             .chain(graph.zones.iter().flat_map(|zone| &zone.cards))
+            .filter(|row| !is_token(row))
             .collect::<Vec<&SemanticObjectState<AnalysisHandle>>>();
         let successors = match completion {
             cost_root::RootCompletion::Complete => retained::successors(graph, &rows, hypothesis)?,

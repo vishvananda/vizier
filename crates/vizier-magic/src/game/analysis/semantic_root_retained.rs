@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    AnalysisHandle, CardDefId, MagicEngine, MagicEventKind, ObjectId, ObjectRole, PlayerId,
+    AnalysisHandle, CardDefId, MagicEngine, MagicEventKind, ObjectId, PlayerId,
     RegionPlacement, RootBinder, Row, SemanticEffectBinder, SemanticIncarnation,
     SemanticObjectState, SemanticReferenceGraph, SemanticRootHypothesis, SemanticSetup,
     SimulationError, ZoneChangeRequest, ZoneKind, announce, announce_trigger, histories, resolving,
@@ -381,16 +381,9 @@ pub(super) fn token_object<H>(
             |event| SemanticEffectBinder::event(*binder.borrow_mut(), *event),
         )?
     };
-    let permanent = row.permanent.as_ref().ok_or(Error::InvalidObservation)?;
-    let role = {
-        let binder = std::cell::RefCell::new(&mut *binder);
-        ObjectRole::Permanent(permanent.try_map_references(
-            |reference| binder.borrow_mut().object(reference),
-            |time| SemanticEffectBinder::timestamp(*binder.borrow_mut(), *time),
-            |event| SemanticEffectBinder::event(*binder.borrow_mut(), *event),
-            |turn| SemanticEffectBinder::turn(*binder.borrow_mut(), *turn),
-        )?)
-    };
+    // A token in another zone is not a permanent (rule 704.5d).
+    let location = locations.location(&row.location)?;
+    let role = super::super::retained_construction::reconstruct_object_role(engine, row, None, location, None, binder, None)?;
     let id = engine
         .state
         .objects()
@@ -400,7 +393,7 @@ pub(super) fn token_object<H>(
     Ok(crate::state::ObjectState {
         id,
         game: engine.state.active_game_id(),
-        location: locations.location(&row.location)?,
+        location,
         representation: crate::state::Representation::CardLike(representation),
         role,
         counters: row.counters.clone(),

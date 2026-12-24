@@ -525,6 +525,11 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
                     && before[order + 1..]
                         .iter()
                         .all(|(_, _, later)| keeps_controllers(later)))
+            // A total that was read before a completed instruction: the
+            // state after it holds what that instruction added.
+            || matches!(operation, Operation::LoadCapture { capture_tag, .. }
+                if crate::performed_total_capture(*capture_tag)
+                    && last_change.is_some_and(|last| order < last))
             // The state after a die roll does not hold its result.
             || matches!(
                 operation,

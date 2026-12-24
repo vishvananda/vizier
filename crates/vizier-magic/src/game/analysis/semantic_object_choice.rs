@@ -124,6 +124,9 @@ pub(super) fn export(
         })
         .filter(|(controller, _, _)| *controller == cursor.decision_player)
         .map(|(_, cards, explicit_look)| (cards, explicit_look));
+    // An offer to play can hold cards that its player looked at. Those cards
+    // that the offer does not take stay known to that player (rule 701.20e).
+    let looked_at = offered_library_cards(engine, cursor.decision_player);
     let retained_candidates = retained_candidates(engine, context, closure, origin, candidates)?;
     let Some(inspected) = inspect_candidates(
         engine,
@@ -132,7 +135,7 @@ pub(super) fn export(
         chosen,
         ordered_objects
             .as_ref()
-            .map_or(&[][..], |(cards, _)| cards.as_slice()),
+            .map_or(looked_at.as_slice(), |(cards, _)| cards.as_slice()),
         &retained_candidates,
     )?
     else {
@@ -247,10 +250,47 @@ fn inspected_candidates(
         })
         .or_else(|| {
             (chosen.is_empty()
+                && !offered_library_cards(engine, decision_player).is_empty())
+            .then(|| {
+                crate::game::resolution_evaluation::draw_cast::current_candidates(
+                    engine,
+                    subject_object,
+                )
+            })
+            .flatten()
+        })
+        .or_else(|| {
+            (chosen.is_empty()
                 && crate::game::plot_library::decision_player(engine, subject_object)
                     == Some(decision_player))
             .then(|| crate::game::plot_library::current_candidates(engine, subject_object))
             .flatten()
+        })
+}
+
+/// The cards in a library that the waiting offer of this player can take or
+/// leave.
+fn offered_library_cards(
+    engine: &MagicEngine,
+    player: vizier_core::PlayerId,
+) -> Vec<ObjectId> {
+    let query = engine.rules_query();
+    crate::game::resolution_evaluation::draw_cast::instruction(engine)
+        .filter(|request| request.offer.is_some() && request.player == player)
+        .map_or_else(Vec::new, |request| {
+            request
+                .drawn
+                .iter()
+                .copied()
+                .filter(|card| {
+                    query
+                        .object(*card)
+                        .and_then(|state| {
+                            query.active_game().regions.get(state.location.region)
+                        })
+                        .is_some_and(|region| region.kind == ZoneKind::Library)
+                })
+                .collect()
         })
 }
 
