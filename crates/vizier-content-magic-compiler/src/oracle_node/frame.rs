@@ -900,6 +900,22 @@ fn joined_event(
     trigger::once_each_turn_group(lowering, event)
 }
 
+/// Whether the event moves an object from a zone that holds only cards.
+fn moves_a_card(event: &ir::EventSpec) -> bool {
+    matches!(
+        event,
+        ir::EventSpec::ZoneChange {
+            from: Some(
+                ir::EventZone::Hand
+                    | ir::EventZone::Library
+                    | ir::EventZone::Graveyard
+                    | ir::EventZone::Exile
+            ),
+            ..
+        }
+    )
+}
+
 fn lower_triggered(
     lowering: &mut Lowering,
     ability: &ir::Ability,
@@ -1068,18 +1084,7 @@ fn lower_triggered(
                 .all(|spec| spec.event == crate::TriggerEventKind::AttackersDeclared)
         });
         let outer_attack = std::mem::replace(&mut lowering.attack_trigger, attacks);
-        let cards = matches!(
-            event,
-            ir::EventSpec::ZoneChange {
-                from: Some(
-                    ir::EventZone::Hand
-                        | ir::EventZone::Library
-                        | ir::EventZone::Graveyard
-                        | ir::EventZone::Exile
-                ),
-                ..
-            }
-        );
+        let cards = moves_a_card(event);
         let outer_cards = std::mem::replace(&mut lowering.card_event, cards);
         let body = lower_spell(lowering, frame, announcement, body);
         lowering.attack_trigger = outer_attack;
@@ -1103,6 +1108,16 @@ fn lower_triggered(
         conditional || limits.total.is_some() || limits.per_turn.is_some(),
         tested_at_event && limits.total.is_none() && limits.per_turn.is_none(),
     )?;
+    // An attack group keeps its player for a body that reads it, and also
+    // for a condition that names it (rule 603.4).
+    let named = condition
+        .as_ref()
+        .filter(|program| {
+            vizier_content_magic::event_parameter(program, vizier_content_magic::EventRole::Player)
+                .is_some()
+                && event_frame::attack_group(&trigger)
+        })
+        .and_then(|_| trigger.captures.clone());
     captures::trigger_inputs(
         lowering,
         ability,
@@ -1111,6 +1126,9 @@ fn lower_triggered(
         &mut body,
         conditional,
     )?;
+    if named.is_some() {
+        trigger.captures = named;
+    }
     captures::condition_spell_payment(lowering, ability, &mut trigger, &body, condition.as_ref())?;
     frame.finish_trigger(lowering, ability, &mut body.program)?;
     captures::entry_damage(lowering, ability, &mut trigger, &body, conditional)?;

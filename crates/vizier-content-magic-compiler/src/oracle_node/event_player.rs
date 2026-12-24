@@ -56,9 +56,13 @@ fn observer_supplies(
         TriggerEventKind::StepOrPhase
         | TriggerEventKind::LandPlayed
         | TriggerEventKind::AbilityActivated => stored,
-        // The defending player of the attacker, where the event keeps it.
+        // The defending player of the attacker, or for a group the player who
+        // attacks, where the event keeps it.
         TriggerEventKind::AttackersDeclared => {
-            captures == [TriggerCapture::DefendingPlayer] && stored
+            matches!(
+                captures,
+                [TriggerCapture::DefendingPlayer | TriggerCapture::AttackingPlayer]
+            ) && stored
         }
         // Another observer collects a limited departure, and it stores no
         // player. The observer of a life change tests no observation.
