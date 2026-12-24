@@ -1664,11 +1664,6 @@ fn searches_the_engine_cannot_resume_are_refused() {
             "{text}: {found:?}"
         );
     }
-    let found = refused("Sorcery", "Draw a card, then shuffle your library.");
-    assert!(
-        found.contains(&("Program".to_owned(), Engine("shuffle within a sequence"))),
-        "{found:?}"
-    );
 }
 
 /// This object choice (rule 608.2d) requires a trigger.

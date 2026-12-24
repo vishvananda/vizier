@@ -409,6 +409,9 @@ pub(super) fn resumable(
     let attached_shuffle = resolution == Resolution::Activated
         && *program == crate::compiler_ordered_zones::attached_library::lower_program();
     if kinds.contains(&ActionKind::ShuffleLibrary)
+        // A program that asks nothing is not rebuilt, unless a card that it
+        // puts onto the battlefield asks a choice as it enters.
+        && (answers || suspends || reaches_the_battlefield(program))
         && !kinds.contains(&ActionKind::MoveHandsToLibraries)
         && !invocations.actions_are_isolated
         && !is_library_search(program, resolution)
@@ -685,6 +688,27 @@ pub(in crate::oracle_node) fn has_choice(operation: &Operation) -> bool {
 /// 118.12): the engine decodes and resumes these two canonical programs, so
 /// the decisions they hold are not a sequence it cannot resume.
 /// The kinds of the actions the program invokes, in order.
+/// Whether any block of the program names the battlefield as a region. Work
+/// is linear in the program.
+fn reaches_the_battlefield(program: &Program) -> bool {
+    let mut blocks = vec![program.operations.as_slice()];
+    while let Some(block) = blocks.pop() {
+        for operation in block {
+            if matches!(
+                operation,
+                Operation::ResolveRegion {
+                    kind: vizier_rules::RegionKind::Battlefield,
+                    ..
+                }
+            ) {
+                return true;
+            }
+            blocks.extend(vizier_rules::register_flow::blocks(operation));
+        }
+    }
+    false
+}
+
 pub(super) fn action_kinds(program: &Program) -> Vec<ActionKind> {
     vizier_rules::inspect_invocations(program)
         .actions

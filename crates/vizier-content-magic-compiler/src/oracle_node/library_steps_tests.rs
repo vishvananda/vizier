@@ -238,14 +238,14 @@ fn a_shuffle_keeps_its_place_on_the_resolution_cursor() {
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
-    // Without a move that reports arrivals a later read would see the
-    // library from before the shuffle.
+    // A program that asks nothing is not rebuilt, so its look reads the
+    // library after the shuffle (rule 608.2c).
     let audits = super::tests::audit(
         "Sorcery",
         "Shuffle your library, then look at the top card of your library.",
     );
     assert!(
-        audits.iter().any(|ability| !ability.admitted()),
+        audits.iter().all(super::AbilityAudit::admitted),
         "{audits:?}"
     );
 }

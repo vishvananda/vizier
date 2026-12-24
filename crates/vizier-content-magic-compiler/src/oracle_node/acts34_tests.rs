@@ -74,3 +74,19 @@ fn a_triggered_ability_shuffles_a_library() {
         compile("Creature", text).unwrap();
     }
 }
+
+/// A resolution that asks nothing is not rebuilt, so a shuffle can have
+/// instructions around it. A card that enters can ask a choice, so a program
+/// that reaches the battlefield keeps the rule of the staged sequence.
+#[test]
+fn a_shuffle_stands_beside_other_instructions() {
+    for text in [
+        "Draw a card, then shuffle your library.",
+        "Shuffle all nonland cards from your graveyard into your library. You gain life equal to the number of cards shuffled into your library this way.",
+    ] {
+        compile("Sorcery", text).unwrap();
+    }
+    let text = "Target permanent's controller sacrifices it. If the player does, they reveal cards from the top of their library until they reveal a permanent card that shares a card type with the sacrificed permanent, put that card onto the battlefield, then shuffle.";
+    let error = compile("Sorcery", text).expect_err(text);
+    assert!(error.contains("shuffle within a sequence"), "{error}");
+}
