@@ -85,8 +85,8 @@ fn shared_effect_mapping_rebuilds_fresh_damaged_creature_without_replaying_spell
     parts.parts[0].depends_on.push(older.id);
     source
         .stage(vec![
-            MagicEventKind::EffectCreated(older.clone()),
-            MagicEventKind::EffectCreated(newer.clone()),
+            MagicEventKind::EffectCreated(Box::new(older.clone())),
+            MagicEventKind::EffectCreated(Box::new(newer.clone())),
         ])
         .unwrap();
     let original = source.finish().unwrap();
@@ -116,12 +116,12 @@ fn shared_effect_mapping_rebuilds_fresh_damaged_creature_without_replaying_spell
     let temporary_id = local.engine().state.effects().next_ids(1).unwrap()[0];
     let temporary = scalar(&local, temporary_id, target, 7, Timestamp(1));
     local
-        .stage(vec![MagicEventKind::EffectCreated(temporary.clone())])
+        .stage(vec![MagicEventKind::EffectCreated(Box::new(temporary.clone()))])
         .unwrap();
     local
         .stage(vec![MagicEventKind::EffectRemoved {
             effect: temporary_id,
-            before: temporary,
+            before: Box::new(temporary),
         }])
         .unwrap();
     let local_ids = local.engine().state.effects().next_ids(2).unwrap();
@@ -131,8 +131,8 @@ fn shared_effect_mapping_rebuilds_fresh_damaged_creature_without_replaying_spell
     // Reverse installation order; retained dependency/timestamp order must win.
     local
         .stage(vec![
-            MagicEventKind::EffectCreated(mapped_new.clone()),
-            MagicEventKind::EffectCreated(mapped_old.clone()),
+            MagicEventKind::EffectCreated(Box::new(mapped_new.clone())),
+            MagicEventKind::EffectCreated(Box::new(mapped_old.clone())),
         ])
         .unwrap();
     let local = local.finish().unwrap();
@@ -147,7 +147,7 @@ fn shared_effect_mapping_rebuilds_fresh_damaged_creature_without_replaying_spell
             &mut engine,
             MagicEventKind::EffectRemoved {
                 effect: new.id,
-                before: new,
+                before: Box::new(new),
             },
         );
         assert_eq!(power(&engine, object), (Some(3), Some(3)));
@@ -155,7 +155,7 @@ fn shared_effect_mapping_rebuilds_fresh_damaged_creature_without_replaying_spell
             &mut engine,
             MagicEventKind::EffectRemoved {
                 effect: old.id,
-                before: old,
+                before: Box::new(old),
             },
         );
         // Ordinary commit runs state-based actions immediately after removal.

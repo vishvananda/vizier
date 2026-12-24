@@ -156,7 +156,7 @@ impl MagicEngine {
                         && query.controller(object) == Some(player))
                     .then(|| MagicEventKind::EffectRemoved {
                         effect,
-                        before: value.clone(),
+                        before: Box::new(value.clone()),
                     })
                 })
                 .collect::<Vec<_>>()
@@ -265,7 +265,7 @@ impl MagicEngine {
             })
             .map(|(effect, before)| MagicEventKind::EffectRemoved {
                 effect,
-                before: before.clone(),
+                before: Box::new(before.clone()),
             })
             .collect()
     }

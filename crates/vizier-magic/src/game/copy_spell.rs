@@ -675,7 +675,7 @@ pub(super) fn created_copies(
             return Err(EngineFault::SpellDefinition);
         }
         created.push(MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         });
     }

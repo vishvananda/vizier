@@ -15,7 +15,7 @@ fn create(engine: &MagicEngine, zone: ZoneKind, placement: RegionPlacement) -> M
         .unwrap();
     let id = engine.state.objects().next_ids_with_limit(1, 100).unwrap()[0];
     MagicEventKind::ObjectCreated {
-        object: ObjectState {
+        object: Box::new(ObjectState {
             id,
             game: engine.state.active_game_id(),
             location: engine.location(zone, Some(PlayerId(1))),
@@ -46,7 +46,7 @@ fn create(engine: &MagicEngine, zone: ZoneKind, placement: RegionPlacement) -> M
             },
             created_at: engine.state.next_timestamp,
             entered_location_at: engine.state.next_timestamp,
-        },
+        }),
         placement,
     }
 }

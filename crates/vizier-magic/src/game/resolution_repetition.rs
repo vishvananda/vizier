@@ -60,7 +60,7 @@ pub(super) fn advance(
     context.finalize = false;
     context.progress_change = Some(MagicEventKind::StackChoicesChanged {
         object,
-        before,
+        before: Box::new(before),
         after: Box::new(after),
     });
     Ok(())

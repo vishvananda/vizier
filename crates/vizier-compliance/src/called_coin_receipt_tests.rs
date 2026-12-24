@@ -79,7 +79,7 @@ fn settled(engine: &MagicEngine) -> Vec<CalledCoinFlipEvent> {
         .iter()
         .flat_map(|batch| &batch.events)
         .filter_map(|event| match &event.kind {
-            MagicEventKind::CalledCoinFlip(flip) => Some(*flip),
+            MagicEventKind::CalledCoinFlip(flip) => Some(**flip),
             _ => None,
         })
         .collect()

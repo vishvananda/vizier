@@ -119,12 +119,12 @@ pub(super) fn replacement_mutations(
         if crate::state::regeneration_receipt::rider(&effect.kind, &effect.captured).is_some() {
             MagicEventKind::RegenerationShieldUsed {
                 effect: effect_id,
-                before: effect.clone(),
+                before: Box::new(effect.clone()),
             }
         } else {
             MagicEventKind::EffectRemoved {
                 effect: effect_id,
-                before: effect.clone(),
+                before: Box::new(effect.clone()),
             }
         };
     let mut mutations = vec![remove];
@@ -199,8 +199,8 @@ pub(super) fn combat_without(
     Some(MagicEventKind::CombatChanged {
         game: query.address().game,
         flow,
-        before: Some(before),
-        after: Some(after),
+        before: Some(Box::new(before)),
+        after: Some(Box::new(after)),
     })
 }
 

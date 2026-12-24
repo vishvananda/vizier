@@ -640,7 +640,7 @@ fn assert_duplicate_materialization_rejected(
         },
         RulesSource::Rule(RuleTag(992)),
         vec![MagicEventKind::ObjectCreated {
-            object: duplicate,
+            object: Box::new(duplicate),
             placement: RegionPlacement::Top,
         }],
     );

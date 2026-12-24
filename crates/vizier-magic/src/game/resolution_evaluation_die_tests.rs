@@ -57,7 +57,7 @@ fn replay_reads_both_draws_of_one_roll_in_order() {
             if let MagicEventKind::RandomOutcome(outcome) = &event.kind
                 && outcome.draw.domain == 20
             {
-                return Some(*outcome);
+                return Some(**outcome);
             }
             None
         })

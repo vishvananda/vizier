@@ -112,7 +112,7 @@ fn scalar_effects_share_lifecycle_without_changing_capture_layout() {
             .unwrap();
         assert_eq!(
             event,
-            MagicEventKind::EffectCreated(EffectState {
+            MagicEventKind::EffectCreated(Box::new(EffectState {
                 id: effect_id,
                 game: engine.state.active_game_id(),
                 flow: Some(engine.active_flow_id()),
@@ -139,7 +139,7 @@ fn scalar_effects_share_lifecycle_without_changing_capture_layout() {
                     }],
                 }),
                 captured,
-            })
+            }))
         );
     }
     let pack = CardPack::from_json_lines(CARDS).expect("pack");
@@ -527,7 +527,7 @@ fn created_since(engine: &MagicEngine, batch: usize) -> Vec<&EffectState> {
         .flat_map(|batch| &batch.events)
         .filter_map(|event| {
             if let MagicEventKind::EffectCreated(effect) = &event.kind {
-                Some(effect)
+                Some(effect.as_ref())
             } else {
                 None
             }

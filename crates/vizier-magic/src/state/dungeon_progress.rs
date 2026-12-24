@@ -194,7 +194,7 @@ pub(crate) mod tests {
         let created = event(
             &state,
             MagicEventKind::ObjectCreated {
-                object,
+                object: Box::new(object),
                 placement: RegionPlacement::Top,
             },
         );
@@ -491,7 +491,7 @@ pub mod actions {
         after.visit = Some(visit);
         Ok(vec![
             MagicEventKind::ObjectCreated {
-                object,
+                object: Box::new(object),
                 placement: RegionPlacement::Top,
             },
             changed(state, player, before, after),

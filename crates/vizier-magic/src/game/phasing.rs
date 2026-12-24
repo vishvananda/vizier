@@ -53,7 +53,7 @@ pub(super) fn begin(
     }
     let marker = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
     let mut mutations = phase_out_mutations(engine, &group)?;
-    mutations.push(MagicEventKind::EffectCreated(EffectState {
+    mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: marker,
         game: engine.state.active_game_id(),
         flow: Some(engine.active_flow_id()),
@@ -69,7 +69,7 @@ pub(super) fn begin(
             tracked: group.iter().copied().map(ObjectReference::Live).collect(),
         }),
         captured: vec![TypedValue::Bool(phase_in_tapped)],
-    }));
+    })));
     Ok(mutations)
 }
 
@@ -185,8 +185,8 @@ pub(super) fn phase_out_mutations_for_state(
                     snapshots.push(MagicEventKind::CombatChanged {
                         game,
                         flow,
-                        before: Some(before.clone()),
-                        after: Some(after),
+                        before: Some(Box::new(before.clone())),
+                        after: Some(Box::new(after)),
                     });
                 }
             }
@@ -491,7 +491,7 @@ pub(super) fn release_mutations(
         }
         mutations.push(MagicEventKind::EffectRemoved {
             effect: *marker,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         });
     }
     Ok(mutations)

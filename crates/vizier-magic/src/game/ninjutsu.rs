@@ -210,8 +210,8 @@ pub(super) fn enter_attacking_in_combat(
     Ok(vec![MagicEventKind::CombatChanged {
         game: query.address().game,
         flow: query.active_flow_id(),
-        before: Some(before.clone()),
-        after: Some(after),
+        before: Some(Box::new(before.clone())),
+        after: Some(Box::new(after)),
     }])
 }
 

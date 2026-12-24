@@ -130,7 +130,7 @@ impl RulesQuery<'_> {
             &RulesSource::Rule(RULE),
             CauseRef::Rule(RULE),
             &[MagicEventKind::ObjectCreated {
-                object,
+                object: Box::new(object),
                 placement: RegionPlacement::Top,
             }],
             |preview| read(preview, id),

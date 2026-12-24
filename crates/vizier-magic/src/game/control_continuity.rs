@@ -157,7 +157,7 @@ pub(super) fn finish(state: &MagicState, pending: Pending) -> Vec<MagicEventKind
     let retirements = pending.retirements.into_iter().filter_map(|effect| {
         Some(MagicEventKind::EffectRemoved {
             effect,
-            before: state.effects().get(effect)?.clone(),
+            before: Box::new(state.effects().get(effect)?.clone()),
         })
     });
     pending

@@ -278,7 +278,7 @@ pub(super) fn finish_choice(
         meta,
         source,
         BoundaryPlan {
-            before: vec![MagicEventKind::EffectCreated(effect)],
+            before: vec![MagicEventKind::EffectCreated(Box::new(effect))],
             zone_change_batches: vec![moves],
             after: vec![engine.reset_priority_mutation(meta.player)],
             ..BoundaryPlan::default()

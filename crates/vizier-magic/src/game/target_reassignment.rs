@@ -572,7 +572,7 @@ fn finish(
     {
         after.push(MagicEventKind::StackChoicesChanged {
             object: target,
-            before: context.before.clone(),
+            before: Box::new(context.before.clone()),
             after: Box::new(choices),
         });
     }

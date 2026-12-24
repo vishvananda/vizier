@@ -54,7 +54,7 @@ pub(super) fn copy_spell(
     .ok_or(PositionEditError::InvalidStack)?;
     setup
         .stage(vec![MagicEventKind::ObjectCreated {
-            object: copy,
+            object: Box::new(copy),
             placement: crate::state::RegionPlacement::Top,
         }])
         .map_err(|_| PositionEditError::InvalidPosition)?;
@@ -98,7 +98,7 @@ pub(super) fn copy_ability(
     .ok_or(PositionEditError::InvalidStack)?;
     setup
         .stage(vec![MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: crate::state::RegionPlacement::Top,
         }])
         .map_err(|_| PositionEditError::InvalidPosition)?;

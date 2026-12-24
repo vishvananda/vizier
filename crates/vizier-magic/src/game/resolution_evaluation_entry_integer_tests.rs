@@ -98,7 +98,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
     *copied_state.objects_mut().get_mut(created.id).unwrap() = created.clone();
     let mut creation = events.last().unwrap().clone();
     creation.kind = MagicEventKind::ObjectCreated {
-        object: created.clone(),
+        object: Box::new(created.clone()),
         placement: crate::state::RegionPlacement::Top,
     };
     let mut observed = Vec::new();
@@ -117,7 +117,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
     );
     let mut plan = BoundaryPlan::default();
     plan.before.push(MagicEventKind::ObjectCreated {
-        object: created,
+        object: Box::new(created),
         placement: crate::state::RegionPlacement::Top,
     });
     assert!(

@@ -167,7 +167,7 @@ fn capacity_disappears_with_ability_loss_and_returns_after_expiry() {
     let outcome = engine.commit(
         driver.meta(&engine, A),
         RulesSource::Rule(RuleTag(998)),
-        vec![MagicEventKind::EffectCreated(effect)],
+        vec![MagicEventKind::EffectCreated(Box::new(effect))],
     );
     assert!(
         matches!(outcome, crate::MagicOutcome::Committed(_)),

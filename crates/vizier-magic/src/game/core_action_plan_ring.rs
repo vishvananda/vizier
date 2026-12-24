@@ -123,7 +123,7 @@ fn create_emblem(
         .ok_or(EngineFault::Arena)?;
     let timestamp = query.next_timestamp();
     pending.push(MagicEventKind::ObjectCreated {
-        object: ObjectState {
+        object: Box::new(ObjectState {
             id,
             game: query.address().game,
             location,
@@ -139,7 +139,7 @@ fn create_emblem(
             provenance: ObjectProvenance::created(id, engine.state.next_event),
             created_at: timestamp,
             entered_location_at: timestamp,
-        },
+        }),
         placement: RegionPlacement::Top,
     });
     Ok(())

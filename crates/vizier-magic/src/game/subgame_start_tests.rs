@@ -253,8 +253,8 @@ fn subgame_start_transfers_libraries_without_copying_parent_resources() {
             .iter()
             .flat_map(|batch| &batch.events)
             .find_map(|event| {
-                if let MagicEventKind::RandomOutcome(random) = event.kind {
-                    Some(random)
+                if let MagicEventKind::RandomOutcome(random) = &event.kind {
+                    Some(**random)
                 } else {
                     None
                 }

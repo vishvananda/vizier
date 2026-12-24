@@ -236,7 +236,7 @@ impl MagicEngine {
                         self.in_flight = suspended;
                         return rejected(CommandRejection::UnknownAbility);
                     };
-                    Ok(MagicEventKind::EffectRemoved { effect, before })
+                    Ok(MagicEventKind::EffectRemoved { effect, before: Box::new(before) })
                 } else {
                     super::prevention::shield_event_from_source(
                         self.rules_query(),
@@ -260,7 +260,7 @@ impl MagicEngine {
             | EffectPaymentOutcome::EndAuraForm { before }
             | EffectPaymentOutcome::CancelDelayed { before } => MagicEventKind::EffectRemoved {
                 effect,
-                before: before.clone(),
+                before: Box::new(before.clone()),
             },
         };
         let mut after = vec![
@@ -280,7 +280,7 @@ impl MagicEngine {
                 self.in_flight = suspended;
                 return faulted(EngineFault::EffectIdentity);
             };
-            after.push(MagicEventKind::EffectRemoved { effect, before });
+            after.push(MagicEventKind::EffectRemoved { effect, before: Box::new(before) });
         }
         if let EffectPaymentOutcome::EndAuraForm { before } = &permission.outcome
             && let RulesSource::Object(source) = &before.source

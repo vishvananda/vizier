@@ -1057,7 +1057,7 @@ fn attack_restriction_event(
         .rules_query()
         .resume_information_reference(&mut source)
         .ok_or(EngineFault::InvalidInFlightSource)?;
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect,
         game: engine.state.active_game_id(),
         flow: Some(engine.active_flow_id()),
@@ -1078,7 +1078,7 @@ fn attack_restriction_event(
             priority: 0,
         }),
         captured: vec![TypedValue::Player(player)],
-    }))
+    })))
 }
 
 fn selected_draw_program(

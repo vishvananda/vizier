@@ -191,7 +191,7 @@ pub(super) fn bound_permission(
         .position(|operation| matches!(operation, Operation::EmitPlayPermission { .. }))
         .and_then(|position| i64::try_from(position).ok())
         .ok_or(EngineFault::ProgramEvaluation)?;
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: query
             .next_effect_ids(1)?
             .pop()
@@ -213,7 +213,7 @@ pub(super) fn bound_permission(
             TypedValue::Object(ObjectReference::Live(spell)),
             TypedValue::Integer(GameInt::new(position)),
         ],
-    }))
+    })))
 }
 
 fn records(query: RulesQuery<'_>, tag: RuleTag) -> impl Iterator<Item = (EffectId, &EffectState)> {
@@ -303,7 +303,7 @@ pub(super) fn create(
             .ok_or(EngineFault::AbilityDefinition)?;
         captured.push(TypedValue::AbilityDefinition(linked));
     }
-    Ok(Some(MagicEventKind::EffectCreated(EffectState {
+    Ok(Some(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: ids.next().ok_or(EngineFault::EffectIdentity)?,
         game: query.address().game,
         flow: Some(query.active_flow_id()),
@@ -319,7 +319,7 @@ pub(super) fn create(
             priority: 0,
         }),
         captured,
-    })))
+    }))))
 }
 
 /// The program that declares the requested operation, the resolution or one
@@ -794,7 +794,7 @@ pub(super) fn bind(
                 after.captured = vec![TypedValue::Object(spell.clone()), position.clone()];
                 changes.push(MagicEventKind::EffectChanged {
                     effect: id,
-                    before: record.clone(),
+                    before: Box::new(record.clone()),
                     after: Box::new(after),
                 });
             }

@@ -24,11 +24,11 @@ pub(super) fn index(
     Ok((
         draw.result,
         rng_after,
-        MagicEventKind::RandomOutcome(RandomOutcomeEvent {
+        MagicEventKind::RandomOutcome(Box::new(RandomOutcomeEvent {
             game,
             rng_before,
             rng_after,
             draw,
-        }),
+        })),
     ))
 }

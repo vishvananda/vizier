@@ -203,7 +203,7 @@ pub(super) fn selection_event(
         .ok_or(EngineFault::ProgramEvaluation)?,
     };
     Ok(Some((
-        MagicEventKind::RegionRandomSelection(witness.event.clone()),
+        MagicEventKind::RegionRandomSelection(Box::new(witness.event.clone())),
         witness.event.selected,
     )))
 }

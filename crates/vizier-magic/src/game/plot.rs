@@ -134,7 +134,7 @@ pub(super) fn mark(
 ) -> (MagicEventKind, ZoneChangeRequest) {
     let source = ObjectReference::Live(object);
     let turn = query.active_flow().turn.turn.0;
-    let permission = MagicEventKind::EffectCreated(EffectState {
+    let permission = MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: query.address().game,
         flow: Some(query.address().flow),
@@ -153,7 +153,7 @@ pub(super) fn mark(
             TypedValue::Object(source),
             TypedValue::Integer(CheckedI64::new(i64::try_from(turn).expect("bounded turn"))),
         ],
-    });
+    }));
     let request = ZoneChangeRequest::move_to(
         object,
         query.address().game,

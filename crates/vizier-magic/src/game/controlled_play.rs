@@ -557,7 +557,7 @@ pub(super) fn resolution_control_event(
     chosen_spell: ObjectId,
     program: vizier_content_magic::ProgramId,
 ) -> MagicEventKind {
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -573,7 +573,7 @@ pub(super) fn resolution_control_event(
             priority: 0,
         }),
         captured: vec![TypedValue::Player(context.player)],
-    })
+    }))
 }
 
 pub(super) fn successor(object: ObjectId) -> Option<ObjectId> {

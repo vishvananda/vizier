@@ -99,7 +99,7 @@ pub(super) fn event(
     controller: PlayerId,
     program: ProgramId,
 ) -> MagicEventKind {
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: query.address().game,
         flow: Some(query.active_flow_id()),
@@ -119,7 +119,7 @@ pub(super) fn event(
             priority: 0,
         }),
         captured: Vec::new(),
-    })
+    }))
 }
 
 /// Plan the effect of a resolving spell. `false` is another effect.

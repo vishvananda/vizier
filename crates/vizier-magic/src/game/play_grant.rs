@@ -148,7 +148,7 @@ pub(super) fn create<'a>(
             continue;
         };
         let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-        mutations.push(MagicEventKind::EffectCreated(EffectState {
+        mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
             game: engine.address().game,
             flow: Some(engine.active_flow_id()),
@@ -182,7 +182,7 @@ pub(super) fn create<'a>(
                     .map(|uses| TypedValue::Integer(crate::state::GameInt::new(i64::from(uses)))),
             )
             .collect(),
-        }));
+        })));
     }
     Ok(())
 }
@@ -232,7 +232,7 @@ pub(super) fn expire_uncontrolled(
     if !holds {
         removals.push(MagicEventKind::EffectRemoved {
             effect: effect.id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         });
     }
     Ok(())
@@ -346,7 +346,7 @@ pub(super) fn spend(
             if left <= 0 {
                 return Some(MagicEventKind::EffectRemoved {
                     effect: effect.id,
-                    before: effect.clone(),
+                    before: Box::new(effect.clone()),
                 });
             }
             let mut after = effect.clone();
@@ -358,7 +358,7 @@ pub(super) fn spend(
             ];
             Some(MagicEventKind::EffectChanged {
                 effect: effect.id,
-                before: effect.clone(),
+                before: Box::new(effect.clone()),
                 after: Box::new(after),
             })
         })

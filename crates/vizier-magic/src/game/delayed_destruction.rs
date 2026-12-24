@@ -436,7 +436,7 @@ mod tests {
         let MagicEventKind::EffectCreated(effect) = event else {
             panic!("delayed effect");
         };
-        engine.state.effects_mut().insert_with(|_| effect).unwrap();
+        engine.state.effects_mut().insert_with(|_| *effect).unwrap();
         crate::game::test_support::assert_recipient_roots(&engine);
         let caused_by = engine.state.next_event;
         let mut combat = CombatState {

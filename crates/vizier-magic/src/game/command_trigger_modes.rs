@@ -84,7 +84,7 @@ pub(in crate::game) fn draw(
         event,
         MagicEventKind::StackChoicesChanged {
             object,
-            before,
+            before: Box::new(before),
             after: Box::new(choices),
         },
     ];

@@ -196,7 +196,7 @@ fn resolution(
     }
     let stacked = query.object(object).ok_or(EngineFault::StackObject)?;
     plan.after.push(MagicEventKind::InherentAbilityRemoved {
-        object: stacked.clone(),
+        object: Box::new(stacked.clone()),
     });
     plan.after
         .push(super::resolve::stop_resolving(engine, object));

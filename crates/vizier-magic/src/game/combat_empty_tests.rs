@@ -141,8 +141,8 @@ fn replay_rejects_erased_attack_history_and_rolls_back() {
     let kind = MagicEventKind::CombatChanged {
         game: engine.state.active_game_id(),
         flow: engine.active_flow_id(),
-        before,
-        after,
+        before: before.map(Box::new),
+        after: after.map(Box::new),
     };
     assert!(matches!(
         history_outcome(&mut engine, vec![kind], 1003),

@@ -827,7 +827,7 @@ fn stack_choices_event(
 ) -> MagicEventKind {
     MagicEventKind::StackChoicesChanged {
         object,
-        before: before.clone(),
+        before: Box::new(before.clone()),
         after: Box::new(after.clone()),
     }
 }

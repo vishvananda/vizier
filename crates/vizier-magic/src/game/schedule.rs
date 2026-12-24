@@ -62,7 +62,7 @@ pub(super) fn effect_event<'a>(
     spec: DelayedTriggerSpec,
 ) -> MagicEventKind {
     let engine = engine.into();
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -79,7 +79,7 @@ pub(super) fn effect_event<'a>(
             cancellation_cost: spec.cancellation_cost,
         }),
         captured: spec.captured,
-    })
+    }))
 }
 
 pub(super) const UNTIL_END_OF_COMBAT_SCHEDULE: RuleTag = RuleTag(35);
@@ -148,7 +148,7 @@ pub(super) fn consume_next_spell_grant(
     ];
     MagicEventKind::EffectChanged {
         effect: before.id,
-        before: before.clone(),
+        before: Box::new(before.clone()),
         after: Box::new(after),
     }
 }
@@ -928,7 +928,7 @@ pub(super) fn plan_boundary(
         });
         removals.push(MagicEventKind::EffectRemoved {
             effect: id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         });
     }
 

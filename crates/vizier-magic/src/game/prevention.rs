@@ -1419,7 +1419,7 @@ impl RulesQuery<'_> {
         }
         mutations.push(MagicEventKind::EffectRemoved {
             effect: before.id,
-            before,
+            before: Box::new(before),
         });
         Ok(())
     }
@@ -1485,7 +1485,7 @@ impl RulesQuery<'_> {
         });
         mutations.push(MagicEventKind::EffectRemoved {
             effect: before.id,
-            before,
+            before: Box::new(before),
         });
         Ok(())
     }
@@ -1551,7 +1551,7 @@ impl RulesQuery<'_> {
         if remaining == CheckedI64::ZERO {
             mutations.push(MagicEventKind::EffectRemoved {
                 effect: before.id,
-                before,
+                before: Box::new(before),
             });
         } else {
             let mut after = before.clone();
@@ -1561,7 +1561,7 @@ impl RulesQuery<'_> {
             after_replacement.remaining = Some(remaining);
             mutations.push(MagicEventKind::EffectChanged {
                 effect: before.id,
-                before,
+                before: Box::new(before),
                 after: Box::new(after),
             });
         }

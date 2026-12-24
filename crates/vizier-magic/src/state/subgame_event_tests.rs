@@ -47,7 +47,7 @@ fn child_events(state: &MagicState) -> (Vec<CommittedEvent>, FlowAddress) {
     let kinds = vec![
         MagicEventKind::ExecutionChanged {
             game: parent.game,
-            before: state.active_instance().execution.clone(),
+            before: Box::new(state.active_instance().execution.clone()),
             after: Box::new(suspended),
         },
         MagicEventKind::FlowStatusChanged {
@@ -113,7 +113,7 @@ fn retirement_events(state: &MagicState) -> Vec<CommittedEvent> {
             },
             MagicEventKind::ExecutionChanged {
                 game: parent.game,
-                before: parent_game.execution.clone(),
+                before: Box::new(parent_game.execution.clone()),
                 after: Box::new(ExecutionState::Ready),
             },
             MagicEventKind::FlowStatusChanged {

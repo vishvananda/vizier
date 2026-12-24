@@ -290,7 +290,7 @@ pub(in crate::game) fn creation_event(
         source,
         controller,
     );
-    Ok(Some(MagicEventKind::EffectCreated(EffectState {
+    Ok(Some(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: query.address().game,
         flow: Some(query.active_flow_id()),
@@ -306,7 +306,7 @@ pub(in crate::game) fn creation_event(
             shield: CheckedI64::new(request.budget),
         }),
         captured,
-    })))
+    }))))
 }
 
 /// The positions of the source and the rider among the captured operands.
@@ -939,7 +939,7 @@ pub(super) fn alter(
     if next_time || remaining == CheckedI64::ZERO {
         mutations.push(MagicEventKind::EffectRemoved {
             effect: before.id,
-            before,
+            before: Box::new(before),
         });
     } else if remaining != budget {
         let mut after = before.clone();
@@ -949,7 +949,7 @@ pub(super) fn alter(
         after_prevention.shield = remaining;
         mutations.push(MagicEventKind::EffectChanged {
             effect: before.id,
-            before,
+            before: Box::new(before),
             after: Box::new(after),
         });
     }

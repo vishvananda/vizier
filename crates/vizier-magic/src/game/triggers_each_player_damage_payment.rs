@@ -164,7 +164,7 @@ pub(in crate::game) fn finish_step(
     };
     plan.post_middle.push(MagicEventKind::StackChoicesChanged {
         object,
-        before: ability.choices.clone(),
+        before: Box::new(ability.choices.clone()),
         after: Box::new(next_choices.clone()),
     });
     let source = RulesSource::Object(reference);

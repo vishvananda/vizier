@@ -169,7 +169,7 @@ pub(in crate::game) fn record_attackers(
             after.captured = captured;
             mutations.push(MagicEventKind::EffectChanged {
                 effect: id,
-                before: effect.clone(),
+                before: Box::new(effect.clone()),
                 after: Box::new(after),
             });
         }

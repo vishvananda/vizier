@@ -261,11 +261,11 @@ pub(super) fn resolve(
             mutations.extend(increase_event(engine.rules_query(), player));
         }
         mutations.push(MagicEventKind::InherentAbilityRemoved {
-            object: engine
+            object: Box::new(engine
                 .rules_query()
                 .object(object)
                 .ok_or(EngineFault::StackObject)?
-                .clone(),
+                .clone()),
         });
         Ok(super::command::BoundaryPlan {
             before: mutations,
@@ -324,7 +324,7 @@ pub(super) fn retirement_events(
                 return Err(EngineFault::ZoneChange);
             }
             events.push(MagicEventKind::InherentAbilityRemoved {
-                object: object.clone(),
+                object: Box::new(object.clone()),
             });
         } else {
             kept.push(request);

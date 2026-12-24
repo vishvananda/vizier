@@ -202,7 +202,7 @@ pub(super) fn apply(
     }
     mutations.push(MagicEventKind::EffectRemoved {
         effect: before.id,
-        before,
+        before: Box::new(before),
     });
     Ok(())
 }

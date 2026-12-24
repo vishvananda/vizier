@@ -364,8 +364,8 @@ fn combat_event_cannot_forget_or_invent_blocker_history() {
             vec![MagicEventKind::CombatChanged {
                 game: engine.state.root_game,
                 flow: engine.active_flow_id(),
-                before: before.clone(),
-                after: Some(after),
+                before: before.clone().map(Box::new),
+                after: Some(Box::new(after)),
             }],
         );
         assert!(

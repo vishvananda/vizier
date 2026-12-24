@@ -104,7 +104,7 @@ pub(super) fn apply(
     validate(before, &after, &offered)?;
     let event = MagicEventKind::StackChoicesChanged {
         object,
-        before: before.clone(),
+        before: Box::new(before.clone()),
         after: Box::new(after),
     };
     setup

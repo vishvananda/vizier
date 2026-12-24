@@ -269,7 +269,7 @@ pub(in crate::game) fn next_choice(
     choices.variables.insert(OPPONENT_SEAT, seat.into());
     let receipt = (choices != ability.choices).then(|| MagicEventKind::StackChoicesChanged {
         object,
-        before: ability.choices.clone(),
+        before: Box::new(ability.choices.clone()),
         after: Box::new(choices),
     });
     Ok((

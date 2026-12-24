@@ -158,7 +158,7 @@ impl RulesQuery<'_> {
     ) -> MagicEventKind {
         let (target, captured) = target_and_captures;
         let (operation, layer, duration) = semantics;
-        MagicEventKind::EffectCreated(EffectState {
+        MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: self.address().game,
             flow: Some(self.active_flow_id()),
@@ -182,6 +182,6 @@ impl RulesQuery<'_> {
                 }],
             }),
             captured,
-        })
+        }))
     }
 }

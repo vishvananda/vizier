@@ -316,7 +316,7 @@ pub(super) fn text_substitution_effect(
             ],
         ),
     };
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.state.active_game_id(),
         flow: Some(engine.active_flow_id()),
@@ -344,5 +344,5 @@ pub(super) fn text_substitution_effect(
             }],
         }),
         captured: captures,
-    })
+    }))
 }

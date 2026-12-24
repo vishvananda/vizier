@@ -213,7 +213,7 @@ fn random_region_selection_replays_and_rejects_corrupt_rng_transcripts() {
             transaction: initial.next_transaction,
         },
         visibility: VisibilityScope::Private,
-        kind: MagicEventKind::RegionRandomSelection(RegionRandomSelectionEvent {
+        kind: MagicEventKind::RegionRandomSelection(Box::new(RegionRandomSelectionEvent {
             game: initial.root_game,
             region,
             candidates,
@@ -221,7 +221,7 @@ fn random_region_selection_replays_and_rejects_corrupt_rng_transcripts() {
             rng_before: initial.rng,
             rng_after: rng.snapshot(),
             draws: vec![draw],
-        }),
+        })),
     };
     let mut direct = initial.clone();
     let mut replay = initial.clone();
@@ -257,12 +257,12 @@ fn random_binary_outcome_replays_and_rejects_empty_or_corrupt_transcripts() {
             transaction: initial.next_transaction,
         },
         visibility: VisibilityScope::Public,
-        kind: MagicEventKind::RandomOutcome(RandomOutcomeEvent {
+        kind: MagicEventKind::RandomOutcome(Box::new(RandomOutcomeEvent {
             game: initial.root_game,
             rng_before: initial.rng,
             rng_after: rng.snapshot(),
             draw,
-        }),
+        })),
     };
     let mut direct = initial.clone();
     let mut replay = initial.clone();

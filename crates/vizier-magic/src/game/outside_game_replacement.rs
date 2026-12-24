@@ -269,7 +269,7 @@ fn apply_replacement(
         .checked_sub(1)
         .ok_or(EngineFault::DrawCountOverflow)?;
     plan.draws.retain(|draw| draw.count > 0);
-    let mut events = vec![MagicEventKind::EffectRemoved { effect, before }];
+    let mut events = vec![MagicEventKind::EffectRemoved { effect, before: Box::new(before) }];
     if let Some(component) = selected {
         super::outside_game_entry::append(engine, &mut events, player, component)?;
     }

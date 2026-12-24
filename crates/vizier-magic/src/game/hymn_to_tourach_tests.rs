@@ -217,7 +217,7 @@ fn selections(engine: &MagicEngine) -> Vec<&RegionRandomSelectionEvent> {
         .flat_map(|batch| &batch.events)
         .filter_map(|event| {
             if let MagicEventKind::RegionRandomSelection(selection) = &event.kind {
-                Some(selection)
+                Some(selection.as_ref())
             } else {
                 None
             }

@@ -31,7 +31,7 @@ pub(super) fn mutation(
     if !(1..=31).contains(&colors) {
         return Err(EngineFault::Characteristics);
     }
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -52,5 +52,5 @@ pub(super) fn mutation(
             )),
             TypedValue::Integer(colors.into()),
         ],
-    }))
+    })))
 }

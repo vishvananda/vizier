@@ -64,7 +64,7 @@ pub(super) fn prepare(
         .filter(|(_, effect)| effect.game == context.child)
         .map(|(effect, value)| MagicEventKind::EffectRemoved {
             effect,
-            before: value.clone(),
+            before: Box::new(value.clone()),
         })
         .collect::<Vec<_>>();
     for event in removals {
@@ -209,7 +209,7 @@ fn resume_parent(
         events,
         MagicEventKind::ExecutionChanged {
             game: context.parent.game,
-            before,
+            before: Box::new(before),
             after: Box::new(ExecutionState::Ready),
         },
         RULE,

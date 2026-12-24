@@ -195,7 +195,7 @@ pub(super) fn finish_sacrifice(
         .push(ObjectReference::LastKnown(last_known));
     let choice_event = MagicEventKind::StackChoicesChanged {
         object: stack_object,
-        before,
+        before: Box::new(before),
         after: Box::new(after.clone()),
     };
     let mut staged_spell = spell.clone();
@@ -300,7 +300,7 @@ pub(super) fn finish_object_choice(
     after.ordered_objects.push(ObjectReference::Live(selected));
     let choice_event = MagicEventKind::StackChoicesChanged {
         object: stack_object,
-        before,
+        before: Box::new(before),
         after: Box::new(after.clone()),
     };
     let mut mutations = vec![choice_event];

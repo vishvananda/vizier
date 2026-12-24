@@ -81,7 +81,7 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedTarget<'_> {
             &self.ability.source,
         )
         .and_then(|holder| super::exile_record::entries(&self.engine.state, holder, &[exiled]));
-        let mut mutations = vec![MagicEventKind::EffectCreated(EffectState {
+        let mut mutations = vec![MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
             game: self.engine.state.active_game_id(),
             flow: Some(self.engine.active_flow_id()),
@@ -97,7 +97,7 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedTarget<'_> {
                 tracked: vec![ObjectReference::Live(exiled)],
             }),
             captured: vec![TypedValue::AbilityDefinition(self.ability.definition)],
-        })];
+        }))];
         mutations.extend(record);
         Ok(mutations)
     }

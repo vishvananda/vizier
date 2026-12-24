@@ -700,11 +700,9 @@ impl MagicEngine {
         if events.iter().any(|event| {
             matches!(
                 &event.kind,
-                MagicEventKind::ExecutionChanged {
-                    before: ExecutionState::AwaitingDecision { .. },
-                    after,
-                    ..
-                } if matches!(after.as_ref(), ExecutionState::Ready)
+                MagicEventKind::ExecutionChanged { before, after, .. }
+                    if matches!(before.as_ref(), ExecutionState::AwaitingDecision { .. })
+                        && matches!(after.as_ref(), ExecutionState::Ready)
             )
         }) {
             return PriorityGrantCause::DecisionCompleted;

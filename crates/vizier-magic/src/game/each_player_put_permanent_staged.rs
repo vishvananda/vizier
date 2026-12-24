@@ -33,7 +33,7 @@ pub(super) fn begin(
                 InitialMutation::Reveal(selected),
                 InitialMutation::Events(vec![MagicEventKind::StackChoicesChanged {
                     object: stack,
-                    before,
+                    before: Box::new(before),
                     after: Box::new(after),
                 }]),
             ],

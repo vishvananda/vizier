@@ -110,7 +110,7 @@ pub(super) fn return_mutations(
         }
         mutations.push(MagicEventKind::EffectRemoved {
             effect: id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         });
     }
     if !requests.is_empty() {

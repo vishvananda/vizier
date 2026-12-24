@@ -388,7 +388,7 @@ fn random_effect_discard_offers_one_private_ordered_placement_choice() {
         "resume is idempotent"
     );
     assert!(engine.batches().iter().flat_map(|batch| &batch.events).any(|event| {
-        matches!(&event.kind, MagicEventKind::RegionRandomSelection(selection) if *selection == witness)
+        matches!(&event.kind, MagicEventKind::RegionRandomSelection(selection) if selection.as_ref() == &witness)
     }));
     let library = engine.objects_in(engine.location(ZoneKind::Library, Some(PlayerId(2))));
     let top_two = library.iter().rev().take(2).copied().collect::<Vec<_>>();

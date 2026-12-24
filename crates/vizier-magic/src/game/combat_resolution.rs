@@ -83,8 +83,8 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: before_combat,
-            after: after_combat,
+            before: before_combat.map(Box::new),
+            after: after_combat.map(Box::new),
         });
         if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
             return faulted(error);

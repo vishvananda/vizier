@@ -198,7 +198,7 @@ fn stage_object<H>(
     };
     setup
         .stage(vec![MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         }])
         .map_err(setup_error)

@@ -312,7 +312,7 @@ pub(super) fn persist(
     }
     let mutation = InitialMutation::Events(vec![MagicEventKind::StackChoicesChanged {
         object,
-        before: choices.clone(),
+        before: Box::new(choices.clone()),
         after: Box::new(after),
     }]);
     let (state, events) = engine.preview_initial_mutations(

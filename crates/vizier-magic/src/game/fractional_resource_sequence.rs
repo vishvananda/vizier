@@ -56,7 +56,7 @@ impl Stage {
         choices.variables.insert(STAGE_RECEIPT, receipt.into());
         Some(MagicEventKind::StackChoicesChanged {
             object,
-            before: spell.choices.clone(),
+            before: Box::new(spell.choices.clone()),
             after: Box::new(choices),
         })
     }

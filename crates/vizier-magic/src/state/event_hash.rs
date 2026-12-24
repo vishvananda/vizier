@@ -374,7 +374,7 @@ fn hash_object_mutation(hash: &mut CanonicalHasher, value: &MagicEventKind) {
         } => {
             hash.tag(35);
             hash_object_id(hash, *object);
-            hash_optional_copy_state(hash, before.as_ref());
+            hash_optional_copy_state(hash, before.as_deref());
             hash_optional_copy_state(hash, after.as_deref());
         }
         MagicEventKind::FaceStateChanged {
@@ -631,8 +631,8 @@ fn hash_control_mutation(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             after,
         } => {
             hash_control_header(hash, 20, game.index(), flow.slot, flow.generation);
-            hash_combat(hash, before.as_ref());
-            hash_combat(hash, after.as_ref());
+            hash_combat(hash, before.as_deref());
+            hash_combat(hash, after.as_deref());
         }
         MagicEventKind::PendingTriggersChanged {
             game,

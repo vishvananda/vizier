@@ -50,7 +50,7 @@ pub(super) fn resolve(
         let reference = ObjectReference::Live(*object);
         effects
             .mutations
-            .push(MagicEventKind::EffectCreated(EffectState {
+            .push(MagicEventKind::EffectCreated(Box::new(EffectState {
                 id: effect,
                 game: engine.state.active_game_id(),
                 flow: Some(engine.active_flow_id()),
@@ -72,7 +72,7 @@ pub(super) fn resolve(
                             .expect("bounded turn identity"),
                     )),
                 ],
-            }));
+            })));
         effects.requests.push(request);
     }
     super::library_top_exile::finish_resolution_instant(meta, stack_object, engine, effects)

@@ -97,7 +97,7 @@ pub(super) fn plan(
         let (randomized, after, draws) =
             crate::game::random_discard::select(pile.clone(), pile.len(), before)?;
         middle.push(MagicEventKind::RegionRandomSelection(
-            RegionRandomSelectionEvent {
+            Box::new(RegionRandomSelectionEvent {
                 game: staged.state.active_game_id(),
                 region: exile.region,
                 candidates: pile.clone(),
@@ -105,7 +105,7 @@ pub(super) fn plan(
                 rng_before: before,
                 rng_after: after,
                 draws,
-            },
+            }),
         ));
         let region = staged
             .active_game()

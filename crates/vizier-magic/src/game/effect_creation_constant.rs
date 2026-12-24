@@ -45,7 +45,7 @@ pub(super) fn mutation(
             let (name, _) =
                 vizier_content_magic::card_name_by_semantic_hash(engine.pack.catalog(), *hash)
                     .ok_or(EngineFault::Characteristics)?;
-            MagicEventKind::EffectCreated(EffectState {
+            MagicEventKind::EffectCreated(Box::new(EffectState {
                 id: effect_id,
                 game: engine.address().game,
                 flow: Some(engine.active_flow_id()),
@@ -71,11 +71,11 @@ pub(super) fn mutation(
                     TypedValue::Object(ObjectReference::Live(target)),
                     TypedValue::CardName(name),
                 ],
-            })
+            }))
         }
         Op::RemoveAllAbilities {
             continues_until_end_of_turn_after_source_leaves: false,
-        } => MagicEventKind::EffectCreated(EffectState {
+        } => MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: engine.address().game,
             flow: Some(engine.active_flow_id()),
@@ -98,7 +98,7 @@ pub(super) fn mutation(
                 }],
             }),
             captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-        }),
+        })),
         _ => return Ok(None),
     };
     Ok(Some(event))

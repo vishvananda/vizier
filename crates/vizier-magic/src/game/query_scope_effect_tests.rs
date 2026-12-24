@@ -303,7 +303,7 @@ fn permission_event(
         ),
         _ => panic!("permission fixture"),
     };
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: query.address().game,
         flow: Some(query.address().flow),
@@ -324,7 +324,7 @@ fn permission_event(
             priority: 0,
         }),
         captured,
-    })
+    }))
 }
 
 #[test]

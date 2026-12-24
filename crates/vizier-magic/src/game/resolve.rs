@@ -451,7 +451,7 @@ impl MagicEngine {
         let suspended = self.in_flight.take();
         let mut events = vec![MagicEventKind::StackChoicesChanged {
             object: subject.object(),
-            before,
+            before: Box::new(before),
             after: Box::new(choices),
         }];
         events.extend(record);

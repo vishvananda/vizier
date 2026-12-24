@@ -38,7 +38,7 @@ pub(super) fn stage(
     };
     let positioned = (!viewers.is_empty()).then(|| reorder.affected.clone());
     let mutations = sample
-        .map(MagicEventKind::RegionRandomSelection)
+        .map(|selection| MagicEventKind::RegionRandomSelection(Box::new(selection)))
         .into_iter()
         .chain([MagicEventKind::RegionReordered(reorder)])
         .collect();

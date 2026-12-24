@@ -245,7 +245,7 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedMove<'_> {
             .into_iter();
         let mut mutations = Vec::new();
         let marker = self.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-        mutations.push(MagicEventKind::EffectCreated(EffectState {
+        mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id: marker,
             game: self.engine.state.active_game_id(),
             flow: Some(self.engine.active_flow_id()),
@@ -261,7 +261,7 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedMove<'_> {
                 tracked,
             }),
             captured: vec![TypedValue::Object(ObjectReference::LastKnown(primary_lki))],
-        }));
+        })));
         mutations.extend(record);
         Ok(mutations)
     }

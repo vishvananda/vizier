@@ -385,7 +385,7 @@ fn collect_source_release_triggers(
         });
         removals.push(MagicEventKind::EffectRemoved {
             effect: id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         });
     }
     Ok(())

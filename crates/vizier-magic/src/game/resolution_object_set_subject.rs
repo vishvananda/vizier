@@ -119,7 +119,7 @@ impl<'a> Subject<'a> {
     ) -> Result<BoundaryPlan, EngineFault> {
         let change = MagicEventKind::StackChoicesChanged {
             object,
-            before: self.choices().clone(),
+            before: Box::new(self.choices().clone()),
             after: Box::new(choices.clone()),
         };
         match self {

@@ -290,7 +290,7 @@ pub(super) fn resolve(
         return super::command::faulted(EngineFault::StackObject);
     };
     plan.after.push(MagicEventKind::InherentAbilityRemoved {
-        object: stacked.clone(),
+        object: Box::new(stacked.clone()),
     });
     plan.after
         .push(super::resolve::stop_resolving(engine, object));

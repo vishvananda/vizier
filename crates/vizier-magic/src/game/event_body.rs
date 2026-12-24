@@ -518,7 +518,7 @@ pub(super) fn place(
     }];
     for (id, trigger) in ids.into_iter().zip(applied) {
         events.push(MagicEventKind::ObjectCreated {
-            object: super::triggers::trigger_object(state, query, id, trigger),
+            object: Box::new(super::triggers::trigger_object(state, query, id, trigger)),
             placement: RegionPlacement::Top,
         });
     }
@@ -579,7 +579,7 @@ pub(super) fn take_next(
             after: after.iter().skip(group.len()).cloned().collect(),
         },
         MagicEventKind::ObjectCreated {
-            object: super::triggers::trigger_object(state, query, id, record),
+            object: Box::new(super::triggers::trigger_object(state, query, id, record)),
             placement: RegionPlacement::Top,
         },
     ];

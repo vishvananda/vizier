@@ -288,7 +288,7 @@ fn finish_visit(
     );
     let receipt = MagicEventKind::StackChoicesChanged {
         object,
-        before,
+        before: Box::new(before),
         after: Box::new(after),
     };
     let mut mutations = vec![InitialMutation::Events(vec![receipt.clone()])];

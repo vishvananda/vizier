@@ -1009,7 +1009,7 @@ fn install_stack_and_effects(
         .stage(
             records
                 .into_iter()
-                .map(MagicEventKind::EffectCreated)
+                .map(|effect| MagicEventKind::EffectCreated(Box::new(effect)))
                 .collect(),
         )
         .map_err(setup_error)
@@ -1584,7 +1584,7 @@ fn announce_trigger(
                 after: placed,
             },
             MagicEventKind::ObjectCreated {
-                object: crate::game::stack_object::ability(&engine.state, object, ability),
+                object: Box::new(crate::game::stack_object::ability(&engine.state, object, ability)),
                 placement: RegionPlacement::Top,
             },
         ])
@@ -1611,7 +1611,7 @@ fn announce(
     let ability = super::reconstruct_ability_occurrence(engine, &row, object, binder)?;
     setup
         .stage(vec![MagicEventKind::ObjectCreated {
-            object: crate::game::stack_object::ability(&engine.state, object, ability),
+            object: Box::new(crate::game::stack_object::ability(&engine.state, object, ability)),
             placement: RegionPlacement::Top,
         }])
         .map_err(setup_error)?;

@@ -229,7 +229,7 @@ pub(super) fn next_events(
     )];
     for (id, trigger) in ids.into_iter().zip(queued.iter()) {
         events.push(MagicEventKind::ObjectCreated {
-            object: super::triggers::trigger_object(state, query, id, trigger),
+            object: Box::new(super::triggers::trigger_object(state, query, id, trigger)),
             placement: RegionPlacement::Top,
         });
     }

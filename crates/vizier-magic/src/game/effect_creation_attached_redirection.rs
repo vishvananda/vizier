@@ -29,7 +29,7 @@ pub(super) fn push<'a>(
         TargetRef::Team(_) => return Err(EngineFault::UnsupportedTeamTarget),
     };
     let effect_id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-    mutations.push(MagicEventKind::EffectCreated(EffectState {
+    mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -53,6 +53,6 @@ pub(super) fn push<'a>(
             TypedValue::Object(ObjectReference::Live(attached)),
             destination,
         ],
-    }));
+    })));
     Ok(())
 }

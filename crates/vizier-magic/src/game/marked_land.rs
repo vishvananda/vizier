@@ -48,7 +48,7 @@ pub(super) fn mark_mutations(
             after,
             by: None,
         },
-        MagicEventKind::EffectCreated(EffectState {
+        MagicEventKind::EffectCreated(Box::new(EffectState {
             id: type_effect,
             game: engine.state.active_game_id(),
             flow: Some(engine.active_flow_id()),
@@ -74,11 +74,11 @@ pub(super) fn mark_mutations(
                 }],
             }),
             captured: vec![TypedValue::Object(ObjectReference::Live(*target))],
-        }),
+        })),
     ];
     if !has_marker(engine, &ability.source, *target, counter_kind) {
         let marker = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-        mutations.push(MagicEventKind::EffectCreated(EffectState {
+        mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id: marker,
             game: engine.state.active_game_id(),
             flow: Some(engine.active_flow_id()),
@@ -96,7 +96,7 @@ pub(super) fn mark_mutations(
             captured: vec![TypedValue::Integer(CheckedI64::new(
                 counter_kind.runtime_tag(),
             ))],
-        }));
+        })));
         // A placement can resolve after the source's departure trigger.
         // The marker persists for that incarnation, so a land already
         // cleaned by this source cannot rejoin the choice on a later mark.
@@ -108,7 +108,7 @@ pub(super) fn mark_mutations(
                     .push(TypedValue::Object(ObjectReference::Live(*target)));
                 mutations.push(MagicEventKind::EffectChanged {
                     effect,
-                    before: registered.clone(),
+                    before: Box::new(registered.clone()),
                     after: Box::new(after),
                 });
             }
@@ -186,7 +186,7 @@ pub(super) fn arm_mutations(
         counter_kind.runtime_tag(),
     )));
     captured.extend(tracked.into_iter().map(TypedValue::Object));
-    let mutations = vec![MagicEventKind::EffectCreated(EffectState {
+    let mutations = vec![MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.state.active_game_id(),
         flow: Some(engine.active_flow_id()),
@@ -203,7 +203,7 @@ pub(super) fn arm_mutations(
             cancellation_cost: None,
         }),
         captured,
-    })];
+    }))];
     Ok(mutations)
 }
 
@@ -364,7 +364,7 @@ pub(super) fn finish_cleanup(
                     let mut after = before.clone();
                     after.captured.retain(|value| value != &TypedValue::Object(ObjectReference::Live(chosen)));
                     mutations.push(MagicEventKind::EffectChanged {
-                        effect,before: before.clone(),after:Box::new(after),
+                        effect,before: Box::new(before.clone()),after:Box::new(after),
                     });
                 }
             }

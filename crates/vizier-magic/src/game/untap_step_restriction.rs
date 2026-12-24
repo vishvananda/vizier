@@ -65,7 +65,7 @@ pub(super) fn effect_event<'a>(
             UNTAP_STEP_RESTRICTION_PREDICATE,
         ),
     };
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -81,7 +81,7 @@ pub(super) fn effect_event<'a>(
             remaining: None,
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    })
+    }))
 }
 
 /// Consume one-shot restrictions when their player's untap step takes place,
@@ -97,7 +97,7 @@ pub(super) fn finish_controller_untap(
         (before.flow == Some(query.active_flow_id()) && player == Some(active)).then(|| {
             MagicEventKind::EffectRemoved {
                 effect,
-                before: before.clone(),
+                before: Box::new(before.clone()),
             }
         })
     }));
@@ -131,7 +131,7 @@ pub(super) fn effect_event_while_counter<'a>(
     } else {
         super::effect_creation::effect_duration(engine, duration, source, controller)
     };
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -150,7 +150,7 @@ pub(super) fn effect_event_while_counter<'a>(
             TypedValue::Object(ObjectReference::Live(target)),
             TypedValue::Integer(vizier_core::CheckedI64::new(counter)),
         ],
-    })
+    }))
 }
 
 pub(super) fn expire_counter_bound(
@@ -179,7 +179,7 @@ pub(super) fn expire_counter_bound(
     if !holds || !crate::state::duration_active(state, &effect.duration) {
         removals.push(MagicEventKind::EffectRemoved {
             effect: effect.id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         });
     }
     Ok(())

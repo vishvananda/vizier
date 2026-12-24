@@ -251,7 +251,7 @@ fn assert_newer_control_overrides_monarch(
     let result = engine.commit_with_state_based(
         driver.meta(engine, starter),
         RulesSource::Rule(super::monarch::RULE),
-        vec![MagicEventKind::EffectRemoved { effect, before }],
+        vec![MagicEventKind::EffectRemoved { effect, before: Box::new(before) }],
         starter,
     );
     assert!(matches!(result, MagicOutcome::Committed(_)), "{result:?}");

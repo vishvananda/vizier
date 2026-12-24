@@ -34,12 +34,15 @@ pub(super) fn step(
                     .get(usize::from(flip))
                     .ok_or(EngineFault::InvalidResolutionEffect)?;
                 let flip = CalledCoinFlipEvent {
-                    random,
+                    random: *random,
                     player,
                     call_heads,
                     ordinal: u64::from(flip) + 1,
                 };
-                (MagicEventKind::CalledCoinFlip(flip), head == call_heads)
+                (
+                    MagicEventKind::CalledCoinFlip(Box::new(flip)),
+                    head == call_heads,
+                )
             }
             (_, outcome) => (outcome, head),
         };

@@ -128,7 +128,7 @@ fn permission(
     captured: TypedValue,
 ) -> MagicEventKind {
     let reference = ObjectReference::Live(card);
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: query.address().game,
         flow: Some(query.address().flow),
@@ -144,7 +144,7 @@ fn permission(
             priority: 0,
         }),
         captured: vec![TypedValue::Object(reference), captured],
-    })
+    }))
 }
 
 /// Each exiled card of the set gains one instance of suspend. With

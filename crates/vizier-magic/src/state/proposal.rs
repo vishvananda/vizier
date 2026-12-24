@@ -1144,7 +1144,7 @@ mod tests {
         );
         let id = state.effects().next_ids(1).expect("next effect id")[0];
         let life = replacement_effect(id, game, ProposalKind::LifeChange);
-        commit_effect_event(&mut state, MagicEventKind::EffectCreated(life.clone()));
+        commit_effect_event(&mut state, MagicEventKind::EffectCreated(Box::new(life.clone())));
         assert_eq!(
             state
                 .proposal_effect_candidates(game, ProposalKind::LifeChange)
@@ -1157,7 +1157,7 @@ mod tests {
             &mut state,
             MagicEventKind::EffectChanged {
                 effect: id,
-                before: life,
+                before: Box::new(life),
                 after: Box::new(tap.clone()),
             },
         );
@@ -1189,7 +1189,7 @@ mod tests {
             &mut state,
             MagicEventKind::EffectRemoved {
                 effect: id,
-                before: tap,
+                before: Box::new(tap),
             },
         );
         assert!(

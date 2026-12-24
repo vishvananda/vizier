@@ -160,7 +160,7 @@ fn stage_moves(
             crate::game::command::BoundaryPlan {
                 before: vec![MagicEventKind::StackChoicesChanged {
                     object,
-                    before,
+                    before: Box::new(before),
                     after: Box::new(after),
                 }],
                 ..Default::default()

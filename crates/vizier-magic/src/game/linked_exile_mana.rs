@@ -179,7 +179,7 @@ fn plan_exile(
     for (id, effect) in previous {
         mutations.push(MagicEventKind::EffectRemoved {
             effect: id,
-            before: effect,
+            before: Box::new(effect),
         });
     }
     let exile = selected
@@ -239,7 +239,7 @@ pub(super) fn finish_note(
         };
         query.query = CAST_PERMISSION;
         effect.captured = vec![TypedValue::Bool(true), TypedValue::Object(card.clone())];
-        mutations.push(MagicEventKind::EffectCreated(effect));
+        mutations.push(MagicEventKind::EffectCreated(Box::new(effect)));
         Some(card)
     } else {
         previous.as_ref().and_then(permission_card).cloned()
@@ -262,11 +262,11 @@ pub(super) fn finish_note(
         }
         MagicEventKind::EffectChanged {
             effect: note.id,
-            before,
+            before: Box::new(before),
             after: Box::new(note),
         }
     } else {
-        MagicEventKind::EffectCreated(note)
+        MagicEventKind::EffectCreated(Box::new(note))
     });
     Ok(mutations)
 }

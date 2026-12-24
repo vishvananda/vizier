@@ -353,7 +353,7 @@ fn encode_object_mutation(value: &MagicEventKind) -> wire::magic_event_kind::Kin
             after,
         } => Kind::CopyStateChanged(wire::CopyStateChanged {
             object: Some(encode_object_id(*object)),
-            before: before.as_ref().map(encode_copy_state),
+            before: before.as_deref().map(encode_copy_state),
             after: after.as_deref().map(encode_copy_state),
         }),
         MagicEventKind::FaceStateChanged {
@@ -767,8 +767,8 @@ pub(super) fn encode_control_mutation(value: &MagicEventKind) -> wire::magic_eve
             *game,
             *flow,
             wire::flow_value_changed::Values::Combat(wire::CombatValues {
-                before: before.as_ref().map(encode_combat),
-                after: after.as_ref().map(encode_combat),
+                before: before.as_deref().map(encode_combat),
+                after: after.as_deref().map(encode_combat),
             }),
         )),
         MagicEventKind::PendingTriggersChanged {

@@ -163,9 +163,9 @@ pub(super) fn plan(
         // The transition below has already reserved the successor incarnation.
         let id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
         sink.mutations
-            .push(MagicEventKind::EffectCreated(non_aura_effect(
+            .push(MagicEventKind::EffectCreated(Box::new(non_aura_effect(
                 engine, source, returned, *ordinal, id,
-            )?));
+            )?)));
     }
     sink.mutations.push(MagicEventKind::ZoneChanged(batch));
     if let Some(target) = target {

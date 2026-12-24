@@ -130,11 +130,11 @@ impl ExileAttempt {
         Ok(Some(if let Some(before) = prior {
             MagicEventKind::EffectChanged {
                 effect: id,
-                before: before.clone(),
+                before: Box::new(before.clone()),
                 after: Box::new(effect),
             }
         } else {
-            MagicEventKind::EffectCreated(effect)
+            MagicEventKind::EffectCreated(Box::new(effect))
         }))
     }
 }

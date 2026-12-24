@@ -84,7 +84,7 @@ fn expiring_toughness_runs_state_based_actions_and_rolls_back() {
     };
     let mut setup = EventTransaction::new_production(&mut engine.state, 32);
     for kind in [
-        MagicEventKind::EffectCreated(effect),
+        MagicEventKind::EffectCreated(Box::new(effect)),
         MagicEventKind::DamageChanged {
             object,
             before: before_damage,

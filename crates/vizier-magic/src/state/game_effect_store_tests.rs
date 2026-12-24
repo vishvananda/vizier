@@ -40,7 +40,7 @@ fn effect_id_planning_tracks_interleaved_removals_and_insertions() {
     let (mut state, _) = crate::state::event_tests::state_with_damage_sources();
     for _ in 0..2 {
         let value = effect(&state, state.root_game);
-        let batch = events(&state, vec![MagicEventKind::EffectCreated(value)]);
+        let batch = events(&state, vec![MagicEventKind::EffectCreated(Box::new(value))]);
         apply_committed_batch(&mut state, &batch).unwrap();
     }
     let original = state.clone();
@@ -60,7 +60,7 @@ fn effect_id_planning_tracks_interleaved_removals_and_insertions() {
     for before in &values {
         changes.push(MagicEventKind::EffectRemoved {
             effect: before.id,
-            before: before.clone(),
+            before: Box::new(before.clone()),
         });
         let next = state
             .effects()
@@ -70,7 +70,7 @@ fn effect_id_planning_tracks_interleaved_removals_and_insertions() {
         assert_eq!(next.generation, before.id.generation + 1);
         let mut created = before.clone();
         created.id = next;
-        changes.push(MagicEventKind::EffectCreated(created));
+        changes.push(MagicEventKind::EffectCreated(Box::new(created)));
     }
     let predicted = state
         .effects()
@@ -85,7 +85,7 @@ fn effect_id_planning_tracks_interleaved_removals_and_insertions() {
     );
     changes.push(MagicEventKind::EffectRemoved {
         effect: values[0].id,
-        before: values[0].clone(),
+        before: Box::new(values[0].clone()),
     });
     assert!(
         original
@@ -97,7 +97,7 @@ fn effect_id_planning_tracks_interleaved_removals_and_insertions() {
     assert!(
         original
             .effects()
-            .next_id_after_events([MagicEventKind::EffectCreated(values[0].clone())].iter(), 3)
+            .next_id_after_events([MagicEventKind::EffectCreated(Box::new(values[0].clone()))].iter(), 3)
             .is_err(),
         "wrong insertion identity"
     );
@@ -113,21 +113,21 @@ fn effect_payloads_are_scoped_and_keep_flat_hash_and_restore_order() {
     for game in [parent.game, child.game, parent.game, child.game] {
         let value = effect(&state, game);
         ids.push(value.id);
-        let batch = events(&state, vec![MagicEventKind::EffectCreated(value)]);
+        let batch = events(&state, vec![MagicEventKind::EffectCreated(Box::new(value))]);
         apply_committed_batch(&mut state, &batch).unwrap();
     }
     for id in [ids[0], ids[1]] {
         let before = state.effects().get(id).unwrap().clone();
         let batch = events(
             &state,
-            vec![MagicEventKind::EffectRemoved { effect: id, before }],
+            vec![MagicEventKind::EffectRemoved { effect: id, before: Box::new(before) }],
         );
         apply_committed_batch(&mut state, &batch).unwrap();
     }
     let replacement = effect(&state, child.game);
     assert_eq!(replacement.id.slot, ids[1].slot);
     let replacement_id = replacement.id;
-    let batch = events(&state, vec![MagicEventKind::EffectCreated(replacement)]);
+    let batch = events(&state, vec![MagicEventKind::EffectCreated(Box::new(replacement))]);
     apply_committed_batch(&mut state, &batch).unwrap();
     assert_eq!(
         state.active_effects().map(|(id, _)| id).collect::<Vec<_>>(),
@@ -189,7 +189,7 @@ fn effect_undo_survives_runtime_retirement_and_slot_reuse() {
     let mut batches = Vec::new();
     let root = effect(&state, parent.game);
     let root_id = root.id;
-    let batch = events(&state, vec![MagicEventKind::EffectCreated(root)]);
+    let batch = events(&state, vec![MagicEventKind::EffectCreated(Box::new(root))]);
     apply_recorded(&mut state, &mut batches, batch);
     let (begin, child) = child_events(&state);
     apply_recorded(&mut state, &mut batches, begin);
@@ -197,7 +197,7 @@ fn effect_undo_survives_runtime_retirement_and_slot_reuse() {
     let child_id = child_effect.id;
     let batch = events(
         &state,
-        vec![MagicEventKind::EffectCreated(child_effect.clone())],
+        vec![MagicEventKind::EffectCreated(Box::new(child_effect.clone()))],
     );
     apply_recorded(&mut state, &mut batches, batch);
     assert_effect_rollback(&mut state, &child_effect);
@@ -230,7 +230,7 @@ fn effect_undo_survives_runtime_retirement_and_slot_reuse() {
         &state,
         vec![MagicEventKind::EffectRemoved {
             effect: child_id,
-            before: child_effect,
+            before: Box::new(child_effect),
         }],
     );
     let mut planning = state.clone();
@@ -260,7 +260,7 @@ fn effect_undo_survives_runtime_retirement_and_slot_reuse() {
     let reused = effect(&state, parent.game);
     assert_eq!(reused.id.slot, child_id.slot);
     assert_eq!(reused.id.generation, child_id.generation + 1);
-    let batch = events(&state, vec![MagicEventKind::EffectCreated(reused)]);
+    let batch = events(&state, vec![MagicEventKind::EffectCreated(Box::new(reused))]);
     apply_recorded(&mut state, &mut batches, batch);
     assert_flat_restore(&state);
     let mut replay = initial;
@@ -274,15 +274,15 @@ fn assert_effect_rollback(state: &mut MagicState, value: &EffectState) {
     let mut changed = value.clone();
     changed.controller = Some(PlayerId(2));
     for kind in [
-        MagicEventKind::EffectCreated(effect(state, value.game)),
+        MagicEventKind::EffectCreated(Box::new(effect(state, value.game))),
         MagicEventKind::EffectChanged {
             effect: value.id,
-            before: value.clone(),
+            before: Box::new(value.clone()),
             after: Box::new(changed),
         },
         MagicEventKind::EffectRemoved {
             effect: value.id,
-            before: value.clone(),
+            before: Box::new(value.clone()),
         },
     ] {
         let before = state.clone();
@@ -301,7 +301,7 @@ fn assert_effect_rollback(state: &mut MagicState, value: &EffectState) {
         state,
         vec![MagicEventKind::EffectChanged {
             effect: value.id,
-            before: value.clone(),
+            before: Box::new(value.clone()),
             after: Box::new(foreign),
         }],
     );

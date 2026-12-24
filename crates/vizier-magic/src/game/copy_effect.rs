@@ -84,7 +84,7 @@ pub(super) fn plan(
         };
         sink.mutations.push(MagicEventKind::CopyStateChanged {
             object: *object,
-            before,
+            before: before.map(Box::new),
             after: Some(Box::new(after)),
         });
         if timed {
@@ -126,7 +126,7 @@ pub(super) struct LayerEffect {
 
 /// The removal of this effect ends the copy layer (`end_layers`).
 pub(super) fn layer_effect(engine: RulesQuery<'_>, effect: &LayerEffect) -> MagicEventKind {
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect.id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -149,7 +149,7 @@ pub(super) fn layer_effect(engine: RulesQuery<'_>, effect: &LayerEffect) -> Magi
             }],
         }),
         captured: Vec::new(),
-    })
+    }))
 }
 
 /// Only a duration that ends at a turn boundary is admitted: its removal
@@ -301,7 +301,7 @@ pub(super) fn end_layers(state: &MagicState, events: &mut Vec<MagicEventKind>, f
         if after.as_ref() != Some(&before) {
             events.push(MagicEventKind::CopyStateChanged {
                 object,
-                before: Some(before),
+                before: Some(Box::new(before)),
                 after: after.map(Box::new),
             });
         }

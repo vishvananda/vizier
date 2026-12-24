@@ -60,7 +60,7 @@ pub(super) fn locked_one_shot_effect_event<'a>(
         predicate,
         class,
     } = request;
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -76,7 +76,7 @@ pub(super) fn locked_one_shot_effect_event<'a>(
             remaining: Some(CheckedI64::new(1)),
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    })
+    }))
 }
 
 pub(super) fn remove_damage_mutations(
@@ -119,7 +119,7 @@ fn remove_damage_from_shield(
     };
     let mut mutations = vec![MagicEventKind::EffectRemoved {
         effect: effect_id,
-        before: effect.clone(),
+        before: Box::new(effect.clone()),
     }];
     if permanent.damage.marked != CheckedI64::ZERO
         || !permanent.damage.deathtouch_sources.is_empty()

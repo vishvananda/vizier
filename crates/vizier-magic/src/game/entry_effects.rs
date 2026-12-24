@@ -68,7 +68,7 @@ pub(super) fn plan(
     )?;
     arrivals.extend(mutations[first..].iter().filter_map(|event| {
         if let MagicEventKind::EffectCreated(effect) = event {
-            Some(effect.clone())
+            Some((**effect).clone())
         } else {
             None
         }
@@ -112,7 +112,7 @@ pub(super) fn with_arrivals<T>(
         .map(|(effect, id)| {
             let mut effect = effect.clone();
             effect.id = id;
-            MagicEventKind::EffectCreated(effect)
+            MagicEventKind::EffectCreated(Box::new(effect))
         })
         .collect();
     engine.with_staged_changes(

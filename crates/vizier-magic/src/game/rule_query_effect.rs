@@ -326,7 +326,7 @@ fn effect(
             vec![TypedValue::Object(object), TypedValue::Player(player)]
         }
     };
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id: request.id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -359,7 +359,7 @@ fn effect(
             priority: 0,
         }),
         captured,
-    })
+    }))
 }
 
 /// Whether this player has an active, well-formed spell-only Flash permission.

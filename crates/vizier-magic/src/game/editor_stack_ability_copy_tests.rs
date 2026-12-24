@@ -303,7 +303,7 @@ fn copied_ability_identity_allocation_is_reversible_and_copy_fact_is_hashed() {
         },
         visibility: VisibilityScope::Public,
         kind: MagicEventKind::ObjectCreated {
-            object: copied,
+            object: Box::new(copied),
             placement: RegionPlacement::Top,
         },
     };
@@ -352,7 +352,7 @@ fn copied_ability_does_not_record_its_original_tap_cost_again() {
     let id = *draft.engine().stack_objects().last().unwrap();
     let object = draft.engine().state.active_object(id).unwrap().clone();
     let mut event = crate::state::MagicEventKind::ObjectCreated {
-        object,
+        object: Box::new(object),
         placement: crate::state::RegionPlacement::Top,
     };
     let observations = |event: &crate::state::MagicEventKind| {

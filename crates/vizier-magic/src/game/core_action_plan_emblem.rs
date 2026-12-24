@@ -48,7 +48,7 @@ pub(super) fn plan(
         .ok_or(EngineFault::Arena)?;
     let timestamp = query.next_timestamp();
     pending.push(MagicEventKind::ObjectCreated {
-        object: ObjectState {
+        object: Box::new(ObjectState {
             id,
             game: query.address().game,
             location,
@@ -64,7 +64,7 @@ pub(super) fn plan(
             provenance: ObjectProvenance::created(id, engine.state.next_event),
             created_at: timestamp,
             entered_location_at: timestamp,
-        },
+        }),
         placement: RegionPlacement::Top,
     });
     Ok(())

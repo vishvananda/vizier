@@ -102,7 +102,7 @@ pub(super) fn has_committed_pump(
     for part in &mut expected_continuous.parts {
         part.timestamp = actual.created_at;
     }
-    if expected != *actual {
+    if expected.as_ref() != actual {
         return Err(bad);
     }
     Ok(true)

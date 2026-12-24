@@ -511,7 +511,7 @@ fn expired_conditional_effects(
             if !controlled {
                 removals.push(MagicEventKind::EffectRemoved {
                     effect: id,
-                    before: effect.clone(),
+                    before: Box::new(effect.clone()),
                 });
             }
             continue;
@@ -572,7 +572,7 @@ fn expired_conditional_effects(
         if !holds {
             removals.push(MagicEventKind::EffectRemoved {
                 effect: id,
-                before: effect.clone(),
+                before: Box::new(effect.clone()),
             });
         }
     }

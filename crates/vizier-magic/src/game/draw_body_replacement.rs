@@ -47,7 +47,7 @@ pub(super) fn plan(
         used.insert(id);
         records.push(MagicEventKind::EffectRemoved {
             effect: id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         });
         event_body::record(
             query,

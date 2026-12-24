@@ -77,7 +77,7 @@ fn reveal_plan(
     selection: RegionRandomSelectionEvent,
 ) -> Result<BoundaryPlan, EngineFault> {
     let mut before = super::resolution_prefix(view, object).before;
-    before.push(MagicEventKind::RegionRandomSelection(selection));
+    before.push(MagicEventKind::RegionRandomSelection(Box::new(selection)));
     let query = view.rules_query();
     let viewers = view.participating_players();
     let mut grants = crate::game::knowledge::objects_mutations(

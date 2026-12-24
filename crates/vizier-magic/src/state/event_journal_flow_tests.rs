@@ -35,8 +35,8 @@ fn changes(state: &MagicState) -> Vec<MagicEventKind> {
         MagicEventKind::CombatChanged {
             game,
             flow,
-            before: current.combat.clone(),
-            after: Some(CombatState {
+            before: current.combat.clone().map(Box::new),
+            after: Some(Box::new(CombatState {
                 id: CombatId(1),
                 phase_owner: PlayerId(1),
                 attacking_players: vec![PlayerId(1)],
@@ -48,7 +48,7 @@ fn changes(state: &MagicState) -> Vec<MagicEventKind> {
                 attackers: Vec::new(),
                 blockers: Vec::new(),
                 damage_step: None,
-            }),
+            })),
         },
         MagicEventKind::StackResolvingChanged {
             game,

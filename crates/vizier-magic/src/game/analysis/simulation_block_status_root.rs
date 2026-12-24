@@ -62,8 +62,8 @@ pub(super) fn restore(
             vec![MagicEventKind::CombatChanged {
                 game: engine.state.active_game_id(),
                 flow: engine.active_flow_id(),
-                before: Some(before),
-                after: Some(after),
+                before: Some(Box::new(before)),
+                after: Some(Box::new(after)),
             }],
         )?;
     }

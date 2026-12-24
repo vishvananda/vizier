@@ -128,7 +128,7 @@ pub(super) fn plan(
             .effects()
             .next_ids(1)
             .map_err(|_| EngineFault::EffectIdentity)?[0];
-        mutations.push(MagicEventKind::EffectCreated(EffectState {
+        mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
             game: query.address().game,
             flow: Some(engine.active_flow_id()),
@@ -144,7 +144,7 @@ pub(super) fn plan(
                 tracked: vec![ObjectReference::Live(*target)],
             }),
             captured: vec![],
-        }));
+        })));
     }
     Ok(mutations)
 }
@@ -159,7 +159,7 @@ pub(super) fn removals(query: RulesQuery<'_>) -> Vec<MagicEventKind> {
         };
         let active = matches!(&effect.source, RulesSource::Object(source) if current(source, ZoneKind::Exile))
             && matches!(link.tracked.as_slice(), [target] if current(target, ZoneKind::Battlefield));
-        (!active).then_some(MagicEventKind::EffectRemoved { effect: id, before: effect.clone() })
+        (!active).then_some(MagicEventKind::EffectRemoved { effect: id, before: Box::new(effect.clone()) })
     }).collect()
 }
 

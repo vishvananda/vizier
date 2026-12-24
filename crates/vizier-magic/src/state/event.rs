@@ -403,12 +403,12 @@ pub enum MagicEventKind {
         before: super::DayNight,
         after: super::DayNight,
     },
-    RegionShuffled(RegionShuffleEvent),
+    RegionShuffled(Box<RegionShuffleEvent>),
     RegionReordered(RegionReorderEvent),
-    RegionRandomSelection(RegionRandomSelectionEvent),
-    RandomOutcome(RandomOutcomeEvent),
-    ObjectCoinFlip(ObjectCoinFlipEvent),
-    CalledCoinFlip(CalledCoinFlipEvent),
+    RegionRandomSelection(Box<RegionRandomSelectionEvent>),
+    RandomOutcome(Box<RandomOutcomeEvent>),
+    ObjectCoinFlip(Box<ObjectCoinFlipEvent>),
+    CalledCoinFlip(Box<CalledCoinFlipEvent>),
     DamageDealt(DamageEvent),
     CardsDrawn {
         game: GameInstanceId,
@@ -417,7 +417,7 @@ pub enum MagicEventKind {
     },
     ZoneChanged(ZoneChangeBatch),
     InherentAbilityRemoved {
-        object: ObjectState,
+        object: Box<ObjectState>,
     },
     ObjectsMerged {
         target: ObjectId,
@@ -425,7 +425,7 @@ pub enum MagicEventKind {
         spell: ZoneChangeBatch,
     },
     ObjectCreated {
-        object: ObjectState,
+        object: Box<ObjectState>,
         placement: RegionPlacement,
     },
     ManaChanged {
@@ -498,7 +498,7 @@ pub enum MagicEventKind {
     ObjectInformationCaptured(Box<super::LastKnownState>),
     CopyStateChanged {
         object: ObjectId,
-        before: Option<CopyState>,
+        before: Option<Box<CopyState>>,
         after: Option<Box<CopyState>>,
     },
     FaceStateChanged {
@@ -508,7 +508,7 @@ pub enum MagicEventKind {
     },
     StackChoicesChanged {
         object: ObjectId,
-        before: StackChoices,
+        before: Box<StackChoices>,
         after: Box<StackChoices>,
     },
     DamageChanged {
@@ -551,18 +551,18 @@ pub enum MagicEventKind {
         before: GameInt,
         after: GameInt,
     },
-    EffectCreated(EffectState),
+    EffectCreated(Box<EffectState>),
     EffectRemoved {
         effect: EffectId,
-        before: EffectState,
+        before: Box<EffectState>,
     },
     RegenerationShieldUsed {
         effect: EffectId,
-        before: EffectState,
+        before: Box<EffectState>,
     },
     EffectChanged {
         effect: EffectId,
-        before: EffectState,
+        before: Box<EffectState>,
         after: Box<EffectState>,
     },
     RelationCreated(RelationState),
@@ -585,8 +585,8 @@ pub enum MagicEventKind {
     CombatChanged {
         game: GameInstanceId,
         flow: FlowId,
-        before: Option<CombatState>,
-        after: Option<CombatState>,
+        before: Option<Box<CombatState>>,
+        after: Option<Box<CombatState>>,
     },
     PendingTriggersChanged {
         game: GameInstanceId,
@@ -610,7 +610,7 @@ pub enum MagicEventKind {
     },
     ExecutionChanged {
         game: GameInstanceId,
-        before: ExecutionState,
+        before: Box<ExecutionState>,
         after: Box<ExecutionState>,
     },
     SchedulerChanged {
@@ -818,8 +818,12 @@ fn apply_event_kind(
             before,
             after,
         } => mutate_flow(state, *game, *flow, |value| {
-            validate_combat_history(before.as_ref(), after.as_ref())?;
-            replace_checked(&mut value.combat, before, after)
+            validate_combat_history(before.as_deref(), after.as_deref())?;
+            if value.combat.as_ref() != before.as_deref() {
+                return Err(EventApplyError::Precondition);
+            }
+            value.combat = after.as_deref().cloned();
+            Ok(())
         }),
         MagicEventKind::StackResolvingChanged {
             game,
@@ -1196,7 +1200,7 @@ fn apply_object_mutation(
             object,
             before,
             after,
-        } => mutate_copy_state(state, *object, before.as_ref(), after.as_deref()),
+        } => mutate_copy_state(state, *object, before.as_deref(), after.as_deref()),
         MagicEventKind::FaceStateChanged {
             object,
             before,

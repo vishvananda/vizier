@@ -159,7 +159,7 @@ fn form_events(
             TypedValue::AbilityDefinition(enchant),
         ],
     };
-    let mut events = vec![MagicEventKind::EffectCreated(effect)];
+    let mut events = vec![MagicEventKind::EffectCreated(Box::new(effect))];
     // Attachment can fail (self, protection); the type change still happened,
     // and the unattached Aura then goes to its owner's graveyard as an SBA.
     let (view, _) = engine.preview_initial_mutations(

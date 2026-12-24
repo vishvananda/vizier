@@ -72,7 +72,7 @@ pub(super) fn construct(
         setup
             .stage(vec![MagicEventKind::StackChoicesChanged {
                 object,
-                before,
+                before: Box::new(before),
                 after: Box::new(choices),
             }])
             .map_err(|_| PositionEditError::InvalidPosition)?;

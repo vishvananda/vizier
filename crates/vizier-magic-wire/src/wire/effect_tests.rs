@@ -110,11 +110,11 @@ fn regeneration_receipts_distinguish_use_from_expiry() {
     };
     let removed = event(MagicEventKind::EffectRemoved {
         effect: shield.id,
-        before: shield.clone(),
+        before: Box::new(shield.clone()),
     });
     let used = event(MagicEventKind::RegenerationShieldUsed {
         effect: shield.id,
-        before: shield,
+        before: Box::new(shield),
     });
     let removed_bytes = encode_event(&removed).encode_to_vec();
     let used_bytes = encode_event(&used).encode_to_vec();

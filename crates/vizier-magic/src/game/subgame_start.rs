@@ -211,7 +211,7 @@ fn suspend_parent(
         super::resolve::start_resolving(engine, object),
         MagicEventKind::ExecutionChanged {
             game: parent.game,
-            before: engine.active_game().execution.clone(),
+            before: Box::new(engine.active_game().execution.clone()),
             after: Box::new(ExecutionState::SuspendedBySubgame {
                 flow: parent.flow,
                 child: child.id,

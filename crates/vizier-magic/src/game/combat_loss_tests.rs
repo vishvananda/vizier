@@ -351,7 +351,7 @@ fn assert_membership_selection(engine: &MagicEngine, attackers: &[ObjectId], blo
     else {
         panic!("membership changes must share the staged combat graph");
     };
-    assert_eq!(staged_before, &before);
+    assert_eq!(staged_before.as_ref(), &before);
     assert!(after.blockers.is_empty());
     assert_eq!(
         after.attackers[0].block_status,
@@ -709,7 +709,7 @@ fn combat_coin_loss_uses_current_relations_after_source_control_changes() {
     commit_mutations(
         &mut engine,
         &mut driver,
-        vec![MagicEventKind::EffectCreated(effect)],
+        vec![MagicEventKind::EffectCreated(Box::new(effect))],
     );
     let counts = crate::state::profile::finish_transition_counts();
     assert_eq!(counts.combat_membership_candidates, 2);

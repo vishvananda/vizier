@@ -115,7 +115,7 @@ pub(super) fn apply(
     if redirection.single_use {
         mutations.push(MagicEventKind::EffectRemoved {
             effect: before.id,
-            before,
+            before: Box::new(before),
         });
     }
     Ok(())

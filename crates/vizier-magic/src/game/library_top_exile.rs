@@ -211,7 +211,7 @@ fn resolve_exile_top_card_for_play(
     let mut mutations = vec![start_resolving(engine, stack_object)];
     for (movement, id) in moves.iter().zip(ids) {
         let reference = ObjectReference::Live(movement.object);
-        mutations.push(MagicEventKind::EffectCreated(EffectState {
+        mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
             game: engine.state.active_game_id(),
             flow: Some(engine.active_flow_id()),
@@ -232,7 +232,7 @@ fn resolve_exile_top_card_for_play(
                 priority: 0,
             }),
             captured: vec![TypedValue::Object(reference)],
-        }));
+        })));
     }
     finish_resolution_instant(
         meta,
@@ -335,7 +335,7 @@ fn resolve_random_exile_top_cards(
     else {
         return faulted(EngineFault::ProgramEvaluation);
     };
-    let selection = MagicEventKind::RegionRandomSelection(RegionRandomSelectionEvent {
+    let selection = MagicEventKind::RegionRandomSelection(Box::new(RegionRandomSelectionEvent {
         game: engine.state.active_game_id(),
         region: choice.library.region,
         candidates: top.clone(),
@@ -343,7 +343,7 @@ fn resolve_random_exile_top_cards(
         rng_before,
         rng_after,
         draws,
-    });
+    }));
     let requests = selected
         .iter()
         .map(|object| {

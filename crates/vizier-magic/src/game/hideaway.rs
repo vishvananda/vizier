@@ -45,7 +45,7 @@ impl InspectionAccess for Partition<'_> {
         let (selected, after, draws) =
             crate::game::random_discard::select(items.to_vec(), items.len(), before)?;
         self.random = Some(MagicEventKind::RegionRandomSelection(
-            RegionRandomSelectionEvent {
+            Box::new(RegionRandomSelectionEvent {
                 game: self.engine.state.active_game_id(),
                 region: self.region,
                 candidates: items.to_vec(),
@@ -53,7 +53,7 @@ impl InspectionAccess for Partition<'_> {
                 rng_before: before,
                 rng_after: after,
                 draws,
-            },
+            }),
         ));
         items.copy_from_slice(&selected);
         Ok(())
@@ -208,7 +208,7 @@ fn exile(
         {
             mutations.push(record);
         }
-        mutations.push(MagicEventKind::EffectCreated(EffectState {
+        mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
             game: engine.state.active_game_id(),
             flow: Some(engine.active_flow_id()),
@@ -227,7 +227,7 @@ fn exile(
                 TypedValue::Object(ObjectReference::Live(card)),
                 TypedValue::Integer(i64::from(link.group).into()),
             ],
-        }));
+        })));
     }
     Ok(())
 }
@@ -289,7 +289,7 @@ fn return_plan(
         }
         mutations.push(MagicEventKind::EffectRemoved {
             effect: id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         });
         let ObjectReference::Live(card) = card else {
             continue;

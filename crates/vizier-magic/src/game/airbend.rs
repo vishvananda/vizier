@@ -62,7 +62,7 @@ pub(super) fn plan(
     let id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
     let reference = ObjectReference::Live(*object);
     sink.mutations
-        .push(MagicEventKind::EffectCreated(EffectState {
+        .push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
             game: engine.state.active_game_id(),
             flow: Some(engine.active_flow_id()),
@@ -78,7 +78,7 @@ pub(super) fn plan(
                 priority: 0,
             }),
             captured: vec![TypedValue::Object(reference)],
-        }));
+        })));
     sink.requests.push(request);
     Ok(())
 }

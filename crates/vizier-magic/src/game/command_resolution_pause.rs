@@ -131,7 +131,7 @@ pub(in crate::game) fn retain_payment_objects(
     Ok(
         (*choices != before).then(|| crate::state::MagicEventKind::StackChoicesChanged {
             object,
-            before,
+            before: Box::new(before),
             after: Box::new(choices.clone()),
         }),
     )

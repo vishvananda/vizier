@@ -196,7 +196,7 @@ fn control_effects(
         if ends {
             removals.push(MagicEventKind::EffectRemoved {
                 effect: id,
-                before: effect.clone(),
+                before: Box::new(effect.clone()),
             });
         }
     }
@@ -266,7 +266,7 @@ fn priority_and_triggers(
             events.push(MagicEventKind::CombatChanged {
                 game,
                 flow,
-                before: value.combat.clone(),
+                before: value.combat.clone().map(Box::new),
                 after: None,
             });
             let holder = recipient(value.turn.player.id()).ok_or(EngineFault::DecisionRouting)?;

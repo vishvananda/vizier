@@ -133,7 +133,7 @@ fn creations(
             &ObjectReference::Live(source),
         )?;
         creations.push(MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         });
     }
@@ -241,7 +241,7 @@ pub(super) fn step(
         cause,
         BoundaryPlan {
             before: vec![MagicEventKind::ObjectCreated {
-                object,
+                object: Box::new(object),
                 placement: RegionPlacement::Top,
             }],
             ..BoundaryPlan::default()

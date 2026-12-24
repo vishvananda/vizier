@@ -38,7 +38,7 @@ pub(in crate::game) fn detain_restricts_only_its_object_and_expires_at_detainers
         matches!(effect.duration, Duration::UntilNextTurn { player, .. } if player == detainer)
     );
     assert!(matches!(effect.kind, EffectKind::Query(_)));
-    engine.state.effects_mut().insert_with(|_| effect).unwrap();
+    engine.state.effects_mut().insert_with(|_| *effect).unwrap();
     assert!(is_detained(&engine, victim));
     assert!(!is_detained(&engine, objects[1]));
     assert!(!engine.can_attack(victim, player));
@@ -104,7 +104,7 @@ pub(in crate::game) fn detain_survives_source_departure_and_control_change_but_n
     let MagicEventKind::EffectCreated(effect) = event else {
         panic!("effect");
     };
-    engine.state.effects_mut().insert_with(|_| effect).unwrap();
+    engine.state.effects_mut().insert_with(|_| *effect).unwrap();
     let ObjectRole::Permanent(permanent) =
         &mut engine.state.objects_mut().get_mut(victim).unwrap().role
     else {

@@ -1061,7 +1061,7 @@ impl MagicEngine {
             stack.player,
         );
         MagicEventKind::ObjectCreated {
-            object: super::stack_object::ability(
+            object: Box::new(super::stack_object::ability(
                 &self.state,
                 stack.object,
                 StackAbilityState {
@@ -1086,7 +1086,7 @@ impl MagicEngine {
                     payment: stack.payment,
                     created_by: self.state.next_event,
                 },
-            ),
+            )),
             placement: RegionPlacement::Top,
         }
     }

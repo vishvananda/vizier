@@ -53,7 +53,7 @@ pub(super) fn push_mutation(
     }
     mutations.push(MagicEventKind::CopyStateChanged {
         object: *source,
-        before,
+        before: before.map(Box::new),
         after: Some(Box::new(CopyState {
             copiable,
             copied_from: ObjectReference::Live(*target),

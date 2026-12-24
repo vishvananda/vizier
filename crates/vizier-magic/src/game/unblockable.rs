@@ -54,7 +54,7 @@ fn targeted_restriction_effect<'a>(
     (kind, query): (RuleQueryKind, RuleTag),
 ) -> MagicEventKind {
     let engine = engine.into();
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -74,7 +74,7 @@ fn targeted_restriction_effect<'a>(
             priority: 0,
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    })
+    }))
 }
 
 pub(super) fn cant_be_blocked<'a>(engine: impl Into<RulesQuery<'a>>, attacker: ObjectId) -> bool {

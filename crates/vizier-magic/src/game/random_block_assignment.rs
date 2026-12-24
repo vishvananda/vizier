@@ -22,7 +22,7 @@ pub(super) fn effect_event(
     spell: &crate::state::SpellState,
     controller: PlayerId,
 ) -> MagicEventKind {
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.state.active_game_id(),
         flow: Some(engine.active_flow_id()),
@@ -42,7 +42,7 @@ pub(super) fn effect_event(
             priority: 0,
         }),
         captured: Vec::new(),
-    })
+    }))
 }
 
 pub(super) fn plan_effect(
@@ -327,7 +327,7 @@ fn choose_attackers(
         let index = usize::try_from(draw.result).map_err(|_| EngineFault::ProgramEvaluation)?;
         let attacker = remaining[index];
         events.push(MagicEventKind::RegionRandomSelection(
-            RegionRandomSelectionEvent {
+            Box::new(RegionRandomSelectionEvent {
                 game: engine.state.active_game_id(),
                 region: battlefield.region,
                 candidates: remaining.clone(),
@@ -335,7 +335,7 @@ fn choose_attackers(
                 rng_before,
                 rng_after: rng.snapshot(),
                 draws: vec![draw],
-            },
+            }),
         ));
         selected.push(remaining.remove(index));
     }
@@ -444,8 +444,8 @@ fn finish(
     mutations.push(MagicEventKind::CombatChanged {
         game: engine.state.active_game_id(),
         flow: engine.active_flow_id(),
-        before: Some(before),
-        after: Some(after.clone()),
+        before: Some(Box::new(before)),
+        after: Some(Box::new(after.clone())),
     });
     match super::combat_opponents::record(engine, &after) {
         Ok(events) => mutations.extend(events),

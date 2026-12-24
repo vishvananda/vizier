@@ -112,7 +112,7 @@ pub(in crate::game) fn collect_controller_change_triggers(
             } else {
                 removals.push(MagicEventKind::EffectRemoved {
                     effect: watcher.id,
-                    before: watcher.effect.clone(),
+                    before: Box::new(watcher.effect.clone()),
                 });
             }
             if previous != controller {

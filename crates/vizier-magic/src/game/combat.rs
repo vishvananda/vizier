@@ -241,8 +241,8 @@ impl MagicEngine {
         let mut mutations = vec![MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(before_combat),
-            after: Some(after_combat.clone()),
+            before: Some(Box::new(before_combat)),
+            after: Some(Box::new(after_combat.clone())),
         }];
         let eligibility = super::attack_eligibility::record(self, meta.player, attackers);
         match eligibility {
@@ -627,8 +627,8 @@ impl MagicEngine {
             return Ok(vec![MagicEventKind::CombatChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
-                before: Some(before),
-                after: Some(after),
+                before: Some(Box::new(before)),
+                after: Some(Box::new(after)),
             }]);
         }
         after.stage = CombatStage::BlockersDeclared;
@@ -659,8 +659,8 @@ impl MagicEngine {
         let mut mutations = vec![MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(before),
-            after: Some(after),
+            before: Some(Box::new(before)),
+            after: Some(Box::new(after)),
         }];
         mutations.extend(history_mutations);
         mutations.extend(trigger_mutations);
@@ -979,8 +979,8 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(before_combat),
-            after: Some(after_combat),
+            before: Some(Box::new(before_combat)),
+            after: Some(Box::new(after_combat)),
         });
         if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
             return faulted(error);
@@ -1066,8 +1066,8 @@ impl MagicEngine {
             mutations.push(MagicEventKind::CombatChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
-                before: Some(before),
-                after: Some(after),
+                before: Some(Box::new(before)),
+                after: Some(Box::new(after)),
             });
             return self.commit(meta, RulesSource::Rule(RuleTag(35)), mutations);
         }
@@ -1109,8 +1109,8 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(before),
-            after: Some(after),
+            before: Some(Box::new(before)),
+            after: Some(Box::new(after)),
         });
         if matches!(
             self.in_flight.as_ref().map(|in_flight| &in_flight.stage),

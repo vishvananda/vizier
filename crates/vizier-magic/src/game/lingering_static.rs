@@ -64,7 +64,7 @@ pub(super) fn events(
         .into_iter()
         .zip(ids)
         .map(|((source, controller, program), id)| {
-            MagicEventKind::EffectCreated(EffectState {
+            MagicEventKind::EffectCreated(Box::new(EffectState {
                 id,
                 game: batch.game,
                 flow: Some(flow),
@@ -79,7 +79,7 @@ pub(super) fn events(
                     parts: Vec::new(),
                 }),
                 captured: Vec::new(),
-            })
+            }))
         })
         .collect())
 }

@@ -156,7 +156,7 @@ pub(super) fn retained_removal_mutations(
         .filter(|(_, effect)| retained_marker_for_source(state, effect, source))
         .map(|(effect, before)| MagicEventKind::EffectRemoved {
             effect,
-            before: before.clone(),
+            before: Box::new(before.clone()),
         })
         .collect()
 }
@@ -305,7 +305,7 @@ fn release_group(
     let remove_only = || {
         vec![MagicEventKind::EffectRemoved {
             effect: effect_id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         }]
     };
     let Some(request) = request else {
@@ -386,7 +386,7 @@ fn release_group(
         .ok_or(EngineFault::InvalidResolutionEffect)?;
     events.push(MagicEventKind::EffectRemoved {
         effect: effect_id,
-        before,
+        before: Box::new(before),
     });
     Ok(events)
 }

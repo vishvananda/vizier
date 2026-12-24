@@ -380,7 +380,7 @@ fn cursor_events_expire_event_bounded_effects_without_changing_the_parent() {
     let timestamp = board.state.next_timestamp;
     // Creation advances the cursor once; the following priority event expires it.
     let deadline = EventSeq(board.state.next_event.0 + 1);
-    board.apply(vec![MagicEventKind::EffectCreated(EffectState {
+    board.apply(vec![MagicEventKind::EffectCreated(Box::new(EffectState {
         id: board.state.effects().next_ids(1).unwrap()[0],
         game,
         flow: None,
@@ -407,7 +407,7 @@ fn cursor_events_expire_event_bounded_effects_without_changing_the_parent() {
             TypedValue::Integer(1_i64.into()),
             TypedValue::Integer(1_i64.into()),
         ],
-    })]);
+    }))]);
     assert_eq!(board.power(object), base + 1);
     let parent = board.state.clone();
     let priority = board

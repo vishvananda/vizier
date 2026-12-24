@@ -285,7 +285,7 @@ fn copy_state_and_stack_target_events_round_trip() {
         visibility: crate::state::VisibilityScope::Public,
         kind: MagicEventKind::StackChoicesChanged {
             object,
-            before: crate::state::StackChoices::default(),
+            before: Box::new(crate::state::StackChoices::default()),
             after: Box::new(crate::state::StackChoices {
                 sneak: None,
                 sneak_defender: None,
@@ -329,7 +329,7 @@ fn private_random_selection_event_round_trips_exact_rng_transcript() {
             transaction: crate::state::TransactionId(8),
         },
         visibility: crate::state::VisibilityScope::Private,
-        kind: MagicEventKind::RegionRandomSelection(RegionRandomSelectionEvent {
+        kind: MagicEventKind::RegionRandomSelection(Box::new(RegionRandomSelectionEvent {
             game: game_id(0),
             region: crate::state::RegionId::from_index(3),
             candidates,
@@ -337,7 +337,7 @@ fn private_random_selection_event_round_trips_exact_rng_transcript() {
             rng_before,
             rng_after: rng.snapshot(),
             draws: vec![first, second],
-        }),
+        })),
     };
 
     assert_eq!(
@@ -367,7 +367,7 @@ fn public_random_outcome_event_round_trips_exact_rng_transcript() {
             transaction: crate::state::TransactionId(9),
         },
         visibility: crate::state::VisibilityScope::Public,
-        kind: MagicEventKind::RandomOutcome(random),
+        kind: MagicEventKind::RandomOutcome(Box::new(random)),
     };
 
     assert_eq!(
@@ -375,12 +375,12 @@ fn public_random_outcome_event_round_trips_exact_rng_transcript() {
         event
     );
     let coin = CommittedEvent {
-        kind: MagicEventKind::ObjectCoinFlip(crate::state::ObjectCoinFlipEvent {
+        kind: MagicEventKind::ObjectCoinFlip(Box::new(crate::state::ObjectCoinFlipEvent {
             random,
             player: PlayerId(2),
             object: vizier_core::ObjectId::from_parts(8, 3),
             ordinal: 2,
-        }),
+        })),
         ..event
     };
     assert_eq!(
@@ -388,12 +388,12 @@ fn public_random_outcome_event_round_trips_exact_rng_transcript() {
         coin
     );
     let called = CommittedEvent {
-        kind: MagicEventKind::CalledCoinFlip(crate::state::CalledCoinFlipEvent {
+        kind: MagicEventKind::CalledCoinFlip(Box::new(crate::state::CalledCoinFlipEvent {
             random,
             player: PlayerId(2),
             call_heads: random.draw.result == 0,
             ordinal: 3,
-        }),
+        })),
         ..coin
     };
     assert_eq!(
@@ -458,7 +458,7 @@ fn private_library_shuffle_round_trips_its_excluded_objects() {
             transaction: crate::state::TransactionId(9),
         },
         visibility: crate::state::VisibilityScope::Private,
-        kind: MagicEventKind::RegionShuffled(RegionShuffleEvent {
+        kind: MagicEventKind::RegionShuffled(Box::new(RegionShuffleEvent {
             game: game_id(0),
             region: crate::state::RegionId::from_index(3),
             excluded: vec![before[1]],
@@ -469,7 +469,7 @@ fn private_library_shuffle_round_trips_its_excluded_objects() {
             rng_before,
             rng_after: rng.snapshot(),
             draws: vec![draw],
-        }),
+        })),
     };
     assert_eq!(decode_event(encode_event(&event), match_id).unwrap(), event);
 }

@@ -27,7 +27,7 @@ pub(crate) fn entry_precedes_zone_change_and_requires_face_up_entry_from_neither
             .unwrap()
             .day_night = before;
         let event = MagicEventKind::ObjectCreated {
-            object: object.clone(),
+            object: Box::new(object.clone()),
             placement: crate::state::RegionPlacement::Top,
         };
         let expected = (before == DayNight::Neither).then_some(MagicEventKind::DayNightChanged {
@@ -45,7 +45,7 @@ pub(crate) fn entry_precedes_zone_change_and_requires_face_up_entry_from_neither
         .day_night = DayNight::Neither;
     object.location = engine.location(ZoneKind::Hand, Some(PlayerId(1)));
     let event = MagicEventKind::ObjectCreated {
-        object: object.clone(),
+        object: Box::new(object.clone()),
         placement: crate::state::RegionPlacement::Top,
     };
     assert_eq!(before_entry(&engine.state, &engine.pack, &event), None);
@@ -55,7 +55,7 @@ pub(crate) fn entry_precedes_zone_change_and_requires_face_up_entry_from_neither
     };
     card.face.face_down = Some(RuleTag(707));
     let event = MagicEventKind::ObjectCreated {
-        object,
+        object: Box::new(object),
         placement: crate::state::RegionPlacement::Top,
     };
     assert_eq!(before_entry(&engine.state, &engine.pack, &event), None);

@@ -33,7 +33,7 @@ pub(in crate::game) fn flying_creature_shield_event<'a>(
     program: ProgramId,
 ) -> MagicEventKind {
     let engine = engine.into();
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -53,7 +53,7 @@ pub(in crate::game) fn flying_creature_shield_event<'a>(
             shield: CheckedI64::new(i64::MAX),
         }),
         captured: vec![TypedValue::Player(controller)],
-    })
+    }))
 }
 
 pub(in crate::game) fn attacking_creatures_without_flying_shield_event<'a>(
@@ -64,7 +64,7 @@ pub(in crate::game) fn attacking_creatures_without_flying_shield_event<'a>(
     program: ProgramId,
 ) -> MagicEventKind {
     let engine = engine.into();
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -84,7 +84,7 @@ pub(in crate::game) fn attacking_creatures_without_flying_shield_event<'a>(
             shield: CheckedI64::new(i64::MAX),
         }),
         captured: vec![TypedValue::Player(controller)],
-    })
+    }))
 }
 
 pub(in crate::game) fn payment_permission<'a>(
@@ -249,7 +249,7 @@ pub(in crate::game) fn shield_event_from_source_with_rider<'a>(
     if shield <= CheckedI64::ZERO {
         return Err(EngineFault::ProgramEvaluation);
     }
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -269,7 +269,7 @@ pub(in crate::game) fn shield_event_from_source_with_rider<'a>(
             shield,
         }),
         captured: vec![captured],
-    }))
+    })))
 }
 
 pub(in crate::game) fn counter_rider_event<'a>(
@@ -329,7 +329,7 @@ pub(in crate::game) fn payment_permission_event<'a>(
     if cost == 0 || amount <= 0 {
         return Err(EngineFault::ProgramEvaluation);
     }
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -353,7 +353,7 @@ pub(in crate::game) fn payment_permission_event<'a>(
             TypedValue::Integer(CheckedI64::from(i64::from(cost))),
             TypedValue::Integer(CheckedI64::from(amount)),
         ],
-    }))
+    })))
 }
 
 pub(in crate::game) fn source_combat_damage_payment_permission_event<'a>(
@@ -409,7 +409,7 @@ fn source_combat_damage_payment_permission_event_from_source<'a>(
     {
         return Err(EngineFault::ProgramEvaluation);
     }
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -436,7 +436,7 @@ fn source_combat_damage_payment_permission_event_from_source<'a>(
             TypedValue::Integer(CheckedI64::from(payment.amount)),
             TypedValue::Bool(true),
         ],
-    }))
+    })))
 }
 
 const fn mana_kind_tag(kind: ManaKind) -> u8 {
@@ -536,7 +536,7 @@ pub(in crate::game) fn chosen_source_shield_event<'a>(
         ]);
         super::FILTERED_CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
     };
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -565,7 +565,7 @@ pub(in crate::game) fn chosen_source_shield_event<'a>(
             })
         },
         captured,
-    })
+    }))
 }
 
 pub(in crate::game) fn chosen_source_redirection_event<'a>(
@@ -578,7 +578,7 @@ pub(in crate::game) fn chosen_source_redirection_event<'a>(
     target: ObjectId,
 ) -> MagicEventKind {
     let engine = engine.into();
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -602,7 +602,7 @@ pub(in crate::game) fn chosen_source_redirection_event<'a>(
             TypedValue::Object(chosen_source),
             TypedValue::Object(ObjectReference::Live(target)),
         ],
-    })
+    }))
 }
 
 pub(in crate::game) fn chosen_source_redirection_to_target_event<'a>(
@@ -615,7 +615,7 @@ pub(in crate::game) fn chosen_source_redirection_to_target_event<'a>(
     target: ObjectId,
 ) -> MagicEventKind {
     let engine = engine.into();
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -639,7 +639,7 @@ pub(in crate::game) fn chosen_source_redirection_to_target_event<'a>(
             TypedValue::Object(chosen_source),
             TypedValue::Object(ObjectReference::Live(target)),
         ],
-    })
+    }))
 }
 
 pub(in crate::game) fn damage_redirection_to_player_event<'a>(
@@ -665,7 +665,7 @@ pub(in crate::game) fn damage_redirection_to_player_event<'a>(
     if amount <= 0 {
         return Err(EngineFault::ProgramEvaluation);
     }
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -685,7 +685,7 @@ pub(in crate::game) fn damage_redirection_to_player_event<'a>(
             remaining: Some(CheckedI64::new(amount)),
         }),
         captured: vec![TypedValue::Player(player), TypedValue::Object(target)],
-    }))
+    })))
 }
 
 pub(in crate::game) fn combat_damage_shield_event<'a>(
@@ -725,7 +725,7 @@ fn combat_damage_shield_event_from_source<'a>(
     program: ProgramId,
 ) -> MagicEventKind {
     let engine = engine.into();
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -745,7 +745,7 @@ fn combat_damage_shield_event_from_source<'a>(
             shield: CheckedI64::new(i64::MAX),
         }),
         captured: Vec::new(),
-    })
+    }))
 }
 
 pub(in crate::game) fn object_combat_damage_shield_event<'a>(
@@ -798,7 +798,7 @@ pub(in crate::game) fn object_damage_shield_event<'a>(
     if engine.object(target).is_none() {
         return Err(EngineFault::ProgramEvaluation);
     }
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -818,7 +818,7 @@ pub(in crate::game) fn object_damage_shield_event<'a>(
             shield: CheckedI64::new(i64::MAX),
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    }))
+    })))
 }
 
 pub(in crate::game) fn source_combat_damage_shield_event<'a>(
@@ -890,7 +890,7 @@ fn captured_combat_damage_shield_event<'a>(
     if engine.object(target).is_none() {
         return Err(EngineFault::ProgramEvaluation);
     }
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -910,5 +910,5 @@ fn captured_combat_damage_shield_event<'a>(
             shield: CheckedI64::new(i64::MAX),
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    }))
+    })))
 }

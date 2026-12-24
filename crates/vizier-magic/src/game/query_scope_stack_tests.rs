@@ -150,7 +150,7 @@ pub(super) fn stack_objects(board: &mut Board) -> [ObjectId; 2] {
             after: std::collections::VecDeque::new(),
         },
         MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         },
     ];

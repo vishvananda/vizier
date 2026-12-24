@@ -72,7 +72,7 @@ pub(super) fn permission_event<'a>(
 ) -> MagicEventKind {
     let engine = engine.into();
     let source = ObjectReference::Live(source);
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -99,7 +99,7 @@ pub(super) fn permission_event<'a>(
             ))),
             TypedValue::Integer(CheckedI64::new(i64::from(request.mana_amount))),
         ],
-    })
+    }))
 }
 
 pub(super) fn can_pay_life<'a>(

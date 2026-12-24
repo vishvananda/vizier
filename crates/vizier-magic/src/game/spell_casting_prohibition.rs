@@ -17,7 +17,7 @@ pub(super) fn event(
     program: ProgramId,
 ) -> MagicEventKind {
     let query = engine;
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: query.address().game,
         flow: Some(engine.active_flow_id()),
@@ -38,7 +38,7 @@ pub(super) fn event(
             priority: 0,
         }),
         captured: Vec::new(),
-    })
+    }))
 }
 
 pub(super) fn allowed(query: RulesQuery<'_>) -> bool {

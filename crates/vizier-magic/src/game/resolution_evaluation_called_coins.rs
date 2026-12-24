@@ -164,7 +164,7 @@ fn plan_call(
         return Err(EngineFault::InvalidResolutionEffect);
     };
     let settled = CalledCoinFlipEvent {
-        random,
+        random: *random,
         player: request.player,
         call_heads,
         ordinal,
@@ -186,7 +186,7 @@ fn plan_call(
         BoundaryPlan::default()
     };
     plan.before
-        .insert(0, MagicEventKind::CalledCoinFlip(settled));
+        .insert(0, MagicEventKind::CalledCoinFlip(Box::new(settled)));
     Ok((evaluation, plan))
 }
 

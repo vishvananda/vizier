@@ -264,7 +264,7 @@ pub(super) fn finish(
             return faulted(EngineFault::SpellDefinition);
         }
         created.push(MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         });
     }

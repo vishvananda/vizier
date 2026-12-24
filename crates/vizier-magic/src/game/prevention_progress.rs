@@ -104,7 +104,7 @@ pub(super) fn finish(
                 push_counter_rider_progress(query, before, *effect, progress, &mut mutations)?;
                 mutations.push(MagicEventKind::EffectRemoved {
                     effect: *effect,
-                    before: before.clone(),
+                    before: Box::new(before.clone()),
                 });
                 continue;
             }
@@ -123,7 +123,7 @@ pub(super) fn finish(
         }
         mutations.push(MagicEventKind::EffectChanged {
             effect: *effect,
-            before: before.clone(),
+            before: Box::new(before.clone()),
             after: Box::new(after),
         });
     }
@@ -279,7 +279,7 @@ fn push_counter_rider_progress(
         .map_err(|_| EngineFault::ProgramEvaluation)?;
     mutations.push(MagicEventKind::EffectChanged {
         effect: marker_id,
-        before: marker_before.clone(),
+        before: Box::new(marker_before.clone()),
         after: Box::new(marker_after),
     });
     Ok(())

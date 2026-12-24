@@ -87,7 +87,7 @@ pub(super) fn plan(
             })
             .map(|(effect, value)| MagicEventKind::EffectRemoved {
                 effect,
-                before: value.clone(),
+                before: Box::new(value.clone()),
             }),
     );
     super::copy_effect::end_layers(&engine.state, sink.mutations, first);
@@ -95,7 +95,7 @@ pub(super) fn plan(
         sink.mutations.push(MagicEventKind::CombatChanged {
             game,
             flow,
-            before: Some(combat.clone()),
+            before: Some(Box::new(combat.clone())),
             after: None,
         });
     }

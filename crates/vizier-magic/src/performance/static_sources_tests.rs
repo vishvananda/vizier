@@ -300,7 +300,7 @@ fn temporary_static_ability_grants_expand_warm_candidates_until_removed() {
     };
     commit(
         &mut state,
-        state::MagicEventKind::EffectCreated(effect.clone()),
+        state::MagicEventKind::EffectCreated(Box::new(effect.clone())),
     );
     let (granted, _) = derive_all(&state, &pack, &rules, &objects);
     assert_eq!(granted[0].power.unwrap().get(), 2);
@@ -319,7 +319,7 @@ fn temporary_static_ability_grants_expand_warm_candidates_until_removed() {
         &mut state,
         state::MagicEventKind::EffectRemoved {
             effect: effect.id,
-            before: effect,
+            before: Box::new(effect),
         },
     );
     let (restored, counts) = derive_all(&state, &pack, &rules, &objects);

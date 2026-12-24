@@ -285,7 +285,7 @@ fn apply_replacement(
     let controller = before_effect.controller.ok_or(EngineFault::DrawPlayer)?;
     let mut events = vec![MagicEventKind::EffectRemoved {
         effect,
-        before: before_effect,
+        before: Box::new(before_effect),
     }];
     let Some(selected) = selected else {
         plan.before.splice(0..0, events);
@@ -305,7 +305,7 @@ fn apply_replacement(
             super::random_discard::select(unchosen.clone(), unchosen.len(), rng_before)?;
         let library = engine.location(ZoneKind::Library, Some(controller));
         events.push(MagicEventKind::RegionRandomSelection(
-            RegionRandomSelectionEvent {
+            Box::new(RegionRandomSelectionEvent {
                 game: engine.state.active_game_id(),
                 region: library.region,
                 candidates: unchosen,
@@ -313,7 +313,7 @@ fn apply_replacement(
                 rng_before,
                 rng_after,
                 draws,
-            },
+            }),
         ));
         randomized
     } else {

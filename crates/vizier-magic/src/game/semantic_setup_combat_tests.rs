@@ -160,7 +160,7 @@ fn normal_events_still_cannot_invent_blocker_history() {
             game,
             flow,
             before: None,
-            after: Some(combat),
+            after: Some(Box::new(combat)),
         },
     ];
     let before = setup.engine().serialization_record();

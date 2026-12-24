@@ -39,7 +39,7 @@ pub(super) fn library_event_excluding(
         .identity_epoch
         .checked_add(1)
         .ok_or(EngineFault::ProgramEvaluation)?;
-    Ok(MagicEventKind::RegionShuffled(RegionShuffleEvent {
+    Ok(MagicEventKind::RegionShuffled(Box::new(RegionShuffleEvent {
         game: state.active_game_id(),
         region: library.region,
         before,
@@ -50,7 +50,7 @@ pub(super) fn library_event_excluding(
         rng_before,
         rng_after: rng.snapshot(),
         draws,
-    }))
+    })))
 }
 
 pub(super) fn shuffled_objects(

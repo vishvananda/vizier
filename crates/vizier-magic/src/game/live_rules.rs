@@ -60,7 +60,7 @@ pub(super) fn effect(
         .iter()
         .map(|tag| captured_value(captures, *tag))
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -76,7 +76,7 @@ pub(super) fn effect(
             priority: 0,
         }),
         captured: values,
-    }))
+    })))
 }
 
 /// The deadline of a rule that ends with an untap step of a player whom

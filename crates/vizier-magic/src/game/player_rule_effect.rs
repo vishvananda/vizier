@@ -47,7 +47,7 @@ pub(super) fn effect(
             }
         })
         .ok_or(EngineFault::Characteristics)?;
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -63,7 +63,7 @@ pub(super) fn effect(
             priority: 0,
         }),
         captured: vec![TypedValue::Player(player)],
-    }))
+    })))
 }
 
 /// The active rules of this family, each with its player.

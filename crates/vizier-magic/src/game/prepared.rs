@@ -164,7 +164,7 @@ fn plan_with_restore(
         snapshot,
     )));
     mutations.push(MagicEventKind::ObjectCreated {
-        object: copied_spell,
+        object: Box::new(copied_spell),
         placement: RegionPlacement::Top,
     });
     mutations.push(MagicEventKind::ObjectDesignationsChanged {

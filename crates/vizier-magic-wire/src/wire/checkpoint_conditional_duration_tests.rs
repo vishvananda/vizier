@@ -404,7 +404,7 @@ fn creations(f: &Fixture, start: usize) -> Vec<&crate::state::EffectState> {
         .iter()
         .flat_map(|b| &b.events)
         .filter_map(|e| match &e.kind {
-            MagicEventKind::EffectCreated(effect) => Some(effect),
+            MagicEventKind::EffectCreated(effect) => Some(effect.as_ref()),
             _ => None,
         })
         .collect()

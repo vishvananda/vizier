@@ -137,12 +137,12 @@ fn begin_copy(
         before: vec![
             crate::game::resolve::start_resolving(engine, stack),
             MagicEventKind::ObjectCreated {
-                object: copy,
+                object: Box::new(copy),
                 placement: RegionPlacement::Top,
             },
             MagicEventKind::StackChoicesChanged {
                 object: stack,
-                before,
+                before: Box::new(before),
                 after: Box::new(after),
             },
         ],

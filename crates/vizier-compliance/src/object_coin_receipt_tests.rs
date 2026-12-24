@@ -48,7 +48,7 @@ fn coins(engine: &MagicEngine) -> Vec<vizier_magic::state::ObjectCoinFlipEvent> 
         .iter()
         .flat_map(|batch| &batch.events)
         .filter_map(|event| match &event.kind {
-            MagicEventKind::ObjectCoinFlip(flip) => Some(*flip),
+            MagicEventKind::ObjectCoinFlip(flip) => Some(**flip),
             _ => None,
         })
         .collect()

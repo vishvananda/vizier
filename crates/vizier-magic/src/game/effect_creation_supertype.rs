@@ -61,7 +61,7 @@ impl RulesQuery<'_> {
         } else {
             super::super::command::GRANT_SUPERTYPE_EFFECT
         };
-        MagicEventKind::EffectCreated(EffectState {
+        MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: self.address().game,
             flow: Some(self.active_flow_id()),
@@ -87,6 +87,6 @@ impl RulesQuery<'_> {
                 TypedValue::Object(ObjectReference::Live(target)),
                 TypedValue::Integer(supertype.runtime_tag().into()),
             ],
-        })
+        }))
     }
 }

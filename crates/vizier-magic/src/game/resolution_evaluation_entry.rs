@@ -168,7 +168,7 @@ pub(in crate::game) fn begin_after_spell_mode(
     let mut prefix = super::resolution_prefix(engine, object);
     prefix.before.push(MagicEventKind::StackChoicesChanged {
         object,
-        before,
+        before: Box::new(before),
         after: Box::new(spell.choices),
     });
     super::run(
@@ -338,7 +338,7 @@ pub(in crate::game) fn begin_after_payment(
                 .before
                 .push(crate::state::MagicEventKind::StackChoicesChanged {
                     object,
-                    before: ability.choices.clone(),
+                    before: Box::new(ability.choices.clone()),
                     after: Box::new(decided.clone()),
                 });
             ability.choices = decided;
@@ -437,7 +437,7 @@ pub(in crate::game) fn begin_after_object_choice(
             .before
             .push(crate::state::MagicEventKind::StackChoicesChanged {
                 object,
-                before: ability.choices.clone(),
+                before: Box::new(ability.choices.clone()),
                 after: Box::new(choices.clone()),
             });
     }

@@ -176,7 +176,7 @@ fn run_workload(engine: &mut MagicEngine, checked: bool) -> Result<(), Performan
     let effect_events = effect_ids
         .into_iter()
         .map(|id| {
-            MagicEventKind::EffectCreated(EffectState {
+            MagicEventKind::EffectCreated(Box::new(EffectState {
                 id,
                 game: engine.state.root_game,
                 flow: None,
@@ -193,7 +193,7 @@ fn run_workload(engine: &mut MagicEngine, checked: bool) -> Result<(), Performan
                     cancellation_cost: None,
                 }),
                 captured: Vec::new(),
-            })
+            }))
         })
         .collect();
     commit(engine, effect_events, RuleTag(5401), checked)?;

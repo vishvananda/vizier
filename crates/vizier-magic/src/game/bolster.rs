@@ -164,7 +164,7 @@ pub(super) fn finish_choice(
         .push(ObjectReference::Live(selected));
     let mutation = crate::state::MagicEventKind::StackChoicesChanged {
         object,
-        before,
+        before: Box::new(before),
         after: Box::new(spell.choices.clone()),
     };
     if super::chosen_object_sequence::has_choice_tail(engine, object)

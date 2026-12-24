@@ -115,7 +115,7 @@ pub(super) fn announce(
                 after: before,
             },
             MagicEventKind::ObjectCreated {
-                object,
+                object: Box::new(object),
                 placement: RegionPlacement::Top,
             },
         ])

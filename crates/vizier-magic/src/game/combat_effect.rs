@@ -34,8 +34,8 @@ pub(super) fn plan(
             mutations.push(MagicEventKind::CombatChanged {
                 game,
                 flow,
-                before: Some(before.clone()),
-                after: Some(after),
+                before: Some(Box::new(before.clone())),
+                after: Some(Box::new(after)),
             });
         }
     }

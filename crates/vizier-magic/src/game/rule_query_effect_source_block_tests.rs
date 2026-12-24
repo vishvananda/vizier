@@ -84,7 +84,7 @@ pub(in crate::game) fn source_blocking_rules_preserve_roots_and_expire() {
             query,
             &[] as &[TypedValue]
         ));
-        engine.state.effects_mut().insert_with(|_| effect).unwrap();
+        engine.state.effects_mut().insert_with(|_| *effect).unwrap();
         assert_recipient_roots(&engine);
         assert!(cant_block_source(&engine, blockers[0], attackers[0]));
         assert!(!cant_block_source(&engine, blockers[1], attackers[0]));

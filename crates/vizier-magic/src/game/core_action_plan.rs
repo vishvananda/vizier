@@ -996,7 +996,7 @@ fn plan_random_creature_discard(
     let (selected, rng_after, draws) =
         super::random_discard::select(creatures.clone(), 1, rng_before)?;
     sink.mutations.push(MagicEventKind::RegionRandomSelection(
-        RegionRandomSelectionEvent {
+        Box::new(RegionRandomSelectionEvent {
             game: engine.address().game,
             region: hand.region,
             candidates: creatures,
@@ -1004,7 +1004,7 @@ fn plan_random_creature_discard(
             rng_before,
             rng_after,
             draws,
-        },
+        }),
     ));
     if let Some(card) = selected.first()
         && let Some(request) =
@@ -1037,7 +1037,7 @@ fn plan_random_hand_ownership_exchange(
     let (selected, rng_after, draws) =
         super::random_discard::select(candidates.clone(), 1, rng_before)?;
     sink.mutations.push(MagicEventKind::RegionRandomSelection(
-        RegionRandomSelectionEvent {
+        Box::new(RegionRandomSelectionEvent {
             game: engine.address().game,
             region: hand.region,
             candidates,
@@ -1045,7 +1045,7 @@ fn plan_random_hand_ownership_exchange(
             rng_before,
             rng_after,
             draws,
-        },
+        }),
     ));
     let card = *selected
         .first()

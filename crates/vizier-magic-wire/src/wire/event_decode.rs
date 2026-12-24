@@ -27,22 +27,20 @@ pub(crate) fn decode_event_kind(
     match required(value.kind, "mutation.kind")? {
         Kind::DungeonProgressChanged(value) => crate::wire::dungeon::decode_event(value),
         Kind::InherentAbilityRemoved(value) => Ok(MagicEventKind::InherentAbilityRemoved {
-            object: decode_object(value)?,
+            object: Box::new(decode_object(value)?),
         }),
         Kind::SpeedChanged(value) => super::speed::decode_speed_changed(value),
         Kind::ObjectInformationCaptured(value) => decode_lki(value)
             .map(|snapshot| MagicEventKind::ObjectInformationCaptured(Box::new(snapshot))),
-        Kind::RegionShuffled(value) => {
-            decode_region_shuffle(value, match_id).map(MagicEventKind::RegionShuffled)
-        }
+        Kind::RegionShuffled(value) => decode_region_shuffle(value, match_id)
+            .map(|event| MagicEventKind::RegionShuffled(Box::new(event))),
         Kind::RegionReordered(value) => {
             decode_region_reorder(value).map(MagicEventKind::RegionReordered)
         }
         Kind::RegionRandomSelection(value) => decode_region_random_selection(value, match_id)
-            .map(MagicEventKind::RegionRandomSelection),
-        Kind::RandomOutcome(value) => {
-            decode_random_outcome(value, match_id).map(MagicEventKind::RandomOutcome)
-        }
+            .map(|event| MagicEventKind::RegionRandomSelection(Box::new(event))),
+        Kind::RandomOutcome(value) => decode_random_outcome(value, match_id)
+            .map(|event| MagicEventKind::RandomOutcome(Box::new(event))),
         Kind::ObjectCoinFlip(value) => {
             let random = decode_random_outcome(
                 required(value.random, "object_coin_flip.random")?,
@@ -62,14 +60,14 @@ pub(crate) fn decode_event_kind(
                         "coin_flip.called",
                     ));
                 }
-                return Ok(MagicEventKind::CalledCoinFlip(
+                return Ok(MagicEventKind::CalledCoinFlip(Box::new(
                     vizier_magic::state::CalledCoinFlipEvent {
                         random,
                         player,
                         call_heads: called.call_heads,
                         ordinal: called.ordinal,
                     },
-                ));
+                )));
             }
             let ordinal = u16::try_from(value.ordinal)
                 .ok()
@@ -77,14 +75,14 @@ pub(crate) fn decode_event_kind(
                 .ok_or_else(|| {
                     WireError::new(WireErrorKind::InvalidDomain, "object_coin_flip.ordinal")
                 })?;
-            Ok(MagicEventKind::ObjectCoinFlip(
+            Ok(MagicEventKind::ObjectCoinFlip(Box::new(
                 vizier_magic::state::ObjectCoinFlipEvent {
                     random,
                     player,
                     object: decode_object_id(required(value.object, "object_coin_flip.object")?)?,
                     ordinal,
                 },
-            ))
+            )))
         }
         Kind::DamageDealt(value) => decode_damage_event(value).map(MagicEventKind::DamageDealt),
         Kind::RoomDoorsUnlocked(value) => Ok(MagicEventKind::RoomDoorsUnlocked {
@@ -154,7 +152,10 @@ pub(crate) fn decode_event_kind(
         Kind::ObjectsMerged(value) => decode_objects_merged(value),
         Kind::ZoneChanged(value) => decode_zone_batch(value).map(MagicEventKind::ZoneChanged),
         Kind::ObjectCreated(value) => Ok(MagicEventKind::ObjectCreated {
-            object: decode_object(required(value.object, "object_created.object")?)?,
+            object: Box::new(decode_object(required(
+                value.object,
+                "object_created.object",
+            )?)?),
             placement: decode_placement(required(value.placement, "object_created.placement")?)?,
         }),
         Kind::ManaChanged(value) => Ok(MagicEventKind::ManaChanged {
@@ -231,7 +232,11 @@ pub(crate) fn decode_event_kind(
         }),
         Kind::CopyStateChanged(value) => Ok(MagicEventKind::CopyStateChanged {
             object: decode_object_id(required(value.object, "copy_state_changed.object")?)?,
-            before: value.before.map(decode_copy_state).transpose()?,
+            before: value
+                .before
+                .map(decode_copy_state)
+                .transpose()?
+                .map(Box::new),
             after: value
                 .after
                 .map(decode_copy_state)
@@ -245,7 +250,10 @@ pub(crate) fn decode_event_kind(
         }),
         Kind::StackChoicesChanged(value) => Ok(MagicEventKind::StackChoicesChanged {
             object: decode_object_id(required(value.object, "stack_choices_changed.object")?)?,
-            before: decode_choices(required(value.before, "stack_choices_changed.before")?)?,
+            before: Box::new(decode_choices(required(
+                value.before,
+                "stack_choices_changed.before",
+            )?)?),
             after: Box::new(decode_choices(required(
                 value.after,
                 "stack_choices_changed.after",
@@ -307,18 +315,29 @@ pub(crate) fn decode_event_kind(
             before: value.before.into(),
             after: value.after.into(),
         }),
-        Kind::EffectCreated(value) => decode_effect(value).map(MagicEventKind::EffectCreated),
+        Kind::EffectCreated(value) => {
+            decode_effect(value).map(|effect| MagicEventKind::EffectCreated(Box::new(effect)))
+        }
         Kind::EffectRemoved(value) => Ok(MagicEventKind::EffectRemoved {
             effect: decode_entity(required(value.effect, "effect_removed.effect")?)?,
-            before: decode_effect(required(value.before, "effect_removed.before")?)?,
+            before: Box::new(decode_effect(required(
+                value.before,
+                "effect_removed.before",
+            )?)?),
         }),
         Kind::RegenerationShieldUsed(value) => Ok(MagicEventKind::RegenerationShieldUsed {
             effect: decode_entity(required(value.effect, "regeneration_shield_used.effect")?)?,
-            before: decode_effect(required(value.before, "regeneration_shield_used.before")?)?,
+            before: Box::new(decode_effect(required(
+                value.before,
+                "regeneration_shield_used.before",
+            )?)?),
         }),
         Kind::EffectChanged(value) => Ok(MagicEventKind::EffectChanged {
             effect: decode_entity(required(value.effect, "effect_changed.effect")?)?,
-            before: decode_effect(required(value.before, "effect_changed.before")?)?,
+            before: Box::new(decode_effect(required(
+                value.before,
+                "effect_changed.before",
+            )?)?),
             after: Box::new(decode_effect(required(
                 value.after,
                 "effect_changed.after",
@@ -380,10 +399,10 @@ fn decode_control_mutation(
         Kind::FlowChanged(value) => decode_flow_change(value),
         Kind::ExecutionChanged(value) => Ok(MagicEventKind::ExecutionChanged {
             game: decode_game_id(value.game, "game")?,
-            before: decode_execution(
+            before: Box::new(decode_execution(
                 required(value.before, "execution_changed.before")?,
                 match_id,
-            )?,
+            )?),
             after: Box::new(decode_execution(
                 required(value.after, "execution_changed.after")?,
                 match_id,
@@ -808,8 +827,8 @@ pub(super) fn decode_flow_change(
         Values::Combat(value) => Ok(MagicEventKind::CombatChanged {
             game,
             flow,
-            before: value.before.map(decode_combat).transpose()?,
-            after: value.after.map(decode_combat).transpose()?,
+            before: value.before.map(decode_combat).transpose()?.map(Box::new),
+            after: value.after.map(decode_combat).transpose()?.map(Box::new),
         }),
         Values::PendingTriggers(value) => Ok(MagicEventKind::PendingTriggersChanged {
             game,

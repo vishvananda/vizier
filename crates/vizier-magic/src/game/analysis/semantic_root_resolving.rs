@@ -317,7 +317,7 @@ pub(super) fn restore_spell_choices(
         if before.choices != after.choices {
             let event = MagicEventKind::StackChoicesChanged {
                 object,
-                before: before.choices.clone(),
+                before: Box::new(before.choices.clone()),
                 after: Box::new(after.choices),
             };
             setup.stage(vec![event]).map_err(setup_error)?;

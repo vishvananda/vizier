@@ -136,7 +136,7 @@ fn controller_subscriptions_survive_rollback_and_stay_on_their_own_fork() {
 
     let removal = MagicEventKind::EffectRemoved {
         effect: ids[0],
-        before: engine.state.effects().get(ids[0]).unwrap().clone(),
+        before: Box::new(engine.state.effects().get(ids[0]).unwrap().clone()),
     };
     let prior = engine.state.clone();
     let outcome = engine.commit(

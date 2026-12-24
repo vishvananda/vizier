@@ -31,7 +31,7 @@ fn replacement_effect_event<'a>(
     if owner.programs.event_body.is_some()
         && vizier_content_magic::is_outside_game_card_draw_replacement(program)
     {
-        return Ok(MagicEventKind::EffectCreated(EffectState {
+        return Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: engine.address().game,
             flow: Some(engine.active_flow_id()),
@@ -47,7 +47,7 @@ fn replacement_effect_event<'a>(
                 remaining: Some(CheckedI64::new(1)),
             }),
             captured: vec![TypedValue::AbilityDefinition(definition)],
-        }));
+        })));
     }
     match vizier_content_magic::decode_created_replacement(program)
         .ok_or(EngineFault::InvalidResolutionEffect)?
@@ -56,7 +56,7 @@ fn replacement_effect_event<'a>(
             if !captures.is_empty() {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
-            Ok(MagicEventKind::EffectCreated(EffectState {
+            Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
                 id: effect_id,
                 game: engine.address().game,
                 flow: Some(engine.active_flow_id()),
@@ -72,14 +72,14 @@ fn replacement_effect_event<'a>(
                     remaining: Some(CheckedI64::new(1)),
                 }),
                 captured: Vec::new(),
-            }))
+            })))
         }
         vizier_content_magic::CreatedReplacement::LibrarySelectionDraw { count_capture } => {
             let count = captured_int(captures, count_capture)?;
             if count <= 0 {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
-            Ok(MagicEventKind::EffectCreated(EffectState {
+            Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
                 id: effect_id,
                 game: engine.address().game,
                 flow: Some(engine.active_flow_id()),
@@ -95,7 +95,7 @@ fn replacement_effect_event<'a>(
                     remaining: Some(CheckedI64::new(1)),
                 }),
                 captured: vec![TypedValue::Integer(CheckedI64::new(count))],
-            }))
+            })))
         }
         vizier_content_magic::CreatedReplacement::UntapDuringControllersUntapStep {
             target_capture,
@@ -155,7 +155,7 @@ fn replacement_effect_event<'a>(
         vizier_content_magic::CreatedReplacement::TargetDamageToSource { target_capture } => {
             let target = captured_object(engine, captures, target_capture)?
                 .ok_or(EngineFault::InvalidResolutionEffect)?;
-            Ok(MagicEventKind::EffectCreated(EffectState {
+            Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
                 id: effect_id,
                 game: engine.address().game,
                 flow: Some(engine.active_flow_id()),
@@ -174,13 +174,13 @@ fn replacement_effect_event<'a>(
                     TypedValue::Player(controller),
                     TypedValue::Object(ObjectReference::Live(target)),
                 ],
-            }))
+            })))
         }
         vizier_content_magic::CreatedReplacement::UnblockedCombatDamageToSource => {
             if !captures.is_empty() {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
-            Ok(MagicEventKind::EffectCreated(EffectState {
+            Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
                 id: effect_id,
                 game: engine.address().game,
                 flow: Some(engine.active_flow_id()),
@@ -196,13 +196,13 @@ fn replacement_effect_event<'a>(
                     priority: 0,
                 }),
                 captured: Vec::new(),
-            }))
+            })))
         }
         vizier_content_magic::CreatedReplacement::CreatureDamageToController => {
             if !captures.is_empty() {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
-            Ok(MagicEventKind::EffectCreated(EffectState {
+            Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
                 id: effect_id,
                 game: engine.address().game,
                 flow: Some(engine.active_flow_id()),
@@ -220,7 +220,7 @@ fn replacement_effect_event<'a>(
                     remaining: None,
                 }),
                 captured: vec![TypedValue::Player(controller)],
-            }))
+            })))
         }
     }
 }

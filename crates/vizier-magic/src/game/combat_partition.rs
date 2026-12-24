@@ -888,7 +888,7 @@ fn finish(
             payment_prefix: Vec::new(),
             before: vec![
                 super::resolve::start_resolving(engine, stack_object),
-                MagicEventKind::EffectCreated(effect),
+                MagicEventKind::EffectCreated(Box::new(effect)),
             ],
             before_zone_change_batches: Vec::new(),
             middle: Vec::new(),

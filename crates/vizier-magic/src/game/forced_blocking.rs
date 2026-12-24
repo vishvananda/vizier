@@ -60,7 +60,7 @@ struct QueryEventContext<'a> {
 
 impl QueryEventContext<'_> {
     fn event(&self, id: EffectId, kind: RuleQueryKind, query: RuleTag) -> MagicEventKind {
-        MagicEventKind::EffectCreated(EffectState {
+        MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
             game: self.engine.state.active_game_id(),
             flow: Some(self.engine.active_flow_id()),
@@ -76,7 +76,7 @@ impl QueryEventContext<'_> {
                 priority: 0,
             }),
             captured: self.captured.clone(),
-        })
+        }))
     }
 }
 

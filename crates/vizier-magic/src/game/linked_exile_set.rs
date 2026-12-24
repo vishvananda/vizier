@@ -146,7 +146,7 @@ pub(super) fn release(
     if requests.is_empty() {
         return Ok(vec![MagicEventKind::EffectRemoved {
             effect: effect_id,
-            before: effect.clone(),
+            before: Box::new(effect.clone()),
         }]);
     }
     let context = ZoneChangeContext {
@@ -168,7 +168,7 @@ pub(super) fn release(
     events.extend(attachments);
     events.push(MagicEventKind::EffectRemoved {
         effect: effect_id,
-        before,
+        before: Box::new(before),
     });
     Ok(events)
 }

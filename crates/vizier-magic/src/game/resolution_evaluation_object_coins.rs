@@ -116,12 +116,12 @@ pub(super) fn step(
             return Err(EngineFault::InvalidResolutionEffect);
         };
         plan.before
-            .push(MagicEventKind::ObjectCoinFlip(ObjectCoinFlipEvent {
-                random,
+            .push(MagicEventKind::ObjectCoinFlip(Box::new(ObjectCoinFlipEvent {
+                random: *random,
                 player: request.player,
                 object: candidate,
                 ordinal: request.next,
-            }));
+            })));
         if !heads {
             request.tails.push(candidate);
         }

@@ -127,7 +127,7 @@ impl HiddenConjuredCards {
             .ok_or(SimulationError::InvalidObservation)?;
             setup
                 .stage(vec![MagicEventKind::ObjectCreated {
-                    object: card,
+                    object: Box::new(card),
                     placement: RegionPlacement::Position(index),
                 }])
                 .map_err(setup_error)?;

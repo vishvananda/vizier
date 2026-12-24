@@ -153,7 +153,7 @@ fn index_effects(
                 TypedValue::Color(Color::Blue),
             ],
         };
-        let batch = events(state, vec![MagicEventKind::EffectCreated(value)]);
+        let batch = events(state, vec![MagicEventKind::EffectCreated(Box::new(value))]);
         apply_committed_batch(state, &batch).unwrap();
         id
     })
@@ -263,7 +263,7 @@ fn retirement_releases_child_indexes_and_rollback_restores_the_runtime() {
     let [parent, child] = f.games;
     let removal = f.effects[1].map(|effect| MagicEventKind::EffectRemoved {
         effect,
-        before: f.state.effects().get(effect).unwrap().clone(),
+        before: Box::new(f.state.effects().get(effect).unwrap().clone()),
     });
     let batch = events(&f.state, removal.to_vec());
     apply_committed_batch(&mut f.state, &batch).unwrap();

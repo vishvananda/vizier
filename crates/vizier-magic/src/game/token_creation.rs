@@ -556,7 +556,7 @@ fn create_token(
 ) -> MagicEventKind {
     let timestamp = engine.state.next_timestamp;
     MagicEventKind::ObjectCreated {
-        object: ObjectState {
+        object: Box::new(ObjectState {
             id,
             game: engine.state.active_game_id(),
             location: engine.location(ZoneKind::Battlefield, None),
@@ -587,7 +587,7 @@ fn create_token(
             provenance: ObjectProvenance::created(id, engine.state.next_event),
             created_at: timestamp,
             entered_location_at: timestamp,
-        },
+        }),
         placement: RegionPlacement::Top,
     }
 }

@@ -255,7 +255,7 @@ pub(super) fn finish_hand_order(
     }
     plan.middle.push(MagicEventKind::StackChoicesChanged {
         object: ability_object,
-        before,
+        before: Box::new(before),
         after: Box::new(after),
     });
 

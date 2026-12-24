@@ -260,7 +260,7 @@ fn exile_prefix(
         after.ordered_objects = exiled;
         let choices = InitialMutation::Events(vec![MagicEventKind::StackChoicesChanged {
             object,
-            before,
+            before: Box::new(before),
             after: Box::new(after),
         }]);
         stage(&mut view, cause, object, choices.clone())?;

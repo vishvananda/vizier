@@ -317,7 +317,7 @@ fn settle_visit(
             0,
             InitialMutation::Events(vec![MagicEventKind::StackChoicesChanged {
                 object: stack,
-                before,
+                before: Box::new(before),
                 after: Box::new(after),
             }]),
         );

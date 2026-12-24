@@ -35,7 +35,7 @@ fn create(
             transaction: state.next_transaction,
         },
         visibility: VisibilityScope::Public,
-        kind: MagicEventKind::EffectCreated(effect),
+        kind: MagicEventKind::EffectCreated(Box::new(effect)),
     };
     apply_committed_batch(state, &[event])
 }

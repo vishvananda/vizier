@@ -33,7 +33,7 @@ fn event(engine: &MagicEngine) -> RegionShuffleEvent {
     else {
         panic!("expected production library shuffle");
     };
-    event
+    *event
 }
 
 #[test]

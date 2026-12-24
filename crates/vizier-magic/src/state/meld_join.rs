@@ -166,7 +166,7 @@ pub fn propose_meld_join(
     Ok(Some(MeldJoinPlan {
         retirement,
         creation: MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         },
     }))

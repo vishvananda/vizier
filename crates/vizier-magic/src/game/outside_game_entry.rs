@@ -104,7 +104,7 @@ pub(super) fn create(
         .next_ids_with_limit(1, super::MAXIMUM_LIVE_ARENA_ENTRIES)
         .map_err(|_| EngineFault::Arena)?[0];
     Ok(MagicEventKind::ObjectCreated {
-        object: ObjectState {
+        object: Box::new(ObjectState {
             id: object,
             game: state.active_game_id(),
             location,
@@ -130,7 +130,7 @@ pub(super) fn create(
             provenance: ObjectProvenance::created(object, state.next_event),
             created_at: state.next_timestamp,
             entered_location_at: state.next_timestamp,
-        },
+        }),
         placement: RegionPlacement::Top,
     })
 }

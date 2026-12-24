@@ -731,7 +731,7 @@ fn mark_payment(engine: &MagicEngine, object: ObjectId, accepted: bool) -> Optio
     }
     Some(MagicEventKind::StackChoicesChanged {
         object,
-        before,
+        before: Box::new(before),
         after: Box::new(after),
     })
 }

@@ -97,8 +97,8 @@ pub(super) fn initialize(
     Ok(Some(MagicEventKind::CombatChanged {
         game: engine.state.active_game_id(),
         flow: engine.active_flow_id(),
-        before: engine.active_flow().combat.clone(),
-        after: Some(after),
+        before: engine.active_flow().combat.clone().map(Box::new),
+        after: Some(Box::new(after)),
     }))
 }
 

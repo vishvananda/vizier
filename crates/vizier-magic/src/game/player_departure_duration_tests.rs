@@ -81,7 +81,7 @@ fn timed_control(engine: &mut MagicEngine, target: ObjectId, duration: Duration)
     after.duration = duration;
     let event = MagicEventKind::EffectChanged {
         effect: id,
-        before: before.clone(),
+        before: Box::new(before.clone()),
         after: Box::new(after),
     };
     fixture(engine, vec![event]);

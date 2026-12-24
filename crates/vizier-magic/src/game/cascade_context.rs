@@ -70,7 +70,7 @@ pub(super) fn finish(
             mutations: vec![super::super::command::InitialMutation::Events(vec![
                 crate::state::MagicEventKind::StackChoicesChanged {
                     object,
-                    before,
+                    before: Box::new(before),
                     after: Box::new(after),
                 },
             ])],

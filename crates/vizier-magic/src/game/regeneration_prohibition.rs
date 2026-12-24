@@ -19,7 +19,7 @@ pub(super) fn effect<'a>(
     target: ObjectId,
 ) -> MagicEventKind {
     let engine = engine.into();
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -39,7 +39,7 @@ pub(super) fn effect<'a>(
             priority: 0,
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    })
+    }))
 }
 
 pub(super) fn cant_be_regenerated<'a>(engine: impl Into<RulesQuery<'a>>, target: ObjectId) -> bool {

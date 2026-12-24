@@ -58,7 +58,7 @@ pub(super) fn plan_cards(
             enter(engine, &mut object, definition, player, tapped)?;
         }
         created.push(MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         });
     }
@@ -266,7 +266,7 @@ pub(super) fn plan_duplicates(
                 .ok_or(EngineFault::AbilityDefinition)?;
             object.designations.clone_from(&record);
             pending.push(MagicEventKind::ObjectCreated {
-                object,
+                object: Box::new(object),
                 placement: RegionPlacement::Top,
             });
         }

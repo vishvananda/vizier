@@ -101,7 +101,7 @@ fn marker_event(
     target: ObjectId,
     duration: vizier_rules::DurationKind,
 ) -> MagicEventKind {
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect,
         game: engine.state.active_game_id(),
         flow: Some(engine.active_flow_id()),
@@ -117,7 +117,7 @@ fn marker_event(
             remaining: None,
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    })
+    }))
 }
 
 pub(super) fn replace_death_requests(

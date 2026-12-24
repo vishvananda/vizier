@@ -346,7 +346,7 @@ fn control(
     let id = engine.state.effects().next_ids(1).unwrap()[0];
     fixture(
         engine,
-        vec![MagicEventKind::EffectCreated(EffectState {
+        vec![MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
             game: engine.state.active_game_id(),
             flow: Some(engine.active_flow_id()),
@@ -372,7 +372,7 @@ fn control(
                 TypedValue::Object(ObjectReference::Live(target)),
                 TypedValue::Player(recipient),
             ],
-        })],
+        }))],
     );
 }
 

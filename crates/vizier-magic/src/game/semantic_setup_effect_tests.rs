@@ -32,7 +32,7 @@ fn scalar(
         unreachable!()
     };
     parts.parts[0].timestamp = timestamp;
-    effect
+    *effect
 }
 
 fn power(engine: &MagicEngine, object: ObjectId) -> (Option<i64>, Option<i64>) {
@@ -62,8 +62,8 @@ fn semantic_setup_effect_order_uses_retained_timestamps_instead_of_install_order
     let older = scalar(&setup, ids[1], bear, 3, Timestamp(1));
     setup
         .stage(vec![
-            MagicEventKind::EffectCreated(newer.clone()),
-            MagicEventKind::EffectCreated(older.clone()),
+            MagicEventKind::EffectCreated(Box::new(newer.clone())),
+            MagicEventKind::EffectCreated(Box::new(older.clone())),
         ])
         .unwrap();
     let engine = setup.finish().unwrap();
@@ -75,7 +75,7 @@ fn semantic_setup_effect_order_uses_retained_timestamps_instead_of_install_order
             &mut engine,
             MagicEventKind::EffectRemoved {
                 effect: ids[0],
-                before: newer.clone(),
+                before: Box::new(newer.clone()),
             },
         );
         assert_eq!(power(&engine, bear), (Some(3), Some(3)));
@@ -111,7 +111,7 @@ fn semantic_setup_effect_groups_keep_distinct_captures_and_recipients_atomically
     ]);
     first.captured.extend(second.captured);
     setup
-        .stage(vec![MagicEventKind::EffectCreated(first.clone())])
+        .stage(vec![MagicEventKind::EffectCreated(Box::new(first.clone()))])
         .unwrap();
     let engine = setup.finish().unwrap();
     for engine in [engine.clone(), restore(&engine)] {
@@ -139,8 +139,8 @@ fn semantic_setup_reserves_effect_dependencies_in_one_existing_transaction() {
     // effect nor an unchecked partial state needs to leave the setup owner.
     setup
         .stage(vec![
-            MagicEventKind::EffectCreated(first.clone()),
-            MagicEventKind::EffectCreated(second.clone()),
+            MagicEventKind::EffectCreated(Box::new(first.clone())),
+            MagicEventKind::EffectCreated(Box::new(second.clone())),
         ])
         .unwrap();
     let engine = setup.finish().unwrap();
@@ -167,7 +167,7 @@ fn semantic_setup_rejects_dangling_effect_dependencies_and_capture_ranges() {
             group.parts[0].depends_on.push(ids[1]);
         }
         assert!(matches!(
-            setup.stage(vec![MagicEventKind::EffectCreated(effect)]),
+            setup.stage(vec![MagicEventKind::EffectCreated(Box::new(effect))]),
             Err(SemanticSetupError::InvalidState(_))
         ));
         assert_eq!(setup.engine().serialization_record(), before);
@@ -216,7 +216,7 @@ fn semantic_setup_retains_conditional_intervals_instead_of_restarting_them() {
                 object: vizier_rules::DurationObject::Source,
             });
         setup
-            .stage(vec![MagicEventKind::EffectCreated(effect)])
+            .stage(vec![MagicEventKind::EffectCreated(Box::new(effect))])
             .unwrap();
         let mut engine = setup.finish().unwrap();
         assert_eq!(
@@ -267,7 +267,7 @@ fn semantic_setup_preserves_remaining_shield_capacity_through_future_damage() {
         .unwrap();
     let engine = setup.finish().unwrap();
     for mut engine in [engine.clone(), restore(&engine)] {
-        assert_eq!(engine.state.effects().get(id), Some(&shield));
+        assert_eq!(engine.state.effects().get(id), Some(shield.as_ref()));
         let proposal = DamageEvent {
             results: Vec::new(),
             assignments: vec![DamageSourceAssignment {
@@ -325,7 +325,7 @@ fn semantic_setup_retained_turn_deadline_expires_through_normal_priority_command
         turn,
     });
     setup
-        .stage(vec![MagicEventKind::EffectCreated(effect)])
+        .stage(vec![MagicEventKind::EffectCreated(Box::new(effect))])
         .unwrap();
     let mut engine = setup.finish().unwrap();
     assert_eq!(power(&engine, bear), (Some(5), Some(5)));

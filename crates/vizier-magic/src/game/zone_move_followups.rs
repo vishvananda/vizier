@@ -151,7 +151,7 @@ fn departure_exile_event(
     program: vizier_content_magic::ProgramId,
     target: ObjectId,
 ) -> MagicEventKind {
-    MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect,
         game: query.address().game,
         flow: Some(query.address().flow),
@@ -167,7 +167,7 @@ fn departure_exile_event(
             remaining: None,
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    })
+    }))
 }
 
 /// One departure replacement for each of `objects` that is still a permanent.

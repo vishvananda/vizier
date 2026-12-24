@@ -322,7 +322,7 @@ pub(super) fn finish_spell(
         .push(ObjectReference::Live(selected));
     let mutation = MagicEventKind::StackChoicesChanged {
         object: stack_object,
-        before,
+        before: Box::new(before),
         after: Box::new(spell.choices.clone()),
     };
     if has_amass_tail(engine, stack_object)

@@ -234,8 +234,8 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(before),
-            after: Some(after),
+            before: Some(Box::new(before)),
+            after: Some(Box::new(after)),
         });
         mutations.extend(history);
         mutations.extend(super::triggers::enqueue_triggers(&self.state, observed)?);
@@ -472,8 +472,8 @@ impl MagicEngine {
             mutations.push(MagicEventKind::CombatChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
-                before: Some(before),
-                after: Some(after.clone()),
+                before: Some(Box::new(before)),
+                after: Some(Box::new(after.clone())),
             });
             match super::combat_opponents::record(self, &after) {
                 Ok(events) => mutations.extend(events),

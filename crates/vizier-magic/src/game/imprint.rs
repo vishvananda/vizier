@@ -63,7 +63,7 @@ pub(super) fn begin(
         && let ObjectReference::Live(source) = &ability.source
         && engine.state.active_object(*source).is_some()
     {
-        mutations.push(MagicEventKind::EffectCreated(EffectState {
+        mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_ids.next().ok_or(EngineFault::EffectIdentity)?,
             game: engine.state.active_game_id(),
             flow: Some(engine.active_flow_id()),
@@ -83,7 +83,7 @@ pub(super) fn begin(
                 TypedValue::Integer(i64::from(link.group).into()),
                 TypedValue::Object(origin.clone()),
             ],
-        }));
+        })));
     }
     Ok(mutations)
 }

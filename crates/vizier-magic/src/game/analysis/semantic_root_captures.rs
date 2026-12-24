@@ -401,7 +401,7 @@ pub(super) fn copy_state<H>(
         setup
             .stage(vec![MagicEventKind::CopyStateChanged {
                 object,
-                before,
+                before: before.map(Box::new),
                 after: after.map(Box::new),
             }])
             .map_err(setup_error)?;

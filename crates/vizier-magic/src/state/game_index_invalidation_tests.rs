@@ -351,7 +351,7 @@ fn add_card(f: &mut Fixture, zone: ZoneKind) -> ObjectId {
     let batch = events(
         &f.state,
         vec![MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         }],
     );
@@ -374,7 +374,7 @@ fn relation_rollback_restores_attachment_candidates_after_intermediate_queries()
         &f.state,
         vec![MagicEventKind::EffectChanged {
             effect,
-            before,
+            before: Box::new(before),
             after: Box::new(after),
         }],
     );
@@ -452,18 +452,18 @@ fn effect_and_object_event_rollback_only_cool_their_own_game() {
     let mut changed = before.clone();
     changed.kind = f.state.effects().get(f.effects[1][1]).unwrap().kind.clone();
     let mutations = [
-        MagicEventKind::EffectCreated(created),
+        MagicEventKind::EffectCreated(Box::new(created)),
         MagicEventKind::EffectRemoved {
             effect: before.id,
-            before: before.clone(),
+            before: Box::new(before.clone()),
         },
         MagicEventKind::EffectChanged {
             effect: before.id,
-            before,
+            before: Box::new(before),
             after: Box::new(changed),
         },
         MagicEventKind::ObjectCreated {
-            object: extra_card(&f, ZoneKind::Battlefield),
+            object: Box::new(extra_card(&f, ZoneKind::Battlefield)),
             placement: RegionPlacement::Top,
         },
     ];
@@ -535,7 +535,7 @@ fn shuffle_and_reorder_rollback_preserve_all_entity_indexes() {
             before_identity_epoch: region.identity_epoch,
             after_identity_epoch: region.identity_epoch + 1,
         }),
-        MagicEventKind::RegionShuffled(RegionShuffleEvent {
+        MagicEventKind::RegionShuffled(Box::new(RegionShuffleEvent {
             game,
             region: region.id,
             before,
@@ -546,7 +546,7 @@ fn shuffle_and_reorder_rollback_preserve_all_entity_indexes() {
             rng_before: f.state.rng,
             rng_after: rng.snapshot(),
             draws: vec![draw],
-        }),
+        })),
     ];
     for mutation in mutations {
         let mut state = f.state.clone();
@@ -664,7 +664,7 @@ fn unknown_ordering_games_preserve_errors_and_warm_runtimes() {
             EventApplyError::InvalidReorder,
         ),
         (
-            MagicEventKind::RegionShuffled(RegionShuffleEvent {
+            MagicEventKind::RegionShuffled(Box::new(RegionShuffleEvent {
                 game,
                 region,
                 before: Vec::new(),
@@ -675,7 +675,7 @@ fn unknown_ordering_games_preserve_errors_and_warm_runtimes() {
                 rng_before: f.state.rng,
                 rng_after: f.state.rng,
                 draws: Vec::new(),
-            }),
+            })),
             EventApplyError::InvalidShuffle,
         ),
     ];

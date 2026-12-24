@@ -162,7 +162,7 @@ pub(in crate::game) fn next_steps(
             observed.push(trigger);
             removals.push(MagicEventKind::EffectRemoved {
                 effect: created.effect,
-                before: created.state.clone(),
+                before: Box::new(created.state.clone()),
             });
             break;
         }

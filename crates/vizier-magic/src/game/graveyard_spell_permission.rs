@@ -756,7 +756,7 @@ pub(super) fn committed_usage_event(
     if spent_key(query, &event) != Some(prepared.key) {
         return Err(invalid);
     }
-    Ok(Some(MagicEventKind::EffectCreated(event)))
+    Ok(Some(MagicEventKind::EffectCreated(Box::new(event))))
 }
 
 #[cfg(test)]

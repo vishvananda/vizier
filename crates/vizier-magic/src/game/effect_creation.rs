@@ -255,15 +255,15 @@ pub(super) fn push_continuous_effect<'a>(
                 // query captures, so each receives its own effect identity.
                 if standalone {
                     effect_ids.next();
-                    standalone_effects.push(effect);
+                    standalone_effects.push(*effect);
                 } else if let Some(previous) = &mut grouped {
-                    append_continuous_parts(previous, effect)?;
+                    append_continuous_parts(previous, *effect)?;
                 } else {
                     // A stale recipient or prohibited change creates no effect.
                     // Leave its identity for the next request in this
                     // transaction.
                     effect_ids.next();
-                    grouped = Some(effect);
+                    grouped = Some(*effect);
                 }
             }
             MagicEventKind::ObjectDesignationsChanged { .. } => mutations.push(mutation),
@@ -271,12 +271,12 @@ pub(super) fn push_continuous_effect<'a>(
         }
     }
     if let Some(effect) = grouped {
-        mutations.push(MagicEventKind::EffectCreated(effect));
+        mutations.push(MagicEventKind::EffectCreated(Box::new(effect)));
     }
     mutations.extend(
         standalone_effects
             .into_iter()
-            .map(MagicEventKind::EffectCreated),
+            .map(|effect| MagicEventKind::EffectCreated(Box::new(effect))),
     );
     Ok(())
 }
@@ -938,7 +938,7 @@ fn mana_production_modification_mutation(
     let land_type = mutation.land_type.map(|land_type| {
         super::text_words::basic_land_type(engine, context.duration_source, land_type)
     });
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -962,7 +962,7 @@ fn mana_production_modification_mutation(
             TypedValue::Integer((mutation.output as i64).into()),
             TypedValue::Integer(mutation.amount.into()),
         ],
-    }))
+    })))
 }
 
 pub(super) fn change_card_types_mutation<'a, const N: usize>(
@@ -1005,7 +1005,7 @@ pub(super) fn change_card_types_mutation<'a, const N: usize>(
         ),
         None => -1,
     };
-    Ok(Some(MagicEventKind::EffectCreated(EffectState {
+    Ok(Some(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -1033,7 +1033,7 @@ pub(super) fn change_card_types_mutation<'a, const N: usize>(
             TypedValue::Integer(type_change.runtime_tag().into()),
             TypedValue::Integer(subtype.into()),
         ],
-    })))
+    }))))
 }
 
 fn mana_value_power_toughness_mutation<'a>(
@@ -1049,7 +1049,7 @@ fn mana_value_power_toughness_mutation<'a>(
     {
         return None;
     }
-    Some(MagicEventKind::EffectCreated(EffectState {
+    Some(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -1072,7 +1072,7 @@ fn mana_value_power_toughness_mutation<'a>(
             }],
         }),
         captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-    }))
+    })))
 }
 
 fn remove_source_attachment_keyword_mutation<'a>(
@@ -1097,7 +1097,7 @@ fn remove_source_attachment_keyword_mutation<'a>(
                 .id_for(keyword.oracle_name())
         })
         .ok_or(EngineFault::Characteristics)?;
-    Ok(Some(MagicEventKind::EffectCreated(EffectState {
+    Ok(Some(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -1120,7 +1120,7 @@ fn remove_source_attachment_keyword_mutation<'a>(
             }],
         }),
         captured: vec![TypedValue::KeywordAbility(keyword)],
-    })))
+    }))))
 }
 
 include!("effect_creation_duration.rs");
@@ -1151,7 +1151,7 @@ fn chosen_landwalk_effect(
     operation: crate::state::EffectKindId,
 ) -> Result<MagicEventKind, EngineFault> {
     LandType::from_runtime_tag(land_type).ok_or(EngineFault::Characteristics)?;
-    Ok(MagicEventKind::EffectCreated(EffectState {
+    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -1177,7 +1177,7 @@ fn chosen_landwalk_effect(
             TypedValue::Object(ObjectReference::Live(target)),
             TypedValue::Integer(land_type.into()),
         ],
-    }))
+    })))
 }
 
 impl RulesQuery<'_> {
@@ -1188,7 +1188,7 @@ impl RulesQuery<'_> {
         target: ObjectId,
         controller: PlayerId,
     ) -> MagicEventKind {
-        MagicEventKind::EffectCreated(EffectState {
+        MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: self.address().game,
             flow: Some(self.active_flow_id()),
@@ -1214,7 +1214,7 @@ impl RulesQuery<'_> {
                 TypedValue::Object(ObjectReference::Live(target)),
                 TypedValue::Player(controller),
             ],
-        })
+        }))
     }
 
     fn color_effect(
@@ -1280,7 +1280,7 @@ impl RulesQuery<'_> {
     ) -> MagicEventKind {
         let mut captured = vec![TypedValue::Object(ObjectReference::Live(target))];
         captured.extend(colors.into_iter().map(TypedValue::Color));
-        MagicEventKind::EffectCreated(EffectState {
+        MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: self.address().game,
             flow: Some(self.active_flow_id()),
@@ -1303,7 +1303,7 @@ impl RulesQuery<'_> {
                 }],
             }),
             captured,
-        })
+        }))
     }
 
     pub(super) fn basic_land_type_effect(
@@ -1317,7 +1317,7 @@ impl RulesQuery<'_> {
             ObjectReference::Live(_) => Duration::WhileSource(context.duration_source.clone()),
             ObjectReference::LastKnown(_) => Duration::Permanent,
         };
-        MagicEventKind::EffectCreated(EffectState {
+        MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: self.address().game,
             flow: Some(self.active_flow_id()),
@@ -1340,7 +1340,7 @@ impl RulesQuery<'_> {
                 }],
             }),
             captured: vec![TypedValue::Object(ObjectReference::Live(target))],
-        })
+        }))
     }
 
     pub(super) fn keyword_effect(
@@ -1385,7 +1385,7 @@ impl RulesQuery<'_> {
         } else {
             (super::command::GRANT_KEYWORD_EFFECT, 0..2)
         };
-        MagicEventKind::EffectCreated(EffectState {
+        MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: self.address().game,
             flow: Some(self.active_flow_id()),
@@ -1415,7 +1415,7 @@ impl RulesQuery<'_> {
                 TypedValue::Object(ObjectReference::Live(target)),
                 TypedValue::KeywordAbility(keyword),
             ],
-        })
+        }))
     }
 
     fn target_has_rampage(&self, target: ObjectId) -> Result<bool, EngineFault> {
@@ -1488,7 +1488,7 @@ impl RulesQuery<'_> {
         if only_if_no_rampage && self.target_has_rampage(target)? {
             return Ok(None);
         }
-        Ok(Some(MagicEventKind::EffectCreated(EffectState {
+        Ok(Some(MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: self.address().game,
             flow: Some(self.active_flow_id()),
@@ -1522,7 +1522,7 @@ impl RulesQuery<'_> {
                 TypedValue::Object(ObjectReference::Live(target)),
                 TypedValue::AbilityDefinition(granted),
             ],
-        })))
+        }))))
     }
 }
 

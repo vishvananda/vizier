@@ -327,7 +327,7 @@ impl MagicEngine {
                 mutations.push(MagicEventKind::CombatChanged {
                     game: self.state.active_game_id(),
                     flow: self.active_flow_id(),
-                    before: Some(combat.clone()),
+                    before: Some(Box::new(combat.clone())),
                     after: None,
                 });
             }
@@ -922,7 +922,7 @@ impl MagicEngine {
             })
             .map(|(effect, value)| MagicEventKind::EffectRemoved {
                 effect,
-                before: value.clone(),
+                before: Box::new(value.clone()),
             })
             .collect::<Vec<_>>();
         super::designation_expiration::append(self, transition, &mut mutations);

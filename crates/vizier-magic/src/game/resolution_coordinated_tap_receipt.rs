@@ -181,7 +181,7 @@ pub(super) fn tap(
     after.variables.insert(TAP_COUNT, count.into());
     plan.before.push(MagicEventKind::StackChoicesChanged {
         object,
-        before: before.clone(),
+        before: Box::new(before.clone()),
         after: Box::new(after),
     });
     super::super::stage_prepared(view, object, cause, plan)
@@ -220,7 +220,7 @@ pub(in crate::game::resolution_evaluation) fn remove_departed(
     }
     Ok(MagicEventKind::StackChoicesChanged {
         object,
-        before: before.clone(),
+        before: Box::new(before.clone()),
         after: Box::new(after),
     })
 }
@@ -240,7 +240,7 @@ pub(super) fn clear(
         .truncate(after.ordered_objects.len() - recorded.len());
     Ok(Some(MagicEventKind::StackChoicesChanged {
         object,
-        before: before.clone(),
+        before: Box::new(before.clone()),
         after: Box::new(after),
     }))
 }

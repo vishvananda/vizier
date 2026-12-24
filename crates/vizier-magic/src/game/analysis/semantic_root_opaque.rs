@@ -200,7 +200,7 @@ pub(super) fn create(
     let object = object(setup.engine(), &immediate, locations, binder)?;
     setup
         .stage(vec![MagicEventKind::ObjectCreated {
-            object,
+            object: Box::new(object),
             placement: RegionPlacement::Top,
         }])
         .map_err(setup_error)?;

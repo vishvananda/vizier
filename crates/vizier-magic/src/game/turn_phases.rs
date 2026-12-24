@@ -264,7 +264,7 @@ impl MagicEngine {
             mutations.push(MagicEventKind::CombatChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
-                before: self.active_flow().combat.clone(),
+                before: self.active_flow().combat.clone().map(Box::new),
                 after: None,
             });
         } else if next == PhaseKind::Ending {
@@ -296,7 +296,7 @@ impl MagicEngine {
                     attackers: Vec::new(),
                     blockers: Vec::new(),
                     damage_step: None,
-                }),
+                }).map(Box::new),
             });
         }
         if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {

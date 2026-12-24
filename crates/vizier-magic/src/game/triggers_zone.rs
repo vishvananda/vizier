@@ -279,7 +279,7 @@ pub(super) fn collect_in_flow(
                     *consumed = true;
                     removals.push(MagicEventKind::EffectRemoved {
                         effect: *id,
-                        before: (*effect).clone(),
+                        before: Box::new((*effect).clone()),
                     });
                 }
                 continue;
@@ -334,7 +334,7 @@ pub(super) fn collect_in_flow(
                     *consumed = true;
                     removals.push(MagicEventKind::EffectRemoved {
                         effect: *id,
-                        before: (*effect).clone(),
+                        before: Box::new((*effect).clone()),
                     });
                 }
                 continue;
@@ -408,7 +408,7 @@ pub(super) fn collect_in_flow(
                 });
                 removals.push(MagicEventKind::EffectRemoved {
                     effect: *id,
-                    before: (*effect).clone(),
+                    before: Box::new((*effect).clone()),
                 });
             }
         }

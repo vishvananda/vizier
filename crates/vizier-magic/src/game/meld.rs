@@ -280,7 +280,7 @@ pub(crate) mod token_attacking {
             .rev()
             .find_map(|event| {
                 if let MagicEventKind::CombatChanged { after, .. } = event {
-                    Some(after.as_ref())
+                    Some(after.as_deref())
                 } else {
                     None
                 }
@@ -334,7 +334,7 @@ pub(crate) mod token_attacking {
                     },
                 ] = events.as_slice()
                 {
-                    after = changed.clone();
+                    after = (**changed).clone();
                     if let Some(origin) = origin
                         && let Some(assignment) = after.attackers.last_mut()
                         && assignment.attacker == object.id
@@ -347,8 +347,8 @@ pub(crate) mod token_attacking {
         Ok(vec![MagicEventKind::CombatChanged {
             game: query.address().game,
             flow: query.active_flow_id(),
-            before: Some(combat.clone()),
-            after: Some(after),
+            before: Some(Box::new(combat.clone())),
+            after: Some(Box::new(after)),
         }])
     }
 }
