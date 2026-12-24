@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events34.limit_spent_on_life_gain_is_spent_for_the_second_gain";
+case = "The first life gain uses the limit and the second does not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-shared-limit"];
+covers = ["603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 6, blue: 6, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "75810ce7-328c-4512-8e36-fd3badbd3997" as $mach { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30870ee5-6ad7-48a9-983e-d3b018f2344f" as $first { owner = A; controller = A; zone = hand; }
+  card oracle "30870ee5-6ad7-48a9-983e-d3b018f2344f" as $second { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $z; }
+}
+
+actions {
+  A cast $first;
+  A choose for $mach choice 0 = ordered [$z];
+  A cast $second;
+}

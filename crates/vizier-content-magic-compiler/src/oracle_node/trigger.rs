@@ -2937,13 +2937,11 @@ pub(super) fn limit(
     };
     // One mark of an ability covers all of its events where one collector, or
     // the queue, admits each of them. An alternative is an ability of its own,
-    // so it would count alone; alternatives of player actions first join.
+    // and the engine counts the alternatives of one line together.
     join_player_actions(trigger);
-    if !trigger.alternatives.is_empty()
-        || !trigger
-            .spec
-            .event
-            .shares_once_each_turn(&trigger.spec.additional_events)
+    if !std::iter::once(&trigger.spec)
+        .chain(&trigger.alternatives)
+        .all(|spec| spec.event.shares_once_each_turn(&spec.additional_events))
     {
         return Err(lowering.refuse(
             "TriggerLimits",

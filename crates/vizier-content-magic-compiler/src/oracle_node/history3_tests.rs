@@ -113,15 +113,14 @@ fn a_resolution_reads_the_zone_of_its_source_and_names_a_zone_it_cannot_count() 
 }
 
 #[test]
-fn one_turn_limit_covers_two_player_actions_and_not_two_observers() {
+fn one_turn_limit_covers_every_event_of_its_trigger() {
     lowers(
         "Enchantment",
         "Whenever you scry or surveil, you gain 1 life. This ability triggers only once each turn.",
     );
-    refuses(
+    lowers(
         "Creature — Bird",
         "Whenever this creature enters and whenever you gain life, draw a card. This ability triggers only once each turn.",
-        "limit",
     );
 }
 
@@ -162,10 +161,10 @@ fn a_draw_or_a_discard_does_not_hide_a_cast_from_a_later_read() {
         "Instant",
         "Draw two cards, then discard a card. If you've cast a creature spell this turn, you gain 3 life.",
     );
-    refuses(
+    // The count of the moves of a turn includes those of this resolution.
+    lowers(
         "Sorcery",
         "Destroy all artifacts, then Node Probe deals damage to each creature equal to the number of artifacts that were put into graveyards from the battlefield this turn.",
-        "after an earlier instruction",
     );
 }
 

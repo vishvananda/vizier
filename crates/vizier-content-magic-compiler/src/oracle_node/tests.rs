@@ -1097,11 +1097,6 @@ fn triggers_the_frame_cannot_bind_are_refused() {
             "Condition::Compare",
             NodeCapability::Engine("observer cannot test an intervening condition"),
         ),
-        (
-            "When this creature enters or dies, draw a card. This ability triggers only once each turn.",
-            "TriggerLimits",
-            NodeCapability::Engine("shared trigger limit"),
-        ),
     ] {
         let audits = audit("Creature — Bird", text);
         let refusals = audits

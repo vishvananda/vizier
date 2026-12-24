@@ -36,6 +36,37 @@ fn limit(ability: &AbilityDefinition) -> Option<TriggerUseLimit> {
     })
 }
 
+/// The ability whose mark counts the uses. A printed ability that names
+/// several events is one definition for each event, all with the ordinal of
+/// its line, and they share the limit of that line: the first of them holds
+/// the marks. The definitions are adjacent, so the work is linear in the
+/// events of one line.
+fn mark_key(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    ability: AbilityDefId,
+) -> AbilityDefId {
+    let Some(definition) = catalog.ability(ability) else {
+        return ability;
+    };
+    let Some(shared) = limit(definition) else {
+        return ability;
+    };
+    let mut key = ability;
+    for index in (0..ability.index()).rev() {
+        let Some(earlier) = catalog.ability(AbilityDefId::from_index(index)) else {
+            break;
+        };
+        if earlier.owner != definition.owner
+            || earlier.ordinal != definition.ordinal
+            || limit(earlier) != Some(shared)
+        {
+            break;
+        }
+        key = earlier.id;
+    }
+    key
+}
+
 pub(super) fn uses_limit(ability: &AbilityDefinition) -> bool {
     limit(ability).is_some()
 }
@@ -47,6 +78,7 @@ pub(super) fn spent_before_departure(
     source: LastKnownId,
     ability: &AbilityDefinition,
 ) -> bool {
+    let key = mark_key(query.pack.catalog(), ability.id);
     limit(ability).is_some_and(|limit| {
         query.last_known(source).is_some_and(|known| {
             known
@@ -55,7 +87,7 @@ pub(super) fn spent_before_departure(
                 .iter()
                 .filter(|record| {
                     record.kind == MARKER
-                        && record.value == TypedValue::AbilityDefinition(ability.id)
+                        && record.value == TypedValue::AbilityDefinition(key)
                         && query.duration_active(&record.duration)
                 })
                 .count()
@@ -73,6 +105,7 @@ pub(super) fn action_taken(
     source: &ObjectReference,
     ability: AbilityDefId,
 ) -> bool {
+    let ability = mark_key(query.pack.catalog(), ability);
     query.reference_object(source).is_some_and(|object| {
         object.designations.iter().any(|record| {
             record.kind == MARKER
@@ -240,8 +273,9 @@ pub(in crate::game) fn admit_queued(
             ObjectReference::LastKnown(source) => (None, Some(source)),
         };
         // One use for each grant of the ability, whatever the event made.
+        let key = mark_key(query.pack.catalog(), observed.ability.id);
         let left = if let Some(source) = present {
-            let left = live.entry((source, observed.ability.id)).or_insert(0);
+            let left = live.entry((source, key)).or_insert(0);
             // Spend the next use of each grant only when a trigger needs it.
             if *left == 0 {
                 *left = admit(query, source, &observed.ability, &mut marks)?;
@@ -254,7 +288,7 @@ pub(in crate::game) fn admit_queued(
                 continue;
             }
             departed
-                .entry((last_known, observed.ability.id))
+                .entry((last_known, key))
                 .or_insert(limit.uses as usize)
         };
         if *left > 0 {
@@ -321,7 +355,7 @@ pub(super) fn spend(
             id: DesignationOccurrenceId(*next),
             kind: MARKER,
             slot: 0,
-            value: TypedValue::AbilityDefinition(ability),
+            value: TypedValue::AbilityDefinition(mark_key(query.pack.catalog(), ability)),
             source: RulesSource::Object(ObjectReference::Live(origin)),
             created_at: query.next_timestamp(),
             duration,
@@ -358,7 +392,7 @@ fn matches_instance(
 ) -> bool {
     record.kind == MARKER
         && record.slot == 0
-        && record.value == TypedValue::AbilityDefinition(ability)
+        && record.value == TypedValue::AbilityDefinition(mark_key(query.pack.catalog(), ability))
         && record.source == RulesSource::Object(ObjectReference::Live(origin))
         && epoch.is_none_or(|epoch| record.created_at >= epoch)
         && query.duration_active(&record.duration)

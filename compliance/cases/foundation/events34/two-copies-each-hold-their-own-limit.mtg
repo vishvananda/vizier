@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.events34.two_copies_each_hold_their_own_limit";
+case = "Two copies of one permanent each trigger once, and neither triggers again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-shared-limit"];
+covers = ["603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 6, blue: 6, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "fcae4f9d-8f81-42f9-93a3-82a482851bdd" as $moon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fcae4f9d-8f81-42f9-93a3-82a482851bdd" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30870ee5-6ad7-48a9-983e-d3b018f2344f" as $nectar { owner = A; controller = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $nectar;
+  A choose for $moon choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting A;
+}
