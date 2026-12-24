@@ -31,7 +31,7 @@ pub(super) use execution::*;
 #[cfg(test)]
 pub(super) use game_history::hash_instance_record;
 pub(super) use game_history::hash_instance_record_with_day_night;
-pub(super) use rules_history::hash_rules_history;
+pub(super) use rules_history::{hash_history_facts, hash_rules_history};
 
 impl MagicState {
     #[must_use]

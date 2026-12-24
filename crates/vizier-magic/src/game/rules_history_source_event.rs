@@ -11,7 +11,10 @@ pub(super) fn source_for_marker(
     index: usize,
 ) -> Option<&CommittedEvent> {
     let marker = events.get(index)?;
-    if !matches!(marker.kind, MagicEventKind::RulesHistoryChanged { .. })
+    if !matches!(
+        marker.kind,
+        MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+    )
         || marker.provenance.source != RulesSource::Rule(super::turn_history::RULES_HISTORY)
         || !events[..=index]
             .windows(2)
@@ -101,6 +104,7 @@ fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::SpeedChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::ObjectDesignationsChanged { .. }
         | MagicEventKind::ParticipationChanged { .. }

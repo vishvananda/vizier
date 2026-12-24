@@ -62,9 +62,12 @@ pub(super) fn observe(
     // This step owns exactly one change. Refuse an ambiguous event batch
     // instead of adding unrelated changes to the amount changed. The history
     // that a pack keeps of the change is no second change.
-    let mut owned = events
-        .iter()
-        .filter(|event| !matches!(event.kind, MagicEventKind::RulesHistoryChanged { .. }));
+    let mut owned = events.iter().filter(|event| {
+        !matches!(
+            event.kind,
+            MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+        )
+    });
     let changed = match (owned.next(), owned.next()) {
         (None, _) => 0,
         (Some(event), None) => match (&event.kind, target) {

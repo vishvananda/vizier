@@ -100,20 +100,28 @@ pub(super) fn record(
         .into_sorted()
         .into_iter()
         .filter_map(|(game, observed)| {
-            let before = state.instances.get(game)?.rules_history.clone();
-            let mut after = before.clone();
-            for observation in observed {
-                if after.observe(&observation).is_err() {
-                    return Some(Err(EngineFault::ProgramEvaluation));
+            let current = &state.instances.get(game)?.rules_history;
+            match current.plan_append(&observed) {
+                Ok(Some(added)) => (!added.is_empty())
+                    .then_some(Ok(MagicEventKind::RulesHistoryAppended { game, added })),
+                Ok(None) => {
+                    let before = current.clone();
+                    let mut after = before.clone();
+                    for observation in observed {
+                        if after.observe(&observation).is_err() {
+                            return Some(Err(EngineFault::ProgramEvaluation));
+                        }
+                    }
+                    (!Arc::ptr_eq(&after.facts, &before.facts) && after != before).then_some(Ok(
+                        MagicEventKind::RulesHistoryChanged {
+                            game,
+                            before,
+                            after,
+                        },
+                    ))
                 }
+                Err(_) => Some(Err(EngineFault::ProgramEvaluation)),
             }
-            (!Arc::ptr_eq(&after.facts, &before.facts) && after != before).then_some(Ok(
-                MagicEventKind::RulesHistoryChanged {
-                    game,
-                    before,
-                    after,
-                },
-            ))
         })
         .chain(resolution.into_iter().chain(payments).map(Ok))
         .collect()

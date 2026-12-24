@@ -9,6 +9,8 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+use smallvec::SmallVec;
+
 use vizier_content_magic::{
     BasicLandType, ColorSet, GrantedKeyword, RegionCardType, SubtypeId, Supertype,
 };
@@ -303,7 +305,7 @@ fn unseen(query: RulesQuery<'_>, object: &ObjectReference) -> Result<HistoryMove
         departed: false,
         card_types: 0,
         supertypes: 0,
-        subtypes: Vec::new(),
+        subtypes: SmallVec::new(),
         colors: 0,
         mana_value: 0,
         power: 0,
@@ -314,7 +316,7 @@ fn unseen(query: RulesQuery<'_>, object: &ObjectReference) -> Result<HistoryMove
         sacrificed: false,
         kicked: false,
         face_down: false,
-        keywords: Vec::new(),
+        keywords: SmallVec::new(),
         controller: None,
         owner: RuntimeQueries::object_owner(&query, object).ok_or(EngineFault::Characteristics)?,
     })
@@ -360,7 +362,7 @@ pub(super) fn characteristics(
         .pack
         .kindred_type()
         .is_some_and(|kind| type_line.card_types.contains(&kind));
-    let mut subtypes = type_line.subtypes.iter().copied().collect::<Vec<_>>();
+    let mut subtypes = type_line.subtypes.iter().copied().collect::<SmallVec<[_; 4]>>();
     if subtypes.len() > 1 {
         subtypes.sort_unstable();
         subtypes.dedup();
@@ -412,7 +414,7 @@ pub(super) fn characteristics(
         sacrificed: false,
         kicked: false,
         face_down: false,
-        keywords: Vec::new(),
+        keywords: SmallVec::new(),
         controller: current.controller,
         owner: RuntimeQueries::object_owner(&query, object).ok_or(missing)?,
     })

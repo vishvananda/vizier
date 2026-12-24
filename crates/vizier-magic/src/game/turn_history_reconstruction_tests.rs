@@ -74,7 +74,9 @@ fn assert_primitive_replay(engine: &MagicEngine, baseline: &MagicState) {
         let mut transaction = EventTransaction::new(&mut replay, batch.events.len() * 3 + 1);
         let mut captured = BTreeMap::new();
         for (index, original) in batch.events.iter().enumerate() {
-            if let MagicEventKind::RulesHistoryChanged { game, .. } = original.kind {
+            if let MagicEventKind::RulesHistoryChanged { game, .. }
+            | MagicEventKind::RulesHistoryAppended { game, .. } = original.kind
+            {
                 for recipient in &mut recipients {
                     recipient.capture(transaction.state(), &batch.events, index);
                 }
@@ -92,7 +94,17 @@ fn assert_primitive_replay(engine: &MagicEngine, baseline: &MagicState) {
                     )
                     .expect("post-consequence event-time evidence")
                 });
-                for observation in observations.get(&game).expect("history source game") {
+                let game_observations = observations.get(&game).expect("history source game");
+                let current = &transaction
+                    .state()
+                    .instances
+                    .get(game)
+                    .expect("game")
+                    .rules_history;
+                let planned = current
+                    .plan_append(game_observations)
+                    .expect("primitive history append plan");
+                for observation in game_observations {
                     scoped.observe(observation);
                     histories
                         .get_mut(&game)
@@ -101,21 +113,19 @@ fn assert_primitive_replay(engine: &MagicEngine, baseline: &MagicState) {
                         .expect("primitive history fold");
                 }
                 // Deliberately do not inspect either recorded fact vector.
+                let kind = match planned {
+                    Some(added) => MagicEventKind::RulesHistoryAppended { game, added },
+                    None => MagicEventKind::RulesHistoryChanged {
+                        game,
+                        before: current.clone(),
+                        after: histories[&game].clone(),
+                    },
+                };
                 let rebuilt = crate::state::CommittedEvent {
                     sequence: original.sequence,
                     provenance: original.provenance.clone(),
                     visibility: original.visibility.clone(),
-                    kind: MagicEventKind::RulesHistoryChanged {
-                        game,
-                        before: transaction
-                            .state()
-                            .instances
-                            .get(game)
-                            .expect("game")
-                            .rules_history
-                            .clone(),
-                        after: histories[&game].clone(),
-                    },
+                    kind,
                 };
                 transaction
                     .stage(&rebuilt)

@@ -59,6 +59,7 @@ pub(super) fn invalidate_for_event(state: &mut MagicState, event: &MagicEventKin
         | MagicEventKind::InherentAbilityRemoved { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ObjectDesignationsChanged { .. }

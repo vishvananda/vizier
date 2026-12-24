@@ -258,6 +258,7 @@ fn explicit_changes(
         | MagicEventKind::SpeedChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ObjectDesignationsChanged { .. }

@@ -38,6 +38,11 @@ message RulesHistoryChanged {
   RulesHistory after = 3;
 }
 
+message RulesHistoryAppended {
+  GameInstanceId game = 1;
+  repeated HistoryFact added = 2;
+}
+
 message FailedDrawAttemptsChanged {
   GameInstanceId game = 1;
   vizier.core.v1.PlayerId player = 2;
@@ -389,6 +394,7 @@ message MagicEventKind {
     ObjectCoinFlip object_coin_flip = 55;
     RoomDoorsUnlocked room_doors_unlocked = 56;
     KeywordActionPerformed keyword_action_performed = 57;
+    RulesHistoryAppended rules_history_appended = 58;
   }
   reserved 29 to 31;
 }

@@ -80,11 +80,10 @@ fn reused_event_buffer_preserves_history_and_initial_batch_provenance() {
                 assert_eq!(events.as_ptr(), buffer, "reuse the available capacity");
             }
         }
-        assert!(
-            events
-                .iter()
-                .any(|event| matches!(event.kind, MagicEventKind::RulesHistoryChanged { .. }))
-        );
+        assert!(events.iter().any(|event| matches!(
+            event.kind,
+            MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+        )));
         for pair in events.windows(2) {
             assert_eq!(pair[1].provenance.parent, Some(pair[0].sequence));
             assert_eq!(pair[1].provenance.cause, CauseRef::Event(pair[0].sequence));

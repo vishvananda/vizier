@@ -131,6 +131,7 @@ fn receipt_is_reversible(receipt: &[vizier_magic::state::CommittedBatch], payer:
             MagicEventKind::PermanentChanged { .. }
             | MagicEventKind::ObjectCounterChanged { .. }
             | MagicEventKind::RulesHistoryChanged { .. }
+            | MagicEventKind::RulesHistoryAppended { .. }
             | MagicEventKind::TurnUsageChanged { .. } => {}
             MagicEventKind::PriorityChanged {
                 before: PriorityState::Window { holder: before, .. },

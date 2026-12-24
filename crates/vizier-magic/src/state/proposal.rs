@@ -891,6 +891,7 @@ fn event_proposal_kinds(event: &MagicEventKind) -> Vec<ProposalKind> {
         | MagicEventKind::ManaChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::SpeedChanged { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }

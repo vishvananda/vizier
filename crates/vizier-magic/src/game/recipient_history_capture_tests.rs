@@ -142,11 +142,10 @@ fn private_work_history_does_not_describe_the_issued_committed_view() {
     );
     assert!(matches!(outcome, MagicOutcome::WorkYield(_)), "{outcome:?}");
     let work = engine.boundary_work.as_ref().unwrap();
-    assert!(
-        work.events
-            .iter()
-            .any(|event| matches!(event.kind, MagicEventKind::RulesHistoryChanged { .. }))
-    );
+    assert!(work.events.iter().any(|event| matches!(
+        event.kind,
+        MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+    )));
     assert!(
         work.working_state
             .active_instance()
@@ -277,10 +276,14 @@ fn acquisition_marker_requires_primitive_control_change() {
         .iter_mut()
         .find(|event| acquisition::is_marker(event))
         .unwrap();
-    let MagicEventKind::RulesHistoryChanged { after, .. } = &mut marker.kind else {
-        panic!("acquisition marker must change rules history");
+    let facts = match &mut marker.kind {
+        MagicEventKind::RulesHistoryChanged { after, .. } => {
+            std::sync::Arc::make_mut(&mut after.facts).as_mut_slice()
+        }
+        MagicEventKind::RulesHistoryAppended { added, .. } => added.as_mut_slice(),
+        _ => panic!("acquisition marker must change rules history"),
     };
-    let receipt = std::sync::Arc::make_mut(&mut after.facts)
+    let receipt = facts
         .iter_mut()
         .find(|fact| matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
         .unwrap();

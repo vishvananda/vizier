@@ -44,6 +44,7 @@ pub(crate) fn validate_pinned_event(
         | MagicEventKind::LifeChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ObjectDesignationsChanged { .. }

@@ -247,7 +247,13 @@ fn marker_source_uses_ancestry_and_rejects_forward_or_wrong_rule_links() {
     let mut events = engine.batches.last().unwrap().events.clone();
     let index = events
         .iter()
-        .position(|event| matches!(event.kind, MagicEventKind::RulesHistoryChanged { .. }))
+        .position(|event| {
+            matches!(
+                event.kind,
+                MagicEventKind::RulesHistoryChanged { .. }
+                    | MagicEventKind::RulesHistoryAppended { .. }
+            )
+        })
         .unwrap();
     let source = super::rules_history_source_event::source_for_marker(&events, index).unwrap();
     assert!(matches!(source.kind, MagicEventKind::ZoneChanged(_)));

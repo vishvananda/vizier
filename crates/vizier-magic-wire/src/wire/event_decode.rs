@@ -195,6 +195,17 @@ pub(crate) fn decode_event_kind(
                 "rules_history_changed.after",
             )?)?,
         }),
+        Kind::RulesHistoryAppended(value) => {
+            bounded(value.added.len(), "rules_history_appended.added")?;
+            Ok(MagicEventKind::RulesHistoryAppended {
+                game: decode_game_id(value.game, "rules_history_appended.game")?,
+                added: value
+                    .added
+                    .into_iter()
+                    .map(crate::wire::decode_history_fact)
+                    .collect::<Result<Vec<_>, _>>()?,
+            })
+        }
         Kind::FailedDrawAttemptsChanged(value) => Ok(MagicEventKind::FailedDrawAttemptsChanged {
             game: decode_game_id(value.game, "failed_draw_attempts_changed.game")?,
             player: decode_player(required(
@@ -451,6 +462,7 @@ fn decode_control_mutation(
         | Kind::ObjectDesignationsChanged(_)
         | Kind::ObjectInformationCaptured(_)
         | Kind::RulesHistoryChanged(_)
+        | Kind::RulesHistoryAppended(_)
         | Kind::SpeedChanged(_)
         | Kind::InherentAbilityRemoved(_)
         | Kind::ObjectsMerged(_)

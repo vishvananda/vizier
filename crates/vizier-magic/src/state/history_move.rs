@@ -2,6 +2,7 @@
 //! it later in the turn. It keeps the public characteristics of its own moment
 //! and names no card.
 
+use smallvec::SmallVec;
 use vizier_content_magic::{KeywordAbilityId, SubtypeId};
 use vizier_core::PlayerId;
 use vizier_rules::HistoryZone;
@@ -28,7 +29,7 @@ pub struct HistoryMove {
     /// One bit for each supertype runtime tag, from bit zero for tag one.
     pub supertypes: u8,
     /// In ascending order, each once.
-    pub subtypes: Vec<SubtypeId>,
+    pub subtypes: SmallVec<[SubtypeId; 4]>,
     /// Runtime color bits.
     pub colors: u8,
     pub mana_value: i64,
@@ -50,7 +51,7 @@ pub struct HistoryMove {
     pub face_down: bool,
     /// The keywords the spell had as it was cast, in ascending order, each
     /// once.
-    pub keywords: Vec<KeywordAbilityId>,
+    pub keywords: SmallVec<[KeywordAbilityId; 4]>,
     /// The controller on the battlefield or the stack; a card elsewhere has
     /// none.
     pub controller: Option<PlayerId>,

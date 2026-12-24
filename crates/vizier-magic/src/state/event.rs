@@ -459,6 +459,12 @@ pub enum MagicEventKind {
         before: super::RulesHistory,
         after: super::RulesHistory,
     },
+    /// Append-only history facts recorded without replacing or pruning earlier
+    /// facts. Keeps the event O(delta) and lets the state mutate in place.
+    RulesHistoryAppended {
+        game: GameInstanceId,
+        added: Vec<super::HistoryFact>,
+    },
     FailedDrawAttemptsChanged {
         game: GameInstanceId,
         player: PlayerId,
@@ -860,6 +866,23 @@ fn apply_event_kind(
             before,
             after,
         ),
+        MagicEventKind::RulesHistoryAppended { game, added } => {
+            if added.is_empty()
+                || added
+                    .iter()
+                    .any(|fact| matches!(fact.kind, super::HistoryFactKind::TurnEnded { .. }))
+            {
+                return Err(EventApplyError::Precondition);
+            }
+            let history = &mut state
+                .instances
+                .get_mut(*game)
+                .ok_or(EventApplyError::UnknownGame)?
+                .rules_history;
+            let facts = Arc::make_mut(&mut history.facts);
+            facts.extend(added.iter().cloned());
+            Ok(())
+        }
         MagicEventKind::DungeonProgressChanged { .. }
         | MagicEventKind::OpeningHandChanged { .. }
         | MagicEventKind::ManaChanged { .. }

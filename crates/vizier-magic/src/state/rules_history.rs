@@ -421,6 +421,21 @@ impl<R, T, F> HistoryFact<R, T, F> {
     }
 }
 
+impl<R: Eq, T: Eq, F: Eq> HistoryFact<R, T, F> {
+    /// Whether the history keeps this fact once and `kept` is that fact.
+    pub(in crate::state) fn repeats(&self, kept: &Self) -> bool {
+        let once = self.span == HistorySpan::Game
+            || matches!(
+                self.kind,
+                HistoryFactKind::PermanentAcquired { .. } | HistoryFactKind::Paired { .. }
+            );
+        once && kept.span == self.span
+            && kept.flow == self.flow
+            && kept.kind == self.kind
+            && (self.span == HistorySpan::Game || kept.turn == self.turn)
+    }
+}
+
 impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     /// This history with `fact` recorded: a fact of the game is kept once,
     /// and a player's turn ending replaces the one before.
@@ -430,18 +445,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 kept.flow != fact.flow
                     || !matches!(kept.kind, HistoryFactKind::TurnEnded { player: ended } if ended == player)
             });
-        } else if (fact.span == HistorySpan::Game
-            || matches!(
-                fact.kind,
-                HistoryFactKind::PermanentAcquired { .. } | HistoryFactKind::Paired { .. }
-            ))
-            && self.facts.iter().any(|kept| {
-                kept.span == fact.span
-                    && kept.flow == fact.flow
-                    && kept.kind == fact.kind
-                    && (fact.span == HistorySpan::Game || kept.turn == fact.turn)
-            })
-        {
+        } else if self.facts.iter().any(|kept| fact.repeats(kept)) {
             return;
         }
         Arc::make_mut(&mut self.facts).push(fact);

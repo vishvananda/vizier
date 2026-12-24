@@ -388,6 +388,7 @@ fn isolated_update(
         MagicEventKind::CombatChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::ManaChanged { .. }
         | MagicEventKind::StackResolvingChanged { after: None, .. } => true,
         // Same-turn transitions do not roll over history. Their inherent

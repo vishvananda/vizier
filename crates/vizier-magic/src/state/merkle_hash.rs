@@ -292,6 +292,7 @@ fn mark_event_sections(kind: &MagicEventKind, dirty: &mut [bool; SECTION_COUNT])
         | MagicEventKind::SpeedChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ParticipationChanged { .. }

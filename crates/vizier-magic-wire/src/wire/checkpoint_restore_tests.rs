@@ -339,6 +339,7 @@ fn checkpoint_carries_the_rules_history_and_the_event_that_changed_it() {
             matches!(
                 event.kind,
                 vizier_magic::state::MagicEventKind::RulesHistoryChanged { .. }
+                    | vizier_magic::state::MagicEventKind::RulesHistoryAppended { .. }
             )
         })
     }));

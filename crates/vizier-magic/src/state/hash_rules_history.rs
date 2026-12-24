@@ -9,9 +9,13 @@ use crate::state::{
 };
 
 pub(in crate::state) fn hash_rules_history<H: StateHasher>(hash: &mut H, value: &RulesHistory) {
-    hash_len(hash, value.facts.len());
+    hash_history_facts(hash, &value.facts);
+}
+
+pub(in crate::state) fn hash_history_facts<H: StateHasher>(hash: &mut H, facts: &[HistoryFact]) {
+    hash_len(hash, facts.len());
     hash.begin_set();
-    for fact in value.facts.iter() {
+    for fact in facts {
         hash_fact(hash, fact);
         hash.next_item();
     }

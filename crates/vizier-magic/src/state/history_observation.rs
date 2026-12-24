@@ -101,6 +101,193 @@ pub enum HistoryObservationError {
 }
 
 impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
+    /// Computes append-only facts for `observations` against `self` without
+    /// cloning `self.facts`. Returns `Ok(Some(added))` when every observation
+    /// only appends facts (possibly empty after deduplication), or `Ok(None)`
+    /// when any observation prunes or replaces existing facts (such as
+    /// `TurnBegan`).
+    ///
+    /// # Errors
+    /// Rejects the same invalid primitive evidence and draw-ordinal overflow as
+    /// [`Self::observe`].
+    pub fn plan_append(
+        &self,
+        observations: &[HistoryObservation<R, T, F>],
+    ) -> Result<Option<Vec<HistoryFact<R, T, F>>>, HistoryObservationError> {
+        if observations.iter().any(|observation| {
+            matches!(
+                observation.kind,
+                HistoryObservationKind::TurnBegan { .. } | HistoryObservationKind::Departed { .. }
+            )
+        }) {
+            return Ok(None);
+        }
+        let mut added = Vec::with_capacity(observations.len());
+        let push_fact = |added: &mut Vec<HistoryFact<R, T, F>>, fact: HistoryFact<R, T, F>| {
+            let repeated = |kept: &HistoryFact<R, T, F>| fact.repeats(kept);
+            if self.facts.iter().any(repeated) || added.iter().any(repeated) {
+                return;
+            }
+            added.push(fact);
+        };
+        for observation in observations {
+            let kind = match &observation.kind {
+                HistoryObservationKind::FriendlyTargeted { object } => {
+                    HistoryFactKind::FriendlyTargeted {
+                        object: object.clone(),
+                    }
+                }
+                HistoryObservationKind::Happened { object, happening } => {
+                    HistoryFactKind::Happened {
+                        object: object.clone(),
+                        happening: *happening,
+                    }
+                }
+                HistoryObservationKind::PermanentAcquired {
+                    permanent,
+                    controller,
+                } => HistoryFactKind::PermanentAcquired {
+                    permanent: permanent.clone(),
+                    controller: *controller,
+                },
+                HistoryObservationKind::NonlandPermanentLeft => {
+                    HistoryFactKind::NonlandPermanentLeft
+                }
+                HistoryObservationKind::SpellWarped => HistoryFactKind::SpellWarped,
+                HistoryObservationKind::Damage {
+                    source,
+                    source_types,
+                    recipient_types,
+                    recipient,
+                    amount,
+                } => {
+                    if *amount <= GameInt::ZERO {
+                        return Err(HistoryObservationError::NonpositiveDamage);
+                    }
+                    push_fact(
+                        &mut added,
+                        observation.fact(HistoryFactKind::Damage {
+                            source: source.clone(),
+                            source_types: *source_types,
+                            recipient_types: *recipient_types,
+                            recipient: recipient.clone(),
+                            amount: *amount,
+                        }),
+                    );
+                    if let Some(source) = source {
+                        push_fact(
+                            &mut added,
+                            observation.fact(HistoryFactKind::DamagedThisGame {
+                                source: source.clone(),
+                                recipient: recipient.clone(),
+                            }),
+                        );
+                    }
+                    continue;
+                }
+                HistoryObservationKind::CardDiscarded { player, card } => {
+                    HistoryFactKind::Discarded {
+                        player: *player,
+                        card: card.clone(),
+                    }
+                }
+                HistoryObservationKind::CreatureDied { snapshot, arrivals } => {
+                    HistoryFactKind::Died {
+                        creature: snapshot.clone(),
+                        arrivals: arrivals.clone(),
+                    }
+                }
+                HistoryObservationKind::LifeGained { player, amount } => {
+                    if *amount <= GameInt::ZERO {
+                        return Err(HistoryObservationError::NonpositiveLifeGain);
+                    }
+                    HistoryFactKind::LifeGained {
+                        player: *player,
+                        amount: *amount,
+                    }
+                }
+                HistoryObservationKind::Tallied {
+                    player,
+                    tally,
+                    amount,
+                } => {
+                    if *amount <= GameInt::ZERO {
+                        return Err(HistoryObservationError::NonpositiveTally);
+                    }
+                    HistoryFactKind::Tallied {
+                        player: *player,
+                        tally: *tally,
+                        amount: *amount,
+                    }
+                }
+                HistoryObservationKind::Moved { object, change } => HistoryFactKind::Moved {
+                    object: object.clone(),
+                    change: change.clone(),
+                },
+                HistoryObservationKind::Paired {
+                    act,
+                    actor,
+                    object,
+                    actor_face,
+                    object_face,
+                } => HistoryFactKind::Paired {
+                    act: *act,
+                    actor: actor.clone(),
+                    object: object.clone(),
+                    actor_face: actor_face.clone(),
+                    object_face: object_face.clone(),
+                },
+                HistoryObservationKind::PermanentLeft { controller } => {
+                    HistoryFactKind::PermanentLeft {
+                        controller: *controller,
+                    }
+                }
+                HistoryObservationKind::NonlandPermanentEntered { controller } => {
+                    HistoryFactKind::NonlandPermanentEntered {
+                        controller: *controller,
+                    }
+                }
+                HistoryObservationKind::CardsDrawn { player, cards } => {
+                    let is_draw = |fact: &HistoryFact<R, T, F>| {
+                        fact.flow == observation.flow
+                            && fact.turn == observation.turn
+                            && fact.span == HistorySpan::Turn
+                            && matches!(fact.kind, HistoryFactKind::Drew { player: drew, .. } if drew == *player)
+                    };
+                    let drawn = self.facts.iter().filter(|fact| is_draw(fact)).count()
+                        + added.iter().filter(|fact| is_draw(fact)).count();
+                    let drawn = u32::try_from(drawn)
+                        .map_err(|_| HistoryObservationError::DrawOrdinalExhausted)?;
+                    let through = u32::try_from(cards.len())
+                        .ok()
+                        .and_then(|count| drawn.checked_add(count))
+                        .ok_or(HistoryObservationError::DrawOrdinalExhausted)?;
+                    for (previous, card) in (drawn..through).zip(cards) {
+                        push_fact(
+                            &mut added,
+                            observation.fact(HistoryFactKind::Drew {
+                                player: *player,
+                                card: card.clone(),
+                                ordinal: previous + 1,
+                            }),
+                        );
+                    }
+                    continue;
+                }
+                HistoryObservationKind::AbilityCostTapped { permanent, source } => {
+                    HistoryFactKind::TappedForAbility {
+                        permanent: permanent.clone(),
+                        source: source.clone(),
+                    }
+                }
+                HistoryObservationKind::TurnBegan { .. }
+                | HistoryObservationKind::Departed { .. } => unreachable!("filtered above"),
+            };
+            push_fact(&mut added, observation.fact(kind));
+        }
+        Ok(Some(added))
+    }
+
     /// Folds one primitive observation through the same policy as state
     /// recording. This is not stream admission: adapters must check scope,
     /// continuity, visibility and family coverage before claiming completeness.

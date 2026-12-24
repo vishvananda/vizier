@@ -85,6 +85,7 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
         | MagicEventKind::SpeedChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ParticipationChanged { .. }
         | MagicEventKind::TeamParticipationChanged { .. }
@@ -654,6 +655,24 @@ fn prepare_undo(
                     .get_mut(id)
                     .expect("undo game")
                     .rules_history = history;
+            })))
+        }
+        MagicEventKind::RulesHistoryAppended { game, .. } => {
+            let id = *game;
+            let previous_len = state
+                .instances
+                .get(id)
+                .ok_or(EventApplyError::UnknownGame)?
+                .rules_history
+                .facts
+                .len();
+            Ok(MagicUndo(Box::new(move |state| {
+                let history = &mut state
+                    .instances
+                    .get_mut(id)
+                    .expect("undo game")
+                    .rules_history;
+                Arc::make_mut(&mut history.facts).truncate(previous_len);
             })))
         }
         MagicEventKind::DungeonProgressChanged { game, .. } => {

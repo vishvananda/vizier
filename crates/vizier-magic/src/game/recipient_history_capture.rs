@@ -65,7 +65,11 @@ impl RecipientHistoryBindings {
                 }
             } else if acquisition_cursor.is_some() {
                 return Err(HistorySourceError::UnavailableEvidence);
-            } else if matches!(event.kind, MagicEventKind::RulesHistoryChanged { .. }) {
+            } else if matches!(
+                event.kind,
+                MagicEventKind::RulesHistoryChanged { .. }
+                    | MagicEventKind::RulesHistoryAppended { .. }
+            ) {
                 let source =
                     super::rules_history_source_event::source_for_marker(&batch.events, index)
                         .ok_or(HistorySourceError::UnavailableEvidence)?;

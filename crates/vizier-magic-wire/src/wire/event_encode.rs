@@ -189,6 +189,12 @@ fn encode_standard_event(value: &MagicEventKind) -> wire::magic_event_kind::Kind
             before: Some(crate::wire::encode_rules_history(before)),
             after: Some(crate::wire::encode_rules_history(after)),
         }),
+        MagicEventKind::RulesHistoryAppended { game, added } => {
+            Kind::RulesHistoryAppended(wire::RulesHistoryAppended {
+                game: Some(encode_game_id(*game)),
+                added: added.iter().map(crate::wire::encode_history_fact).collect(),
+            })
+        }
         MagicEventKind::FailedDrawAttemptsChanged {
             game,
             player,
@@ -411,6 +417,7 @@ fn encode_object_mutation(value: &MagicEventKind) -> wire::magic_event_kind::Kin
         | MagicEventKind::SpeedChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ParticipationChanged { .. }
@@ -862,6 +869,7 @@ pub(super) fn encode_control_mutation(value: &MagicEventKind) -> wire::magic_eve
         | MagicEventKind::SpeedChanged { .. }
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ObjectDesignationsChanged { .. }

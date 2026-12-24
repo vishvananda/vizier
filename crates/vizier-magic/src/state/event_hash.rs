@@ -704,6 +704,11 @@ fn hash_control_mutation(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             crate::state::hash::hash_rules_history(hash, before);
             crate::state::hash::hash_rules_history(hash, after);
         }
+        MagicEventKind::RulesHistoryAppended { game, added } => {
+            hash.tag(58);
+            hash.u32(game.index());
+            crate::state::hash::hash_history_facts(hash, added);
+        }
         MagicEventKind::RegionShuffled(_)
         | MagicEventKind::RegionReordered(_)
         | MagicEventKind::RegionRandomSelection(_)

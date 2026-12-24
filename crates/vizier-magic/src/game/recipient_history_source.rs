@@ -242,9 +242,13 @@ impl RecipientHistoryBindings {
         index: usize,
     ) -> Result<HistoryBatch, HistorySourceError> {
         self.check_scope(engine, projection)?;
-        if !matches!(events.get(index).map(|event| &event.kind),
-            Some(MagicEventKind::RulesHistoryChanged { game, .. }) if *game == engine.state.active_game_id())
-        {
+        if !matches!(
+            events.get(index).map(|event| &event.kind),
+            Some(
+                MagicEventKind::RulesHistoryChanged { game, .. }
+                    | MagicEventKind::RulesHistoryAppended { game, .. }
+            ) if *game == engine.state.active_game_id()
+        ) {
             return Err(HistorySourceError::UnsupportedFlow);
         }
         let source = super::rules_history_source_event::source_for_marker(events, index)
