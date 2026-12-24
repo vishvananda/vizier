@@ -22,8 +22,7 @@ use vizier_rules::{ObjectPredicate, ObjectStateFact, RegionKind, Register, Value
 use super::MagicEngine;
 use super::evaluator::{
     CastOriginRead, ChosenQuality, EvaluationError, PredicateInput, QualityValue, RuntimeQueries,
-    StackTargets,
-    chosen_quality, predicate_holds,
+    StackTargets, chosen_quality, predicate_holds,
 };
 use super::in_flight::InFlightSubject;
 use super::query::RulesQuery;

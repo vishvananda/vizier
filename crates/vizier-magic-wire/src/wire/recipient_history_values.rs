@@ -111,8 +111,7 @@ type Pair = (
 
 pub(super) fn decode_pair(value: wire::HistoryPaired) -> Result<Pair> {
     let face = |change: Option<vizier_protocol::vizier::mtg::v2::HistoryMove>| {
-        decode_history_move(required(change, "paired.face")?)
-            .map_err(Error::InvalidField)
+        decode_history_move(required(change, "paired.face")?).map_err(Error::InvalidField)
     };
     Ok((
         u8::try_from(value.act)

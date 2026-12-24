@@ -147,7 +147,6 @@ mod combat_horsemanship_tests;
 mod combat_melee_tests;
 pub(crate) mod combat_membership;
 mod combat_opponents;
-mod pair_history;
 mod combat_pair_triggers;
 mod combat_partition;
 mod combat_partition_unblocked_triggers;
@@ -262,6 +261,7 @@ mod max_speed_graveyard_tests;
 mod max_speed_tests;
 #[cfg(test)]
 mod offered_sacrifice_scale_tests;
+mod pair_history;
 #[cfg(test)]
 mod performed_totals_tests;
 mod perpetual;

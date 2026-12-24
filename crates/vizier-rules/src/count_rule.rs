@@ -196,9 +196,7 @@ impl CountRule {
             CountEvent::Entry => {
                 matches!(
                     self.change,
-                    CountChange::Plus(_)
-                        | CountChange::SourcePower
-                        | CountChange::SourceToughness
+                    CountChange::Plus(_) | CountChange::SourcePower | CountChange::SourceToughness
                 ) && self.permanents
                     && self.players.is_none()
                     && self.counter.is_some()

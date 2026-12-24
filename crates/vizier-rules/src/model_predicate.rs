@@ -780,7 +780,9 @@ impl ObjectPredicate {
             | Self::HasAttached(member)
             | Self::PairedWith(member)
             | Self::InBlockWith { member, .. }
-            | Self::ActedWith { partner: member, .. }
+            | Self::ActedWith {
+                partner: member, ..
+            }
             | Self::TargetsPermanent(member)
             | Self::AbilityOf(member)
             | Self::ManaSpentFrom { source: member, .. } => std::slice::from_ref(member),

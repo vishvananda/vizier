@@ -32,6 +32,18 @@ pub(super) fn static_block(
     lowering: &mut Lowering,
     rule: &ir::RuleChange,
 ) -> Lowered<Option<Program>> {
+    // Blockers that a number of the source describes are read with each
+    // pair, which the reader without inputs does not hold.
+    if let ir::RuleChange::Prohibit(ir::ObjectAction::BeBlocked(blockers)) = rule
+        && lowering
+            .trial(|lowering| super::super::continuous::static_block(lowering, rule))
+            .is_none()
+        && let Some(program) = lowering
+            .trial(|lowering| described(lowering, blockers, ProhibitedAct::BlockAffected))
+            .flatten()
+    {
+        return Ok(Some(program));
+    }
     if let Some(program) = super::super::continuous::static_block(lowering, rule)? {
         return Ok(Some(program));
     }

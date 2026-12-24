@@ -240,14 +240,14 @@ mod exile_record;
 mod exiled_card;
 mod filter;
 #[cfg(test)]
-mod filters34_tests;
-#[cfg(test)]
 mod filter_facts_tests;
 mod filter_number;
 #[cfg(test)]
 mod filter_readers_tests;
 mod filter_state;
 mod filtered_history;
+#[cfg(test)]
+mod filters34_tests;
 mod flow;
 #[cfg(test)]
 mod object_filters_tests;

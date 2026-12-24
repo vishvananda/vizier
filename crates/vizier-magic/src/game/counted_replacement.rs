@@ -320,9 +320,9 @@ impl CountRules {
                 .map(|operand| match operand {
                     RuleOperand::Word(word) => Ok(Operand::Word(word.clone())),
                     RuleOperand::You => Ok(Operand::Player(controller)),
-                    RuleOperand::Source => Ok(Operand::Object(ObjectReference::Live(
-                        restriction.source,
-                    ))),
+                    RuleOperand::Source => {
+                        Ok(Operand::Object(ObjectReference::Live(restriction.source)))
+                    }
                     RuleOperand::Number(_)
                     | RuleOperand::SourcePower
                     | RuleOperand::SourceToughness

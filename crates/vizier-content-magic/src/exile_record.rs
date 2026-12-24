@@ -26,7 +26,9 @@ pub fn reads_exile_record(program: &Program) -> bool {
             }
             if let Operation::SelectMatching { predicate, .. }
             | Operation::SelectEntering { predicate, .. }
-            | Operation::EmitProtection { quality: predicate, .. }
+            | Operation::EmitProtection {
+                quality: predicate, ..
+            }
             | Operation::CountMoves {
                 predicate: Some(predicate),
                 ..

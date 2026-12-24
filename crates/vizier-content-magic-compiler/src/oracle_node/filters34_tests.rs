@@ -179,3 +179,16 @@ fn an_observer_names_exhaust_and_power_up_abilities() {
         .is_empty()
     );
 }
+
+/// Rules 201.5 and 509.1b: the blockers that a number of the holder
+/// describes are tested with each pair.
+#[test]
+fn blockers_can_be_described_by_the_holders_power() {
+    assert_eq!(
+        refusals(
+            "Creature — Human",
+            "This creature can't be blocked by creatures with greater power."
+        ),
+        Vec::<String>::new()
+    );
+}

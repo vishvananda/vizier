@@ -201,12 +201,10 @@ pub(crate) fn operands(
     }
     inputs
         .iter()
-        .map(|input| {
-            match find(&held, *input)? {
-                Held::Operand(operand) => Some(operand.clone()),
-                Held::Source => Some(RuleOperand::Source),
-                Held::Host => None,
-            }
+        .map(|input| match find(&held, *input)? {
+            Held::Operand(operand) => Some(operand.clone()),
+            Held::Source => Some(RuleOperand::Source),
+            Held::Host => None,
         })
         .collect()
 }

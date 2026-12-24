@@ -698,16 +698,16 @@ pub(crate) fn a_target_or_trigger_tests(
         .and_then(|trigger| trigger.object_filter.as_ref())
         .is_some_and(|target| target_tests(target, test))
         || ability
-        .targets
-        .iter()
-        .chain(
-            ability
-                .mode_choice
-                .iter()
-                .flat_map(|choice| &choice.modes)
-                .flat_map(|mode| &mode.targets),
-        )
-        .any(|group| target_tests(&group.predicate, test))
+            .targets
+            .iter()
+            .chain(
+                ability
+                    .mode_choice
+                    .iter()
+                    .flat_map(|choice| &choice.modes)
+                    .flat_map(|mode| &mode.targets),
+            )
+            .any(|group| target_tests(&group.predicate, test))
 }
 
 fn target_tests(target: &TargetPredicate, test: fn(&ObjectPredicate) -> bool) -> bool {
