@@ -1,10 +1,12 @@
 //! Lower damage recipients, division and source captures.
+use super::super::{choose_domain, targets};
 use super::{
     Capability, Damage, DamageSource, Lowered, Lowering, MAXIMUM_BOUNDED_ITEMS, NodeCapability,
     Operation, ProposalKind, Register, Scope, ValueType, attached_current, ir, objects, players,
     propose, protected_damage, values,
 };
 use crate::gather::Gather as _;
+use vizier_rules::SelectorKind;
 
 mod unpreventable;
 pub(in super::super) use unpreventable::{branches as unpreventable_branches, deals_damage};
@@ -678,18 +680,32 @@ fn target_and_controller(parts: &[ir::Recipients]) -> Option<[&ir::Recipients; 2
 /// Each union of recipients as its members, which all take the part's amount.
 /// The damage is dealt once to each recipient, so a union lowers only when no
 /// recipient can be in two members: at most one member is a set of objects,
-/// and each other member names players.
+/// and each other member names players. A target that can be a permanent and
+/// a set of objects also lower: the set leaves the target out.
 fn flattened<'parts>(
     lowering: &mut Lowering,
     scope: &Scope,
     parts: Vec<(&'parts ir::Recipients, &'parts ir::Expr)>,
-) -> Lowered<Vec<(&'parts ir::Recipients, &'parts ir::Expr)>> {
+) -> Lowered<Vec<Part<'parts>>> {
     let mut flat = Vec::new();
     for (recipients, amount) in parts {
         let ir::Recipients::Union(members) = recipients else {
-            flat.push((recipients, amount));
+            flat.push((recipients, amount, None));
             continue;
         };
+        if let [
+            target @ ir::Recipients::Targets(slot),
+            objects @ ir::Recipients::Objects(_),
+        ] = members.as_slice()
+            && scope
+                .bindings
+                .sole_target(slot.0)
+                .is_some_and(|bound| bound.register.value_type == ValueType::Target)
+        {
+            flat.push((target, amount, None));
+            flat.push((objects, amount, Some(slot.0)));
+            continue;
+        }
         // The two-member form of a target and its player is proven already.
         let players = members
             .iter()
@@ -704,7 +720,7 @@ fn flattened<'parts>(
             return Err(lowering.refuse("Recipients", recipients, gap));
         }
         for member in members {
-            flat.push((member, amount));
+            flat.push((member, amount, None));
         }
     }
     Ok(flat)
@@ -760,10 +776,24 @@ fn damage_parts(
             lowering.refuse("Operation", operation, NodeCapability::Slot("damage parts"))
         })?;
     let mut amounts = Vec::new();
-    for (recipients, amount) in parts {
-        let recipient = lowering.field("recipients", |lowering| {
+    for (recipients, amount, left_out) in parts {
+        let mut recipient = lowering.field("recipients", |lowering| {
             part_recipient(lowering, scope, recipients)
         })?;
+        if let Some(slot) = left_out
+            && let PartRecipient::Objects(set, size) = recipient
+        {
+            let (_, targets) = targets::legal_targets(scope, u32::from(slot) + 1, 1);
+            let targeted = scope.emitter.register(ValueType::ObjectSet);
+            scope.emitter.push(Operation::Select {
+                out: targeted,
+                selector: SelectorKind::ObjectsFromTargets,
+                inputs: vec![targets],
+                maximum: 1,
+            });
+            let others = choose_domain::without(scope, set, targeted);
+            recipient = PartRecipient::Objects(others, size);
+        }
         amounts.push((recipient, amount));
     }
     let mut quantities = Vec::new();
@@ -829,6 +859,10 @@ fn damage_parts(
     });
     Ok(())
 }
+
+/// One recipient and its amount, and the target slot that its set leaves out.
+/// The announced groups count from one.
+type Part<'parts> = (&'parts ir::Recipients, &'parts ir::Expr, Option<u16>);
 
 /// The recipients of one part of a damage instruction.
 enum PartRecipient {

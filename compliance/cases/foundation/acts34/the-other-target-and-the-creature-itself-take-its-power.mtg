@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.acts34.the_other_target_and_the_creature_itself_take_its_power";
+case = "Self-Destruct makes a creature deal its power to another target and to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-the-other-target-and-the-creature-itself-take-its-power", "choice"];
+covers = ["120.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "98bf6311-bc9b-4bf8-ac83-c041973b86d0" as $s { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s hold choosing { target_group 1 = [$mine]; target_group 2 = [$w]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}
