@@ -532,8 +532,10 @@ fn tested_payment(action: &ir::Program) -> Option<Payment<'_>> {
 }
 
 /// Whether `player` can carry out an option of a resolution choice now (rule
-/// 608.2d). `None` is an option whose possibility has no exact public test.
-/// `Ok(None)` is an option that is possible whatever the game holds.
+/// 608.2d). `None` is an option whose possibility has no exact test.
+/// `Ok(None)` is an option that is possible whatever the game holds. A test
+/// of cards that only the player sees is exact too: only that player gets the
+/// offered options.
 ///
 /// Work: one visit of the option and one bounded candidate read.
 pub(in crate::oracle_node) fn possible(
@@ -556,8 +558,8 @@ pub(in crate::oracle_node) fn possible(
         need: Some(need),
     };
     match prepare(lowering, scope, player, &cost) {
-        Ok(prepared) if prepared.hidden.is_some() => None,
-        Ok(prepared) => Some(Ok(prepared.offered)),
+        // A test of the named cards includes the public test of their number.
+        Ok(prepared) => Some(Ok(prepared.hidden.or(prepared.offered))),
         Err(refusal) => Some(Err(refusal)),
     }
 }
@@ -1183,12 +1185,25 @@ fn candidates(
     objects: &ir::ObjectSet,
 ) -> Lowered<Register> {
     lowering.field("cost", |lowering| {
-        // The test of one targeted card asks whether it is still in that
-        // graveyard. The object lowering reads permanents, not cards.
-        if let Some((players, filter)) = crate::oracle_node::object_domain::graveyard(objects)
-            && matches!(filter, ir::ObjectFilter::SameObject(_))
-        {
+        // Cards of a graveyard. The object lowering reads permanents, not
+        // cards.
+        if let Some((players, filter)) = crate::oracle_node::object_domain::graveyard(objects) {
             return objects::graveyard_cards(lowering, scope, players, filter);
+        }
+        // Cards of the hand of a player that the effect names.
+        if let ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Card,
+            scope:
+                ir::ZoneScope::Players {
+                    zone: ir::EventZone::Hand,
+                    players: ir::PlayerSet::One(owner),
+                },
+            filter,
+        } = objects
+        {
+            let owner = players::lower_player(lowering, scope, owner)?;
+            let hand = movement::resolve_region(scope, RegionKind::Hand, Some(owner));
+            return hand_cards(lowering, scope, hand, filter);
         }
         match objects::lower_objects(lowering, scope, objects)? {
             objects::Objects::Set(candidates, _) => Ok(candidates),

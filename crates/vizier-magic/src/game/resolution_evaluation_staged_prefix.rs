@@ -525,7 +525,10 @@ fn seek(
         store(evaluation, earlier.register.index, Some(value));
     }
     for (recorded, value) in staged.answers.iter().zip(answers) {
-        if value.domain().decision_kind() != recorded.kind {
+        // The answer of a numbered option is the number of the option.
+        let option = recorded.kind == vizier_rules::DecisionKind::Branch
+            && matches!(value, DecisionValue::VoteOption(_));
+        if value.domain().decision_kind() != recorded.kind && !option {
             return Err(EngineFault::InvalidInFlightChoices);
         }
         store(

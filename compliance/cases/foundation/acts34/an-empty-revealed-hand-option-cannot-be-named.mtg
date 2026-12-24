@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.acts34.an_empty_revealed_hand_option_cannot_be_named";
+case = "The hand cannot be named when it holds only lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "1267dfda-eb1a-4963-9fe3-fa619d924d7a" as $remorse { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+  zone B.graveyard bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; }
+  }
+}
+
+actions {
+  A cast $remorse targeting B;
+  A choose for $remorse choice 0 = 1;
+}

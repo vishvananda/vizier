@@ -208,3 +208,19 @@ fn a_payment_moves_the_discarded_card_and_names_it_in_exile() {
         "{error}"
     );
 }
+
+#[test]
+fn a_resolution_choice_offers_hand_and_graveyard_options_that_are_possible() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "Target opponent reveals their hand. You choose a nonland card from it or a card from their graveyard. Exile that card. You lose 1 life.",
+        ),
+        (
+            "Creature",
+            "When this creature enters, you may exile an artifact or creature card from your hand or graveyard and put a cage counter on it.",
+        ),
+    ] {
+        compile(type_line, text).expect(text);
+    }
+}

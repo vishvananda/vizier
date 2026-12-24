@@ -745,6 +745,10 @@ fn body_need<'a>(
             ir::Operation::ChooseObjects { .. }
                 | ir::Operation::Search { .. }
                 | ir::Operation::CreateTokens { .. }
+        ) || matches!(
+            operation,
+            ir::Operation::Move { objects: ir::ObjectSet::Selected(choice), .. }
+                if chosen.contains(&choice.0)
         ) {
             chosen.push(result.0);
         }

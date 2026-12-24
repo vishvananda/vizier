@@ -281,7 +281,6 @@ fn always_possible(option: &ir::Program) -> bool {
             instruction,
             ir::Instruction::Effect {
                 operation: ir::Operation::CreateTokens { .. }
-                    | ir::Operation::PutCounters { .. }
                     | ir::Operation::SetTapped { .. }
                     | ir::Operation::CreateContinuousEffect { .. }
                     | ir::Operation::GainLife { .. }
@@ -291,12 +290,19 @@ fn always_possible(option: &ir::Program) -> bool {
                     | ir::Operation::Move { .. }
                     | ir::Operation::Scry { .. }
                     | ir::Operation::Surveil { .. }
+                    | ir::Operation::AddMana { .. }
                     | ir::Operation::Destroy {
                         objects: ir::ObjectSet::Zone { .. },
                         ..
                     },
                 ..
             }
+        ) || matches!(
+            instruction,
+            ir::Instruction::Effect {
+                operation: ir::Operation::PutCounters { placements },
+                ..
+            } if placements.iter().all(|placement| placement.selection.is_none())
         )
     })
 }

@@ -70,6 +70,15 @@ pub(super) fn requirement<'a>(
     {
         return Some(Requirement::Nothing);
     }
+    // "When you do" asks nothing of the player: the ability that it creates
+    // is put on the stack later (rule 603.12).
+    // So does a delayed trigger (rule 603.7).
+    if matches!(
+        operation,
+        ir::Operation::ReflexiveTrigger { .. } | ir::Operation::CreateDelayedTrigger { .. }
+    ) {
+        return Some(Requirement::Nothing);
+    }
     // All members of a set can be destroyed, also when there is none.
     if let ir::Operation::Destroy {
         objects: ir::ObjectSet::Zone { .. },
@@ -248,8 +257,18 @@ fn counters_placed<'a>(
     let [placement] = placements else {
         return None;
     };
-    if placement.selection.is_some() {
-        return None;
+    // Counters that go on one chosen permanent need a permanent to choose.
+    if let Some(selection) = &placement.selection {
+        let ir::Recipients::Objects(objects @ ir::ObjectSet::Zone { .. }) = &placement.recipients
+        else {
+            return None;
+        };
+        let one = matches!(
+            selection.count,
+            ir::Count::Exactly(ir::Expr::Constant(1))
+                | ir::Count::AsManyAsCan(ir::Expr::Constant(1))
+        );
+        return (one && public_domain(objects)).then(|| one_of(objects.clone()));
     }
     if let ir::Recipients::Players(..) = &placement.recipients {
         return Some(Requirement::Nothing);
@@ -257,6 +276,12 @@ fn counters_placed<'a>(
     let ir::Recipients::Objects(objects) = &placement.recipients else {
         return None;
     };
+    // The card that the option chose takes its counters with it.
+    if let ir::ObjectSet::One(ir::ObjectRef::Result { result, .. }) = objects
+        && chosen.contains(&result.0)
+    {
+        return Some(Requirement::Nothing);
+    }
     if let ir::ObjectSet::Zone { .. } = objects {
         return Some(Requirement::Nothing);
     }
@@ -486,13 +511,31 @@ fn choice<'a>(
     };
     // Cards of a hand that the payer looked at, or that a player revealed.
     // Another player must not learn from the offer what the hand holds.
-    if observed_hand(objects) {
+    if observed_hand(objects) || another_hand(objects) {
         return Some(Requirement::Exists(Need::Observed {
             objects: Cow::Borrowed(objects),
             count,
         }));
     }
     choice_domain(scope, objects, count).map(Requirement::Exists)
+}
+
+/// Cards of the hand of a player that the effect names. The instruction that
+/// chooses from them needs the payer to see them.
+fn another_hand(objects: &ir::ObjectSet) -> bool {
+    matches!(
+        objects,
+        ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Card,
+            scope: ir::ZoneScope::Players {
+                zone: ir::EventZone::Hand,
+                players: ir::PlayerSet::One(
+                    ir::PlayerRef::Target { .. } | ir::PlayerRef::Bound(..),
+                ),
+            },
+            ..
+        }
+    )
 }
 
 fn observed_hand(objects: &ir::ObjectSet) -> bool {
