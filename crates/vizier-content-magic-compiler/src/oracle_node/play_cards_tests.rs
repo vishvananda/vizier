@@ -184,8 +184,6 @@ fn a_cast_that_the_offer_cannot_state_is_refused() {
     for text in [
         // The action has no operand for these conditions.
         "You may cast a spell with mana value 3 or greater from your hand without paying its mana cost.",
-        "You may cast a green spell from your hand without paying its mana cost.",
-        "You may cast an Elf spell from your hand without paying its mana cost.",
         // Several players cannot share one offer.
         "Each player may cast a spell from their hand without paying its mana cost.",
     ] {

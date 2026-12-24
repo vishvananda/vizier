@@ -2,8 +2,9 @@
 //! 601.2, 608.2g and 305).
 //!
 //! `ActionKind::OfferPlays` takes the player, the offered cards, the code of
-//! `OfferTerms`, the number of plays and the card types a spell must have.
-//! The optional last operand is the greatest mana value of a spell.
+//! `OfferTerms`, the number of plays and the code of `OfferFace`. The
+//! optional operands are the greatest mana value of a spell and then a
+//! subtype that the spell must have.
 
 use crate::PlayTerms;
 
@@ -73,6 +74,51 @@ impl OfferTerms {
                 exiles: code & Self::EXILES != 0,
                 entry: crate::EntryTerm::None,
             },
+        })
+    }
+}
+
+/// What the face of an offered spell must be (rule 601.3e), apart from its
+/// mana value and its subtype, which have their own operands. Zero accepts
+/// every face.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct OfferFace {
+    /// The spell has one of these card types, as the runtime bits of the
+    /// region card types. Zero accepts every type.
+    pub card_types: u8,
+    /// The spell has none of these card types.
+    pub excluded_types: u8,
+    /// The spell has one of these colors, as the runtime bits of the mana
+    /// colors. Zero accepts every color.
+    pub colors: u8,
+    /// The mana value equals the bound of the offer instead of not exceeding
+    /// it.
+    pub exact_value: bool,
+}
+
+impl OfferFace {
+    const COLORS: u32 = 0x1f;
+
+    #[must_use]
+    pub const fn code(self) -> u32 {
+        self.card_types as u32
+            | ((self.excluded_types as u32) << 8)
+            | ((self.colors as u32) << 16)
+            | ((self.exact_value as u32) << 21)
+    }
+
+    /// The face of a code. An unknown bit gives none.
+    #[must_use]
+    pub const fn from_code(code: u32) -> Option<Self> {
+        if code >= 1 << 22 {
+            return None;
+        }
+        let bytes = code.to_le_bytes();
+        Some(Self {
+            card_types: bytes[0],
+            excluded_types: bytes[1],
+            colors: (bytes[2] as u32 & Self::COLORS) as u8,
+            exact_value: code & (1 << 21) != 0,
         })
     }
 }

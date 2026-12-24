@@ -13,8 +13,8 @@ use oracle_ir_grammar::model::ir;
 use vizier_content_magic::{PermanentType, RegionCardType};
 use vizier_rules::{
     ActionKind, Capability, EntryTerm, GrantMana, IntegerComparison, MAXIMUM_BOUNDED_ITEMS,
-    MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferTerms, Operation, QueryKind,
-    Register, SelectorKind, ValueType,
+    MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferFace, OfferTerms, Operation,
+    QueryKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{Extent, Scope};
@@ -285,9 +285,7 @@ struct Offer {
 fn emit(scope: &mut Scope, offer: &Offer, cards: Register) {
     let terms = scope.emitter.constant(offer.terms.code());
     let plays = scope.emitter.constant(i64::from(offer.plays));
-    let card_types = scope
-        .emitter
-        .constant(i64::from(offer.spell.card_types.unwrap_or(0)));
+    let face = scope.emitter.constant(i64::from(offer.spell.face.code()));
     let maximum = offer.spell.maximum.map(|bound| match bound {
         Bound::Printed(value) => scope.emitter.constant(value),
         Bound::Computed(register) => register,
@@ -302,8 +300,20 @@ fn emit(scope: &mut Scope, offer: &Offer, cards: Register) {
             out
         }
     });
-    let mut operands = vec![offer.player, cards, terms, plays, card_types];
+    let subtype = offer.spell.subtype.clone().map(|value| {
+        let out = scope.emitter.register(ValueType::Subtype);
+        scope.emitter.push(Operation::ConstSubtype { out, value });
+        out
+    });
+    // The subtype follows the bound, which zero card types leave open.
+    let maximum = maximum.or_else(|| {
+        subtype
+            .is_some()
+            .then(|| scope.emitter.constant(i64::from(u32::MAX)))
+    });
+    let mut operands = vec![offer.player, cards, terms, plays, face];
     operands.extend(maximum);
+    operands.extend(subtype);
     super::operation::apply(scope, ActionKind::OfferPlays, operands, 1);
 }
 
@@ -369,6 +379,7 @@ fn read(
         players::lower_player(lowering, scope, caster)
     })?;
     let mut conditions = Vec::new();
+    let arrivals = play_grant::moved_by(offered_group(cards)).is_some();
     let cards = lowering.field("cards", |lowering| {
         offered_cards(lowering, scope, caster, cards, &mut conditions)
     })?;
@@ -392,10 +403,23 @@ fn read(
             ));
         }
     }
+    // The engine faults where such an offer of the cards that this
+    // resolution exiled leaves the rest to a random order.
+    if spell.subtype.is_some() && arrivals {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("rest of an offer of exiled cards with a subtype"),
+        ));
+    }
     offered_terms.lands = lands && !spell.excludes_lands;
     offered_terms.copies = copies.as_ref().map_or(0, |copies| copies.times);
     // The offer tests the conditions on the face of a spell only.
-    if offered_terms.lands && (spell.card_types.is_some() || spell.maximum.is_some()) {
+    if offered_terms.lands
+        && (spell.face != OfferFace::default()
+            || spell.subtype.is_some()
+            || spell.maximum.is_some())
+    {
         return Err(lowering.refuse(
             "Operation",
             operation,
@@ -498,6 +522,15 @@ pub(super) fn copied_cards(
     Ok(set)
 }
 
+/// The group under the conditions of an offered set.
+fn offered_group(cards: &ir::ObjectSet) -> &ir::ObjectSet {
+    let mut group = cards;
+    while let ir::ObjectSet::Matching { objects, .. } = group {
+        group = objects;
+    }
+    group
+}
+
 /// The set of the offered cards. A condition on the cards of a zone or of a
 /// narrowed set reads the face that is cast (rule 601.3e), so it is returned
 /// and not applied to the set.
@@ -593,17 +626,17 @@ enum Bound {
 /// What the spell must be, in the operands of the action.
 #[derive(Default)]
 struct SpellCondition {
-    /// One of these card types; absent accepts every spell.
-    card_types: Option<u8>,
+    face: OfferFace,
+    subtype: Option<String>,
     maximum: Option<Bound>,
     /// The text names nonland cards, so no land is played.
     excludes_lands: bool,
 }
 
 impl SpellCondition {
-    /// The action reads at most one set of card types and one greatest mana
-    /// value, which it tests on the face that is cast. Any other condition has
-    /// no operand. The predicate has a bounded number of members, each read
+    /// The action reads card types to have and to lack, colors, one subtype
+    /// and one bound of the mana value, which it tests on the face that is
+    /// cast. Any other condition has no operand. The predicate has a bounded number of members, each read
     /// once.
     fn add(&mut self, predicate: Option<&ObjectPredicate>, inputs: &[filter::Input]) -> Option<()> {
         let members = match predicate {
@@ -632,17 +665,26 @@ impl SpellCondition {
             | filter::Input::EventPlayer => None,
         };
         match member {
-            ObjectPredicate::CardTypes(types) if self.card_types.is_none() => {
-                self.card_types = Some(*types);
+            ObjectPredicate::CardTypes(types) if self.face.card_types == 0 && *types != 0 => {
+                self.face.card_types = *types;
             }
-            ObjectPredicate::Not(inner)
-                if matches!(
-                    inner.as_ref(),
-                    ObjectPredicate::CardTypes(types)
-                        if *types == RegionCardType::Permanent(PermanentType::Land).runtime_bit()
-                ) =>
-            {
-                self.excludes_lands = true;
+            ObjectPredicate::Colors(colors) if self.face.colors == 0 && *colors != 0 => {
+                self.face.colors = *colors;
+            }
+            ObjectPredicate::Subtype(input) if self.subtype.is_none() => {
+                let filter::Input::Subtype(word) = inputs.get(usize::from(*input))? else {
+                    return None;
+                };
+                self.subtype = Some(word.clone());
+            }
+            ObjectPredicate::Not(inner) => {
+                let ObjectPredicate::CardTypes(types) = inner.as_ref() else {
+                    return None;
+                };
+                let land = RegionCardType::Permanent(PermanentType::Land).runtime_bit();
+                self.excludes_lands |= types & land != 0;
+                // A land is no spell, so its exclusion needs no operand.
+                self.face.excluded_types |= types & !land;
             }
             ObjectPredicate::Compare {
                 number: ObjectNumber::ManaValue,
@@ -652,8 +694,11 @@ impl SpellCondition {
                 let maximum = match comparison {
                     IntegerComparison::LessThanOrEqual => *value,
                     IntegerComparison::LessThan => value.checked_sub(1)?,
-                    IntegerComparison::Equal
-                    | IntegerComparison::NotEqual
+                    IntegerComparison::Equal => {
+                        self.face.exact_value = true;
+                        *value
+                    }
+                    IntegerComparison::NotEqual
                     | IntegerComparison::GreaterThan
                     | IntegerComparison::GreaterThanOrEqual => return None,
                 };
@@ -668,15 +713,17 @@ impl SpellCondition {
                 self.maximum = Some(match comparison {
                     IntegerComparison::LessThanOrEqual => Bound::Computed(value),
                     IntegerComparison::LessThan => Bound::Below(value),
-                    IntegerComparison::Equal
-                    | IntegerComparison::NotEqual
+                    IntegerComparison::Equal => {
+                        self.face.exact_value = true;
+                        Bound::Computed(value)
+                    }
+                    IntegerComparison::NotEqual
                     | IntegerComparison::GreaterThan
                     | IntegerComparison::GreaterThanOrEqual => return None,
                 });
             }
             ObjectPredicate::All(_)
             | ObjectPredicate::Any(_)
-            | ObjectPredicate::Not(_)
             | ObjectPredicate::CardTypes(_)
             | ObjectPredicate::Supertype(_)
             | ObjectPredicate::Subtype(_)

@@ -1,11 +1,13 @@
 //! Legal land and spell faces of an exact card offered during resolution.
 use super::{can_play_land, draw_cast, draw_cast::CastFace, play_land};
 use crate::game::command::{faulted, rejected};
+use crate::game::evaluator::PredicateInput;
 use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use crate::game::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{EvaluationRequest, ModeId, OfferCast};
 use vizier_content_magic::{CardDefId, ExpansionCode, FaceDefId};
 use vizier_core::{ObjectId, PlayerId, StateRevision};
+use vizier_rules::ObjectPredicate;
 
 const FRONT: ModeId = ModeId(264_001);
 const BACK: ModeId = ModeId(264_002);
@@ -113,7 +115,7 @@ fn accepts(
     pack: &crate::CardPack,
     definition: CardDefId,
     face: CastFace,
-    offer: Option<OfferCast>,
+    offer: Option<&OfferCast>,
 ) -> bool {
     let Some(offer) = offer else {
         return true;
@@ -124,12 +126,31 @@ fn accepts(
         CastFace::Adventure => crate::game::adventure_layout::spell_face(pack, definition),
         CastFace::Split(face) => Some(face),
     };
+    let terms = offer.face;
     face.is_some_and(|face| {
-        (offer.card_types == 0
-            || crate::game::cost_spell_filter::face_has_card_type(pack, face, offer.card_types))
+        let has = |types| crate::game::cost_spell_filter::face_has_card_type(pack, face, types);
+        (terms.card_types == 0 || has(terms.card_types))
+            && (terms.excluded_types == 0 || !has(terms.excluded_types))
+            && (terms.colors == 0
+                || crate::game::cost_spell_filter::offered_face_holds(
+                    pack,
+                    face,
+                    &ObjectPredicate::Colors(terms.colors),
+                    &[],
+                ))
+            && offer.subtype.as_deref().is_none_or(|subtype| {
+                crate::game::cost_spell_filter::offered_face_holds(
+                    pack,
+                    face,
+                    &ObjectPredicate::Subtype(0),
+                    &[PredicateInput::SubtypeName(subtype)],
+                )
+            })
             && offer.maximum_mana_value.is_none_or(|maximum| {
                 pack.mana_value(face, &std::collections::BTreeMap::new())
-                    .is_some_and(|value| value.get() <= maximum)
+                    .is_some_and(|value| {
+                        value.get() == maximum || !terms.exact_value && value.get() < maximum
+                    })
             })
     })
 }
@@ -139,7 +160,7 @@ fn options(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Vec<(ModeI
         return Vec::new();
     };
     let request = draw_cast::instruction(engine);
-    let offer = request.and_then(|request| request.offer);
+    let offer = request.and_then(|request| request.offer.as_ref());
     let lands = request.is_some_and(draw_cast::plays_lands);
     let mut casting = None;
     [FRONT, BACK]

@@ -112,19 +112,17 @@ fn evaluate_region_action(
                 player: player_value(registers, player.index)?,
             }
         }
-        (
-            ActionKind::OfferPlays,
-            [player, cards, terms, plays, types] | [player, cards, terms, plays, types, _],
-        ) => {
+        (ActionKind::OfferPlays, [player, cards, terms, plays, types, bounds @ ..]) => {
             let code = int_value(registers, terms.index)?;
             let mask = int_value(registers, types.index)?;
-            let maximum_mana_value = if let [.., maximum] = inputs
-                && inputs.len() == 6
-            {
-                Some(int_value(registers, maximum.index)?)
-            } else {
-                None
-            };
+            let maximum_mana_value = bounds
+                .first()
+                .map(|maximum| int_value(registers, maximum.index))
+                .transpose()?;
+            let subtype = bounds
+                .get(1)
+                .map(|word| super::subtype_value(registers, word.index).map(str::to_owned))
+                .transpose()?;
             let count = int_value(registers, plays.index)?;
             let offered = object_set_value(registers, cards.index)?;
             // A card that left is no longer the card that the instruction
@@ -145,13 +143,18 @@ fn evaluate_region_action(
             effects.push(ProgramEffect::OfferPlays {
                 player: player_value(registers, player.index)?,
                 cards,
-                plays: u16::try_from(count.clamp(1, i64::from(vizier_rules::MAXIMUM_OFFERED_PLAYS)))
-                    .map_err(|_| EvaluationError::InvalidActionCount(count))?,
+                plays: u16::try_from(
+                    count.clamp(1, i64::from(vizier_rules::MAXIMUM_OFFERED_PLAYS)),
+                )
+                .map_err(|_| EvaluationError::InvalidActionCount(count))?,
                 offer: crate::state::OfferCast {
                     terms: vizier_rules::OfferTerms::from_code(code)
                         .ok_or(EvaluationError::InvalidActionCount(code))?,
-                    card_types: u8::try_from(mask)
-                        .map_err(|_| EvaluationError::InvalidActionCount(mask))?,
+                    face: u32::try_from(mask)
+                        .ok()
+                        .and_then(vizier_rules::OfferFace::from_code)
+                        .ok_or(EvaluationError::InvalidActionCount(mask))?,
+                    subtype,
                     maximum_mana_value,
                 },
             });

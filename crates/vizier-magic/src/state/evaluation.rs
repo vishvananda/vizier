@@ -826,12 +826,12 @@ pub struct DrawCastInstruction {
 /// The terms of an offer and what an offered spell must be. The conditions
 /// read the face that is cast (rule 601.3e), so each face of a card is tested
 /// by itself.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OfferCast {
     pub terms: vizier_rules::OfferTerms,
-    /// The spell has one of these card types, as the runtime bits of the
-    /// region card types. Zero accepts every spell.
-    pub card_types: u8,
+    pub face: vizier_rules::OfferFace,
+    pub subtype: Option<String>,
+    /// The bound of the mana value, which `face` reads.
     pub maximum_mana_value: Option<i64>,
 }
 

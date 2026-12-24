@@ -420,12 +420,23 @@ fn face_holds(
 
 /// Whether a spell of this face has one of these region card types.
 pub(super) fn face_has_card_type(pack: &crate::CardPack, face_id: FaceDefId, types: u8) -> bool {
+    offered_face_holds(pack, face_id, &ObjectPredicate::CardTypes(types), &[])
+}
+
+/// Whether the spell that this face would be satisfies a predicate of the
+/// face alone.
+pub(super) fn offered_face_holds(
+    pack: &crate::CardPack,
+    face_id: FaceDefId,
+    predicate: &ObjectPredicate,
+    inputs: &[PredicateInput<'_>],
+) -> bool {
     AsCast::face(pack, face_id, None).is_some_and(|spell| {
         predicate_holds(
             &spell,
             &ObjectReference::Live(ObjectId::from_parts(0, 1)),
-            &ObjectPredicate::CardTypes(types),
-            &[],
+            predicate,
+            inputs,
             &[],
         )
         .unwrap_or(false)

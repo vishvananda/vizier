@@ -656,7 +656,13 @@ fn requests() -> VecDeque<EvaluationRequest> {
                         ..vizier_rules::PlayTerms::NORMAL
                     },
                 },
-                card_types: 3,
+                face: vizier_rules::OfferFace {
+                    card_types: 3,
+                    excluded_types: 4,
+                    colors: 8,
+                    exact_value: true,
+                },
+                subtype: Some("Aura".to_owned()),
                 maximum_mana_value: Some(2),
             }),
             player: PlayerId(1),

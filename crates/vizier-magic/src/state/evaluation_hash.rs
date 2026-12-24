@@ -854,10 +854,18 @@ impl CanonicalEncode for super::DrawCastInstruction {
             hash.tag(1);
             hash.value(&copy.target);
             hash.value(&copy.convert_source);
-        } else if let Some(offer) = self.offer {
+        } else if let Some(offer) = &self.offer {
             hash.tag(4);
             hash.i64(offer.terms.code());
-            hash.u32(u32::from(offer.card_types));
+            hash.u32(offer.face.code());
+            match &offer.subtype {
+                Some(subtype) => {
+                    hash.tag(1);
+                    hash_len(hash, subtype.len());
+                    hash.bytes(subtype.as_bytes());
+                }
+                None => hash.tag(0),
+            }
             match offer.maximum_mana_value {
                 Some(maximum) => {
                     hash.tag(1);

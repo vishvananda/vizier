@@ -16,7 +16,11 @@ fn resolving_offer(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> 
     }
     super::resolution_evaluation::draw_cast::cast_context(engine, object, player)?;
     Some(
-        if request.offer.is_some_and(|offer| offer.terms.terms.exiles) {
+        if request
+            .offer
+            .as_ref()
+            .is_some_and(|offer| offer.terms.terms.exiles)
+        {
             CastMethod::Alternative(OFFER_EXILE_CAST)
         } else {
             CastMethod::Normal

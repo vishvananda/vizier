@@ -202,3 +202,26 @@ fn an_arrival_from_a_graveyard_counts_both_ways_in() {
         Vec::<String>::new()
     );
 }
+
+/// Rule 601.3e: an offer during a resolution reads the subtype, the color and
+/// the exact mana value of the face that is cast.
+#[test]
+fn an_offer_tests_the_face_that_is_cast() {
+    for text in [
+        "You may cast a Hero spell from your hand without paying its mana cost.",
+        "You may cast a noncreature spell from your hand without paying its mana cost.",
+        "You may cast a red instant spell from your hand without paying its mana cost.",
+    ] {
+        assert_eq!(refusals("Sorcery", text), Vec::<String>::new(), "{text}");
+    }
+    // The engine faults on the rest of such an offer of exiled cards.
+    assert!(
+        !refusals(
+            "Sorcery",
+            "Exile the top eight cards of your library. You may cast an Aura spell from among \
+             them without paying its mana cost. Then put the rest on the bottom of your library \
+             in a random order."
+        )
+        .is_empty()
+    );
+}

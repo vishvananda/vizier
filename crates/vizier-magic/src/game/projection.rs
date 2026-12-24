@@ -1124,7 +1124,7 @@ impl MagicEngine {
             {
                 "Choose an exiled card to play".to_owned()
             } else if let Some(offer) = super::resolution_evaluation::draw_cast::instruction(self)
-                .and_then(|request| request.offer)
+                .and_then(|request| request.offer.as_ref())
             {
                 if offer.terms.lands {
                     "Choose a card to play, or cancel to decline"

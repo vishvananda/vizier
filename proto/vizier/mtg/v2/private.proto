@@ -1830,13 +1830,15 @@ message EvaluationDrawCast {
   EvaluationOfferCast offer = 8;
 }
 
-// An offer to cast or play cards while an instruction resolves. Zero card types
-// accepts every spell. The terms are bits: lands (1), normal costs (2) and exile
-// instead of graveyard (4).
+// An offer to cast or play cards while an instruction resolves. The card types
+// are the code of the face that a spell must have, and zero accepts every spell.
+// The terms are bits: lands (1), normal costs (2) and exile instead of
+// graveyard (4).
 message EvaluationOfferCast {
   uint32 card_types = 1;
   optional sint64 maximum_mana_value = 2;
   uint32 terms = 3;
+  optional string subtype = 4;
 }
 
 // Devour records choices before either sacrificing or introducing the entrant.

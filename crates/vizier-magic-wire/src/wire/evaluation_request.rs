@@ -177,11 +177,15 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
                         Some(crate::state::ExilePlayStage::ExileTop) => 1,
                         Some(crate::state::ExilePlayStage::PlayArrivals) => 2,
                     },
-                    offer: request.offer.map(|offer| private::EvaluationOfferCast {
-                        card_types: u32::from(offer.card_types),
-                        maximum_mana_value: offer.maximum_mana_value,
-                        terms: u32::try_from(offer.terms.code()).unwrap_or_default(),
-                    }),
+                    offer: request
+                        .offer
+                        .as_ref()
+                        .map(|offer| private::EvaluationOfferCast {
+                            card_types: offer.face.code(),
+                            subtype: offer.subtype.clone(),
+                            maximum_mana_value: offer.maximum_mana_value,
+                            terms: u32::try_from(offer.terms.code()).unwrap_or_default(),
+                        }),
                 })
             }
             EvaluationRequest::ResourcePayment(request) => {
@@ -1169,7 +1173,9 @@ fn decode_draw_cast(
             Ok::<_, WireError>(crate::state::OfferCast {
                 terms: vizier_rules::OfferTerms::from_code(i64::from(offer.terms))
                     .ok_or_else(super::invalid)?,
-                card_types: u8::try_from(offer.card_types).map_err(|_| super::invalid())?,
+                face: vizier_rules::OfferFace::from_code(offer.card_types)
+                    .ok_or_else(super::invalid)?,
+                subtype: offer.subtype,
                 maximum_mana_value: offer.maximum_mana_value,
             })
         })

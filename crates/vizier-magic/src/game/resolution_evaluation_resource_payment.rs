@@ -557,7 +557,7 @@ pub(in crate::game) mod draw_cast {
         } else {
             request
         };
-        if let Some(offer) = request.offer
+        if let Some(offer) = &request.offer
             && offer.terms.copies > 0
             && !request.drawn.iter().all(|&card| {
                 crate::game::resolution_evaluation::copy_card::is_card_copy(view, card)
@@ -695,7 +695,10 @@ pub(in crate::game) mod draw_cast {
     ) -> Vec<crate::state::ZoneChangeRequest> {
         // The exiled card of a combat-damage trigger is copied by the same
         // rule, and its copy ends with the offer too.
-        let offered = request.offer.is_some_and(|offer| offer.terms.copies > 0);
+        let offered = request
+            .offer
+            .as_ref()
+            .is_some_and(|offer| offer.terms.copies > 0);
         if !offered && request.copy.is_none() {
             return Vec::new();
         }
@@ -846,7 +849,10 @@ pub(in crate::game) mod draw_cast {
     pub(in crate::game) fn normal_play(engine: &MagicEngine) -> bool {
         instruction(engine).is_some_and(|request| {
             request.exile_play == Some(ExilePlayStage::PlayArrivals)
-                || request.offer.is_some_and(|offer| !offer.terms.terms.free)
+                || request
+                    .offer
+                    .as_ref()
+                    .is_some_and(|offer| !offer.terms.terms.free)
         })
     }
 
@@ -862,7 +868,10 @@ pub(in crate::game) mod draw_cast {
         request: &DrawCastInstruction,
     ) -> bool {
         request.exile_play == Some(ExilePlayStage::PlayArrivals)
-            || request.offer.is_some_and(|offer| offer.terms.lands)
+            || request
+                .offer
+                .as_ref()
+                .is_some_and(|offer| offer.terms.lands)
     }
 
     /// Whether the offer lets the player choose which face of a card to play.
@@ -932,7 +941,7 @@ pub(in crate::game) mod draw_cast {
         let Some(EvaluationRequest::DrawCast(request)) = evaluation.requests.front_mut() else {
             return Err(EngineFault::InvalidInFlightCursor);
         };
-        if let Some(offer) = request.offer
+        if let Some(offer) = &request.offer
             && request.count > 1
         {
             request.drawn.retain(|&card| card != played);
@@ -998,7 +1007,7 @@ pub(in crate::game) mod draw_cast {
                     crate::state::DrawCastInstruction {
                         copy: None,
                         exile_play: None,
-                        offer: Some(*offer),
+                        offer: Some(offer.clone()),
                         player: *player,
                         count: *plays,
                         drawn: cards.clone(),
@@ -1272,7 +1281,12 @@ pub(in crate::game) mod draw_cast {
                     // A copy stands for the card that the instruction names.
                     let card_named =
                         crate::game::resolution_evaluation::copy_card::copied_card(engine, card)
-                            .filter(|_| request.offer.is_some_and(|offer| offer.terms.copies > 0))
+                            .filter(|_| {
+                                request
+                                    .offer
+                                    .as_ref()
+                                    .is_some_and(|offer| offer.terms.copies > 0)
+                            })
                             .unwrap_or(card);
                     !named.contains(&card_named) || !offered_at(engine, request, card)
                 })

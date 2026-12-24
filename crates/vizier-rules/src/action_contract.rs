@@ -75,7 +75,10 @@ impl ProgramAction for ActionKind {
     fn optional_tail_may_stop(self) -> bool {
         matches!(
             self,
-            Self::CopyStackObject | Self::CopyTargetSpell | Self::CopyStackObjectForEach
+            Self::CopyStackObject
+                | Self::CopyTargetSpell
+                | Self::CopyStackObjectForEach
+                | Self::OfferPlays
         )
     }
     fn optional_inputs(self) -> &'static [ValueType] {
@@ -83,9 +86,9 @@ impl ProgramAction for ActionKind {
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
-            | Self::DiscardHand
-            // The greatest mana value of an offered spell.
-            | Self::OfferPlays => &[ValueType::Int],
+            | Self::DiscardHand => &[ValueType::Int],
+            // The greatest mana value of an offered spell and its subtype.
+            Self::OfferPlays => &[ValueType::Int, ValueType::Subtype],
             Self::RelocateObject => &[ValueType::Object, ValueType::ObjectSet, ValueType::Player],
             Self::ShuffleLibrary | Self::Amass => &[ValueType::ObjectSet],
             // The opponent of a clash that no one chooses.

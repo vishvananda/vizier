@@ -19,7 +19,7 @@ pub(in crate::game) mod faces;
 /// hidden, so an offer asks also when none of them can be cast. It does not ask
 /// when every player sees that each card is a land and it takes no land.
 pub(in crate::game) fn private_offer(engine: &MagicEngine, request: &DrawCastInstruction) -> bool {
-    let offered = request.offer.is_some_and(|offer| {
+    let offered = request.offer.as_ref().is_some_and(|offer| {
         request
             .drawn
             .iter()
