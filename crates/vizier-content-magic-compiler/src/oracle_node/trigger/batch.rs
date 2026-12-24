@@ -62,12 +62,17 @@ fn grouped(
     mut trigger: NodeTrigger,
 ) -> Lowered<NodeTrigger> {
     // The other subjects, such as "this creature or another", have observers
-    // of their own that do not group.
-    if !matches!(
-        trigger.spec.subject,
-        TriggerSubject::Any | TriggerSubject::SimultaneousMatching
-    ) || !trigger.alternatives.is_empty()
-        || !trigger.spec.additional_events.is_empty()
+    // of their own that do not group. Alternatives are the origins of one
+    // line, which the engine counts together.
+    if std::iter::once(&trigger.spec)
+        .chain(&trigger.alternatives)
+        .any(|spec| {
+            !matches!(
+                spec.subject,
+                TriggerSubject::Any | TriggerSubject::SimultaneousMatching
+            ) || !spec.additional_events.is_empty()
+                || (!trigger.alternatives.is_empty() && spec.event != TriggerEventKind::ZoneChange)
+        })
         || trigger.captures.is_some()
     {
         return Err(lowering.refuse(
@@ -76,7 +81,9 @@ fn grouped(
             NodeCapability::Engine("one trigger for a group beside its source"),
         ));
     }
-    trigger.spec.subject = TriggerSubject::SimultaneousMatching;
+    for spec in trigger.specs_mut() {
+        spec.subject = TriggerSubject::SimultaneousMatching;
+    }
     trigger.captures = Some(Vec::new());
     Ok(trigger)
 }
@@ -94,6 +101,9 @@ fn member_event(lowering: &mut Lowering, member: &ir::EventSpec) -> Lowered<Node
         ir::EventSpec::ZoneChange { objects, from, to } => {
             zone_member(lowering, member, objects, from.as_ref(), to)
         }
+        // "From your library and/or your graveyard": one group of moves from
+        // a set of origins.
+        ir::EventSpec::AnyOf(events) => origins(lowering, member, events),
         // The engine joins the events of the tokens of one change.
         ir::EventSpec::Player {
             event: ir::PlayerEvent::EntersUnderControl,
@@ -112,7 +122,6 @@ fn member_event(lowering: &mut Lowering, member: &ir::EventSpec) -> Lowered<Node
         | ir::EventSpec::Turn { .. }
         | ir::EventSpec::Damage(_)
         | ir::EventSpec::State { .. }
-        | ir::EventSpec::AnyOf(_)
         | ir::EventSpec::Filtered { .. }
         | ir::EventSpec::SagaChapter(_)
         | ir::EventSpec::Primitive { .. }
@@ -150,6 +159,65 @@ fn member_event(lowering: &mut Lowering, member: &ir::EventSpec) -> Lowered<Node
         | ir::EventSpec::WithOtherObject { .. }
         | ir::EventSpec::OptionalCostUnpaid { .. } => Err(ungrouped(lowering, member)),
     }
+}
+
+/// Moves to one destination from several origins. Each origin is one
+/// definition of the line, and one batch of moves triggers the line once.
+fn origins(
+    lowering: &mut Lowering,
+    member: &ir::EventSpec,
+    events: &[ir::EventSpec],
+) -> Lowered<NodeTrigger> {
+    let mut group: Option<NodeTrigger> = None;
+    let mut destination = None;
+    for event in events {
+        let ir::EventSpec::ZoneChange { objects, from, to } = event else {
+            return Err(ungrouped(lowering, member));
+        };
+        if from.is_none() || destination.replace(to).is_some_and(|known| known != to) {
+            return Err(ungrouped(lowering, member));
+        }
+        let next = zone_member(lowering, event, objects, from.as_ref(), to)?;
+        if next.captures.is_some() || !next.alternatives.is_empty() {
+            return Err(ungrouped(lowering, member));
+        }
+        match &mut group {
+            Some(group) => group.alternatives.push(next.spec),
+            None => group = Some(next),
+        }
+    }
+    group.ok_or_else(|| ungrouped(lowering, member))
+}
+
+/// "Whenever one or more players discard one or more cards. This ability
+/// triggers only once each turn": the first card of the first discard is the
+/// whole use, so the event of one card states it. The body keeps no member.
+pub(in crate::oracle_node) fn once_each_turn_group(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+) -> Option<NodeTrigger> {
+    let ir::EventSpec::Batch {
+        event: member,
+        per: ir::BatchPer::Whole,
+        count: None,
+        including: None,
+    } = event
+    else {
+        return None;
+    };
+    if !matches!(member.as_ref(), ir::EventSpec::Discard { .. }) {
+        return None;
+    }
+    let mut trigger = lowering.trial(|lowering| super::lower_event(lowering, member))?;
+    if trigger
+        .captures
+        .as_ref()
+        .is_some_and(|captures| !captures.is_empty())
+    {
+        return None;
+    }
+    trigger.captures = Some(Vec::new());
+    Some(trigger)
 }
 
 fn object_member(

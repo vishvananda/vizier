@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.events34.two_discards_under_one_limit_investigate_once";
+case = "Two discarded cards and a later discard investigate once in a turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-origins"];
+covers = ["603.2c", "603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 6, blue: 6, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "de83b1a4-0ce0-4cc1-aff3-6d0239d92302" as $inv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $rot { owner = A; controller = A; zone = hand; }
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $again { owner = A; controller = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; controller = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; controller = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h3 { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A cast $rot targeting B;
+  B choose for $rot choice 0 = [$h1, $h2];
+  A pass priority;
+  B pass priority;
+  A cast $again targeting B;
+  B choose for $again choice 0 = [$h3];
+}

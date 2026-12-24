@@ -623,10 +623,14 @@ pub(super) fn created_controlled_unblocked(event: &ir::EventSpec) -> bool {
 pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     let trigger = event_part(lowering, event)?;
     // A group of one event and a second trigger could both see it (603.2c).
+    // The engine counts the groups of moves of one line together.
+    let specs = || std::iter::once(&trigger.spec).chain(&trigger.alternatives);
     if !trigger.alternatives.is_empty()
-        && std::iter::once(&trigger.spec)
-            .chain(&trigger.alternatives)
-            .any(|spec| spec.subject == TriggerSubject::SimultaneousMatching)
+        && specs().any(|spec| spec.subject == TriggerSubject::SimultaneousMatching)
+        && !specs().all(|spec| {
+            spec.subject == TriggerSubject::SimultaneousMatching
+                && spec.event == TriggerEventKind::ZoneChange
+        })
     {
         return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("shared event group")));
     }
@@ -2589,6 +2593,12 @@ use subject::{SubjectView, refuse_subject, subject, zone_subject};
 pub(super) use subject::{last_known, retention_gap};
 
 mod batch;
+pub(super) fn once_each_turn_group(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+) -> Option<NodeTrigger> {
+    batch::once_each_turn_group(lowering, event)
+}
 
 mod moves;
 

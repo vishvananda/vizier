@@ -854,6 +854,13 @@ fn lower_triggered(
             let event = super::event_activated::excluding_mana(event, intervening_if.as_ref())?;
             lowering.trial(|lowering| trigger::lower_event(lowering, &event))
         });
+    // A use limit of one makes a group of discards the same as one discard.
+    let joined = joined.or_else(|| {
+        if limits.per_turn != Some(1) || limits.total.is_some() || intervening_if.is_some() {
+            return None;
+        }
+        trigger::once_each_turn_group(lowering, event)
+    });
     let observed_condition = joined.is_some();
     let mut trigger = match joined {
         Some(trigger) => Ok(trigger),

@@ -90,6 +90,9 @@ pub(super) fn collect(
 ) -> Result<(), EngineFault> {
     for source in sources {
         let mut counted = BTreeSet::new();
+        // The definitions of one printed line are the origins of one group, so
+        // one batch triggers the line once.
+        let mut lines = Vec::new();
         for ability in source
             .abilities
             .iter()
@@ -136,9 +139,11 @@ pub(super) fn collect(
                     }
                 }
             }
-            if !member {
+            let line = (ability.owner, ability.ordinal);
+            if !member || lines.contains(&line) {
                 continue;
             }
+            lines.push(line);
             let instances = rules.instances(query, &source.reference, ability, &causes);
             if instances == 0 {
                 continue;
