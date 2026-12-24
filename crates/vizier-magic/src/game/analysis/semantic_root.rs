@@ -1584,7 +1584,11 @@ fn announce_trigger(
                 after: placed,
             },
             MagicEventKind::ObjectCreated {
-                object: Box::new(crate::game::stack_object::ability(&engine.state, object, ability)),
+                object: Box::new(crate::game::stack_object::ability(
+                    &engine.state,
+                    object,
+                    ability,
+                )),
                 placement: RegionPlacement::Top,
             },
         ])
@@ -1611,7 +1615,11 @@ fn announce(
     let ability = super::reconstruct_ability_occurrence(engine, &row, object, binder)?;
     setup
         .stage(vec![MagicEventKind::ObjectCreated {
-            object: Box::new(crate::game::stack_object::ability(&engine.state, object, ability)),
+            object: Box::new(crate::game::stack_object::ability(
+                &engine.state,
+                object,
+                ability,
+            )),
             placement: RegionPlacement::Top,
         }])
         .map_err(setup_error)?;

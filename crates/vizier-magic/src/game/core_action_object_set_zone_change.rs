@@ -82,17 +82,18 @@ fn random_order(
         let (selected, rng_after, draws) =
             crate::game::random_discard::select(candidates.clone(), candidates.len(), rng_before)?;
         ordered.extend(selected.iter().copied().map(ObjectReference::Live));
-        sink.mutations.push(MagicEventKind::RegionRandomSelection(
-            Box::new(RegionRandomSelectionEvent {
-                game: query.address().game,
-                region,
-                candidates,
-                selected,
-                rng_before,
-                rng_after,
-                draws,
-            }),
-        ));
+        sink.mutations
+            .push(MagicEventKind::RegionRandomSelection(Box::new(
+                RegionRandomSelectionEvent {
+                    game: query.address().game,
+                    region,
+                    candidates,
+                    selected,
+                    rng_before,
+                    rng_after,
+                    draws,
+                },
+            )));
         rng_before = rng_after;
     }
     Ok(ordered)

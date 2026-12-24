@@ -56,7 +56,12 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
                 .collect()
         }),
         skipped: schedule.as_deref().map_or_else(Vec::new, |schedule| {
-            schedule.skipped.iter().copied().map(encode_scheduled).collect()
+            schedule
+                .skipped
+                .iter()
+                .copied()
+                .map(encode_scheduled)
+                .collect()
         }),
         extra_phases: schedule.as_deref().map_or_else(Vec::new, |schedule| {
             schedule

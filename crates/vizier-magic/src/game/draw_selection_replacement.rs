@@ -304,8 +304,8 @@ fn apply_replacement(
         let (randomized, rng_after, draws) =
             super::random_discard::select(unchosen.clone(), unchosen.len(), rng_before)?;
         let library = engine.location(ZoneKind::Library, Some(controller));
-        events.push(MagicEventKind::RegionRandomSelection(
-            Box::new(RegionRandomSelectionEvent {
+        events.push(MagicEventKind::RegionRandomSelection(Box::new(
+            RegionRandomSelectionEvent {
                 game: engine.state.active_game_id(),
                 region: library.region,
                 candidates: unchosen,
@@ -313,8 +313,8 @@ fn apply_replacement(
                 rng_before,
                 rng_after,
                 draws,
-            }),
-        ));
+            },
+        )));
         randomized
     } else {
         unchosen

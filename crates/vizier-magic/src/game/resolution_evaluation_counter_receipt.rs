@@ -65,7 +65,8 @@ pub(super) fn observe(
     let mut owned = events.iter().filter(|event| {
         !matches!(
             event.kind,
-            MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+            MagicEventKind::RulesHistoryChanged { .. }
+                | MagicEventKind::RulesHistoryAppended { .. }
         )
     });
     let changed = match (owned.next(), owned.next()) {

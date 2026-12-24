@@ -18,8 +18,8 @@ pub(super) fn inspect_one<'a>(
     }
     let rng_before = engine.rng_snapshot();
     let (selected, rng_after, draws) = random_discard::select(candidates.clone(), 1, rng_before)?;
-    mutations.push(MagicEventKind::RegionRandomSelection(
-        Box::new(RegionRandomSelectionEvent {
+    mutations.push(MagicEventKind::RegionRandomSelection(Box::new(
+        RegionRandomSelectionEvent {
             game: engine.address().game,
             region: hand.region,
             candidates,
@@ -27,8 +27,8 @@ pub(super) fn inspect_one<'a>(
             rng_before,
             rng_after,
             draws,
-        }),
-    ));
+        },
+    )));
     if let Some(mut event) = knowledge::objects_mutation(engine, source, viewer, &selected)? {
         knowledge::record_observation(&mut event, viewer, crate::state::CardObservation::Looked);
         mutations.push(MagicEventKind::CardsLookedAt {

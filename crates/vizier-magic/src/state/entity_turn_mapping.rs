@@ -79,7 +79,7 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                     return Err(TurnMapError::CollapsedSkippedParts);
                 }
             }
-            let mapped = TurnScheduleExtras {
+            let extras = TurnScheduleExtras {
                 upcoming_turns: schedule
                     .upcoming_turns
                     .iter()
@@ -119,7 +119,7 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                 resume_phase: schedule.resume_phase,
                 pending_skips: schedule.pending_skips.clone(),
             };
-            (!mapped.is_empty()).then(|| Box::new(mapped))
+            (!extras.is_empty()).then(|| Box::new(extras))
         } else {
             None
         };

@@ -116,7 +116,9 @@ fn shared_effect_mapping_rebuilds_fresh_damaged_creature_without_replaying_spell
     let temporary_id = local.engine().state.effects().next_ids(1).unwrap()[0];
     let temporary = scalar(&local, temporary_id, target, 7, Timestamp(1));
     local
-        .stage(vec![MagicEventKind::EffectCreated(Box::new(temporary.clone()))])
+        .stage(vec![MagicEventKind::EffectCreated(Box::new(
+            temporary.clone(),
+        ))])
         .unwrap();
     local
         .stage(vec![MagicEventKind::EffectRemoved {

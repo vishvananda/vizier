@@ -326,8 +326,8 @@ fn choose_attackers(
             .map_err(|_| EngineFault::ProgramEvaluation)?;
         let index = usize::try_from(draw.result).map_err(|_| EngineFault::ProgramEvaluation)?;
         let attacker = remaining[index];
-        events.push(MagicEventKind::RegionRandomSelection(
-            Box::new(RegionRandomSelectionEvent {
+        events.push(MagicEventKind::RegionRandomSelection(Box::new(
+            RegionRandomSelectionEvent {
                 game: engine.state.active_game_id(),
                 region: battlefield.region,
                 candidates: remaining.clone(),
@@ -335,8 +335,8 @@ fn choose_attackers(
                 rng_before,
                 rng_after: rng.snapshot(),
                 draws: vec![draw],
-            }),
-        ));
+            },
+        )));
         selected.push(remaining.remove(index));
     }
     selected.extend(remaining);

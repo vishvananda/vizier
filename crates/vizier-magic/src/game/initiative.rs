@@ -317,11 +317,12 @@ pub(super) fn plan_chunk(
     let mut after = Vec::new();
     if finalize {
         before.push(MagicEventKind::InherentAbilityRemoved {
-            object: Box::new(view
-                .rules_query()
-                .object(object)
-                .ok_or(EngineFault::StackObject)?
-                .clone()),
+            object: Box::new(
+                view.rules_query()
+                    .object(object)
+                    .ok_or(EngineFault::StackObject)?
+                    .clone(),
+            ),
         });
         after.push(super::resolve::stop_resolving(view, object));
     }

@@ -362,7 +362,11 @@ pub(super) fn characteristics(
         .pack
         .kindred_type()
         .is_some_and(|kind| type_line.card_types.contains(&kind));
-    let mut subtypes = type_line.subtypes.iter().copied().collect::<SmallVec<[_; 4]>>();
+    let mut subtypes = type_line
+        .subtypes
+        .iter()
+        .copied()
+        .collect::<SmallVec<[_; 4]>>();
     if subtypes.len() > 1 {
         subtypes.sort_unstable();
         subtypes.dedup();

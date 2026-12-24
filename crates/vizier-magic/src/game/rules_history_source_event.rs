@@ -14,8 +14,7 @@ pub(super) fn source_for_marker(
     if !matches!(
         marker.kind,
         MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
-    )
-        || marker.provenance.source != RulesSource::Rule(super::turn_history::RULES_HISTORY)
+    ) || marker.provenance.source != RulesSource::Rule(super::turn_history::RULES_HISTORY)
         || !events[..=index]
             .windows(2)
             .all(|pair| pair[0].sequence < pair[1].sequence)

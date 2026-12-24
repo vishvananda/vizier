@@ -115,13 +115,14 @@ pub(super) fn step(
         let MagicEventKind::RandomOutcome(random) = event else {
             return Err(EngineFault::InvalidResolutionEffect);
         };
-        plan.before
-            .push(MagicEventKind::ObjectCoinFlip(Box::new(ObjectCoinFlipEvent {
+        plan.before.push(MagicEventKind::ObjectCoinFlip(Box::new(
+            ObjectCoinFlipEvent {
                 random: *random,
                 player: request.player,
                 object: candidate,
                 ordinal: request.next,
-            })));
+            },
+        )));
         if !heads {
             request.tails.push(candidate);
         }

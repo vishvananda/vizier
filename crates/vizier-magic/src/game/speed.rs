@@ -261,11 +261,13 @@ pub(super) fn resolve(
             mutations.extend(increase_event(engine.rules_query(), player));
         }
         mutations.push(MagicEventKind::InherentAbilityRemoved {
-            object: Box::new(engine
-                .rules_query()
-                .object(object)
-                .ok_or(EngineFault::StackObject)?
-                .clone()),
+            object: Box::new(
+                engine
+                    .rules_query()
+                    .object(object)
+                    .ok_or(EngineFault::StackObject)?
+                    .clone(),
+            ),
         });
         Ok(super::command::BoundaryPlan {
             before: mutations,

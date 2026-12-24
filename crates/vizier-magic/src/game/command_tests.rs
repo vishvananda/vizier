@@ -82,7 +82,8 @@ fn reused_event_buffer_preserves_history_and_initial_batch_provenance() {
         }
         assert!(events.iter().any(|event| matches!(
             event.kind,
-            MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+            MagicEventKind::RulesHistoryChanged { .. }
+                | MagicEventKind::RulesHistoryAppended { .. }
         )));
         for pair in events.windows(2) {
             assert_eq!(pair[1].provenance.parent, Some(pair[0].sequence));

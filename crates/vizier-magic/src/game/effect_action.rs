@@ -236,7 +236,10 @@ impl MagicEngine {
                         self.in_flight = suspended;
                         return rejected(CommandRejection::UnknownAbility);
                     };
-                    Ok(MagicEventKind::EffectRemoved { effect, before: Box::new(before) })
+                    Ok(MagicEventKind::EffectRemoved {
+                        effect,
+                        before: Box::new(before),
+                    })
                 } else {
                     super::prevention::shield_event_from_source(
                         self.rules_query(),
@@ -280,7 +283,10 @@ impl MagicEngine {
                 self.in_flight = suspended;
                 return faulted(EngineFault::EffectIdentity);
             };
-            after.push(MagicEventKind::EffectRemoved { effect, before: Box::new(before) });
+            after.push(MagicEventKind::EffectRemoved {
+                effect,
+                before: Box::new(before),
+            });
         }
         if let EffectPaymentOutcome::EndAuraForm { before } = &permission.outcome
             && let RulesSource::Object(source) = &before.source

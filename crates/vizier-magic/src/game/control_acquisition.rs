@@ -92,7 +92,8 @@ pub(in crate::game) fn enabled(pack: &CardPack, event: &crate::state::CommittedE
         && event.provenance.source != RulesSource::Rule(crate::game::puzzle::SETUP_RULE)
         && !matches!(
             event.kind,
-            MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+            MagicEventKind::RulesHistoryChanged { .. }
+                | MagicEventKind::RulesHistoryAppended { .. }
         )
 }
 
@@ -109,7 +110,8 @@ pub(in crate::game) fn follows(
     is_marker(marker)
         && matches!(
             marker.kind,
-            MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+            MagicEventKind::RulesHistoryChanged { .. }
+                | MagicEventKind::RulesHistoryAppended { .. }
         )
         && marker.provenance.parent == Some(source.sequence)
         && marker.provenance.cause == CauseRef::Event(source.sequence)
@@ -127,34 +129,28 @@ pub(in crate::game) fn changes(
             .get(game)
             .ok_or(EngineFault::ZoneTriggerRegion)?;
         let current = &instance.rules_history;
-        match current
+        let planned = current
             .plan_append(&observations)
-            .map_err(|_| EngineFault::ProgramEvaluation)?
-        {
-            Some(added) => {
-                if !added.is_empty() {
-                    changes.push(crate::state::MagicEventKind::RulesHistoryAppended {
-                        game,
-                        added,
-                    });
-                }
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+        if let Some(added) = planned {
+            if !added.is_empty() {
+                changes.push(crate::state::MagicEventKind::RulesHistoryAppended { game, added });
             }
-            None => {
-                let before = current.clone();
-                let mut after = before.clone();
-                for observation in observations {
-                    after
-                        .observe(&observation)
-                        .map_err(|_| EngineFault::ProgramEvaluation)?;
-                }
-                if after != before {
-                    changes.push(crate::state::MagicEventKind::RulesHistoryChanged {
-                        game,
-                        before,
-                        after,
-                    });
-                }
-            }
+            continue;
+        }
+        let before = current.clone();
+        let mut after = before.clone();
+        for observation in observations {
+            after
+                .observe(&observation)
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
+        }
+        if after != before {
+            changes.push(crate::state::MagicEventKind::RulesHistoryChanged {
+                game,
+                before,
+                after,
+            });
         }
     }
     Ok(changes)

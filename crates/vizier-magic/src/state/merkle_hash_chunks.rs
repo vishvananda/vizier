@@ -156,6 +156,10 @@ pub(super) struct ObjectsMerkleCache {
 }
 
 #[derive(Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "one batch can change several independent parts of the objects"
+)]
 pub(super) struct ObjectsDirty {
     pub(super) all: bool,
     pub(super) meta: bool,
@@ -515,7 +519,7 @@ struct LiveInstanceCache {
 
 #[derive(Clone)]
 enum InstanceEntry {
-    Live(LiveInstanceCache),
+    Live(Box<LiveInstanceCache>),
     Retired(Hash256),
 }
 
@@ -669,7 +673,9 @@ impl InstancesMerkleCache {
 
 fn build_instance_entry(record: &GameInstanceRecord) -> InstanceEntry {
     match record {
-        GameInstanceRecord::Live(game) => InstanceEntry::Live(build_live_instance(game.state())),
+        GameInstanceRecord::Live(game) => {
+            InstanceEntry::Live(Box::new(build_live_instance(game.state())))
+        }
         GameInstanceRecord::Retired(_) => {
             let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v2/instance-retired");
             hash_instance_record_with_day_night(&mut hash, record, true);

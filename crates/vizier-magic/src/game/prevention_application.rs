@@ -127,7 +127,10 @@ impl RulesQuery<'_> {
                 .map_err(|_| EngineFault::LifeOverflow)?;
         }
         if consume_after_match || shield_after == CheckedI64::ZERO {
-            mutations.push(MagicEventKind::EffectRemoved { effect: id, before: Box::new(before) });
+            mutations.push(MagicEventKind::EffectRemoved {
+                effect: id,
+                before: Box::new(before),
+            });
         } else {
             let mut after = before.clone();
             let EffectKind::Prevention(after_prevention) = &mut after.kind else {

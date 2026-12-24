@@ -97,7 +97,10 @@ fn effect_id_planning_tracks_interleaved_removals_and_insertions() {
     assert!(
         original
             .effects()
-            .next_id_after_events([MagicEventKind::EffectCreated(Box::new(values[0].clone()))].iter(), 3)
+            .next_id_after_events(
+                [MagicEventKind::EffectCreated(Box::new(values[0].clone()))].iter(),
+                3
+            )
             .is_err(),
         "wrong insertion identity"
     );
@@ -120,14 +123,20 @@ fn effect_payloads_are_scoped_and_keep_flat_hash_and_restore_order() {
         let before = state.effects().get(id).unwrap().clone();
         let batch = events(
             &state,
-            vec![MagicEventKind::EffectRemoved { effect: id, before: Box::new(before) }],
+            vec![MagicEventKind::EffectRemoved {
+                effect: id,
+                before: Box::new(before),
+            }],
         );
         apply_committed_batch(&mut state, &batch).unwrap();
     }
     let replacement = effect(&state, child.game);
     assert_eq!(replacement.id.slot, ids[1].slot);
     let replacement_id = replacement.id;
-    let batch = events(&state, vec![MagicEventKind::EffectCreated(Box::new(replacement))]);
+    let batch = events(
+        &state,
+        vec![MagicEventKind::EffectCreated(Box::new(replacement))],
+    );
     apply_committed_batch(&mut state, &batch).unwrap();
     assert_eq!(
         state.active_effects().map(|(id, _)| id).collect::<Vec<_>>(),
@@ -197,7 +206,9 @@ fn effect_undo_survives_runtime_retirement_and_slot_reuse() {
     let child_id = child_effect.id;
     let batch = events(
         &state,
-        vec![MagicEventKind::EffectCreated(Box::new(child_effect.clone()))],
+        vec![MagicEventKind::EffectCreated(Box::new(
+            child_effect.clone(),
+        ))],
     );
     apply_recorded(&mut state, &mut batches, batch);
     assert_effect_rollback(&mut state, &child_effect);
@@ -260,7 +271,10 @@ fn effect_undo_survives_runtime_retirement_and_slot_reuse() {
     let reused = effect(&state, parent.game);
     assert_eq!(reused.id.slot, child_id.slot);
     assert_eq!(reused.id.generation, child_id.generation + 1);
-    let batch = events(&state, vec![MagicEventKind::EffectCreated(Box::new(reused))]);
+    let batch = events(
+        &state,
+        vec![MagicEventKind::EffectCreated(Box::new(reused))],
+    );
     apply_recorded(&mut state, &mut batches, batch);
     assert_flat_restore(&state);
     let mut replay = initial;

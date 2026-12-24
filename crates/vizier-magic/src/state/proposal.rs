@@ -1145,7 +1145,10 @@ mod tests {
         );
         let id = state.effects().next_ids(1).expect("next effect id")[0];
         let life = replacement_effect(id, game, ProposalKind::LifeChange);
-        commit_effect_event(&mut state, MagicEventKind::EffectCreated(Box::new(life.clone())));
+        commit_effect_event(
+            &mut state,
+            MagicEventKind::EffectCreated(Box::new(life.clone())),
+        );
         assert_eq!(
             state
                 .proposal_effect_candidates(game, ProposalKind::LifeChange)

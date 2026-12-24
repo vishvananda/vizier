@@ -18,8 +18,11 @@ pub(in crate::game) fn has_skip(
     player: PlayerId,
     part: TurnSkipPart,
 ) -> bool {
-    turn.schedule()
-        .is_some_and(|schedule| schedule.pending_skips.contains_key(&TurnSkip { player, part }))
+    turn.schedule().is_some_and(|schedule| {
+        schedule
+            .pending_skips
+            .contains_key(&TurnSkip { player, part })
+    })
 }
 
 /// Records `count` more occurrences for the player to skip.
@@ -102,16 +105,18 @@ fn skips_combat(turn: &mut TurnMachineState, active: Option<PlayerId>) -> bool {
     let Some(schedule) = turn.schedule.as_deref_mut() else {
         return false;
     };
-    let skipped = take_skip(&mut schedule.pending_skips, player, TurnSkipPart::CombatPhase)
-        || schedule.pending_skips.contains_key(&TurnSkip {
-            player,
-            part: TurnSkipPart::AllCombatPhasesThisTurn,
-        })
-        || take_skip(
-            &mut schedule.pending_skips,
-            player,
-            TurnSkipPart::CombatPhaseThisTurn,
-        );
+    let skipped = take_skip(
+        &mut schedule.pending_skips,
+        player,
+        TurnSkipPart::CombatPhase,
+    ) || schedule.pending_skips.contains_key(&TurnSkip {
+        player,
+        part: TurnSkipPart::AllCombatPhasesThisTurn,
+    }) || take_skip(
+        &mut schedule.pending_skips,
+        player,
+        TurnSkipPart::CombatPhaseThisTurn,
+    );
     if skipped {
         turn.normalize_schedule();
     }
@@ -284,19 +289,21 @@ impl MagicEngine {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
                 before: None,
-                after: active.map(|active| CombatState {
-                    id: CombatId(self.state.next_transaction.0),
-                    phase_owner: active,
-                    attacking_players: vec![active],
-                    defending_players: defenders,
-                    player_attacks: std::collections::BTreeSet::new(),
-                    declared_defenders: std::collections::BTreeSet::new(),
-                    had_attackers: false,
-                    stage: CombatStage::Beginning,
-                    attackers: Vec::new(),
-                    blockers: Vec::new(),
-                    damage_step: None,
-                }).map(Box::new),
+                after: active
+                    .map(|active| CombatState {
+                        id: CombatId(self.state.next_transaction.0),
+                        phase_owner: active,
+                        attacking_players: vec![active],
+                        defending_players: defenders,
+                        player_attacks: std::collections::BTreeSet::new(),
+                        declared_defenders: std::collections::BTreeSet::new(),
+                        had_attackers: false,
+                        stage: CombatStage::Beginning,
+                        attackers: Vec::new(),
+                        blockers: Vec::new(),
+                        damage_step: None,
+                    })
+                    .map(Box::new),
             });
         }
         if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {

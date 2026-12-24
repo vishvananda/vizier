@@ -44,8 +44,8 @@ impl InspectionAccess for Partition<'_> {
         let before = self.engine.state.rng;
         let (selected, after, draws) =
             crate::game::random_discard::select(items.to_vec(), items.len(), before)?;
-        self.random = Some(MagicEventKind::RegionRandomSelection(
-            Box::new(RegionRandomSelectionEvent {
+        self.random = Some(MagicEventKind::RegionRandomSelection(Box::new(
+            RegionRandomSelectionEvent {
                 game: self.engine.state.active_game_id(),
                 region: self.region,
                 candidates: items.to_vec(),
@@ -53,8 +53,8 @@ impl InspectionAccess for Partition<'_> {
                 rng_before: before,
                 rng_after: after,
                 draws,
-            }),
-        ));
+            },
+        )));
         items.copy_from_slice(&selected);
         Ok(())
     }

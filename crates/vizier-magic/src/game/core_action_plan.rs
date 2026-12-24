@@ -995,17 +995,18 @@ fn plan_random_creature_discard(
     let rng_before = engine.rng_snapshot();
     let (selected, rng_after, draws) =
         super::random_discard::select(creatures.clone(), 1, rng_before)?;
-    sink.mutations.push(MagicEventKind::RegionRandomSelection(
-        Box::new(RegionRandomSelectionEvent {
-            game: engine.address().game,
-            region: hand.region,
-            candidates: creatures,
-            selected: selected.clone(),
-            rng_before,
-            rng_after,
-            draws,
-        }),
-    ));
+    sink.mutations
+        .push(MagicEventKind::RegionRandomSelection(Box::new(
+            RegionRandomSelectionEvent {
+                game: engine.address().game,
+                region: hand.region,
+                candidates: creatures,
+                selected: selected.clone(),
+                rng_before,
+                rng_after,
+                draws,
+            },
+        )));
     if let Some(card) = selected.first()
         && let Some(request) =
             super::discard_replacement::request(engine, &ObjectReference::Live(*card))?
@@ -1036,17 +1037,18 @@ fn plan_random_hand_ownership_exchange(
     let rng_before = engine.rng_snapshot();
     let (selected, rng_after, draws) =
         super::random_discard::select(candidates.clone(), 1, rng_before)?;
-    sink.mutations.push(MagicEventKind::RegionRandomSelection(
-        Box::new(RegionRandomSelectionEvent {
-            game: engine.address().game,
-            region: hand.region,
-            candidates,
-            selected: selected.clone(),
-            rng_before,
-            rng_after,
-            draws,
-        }),
-    ));
+    sink.mutations
+        .push(MagicEventKind::RegionRandomSelection(Box::new(
+            RegionRandomSelectionEvent {
+                game: engine.address().game,
+                region: hand.region,
+                candidates,
+                selected: selected.clone(),
+                rng_before,
+                rng_after,
+                draws,
+            },
+        )));
     let card = *selected
         .first()
         .ok_or(EngineFault::InvalidResolutionEffect)?;

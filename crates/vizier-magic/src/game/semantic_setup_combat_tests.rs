@@ -248,7 +248,9 @@ fn native_turn_graph_preserves_ordered_grants_and_shared_anchors() {
         created_at,
     }]
     .into();
-    schedule.skipped.insert(ScheduledPart::Step(StepKind::Upkeep));
+    schedule
+        .skipped
+        .insert(ScheduledPart::Step(StepKind::Upkeep));
     setup.initialize_combat(turn, priority, combat).unwrap();
     let engine = setup.finish().unwrap();
     let graph = engine.semantic_reference_graph(PlayerId(1)).unwrap();

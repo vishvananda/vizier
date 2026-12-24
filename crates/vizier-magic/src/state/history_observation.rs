@@ -100,6 +100,9 @@ pub enum HistoryObservationError {
     UnchangedIncarnation,
 }
 
+/// The facts that a batch of observations adds to the end of a history.
+pub type AppendedFacts<R, T, F> = Vec<HistoryFact<R, T, F>>;
+
 impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     /// Computes append-only facts for `observations` against `self` without
     /// cloning `self.facts`. Returns `Ok(Some(added))` when every observation
@@ -113,7 +116,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     pub fn plan_append(
         &self,
         observations: &[HistoryObservation<R, T, F>],
-    ) -> Result<Option<Vec<HistoryFact<R, T, F>>>, HistoryObservationError> {
+    ) -> Result<Option<AppendedFacts<R, T, F>>, HistoryObservationError> {
         if observations.iter().any(|observation| {
             matches!(
                 observation.kind,

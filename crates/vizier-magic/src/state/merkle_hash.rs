@@ -134,14 +134,12 @@ impl IncrementalStateHash {
                         updates[count] = (section.index(), digest);
                         count += 1;
                     }
-                    Section::Instances => {}
                     Section::Components if components_dirty.is_dirty() => {
                         let digest = caches.components.refresh(state, &mut components_dirty);
                         self.leaves[section.index()] = digest;
                         updates[count] = (section.index(), digest);
                         count += 1;
                     }
-                    Section::Components => {}
                     Section::LastKnown if dirty[section.index()] => {
                         let digest = caches.last_known.refresh(state);
                         if digest != self.leaves[section.index()] {
@@ -150,7 +148,7 @@ impl IncrementalStateHash {
                             count += 1;
                         }
                     }
-                    Section::LastKnown => {}
+                    Section::Instances | Section::Components | Section::LastKnown => {}
                     section if dirty[section.index()] => {
                         let digest = hash_section(state, section);
                         self.leaves[section.index()] = digest;

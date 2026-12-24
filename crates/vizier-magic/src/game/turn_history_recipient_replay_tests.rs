@@ -87,7 +87,8 @@ impl RecipientReplay {
         self.engine.state = state.clone();
         let batch = if matches!(
             events[index].kind,
-            MagicEventKind::RulesHistoryChanged { .. } | MagicEventKind::RulesHistoryAppended { .. }
+            MagicEventKind::RulesHistoryChanged { .. }
+                | MagicEventKind::RulesHistoryAppended { .. }
         ) {
             self.bindings
                 .capture_marker(&self.engine, &mut self.projection, events, index)

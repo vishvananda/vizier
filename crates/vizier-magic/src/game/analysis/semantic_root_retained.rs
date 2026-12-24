@@ -345,7 +345,10 @@ pub(super) fn create_token<H>(
     let object = token_object(setup.engine(), row, locations, binder)?;
     let id = object.id;
     setup
-        .stage(vec![MagicEventKind::ObjectCreated { object: Box::new(object), placement }])
+        .stage(vec![MagicEventKind::ObjectCreated {
+            object: Box::new(object),
+            placement,
+        }])
         .map_err(setup_error)?;
     Ok(id)
 }
