@@ -127,6 +127,7 @@ pub(super) fn finish(
             }
         }
     }
+    drop_implied_losses(&mut changes);
     let affected = bind_spell_grant(lowering, ability, affected, &changes)?;
     check_graveyard_grants(lowering, ability, &affected, &changes)?;
     if let Affected::Selector(selector) = &affected
@@ -199,6 +200,23 @@ pub(super) fn finish(
         return Ok(group::printed_parts(parts));
     }
     combine(lowering, ability, affected, &changes).map(NodeAbility::Static)
+}
+
+/// "Loses flying and can't have or gain flying": the rule removes the
+/// keyword itself (rule 613.1f), so the loss beside it changes nothing more.
+fn drop_implied_losses(changes: &mut Vec<Change>) {
+    let banned: Vec<i64> = changes
+        .iter()
+        .filter_map(|change| match change {
+            Change::Rule(Rule::Prohibit(vizier_rules::ProhibitedAct::HaveKeyword(tag))) => {
+                Some(i64::from(*tag))
+            }
+            _ => None,
+        })
+        .collect();
+    changes.retain(|change| {
+        !matches!(change, Change::RemoveKeyword(keyword) if banned.contains(&keyword.runtime_tag()))
+    });
 }
 
 pub(super) fn selected(

@@ -571,9 +571,11 @@ impl MagicEngine {
             .map_err(Refusal::Faulted)?;
         let leaves = disposition.leaves_battlefield();
         if leaves {
-            let Ok(Some(request)) = self.activation_source_disposition_request(object, disposition)
+            let Some(request) = self
+                .activation_source_disposition_request(object, disposition)
+                .map_err(|_| Refusal::Faulted(EngineFault::ManaAbilityShape))?
             else {
-                return Err(Refusal::Faulted(EngineFault::ManaAbilityShape));
+                return Err(Refusal::Rejected(CommandRejection::CannotPay));
             };
             // The sources' own departures come first and take the last known
             // entries before this one.

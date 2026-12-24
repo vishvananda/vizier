@@ -613,6 +613,18 @@ pub(crate) fn encode_damage_event(value: &DamageEvent) -> wire::DamageEvent {
                     infect: infect.as_ref().map(|value| wire::InfectDamage {
                         creatures_only: value.creatures_only,
                         creatures: value.creatures.iter().copied().map(encode_entity).collect(),
+                        spared_creatures: value
+                            .spared_creatures
+                            .iter()
+                            .copied()
+                            .map(encode_entity)
+                            .collect(),
+                        spared_players: value
+                            .spared_players
+                            .iter()
+                            .copied()
+                            .map(encode_player)
+                            .collect(),
                     }),
                     recipients: recipients.iter().map(encode_damage_recipient).collect(),
                 },

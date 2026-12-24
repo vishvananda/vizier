@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.object_rules.untap_prohibited";
+case = "A permanent under Blossombind stays tapped when an effect untaps it and gets no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-rules"];
+covers = ["101.2", "122.1", "303.4"];
+
+state {
+  mana A = { black: 1, blue: 1, colorless: 4, green: 1 };
+  mana B = { green: 2, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $seeker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ecb35b3-5bd1-4467-a4a3-ce468023ced2" as $blossom { owner = A; zone = hand; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $blossom targeting $bears;
+  A cast $growth targeting $bears;
+  A pass priority;
+  B activate $seeker ability printed 1 targeting $bears;
+}

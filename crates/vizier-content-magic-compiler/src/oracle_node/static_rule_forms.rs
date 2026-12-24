@@ -58,6 +58,37 @@ pub(super) fn form(
                 .and_then(|program| combat_cost_recipient(lowering, affected, host, program)),
         );
     }
+    // "Cards in graveyards can't be the targets of spells or abilities" is a
+    // rule of the game, not of one card of a selector (rule 115.4).
+    if matches!(kind, ir::StaticKind::Ordinary)
+        && matches!(
+            affected,
+            ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Players {
+                    zone: ir::EventZone::Graveyard,
+                    players: ir::PlayerSet::All,
+                },
+                kind: ir::ObjectKind::Card,
+                filter: ir::ObjectFilter::Any,
+            })
+        )
+        && matches!(
+            changes,
+            [ir::Change::Rule(ir::RuleChange::Prohibit(
+                ir::ObjectAction::BeTargeted(ir::ObjectFilter::Any)
+            ))]
+        )
+    {
+        let mut emitter = Emitter::default();
+        emitter.push(Operation::EmitProhibition {
+            act: vizier_rules::ProhibitedAct::TargetedInGraveyards,
+            predicate: None,
+            inputs: Vec::new(),
+        });
+        return Some(Ok(super::super::library_access::restriction(
+            emitter.finish(ProgramKind::ContinuousContribution),
+        )));
+    }
     // "Permanents can't phase in" binds permanents that are phased out, which
     // no selector of the battlefield reads, so the rule is of its source.
     if matches!(kind, ir::StaticKind::Ordinary)

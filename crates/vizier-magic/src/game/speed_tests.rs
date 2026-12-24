@@ -165,6 +165,7 @@ fn infect_damage_does_not_increase_speed_but_mixed_life_loss_does() {
         infect: Some(InfectDamage {
             creatures_only: false,
             creatures: vec![],
+            ..Default::default()
         }),
         recipients: vec![recipient],
     };

@@ -1458,6 +1458,9 @@ message DamageSourceAssignment {
 message InfectDamage {
   repeated EntityId creatures = 1;
   bool creatures_only = 2;
+  // Recipients that can't get the counters of this damage (rule 101.2).
+  repeated EntityId spared_creatures = 3;
+  repeated vizier.core.v1.PlayerId spared_players = 4;
 }
 
 message DamageEvent {

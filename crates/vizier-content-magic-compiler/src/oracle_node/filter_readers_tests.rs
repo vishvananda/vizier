@@ -66,6 +66,7 @@ fn a_block_prohibition_keeps_the_blockers_filter() {
         "This creature can't be blocked by Dinosaurs.",
         "This creature can't be blocked except by creatures with defender.",
         "This creature can't be blocked by creature tokens.",
+        "This creature can't be blocked by enchanted creatures.",
     ] {
         assert_eq!(described("Creature — Bear", text), 1, "{text}");
         let catalog = catalog("Creature — Bear", text);
@@ -82,11 +83,6 @@ fn a_block_prohibition_keeps_the_blockers_filter() {
             "{text}"
         );
     }
-    // An attachment is not a fact that the blocking test reads.
-    assert!(refused(
-        "Creature — Bear",
-        "This creature can't be blocked by enchanted creatures.",
-    ));
     // The other side of a block: the predicate tests each attacker.
     let blocker = catalog("Creature — Bear", "This creature can't block Humans.");
     assert!(

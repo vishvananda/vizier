@@ -359,6 +359,7 @@ pub(super) fn choice(
         .filter_map(|candidate| match candidate {
             ObjectReference::Live(object)
                 if engine.controller(*object) == Some(player)
+                    && super::forbidden_change::can_sacrifice(engine.rules_query(), *object)
                     && engine.state.objects().get(*object).is_some_and(|state| {
                         matches!(&state.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
                     }) =>

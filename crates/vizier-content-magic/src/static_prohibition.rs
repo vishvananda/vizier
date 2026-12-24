@@ -300,7 +300,10 @@ pub(crate) fn restriction(
         // The count rules have their own decoder.
         | ProhibitedAct::ReplaceCount
         | ProhibitedAct::Live(..) => false,
-        ProhibitedAct::EntersUntapped | ProhibitedAct::EntersUntappedUnderOpponent => value
+        ProhibitedAct::EntersUntapped
+        | ProhibitedAct::EntersUntappedUnderOpponent
+        | ProhibitedAct::EntersUntappedUnderController
+        | ProhibitedAct::EnterBattlefieldFrom(_) => value
             .predicate
             .as_ref()
             .map_or(value.words.is_empty(), entry_predicate_is_supported),
@@ -349,8 +352,18 @@ pub(crate) fn restriction(
         | ProhibitedAct::AttackedAtMost(_)
         | ProhibitedAct::DeclaredAtMost(_)
         | ProhibitedAct::MayExert
-        | ProhibitedAct::DemandsAttack { .. } => {
+        | ProhibitedAct::DemandsAttack { .. }
+        | ProhibitedAct::TargetedInGraveyards
+        | ProhibitedAct::ReceiveCounters(_)
+        | ProhibitedAct::KeepsCounters(_)
+        | ProhibitedAct::GetCounters(_)
+        | ProhibitedAct::GetPoisonCounters(_) => {
             value.predicate.is_none() && value.words.is_empty()
+        }
+        ProhibitedAct::HaveKeyword(keyword) => {
+            value.predicate.is_none()
+                && value.words.is_empty()
+                && crate::GrantedKeyword::from_runtime_tag(i64::from(keyword)).is_some()
         }
     };
     Some(if supported {
@@ -406,61 +419,22 @@ pub fn untap_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
     blocker_predicate_is_supported(predicate)
 }
 
-/// The atoms that the engine can ask of a permanent before it enters: the
-/// words of the type line it would have (rule 614.12).
+/// The atoms that the engine can ask of a permanent before it enters. It
+/// reads the permanent as it would exist on the battlefield (rule 614.12), so
+/// each characteristic is there, and "another" compares it with the source of
+/// the rule. The controller is the act's, not the predicate's.
 #[must_use]
 pub fn entry_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
-    match predicate {
-        ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
-            !members.is_empty() && members.iter().all(entry_predicate_is_supported)
-        }
-        ObjectPredicate::Not(member) => entry_predicate_is_supported(member),
-        ObjectPredicate::CardTypes(_) | ObjectPredicate::Subtype(_) => true,
-        ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
-        ObjectPredicate::Colors(_)
-        | ObjectPredicate::Colorless
-        | ObjectPredicate::Token
-        | ObjectPredicate::Keyword(_)
-        | ObjectPredicate::Compare { .. }
-        | ObjectPredicate::CompareInput { .. }
-        | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
-        | ObjectPredicate::OwnedBy(_)
-        | ObjectPredicate::OwnedByOpponentOf(_)
-        | ObjectPredicate::SameObject(_)
-        | ObjectPredicate::Modified
-        | ObjectPredicate::HasCounter
-        | ObjectPredicate::CounterCount { .. }
-        | ObjectPredicate::Tapped
-        | ObjectPredicate::Attacking
-        | ObjectPredicate::Blocking
-        | ObjectPredicate::State(_)
-        | ObjectPredicate::ChosenBySource { .. }
-        | ObjectPredicate::HasColorInput(_)
-        | ObjectPredicate::CardProperty(_)
-        | ObjectPredicate::HasCardNameInput(_)
-        | ObjectPredicate::AttachedTo(_)
-        | ObjectPredicate::KeywordFamily(_)
-        | ObjectPredicate::AttackingPlayer { .. }
-        | ObjectPredicate::InSet { .. }
-        | ObjectPredicate::AttachedToPlayer { .. }
-        | ObjectPredicate::HasAttached(_)
-        | ObjectPredicate::InBlockWith { .. }
-        | ObjectPredicate::PairedWith(_)
-        | ObjectPredicate::ManaSpentFrom { .. }
-        | ObjectPredicate::TargetsPermanent(_)
-        | ObjectPredicate::TargetsPlayer(_)
-        | ObjectPredicate::OnStack(_)
-        | ObjectPredicate::AbilityOf(_)
-        | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CastFrom { .. }
-        | ObjectPredicate::BlockRelation { .. }
-        | ObjectPredicate::CardName(_)
-        | ObjectPredicate::DamagedThisTurnBy(_)
-        | ObjectPredicate::DamagedPlayerThisTurn(_)
-        | ObjectPredicate::NonManaActivatedAbility
-        | ObjectPredicate::HasBasicLandType => false,
+    if let ObjectPredicate::All(members) | ObjectPredicate::Any(members) = predicate {
+        return !members.is_empty() && members.iter().all(entry_predicate_is_supported);
     }
+    if let ObjectPredicate::Not(member) = predicate {
+        return entry_predicate_is_supported(member);
+    }
+    matches!(
+        predicate,
+        ObjectPredicate::SameObject(_) | ObjectPredicate::State(ObjectStateFact::FaceDown)
+    ) || blocker_predicate_is_supported(predicate)
 }
 
 /// The block prohibition that a captured contribution states.

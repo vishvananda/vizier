@@ -18,7 +18,9 @@ pub(super) fn request<'a>(
     let Some(object) = engine.object(*target) else {
         return Ok(None);
     };
-    if !matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out) {
+    if !matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+        || !super::forbidden_change::can_sacrifice(engine, *target)
+    {
         return Ok(None);
     }
     let owner = engine.owner(*target).ok_or(EngineFault::SpellOwner)?;

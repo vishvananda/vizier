@@ -18,7 +18,7 @@ use vizier_rules::{
 use crate::gather::Gather as _;
 use crate::oracle_node::bindings::{Scope, SourceBinding};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused};
-use crate::oracle_node::{chosen_filter, filter};
+use crate::oracle_node::{chosen_filter, filter, vocabulary};
 
 const TYPE: &str = "PlayerRule";
 
@@ -188,12 +188,18 @@ pub(super) fn player_act(
                 "no prohibition of an optional or replaced draw",
             ));
         }
+        ir::PlayerAction::ReceiveCounters(None) => Named::Act(ProhibitedAct::GetCounters),
+        ir::PlayerAction::ReceiveCounters(Some(kind))
+            if vocabulary::resolved_counter(kind) == Some(crate::CounterKind::Poison) =>
+        {
+            Named::Act(ProhibitedAct::GetPoisonCounters)
+        }
         ir::PlayerAction::GainLife
         | ir::PlayerAction::LoseGame { reason: Some(_) }
         | ir::PlayerAction::LoseLife
         | ir::PlayerAction::SearchLibraries
         | ir::PlayerAction::BecomeMonarch
-        | ir::PlayerAction::ReceiveCounters(..)
+        | ir::PlayerAction::ReceiveCounters(Some(_))
         | ir::PlayerAction::AttackWith(..)
         | ir::PlayerAction::BlockWith(..)
         | ir::PlayerAction::AttackInto(..)

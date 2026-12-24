@@ -26,6 +26,9 @@ impl CounterCostRules for Rules<'_> {
             return None;
         }
         let kind = source_counter::kind_id(self.counter);
+        if !super::super::forbidden_change::can_remove(self.engine.rules_query(), *object, kind) {
+            return None;
+        }
         let current = source_counter::target_count(
             self.engine.rules_query(),
             &crate::state::TargetRef::Object(*object),
@@ -83,6 +86,11 @@ pub(super) fn plan(
         let source = engine.state.objects().get(activation.source)?;
         if source.location != engine.location(ZoneKind::Battlefield, None)
             || engine.controller(activation.source) != Some(player)
+            || !super::super::forbidden_change::can_receive(
+                engine.rules_query(),
+                activation.source,
+                source_counter::kind_id(*counter),
+            )
         {
             return None;
         }

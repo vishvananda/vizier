@@ -45,7 +45,12 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::GainLife(_)
             | ProhibitedAct::LoseGame(_)
             | ProhibitedAct::WinGame(_)
-            | ProhibitedAct::PlayLand(_) => true,
+            | ProhibitedAct::PlayLand(_)
+            | ProhibitedAct::EntersUntapped
+            | ProhibitedAct::EntersUntappedUnderOpponent
+            | ProhibitedAct::EntersUntappedUnderController
+            | ProhibitedAct::GetCounters(_)
+            | ProhibitedAct::GetPoisonCounters(_) => true,
             ProhibitedAct::BlockAffected
             | ProhibitedAct::Block
             | ProhibitedAct::BlockByAffected
@@ -53,8 +58,6 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::ByPlayer(_)
             | ProhibitedAct::BeTargeted(_)
             | ProhibitedAct::UntapStep
-            | ProhibitedAct::EntersUntapped
-            | ProhibitedAct::EntersUntappedUnderOpponent
             | ProhibitedAct::CounterSpell(_)
             | ProhibitedAct::Activate(_, None)
             | ProhibitedAct::Crew
@@ -72,7 +75,12 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::DeclaredAtMost(_)
             | ProhibitedAct::ReplaceCount
             | ProhibitedAct::MayExert
-            | ProhibitedAct::DemandsAttack { .. } => false,
+            | ProhibitedAct::DemandsAttack { .. }
+            | ProhibitedAct::TargetedInGraveyards
+            | ProhibitedAct::ReceiveCounters(_)
+            | ProhibitedAct::KeepsCounters(_)
+            | ProhibitedAct::HaveKeyword(_)
+            | ProhibitedAct::EnterBattlefieldFrom(_) => false,
         };
     }
     matches!(

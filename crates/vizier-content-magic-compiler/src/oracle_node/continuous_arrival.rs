@@ -149,6 +149,7 @@ fn create(
         match change.kind {
             Emission::Contribution(_)
             | Emission::Restriction(_)
+            | Emission::Prohibition(_)
             | Emission::ColorProtection
             | Emission::AbilityLoss
             | Emission::Captured(_) => {}

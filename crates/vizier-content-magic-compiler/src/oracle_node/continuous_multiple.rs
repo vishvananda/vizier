@@ -129,6 +129,11 @@ pub(super) fn build_from(changes: &[Change], affected: CaptureSpec) -> Group {
         operations.push(match change.kind {
             Emission::Contribution(kind) => Operation::EmitContribution { kind, inputs },
             Emission::Restriction(kind) => Operation::EmitRestriction { kind, inputs },
+            Emission::Prohibition(act) => Operation::EmitProhibition {
+                act,
+                predicate: None,
+                inputs,
+            },
             Emission::GrantedStatic
             | Emission::GrantedInstance
             | Emission::ColorProtection

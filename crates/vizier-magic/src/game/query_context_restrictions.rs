@@ -73,6 +73,13 @@ impl RulesQuery<'_> {
         if !permanent(equipment) || !permanent(creature) {
             return false;
         }
+        if crate::game::object_change::prohibited(
+            *self,
+            creature,
+            vizier_rules::ObjectChange::BecomeEquipped,
+        ) {
+            return false;
+        }
         if !crate::game::protection::protection_prevents_attachment(
             self.state,
             self.pack,
@@ -260,6 +267,9 @@ impl RulesQuery<'_> {
             // targeting restriction, and no external source can grant one.
             return true;
         }
+        if self.graveyard_cards_keep_out_targets(target) {
+            return false;
+        }
         if self.prevents_keyword_targeting(target, source, context) {
             return false;
         }
@@ -309,6 +319,26 @@ impl RulesQuery<'_> {
                     )
                     .is_ok_and(|prevented| !prevented)
             })
+    }
+
+    /// "Cards in graveyards can't be the targets of spells or abilities"
+    /// (rule 115.4). The rule is looked up by its act in the live rules, and
+    /// only for a target in a graveyard. A rule that cannot be read forbids.
+    fn graveyard_cards_keep_out_targets(&self, target: ObjectId) -> bool {
+        let in_graveyard = self.object(target).is_some_and(|object| {
+            crate::state::static_zone_of(self.state, object)
+                == Some(vizier_content_magic::StaticZones::GRAVEYARD)
+        });
+        in_graveyard
+            && self
+                .has_live_static_restriction(
+                    &vizier_content_magic::StaticRestriction::Prohibition {
+                        act: vizier_rules::ProhibitedAct::TargetedInGraveyards,
+                        predicate: None,
+                        words: Vec::new(),
+                    },
+                )
+                .unwrap_or(true)
     }
 
     fn prevents_keyword_targeting(

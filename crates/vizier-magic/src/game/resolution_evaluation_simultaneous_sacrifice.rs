@@ -152,6 +152,9 @@ fn prepare(
         else {
             continue;
         };
+        if !crate::game::forbidden_change::can_sacrifice(query, object) {
+            continue;
+        }
         let current = query
             .current_characteristics_shared(object)
             .map_err(|_| EngineFault::Characteristics)?;

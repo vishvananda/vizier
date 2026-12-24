@@ -775,7 +775,8 @@ pub fn lower_ability(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<
     }
 }
 
-/// Only the rule that lands can't enter the battlefield has an engine part.
+/// "Lands can't enter the battlefield", and "creature cards in graveyards
+/// can't enter the battlefield".
 fn cant_enter(
     lowering: &mut Lowering,
     ability: &ir::Ability,
@@ -787,11 +788,22 @@ fn cant_enter(
         ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Land)
     );
     if !land || from.is_some() {
-        return gap(
-            lowering,
-            ability,
-            "entry prohibition for these cards and zones",
-        );
+        let Some(zones) = entry_zones(from) else {
+            return gap(
+                lowering,
+                ability,
+                "entry prohibition for these cards and zones",
+            );
+        };
+        let program = lowering.field("CantEnter", |lowering| {
+            super::rule_change::entry_program(
+                lowering,
+                cards,
+                cards,
+                vizier_rules::ProhibitedAct::EnterBattlefieldFrom(zones),
+            )
+        })?;
+        return Ok(super::library_access::restriction(program));
     }
     Ok(super::library_access::restriction(
         crate::compiler_effects::constant_restriction_program(
@@ -799,6 +811,32 @@ fn cant_enter(
             vizier_rules::RestrictionKind::LandsCantEnterBattlefield,
         ),
     ))
+}
+
+/// The zones of every player that an entry rule names.
+fn entry_zones(from: Option<&ir::ZoneScope>) -> Option<u8> {
+    use vizier_rules::ProhibitedAct;
+    let zone = match from {
+        None => return Some(ProhibitedAct::FROM_ANY_ZONE),
+        Some(ir::ZoneScope::Players {
+            zone,
+            players: ir::PlayerSet::All,
+        }) => zone,
+        Some(ir::ZoneScope::Players { .. }) => return None,
+        Some(ir::ZoneScope::Shared(zone)) => zone,
+    };
+    match zone {
+        ir::EventZone::Graveyard => Some(ProhibitedAct::FROM_GRAVEYARD),
+        ir::EventZone::Library => Some(ProhibitedAct::FROM_LIBRARY),
+        ir::EventZone::Exile => Some(ProhibitedAct::FROM_EXILE),
+        ir::EventZone::Hand => Some(ProhibitedAct::FROM_HAND),
+        ir::EventZone::Battlefield
+        | ir::EventZone::Stack
+        | ir::EventZone::Command
+        | ir::EventZone::Ante
+        | ir::EventZone::Outside
+        | ir::EventZone::PlanarDeck => None,
+    }
 }
 
 /// The refusal of an ability kind that has no engine part.

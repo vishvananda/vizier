@@ -86,7 +86,8 @@ pub(super) fn wither_noncombat_replays_counter_consequences_and_preserves_deatht
         resolved.assignments[0].infect,
         Some(InfectDamage {
             creatures_only: true,
-            creatures: vec![other]
+            creatures: vec![other],
+            ..Default::default()
         })
     );
     let committed = event(&engine.state, resolved);
@@ -193,7 +194,8 @@ pub(super) fn wither_uses_last_known_source_and_keeps_noncreature_damage_ordinar
         resolved.assignments[0].infect,
         Some(InfectDamage {
             creatures_only: true,
-            creatures: vec![]
+            creatures: vec![],
+            ..Default::default()
         })
     );
     let committed = event(&engine.state, resolved);

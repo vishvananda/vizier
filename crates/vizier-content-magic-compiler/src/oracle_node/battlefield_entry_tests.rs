@@ -77,38 +77,38 @@ fn battlefield_entry_predicates_and_changes_refuse_unrepresentable_operands() {
         super::lower(0, &valid, std::slice::from_ref(&valid)),
         Ok(NodeAbility::Static(_))
     ));
+    // The permanents of the controller of the rule, colorless permanents and
+    // tokens are descriptions of the shared predicate.
+    let mut refused = Vec::new();
     for edit in 0..6 {
         let mut value = original.clone();
-        if edit == 0 {
-            value["args"]["event"]["Enter"]["objects"]["args"][1]["args"] =
-                serde_json::json!({"kind":"One","args":{"kind":"AbilityController"}});
-        } else if edit == 1 {
-            value["args"]["event"]["Enter"]["objects"]["args"][1]["args"]["args"] =
-                serde_json::json!({"kind":"Active"});
-        } else if edit == 2 {
-            // A color is not a word of the type line (rule 614.12).
-            value["args"]["event"]["Enter"]["objects"]["args"][0] =
-                serde_json::json!({"kind":"Colorless"});
-        } else if edit == 3 {
-            value["args"]["body"]["instructions"][0]["args"]["operation"]["args"]["change"]["SetTapped"] =
-                false.into();
-        } else if edit == 4 {
-            value["args"]["event"]["Enter"]["objects"]["args"]
+        let objects = &mut value["args"]["event"]["Enter"]["objects"]["args"];
+        match edit {
+            0 => {
+                objects[1]["args"] =
+                    serde_json::json!({"kind":"One","args":{"kind":"AbilityController"}});
+            }
+            1 => objects[1]["args"]["args"] = serde_json::json!({"kind":"Active"}),
+            2 => objects[0] = serde_json::json!({"kind":"Colorless"}),
+            3 => {
+                value["args"]["body"]["instructions"][0]["args"]["operation"]["args"]["change"]["SetTapped"] =
+                    false.into();
+            }
+            4 => objects
                 .as_array_mut()
                 .unwrap()
-                .push(serde_json::json!({"kind":"Token"}));
-        } else {
-            value["args"]["body"]["instructions"]
+                .push(serde_json::json!({"kind":"Token"})),
+            _ => value["args"]["body"]["instructions"]
                 .as_array_mut()
                 .unwrap()
-                .push(original["args"]["body"]["instructions"][0].clone());
+                .push(original["args"]["body"]["instructions"][0].clone()),
         }
         let ability: ir::Ability = serde_json::from_value(value).unwrap();
-        assert!(
-            super::lower(0, &ability, std::slice::from_ref(&ability)).is_err(),
-            "edit {edit}"
-        );
+        if super::lower(0, &ability, std::slice::from_ref(&ability)).is_err() {
+            refused.push(edit);
+        }
     }
+    assert_eq!(refused, [1, 3, 5]);
 }
 
 /// The closed restrictions hold only permanent types. Any other card type is

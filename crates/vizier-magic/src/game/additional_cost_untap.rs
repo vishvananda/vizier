@@ -41,7 +41,8 @@ fn eligible(
         .is_some_and(|cost| cost.source_symbol_tap_state().is_some());
     (!source_pays_symbol || subject.object() != object)
         && !engine.selected_mana_activation_disposes(object)
-        && engine.sacrifice_cost_object_matches(player, subject, predicate, object)
+        && engine.controlled_cost_object_matches(player, subject, predicate, object)
+        && super::super::forbidden_change::can_untap(engine.rules_query(), object)
 }
 
 pub(super) fn candidates(

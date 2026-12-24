@@ -18,7 +18,12 @@ impl CounterMoveHooks for Hooks<'_> {
         else {
             return false;
         };
-        source != destination && [*source, *destination].iter().all(|id| {
+        // A move that either permanent can't take part in moves nothing
+        // (rule 122.5).
+        let query = self.engine.rules_query();
+        super::forbidden_change::can_remove(query, *source, self.counter)
+            && super::forbidden_change::can_receive(query, *destination, self.counter)
+            && source != destination && [*source, *destination].iter().all(|id| {
             self.engine.rules_query().object(*id).is_some_and(|object| matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out))
         })
     }

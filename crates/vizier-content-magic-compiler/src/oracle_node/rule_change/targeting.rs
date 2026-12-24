@@ -28,7 +28,11 @@ struct Terms {
 
 impl Terms {
     fn read(&mut self, term: &ir::ObjectFilter) {
-        if matches!(term, ir::ObjectFilter::OnStack(ir::StackTrait::Spell)) {
+        if let ir::ObjectFilter::AllOf(parts) = term {
+            for part in parts {
+                self.read(part);
+            }
+        } else if matches!(term, ir::ObjectFilter::OnStack(ir::StackTrait::Spell)) {
             self.spell = true;
         } else if let ir::ObjectFilter::Not(inner) = term
             && matches!(
@@ -39,17 +43,25 @@ impl Terms {
             self.not_spell = true;
         } else if let ir::ObjectFilter::AbilityOf(source) = term {
             self.ability = true;
-            if let ir::ObjectFilter::AllOf(parts) = source.as_ref() {
-                self.source.extend(parts.iter().cloned());
-            } else {
-                self.source.push(source.as_ref().clone());
-            }
+            self.read_source(source);
         } else if let ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
             ir::PlayerRef::AbilityController,
         )) = term
         {
             self.opponents = true;
-        } else {
+        } else if !matches!(term, ir::ObjectFilter::Any) {
+            self.source.push(term.clone());
+        }
+    }
+
+    /// The qualities of the source of an ability. A controller named here is
+    /// the source's, so it stays with them.
+    fn read_source(&mut self, term: &ir::ObjectFilter) {
+        if let ir::ObjectFilter::AllOf(parts) = term {
+            for part in parts {
+                self.read_source(part);
+            }
+        } else if !matches!(term, ir::ObjectFilter::Any) {
             self.source.push(term.clone());
         }
     }
@@ -65,13 +77,7 @@ pub(in crate::oracle_node) fn lower(
         return None;
     };
     let mut terms = Terms::default();
-    if let ir::ObjectFilter::AllOf(parts) = written {
-        for part in parts {
-            terms.read(part);
-        }
-    } else {
-        terms.read(written);
-    }
+    terms.read(written);
     let abilities = terms.ability || terms.not_spell;
     if terms.spell && abilities {
         return None;
@@ -98,11 +104,12 @@ pub(in crate::oracle_node) fn lower(
         let lowered = lowering.trial(|lowering| {
             filter::lower_reading(lowering, &mut scope, Reads::default(), &described)
         })?;
-        let words = lowered
+        // Subtype words, and the controller of the rule's source.
+        let held = lowered
             .inputs
             .iter()
-            .all(|input| matches!(input, Input::Subtype(_)));
-        if !words {
+            .all(|input| matches!(input, Input::Subtype(_) | Input::Controller));
+        if !held {
             return None;
         }
         let predicate = lowered.predicate?;

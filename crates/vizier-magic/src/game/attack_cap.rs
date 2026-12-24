@@ -106,6 +106,7 @@ impl Caps {
                     | ProhibitedAct::UntapStep
                     | ProhibitedAct::EntersUntapped
                     | ProhibitedAct::EntersUntappedUnderOpponent
+                    | ProhibitedAct::EntersUntappedUnderController
                     | ProhibitedAct::CounterSpell(_)
                     | ProhibitedAct::LiftActivationLimit(..)
                     | ProhibitedAct::CastAnotherSpell(_)
@@ -122,8 +123,15 @@ impl Caps {
                     | ProhibitedAct::RequireTwoBlockers
                     | ProhibitedAct::ReplaceCount
                     | ProhibitedAct::MayExert
-                    | ProhibitedAct::PaysWithToughness(_)
-                    | ProhibitedAct::SpendAsAny(..) => continue,
+                    | ProhibitedAct::SpendAsAny(..)
+                    | ProhibitedAct::TargetedInGraveyards
+                    | ProhibitedAct::ReceiveCounters(_)
+                    | ProhibitedAct::KeepsCounters(_)
+                    | ProhibitedAct::GetCounters(_)
+                    | ProhibitedAct::GetPoisonCounters(_)
+                    | ProhibitedAct::HaveKeyword(_)
+                    | ProhibitedAct::EnterBattlefieldFrom(_)
+                    | ProhibitedAct::PaysWithToughness(_) => continue,
                 };
                 caps.attackers
                     .entry(defender)

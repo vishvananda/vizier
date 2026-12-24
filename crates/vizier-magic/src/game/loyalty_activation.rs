@@ -39,6 +39,11 @@ pub(super) fn allowed(
     {
         return false;
     }
+    if matches!(cost, LoyaltyCost::Fixed(delta) if delta > 0)
+        && !super::forbidden_change::can_receive(query, source, crate::state::LOYALTY_COUNTER)
+    {
+        return false;
+    }
     let used =
         query
             .active_game()

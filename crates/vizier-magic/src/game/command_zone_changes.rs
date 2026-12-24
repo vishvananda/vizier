@@ -48,6 +48,13 @@ pub(super) fn stage_zone_changes_with_attachment(
         context.pack,
         &requests,
     );
+    // A permanent that can't be sacrificed stays where it is (rule 101.2).
+    // Every choice leaves it out; this holds for a move that no player chose.
+    let kept = context.queries.query(transaction.state());
+    requests.retain(|request| {
+        request.reason != crate::state::ZoneMoveReason::Sacrifice
+            || super::super::forbidden_change::can_sacrifice(kept, request.object)
+    });
     let mut removals = super::super::speed::retirement_events(transaction.state(), &mut requests)?;
     if requests.is_empty() {
         return stage_boundary_events(transaction, context, cause, parent, removals);

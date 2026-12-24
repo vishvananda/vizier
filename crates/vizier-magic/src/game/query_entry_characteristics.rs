@@ -60,17 +60,52 @@ impl RulesQuery<'_> {
             .map(|characteristics| characteristics.type_line)
     }
 
-    /// Read a token as it would exist on the battlefield while keeping the
-    /// real creation and its reserved identity in the caller's plan.
-    pub(in crate::game) fn prospective_created_permanent(
+    /// Read the entrant as it would exist on the battlefield (rule 614.12).
+    pub(in crate::game) fn with_entrant<T>(
         &self,
-        planned: &ObjectState,
-    ) -> Result<CurrentCharacteristics, EngineFault> {
-        self.with_prospective_created_permanent(planned, |preview, id| {
-            preview
-                .current_characteristics(id)
-                .map_err(|_| EngineFault::Characteristics)
-        })
+        controller: PlayerId,
+        entrant: crate::game::entry_restriction::Entrant<'_>,
+        read: impl FnOnce(RulesQuery<'_>, ObjectId) -> Result<T, EngineFault>,
+    ) -> Result<T, EngineFault> {
+        match entrant {
+            crate::game::entry_restriction::Entrant::Move { object, copy, face } => self
+                .with_prospective_entry(&self.entry_request(object, controller, copy, face), read),
+            crate::game::entry_restriction::Entrant::Created(planned) => {
+                self.with_prospective_created_permanent(planned, read)
+            }
+            crate::game::entry_restriction::Entrant::Melded {
+                retirement,
+                planned,
+            } => self.with_staged_changes(
+                &RulesSource::Rule(RULE),
+                CauseRef::Rule(RULE),
+                &[MagicEventKind::ZoneChanged(retirement.clone())],
+                |preview| preview.with_prospective_created_permanent(planned, read),
+            ),
+        }
+    }
+
+    fn entry_request(
+        &self,
+        object: ObjectId,
+        controller: PlayerId,
+        copy: Option<&CopyState>,
+        face: Option<FaceDefId>,
+    ) -> ZoneChangeRequest {
+        let mut request = ZoneChangeRequest::move_to(
+            object,
+            self.address().game,
+            self.location(ZoneKind::Battlefield, None),
+            RegionPlacement::Top,
+            crate::game::actions::permanent(controller, self.next_timestamp(), false),
+        );
+        if let Some(copy) = copy {
+            request = request.with_copy_state(copy.clone());
+        }
+        if let Some(face) = face {
+            request = request.with_face(face);
+        }
+        request
     }
 
     pub(in crate::game) fn with_prospective_created_permanent<T>(
@@ -154,19 +189,7 @@ impl RulesQuery<'_> {
         copy: Option<&CopyState>,
         face: Option<FaceDefId>,
     ) -> Result<CurrentCharacteristics, EngineFault> {
-        let mut request = ZoneChangeRequest::move_to(
-            object,
-            self.address().game,
-            self.location(ZoneKind::Battlefield, None),
-            RegionPlacement::Top,
-            crate::game::actions::permanent(controller, self.next_timestamp(), false),
-        );
-        if let Some(copy) = copy {
-            request = request.with_copy_state(copy.clone());
-        }
-        if let Some(face) = face {
-            request = request.with_face(face);
-        }
+        let request = self.entry_request(object, controller, copy, face);
         self.with_prospective_entry(&request, |preview, id| {
             preview
                 .current_characteristics(id)

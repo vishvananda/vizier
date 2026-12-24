@@ -31,7 +31,7 @@ pub(super) fn mark(query: &RulesQuery<'_>, mut damage: DamageEvent) -> DamageEve
         if poisons || withers {
             assignment.infect = Some(InfectDamage {
                 creatures_only: !poisons,
-                creatures: vec![],
+                ..InfectDamage::default()
             });
         }
     }

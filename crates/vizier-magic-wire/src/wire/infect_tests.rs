@@ -15,6 +15,7 @@ pub(super) fn infect_damage_event_and_progress_round_trip() {
             infect: Some(InfectDamage {
                 creatures_only: false,
                 creatures: vec![creature],
+                ..InfectDamage::default()
             }),
             recipients: vec![
                 DamageRecipient::Object {
@@ -68,6 +69,7 @@ pub(super) fn infect_wire_rejects_duplicate_and_unassigned_creature_recipients()
             infect: Some(InfectDamage {
                 creatures_only: false,
                 creatures: vec![target],
+                ..InfectDamage::default()
             }),
             recipients: vec![DamageRecipient::Object {
                 object: target,

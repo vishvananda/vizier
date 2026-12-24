@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.object_rules.counters_other_kind";
+case = "Blightbeetle does not stop a -1/-1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-rules"];
+covers = ["122.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b4cd7e4e-4b63-41a1-bfad-2840a96f84bb" as $beetle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4eafe158-abff-43e9-aeae-596430c5ce21" as $scar { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scar targeting $bears;
+}

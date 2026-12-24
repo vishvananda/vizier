@@ -1287,7 +1287,9 @@ fn stage_boundary_events_with_buffer(
         context.pack,
         &mut remaining,
     ) {
-        if !life_gain_allowed(transaction.state(), context.queries, &kind)? {
+        if !life_gain_allowed(transaction.state(), context.queries, &kind)?
+            || !super::forbidden_change::admit(transaction.state(), context.queries, &mut kind)?
+        {
             continue;
         }
         let event_source = context.source.clone();

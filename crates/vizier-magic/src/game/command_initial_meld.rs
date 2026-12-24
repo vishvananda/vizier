@@ -62,6 +62,7 @@ pub(super) fn stage(
     crate::game::meld_entry::prepare(
         crate::game::query::RulesQuery::new(transaction.state(), context.pack, context.rules),
         object,
+        &join.retirement,
         successors[0],
         riot_instances,
     )?;

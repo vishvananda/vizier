@@ -85,7 +85,24 @@ pub(super) fn invalid_relations(
         }
         let creature = derive_characteristics_shared(state, pack.catalog(), rules, target)
             .map_err(|_| EngineFault::Characteristics)?;
-        if !legal_type_relationship(pack, &equipment.type_line, &creature.type_line)
+        // "This creature can't be equipped" (rule 301.5c).
+        let equips_no_longer =
+            crate::state::combat_participation_restrictions(state, pack.catalog(), rules, target)
+                .map_err(|_| EngineFault::Characteristics)?
+                .iter()
+                .any(|restriction| {
+                    matches!(
+                        restriction,
+                        vizier_content_magic::StaticRestriction::Prohibition {
+                            act: vizier_rules::ProhibitedAct::Change(
+                                vizier_rules::ObjectChange::BecomeEquipped
+                            ),
+                            ..
+                        }
+                    )
+                });
+        if equips_no_longer
+            || !legal_type_relationship(pack, &equipment.type_line, &creature.type_line)
             || super::protection::protection_prevents_attachment(
                 state, pack, rules, target, source,
             )?

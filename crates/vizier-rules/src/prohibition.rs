@@ -2,6 +2,8 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use crate::CounterKind;
+
 /// The players that a static rule about players names, relative to the object
 /// whose ability states it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -58,6 +60,9 @@ pub enum ProhibitedAct {
     /// [`Self::EntersUntapped`] for a permanent that enters under the
     /// control of an opponent.
     EntersUntappedUnderOpponent,
+    /// [`Self::EntersUntapped`] for a permanent that enters under the control
+    /// of the controller of the rule's source.
+    EntersUntappedUnderController,
     /// Countering a spell of these players that satisfies the predicate
     /// (rule 701.6a); without one, every spell of theirs.
     CounterSpell(ProhibitedPlayers),
@@ -135,6 +140,23 @@ pub enum ProhibitedAct {
     /// (rules 614.1a and 616.1). It is held here because it carries an object
     /// predicate with its operands.
     ReplaceCount,
+    /// Cards in graveyards can't be the targets of spells or abilities.
+    TargetedInGraveyards,
+    /// Counters of this kind, or of any kind, can't be put on the object
+    /// that receives the contribution (rule 122.1).
+    ReceiveCounters(Option<CounterKind>),
+    /// Counters of this kind can't be removed from the object.
+    KeepsCounters(CounterKind),
+    /// The players of the set can't get counters.
+    GetCounters(ProhibitedPlayers),
+    /// The players of the set can't get poison counters.
+    GetPoisonCounters(ProhibitedPlayers),
+    /// The object can't have or gain the keyword that the runtime tag of the
+    /// content crate names (rule 613.1f).
+    HaveKeyword(u8),
+    /// The described cards in these zones can't enter the battlefield. The
+    /// bits are `FROM_GRAVEYARD` and its companions (rule 101.2).
+    EnterBattlefieldFrom(u8),
 }
 
 /// The payments that a permission to spend mana as any kind covers.
@@ -278,28 +300,47 @@ pub enum ObjectChange {
     Transform,
     /// Rule 708.7.
     TurnFaceUp,
+    /// Rule 701.21a.
+    Sacrifice,
+    /// Rule 701.26b.
+    BecomeUntapped,
+    /// Rule 701.60.
+    BecomeSuspected,
+    /// Rule 301.5: no Equipment can be attached to it.
+    BecomeEquipped,
 }
 
 impl ObjectChange {
-    /// The second tag under the act tag 46.
+    /// The act tag and the second tag.
     #[must_use]
-    pub const fn tag(self) -> u8 {
+    pub const fn tags(self) -> (u8, u8) {
         match self {
-            Self::Transform => 40,
-            Self::TurnFaceUp => 41,
+            Self::Transform => (46, 40),
+            Self::TurnFaceUp => (46, 41),
+            Self::Sacrifice => (CHANGE_TAG, 1),
+            Self::BecomeUntapped => (CHANGE_TAG, 2),
+            Self::BecomeSuspected => (CHANGE_TAG, 3),
+            Self::BecomeEquipped => (CHANGE_TAG, 4),
         }
     }
 
-    /// Refuses every unknown tag.
+    /// Refuses every unknown pair of tags.
     #[must_use]
-    pub const fn from_tag(tag: u8) -> Option<Self> {
-        match tag {
-            40 => Some(Self::Transform),
-            41 => Some(Self::TurnFaceUp),
+    pub const fn from_tags(act: u8, tag: u8) -> Option<Self> {
+        match (act, tag) {
+            (46, 40) => Some(Self::Transform),
+            (46, 41) => Some(Self::TurnFaceUp),
+            (CHANGE_TAG, 1) => Some(Self::Sacrifice),
+            (CHANGE_TAG, 2) => Some(Self::BecomeUntapped),
+            (CHANGE_TAG, 3) => Some(Self::BecomeSuspected),
+            (CHANGE_TAG, 4) => Some(Self::BecomeEquipped),
             _ => None,
         }
     }
 }
+
+/// The act tag of the changes that have no second tag under the act tag 46.
+const CHANGE_TAG: u8 = 53;
 
 /// The stack objects that a targeting rule keeps from its object.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -709,6 +750,13 @@ impl ProhibitedPlayers {
 }
 
 impl ProhibitedAct {
+    /// The zones that `EnterBattlefieldFrom` names, one bit each.
+    pub const FROM_GRAVEYARD: u8 = 1;
+    pub const FROM_LIBRARY: u8 = 2;
+    pub const FROM_EXILE: u8 = 4;
+    pub const FROM_HAND: u8 = 8;
+    pub const FROM_ANY_ZONE: u8 = 15;
+
     /// Whether the rule is about the object that receives it and binds no
     /// player set.
     #[must_use]
@@ -729,6 +777,9 @@ impl ProhibitedAct {
                 | Self::DeclaredAtMost(_)
                 | Self::MayExert
                 | Self::DemandsAttack { .. }
+                | Self::ReceiveCounters(_)
+                | Self::KeepsCounters(_)
+                | Self::HaveKeyword(_)
         )
     }
 
@@ -751,6 +802,7 @@ impl ProhibitedAct {
             Self::UntapStep => (12, 0),
             Self::EntersUntapped => (13, 0),
             Self::EntersUntappedUnderOpponent => (13, 1),
+            Self::EntersUntappedUnderController => (13, 2),
             Self::CounterSpell(players) => (14, players.tag()),
             Self::Live(rule, window) => (LIVE_TAG, window.tag() * 16 + rule.tag()),
             Self::LegendRule => (41, 0),
@@ -762,7 +814,7 @@ impl ProhibitedAct {
             Self::RequireBlockBy { each } => (46, if each { 1 } else { 2 }),
             Self::ByPlayer(rule) => (46, rule.tag()),
             Self::BeTargeted(by) => (46, by.tag()),
-            Self::Change(change) => (46, change.tag()),
+            Self::Change(change) => change.tags(),
             Self::PaysWithToughness(payment) => (46, payment.tag()),
             Self::RequireTwoBlockers => (46, 12),
             Self::AttackedAtMost(cap) => (46, cap.tag()),
@@ -770,6 +822,16 @@ impl ProhibitedAct {
             Self::MayExert => (46, 13),
             Self::DemandsAttack { of_controller } => (46, if of_controller { 15 } else { 14 }),
             Self::ReplaceCount => (47, 0),
+            Self::TargetedInGraveyards => (50, 0),
+            // No counter kind has the tag zero.
+            Self::ReceiveCounters(None) => (48, 0),
+            Self::ReceiveCounters(Some(kind)) => (48, kind.tag()),
+            Self::KeepsCounters(kind) => (49, kind.tag()),
+            Self::GetCounters(players) => (51, players.tag()),
+            Self::GetPoisonCounters(players) => (52, players.tag()),
+            // No keyword has the tag zero.
+            Self::HaveKeyword(keyword) => (55, keyword),
+            Self::EnterBattlefieldFrom(zones) => (54, zones),
             Self::Activate(class, None) => (ACTIVATE_TAGS + class.tag(), 0),
             Self::Activate(class, Some(players)) => (ACTIVATE_TAGS + class.tag(), players.tag()),
             Self::LiftActivationLimit(allowance, players) => (allowance.tag(), players.tag()),
@@ -780,6 +842,20 @@ impl ProhibitedAct {
 
     #[must_use]
     pub const fn from_tags(act: u8, players: u8) -> Option<Self> {
+        if act == 54 {
+            return if players != 0 && players <= Self::FROM_ANY_ZONE {
+                Some(Self::EnterBattlefieldFrom(players))
+            } else {
+                None
+            };
+        }
+        if act == 55 {
+            return if players != 0 {
+                Some(Self::HaveKeyword(players))
+            } else {
+                None
+            };
+        }
         if act == 1 || act == 6 || act == 10 || act == 11 || act == 12 {
             return if players != 0 {
                 None
@@ -811,7 +887,7 @@ impl ProhibitedAct {
                         of_controller: players == 15,
                     }),
                     (None, None) => match (
-                        ObjectChange::from_tag(players),
+                        ObjectChange::from_tags(46, players),
                         ToughnessPayment::from_tag(players),
                         AttackCap::from_tag(players),
                     ) {
@@ -833,8 +909,24 @@ impl ProhibitedAct {
                 None
             };
         }
-        if act == 41 || act == 42 || act == 45 {
+        if act == CHANGE_TAG {
+            return match ObjectChange::from_tags(act, players) {
+                Some(change) => Some(Self::Change(change)),
+                None => None,
+            };
+        }
+        if act == 48 || act == 49 {
+            let kind = CounterKind::from_runtime_tag(players as i64);
+            return match kind {
+                Some(kind) if act == 48 => Some(Self::ReceiveCounters(Some(kind))),
+                Some(kind) => Some(Self::KeepsCounters(kind)),
+                None if act == 48 && players == 0 => Some(Self::ReceiveCounters(None)),
+                None => None,
+            };
+        }
+        if act == 41 || act == 42 || act == 45 || act == 50 {
             return match (act, players) {
+                (50, 0) => Some(Self::TargetedInGraveyards),
                 (41, 0) => Some(Self::LegendRule),
                 (42, 0) => Some(Self::DamageRemoval),
                 (45, 0) => Some(Self::UntapInOtherSteps),
@@ -866,6 +958,7 @@ impl ProhibitedAct {
             return match players {
                 0 => Some(Self::EntersUntapped),
                 1 => Some(Self::EntersUntappedUnderOpponent),
+                2 => Some(Self::EntersUntappedUnderController),
                 _ => None,
             };
         }
@@ -899,6 +992,8 @@ impl ProhibitedAct {
             9 => Some(Self::PlayLand(players)),
             14 => Some(Self::CounterSpell(players)),
             27 => Some(Self::CastAnotherSpell(players)),
+            51 => Some(Self::GetCounters(players)),
+            52 => Some(Self::GetPoisonCounters(players)),
             _ => None,
         }
     }

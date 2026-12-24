@@ -2831,6 +2831,15 @@ fn combine_contributions(
                 effects
             };
             rule_change::emit_all(&rules, &mut emitter);
+            // With no catalog effect, a prohibition of the permanent itself
+            // is read as a contribution to the permanent.
+            if effects.is_empty() && rules.iter().any(|rule| rule.is_of_recipient()) {
+                return Ok(source_contribution(
+                    emitter.finish(ProgramKind::ContinuousContribution),
+                    Vec::new(),
+                    false,
+                ));
+            }
             Ok(NodeStatic {
                 contribution: None,
                 effects,

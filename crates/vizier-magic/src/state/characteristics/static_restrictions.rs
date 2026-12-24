@@ -457,7 +457,9 @@ pub(crate) fn targeting_restrictions(
 pub(crate) struct DescribedTargeting {
     pub by: vizier_rules::TargetedBy,
     pub predicate: Option<vizier_rules::ObjectPredicate>,
-    pub words: Vec<String>,
+    /// The inputs of the predicate: subtype words and the controller of the
+    /// source of the rule.
+    pub operands: Vec<vizier_content_magic::RuleOperand>,
     /// The controller of the source of the rule.
     pub you: PlayerId,
 }
@@ -486,22 +488,10 @@ pub(crate) fn described_targeting_restrictions(
             operands,
         } = contribution.operation
         {
-            let words = operands
-                .into_iter()
-                .filter_map(|operand| match operand {
-                    vizier_content_magic::RuleOperand::Word(word) => Some(word),
-                    vizier_content_magic::RuleOperand::You
-                    | vizier_content_magic::RuleOperand::SourcePower
-                    | vizier_content_magic::RuleOperand::SourceToughness
-                    | vizier_content_magic::RuleOperand::HostPower
-                    | vizier_content_magic::RuleOperand::HostToughness
-                    | vizier_content_magic::RuleOperand::Number(_) => None,
-                })
-                .collect();
             found.push(DescribedTargeting {
                 by,
                 predicate,
-                words,
+                operands,
                 you,
             });
         }

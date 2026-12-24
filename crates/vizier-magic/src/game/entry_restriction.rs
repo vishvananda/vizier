@@ -1,11 +1,29 @@
-use vizier_content_magic::{
-    FaceDefId, PermanentType, RegionCardType, StaticRestriction, Supertype, TypeLine,
-};
+use vizier_content_magic::{FaceDefId, PermanentType, StaticRestriction, StaticZones};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ObjectPredicate, ProhibitedAct};
+use vizier_rules::ProhibitedAct;
 
-use super::{EngineFault, query::RulesQuery};
-use crate::state::CopyState;
+use super::EngineFault;
+use super::evaluator::{PredicateInput, predicate_holds};
+use super::query::RulesQuery;
+use super::turn::LiveStaticRestriction;
+use crate::state::{CopyState, ObjectReference, ObjectState, ZoneChangeBatch};
+
+/// The permanent that is about to enter.
+pub(super) enum Entrant<'a> {
+    /// A move of an object to the battlefield.
+    Move {
+        object: ObjectId,
+        copy: Option<&'a CopyState>,
+        face: Option<FaceDefId>,
+    },
+    /// A planned new object: a token or a conjured card.
+    Created(&'a ObjectState),
+    /// The permanent that two exiled cards become when they leave exile.
+    Melded {
+        retirement: &'a ZoneChangeBatch,
+        planned: &'a ObjectState,
+    },
+}
 
 #[cfg(test)]
 #[path = "entry_restriction_opponent_tests.rs"]
@@ -26,6 +44,9 @@ impl RulesQuery<'_> {
         entering_copy: Option<&CopyState>,
         face: Option<FaceDefId>,
     ) -> Result<bool, EngineFault> {
+        if self.entry_from_zone_prohibited(object)? {
+            return Ok(true);
+        }
         if self.lands_can_enter_battlefield()? {
             return Ok(false);
         }
@@ -44,6 +65,46 @@ impl RulesQuery<'_> {
             .contains(&land))
     }
 
+    /// "Creature cards in graveyards can't enter the battlefield." The rule
+    /// describes the card where it is, so the card is read and not the
+    /// permanent that it would become (rule 101.2). The live rules are read
+    /// once, and only a rule of the card's zone reads the card.
+    fn entry_from_zone_prohibited(&self, object: ObjectId) -> Result<bool, EngineFault> {
+        let Some(zone) = self
+            .object(object)
+            .and_then(|card| crate::state::static_zone_of(self.magic_state(), card))
+        else {
+            return Ok(false);
+        };
+        let bit = [
+            (StaticZones::GRAVEYARD, ProhibitedAct::FROM_GRAVEYARD),
+            (StaticZones::LIBRARY, ProhibitedAct::FROM_LIBRARY),
+            (StaticZones::EXILE, ProhibitedAct::FROM_EXILE),
+            (StaticZones::HAND, ProhibitedAct::FROM_HAND),
+        ]
+        .into_iter()
+        .find_map(|(named, bit)| (named == zone).then_some(bit));
+        let Some(bit) = bit else {
+            return Ok(false);
+        };
+        for live in self.live_static_restrictions()?.iter() {
+            let StaticRestriction::Prohibition {
+                act: ProhibitedAct::EnterBattlefieldFrom(zones),
+                predicate,
+                ..
+            } = &live.restriction
+            else {
+                continue;
+            };
+            if zones & bit != 0
+                && (predicate.is_none() || self.entrant_is_described(live, object)?)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     pub(super) fn permanent_types_enter_tapped(
         &self,
         object: ObjectId,
@@ -60,27 +121,37 @@ impl RulesQuery<'_> {
         entering_copy: Option<&CopyState>,
         selected_face: Option<vizier_content_magic::FaceDefId>,
     ) -> Result<bool, EngineFault> {
-        self.permanent_types_enter_tapped_with_types(controller, || {
-            self.prospective_permanent_types(object, controller, entering_copy, selected_face)
-        })
+        self.enters_tapped_by_rule(
+            controller,
+            Entrant::Move {
+                object,
+                copy: entering_copy,
+                face: selected_face,
+            },
+        )
     }
 
-    pub(super) fn permanent_types_enter_tapped_with_types(
+    /// Whether a live rule makes this entering permanent enter tapped (rules
+    /// 614.1d and 614.12). The rules are read once, and the permanent is
+    /// previewed once for all of them.
+    pub(super) fn enters_tapped_by_rule(
         &self,
         controller: PlayerId,
-        types: impl Fn() -> Result<TypeLine, EngineFault>,
+        entrant: Entrant<'_>,
     ) -> Result<bool, EngineFault> {
         let restrictions = self.live_static_restrictions()?;
-        let mut prospective = None;
+        let mut asked = Vec::new();
         for live in restrictions.iter() {
             if live.restriction == StaticRestriction::PermanentsEnterTapped {
                 return Ok(true);
             }
             if let StaticRestriction::Prohibition {
                 act:
-                    act @ (ProhibitedAct::EntersUntapped | ProhibitedAct::EntersUntappedUnderOpponent),
+                    act @ (ProhibitedAct::EntersUntapped
+                    | ProhibitedAct::EntersUntappedUnderOpponent
+                    | ProhibitedAct::EntersUntappedUnderController),
                 predicate,
-                words,
+                ..
             } = &live.restriction
             {
                 if *act == ProhibitedAct::EntersUntappedUnderOpponent
@@ -88,26 +159,20 @@ impl RulesQuery<'_> {
                 {
                     continue;
                 }
-                let Some(predicate) = predicate else {
-                    return Ok(true);
-                };
-                let line = if let Some(line) = &prospective {
-                    line
-                } else {
-                    prospective.insert(types()?)
-                };
-                if self.type_line_satisfies(line, predicate, words)? {
+                if *act == ProhibitedAct::EntersUntappedUnderController
+                    && self.rule_player(live.fixed_player, live.source)? != Some(controller)
+                {
+                    continue;
+                }
+                if predicate.is_none() {
                     return Ok(true);
                 }
+                asked.push(live);
                 continue;
             }
-            let (permanent_types, opponents_only) = match &live.restriction {
-                StaticRestriction::OpponentsPermanentTypesEnterTapped { permanent_types } => {
-                    (permanent_types, true)
-                }
-                StaticRestriction::PermanentTypesEnterTapped { permanent_types } => {
-                    (permanent_types, false)
-                }
+            let opponents_only = match live.restriction {
+                StaticRestriction::OpponentsPermanentTypesEnterTapped { .. } => true,
+                StaticRestriction::PermanentTypesEnterTapped { .. } => false,
                 _ => continue,
             };
             if opponents_only
@@ -115,135 +180,91 @@ impl RulesQuery<'_> {
             {
                 continue;
             }
-            let line = if let Some(line) = &prospective {
-                line
-            } else {
-                prospective.insert(types()?)
-            };
-            let type_registry = &self.pack.catalog().registries.card_types;
-            if permanent_types.iter().any(|permanent_type| {
+            asked.push(live);
+        }
+        if asked.is_empty() {
+            return Ok(false);
+        }
+        self.with_entrant(controller, entrant, |preview, id| {
+            for live in &asked {
+                if preview.entrant_is_described(live, id)? {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        })
+    }
+
+    /// Whether the permanents that one entry rule names hold the entrant.
+    fn entrant_is_described(
+        &self,
+        live: &LiveStaticRestriction,
+        entrant: ObjectId,
+    ) -> Result<bool, EngineFault> {
+        let type_registry = &self.pack.catalog().registries.card_types;
+        if let StaticRestriction::PermanentTypesEnterTapped { permanent_types }
+        | StaticRestriction::OpponentsPermanentTypesEnterTapped { permanent_types } =
+            &live.restriction
+        {
+            let line = self
+                .current_characteristics(entrant)
+                .map_err(|_| EngineFault::Characteristics)?
+                .type_line;
+            return Ok(permanent_types.iter().any(|permanent_type| {
                 type_registry
                     .id_for(permanent_type.oracle_name())
                     .is_some_and(|id| line.card_types.contains(&id))
-            }) {
-                return Ok(true);
-            }
+            }));
         }
-        Ok(false)
+        let StaticRestriction::Prohibition {
+            predicate: Some(predicate),
+            words,
+            ..
+        } = &live.restriction
+        else {
+            return Err(EngineFault::AbilityDefinition);
+        };
+        let source = ObjectReference::Live(live.source);
+        let mut inputs = words
+            .iter()
+            .map(|word| PredicateInput::SubtypeName(word))
+            .collect::<Vec<_>>();
+        inputs.push(PredicateInput::Object(&source));
+        predicate_holds(
+            self,
+            &ObjectReference::Live(entrant),
+            predicate,
+            &inputs,
+            &[],
+        )
+        .map_err(|_| EngineFault::Characteristics)
+    }
+
+    /// The player that a rule means by "you": the player that a resolution
+    /// fixed, or else the controller of the rule's source.
+    fn rule_player(
+        &self,
+        fixed: Option<PlayerId>,
+        source: ObjectId,
+    ) -> Result<Option<PlayerId>, EngineFault> {
+        match fixed {
+            Some(you) => Ok(Some(you)),
+            None => self
+                .current_controller(source)
+                .map_err(|_| EngineFault::Characteristics),
+        }
     }
 
     /// Whether `player` is an opponent of the player that a rule means by
-    /// "you": the player that a resolution fixed, or else the controller of
-    /// the rule's source.
+    /// "you".
     fn opponent_of_rule(
         &self,
         fixed: Option<PlayerId>,
         source: ObjectId,
         player: PlayerId,
     ) -> Result<bool, EngineFault> {
-        let you = match fixed {
-            Some(you) => Some(you),
-            None => self
-                .current_controller(source)
-                .map_err(|_| EngineFault::Characteristics)?,
-        };
-        Ok(you.is_some_and(|you| you != player))
-    }
-
-    /// The type line atoms of an entry prohibition. The verifier and the
-    /// decoder admit no other atom.
-    fn type_line_satisfies(
-        &self,
-        line: &TypeLine,
-        predicate: &ObjectPredicate,
-        words: &[String],
-    ) -> Result<bool, EngineFault> {
-        let registries = &self.pack.catalog().registries;
-        Ok(match predicate {
-            ObjectPredicate::All(members) => {
-                for member in members {
-                    if !self.type_line_satisfies(line, member, words)? {
-                        return Ok(false);
-                    }
-                }
-                true
-            }
-            ObjectPredicate::Any(members) => {
-                for member in members {
-                    if self.type_line_satisfies(line, member, words)? {
-                        return Ok(true);
-                    }
-                }
-                false
-            }
-            ObjectPredicate::Not(member) => !self.type_line_satisfies(line, member, words)?,
-            ObjectPredicate::CardTypes(mask) => RegionCardType::ALL
-                .into_iter()
-                .filter(|kind| kind.runtime_bit() & mask != 0)
-                .filter_map(|kind| self.pack.region_card_type_id(kind))
-                .any(|id| line.card_types.contains(&id)),
-            ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag)
-                .ok_or(EngineFault::AbilityDefinition)
-                .map(|supertype| {
-                    registries
-                        .supertypes
-                        .id_for(supertype.oracle_name())
-                        .is_some_and(|id| line.supertypes.contains(&id))
-                })?,
-            ObjectPredicate::Subtype(input) => words
-                .get(usize::from(*input))
-                .ok_or(EngineFault::AbilityDefinition)
-                .map(|word| {
-                    registries
-                        .subtypes
-                        .id_for(word)
-                        .is_some_and(|id| line.subtypes.contains(&id))
-                })?,
-            ObjectPredicate::Colors(_)
-            | ObjectPredicate::Colorless
-            | ObjectPredicate::Token
-            | ObjectPredicate::Keyword(_)
-            | ObjectPredicate::Compare { .. }
-            | ObjectPredicate::CompareInput { .. }
-            | ObjectPredicate::ControlledBy(_)
-            | ObjectPredicate::ControlledByOpponentOf(_)
-            | ObjectPredicate::OwnedBy(_)
-            | ObjectPredicate::OwnedByOpponentOf(_)
-            | ObjectPredicate::SameObject(_)
-            | ObjectPredicate::Modified
-            | ObjectPredicate::HasCounter
-            | ObjectPredicate::CounterCount { .. }
-            | ObjectPredicate::Tapped
-            | ObjectPredicate::Attacking
-            | ObjectPredicate::Blocking
-            | ObjectPredicate::State(_)
-            | ObjectPredicate::ChosenBySource { .. }
-            | ObjectPredicate::HasColorInput(_)
-            | ObjectPredicate::CardProperty(_)
-            | ObjectPredicate::HasCardNameInput(_)
-            | ObjectPredicate::AttachedTo(_)
-            | ObjectPredicate::KeywordFamily(_)
-            | ObjectPredicate::AttackingPlayer { .. }
-            | ObjectPredicate::InSet { .. }
-            | ObjectPredicate::AttachedToPlayer { .. }
-            | ObjectPredicate::HasAttached(_)
-            | ObjectPredicate::InBlockWith { .. }
-            | ObjectPredicate::PairedWith(_)
-            | ObjectPredicate::TargetsPermanent(_)
-            | ObjectPredicate::TargetsPlayer(_)
-            | ObjectPredicate::OnStack(_)
-            | ObjectPredicate::AbilityOf(_)
-            | ObjectPredicate::Shares { .. }
-            | ObjectPredicate::CastFrom { .. }
-            | ObjectPredicate::BlockRelation { .. }
-            | ObjectPredicate::CardName(_)
-            | ObjectPredicate::DamagedThisTurnBy(_)
-            | ObjectPredicate::DamagedPlayerThisTurn(_)
-            | ObjectPredicate::NonManaActivatedAbility
-            | ObjectPredicate::HasBasicLandType
-            | ObjectPredicate::ManaSpentFrom { .. } => {
-                return Err(EngineFault::AbilityDefinition);
-            }
-        })
+        Ok(self
+            .rule_player(fixed, source)?
+            .is_some_and(|you| you != player))
     }
 }

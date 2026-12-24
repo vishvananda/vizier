@@ -1184,6 +1184,9 @@ fn lower(
         ir::ObjectFilter::Any => return Ok(None),
         ir::ObjectFilter::AllOf(filters) => {
             let members = lowering.each("AllOf", filters, |lowering, filter| {
+                if stack::implied_activated_ability(filters, filter) {
+                    return Ok(None);
+                }
                 if inputs.reads.stack && stack::targets_only(filters, filter) {
                     return Ok(Some(ObjectPredicate::State(ObjectStateFact::OneTarget)));
                 }

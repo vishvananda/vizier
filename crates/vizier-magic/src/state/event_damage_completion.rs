@@ -96,12 +96,14 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                 if game != source_game {
                     return Err(EventApplyError::InvalidDamageScope);
                 }
-                if assignment
+                if let Some(damage) = assignment
                     .infect
                     .as_ref()
-                    .is_some_and(|damage| !damage.creatures_only)
+                    .filter(|damage| !damage.creatures_only)
                 {
-                    infect.player(game, player, amount)?;
+                    if !damage.spared_players.contains(&player) {
+                        infect.player(game, player, amount)?;
+                    }
                 } else {
                     super::add_damage_total(player_totals, (game, player), amount)?;
                 }
@@ -115,12 +117,14 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                 {
                     return Err(EventApplyError::InvalidDamageScope);
                 }
-                if assignment
+                if let Some(damage) = assignment
                     .infect
                     .as_ref()
-                    .is_some_and(|infect| infect.creatures.contains(&object))
+                    .filter(|damage| damage.creatures.contains(&object))
                 {
-                    infect.creature(object, amount)?;
+                    if !damage.spared_creatures.contains(&object) {
+                        infect.creature(object, amount)?;
+                    }
                 } else {
                     super::add_damage_total(object_totals, object, amount)?;
                 }

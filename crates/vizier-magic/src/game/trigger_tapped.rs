@@ -70,6 +70,11 @@ pub(super) fn state_mutation(
     if before.phased_out || before.tapped == tapped {
         return None;
     }
+    // A permanent that can't become untapped pays no cost by untapping and
+    // loses no stun counter for it.
+    if !tapped && !super::forbidden_change::can_untap(query, object) {
+        return None;
+    }
     if !tapped
         && let Some(event) = super::counter_replacement::untap_replacement(
             query,

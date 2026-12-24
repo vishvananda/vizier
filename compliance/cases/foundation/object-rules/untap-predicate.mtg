@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.object_rules.untap_predicate";
+case = "Tsabo's Web holds only a land with a nonmana activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-rules"];
+covers = ["502.3", "101.2", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = B; started_with = A; passed = [A]; }
+  card oracle "96a4e515-2b4e-4c2d-aa1a-963597484723" as $web { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b" as $vault { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  B pass priority;
+}

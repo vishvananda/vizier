@@ -235,6 +235,7 @@ pub(crate) use characteristic_effect_index::{
 };
 pub(crate) use characteristics::copiable_values_for_object;
 pub(crate) use characteristics::count_for_player;
+pub(crate) use characteristics::static_zone_of;
 pub(crate) use characteristics::vivid::colors_for_player as vivid_colors_for_player;
 pub use characteristics::*;
 pub(crate) use characteristics::{independent_grant_instance_count, static_grant_instance_count};

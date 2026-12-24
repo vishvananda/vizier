@@ -733,9 +733,24 @@ pub(super) fn decode_damage_assignment(
                     .into_iter()
                     .map(decode_entity)
                     .collect::<Result<Vec<_>, _>>()?;
+                bounded(
+                    value.spared_creatures.len(),
+                    "damage.infect.spared_creatures",
+                )?;
+                bounded(value.spared_players.len(), "damage.infect.spared_players")?;
                 Ok(crate::state::InfectDamage {
                     creatures_only: value.creatures_only,
                     creatures,
+                    spared_creatures: value
+                        .spared_creatures
+                        .into_iter()
+                        .map(decode_entity)
+                        .collect::<Result<_, _>>()?,
+                    spared_players: value
+                        .spared_players
+                        .into_iter()
+                        .map(decode_player)
+                        .collect(),
                 })
             })
             .transpose()?,

@@ -160,11 +160,14 @@ fn described_entering_permanents_state_an_entry_prohibition() {
         prohibited(&program),
         Some(vizier_rules::ProhibitedAct::EntersUntappedUnderOpponent)
     );
-    // A color is not a word of the type line.
+    // A color is a characteristic of the permanent as it would exist, and
+    // an attached object is not one yet.
     assert!(
         rule_change::described_entry(&mut Lowering::default(), &ir::ObjectFilter::Colorless)
-            .is_err()
+            .is_ok()
     );
+    let attached = ir::ObjectFilter::HasAttached(Box::new(ir::ObjectFilter::Any));
+    assert!(rule_change::described_entry(&mut Lowering::default(), &attached).is_err());
 }
 
 #[test]

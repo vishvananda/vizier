@@ -243,6 +243,29 @@ pub(super) fn hash_damage_event(hash: &mut CanonicalHasher, damage: &DamageEvent
             for object in &infect.creatures {
                 hash_object(hash, *object);
             }
+            if !infect.spared_creatures.is_empty() || !infect.spared_players.is_empty() {
+                hash.u64(u64::MAX);
+                hash.u64(
+                    infect
+                        .spared_creatures
+                        .len()
+                        .try_into()
+                        .expect("creature count"),
+                );
+                for object in &infect.spared_creatures {
+                    hash_object(hash, *object);
+                }
+                hash.u64(
+                    infect
+                        .spared_players
+                        .len()
+                        .try_into()
+                        .expect("player count"),
+                );
+                for player in &infect.spared_players {
+                    hash.u64(u64::from(player.0));
+                }
+            }
         }
         hash.u64(
             assignment
@@ -467,15 +490,17 @@ mod tests {
             Some(InfectDamage::default()),
             Some(InfectDamage {
                 creatures_only: true,
-                creatures: Vec::new(),
+                ..InfectDamage::default()
             }),
             Some(InfectDamage {
                 creatures_only: false,
                 creatures: vec![ObjectId::from_parts(2, 1)],
+                ..InfectDamage::default()
             }),
             Some(InfectDamage {
                 creatures_only: false,
                 creatures: vec![ObjectId::from_parts(3, 1)],
+                ..InfectDamage::default()
             }),
         ];
         let hashes = variants

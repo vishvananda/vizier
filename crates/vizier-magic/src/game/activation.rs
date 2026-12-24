@@ -1260,6 +1260,10 @@ impl MagicEngine {
         let request = match disposition {
             vizier_content_magic::ActivationSourceDisposition::None => return Ok(None),
             vizier_content_magic::ActivationSourceDisposition::Sacrifice => {
+                // A cost that sacrifices such a source can't be paid.
+                if !super::forbidden_change::can_sacrifice(self.rules_query(), source) {
+                    return Ok(None);
+                }
                 let owner = self.owner(source).ok_or(EngineFault::AbilityDefinition)?;
                 ZoneChangeRequest::move_to(
                     source,

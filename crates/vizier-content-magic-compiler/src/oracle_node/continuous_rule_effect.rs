@@ -86,7 +86,9 @@ pub(super) fn force_blocks(
 /// Whether the rule is a contribution or restriction of the effect, which
 /// one creation emits beside the other changes.
 pub(super) fn joins_contributions(lowering: &mut Lowering, rule: &ir::RuleChange) -> bool {
-    if super::super::rule_change::timed::restriction(lowering, rule).is_some() {
+    if super::super::rule_change::timed::prohibited_act(lowering, rule).is_some()
+        || super::super::rule_change::timed::restriction(lowering, rule).is_some()
+    {
         return true;
     }
     lowering

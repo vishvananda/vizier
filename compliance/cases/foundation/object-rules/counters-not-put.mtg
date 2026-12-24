@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.object_rules.counters_not_put";
+case = "Blightbeetle keeps +1/+1 counters off an opponent creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-rules"];
+covers = ["101.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b4cd7e4e-4b63-41a1-bfad-2840a96f84bb" as $beetle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da5a7cb8-1fa7-4b91-abd4-9e766291be63" as $strength { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $strength targeting $bears;
+}

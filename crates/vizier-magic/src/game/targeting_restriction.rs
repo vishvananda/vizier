@@ -108,10 +108,20 @@ pub(super) fn described_prevents(
             return Ok(true);
         };
         let inputs = rule
-            .words
+            .operands
             .iter()
-            .map(|word| PredicateInput::SubtypeName(word))
-            .collect::<Vec<_>>();
+            .map(|operand| match operand {
+                vizier_content_magic::RuleOperand::Word(word) => {
+                    Ok(PredicateInput::SubtypeName(word))
+                }
+                vizier_content_magic::RuleOperand::You => Ok(PredicateInput::Player(rule.you)),
+                vizier_content_magic::RuleOperand::SourcePower
+                | vizier_content_magic::RuleOperand::SourceToughness
+                | vizier_content_magic::RuleOperand::HostPower
+                | vizier_content_magic::RuleOperand::HostToughness
+                | vizier_content_magic::RuleOperand::Number(_) => Err(EngineFault::Characteristics),
+            })
+            .collect::<Result<Vec<_>, _>>()?;
         if predicate_holds(query, object, predicate, &inputs, &[]).unwrap_or(true) {
             return Ok(true);
         }

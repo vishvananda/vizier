@@ -240,6 +240,8 @@ mod exile_record;
 mod exiled_card;
 mod filter;
 #[cfg(test)]
+mod filters34_tests;
+#[cfg(test)]
 mod filter_facts_tests;
 mod filter_number;
 #[cfg(test)]
@@ -412,6 +414,8 @@ pub(crate) mod object_payments;
 mod object_refs;
 #[cfg(test)]
 mod object_refs_tests;
+#[cfg(test)]
+mod object_rules_tests;
 mod object_test;
 mod object_visits;
 mod objects;

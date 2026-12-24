@@ -8,10 +8,29 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::RestrictionKind;
+use vizier_rules::{ProhibitedAct, RestrictionKind};
 
 use super::{Rule, lower};
 use crate::oracle_node::context::Lowering;
+
+/// The act of a static prohibition that the engine also keeps on one object
+/// for a duration. Each place that asks the static rule asks the timed one.
+pub(in crate::oracle_node) fn prohibited_act(
+    lowering: &mut Lowering,
+    rule: &ir::RuleChange,
+) -> Option<ProhibitedAct> {
+    let lowered = lowering.trial(|lowering| lower(lowering, rule))?;
+    let Rule::Prohibit(act) = lowered else {
+        return None;
+    };
+    matches!(
+        act,
+        ProhibitedAct::Change(_)
+            | ProhibitedAct::ReceiveCounters(_)
+            | ProhibitedAct::KeepsCounters(_)
+    )
+    .then_some(act)
+}
 
 /// The restriction of a static rule that the engine keeps on one object for
 /// a duration, with the constants it reads. `None` for each other rule.

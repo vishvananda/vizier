@@ -21,6 +21,11 @@ pub(super) fn matches(
         return false;
     };
     amount > 0
+        && super::forbidden_change::can_receive(
+            engine.rules_query(),
+            object,
+            super::source_counter::kind_id(vizier_content_magic::CounterKind::MinusOneMinusOne),
+        )
         && engine
             .state
             .objects()

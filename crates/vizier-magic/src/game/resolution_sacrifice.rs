@@ -61,6 +61,7 @@ impl super::query::RulesQuery<'_> {
         let mut candidates = self
             .rules_objects_in(battlefield)
             .filter(|object| self.controller(*object) == Some(controller))
+            .filter(|object| super::forbidden_change::can_sacrifice(*self, *object))
             .filter(|object| {
                 (!sacrifice.exclude_source || ability.source != ObjectReference::Live(*object))
                     && (!sacrifice.source_only || ability.source == ObjectReference::Live(*object))

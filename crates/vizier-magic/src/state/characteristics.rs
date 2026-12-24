@@ -87,6 +87,7 @@ mod static_controller_scope;
 mod static_selector;
 #[path = "characteristics/static_zones.rs"]
 mod static_zones;
+pub(crate) use static_zones::zone_of as static_zone_of;
 #[path = "characteristics/turn_record.rs"]
 mod turn_record;
 pub(crate) use object_state::{

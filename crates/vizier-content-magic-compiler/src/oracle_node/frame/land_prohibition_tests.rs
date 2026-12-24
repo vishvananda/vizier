@@ -24,6 +24,7 @@ fn land_prohibitions_keep_their_distinct_restrictions() {
             panic!("expected static restriction");
         }
     }
-    let other: ir::Ability = serde_json::from_value(serde_json::json!({"kind":"CantEnter","args":{"cards":{"kind":"CardType","args":"Creature"},"from":null}})).unwrap();
+    // An entry rule about the battlefield itself names no zone to leave.
+    let other: ir::Ability = serde_json::from_value(serde_json::json!({"kind":"CantEnter","args":{"cards":{"kind":"CardType","args":"Creature"},"from":{"Shared":"Battlefield"}}})).unwrap();
     assert!(lower_ability(&mut Lowering::default(), &other).is_err());
 }

@@ -26,6 +26,10 @@ pub(super) enum PlayerAct {
     GainLife,
     LoseGame,
     WinGame,
+    /// Getting counters that are not poison counters.
+    GetCounters,
+    /// Getting poison counters.
+    GetPoisonCounters,
 }
 
 /// Whether a live rule about these players names `player`.
@@ -60,6 +64,13 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         ProhibitedAct::GainLife(players) => (act == PlayerAct::GainLife).then_some(players),
         ProhibitedAct::LoseGame(players) => (act == PlayerAct::LoseGame).then_some(players),
         ProhibitedAct::WinGame(players) => (act == PlayerAct::WinGame).then_some(players),
+        // A rule about each kind of counter covers poison counters too.
+        ProhibitedAct::GetCounters(players) => {
+            matches!(act, PlayerAct::GetCounters | PlayerAct::GetPoisonCounters).then_some(players)
+        }
+        ProhibitedAct::GetPoisonCounters(players) => {
+            (act == PlayerAct::GetPoisonCounters).then_some(players)
+        }
         ProhibitedAct::BlockAffected
         | ProhibitedAct::Block
         | ProhibitedAct::ByPlayer(_)
@@ -69,6 +80,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::UntapStep
         | ProhibitedAct::EntersUntapped
         | ProhibitedAct::EntersUntappedUnderOpponent
+        | ProhibitedAct::EntersUntappedUnderController
         | ProhibitedAct::CounterSpell(_)
         | ProhibitedAct::CastSpell(_)
         | ProhibitedAct::CastAnotherSpell(_)
@@ -92,7 +104,12 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::DeclaredAtMost(_)
         | ProhibitedAct::ReplaceCount
         | ProhibitedAct::MayExert
-        | ProhibitedAct::DemandsAttack { .. } => None,
+        | ProhibitedAct::DemandsAttack { .. }
+        | ProhibitedAct::TargetedInGraveyards
+        | ProhibitedAct::ReceiveCounters(_)
+        | ProhibitedAct::KeepsCounters(_)
+        | ProhibitedAct::HaveKeyword(_)
+        | ProhibitedAct::EnterBattlefieldFrom(_) => None,
     }
 }
 
@@ -413,6 +430,7 @@ fn cast_forbidden(
         | ProhibitedAct::UntapStep
         | ProhibitedAct::EntersUntapped
         | ProhibitedAct::EntersUntappedUnderOpponent
+        | ProhibitedAct::EntersUntappedUnderController
         | ProhibitedAct::CounterSpell(_)
         | ProhibitedAct::GainLife(_)
         | ProhibitedAct::LoseGame(_)
@@ -435,7 +453,14 @@ fn cast_forbidden(
         | ProhibitedAct::DeclaredAtMost(_)
         | ProhibitedAct::ReplaceCount
         | ProhibitedAct::MayExert
-        | ProhibitedAct::DemandsAttack { .. } => None,
+        | ProhibitedAct::DemandsAttack { .. }
+        | ProhibitedAct::TargetedInGraveyards
+        | ProhibitedAct::ReceiveCounters(_)
+        | ProhibitedAct::KeepsCounters(_)
+        | ProhibitedAct::GetCounters(_)
+        | ProhibitedAct::GetPoisonCounters(_)
+        | ProhibitedAct::HaveKeyword(_)
+        | ProhibitedAct::EnterBattlefieldFrom(_) => None,
     }
 }
 

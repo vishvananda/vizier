@@ -78,6 +78,13 @@ pub(super) fn plan(
     let Some(access) = access(query, target, mutations)? else {
         return Ok(());
     };
+    if super::object_change::prohibited(
+        query,
+        access.object,
+        vizier_rules::ObjectChange::BecomeSuspected,
+    ) {
+        return Ok(());
+    }
     let after = plan_unique(&access, SUSPECTED_DESIGNATION);
     push(access, after, mutations);
     Ok(())

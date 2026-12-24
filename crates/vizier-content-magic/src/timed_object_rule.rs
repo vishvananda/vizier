@@ -5,7 +5,7 @@
 //! that states the rule, beside one capture that names the object. The engine
 //! reads the restriction where it reads the object's static restrictions.
 
-use vizier_rules::{ObjectPredicate, Program, ProgramKind};
+use vizier_rules::{ObjectPredicate, Program, ProgramKind, ProhibitedAct};
 
 use crate::{RuleOperand, StaticOperation, StaticRestriction, decode_static_restriction};
 
@@ -36,6 +36,13 @@ pub fn decode_timed_object_rule(program: &Program) -> Option<(u16, StaticRestric
             | StaticRestriction::CantActivateAbilities
             | StaticRestriction::CantPhaseIn
             | StaticRestriction::CantPhaseOut
+            | StaticRestriction::Prohibition {
+                act: ProhibitedAct::Change(_)
+                    | ProhibitedAct::ReceiveCounters(_)
+                    | ProhibitedAct::KeepsCounters(_),
+                predicate: None,
+                ..
+            }
     )
     .then_some((capture.tag, restriction))
 }

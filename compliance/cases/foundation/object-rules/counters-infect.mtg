@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.object_rules.counters_infect";
+case = "Infect damage gives no counters to a creature that cannot have counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-rules", "combat"];
+covers = ["101.2", "702.90c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9d95d173-5c7f-4e0c-bcdc-9b90fcd7339b" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6f2f4c31-74dc-4a52-96ad-94c3d51398d1" as $keepers { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$elf] at B hold;
+  B block [$keepers -> $elf];
+}

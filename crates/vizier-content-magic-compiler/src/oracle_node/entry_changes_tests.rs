@@ -104,6 +104,5 @@ fn an_optional_entry_copy_keeps_its_condition() {
 #[test]
 fn an_entry_tapped_rule_of_a_spell_lasts_for_the_turn() {
     lowers("Instant", "Permanents enter tapped this turn.");
-    // No restriction names the permanents of the effect's controller.
-    refuses("Sorcery", "Lands you control enter tapped this turn.");
+    lowers("Sorcery", "Lands you control enter tapped this turn.");
 }

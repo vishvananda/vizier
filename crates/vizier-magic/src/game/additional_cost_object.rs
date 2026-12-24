@@ -64,7 +64,7 @@ impl MagicEngine {
                 self.sacrifice_cost_object_matches(player, subject, predicate, object)
             }
             AdditionalCostDefinition::ReturnPermanentsToHand { predicate, .. } => {
-                self.sacrifice_cost_object_matches(player, subject, predicate, object)
+                self.controlled_cost_object_matches(player, subject, predicate, object)
                     || super::super::web_slinging::can_tap_for_return(
                         self, player, subject, choices, object,
                     )

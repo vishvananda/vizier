@@ -49,28 +49,21 @@ pub(super) fn lower(
         [instruction]
             if matches!(super::modification(instruction), Some(ir::EventChange::SetTapped(true)))
     );
-    if taps
-        && lowering
-            .trial(|lowering| filter::entry_restriction(lowering, objects))
-            .is_none()
-        && let Some(program) =
-            lowering.trial(|lowering| rule_change::described_entry(lowering, objects))
-    {
-        return Ok(NodeAbility::Static(NodeStatic {
-            contribution: None,
-            effects: Vec::new(),
-            zones: None,
-            program,
-            grant: None,
-            additional_costs: Vec::new(),
-            event_body: None,
-        }));
-    }
-    let predicate = lowering.field("event", |lowering| {
-        lowering.field("objects", |lowering| {
-            filter::entry_restriction(lowering, objects)
-        })
-    });
+    let closed = lowering.trial(|lowering| filter::entry_restriction(lowering, objects));
+    let predicate = if let Some(closed) = closed {
+        Ok(closed)
+    } else {
+        let program = lowering.field("event", |lowering| {
+            lowering.field("objects", |lowering| {
+                rule_change::described_entry(lowering, objects)
+            })
+        });
+        if taps {
+            return Ok(entry_rule(program?));
+        }
+        // A change that is not tapping keeps its own refusal below.
+        program.map(|_| (None, false))
+    };
     let change = lowering.field("body", |lowering| {
         if let [instruction] = body.instructions.as_slice()
             && matches!(
@@ -101,13 +94,17 @@ pub(super) fn lower(
         ),
         (None, true) => unreachable!("an opponent predicate requires a type mask"),
     };
-    Ok(NodeAbility::Static(NodeStatic {
+    Ok(entry_rule(mechanic_cast::restriction(kind, &values)))
+}
+
+fn entry_rule(program: vizier_rules::Program) -> NodeAbility {
+    NodeAbility::Static(NodeStatic {
         contribution: None,
         effects: Vec::new(),
         zones: None,
-        program: mechanic_cast::restriction(kind, &values),
+        program,
         grant: None,
         additional_costs: Vec::new(),
         event_body: None,
-    }))
+    })
 }

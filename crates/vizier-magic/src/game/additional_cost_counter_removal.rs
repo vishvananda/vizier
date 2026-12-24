@@ -46,6 +46,9 @@ impl CounterCostRules for Rules<'_> {
             counter.runtime_tag(),
         )?;
         let kind = source_counter::kind_id(counter);
+        if !super::super::forbidden_change::can_remove(self.engine.rules_query(), *object, kind) {
+            return None;
+        }
         let current = self
             .prior
             .iter()

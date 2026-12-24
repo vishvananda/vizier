@@ -19,9 +19,12 @@ struct Rules<'a> {
 
 impl Rules<'_> {
     fn permanent(&self, object: vizier_core::ObjectId) -> bool {
-        self.engine
-            .sacrifice_cost_object_matches(self.player, self.subject, self.predicate, object)
-            && !self.engine.selected_mana_activation_disposes(object)
+        self.engine.controlled_cost_object_matches(
+            self.player,
+            self.subject,
+            self.predicate,
+            object,
+        ) && !self.engine.selected_mana_activation_disposes(object)
     }
 
     fn count(&self, pick: CounterPick) -> Option<u64> {
@@ -87,7 +90,13 @@ impl CounterCostRules for Rules<'_> {
     type Object = CounterPick;
 
     fn available(&self, pick: &CounterPick) -> Option<(CounterPick, u64)> {
-        if !self.permanent(pick.object) {
+        if !self.permanent(pick.object)
+            || !super::super::forbidden_change::can_remove(
+                self.engine.rules_query(),
+                pick.object,
+                pick.kind,
+            )
+        {
             return None;
         }
         Some((*pick, self.count(*pick)?))

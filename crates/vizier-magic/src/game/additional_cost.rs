@@ -1143,7 +1143,21 @@ impl MagicEngine {
             .is_none_or(|cost| !cost.taps_source && !cost.source_disposition.leaves_battlefield())
     }
 
+    /// A permanent that pays a sacrifice: one that a cost can name and that
+    /// no rule keeps from being sacrificed (rule 701.21a).
     fn sacrifice_cost_object_matches(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        predicate: &vizier_content_magic::TargetPredicate,
+        object: ObjectId,
+    ) -> bool {
+        self.controlled_cost_object_matches(player, subject, predicate, object)
+            && super::forbidden_change::can_sacrifice(self.rules_query(), object)
+    }
+
+    /// A permanent of the player that a cost can name.
+    pub(in crate::game) fn controlled_cost_object_matches(
         &self,
         player: PlayerId,
         subject: super::in_flight::InFlightSubject,
@@ -1176,7 +1190,7 @@ impl MagicEngine {
         predicate: &vizier_content_magic::TargetPredicate,
         object: ObjectId,
     ) -> bool {
-        self.sacrifice_cost_object_matches(player, subject, predicate, object)
+        self.controlled_cost_object_matches(player, subject, predicate, object)
             && self.state.objects().get(object).is_some_and(|state| {
                 matches!(&state.role, ObjectRole::Permanent(permanent) if !permanent.tapped)
             })

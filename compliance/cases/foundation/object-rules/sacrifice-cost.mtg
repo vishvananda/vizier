@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.object_rules.sacrifice_cost";
+case = "A creature that cannot be sacrificed cannot pay a sacrifice cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-rules"];
+covers = ["101.2", "701.21a", "602.5"];
+
+state {
+  mana A = { black: 1, blue: 1, colorless: 4, green: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c3b6e114-7bc8-4890-97d9-edbeea1f425f" as $suit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f82a4e85-526d-4456-b700-7760043a31be" as $seer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $suit ability printed 3 targeting $seer;
+  A activate $seer ability printed 1;
+}

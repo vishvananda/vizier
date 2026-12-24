@@ -520,6 +520,20 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::RuleChange) -> Lowered<R
             }
         }
         // The object that receives the rule is left out of the check.
+        // "Can't have or gain flying" (rule 613.1f).
+        ir::RuleChange::CantGainAbility(ability) => lowering.field("CantGainAbility", |lowering| {
+            let keyword = keyword::removed(lowering, ability)?;
+            let tag = u8::try_from(keyword.runtime_tag()).map_err(|_| {
+                lowering.refuse(
+                    "RuleChange",
+                    rule,
+                    NodeCapability::Engine("prohibition on gaining this keyword"),
+                )
+            })?;
+            Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::HaveKeyword(
+                tag,
+            )))
+        }),
         ir::RuleChange::TapCostUsesToughness(ir::TapPowerCost::Crew) => Ok(Rule::Prohibit(
             vizier_rules::ProhibitedAct::PaysWithToughness(vizier_rules::ToughnessPayment::Crew),
         )),
@@ -554,7 +568,6 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::RuleChange) -> Lowered<R
         | ir::RuleChange::GoadedBy(..)
         | ir::RuleChange::TapPowerBonus { .. }
         | ir::RuleChange::MayExert(..)
-        | ir::RuleChange::CantGainAbility(..)
         | ir::RuleChange::TargetableDespite { .. }
         | ir::RuleChange::AttachOnlyTo(..)
         | ir::RuleChange::BlocksOnlyIf(..)
@@ -698,27 +711,52 @@ fn prohibit(
         ir::ObjectAction::BeTargeted(filter) => {
             lowering.field("BeTargeted", |lowering| targeting(lowering, filter))
         }
+        // "This creature can't be equipped."
+        ir::ObjectAction::BeAttachedBy {
+            attachments: ir::ObjectFilter::Subtype(SubType::Equipment),
+            keep_existing: false,
+        } => Ok(change(vizier_rules::ObjectChange::BecomeEquipped)),
         ir::ObjectAction::BeAttachedBy {
             attachments,
             keep_existing,
         } => lowering.field("BeAttachedBy", |lowering| {
             aura_attachment(lowering, attachments, *keep_existing)
         }),
+        ir::ObjectAction::Sacrifice => Ok(change(vizier_rules::ObjectChange::Sacrifice)),
+        ir::ObjectAction::Untap => Ok(change(vizier_rules::ObjectChange::BecomeUntapped)),
+        ir::ObjectAction::BecomeSuspected => {
+            Ok(change(vizier_rules::ObjectChange::BecomeSuspected))
+        }
+        ir::ObjectAction::ReceiveCounters(kind) => {
+            let kind = match kind {
+                Some(kind) => Some(vocabulary::counter_kind(lowering, kind)?),
+                None => None,
+            };
+            Ok(Rule::Prohibit(
+                vizier_rules::ProhibitedAct::ReceiveCounters(kind),
+            ))
+        }
+        ir::ObjectAction::LoseCounters(kind) => {
+            let kind = vocabulary::counter_kind(lowering, kind)?;
+            Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::KeepsCounters(
+                kind,
+            )))
+        }
         ir::ObjectAction::Copy
-        | ir::ObjectAction::Untap
         | ir::ObjectAction::Regenerate
-        | ir::ObjectAction::Sacrifice
-        | ir::ObjectAction::ReceiveCounters(..)
         | ir::ObjectAction::PhaseOut
         | ir::ObjectAction::Cast
-        | ir::ObjectAction::BecomeSuspected
         | ir::ObjectAction::BeBeamedUp
         | ir::ObjectAction::ChangeControl
-        | ir::ObjectAction::LoseCounters(..)
         | ir::ObjectAction::BeAttacked
         | ir::ObjectAction::PhaseIn
         | ir::ObjectAction::BePlayed => Err(lowering.refuse(TYPE, rule, gap::prohibition(action))),
     }
+}
+
+/// A change of the affected permanent that the rule keeps from happening.
+fn change(change: vizier_rules::ObjectChange) -> Rule {
+    Rule::Prohibit(vizier_rules::ProhibitedAct::Change(change))
 }
 
 /// The stack object and, for abilities, the source of that ability are
@@ -766,11 +804,13 @@ fn targeting(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowered<Rule
             return Ok(Rule::TargetingByAbilityOf(kind));
         }
     }
-    Err(lowering.refuse(
-        "ObjectFilter",
-        filter,
-        NodeCapability::Engine("targeting restriction by this kind of origin"),
-    ))
+    // The engine reads what a spell is, not what its targets could be.
+    let gap = if matches!(filter, F::CanTargetOnly(..)) {
+        "targeting restriction by what a spell or ability can target"
+    } else {
+        "targeting restriction by this kind of origin"
+    };
+    Err(lowering.refuse("ObjectFilter", filter, NodeCapability::Engine(gap)))
 }
 
 /// Rule 303.4: the source exemption and existing-attachment policy are
@@ -1592,6 +1632,17 @@ fn combat_group(
 }
 
 impl Rule {
+    /// Whether the rule is a prohibition about the object that receives it.
+    pub(super) const fn is_of_recipient(&self) -> bool {
+        if let Self::Prohibit(act) = self {
+            act.is_of_recipient()
+        } else {
+            false
+        }
+    }
+}
+
+impl Rule {
     /// The restrictions of the rule in order, each with its operands.
     fn restrictions(self) -> Vec<(RestrictionKind, Vec<i64>)> {
         let none = |kind| vec![(kind, Vec::new())];
@@ -2271,32 +2322,37 @@ pub(super) fn described_untap(
 }
 
 /// "... enter tapped" over permanents that the shared predicate describes
-/// by their type line, and by whether an opponent controls them (rule
-/// 614.1d).
+/// (rule 614.1d). "You control" and "your opponents control" name the act; the
+/// engine asks the predicate of the permanent as it would exist on the
+/// battlefield (rule 614.12).
 pub(super) fn described_entry(
     lowering: &mut Lowering,
     filter: &ir::ObjectFilter,
 ) -> Lowered<Program> {
-    let opponents = |part: &ir::ObjectFilter| {
-        matches!(
-            part,
-            ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
-                ir::PlayerRef::AbilityController
-            ))
-        )
+    let controlled = |part: &ir::ObjectFilter| match part {
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
+            ir::PlayerRef::AbilityController,
+        )) => Some(vizier_rules::ProhibitedAct::EntersUntappedUnderOpponent),
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)) => {
+            Some(vizier_rules::ProhibitedAct::EntersUntappedUnderController)
+        }
+        _ => None,
+    };
+    let parts = match filter {
+        ir::ObjectFilter::AllOf(parts) => parts.as_slice(),
+        _ => std::slice::from_ref(filter),
     };
     let mut act = vizier_rules::ProhibitedAct::EntersUntapped;
     let mut described = filter.clone();
-    if let ir::ObjectFilter::AllOf(parts) = filter
-        && parts.iter().filter(|part| opponents(part)).count() == 1
-    {
-        act = vizier_rules::ProhibitedAct::EntersUntappedUnderOpponent;
+    if parts.iter().filter_map(controlled).count() == 1 {
+        act = parts.iter().find_map(controlled).unwrap_or(act);
         let mut rest: Vec<ir::ObjectFilter> = parts
             .iter()
-            .filter(|part| !opponents(part))
+            .filter(|part| controlled(part).is_none())
             .cloned()
             .gather();
         described = match (rest.len(), rest.pop()) {
+            (0, _) => ir::ObjectFilter::Any,
             (1, Some(only)) => only,
             (_, last) => {
                 rest.extend(last);
@@ -2304,13 +2360,43 @@ pub(super) fn described_entry(
             }
         };
     }
+    entry_program(lowering, filter, &described, act)
+}
+
+/// A rule of the entry of the cards that `described` names. `filter` is the
+/// printed filter, which a refusal names.
+pub(super) fn entry_program(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+    described: &ir::ObjectFilter,
+    act: vizier_rules::ProhibitedAct,
+) -> Lowered<Program> {
     let mut scope = Scope::default();
-    let lowered =
-        filter::lower_reading(lowering, &mut scope, filter::Reads::default(), &described)?;
+    scope.bindings.source = super::bindings::SourceBinding::Available;
+    let reads = filter::Reads {
+        source: true,
+        card_subtypes: true,
+        ..filter::Reads::default()
+    };
+    let lowered = filter::lower_reading(lowering, &mut scope, reads, described)?;
+    // Subtype words, then at most the source that "another" leaves out.
     let words = lowered
         .inputs
         .iter()
-        .all(|input| matches!(input, filter::Input::Subtype(_)));
+        .enumerate()
+        .all(|(index, input)| match input {
+            filter::Input::Subtype(_) => true,
+            filter::Input::Source => index + 1 == lowered.inputs.len(),
+            filter::Input::Controller
+            | filter::Input::Register(_)
+            | filter::Input::ChosenX
+            | filter::Input::Counted(_)
+            | filter::Input::EventPlayer
+            | filter::Input::DefendingPlayer
+            | filter::Input::ActivePlayer
+            | filter::Input::EventObject(_)
+            | filter::Input::SourceSuccessor => false,
+        });
     let supported = lowered
         .predicate
         .as_ref()
@@ -2319,7 +2405,7 @@ pub(super) fn described_entry(
         return Err(lowering.refuse(
             "ObjectFilter",
             filter,
-            NodeCapability::Engine("entry restriction that tests each permanent with a predicate"),
+            NodeCapability::Engine("entry restriction by this fact of the entering permanent"),
         ));
     }
     let inputs = filter::registers(lowering, &mut scope, lowered.inputs)?;

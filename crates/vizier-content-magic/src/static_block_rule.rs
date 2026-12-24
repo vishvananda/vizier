@@ -147,7 +147,7 @@ fn targeted(
     let operands = operands(program, reads, inputs)?;
     if operands
         .iter()
-        .any(|operand| !matches!(operand, RuleOperand::Word(_)))
+        .any(|operand| !matches!(operand, RuleOperand::Word(_) | RuleOperand::You))
         || predicate
             .is_some_and(|predicate| !crate::related_predicate_is_supported(predicate, &operands))
     {

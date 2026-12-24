@@ -146,6 +146,9 @@ pub struct InfectDamage {
     /// Wither shares infect's creature counters but leaves player damage ordinary.
     pub creatures_only: bool,
     pub creatures: Vec<ObjectId>,
+    /// Recipients that can't get the counters of this damage (rule 101.2).
+    pub spared_creatures: Vec<ObjectId>,
+    pub spared_players: Vec<PlayerId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

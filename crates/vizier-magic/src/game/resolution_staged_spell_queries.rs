@@ -207,6 +207,7 @@ pub(super) fn sacrifice_candidates(
     let mut candidates = engine
         .rules_objects_in(engine.location(ZoneKind::Battlefield, None))
         .filter(|object| engine.controller(*object) == Some(controller))
+        .filter(|object| crate::game::forbidden_change::can_sacrifice(engine, *object))
         .filter(|object| {
             crate::game::query::predicate_matches(
                 engine,

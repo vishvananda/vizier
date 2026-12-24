@@ -295,7 +295,13 @@ pub(super) fn printed_keyword_changes(
                 .static_operations(contribution.program)
                 .is_ok_and(|operations| {
                     operations.iter().any(|operation| {
-                        matches!(operation, StaticOperation::RemoveSelectedKeyword(_))
+                        matches!(
+                            operation,
+                            StaticOperation::RemoveSelectedKeyword(_)
+                                | StaticOperation::Prohibited(
+                                    vizier_rules::ProhibitedAct::HaveKeyword(_)
+                                )
+                        )
                     })
                 });
             if catalog

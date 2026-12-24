@@ -1827,7 +1827,9 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::SpendAsAny(..)
         | crate::ProhibitedAct::UntapStep
         | crate::ProhibitedAct::EntersUntapped
-        | crate::ProhibitedAct::EntersUntappedUnderOpponent => {
+        | crate::ProhibitedAct::EntersUntappedUnderOpponent
+        | crate::ProhibitedAct::EntersUntappedUnderController
+        | crate::ProhibitedAct::EnterBattlefieldFrom(_) => {
             predicate.is_some() || inputs.is_empty()
         }
         crate::ProhibitedAct::GainLife(_)
@@ -1846,7 +1848,13 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::AttackedAtMost(_)
         | crate::ProhibitedAct::DeclaredAtMost(_)
         | crate::ProhibitedAct::MayExert
-        | crate::ProhibitedAct::DemandsAttack { .. } => predicate.is_none() && inputs.is_empty(),
+        | crate::ProhibitedAct::DemandsAttack { .. }
+        | crate::ProhibitedAct::TargetedInGraveyards
+        | crate::ProhibitedAct::ReceiveCounters(_)
+        | crate::ProhibitedAct::KeepsCounters(_)
+        | crate::ProhibitedAct::GetCounters(_)
+        | crate::ProhibitedAct::GetPoisonCounters(_)
+        | crate::ProhibitedAct::HaveKeyword(_) => predicate.is_none() && inputs.is_empty(),
         crate::ProhibitedAct::ByPlayer(rule) => {
             predicate.is_some() == rule.reads_permanents()
                 && (predicate.is_some() || inputs.len() == usize::from(rule.reads_number()))

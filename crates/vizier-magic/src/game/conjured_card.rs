@@ -113,11 +113,10 @@ fn enter(
     object.role = super::actions::permanent(controller, timestamp, false);
     let tapped = tapped
         || query.entry_abilities_enter_tapped(object.id, &face.abilities, controller)?
-        || query.permanent_types_enter_tapped_with_types(controller, || {
-            query
-                .prospective_created_permanent(object)
-                .map(|current| current.type_line)
-        })?;
+        || query.enters_tapped_by_rule(
+            controller,
+            super::entry_restriction::Entrant::Created(object),
+        )?;
     if let ObjectRole::Permanent(permanent) = &mut object.role {
         permanent.set_tapped(tapped, timestamp);
     }

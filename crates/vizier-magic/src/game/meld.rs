@@ -194,12 +194,13 @@ pub(super) fn candidates(
 pub(crate) mod entry {
     //! Meld uses the combined face's ordinary entry restrictions and counters.
     use crate::game::{EngineFault, query::RulesQuery};
-    use crate::state::{ObjectRole, ObjectState};
+    use crate::state::{ObjectRole, ObjectState, ZoneChangeBatch};
     use vizier_core::ObjectId;
 
     pub(crate) fn prepare(
         query: RulesQuery<'_>,
         entering: &mut ObjectState,
+        retirement: &ZoneChangeBatch,
         exiled_front: ObjectId,
         riot_instances: u32,
     ) -> Result<(), EngineFault> {
@@ -209,22 +210,25 @@ pub(crate) mod entry {
             .ok_or(EngineFault::Characteristics)?;
         let face = card.face.face;
         let definition = card.card_definition().ok_or(EngineFault::Characteristics)?;
+        let ObjectRole::Permanent(permanent) = &entering.role else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        let controller = permanent.base_controller;
+        let tapped = query.enters_tapped_by_rule(
+            controller,
+            crate::game::entry_restriction::Entrant::Melded {
+                retirement,
+                planned: entering,
+            },
+        )? || query.intrinsic_enters_tapped_selected_face(
+            exiled_front,
+            Some(face),
+            controller,
+        )?;
         let ObjectRole::Permanent(permanent) = &mut entering.role else {
             return Err(EngineFault::InvalidResolutionEffect);
         };
-        permanent.tapped |=
-            query.permanent_types_enter_tapped_with_types(permanent.base_controller, || {
-                query
-                    .pack
-                    .catalog()
-                    .face(face)
-                    .map(|face| face.type_line.clone())
-                    .ok_or(EngineFault::Characteristics)
-            })? || query.intrinsic_enters_tapped_selected_face(
-                exiled_front,
-                Some(face),
-                permanent.base_controller,
-            )?;
+        permanent.tapped |= tapped;
         let abilities = query
             .pack
             .abilities(definition)

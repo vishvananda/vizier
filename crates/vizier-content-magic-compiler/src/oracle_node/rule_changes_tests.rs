@@ -225,8 +225,8 @@ fn a_targeted_exert_callback_is_the_exert_trigger() {
 fn a_rule_that_no_reader_states_names_the_engine_part() {
     refused(
         "Creature — Human",
-        "This creature can't have counters put on it.",
-        NodeCapability::Engine("prohibition on placing counters"),
+        "This creature can't phase out.",
+        NodeCapability::Engine("phase-out prohibition"),
     );
 }
 

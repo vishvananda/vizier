@@ -214,11 +214,10 @@ fn token_enters_tapped(
     let query = engine.rules_query();
     Ok(
         query.entry_abilities_enter_tapped(object.id, abilities, controller)?
-            || query.permanent_types_enter_tapped_with_types(controller, || {
-                query
-                    .prospective_created_permanent(object)
-                    .map(|current| current.type_line)
-            })?,
+            || query.enters_tapped_by_rule(
+                controller,
+                super::entry_restriction::Entrant::Created(object),
+            )?,
     )
 }
 

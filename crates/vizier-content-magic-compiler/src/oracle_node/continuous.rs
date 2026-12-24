@@ -152,6 +152,9 @@ pub(super) const AFFECTED: CaptureSpec = CaptureSpec {
 enum Emission {
     Contribution(ContributionKind),
     Restriction(RestrictionKind),
+    /// An act that the affected object can't take part in, as the static
+    /// ability states it.
+    Prohibition(vizier_rules::ProhibitedAct),
     GrantedStatic,
     GrantedInstance,
     /// Protection from the colors of the change's one value, a color set.
@@ -968,7 +971,9 @@ fn ordinary_object_effect(
     }
     // A timed rule is kept on captured objects. It also applies to later
     // members of a described set (rule 611.2c), which it cannot keep.
-    let timed = |c: &Change| matches!(c.kind, Emission::Restriction(_)) && c.kind != walls;
+    let timed = |c: &Change| {
+        matches!(c.kind, Emission::Restriction(_) | Emission::Prohibition(_)) && c.kind != walls
+    };
     if changes.iter().any(timed) {
         if !fixed_subjects(scope, effect) {
             return Err(lowering.refuse(
@@ -977,8 +982,11 @@ fn ordinary_object_effect(
                 NodeCapability::Engine("timed rule over a live set of objects"),
             ));
         }
-        // A restriction effect keeps no duration conditions.
-        if matches!(duration, DurationKind::WhileConditions(..)) {
+        // A restriction effect keeps no duration condition but the control
+        // of its source, which is part of the duration.
+        if let DurationKind::WhileConditions(conditions) = &duration
+            && !is_source_control(conditions)
+        {
             return Err(lowering.refuse(
                 "Duration",
                 effect.duration,
@@ -2076,6 +2084,13 @@ fn lower_change(
             })
         }
         ir::Change::Rule(rule) => {
+            if let Some(act) = super::rule_change::timed::prohibited_act(lowering, rule) {
+                return Ok(Change {
+                    kind: Emission::Prohibition(act),
+                    values: Vec::new(),
+                    constants: None,
+                });
+            }
             if let Some((kind, constants)) = super::rule_change::timed::restriction(lowering, rule)
             {
                 return Ok(Change {

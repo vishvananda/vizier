@@ -257,6 +257,26 @@ pub(super) fn cast(
     Ok(ObjectPredicate::CastFrom { zone, owner, by })
 }
 
+fn non_mana(filter: &ir::ActivationFilter) -> bool {
+    use ir::ActivationFilter as A;
+    matches!(filter, A::Not(kind) if matches!(kind.as_ref(), A::Mana))
+}
+
+/// "An activated ability that isn't a mana ability" also arrives as two
+/// members of one conjunction. "Any activated ability" then asks nothing
+/// that the other member does not (rule 605.1a).
+pub(super) fn implied_activated_ability(
+    members: &[ir::ObjectFilter],
+    member: &ir::ObjectFilter,
+) -> bool {
+    matches!(
+        member,
+        ir::ObjectFilter::HasActivatedAbility(ir::ActivationFilter::Any)
+    ) && members
+        .iter()
+        .any(|other| matches!(other, ir::ObjectFilter::HasActivatedAbility(kind) if non_mana(kind)))
+}
+
 /// "With cycling" asks a keyword of the card. The engine reads no other
 /// property of the activated abilities that an object has.
 pub(super) fn activated_ability(
@@ -266,8 +286,12 @@ pub(super) fn activated_ability(
     abilities: &ir::ActivationFilter,
 ) -> Lowered<ObjectPredicate> {
     use ir::ActivationFilter as A;
-    if let A::Not(kind) = abilities
-        && matches!(kind.as_ref(), A::Mana)
+    // "An activated ability that isn't a mana ability" is one test of one
+    // ability, which the composed form states beside "any".
+    if non_mana(abilities)
+        || matches!(abilities, A::All(parts)
+            if parts.iter().any(non_mana)
+                && parts.iter().all(|part| non_mana(part) || matches!(part, A::Any)))
     {
         return Ok(ObjectPredicate::NonManaActivatedAbility);
     }
