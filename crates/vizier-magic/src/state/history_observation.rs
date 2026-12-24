@@ -128,7 +128,20 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 HistoryObservationKind::Tallied { tally, .. } => tally.is_game_total(),
                 // The source of a damage gets its place from the facts before it.
                 HistoryObservationKind::Moved { change, .. } => change.damage.is_some(),
-                _ => false,
+                HistoryObservationKind::FriendlyTargeted { .. }
+                | HistoryObservationKind::Happened { .. }
+                | HistoryObservationKind::PermanentAcquired { .. }
+                | HistoryObservationKind::CardDiscarded { .. }
+                | HistoryObservationKind::NonlandPermanentLeft
+                | HistoryObservationKind::SpellWarped
+                | HistoryObservationKind::Damage { .. }
+                | HistoryObservationKind::CreatureDied { .. }
+                | HistoryObservationKind::Paired { .. }
+                | HistoryObservationKind::PermanentLeft { .. }
+                | HistoryObservationKind::LifeGained { .. }
+                | HistoryObservationKind::NonlandPermanentEntered { .. }
+                | HistoryObservationKind::CardsDrawn { .. }
+                | HistoryObservationKind::AbilityCostTapped { .. } => false,
             })
         {
             return Ok(None);

@@ -27,7 +27,7 @@ pub(in crate::oracle_node) fn takes(event: &ir::EventSpec, measure: &ir::History
     else {
         return false;
     };
-    if combat(kind).is_none() || role(source_kind).is_none() {
+    if combat(kind).is_err() || role(source_kind).is_none() {
         return false;
     }
     let any_source = matches!(
@@ -61,14 +61,17 @@ pub(in crate::oracle_node) fn takes(event: &ir::EventSpec, measure: &ir::History
     }
 }
 
+/// The turn history has no record of this kind of damage.
+struct NoRecord;
+
 /// Whether only combat damage counts, only other damage, or both.
-fn combat(kind: &ir::DamageKind) -> Option<Option<bool>> {
+fn combat(kind: &ir::DamageKind) -> Result<Option<bool>, NoRecord> {
     match kind {
-        ir::DamageKind::Any => Some(None),
-        ir::DamageKind::Combat => Some(Some(true)),
-        ir::DamageKind::Noncombat => Some(Some(false)),
+        ir::DamageKind::Any => Ok(None),
+        ir::DamageKind::Combat => Ok(Some(true)),
+        ir::DamageKind::Noncombat => Ok(Some(false)),
         ir::DamageKind::Excess | ir::DamageKind::ExcessNoncombat | ir::DamageKind::Prevented => {
-            None
+            Err(NoRecord)
         }
     }
 }
@@ -116,7 +119,7 @@ pub(in crate::oracle_node) fn lower(
     else {
         return Err(refused(lowering, "record of this event"));
     };
-    let (Some(combat), Some(source), Some(reduction)) =
+    let (Ok(combat), Some(source), Some(reduction)) =
         (combat(kind), role(source_kind), reduction(measure))
     else {
         return Err(refused(lowering, "record of this event"));

@@ -421,9 +421,10 @@ fn one_of_each(body: &Choice<'_>, binding: u32) -> Option<Vec<ir::ObjectSet>> {
         return None;
     };
     // "Lands they control" can name the player around the zone as well.
-    let (zone, controlled) = match body.objects {
-        ir::ObjectSet::Matching { objects, filter } => (objects.as_ref(), Some(filter)),
-        other => (other, None),
+    let (zone, controlled) = if let ir::ObjectSet::Matching { objects, filter } = body.objects {
+        (objects.as_ref(), Some(filter))
+    } else {
+        (body.objects, None)
     };
     let ir::ObjectSet::Zone {
         scope: zone @ ir::ZoneScope::Shared(ir::EventZone::Battlefield),
@@ -449,9 +450,8 @@ fn one_of_each(body: &Choice<'_>, binding: u32) -> Option<Vec<ir::ObjectSet>> {
     });
     let every = matches!(body.count, ir::Count::AsManyAsCan(ir::Expr::Constant(count))
         if usize::try_from(*count).is_ok_and(|count| count == kinds.len()));
-    if !(by_kind && every && !body.may && body.actions.is_empty())
-        || !controlled_by_visit(own, binding)
-    {
+    let only_chooses = by_kind && every && !body.may && body.actions.is_empty();
+    if !only_chooses || !controlled_by_visit(own, binding) {
         return None;
     }
     // The candidates of the choice, then those of each kind.
@@ -480,9 +480,10 @@ fn controlled_by_visit(filter: &ir::ObjectFilter, binding: u32) -> bool {
         matches!(part, ir::ObjectFilter::ControlledBy(
             ir::PlayerSet::One(ir::PlayerRef::Bound(player))) if player.0 == binding)
     };
-    match filter {
-        ir::ObjectFilter::AllOf(parts) => parts.iter().any(own),
-        other => own(other),
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.iter().any(own)
+    } else {
+        own(filter)
     }
 }
 

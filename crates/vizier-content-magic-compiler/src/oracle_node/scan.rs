@@ -29,9 +29,10 @@ pub(super) fn matches(scope: &Scope, set: &ir::ObjectSet) -> Option<Register> {
 /// or as "that card". "That card" needs a scan that stops at one card. The
 /// result is the scan and the set of those cards.
 pub(super) fn named(scope: &Scope, set: &ir::ObjectSet) -> Option<(u32, Register)> {
-    let (set, one) = match set {
-        ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) => (objects.as_ref(), true),
-        other => (other, false),
+    let (set, one) = if let ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) = set {
+        (objects.as_ref(), true)
+    } else {
+        (set, false)
     };
     let ir::ObjectSet::ExileUntilMatches(result) = set else {
         return None;

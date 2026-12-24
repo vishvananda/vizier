@@ -635,6 +635,7 @@ fn receipt_set<'a>(scope: &Scope, set: &'a ir::ObjectSet) -> Option<Named<'a>> {
     let zone = match zone {
         // A discard names its cards with no zone.
         Some(_) if discard || player.is_some() => return None,
+        None if matches!(phase, ir::ObjectPhase::Before) || discard => None,
         Some(ir::EventZone::Graveyard) => Some(RegionKind::Graveyard),
         Some(ir::EventZone::Exile) => Some(RegionKind::Exile),
         Some(ir::EventZone::Battlefield) => Some(RegionKind::Battlefield),
@@ -646,9 +647,8 @@ fn receipt_set<'a>(scope: &Scope, set: &'a ir::ObjectSet) -> Option<Named<'a>> {
             | ir::EventZone::Outside
             | ir::EventZone::Ante
             | ir::EventZone::PlanarDeck,
-        ) => return None,
-        None if matches!(phase, ir::ObjectPhase::Before) || discard => None,
-        None => return None,
+        )
+        | None => return None,
     };
     // A filter on the cards of a noted mill or exile reads them where they
     // are, which its own reader does.

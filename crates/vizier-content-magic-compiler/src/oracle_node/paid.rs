@@ -52,9 +52,11 @@ pub(super) struct Paid {
 /// The cards that a payment of this program put into exile, named as they
 /// are there (rule 400.7j): the payment and their set.
 pub(super) fn exiled(scope: &Scope, cards: &ir::ObjectSet) -> Option<(u32, Register)> {
-    let (set, alone) = match cards {
-        ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) => (objects.as_ref(), true),
-        other => (other, false),
+    let (set, alone) = if let ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) = cards
+    {
+        (objects.as_ref(), true)
+    } else {
+        (cards, false)
     };
     let ir::ObjectSet::CostObjects {
         payment: ir::PaymentRef::Resolution(result),
