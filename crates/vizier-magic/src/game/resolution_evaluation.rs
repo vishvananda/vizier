@@ -408,18 +408,19 @@ pub(super) fn is_blessing_branch(program: &vizier_rules::Program) -> bool {
 }
 
 /// Whether the program reads what an earlier instruction of it commits: the
-/// cards of a conjure, or an intensity that it can raise.
+/// cards of a conjure, an intensity that it can raise, or the turn's moves.
 pub(super) fn reads_committed(program: &vizier_rules::Program) -> bool {
-    vizier_content_magic::any_operation(&program.operations, &|operation| {
-        matches!(
-            operation,
-            vizier_rules::Operation::Query {
-                kind: vizier_rules::QueryKind::ConjuredSince
-                    | vizier_rules::QueryKind::IntensityAdded,
-                ..
-            }
-        )
-    })
+    requirements::counts_moves_after_effect(program)
+        || vizier_content_magic::any_operation(&program.operations, &|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::Query {
+                    kind: vizier_rules::QueryKind::ConjuredSince
+                        | vizier_rules::QueryKind::IntensityAdded,
+                    ..
+                }
+            )
+        })
 }
 
 /// Whether an operation in any block publishes a result that exists only

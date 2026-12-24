@@ -312,11 +312,10 @@ fn a_draw_or_discard_adds_no_cast_to_a_later_count() {
         "Legendary Creature — Human Monk",
         "At the beginning of your end step, discard your hand, then draw cards equal to the number of spells you've cast this turn.",
     );
-    // A count inside an optional branch is a named gap.
-    refuses(
+    // Inside a branch the count reads what the branch committed.
+    lowers(
         "Legendary Creature — Human Monk",
         "At the beginning of your end step, you may discard your hand. If you do, draw cards equal to the number of spells you've cast this turn.",
-        "history read after an earlier instruction",
     );
 }
 

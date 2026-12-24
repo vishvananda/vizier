@@ -682,6 +682,144 @@ pub(super) fn measures_after_effect(program: &Program) -> bool {
     walk(&program.operations, &mut false, &mut Vec::new())
 }
 
+/// CR 608.2c, 608.2i. A count of the turn's moves after an instruction that
+/// can make one reads what that instruction did, so the cursor commits it
+/// first. Every operation can make a move unless it is named here as one that
+/// cannot: staging costs time, and an early read gives a wrong number. Each
+/// block is read at most twice.
+pub(super) fn counts_moves_after_effect(program: &Program) -> bool {
+    use vizier_rules::Operation;
+
+    fn walk<'a>(operations: &'a [Operation], before: &mut Vec<&'a Operation>) -> bool {
+        operations.iter().any(|operation| match operation {
+            Operation::CountMoves { moves, .. } => before
+                .iter()
+                .any(|earlier| can_record(earlier, moves.event)),
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => {
+                let start = before.len();
+                let read = walk(then_operations, before);
+                let taken = before.split_off(start);
+                let read = read || walk(else_operations, before);
+                before.extend(taken);
+                read
+            }
+            // A later pass of a loop reads what an earlier pass did.
+            Operation::ForEach { operations, .. } => {
+                walk(operations, before) || walk(operations, before)
+            }
+            Operation::Simultaneous { operations, .. } => walk(operations, before),
+            other => {
+                before.push(other);
+                false
+            }
+        })
+    }
+
+    walk(&program.operations, &mut Vec::new())
+}
+
+/// Whether `operation` can record an event that `counted` names.
+fn can_record(operation: &vizier_rules::Operation, counted: vizier_rules::HistoryEvent) -> bool {
+    use vizier_rules::{ActionKind, HistoryEvent, HistoryZone, Operation, ProposalKind};
+
+    // No instruction declares an attacker (rule 508.4).
+    if counted == HistoryEvent::Attack {
+        return false;
+    }
+    // A spell is cast, and only a cast puts one on the stack.
+    let casts = matches!(
+        counted,
+        HistoryEvent::Move {
+            to: Some(HistoryZone::Stack),
+            ..
+        }
+    );
+    // A draw and a discard cannot make these.
+    let apart = casts
+        || matches!(
+            counted,
+            HistoryEvent::Move {
+                to: Some(HistoryZone::Battlefield),
+                ..
+            } | HistoryEvent::Creation
+                | HistoryEvent::DamageTaken
+                | HistoryEvent::Sacrifice
+        );
+    match operation {
+        Operation::ProposeEvent { kind, .. } | Operation::ProposeEventWithResult { kind, .. } => {
+            match kind {
+                ProposalKind::Damage => counted == HistoryEvent::DamageTaken,
+                ProposalKind::LifeChange
+                | ProposalKind::CounterChange
+                | ProposalKind::TapState
+                | ProposalKind::Reveal
+                | ProposalKind::RecordChosenValue => false,
+                ProposalKind::Draw | ProposalKind::Discard => !apart,
+                ProposalKind::ZoneMove
+                | ProposalKind::CreateToken
+                | ProposalKind::CreateTokenCopy
+                | ProposalKind::DestroyObjects => !casts,
+            }
+        }
+        // The kinds that are named here are the only ones that stay on the
+        // older path: a new kind of action is staged.
+        Operation::ApplyAction { kind, .. } => {
+            if *kind == ActionKind::CreateContinuousEffect {
+                false
+            } else if matches!(
+                *kind,
+                ActionKind::MayDrawCards
+                    | ActionKind::DrawThenDiscardChosen
+                    | ActionKind::DiscardHand
+                    | ActionKind::DiscardHands
+                    | ActionKind::DiscardChosen
+                    | ActionKind::DiscardRandom
+            ) {
+                !apart
+            } else {
+                !(casts
+                    && matches!(
+                        *kind,
+                        ActionKind::DestroyObject | ActionKind::DestroyObjects
+                    ))
+            }
+        }
+        operation => !matches!(
+            operation,
+            Operation::ConstInt { .. }
+                | Operation::ConstBool { .. }
+                | Operation::ConstDuration { .. }
+                | Operation::ConstSubtype { .. }
+                | Operation::LoadCapture { .. }
+                | Operation::Capture { .. }
+                | Operation::Query { .. }
+                | Operation::ResolveRegion { .. }
+                | Operation::Choose { .. }
+                | Operation::Select { .. }
+                | Operation::SelectMatching { .. }
+                | Operation::CountMoves { .. }
+                | Operation::AggregateObjects { .. }
+                | Operation::AsObjectSet { .. }
+                | Operation::AsTarget { .. }
+                | Operation::ValidateTarget { .. }
+                | Operation::CheckedSubtractFloorZero { .. }
+                | Operation::CheckedAdd { .. }
+                | Operation::CheckedSubtract { .. }
+                | Operation::CheckedMultiply { .. }
+                | Operation::CheckedDivide { .. }
+                | Operation::CheckedNegate { .. }
+                | Operation::IntegerFunction { .. }
+                | Operation::CompareInt { .. }
+                | Operation::Return
+                | Operation::Fail { .. }
+        ),
+    }
+}
+
 /// CR 404.1, 607.2a, 608.2c. A later read of the record of exiled cards, or
 /// of the top cards of a filtered graveyard, sees what an earlier move of the
 /// resolution did. The cursor commits the move before the selection runs.
@@ -731,3 +869,7 @@ pub(super) fn reads_after_move(program: &Program) -> bool {
 
     walk(&program.operations, &mut false)
 }
+
+#[cfg(test)]
+#[path = "resolution_evaluation_history_count_tests.rs"]
+mod history_count_tests;

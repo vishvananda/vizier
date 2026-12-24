@@ -905,7 +905,8 @@ fn creature_death_counts_bind_the_controller_and_all_filter_operands() {
             kind: ProposalKind::Draw,
             inputs: vec![],
         });
-        assert!(lower(&mut scope, &expr).is_err());
+        // The count of a turn includes what this resolution did before.
+        assert!(lower(&mut scope, &expr).is_ok());
     }
     for parts in [
         vec![yours.clone(), nontoken.clone()],

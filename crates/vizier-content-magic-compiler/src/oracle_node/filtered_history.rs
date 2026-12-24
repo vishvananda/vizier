@@ -47,27 +47,6 @@ pub(super) fn count(
             NodeCapability::Engine("this measure of a recorded event"),
         ));
     };
-    let casts = casts(counted.event);
-    // A read can precede the commit of an earlier instruction of this
-    // program, so no such instruction may make a counted move. No instruction
-    // declares an attacker (rule 508.4).
-    let counted_event = counted.event;
-    if counted_event != HistoryEvent::Attack
-        && !scope.emitter.reading_initial_state()
-        && !scope.emitter.top_level().is_some_and(|earlier| {
-            earlier.iter().all(|one| {
-                // A draw or a discard casts no spell.
-                moves_nothing(one, casts)
-                    || (casts || draws_and_discards_apart(counted_event)) && draws_or_discards(one)
-            })
-        })
-    {
-        return Err(lowering.refuse(
-            "Expr",
-            expr,
-            NodeCapability::Engine("history read after an earlier instruction"),
-        ));
-    }
     let refused = |lowering: &mut Lowering, gap: &'static str| {
         lowering.refuse("Expr", expr, NodeCapability::Engine(gap))
     };
@@ -503,54 +482,6 @@ pub(super) fn moves_nothing(operation: &Operation, casts: bool) -> bool {
             | Operation::IntegerFunction { .. }
             | Operation::CompareInt { .. }
     )
-}
-
-/// Whether no draw and no discard makes an event that `counted` counts. Each
-/// takes a card between a library, a hand and a graveyard or exile, so it
-/// casts no spell and puts nothing onto the battlefield.
-fn draws_and_discards_apart(counted: HistoryEvent) -> bool {
-    match counted {
-        HistoryEvent::Move { to, .. } => {
-            matches!(to, Some(HistoryZone::Stack | HistoryZone::Battlefield))
-        }
-        HistoryEvent::Creation
-        | HistoryEvent::Attack
-        | HistoryEvent::DamageTaken
-        | HistoryEvent::Sacrifice => true,
-    }
-}
-
-/// An instruction that only draws, discards or asks. One pass over the
-/// instructions.
-fn draws_or_discards(operation: &Operation) -> bool {
-    if let Operation::ProposeEvent { kind, .. } | Operation::ProposeEventWithResult { kind, .. } =
-        operation
-    {
-        return matches!(kind, ProposalKind::Draw | ProposalKind::Discard);
-    }
-    if let Operation::ApplyAction { kind, .. } = operation {
-        return matches!(
-            *kind,
-            ActionKind::MayDrawCards
-                | ActionKind::DrawThenDiscardChosen
-                | ActionKind::DiscardHand
-                | ActionKind::DiscardHands
-                | ActionKind::DiscardChosen
-                | ActionKind::DiscardRandom
-        );
-    }
-    if let Operation::If {
-        then_operations,
-        else_operations,
-        ..
-    } = operation
-    {
-        return then_operations
-            .iter()
-            .chain(else_operations)
-            .all(|one| moves_nothing(one, true) || draws_or_discards(one));
-    }
-    matches!(operation, Operation::Choose { .. })
 }
 
 fn counted(event: &ir::EventSpec) -> Option<Counted<'_>> {
