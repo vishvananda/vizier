@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 9878,
+  "selected_test_count": 9881,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -7628,6 +7628,7 @@
     "vizier_magic::game::hymn_to_tourach_tests::fixed_random_discard_copy_survives_original_caster_departure",
     "vizier_magic::game::hymn_to_tourach_tests::fixed_random_discard_is_hand_bounded_and_replays",
     "vizier_magic::game::imprint::tests::imprint_does_not_follow_an_exiled_card_into_a_new_incarnation",
+    "vizier_magic::game::in_flight::fence::tests::search_defers_resume_hash_and_mode_switch_materializes_it",
     "vizier_magic::game::in_flight::hash_tail::tests::suspended_damage_fence_distinguishes_infect_and_captured_creatures",
     "vizier_magic::game::infusion::tests::life_gain_history_survives_loss_replay_and_turn_reset",
     "vizier_magic::game::infusion::tests::life_gain_total_visits_each_history_candidate_once",
@@ -9043,9 +9044,11 @@
     "vizier_magic::state::interception_layout::tests::object_damage_prevention_owns_one_exact_object_capture",
     "vizier_magic::state::interception_layout::tests::produced_interception_layouts_reject_other_capture_shapes",
     "vizier_magic::state::merkle_hash::tests::current_hash_profile_has_a_known_answer",
+    "vizier_magic::state::merkle_hash::tests::dynamic_merkle_tree_matches_full_rebuild_across_resizes_and_updates",
     "vizier_magic::state::merkle_hash::tests::earlier_hash_profile_128_keeps_its_frozen_answer_and_is_rejected",
     "vizier_magic::state::merkle_hash::tests::earlier_hash_profile_129_keeps_its_frozen_answer_and_is_rejected",
     "vizier_magic::state::merkle_hash::tests::fixed_padding_preserves_roots_for_every_section_update",
+    "vizier_magic::state::merkle_hash::tests::immediately_previous_hash_profile_131_keeps_its_frozen_answer_and_is_rejected",
     "vizier_magic::state::merkle_hash::tests::immediately_previous_hash_profile_keeps_its_frozen_answer_and_is_rejected",
     "vizier_magic::state::merkle_hash::tests::previous_hash_profile_is_rejected",
     "vizier_magic::state::profile::tests::sessions_are_isolated_by_thread",
@@ -9889,7 +9892,7 @@
     "vizier_search::tests::partial_action_sets_and_incomplete_rules_work_are_not_hidden",
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types"
   ],
-  "selected_tests_sha256": "0a482cc6f7f9788e1574f82b7b8a017ee02c4a87bd531b7a4267f25552766c67",
+  "selected_tests_sha256": "0ed6853304f79be6d275c415c63fae7b2ad34ed9a96eb9f78c9f2f525fa17da0",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",

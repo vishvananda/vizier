@@ -134,7 +134,7 @@ fn the_bench_boards_keys_are_what_they_were() {
         | 106
         | 107
         | 108..=110
-        | 112..=131 => BENCH_BOARD_KEYS,
+        | 112..=132 => BENCH_BOARD_KEYS,
 
         111 => include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),

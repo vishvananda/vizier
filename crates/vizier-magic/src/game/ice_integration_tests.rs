@@ -242,6 +242,9 @@ fn float_one(w: &mut Witness) {
         cast_only: None,
         expires: crate::state::ManaExpiry::Never,
     }];
+    // The pool is written past the accessors, so a reused state hash must not
+    // survive the edit.
+    w.engine.state.memo_epoch.renew();
 }
 
 #[test]
