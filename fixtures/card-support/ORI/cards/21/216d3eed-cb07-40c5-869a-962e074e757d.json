@@ -6,7 +6,13 @@
     "183"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.FDN.joraga-invocation",
+    "set.FDN.joraga-invocation-one-unblocked"
+  ]
 }

@@ -6,7 +6,15 @@
     "251"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_steps.combat_damage_gains_life",
+    "foundation.shared_filters.returned_entrant_deals_damage"
+  ],
+  "set_cases": [
+    "set.SOI.sorin-grim-nemesis",
+    "set.SOI.sorin-grim-nemesis-creature",
+    "set.SOI.sorin-grim-nemesis-vampires",
+    "set.SOI.sorin-grim-nemesis-walker"
+  ]
 }

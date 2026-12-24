@@ -6,7 +6,18 @@
     "59"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.amass_zombies_creates_army",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.WAR.lazotep-plating",
+    "set.WAR.lazotep-plating-artifact",
+    "set.WAR.lazotep-plating-creature",
+    "set.WAR.lazotep-plating-later",
+    "set.WAR.lazotep-plating-partner",
+    "set.WAR.lazotep-plating-player",
+    "set.WAR.lazotep-plating-token"
+  ]
 }

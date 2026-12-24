@@ -6,7 +6,17 @@
     "8"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.partner.search",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.BBD.gorm-the-great",
+    "set.BBD.gorm-the-great-lone-blocks",
+    "set.BBD.gorm-the-great-lone-declines",
+    "set.BBD.gorm-the-great-one-of-two",
+    "set.BBD.gorm-the-great-partner",
+    "set.BBD.gorm-the-great-two-of-two"
+  ]
 }

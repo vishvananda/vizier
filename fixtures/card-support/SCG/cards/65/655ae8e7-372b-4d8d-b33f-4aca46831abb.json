@@ -6,7 +6,15 @@
     "14"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_receipt.self",
+    "foundation.events.state_trigger_waits_once"
+  ],
+  "set_cases": [
+    "set.SCG.force-bubble",
+    "set.SCG.force-bubble-end",
+    "set.SCG.force-bubble-other-end",
+    "set.SCG.force-bubble-three"
+  ]
 }

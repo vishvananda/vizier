@@ -6,7 +6,16 @@
     "795"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.CLB.goblin-spymaster",
+    "set.CLB.goblin-spymaster-others",
+    "set.CLB.goblin-spymaster-others-attack",
+    "set.CLB.goblin-spymaster-token-attacks",
+    "set.CLB.goblin-spymaster-token-must-attack"
+  ]
 }

@@ -6,7 +6,17 @@
     "90"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.ability_kinds.unleash_with_counter_cannot_block",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.RTR.chaos-imps",
+    "set.RTR.chaos-imps-block",
+    "set.RTR.chaos-imps-block-without",
+    "set.RTR.chaos-imps-flying",
+    "set.RTR.chaos-imps-flying-reach",
+    "set.RTR.chaos-imps-trample"
+  ]
 }

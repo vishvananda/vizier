@@ -6,7 +6,15 @@
     "18"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.J25.sandstorm-crasher",
+    "set.J25.sandstorm-crasher-before-end",
+    "set.J25.sandstorm-crasher-mine",
+    "set.J25.sandstorm-crasher-theirs"
+  ]
 }

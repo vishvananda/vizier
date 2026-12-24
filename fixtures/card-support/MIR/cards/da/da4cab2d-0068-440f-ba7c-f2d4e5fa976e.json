@@ -6,7 +6,18 @@
     "155"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.replacement_bodies.coin_outcome_bodies",
+    "foundation.shared_proofs.festival_only_in_an_opponents_upkeep"
+  ],
+  "set_cases": [
+    "set.MIR.aleatory",
+    "set.MIR.aleatory-after",
+    "set.MIR.aleatory-after-combat",
+    "set.MIR.aleatory-draw",
+    "set.MIR.aleatory-early",
+    "set.MIR.aleatory-endcombat",
+    "set.MIR.aleatory-lost"
+  ]
 }

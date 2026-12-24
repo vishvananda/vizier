@@ -7,7 +7,18 @@
     "336"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MSC.lockjaw-slobbering-teleporter",
+    "set.MSC.lockjaw-slobbering-teleporter-blockother",
+    "set.MSC.lockjaw-slobbering-teleporter-blockself",
+    "set.MSC.lockjaw-slobbering-teleporter-leaves",
+    "set.MSC.lockjaw-slobbering-teleporter-noblock",
+    "set.MSC.lockjaw-slobbering-teleporter-other",
+    "set.MSC.lockjaw-slobbering-teleporter-self"
+  ]
 }

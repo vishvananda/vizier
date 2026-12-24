@@ -6,7 +6,17 @@
     "1807"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.DSC.kardur-doomscourge",
+    "set.DSC.kardur-doomscourge-attacks",
+    "set.DSC.kardur-doomscourge-blocker",
+    "set.DSC.kardur-doomscourge-must-attack",
+    "set.DSC.kardur-doomscourge-three",
+    "set.DSC.kardur-doomscourge-three-back"
+  ]
 }

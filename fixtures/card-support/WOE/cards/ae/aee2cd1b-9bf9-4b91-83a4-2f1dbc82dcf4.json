@@ -7,7 +7,12 @@
     "372"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.WOE.malevolent-witchkite"
+  ]
 }

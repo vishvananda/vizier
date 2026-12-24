@@ -1,4 +1,10 @@
 {
+  "-2": {
+    "name": "Storm Crow",
+    "cost": "",
+    "type": "Token Creature — Bird",
+    "rules_text": ""
+  },
   "-1": {
     "name": "Clown Robot Token",
     "cost": "",
@@ -66,66 +72,90 @@
     "rules_text": "Choose target creature. Roll a six-sided die.\n1 — It has base toughness 1 until end of turn.\n2 — Put two -1/-1 counters on it.\n3 — Six-Sided Die deals 3 damage to it and you gain 3 life.\n4 — It gets -4/-4 until end of turn.\n5 — Destroy it.\n6 — Exile it."
   },
   "10": {
+    "name": "Attempted Murder",
+    "cost": "XBB",
+    "type": "Sorcery",
+    "rules_text": "Choose target creature. Roll X six-sided dice. For each even result, put two -1/-1 counters on that creature. For each odd result, create a 1/2 blue Bird creature token with flying named Storm Crow."
+  },
+  "11": {
+    "name": "Boing!",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Return target creature to its owner's hand, then roll a six-sided die. If the result is 3 or less, scry a number of cards equal to the result."
+  },
+  "12": {
     "name": "Overgrown Tomb",
     "cost": "",
     "type": "Land — Swamp Forest",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {B} or {G}.)"
   },
-  "11": {
+  "13": {
     "name": "Clowning Around",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Create two 1/1 white Clown Robot artifact creature tokens, then roll a six-sided die. If the result is equal to or less than the number of Robots you control, create a 1/1 white Clown Robot artifact creature token."
   },
-  "12": {
+  "14": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "13": {
+  "15": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "14": {
+  "16": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "15": {
+  "17": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "16": {
+  "18": {
     "name": "Non-Human Cannonball",
     "cost": "2R",
     "type": "Artifact Creature — Clown Robot",
     "rules_text": "When this creature dies, roll a six-sided die. If the result is 4 or less, this creature deals that much damage to you."
   },
-  "17": {
+  "19": {
+    "name": "Monoxa, Midway Manager",
+    "cost": "2BR",
+    "type": "Legendary Creature — Vampire Employee",
+    "rules_text": "Whenever you roll a 3 or higher, Monoxa gains first strike until end of turn. If the roll was 4 or higher, it gains menace until end of turn. If the roll was 5 or higher, it gains lifelink until end of turn.\n{6}: Roll a six-sided die."
+  },
+  "20": {
+    "name": "Clown Car",
+    "cost": "X",
+    "type": "Artifact — Vehicle",
+    "rules_text": "When this Vehicle enters, roll X six-sided dice. For each odd result, create a 1/1 white Clown Robot artifact creature token. For each even result, put a +1/+1 counter on this Vehicle.\nCrew 2"
+  },
+  "21": {
     "name": "One-Clown Band",
     "cost": "1R",
     "type": "Artifact Creature — Clown Robot Bard",
     "rules_text": "{2}{R}: Target Robot gets +2/+0 until end of turn."
   },
-  "18": {
+  "22": {
     "name": "Hallowed Fountain",
     "cost": "",
     "type": "Land — Plains Island",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {U}.)"
   },
-  "19": {
+  "23": {
     "name": "Temple Garden",
     "cost": "",
     "type": "Land — Forest Plains",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {G}.)"
   },
-  "20": {
+  "24": {
     "name": "Watery Grave",
     "cost": "",
     "type": "Land — Island Swamp",

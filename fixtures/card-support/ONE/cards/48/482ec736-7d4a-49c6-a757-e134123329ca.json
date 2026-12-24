@@ -8,7 +8,17 @@
     "452"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_objects.remove_one_from_target",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.ONE.evolved-spinoderm",
+    "set.ONE.evolved-spinoderm-hexproof",
+    "set.ONE.evolved-spinoderm-hexproof-partner",
+    "set.ONE.evolved-spinoderm-last",
+    "set.ONE.evolved-spinoderm-trample",
+    "set.ONE.evolved-spinoderm-two-attacks"
+  ]
 }

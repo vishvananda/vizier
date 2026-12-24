@@ -6,7 +6,15 @@
     "239"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.CLB.lurking-green-dragon",
+    "set.CLB.lurking-green-dragon-flying",
+    "set.CLB.lurking-green-dragon-flying-ok",
+    "set.CLB.lurking-green-dragon-ground"
+  ]
 }

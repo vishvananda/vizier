@@ -9,7 +9,18 @@
     "954"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_condition.dies_own_turn",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.WHO.martha-jones",
+    "set.WHO.martha-jones-block-martha",
+    "set.WHO.martha-jones-block-none",
+    "set.WHO.martha-jones-block-target",
+    "set.WHO.martha-jones-block-untargeted",
+    "set.WHO.martha-jones-other",
+    "set.WHO.martha-jones-self"
+  ]
 }

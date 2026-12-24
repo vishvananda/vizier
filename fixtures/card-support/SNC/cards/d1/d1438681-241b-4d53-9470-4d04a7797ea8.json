@@ -8,7 +8,16 @@
     "381"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.SNC.maestros-ascendancy",
+    "set.SNC.maestros-ascendancy-my-turn",
+    "set.SNC.maestros-ascendancy-single",
+    "set.SNC.maestros-ascendancy-their-turn",
+    "set.SNC.maestros-ascendancy-twice"
+  ]
 }

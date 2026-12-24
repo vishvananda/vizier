@@ -11,11 +11,25 @@
       "ruleset_hash": "f1cf1620c621453eeb99cd79e8245252e7b37a9b5112e7eb51efc5b756520efa"
     },
     {
+      "oracle_id": "3e924a35-0e08-4050-b33a-a143d2ab5aea",
+      "structured_import_hash": "a9e23f4eb1b811fe3d0ff4ac4c494fc7e40366dac6cb10ad16981a90f6a94b3d",
+      "catalog_hash": "96d4e6a24b761441dd6995bd7d9f32975a9622b59b8905bb2c55092d1db025f5",
+      "semantic_catalog_hash": "ee87d1f639acc5a1d8ca9b14ba24a4f332fa6350b885dd67668f1950eb647cc3",
+      "ruleset_hash": "e104e4218314f350bac254416630055984ce67958e32813479f47d3525f70e6a"
+    },
+    {
       "oracle_id": "cc18e782-a965-404f-96f1-348f3ed799fd",
       "structured_import_hash": "319bb788187bf74f3e782e8b9e38304a0fa2bba7ac378cad199397a31f30d3ea",
       "catalog_hash": "6bf126aa1abc859468cdb7c33832eab0d9765b889cb714d73330878fb3338184",
       "semantic_catalog_hash": "c707633ba85c9558366164e0efd8b7224452e8bef0917ede9368058f7822751c",
       "ruleset_hash": "6b654c837510512db19a1f6d26c09d0580dbec0305ee4ef242994ec11275419f"
+    },
+    {
+      "oracle_id": "cf812f1e-f48a-4375-8d2c-f6e3cb82e067",
+      "structured_import_hash": "40d1cfae9c354dca8c17ce3e8f5bbe337943cd036b2dfa687a037cf04651ae98",
+      "catalog_hash": "5afd5027d85d1d62c7fb7fc6c398bd18a99c2f84cc3778d138a718345e149e35",
+      "semantic_catalog_hash": "1781463914170cd9493300ebf465071a7b7b011fa37bb4ac537bb65ceeb3b7e9",
+      "ruleset_hash": "75eea6314665744f03c114f88b46fd22cd10f89e0c893c1f2c67d528bb4c1ce6"
     }
   ],
   "syntax": {
@@ -283,6 +297,27 @@
       },
       {
         "subject": {
+          "oracle_id": "3e924a35-0e08-4050-b33a-a143d2ab5aea",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.converted_cast.mana",
+        "carrier_hash": "96d4e6a24b761441dd6995bd7d9f32975a9622b59b8905bb2c55092d1db025f5",
+        "location": "cost.converted-cast",
+        "span": {
+          "start": 0,
+          "end": 30,
+          "text": "More Than Meets the Eye {2}{B}"
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "cc18e782-a965-404f-96f1-348f3ed799fd",
           "binding": {
             "kind": "frame",
@@ -300,6 +335,27 @@
           "start": 0,
           "end": 36,
           "text": "More Than Meets the Eye {2}{W}{U}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "cf812f1e-f48a-4375-8d2c-f6e3cb82e067",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.converted_cast.mana",
+        "carrier_hash": "5afd5027d85d1d62c7fb7fc6c398bd18a99c2f84cc3778d138a718345e149e35",
+        "location": "cost.converted-cast",
+        "span": {
+          "start": 0,
+          "end": 30,
+          "text": "More Than Meets the Eye {B}{R}"
         }
       }
     ]

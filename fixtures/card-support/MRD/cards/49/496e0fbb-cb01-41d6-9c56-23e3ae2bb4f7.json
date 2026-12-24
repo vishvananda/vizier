@@ -6,7 +6,16 @@
     "214"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_cost_rejects_unpayable_attack",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MRD.myr-prototype",
+    "set.MRD.myr-prototype-attack-paid",
+    "set.MRD.myr-prototype-attack-short",
+    "set.MRD.myr-prototype-block-paid",
+    "set.MRD.myr-prototype-block-short"
+  ]
 }

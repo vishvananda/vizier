@@ -6,7 +6,13 @@
     "125"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.M11.bloodcrazed-goblin",
+    "set.M11.bloodcrazed-goblin-self"
+  ]
 }

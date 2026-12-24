@@ -6,7 +6,16 @@
     "262"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.shared_proofs.color_prohibition_rejects_spell"
+  ],
+  "set_cases": [
+    "set.LEG.tetsuo-umezawa",
+    "set.LEG.tetsuo-umezawa-aura",
+    "set.LEG.tetsuo-umezawa-blocker",
+    "set.LEG.tetsuo-umezawa-other-host",
+    "set.LEG.tetsuo-umezawa-untapped"
+  ]
 }

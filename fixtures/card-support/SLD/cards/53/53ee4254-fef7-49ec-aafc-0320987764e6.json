@@ -6,7 +6,13 @@
     "2806"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.effects.each_player_shuffles_hand_graveyard_then_draws"
+  ],
+  "set_cases": [
+    "set.C16.kynaios-and-tiro-of-meletis",
+    "set.C16.kynaios-and-tiro-of-meletis-nonland"
+  ]
 }

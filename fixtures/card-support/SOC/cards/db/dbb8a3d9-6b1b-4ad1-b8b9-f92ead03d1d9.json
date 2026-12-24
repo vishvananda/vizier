@@ -7,7 +7,15 @@
     "74"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.granted_abilities.two_attack_grants"
+  ],
+  "set_cases": [
+    "set.SOC.coercive-impetus",
+    "set.SOC.coercive-impetus-at-controller",
+    "set.SOC.coercive-impetus-at-third",
+    "set.SOC.coercive-impetus-must-attack"
+  ]
 }

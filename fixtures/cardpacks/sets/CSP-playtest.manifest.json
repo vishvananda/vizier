@@ -1,4 +1,10 @@
 {
+  "-4": {
+    "name": "Wolf Token",
+    "cost": "",
+    "type": "Token Creature — Wolf",
+    "rules_text": ""
+  },
   "-3": {
     "name": "Marit Lage",
     "cost": "",
@@ -84,489 +90,621 @@
     "rules_text": "This artifact enters tapped.\nAs this artifact enters, choose a color.\n{T}: Add one mana of the chosen color."
   },
   "11": {
+    "name": "Grim Harvest",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Return target creature card from your graveyard to your hand.\nRecover\nRecover {2}{B}"
+  },
+  "12": {
     "name": "Simian Brawler",
     "cost": "3G",
     "type": "Creature — Ape Warrior",
     "rules_text": "Discard a land card: This creature gets +1/+1 until end of turn."
   },
-  "12": {
+  "13": {
     "name": "Orcish Bloodpainter",
     "cost": "2R",
     "type": "Creature — Orc Shaman",
     "rules_text": "{T}, Sacrifice a creature: This creature deals 1 damage to any target."
   },
-  "13": {
+  "14": {
     "name": "Adarkar Valkyrie",
     "cost": "4WW",
     "type": "Snow Creature — Angel",
     "rules_text": "Flying, Vigilance\n{T}: When target creature other than this creature dies this turn, return that card to the battlefield under your control."
   },
-  "14": {
+  "15": {
     "name": "Boreal Centaur",
     "cost": "1G",
     "type": "Snow Creature — Centaur Warrior",
     "rules_text": "{S}: This creature gets +1/+1 until end of turn. Activate only once each turn."
   },
-  "15": {
+  "16": {
+    "name": "Resize",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Target creature gets +3/+3 until end of turn.\nRecover\nRecover {1}{G}"
+  },
+  "17": {
     "name": "Balduvian Frostwaker",
     "cost": "2U",
     "type": "Creature — Human Wizard",
     "rules_text": "{U}, {T}: Target snow land becomes a 2/2 blue Elemental creature with flying. It's still a land."
   },
-  "16": {
+  "18": {
+    "name": "Brooding Saurian",
+    "cost": "2GG",
+    "type": "Creature — Lizard",
+    "rules_text": "At the beginning of each end step, each player gains control of all nontoken permanents they own."
+  },
+  "19": {
     "name": "Boreal Druid",
     "cost": "G",
     "type": "Snow Creature — Elf Druid",
     "rules_text": "{T}: Add {C}."
   },
-  "17": {
+  "20": {
     "name": "Into the North",
     "cost": "1G",
     "type": "Sorcery",
     "rules_text": "Search your library for a snow land card, put it onto the battlefield tapped, then shuffle."
   },
-  "18": {
+  "21": {
+    "name": "Icefall",
+    "cost": "2RR",
+    "type": "Sorcery",
+    "rules_text": "Destroy target artifact or land.\nRecover\nRecover {R}{R}"
+  },
+  "22": {
     "name": "Disciple of Tevesh Szat",
     "cost": "2BB",
     "type": "Creature — Human Cleric",
     "rules_text": "{T}: Target creature gets -1/-1 until end of turn.\n{4}{B}{B}, {T}, Sacrifice this creature: Target creature gets -6/-6 until end of turn."
   },
-  "19": {
+  "23": {
     "name": "Jötun Owl Keeper",
     "cost": "2W",
     "type": "Creature — Giant",
     "rules_text": "Cumulative upkeep {W} or {U}\nWhen this creature dies, create a 1/1 white Bird creature token with flying for each age counter on it."
   },
-  "20": {
+  "24": {
+    "name": "Rimefeather Owl",
+    "cost": "5UU",
+    "type": "Snow Creature — Bird",
+    "rules_text": "Flying\nRimefeather Owl's power and toughness are each equal to the number of snow permanents on the battlefield.\n{1}{S}: Put an ice counter on target permanent.\nPermanents with ice counters on them are snow."
+  },
+  "25": {
     "name": "Ronom Unicorn",
     "cost": "1W",
     "type": "Creature — Unicorn",
     "rules_text": "Sacrifice this creature: Destroy target enchantment."
   },
-  "21": {
+  "26": {
     "name": "Goblin Furrier",
     "cost": "1R",
     "type": "Creature — Goblin Warrior",
     "rules_text": "Prevent all damage that this creature would deal to snow creatures."
   },
-  "22": {
+  "27": {
+    "name": "Rimescale Dragon",
+    "cost": "5RR",
+    "type": "Snow Creature — Dragon",
+    "rules_text": "Flying\n{2}{S}: Tap target creature and put an ice counter on it.\nCreatures with ice counters on them don't untap during their controllers' untap steps."
+  },
+  "28": {
     "name": "Gristle Grinner",
     "cost": "4B",
     "type": "Creature — Zombie",
     "rules_text": "Whenever a creature dies, this creature gets +2/+2 until end of turn."
   },
-  "23": {
+  "29": {
     "name": "Krovikan Scoundrel",
     "cost": "1B",
     "type": "Creature — Human Rogue",
     "rules_text": ""
   },
-  "24": {
+  "30": {
     "name": "Gelid Shackles",
     "cost": "W",
     "type": "Snow Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't block, and its activated abilities can't be activated.\n{S}: Enchanted creature gains defender until end of turn."
   },
-  "25": {
+  "31": {
     "name": "Rune Snag",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Counter target spell unless its controller pays {2} plus an additional {2} for each card named Rune Snag in each graveyard."
   },
-  "26": {
+  "32": {
     "name": "Krovikan Whispers",
     "cost": "3U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nCumulative upkeep {U} or {B}\nYou control enchanted creature.\nWhen this Aura is put into a graveyard from the battlefield, you lose 2 life for each age counter on it."
   },
-  "27": {
+  "33": {
     "name": "Ursine Fylgja",
     "cost": "4W",
     "type": "Creature — Spirit Bear",
     "rules_text": "This creature enters with four healing counters on it.\nRemove a healing counter from this creature: Prevent the next 1 damage that would be dealt to this creature this turn.\n{2}{W}: Put a healing counter on this creature."
   },
-  "28": {
+  "34": {
     "name": "Heidar, Rimewind Master",
     "cost": "4U",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "{2}, {T}: Return target permanent to its owner's hand. Activate only if you control four or more snow permanents."
   },
-  "29": {
+  "35": {
     "name": "Snow-Covered Island",
     "cost": "",
     "type": "Basic Snow Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "30": {
+  "36": {
     "name": "Garza Zol, Plague Queen",
     "cost": "4UBR",
     "type": "Legendary Creature — Vampire Noble",
     "rules_text": "Flying, Haste\nWhenever a creature dealt damage by Garza Zol this turn dies, put a +1/+1 counter on Garza Zol.\nWhenever Garza Zol deals combat damage to a player, you may draw a card."
   },
-  "31": {
+  "37": {
+    "name": "Sun's Bounty",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "You gain 4 life.\nRecover\nRecover {1}{W}"
+  },
+  "38": {
     "name": "Gutless Ghoul",
     "cost": "2B",
     "type": "Snow Creature — Zombie",
     "rules_text": "{1}, Sacrifice a creature: You gain 2 life."
   },
-  "32": {
+  "39": {
     "name": "Snow-Covered Forest",
     "cost": "",
     "type": "Basic Snow Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "33": {
+  "40": {
     "name": "Mishra's Bauble",
     "cost": "0",
     "type": "Artifact",
     "rules_text": "{T}, Sacrifice this artifact: Look at the top card of target player's library. Draw a card at the beginning of the next turn's upkeep."
   },
-  "34": {
+  "41": {
     "name": "Squall Drifter",
     "cost": "1W",
     "type": "Snow Creature — Elemental",
     "rules_text": "Flying\n{W}, {T}: Tap target creature."
   },
-  "35": {
+  "42": {
     "name": "Arctic Nishoba",
     "cost": "5G",
     "type": "Creature — Cat Warrior",
     "rules_text": "Trample\nCumulative upkeep {G} or {W}\nWhen this creature dies, you gain 2 life for each age counter on it."
   },
-  "36": {
+  "43": {
     "name": "Highland Weald",
     "cost": "",
     "type": "Snow Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {G}."
   },
-  "37": {
+  "44": {
+    "name": "Krovikan Mist",
+    "cost": "1U",
+    "type": "Creature — Illusion",
+    "rules_text": "Flying\nKrovikan Mist's power and toughness are each equal to the number of Illusions on the battlefield."
+  },
+  "45": {
     "name": "Feast of Flesh",
     "cost": "B",
     "type": "Sorcery",
     "rules_text": "Feast of Flesh deals X damage to target creature and you gain X life, where X is 1 plus the number of cards named Feast of Flesh in all graveyards."
   },
-  "38": {
+  "46": {
     "name": "Frozen Solid",
     "cost": "1UU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature doesn't untap during its controller's untap step.\nWhen enchanted creature is dealt damage, destroy it."
   },
-  "39": {
+  "47": {
     "name": "Lovisa Coldeyes",
     "cost": "3RR",
     "type": "Legendary Creature — Human",
     "rules_text": "Each creature that's a Barbarian, a Warrior, or a Berserker gets +2/+2 and has haste."
   },
-  "40": {
+  "48": {
     "name": "Tresserhorn Sinks",
     "cost": "",
     "type": "Snow Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {R}."
   },
-  "41": {
+  "49": {
     "name": "Frost Marsh",
     "cost": "",
     "type": "Snow Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U} or {B}."
   },
-  "42": {
+  "50": {
     "name": "Steam Spitter",
     "cost": "4G",
     "type": "Creature — Spider",
     "rules_text": "Reach\n{R}: This creature gets +1/+0 until end of turn."
   },
-  "43": {
+  "51": {
     "name": "Cryoclasm",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "Destroy target Plains or Island. Cryoclasm deals 3 damage to that land's controller."
   },
-  "44": {
+  "52": {
     "name": "Diamond Faerie",
     "cost": "2GWU",
     "type": "Snow Creature — Faerie",
     "rules_text": "Flying\n{1}{S}: Snow creatures you control get +1/+1 until end of turn."
   },
-  "45": {
+  "53": {
     "name": "Kjeldoran Outrider",
     "cost": "1W",
     "type": "Creature — Human Soldier",
     "rules_text": "{W}: This creature gets +0/+1 until end of turn."
   },
-  "46": {
+  "54": {
     "name": "Mouth of Ronom",
     "cost": "",
     "type": "Snow Land",
     "rules_text": "{T}: Add {C}.\n{4}{S}, {T}, Sacrifice this land: It deals 4 damage to target creature."
   },
-  "47": {
+  "55": {
     "name": "Phyrexian Ironfoot",
     "cost": "3",
     "type": "Snow Artifact Creature — Phyrexian Construct",
     "rules_text": "This creature doesn't untap during your untap step.\n{1}{S}: Untap this creature."
   },
-  "48": {
+  "56": {
     "name": "Arctic Flats",
     "cost": "",
     "type": "Snow Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {W}."
   },
-  "49": {
+  "57": {
     "name": "Goblin Rimerunner",
     "cost": "2R",
     "type": "Snow Creature — Goblin Warrior",
     "rules_text": "{T}: Target creature can't block this turn.\n{S}: This creature gains haste until end of turn."
   },
-  "50": {
+  "58": {
     "name": "Mystic Melting",
     "cost": "3G",
     "type": "Instant",
     "rules_text": "Destroy target artifact or enchantment.\nDraw a card at the beginning of the next turn's upkeep."
   },
-  "51": {
+  "59": {
     "name": "Boreal Griffin",
     "cost": "3WW",
     "type": "Snow Creature — Griffin",
     "rules_text": "Flying\n{S}: This creature gains first strike until end of turn."
   },
-  "52": {
+  "60": {
+    "name": "Ohran Viper",
+    "cost": "1GG",
+    "type": "Snow Creature — Snake",
+    "rules_text": "Whenever this creature deals combat damage to a creature, destroy that creature at end of combat.\nWhenever this creature deals combat damage to a player, you may draw a card."
+  },
+  "61": {
     "name": "Zombie Musher",
     "cost": "3B",
     "type": "Snow Creature — Zombie",
     "rules_text": "Snow landwalk\n{S}: Regenerate this creature."
   },
-  "53": {
+  "62": {
     "name": "Rite of Flame",
     "cost": "R",
     "type": "Sorcery",
     "rules_text": "Add {R}{R}, then add {R} for each card named Rite of Flame in each graveyard."
   },
-  "54": {
+  "63": {
+    "name": "Sound the Call",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Create a 1/1 green Wolf creature token. It has \"This token gets +1/+1 for each card named Sound the Call in each graveyard.\""
+  },
+  "64": {
+    "name": "Thermal Flux",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Target nonsnow permanent becomes snow until end of turn.\n• Target snow permanent isn't snow until end of turn.\nDraw a card at the beginning of the next turn's upkeep."
+  },
+  "65": {
     "name": "Perilous Research",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Draw two cards, then sacrifice a permanent."
   },
-  "55": {
+  "66": {
     "name": "Sek'Kuar, Deathkeeper",
     "cost": "2BRG",
     "type": "Legendary Creature — Orc Shaman",
     "rules_text": "Whenever another nontoken creature you control dies, create a 3/1 black and red Graveborn creature token with haste."
   },
-  "56": {
+  "67": {
     "name": "Kjeldoran Javelineer",
     "cost": "W",
     "type": "Creature — Human Soldier",
     "rules_text": "Cumulative upkeep {1}\n{T}: This creature deals damage equal to the number of age counters on it to target attacking or blocking creature."
   },
-  "57": {
+  "68": {
     "name": "White Shield Crusader",
     "cost": "WW",
     "type": "Creature — Human Knight",
     "rules_text": "Protection from black\n{W}: This creature gains flying until end of turn.\n{W}{W}: This creature gets +1/+0 until end of turn."
   },
-  "58": {
+  "69": {
     "name": "Frost Raptor",
     "cost": "2U",
     "type": "Snow Creature — Bird",
     "rules_text": "Flying\n{S}{S}: This creature gains shroud until end of turn."
   },
-  "59": {
+  "70": {
+    "name": "Martyr of Bones",
+    "cost": "B",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{1}, Reveal X black cards from your hand, Sacrifice this creature: Exile up to X target cards from a single graveyard."
+  },
+  "71": {
     "name": "Snow-Covered Plains",
     "cost": "",
     "type": "Basic Snow Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "60": {
+  "72": {
     "name": "Aurochs Herd",
     "cost": "5G",
     "type": "Creature — Aurochs",
     "rules_text": "Trample\nWhen this creature enters, you may search your library for an Aurochs card, reveal it, put it into your hand, then shuffle.\nWhenever this creature attacks, it gets +1/+0 until end of turn for each other attacking Aurochs."
   },
-  "61": {
+  "73": {
     "name": "Greater Stone Spirit",
     "cost": "4RR",
     "type": "Creature — Elemental Spirit",
     "rules_text": "This creature can't be blocked by creatures with flying.\n{2}{R}: Until end of turn, target creature gets +0/+2 and gains \"{R}: This creature gets +1/+0 until end of turn.\""
   },
-  "62": {
+  "74": {
+    "name": "Rimehorn Aurochs",
+    "cost": "4G",
+    "type": "Snow Creature — Aurochs",
+    "rules_text": "Trample\nWhenever this creature attacks, it gets +1/+0 until end of turn for each other attacking Aurochs.\n{2}{S}: Target creature blocks target creature this turn if able."
+  },
+  "75": {
     "name": "Kjeldoran Gargoyle",
     "cost": "5W",
     "type": "Creature — Gargoyle",
     "rules_text": "Flying, First strike\nWhenever this creature deals damage, you gain that much life."
   },
-  "63": {
+  "76": {
     "name": "Chill to the Bone",
     "cost": "3B",
     "type": "Instant",
     "rules_text": "Destroy target nonsnow creature."
   },
-  "64": {
+  "77": {
     "name": "Soul Spike",
     "cost": "5BB",
     "type": "Instant",
     "rules_text": "You may exile two black cards from your hand rather than pay this spell's mana cost.\nSoul Spike deals 4 damage to any target and you gain 4 life."
   },
-  "65": {
+  "78": {
     "name": "Drelnoch",
     "cost": "4U",
     "type": "Creature — Yeti Mutant",
     "rules_text": "Whenever this creature becomes blocked, you may draw two cards."
   },
-  "66": {
+  "79": {
     "name": "Woolly Razorback",
     "cost": "2WW",
     "type": "Creature — Boar Beast",
     "rules_text": "This creature enters with three ice counters on it.\nAs long as this creature has an ice counter on it, prevent all combat damage it would deal and it has defender.\nWhenever this creature blocks, remove an ice counter from it."
   },
-  "67": {
+  "80": {
+    "name": "Deepfire Elemental",
+    "cost": "4BR",
+    "type": "Creature — Elemental",
+    "rules_text": "{X}{X}{1}: Destroy target artifact or creature with mana value X."
+  },
+  "81": {
     "name": "Thermopod",
     "cost": "4R",
     "type": "Snow Creature — Slug",
     "rules_text": "{S}: This creature gains haste until end of turn.\nSacrifice a creature: Add {R}."
   },
-  "68": {
+  "82": {
     "name": "Fury of the Horde",
     "cost": "5RR",
     "type": "Sorcery",
     "rules_text": "You may exile two red cards from your hand rather than pay this spell's mana cost.\nUntap all creatures that attacked this turn. After this main phase, there is an additional combat phase followed by an additional main phase."
   },
-  "69": {
+  "83": {
     "name": "Dark Depths",
     "cost": "",
     "type": "Legendary Snow Land",
     "rules_text": "Dark Depths enters with ten ice counters on it.\n{3}: Remove an ice counter from Dark Depths.\nWhen Dark Depths has no ice counters on it, sacrifice it. If you do, create Marit Lage, a legendary 20/20 black Avatar creature token with flying and indestructible."
   },
-  "70": {
+  "84": {
     "name": "Snow-Covered Mountain",
     "cost": "",
     "type": "Basic Snow Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "71": {
+  "85": {
     "name": "Karplusan Wolverine",
     "cost": "R",
     "type": "Snow Creature — Wolverine Beast",
     "rules_text": "Whenever this creature becomes blocked, you may have it deal 1 damage to any target."
   },
-  "72": {
+  "86": {
     "name": "Deathmark",
     "cost": "B",
     "type": "Sorcery",
     "rules_text": "Destroy target green or white creature."
   },
-  "73": {
+  "87": {
     "name": "Phyrexian Etchings",
     "cost": "BBB",
     "type": "Enchantment",
     "rules_text": "Cumulative upkeep {B}\nAt the beginning of your end step, draw a card for each age counter on this enchantment.\nWhen this enchantment is put into a graveyard from the battlefield, you lose 2 life for each age counter on it."
   },
-  "74": {
+  "88": {
     "name": "Rimebound Dead",
     "cost": "B",
     "type": "Snow Creature — Skeleton",
     "rules_text": "{S}: Regenerate this creature."
   },
-  "75": {
+  "89": {
     "name": "Lightning Serpent",
     "cost": "XR",
     "type": "Creature — Elemental Serpent",
     "rules_text": "Trample, Haste\nThis creature enters with X +1/+0 counters on it.\nAt the beginning of the end step, sacrifice this creature."
   },
-  "76": {
+  "90": {
     "name": "Ronom Hulk",
     "cost": "4G",
     "type": "Creature — Beast",
     "rules_text": "Protection from snow\nCumulative upkeep {1}"
   },
-  "77": {
+  "91": {
     "name": "Zur the Enchanter",
     "cost": "1WUB",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "Flying\nWhenever Zur attacks, you may search your library for an enchantment card with mana value 3 or less, put it onto the battlefield, then shuffle."
   },
-  "78": {
+  "92": {
     "name": "Swift Maneuver",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Prevent the next 2 damage that would be dealt to any target this turn.\nDraw a card at the beginning of the next turn's upkeep."
   },
-  "79": {
+  "93": {
+    "name": "Freyalise's Radiance",
+    "cost": "1G",
+    "type": "Enchantment",
+    "rules_text": "Cumulative upkeep {2}\nSnow permanents don't untap during their controllers' untap steps."
+  },
+  "94": {
     "name": "Rime Transfusion",
     "cost": "1B",
     "type": "Snow Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+1 and has \"{S}: This creature can't be blocked this turn except by snow creatures.\""
   },
-  "80": {
+  "95": {
     "name": "Snow-Covered Swamp",
     "cost": "",
     "type": "Basic Snow Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "81": {
+  "96": {
     "name": "Adarkar Windform",
     "cost": "4U",
     "type": "Snow Creature — Illusion",
     "rules_text": "Flying\n{1}{S}: Target creature loses flying until end of turn."
   },
-  "82": {
+  "97": {
     "name": "Tresserhorn Skyknight",
     "cost": "5BB",
     "type": "Creature — Zombie Knight",
     "rules_text": "Flying\nPrevent all damage that would be dealt to this creature by creatures with first strike."
   },
-  "83": {
+  "98": {
     "name": "Phobian Phantasm",
     "cost": "1BB",
     "type": "Creature — Illusion",
     "rules_text": "Flying, Fear\nCumulative upkeep {B}"
   },
-  "84": {
+  "99": {
     "name": "Kjeldoran War Cry",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Creatures you control get +X/+X until end of turn, where X is 1 plus the number of cards named Kjeldoran War Cry in all graveyards."
   },
-  "85": {
+  "100": {
     "name": "Ohran Yeti",
     "cost": "3R",
     "type": "Snow Creature — Yeti",
     "rules_text": "{2}{S}: Target snow creature gains first strike until end of turn."
   },
-  "86": {
+  "101": {
+    "name": "Stalking Yeti",
+    "cost": "2RR",
+    "type": "Snow Creature — Yeti",
+    "rules_text": "When this creature enters, if it's on the battlefield, it deals damage equal to its power to target creature an opponent controls and that creature deals damage equal to its power to this creature.\n{2}{S}: Return this creature to its owner's hand. Activate only as a sorcery."
+  },
+  "102": {
     "name": "Glacial Plating",
     "cost": "2WW",
     "type": "Snow Enchantment — Aura",
     "rules_text": "Enchant creature\nCumulative upkeep {S}\nEnchanted creature gets +3/+3 for each age counter on this Aura."
   },
-  "87": {
+  "103": {
     "name": "Survivor of the Unseen",
     "cost": "2U",
     "type": "Creature — Human Wizard",
     "rules_text": "Cumulative upkeep {2}\n{T}: Draw two cards, then put a card from your hand on top of your library."
   },
-  "88": {
+  "104": {
+    "name": "Flashfreeze",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target red or green spell."
+  },
+  "105": {
     "name": "Bull Aurochs",
     "cost": "1G",
     "type": "Creature — Aurochs",
     "rules_text": "Trample\nWhenever this creature attacks, it gets +1/+0 until end of turn for each other attacking Aurochs."
   },
-  "89": {
+  "106": {
+    "name": "Martyr of Sands",
+    "cost": "W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "{1}, Reveal X white cards from your hand, Sacrifice this creature: You gain three times X life."
+  },
+  "107": {
+    "name": "Karplusan Strider",
+    "cost": "3G",
+    "type": "Creature — Yeti",
+    "rules_text": "This creature can't be the target of blue or black spells."
+  },
+  "108": {
     "name": "Phyrexian Snowcrusher",
     "cost": "6",
     "type": "Snow Artifact Creature — Phyrexian Juggernaut",
     "rules_text": "This creature attacks each combat if able.\n{1}{S}: This creature gets +1/+0 until end of turn."
   },
-  "90": {
+  "109": {
     "name": "Earthen Goo",
     "cost": "2R",
     "type": "Creature — Ooze",
     "rules_text": "Trample\nCumulative upkeep {R} or {G}\nThis creature gets +1/+1 for each age counter on it."
   },
-  "91": {
+  "110": {
     "name": "Rimewind Taskmage",
     "cost": "1U",
     "type": "Creature — Human Wizard",
     "rules_text": "{1}, {T}: You may tap or untap target permanent. Activate only if you control four or more snow permanents."
+  },
+  "111": {
+    "name": "Controvert",
+    "cost": "2UU",
+    "type": "Instant",
+    "rules_text": "Counter target spell.\nRecover\nRecover {2}{U}{U}"
+  },
+  "112": {
+    "name": "Krovikan Rot",
+    "cost": "2B",
+    "type": "Instant",
+    "rules_text": "Destroy target creature with power 2 or less.\nRecover\nRecover {1}{B}{B}"
+  },
+  "113": {
+    "name": "Ronom Serpent",
+    "cost": "5U",
+    "type": "Snow Creature — Serpent",
+    "rules_text": "This creature can't attack unless defending player controls a snow land.\nWhen you control no snow lands, sacrifice this creature."
   }
 }

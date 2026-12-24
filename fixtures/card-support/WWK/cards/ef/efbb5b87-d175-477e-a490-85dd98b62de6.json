@@ -6,7 +6,17 @@
     "100"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.WWK.feral-contest",
+    "set.WWK.feral-contest-allowed",
+    "set.WWK.feral-contest-other",
+    "set.WWK.feral-contest-refused",
+    "set.WWK.feral-contest-same",
+    "set.WWK.feral-contest-theirs"
+  ]
 }

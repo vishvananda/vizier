@@ -6,7 +6,16 @@
     "23"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.WOE.the-princess-takes-flight",
+    "set.WOE.the-princess-takes-flight-block",
+    "set.WOE.the-princess-takes-flight-noblock",
+    "set.WOE.the-princess-takes-flight-own",
+    "set.WOE.the-princess-takes-flight-theirs"
+  ]
 }

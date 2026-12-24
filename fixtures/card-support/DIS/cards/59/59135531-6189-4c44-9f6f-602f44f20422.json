@@ -6,7 +6,13 @@
     "40"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocker_hits_twice",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.DIS.crypt-champion",
+    "set.DIS.crypt-champion-no-red"
+  ]
 }

@@ -6,7 +6,18 @@
     "107"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.shared_proofs.granted_intimidate_stops_another_color"
+  ],
+  "set_cases": [
+    "set.C15.vow-of-malice",
+    "set.C15.vow-of-malice-no-attack",
+    "set.C15.vow-of-malice-no-attack-partner",
+    "set.C15.vow-of-malice-no-walker",
+    "set.C15.vow-of-malice-no-walker-partner",
+    "set.C15.vow-of-malice-white",
+    "set.C15.vow-of-malice-white-partner"
+  ]
 }

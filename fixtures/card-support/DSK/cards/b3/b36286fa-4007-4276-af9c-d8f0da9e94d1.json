@@ -7,7 +7,20 @@
     "342"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.DSK.restricted-office",
+    "set.DSK.restricted-office-destroy",
+    "set.DSK.restricted-office-hall-artifact",
+    "set.DSK.restricted-office-hall-creature",
+    "set.DSK.restricted-office-hall-room",
+    "set.DSK.restricted-office-hall-theirs",
+    "set.DSK.restricted-office-locked-hall",
+    "set.DSK.restricted-office-unlock-office",
+    "set.DSK.restricted-office-unlocked-hexproof"
+  ]
 }

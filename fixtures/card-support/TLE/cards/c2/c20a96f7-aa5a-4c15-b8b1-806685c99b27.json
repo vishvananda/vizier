@@ -6,7 +6,15 @@
     "163"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.self_cost_condition.creature_died",
+    "foundation.stack_copies.retarget_spell_to_chosen"
+  ],
+  "set_cases": [
+    "set.TLE.bolt-bend",
+    "set.TLE.bolt-bend-ability",
+    "set.TLE.bolt-bend-big",
+    "set.TLE.bolt-bend-small"
+  ]
 }

@@ -9,7 +9,17 @@
     "565"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.FIN.stiltzkin-moogle-merchant",
+    "set.FIN.stiltzkin-moogle-merchant-lifelink",
+    "set.FIN.stiltzkin-moogle-merchant-mine",
+    "set.FIN.stiltzkin-moogle-merchant-nodraw",
+    "set.FIN.stiltzkin-moogle-merchant-self",
+    "set.FIN.stiltzkin-moogle-merchant-theirs"
+  ]
 }

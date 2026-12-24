@@ -7,7 +7,14 @@
     "680"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage.entry_excludes_its_own_source",
+    "foundation.effects.collect_evidence_activated_source_upgrade"
+  ],
+  "set_cases": [
+    "set.CMR.kamahl-s-will",
+    "set.CMR.kamahl-s-will-commander",
+    "set.CMR.kamahl-s-will-nocommander"
+  ]
 }

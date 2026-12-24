@@ -8,7 +8,18 @@
     "184"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.ACR.what-must-be-done",
+    "set.ACR.what-must-be-done-artifact",
+    "set.ACR.what-must-be-done-creature",
+    "set.ACR.what-must-be-done-legend",
+    "set.ACR.what-must-be-done-plain",
+    "set.ACR.what-must-be-done-saga",
+    "set.ACR.what-must-be-done-theirs"
+  ]
 }

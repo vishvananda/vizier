@@ -6,7 +6,15 @@
     "89"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.C15.patagia-viper",
+    "set.C15.patagia-viper-flying",
+    "set.C15.patagia-viper-flying-legal",
+    "set.C15.patagia-viper-no-blue"
+  ]
 }

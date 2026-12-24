@@ -7,7 +7,15 @@
     "316"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.MSC.midnight-angel-armor",
+    "set.MSC.midnight-angel-armor-equip",
+    "set.MSC.midnight-angel-armor-flying-allowed",
+    "set.MSC.midnight-angel-armor-flying-refused"
+  ]
 }

@@ -1,56 +1,68 @@
 {
-  "-9": {
+  "-11": {
     "name": "Wolf Token",
     "cost": "",
     "type": "Token Creature — Wolf",
     "rules_text": ""
   },
-  "-8": {
+  "-10": {
     "name": "Treasure Token",
     "cost": "",
     "type": "Token Artifact — Treasure",
     "rules_text": ""
   },
-  "-7": {
+  "-9": {
     "name": "Stone Boulder",
     "cost": "",
     "type": "Token Artifact Creature — Wall",
     "rules_text": ""
   },
-  "-6": {
+  "-8": {
     "name": "Human Soldier Token",
     "cost": "",
     "type": "Token Creature — Human Soldier",
     "rules_text": ""
   },
-  "-5": {
+  "-7": {
     "name": "Goblin Army Token",
     "cost": "",
     "type": "Token Creature — Army Goblin",
     "rules_text": ""
   },
-  "-4": {
+  "-6": {
+    "name": "Elf Token",
+    "cost": "",
+    "type": "Token Creature — Elf",
+    "rules_text": ""
+  },
+  "-5": {
     "name": "Dwarf Token",
     "cost": "",
     "type": "Token Creature — Dwarf",
     "rules_text": ""
   },
-  "-3": {
+  "-4": {
     "name": "Dragon Token",
     "cost": "",
     "type": "Token Creature — Dragon",
     "rules_text": ""
   },
-  "-2": {
+  "-3": {
     "name": "Copy Token",
     "cost": "",
     "type": "Token Legendary Creature",
     "rules_text": ""
   },
-  "-1": {
+  "-2": {
     "name": "Bear Token",
     "cost": "",
     "type": "Token Creature — Bear",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Axe",
+    "cost": "",
+    "type": "Token Artifact — Equipment",
     "rules_text": ""
   },
   "0": {
@@ -102,678 +114,846 @@
     "rules_text": "Trample\nYou may play an additional land this turn."
   },
   "8": {
+    "name": "Settle the Wreckage",
+    "cost": "2WW",
+    "type": "Instant",
+    "rules_text": "Exile all attacking creatures target player controls. That player may search their library for that many basic land cards, put those cards onto the battlefield tapped, then shuffle."
+  },
+  "9": {
     "name": "Thranduil's Company",
     "cost": "2GU",
     "type": "Creature — Elf Soldier",
     "rules_text": "As long as you control another Elf, you may play an additional land on each of your turns.\nLandfall — Whenever a land you control enters, put two +1/+1 counters on target creature you control. It gains vigilance until end of turn."
   },
-  "9": {
+  "10": {
     "name": "Beorn the Fierce",
     "cost": "3GG",
     "type": "Legendary Creature — Bear Shapeshifter Warrior",
     "rules_text": "Trample\nOther Bears you control get +2/+2.\nAt the beginning of combat on your turn, put a trample counter on up to one target creature you control. It becomes a Bear in addition to its other types. Then if you control three or more Bears, draw two cards."
   },
-  "10": {
+  "11": {
     "name": "The Mountain-king's Return",
     "cost": "2W",
     "type": "Enchantment — Saga",
     "rules_text": "I — Recruit.\nII — Return target creature card with mana value 3 or less from your graveyard to the battlefield.\nIII — Put a +1/+1 counter on up to one target creature."
   },
-  "11": {
+  "12": {
     "name": "The Lonely Mountain",
     "cost": "",
     "type": "Land — Mountain",
     "rules_text": "This land enters tapped unless you control an Equipment.\n{4}{R}, {T}: Create a 2/2 red Dwarf creature token. This ability costs {1} less to activate for each Equipment you control. Activate only as a sorcery.\n({T}: Add {R}.)"
   },
-  "12": {
+  "13": {
     "name": "Chief Warg's Company",
     "cost": "1BG",
     "type": "Creature — Wolf",
     "rules_text": "Trample\nThis creature can't attack unless you control two or more other Wolves.\nAt the beginning of your upkeep, create a 2/2 green Wolf creature token."
   },
-  "13": {
+  "14": {
     "name": "Great Fierce Bee",
     "cost": "2B",
     "type": "Creature — Insect",
     "rules_text": "Flying\nWhenever one or more other creatures die, scry 1."
   },
-  "14": {
+  "15": {
     "name": "An Unexpected Party",
     "cost": "2WW",
     "type": "Enchantment",
     "rules_text": "As this enchantment enters, choose a creature type.\nCreatures you control of the chosen type get +2/+2.\nCreate X 2/2 red Dwarf creature tokens."
   },
-  "15": {
+  "16": {
     "name": "Mirkwood Meditator",
     "cost": "2U",
     "type": "Creature — Elf Druid",
     "rules_text": "Landfall — Whenever a land you control enters, you may have this creature's base power and toughness become 4/2 until end of turn."
   },
-  "16": {
+  "17": {
     "name": "The Lord of the Eagles",
     "cost": "7UU",
     "type": "Legendary Creature — Bird Noble",
     "rules_text": "Flash\nThis spell costs {X} less to cast, where X is the total power of creatures you control with flying.\nFlying"
   },
-  "17": {
+  "18": {
     "name": "Thorin's Last Stand",
     "cost": "2WW",
     "type": "Instant",
     "rules_text": "Choose one —\n• Creatures you control get +2/+1 until end of turn.\n• Destroy target artifact or enchantment. You gain 2 life."
   },
-  "18": {
+  "19": {
     "name": "Well-Worn Spatula",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "When this Equipment enters, you gain 2 life.\nEquipped creature gets +1/+1.\nEquip {1}"
   },
-  "19": {
+  "20": {
     "name": "Dreaded Bat-Cloud",
     "cost": "4B",
     "type": "Creature — Bat",
     "rules_text": "This spell costs {3} less to cast if a creature died this turn.\nFlying, Deathtouch"
   },
-  "20": {
+  "21": {
     "name": "Attercop",
     "cost": "1G",
     "type": "Creature — Spider",
     "rules_text": "Reach, Deathtouch\nLandfall — Whenever a land you control enters, this creature gets +1/+1 until end of turn."
   },
-  "21": {
+  "22": {
     "name": "Bilbo's Deadly Slice",
     "cost": "1BB",
     "type": "Instant",
     "rules_text": "Destroy target creature."
   },
-  "22": {
+  "23": {
     "name": "Uncover the Moon-Letters",
     "cost": "3U",
     "type": "Enchantment",
     "rules_text": "Whenever you cast a noncreature spell, you may draw X cards, where X is the amount of mana spent to cast that spell. If you do, discard two cards."
   },
-  "23": {
+  "24": {
     "name": "Plunder the Trollshaws",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Draw a card. If this spell was cast from a graveyard, draw two cards instead.\nFlashback {3}{U}"
   },
-  "24": {
+  "25": {
     "name": "Little Bear",
     "cost": "2G",
     "type": "Creature — Bear",
     "rules_text": "Flash\nWhen this creature enters, untap another target creature you control. If that creature is a Bear, put a +1/+1 counter on it."
   },
-  "25": {
+  "26": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "26": {
+  "27": {
     "name": "Dori, Bearer of Friends",
     "cost": "2R",
     "type": "Legendary Creature — Dwarf Warrior",
     "rules_text": "Trample\nWhen Dori enters, create a Treasure token."
   },
-  "27": {
+  "28": {
     "name": "Dancing from Dark to Dawn",
     "cost": "3GG",
     "type": "Enchantment",
     "rules_text": "Whenever you cast a creature spell, put X +1/+1 counters on target creature you control, where X is that spell's mana value.\nLandfall — Whenever a land you control enters, create a 2/2 green Bear creature token."
   },
-  "28": {
+  "29": {
     "name": "Smaug's Fury",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+0 and gains reach and first strike until end of turn."
   },
-  "29": {
+  "30": {
     "name": "The Chief Warg",
     "cost": "2BG",
     "type": "Legendary Creature — Wolf",
     "rules_text": "Menace\nFerocious — Whenever you attack while you control a creature with power 4 or greater, you draw a card and lose 1 life."
   },
-  "30": {
+  "31": {
     "name": "Gundabad Opportunist",
     "cost": "3R",
     "type": "Creature — Goblin Rogue",
     "rules_text": "When this creature enters, exile the top card of your library. Until the end of your next turn, you may play that card."
   },
-  "31": {
+  "32": {
     "name": "Duskwatch Hunter",
     "cost": "2B/G",
     "type": "Creature — Wolf",
     "rules_text": "This creature can't be blocked by tokens.\nWhen this creature enters, put a +1/+1 counter on target creature."
   },
-  "32": {
+  "33": {
     "name": "Glóin the Mighty",
     "cost": "3R",
     "type": "Legendary Creature — Dwarf Warrior",
     "rules_text": "At the beginning of your first main phase, add {R}{R}.\nEasy Pickings deals 1 damage to each creature your opponents control."
   },
-  "33": {
+  "34": {
     "name": "Mirkwood Nurturer",
     "cost": "2G/U",
     "type": "Creature — Elf Ranger",
     "rules_text": "When this creature enters, return up to one other target permanent you control to its owner's hand. If you do, put a +1/+1 counter on this creature."
   },
-  "34": {
+  "35": {
     "name": "Ori, Keeper of Songs",
     "cost": "2W",
     "type": "Legendary Creature — Dwarf Bard",
     "rules_text": "Storied\nAs long as you have an enduring story, Ori gets +1/+0 and has vigilance."
   },
-  "35": {
+  "36": {
     "name": "Troll Negotiations",
     "cost": "2GG",
     "type": "Sorcery",
     "rules_text": "Put two +1/+1 counters on target creature you control. Then it fights target creature an opponent controls."
   },
-  "36": {
+  "37": {
     "name": "Long-Bodied Grey Dog",
     "cost": "3",
     "type": "Creature — Dog",
     "rules_text": "Flash, Reach\nWhen this creature enters, create a tapped Treasure token."
   },
-  "37": {
+  "38": {
     "name": "Dwarven Mauler",
     "cost": "R",
     "type": "Creature — Dwarf Warrior",
     "rules_text": "Equip abilities you activate that target this creature cost {2} less to activate."
   },
-  "38": {
+  "39": {
     "name": "Velvetwing Butterflies",
     "cost": "2W",
     "type": "Creature — Insect",
     "rules_text": "Flying\nTap one or two target creatures."
   },
-  "39": {
+  "40": {
     "name": "Lake-town",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {U}.\n{2}{W}{U}, {T}, Sacrifice this land: Put two +1/+1 counters on target Human you control. Activate only as a sorcery."
   },
-  "40": {
+  "41": {
     "name": "Fateful Discovery",
     "cost": "3UU",
     "type": "Enchantment",
     "rules_text": "Whenever an artifact you control enters, draw a card."
   },
-  "41": {
+  "42": {
     "name": "Large Bear",
     "cost": "3B/GB/G",
     "type": "Creature — Bear",
     "rules_text": "Reach, Trample, Haste"
   },
-  "42": {
+  "43": {
     "name": "Cantankerous Keepers",
     "cost": "5G",
     "type": "Creature — Elf Soldier",
     "rules_text": "Affinity for Elves\nWhen this creature enters, mill four cards, then put all Elf cards from among them into your hand."
   },
-  "43": {
+  "44": {
     "name": "Stone by Sunlight",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Choose one —\n• Destroy target creature with power 4 or greater.\n• Until end of turn, target creature becomes an artifact in addition to its other types and gains indestructible."
   },
-  "44": {
+  "45": {
     "name": "Confusticate and Bebother",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Choose one —\n• Counter target spell unless its controller pays {4}.\n• Draw two cards, then discard a card."
   },
-  "45": {
+  "46": {
     "name": "Elvenking's Harper",
     "cost": "1U",
     "type": "Creature — Elf Bard",
     "rules_text": "{4}{U}: Target creature can't be blocked this turn."
   },
-  "46": {
+  "47": {
     "name": "Ravenhill Flock",
     "cost": "3U",
     "type": "Creature — Bird",
     "rules_text": "Flying\nWhenever you draw a card, put a +1/+1 counter on this creature."
   },
-  "47": {
+  "48": {
     "name": "Giant's Boulder",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "When this artifact enters, scry 2.\n{1}, {T}: Add one mana of any color.\n{7}, {T}, Sacrifice this artifact: Destroy target permanent."
   },
-  "48": {
+  "49": {
     "name": "Ravening Warg",
     "cost": "1B",
     "type": "Creature — Wolf",
     "rules_text": "Deathtouch\nFerocious — Whenever this creature attacks while you control a creature with power 4 or greater, you gain 2 life."
   },
-  "49": {
+  "50": {
     "name": "Lakeshore Apothecary",
     "cost": "1U",
     "type": "Creature — Human Cleric",
     "rules_text": "Vigilance\nWhenever you draw your second card each turn, put a +1/+1 counter on this creature."
   },
-  "50": {
+  "51": {
     "name": "Magnificent End",
     "cost": "4W",
     "type": "Instant",
     "rules_text": "This spell costs {3} less to cast if it targets a tapped creature.\nMagnificent End deals 5 damage to target creature."
   },
-  "51": {
+  "52": {
     "name": "Esgaroth Garrison",
     "cost": "4W",
     "type": "Creature — Human Soldier",
     "rules_text": "Esgaroth Garrison's power is equal to the number of creatures you control.\nWhen this creature enters, recruit."
   },
-  "52": {
+  "53": {
+    "name": "Radagast of Rhosgobel",
+    "cost": "2GG",
+    "type": "Legendary Creature — Avatar Wizard",
+    "rules_text": "The first creature spell you cast each turn costs {2} less to cast and can be cast as though it had flash."
+  },
+  "54": {
     "name": "Goblin-town Flunkies",
     "cost": "1R",
     "type": "Creature — Goblin Soldier",
     "rules_text": "Haste\nWhen this creature enters, amass Goblins 1."
   },
-  "53": {
+  "55": {
     "name": "Gathering of Darkness",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Return up to one target creature card from your graveyard to your hand.\nAmass Goblins 3."
   },
-  "54": {
+  "56": {
     "name": "Reverent Howl",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Choose one —\n• Target player draws two cards and loses 2 life.\n• Target creature gets +2/+2 and gains lifelink until end of turn."
   },
-  "55": {
+  "57": {
     "name": "Old Fat Spider",
     "cost": "4GG",
     "type": "Creature — Spider",
     "rules_text": "Reach\nThis creature can't be blocked by creatures with power 2 or less.\nWhenever this creature becomes the target of a spell or ability an opponent controls, draw a card."
   },
-  "56": {
+  "58": {
     "name": "Gigantic Big Bear",
     "cost": "5GG",
     "type": "Creature — Bear",
     "rules_text": "This spell can't be countered.\nHexproof, Haste"
   },
-  "57": {
+  "59": {
     "name": "Wood Elves",
     "cost": "2G",
     "type": "Creature — Elf Scout",
     "rules_text": "When this creature enters, search your library for a Forest card, put that card onto the battlefield, then shuffle."
   },
-  "58": {
+  "60": {
     "name": "Ordinary Bear",
     "cost": "3G",
     "type": "Creature — Bear",
     "rules_text": ""
   },
-  "59": {
+  "61": {
     "name": "Nighthowl Pursuer",
     "cost": "B",
     "type": "Creature — Wolf",
     "rules_text": "Menace\nFerocious — Whenever this creature attacks while you control a creature with power 4 or greater, this creature gets +2/+2 until end of turn."
   },
-  "60": {
+  "62": {
+    "name": "The Master of Lake-town",
+    "cost": "1BB",
+    "type": "Legendary Creature — Human Advisor",
+    "rules_text": "Deathtouch\nWhenever a player loses life, that player mills that many cards.\nWhen The Master of Lake-town dies, draw a card for each graveyard with seven or more cards in it."
+  },
+  "63": {
     "name": "Bofur, Reliable Guardian",
     "cost": "W",
     "type": "Legendary Creature — Dwarf Scout",
     "rules_text": "Lifelink\nTarget artifact or creature you control gains hexproof and indestructible until end of turn."
   },
-  "61": {
+  "64": {
     "name": "Wilderland Scrounger",
     "cost": "4G",
     "type": "Creature — Wolf",
     "rules_text": "Ferocious — Whenever this creature attacks while you control a creature with power 4 or greater, put a +1/+1 counter on each creature you control."
   },
-  "62": {
+  "65": {
     "name": "Rage into the Valley",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "You draw a card and lose 1 life.\nAmass Goblins 2."
   },
-  "63": {
+  "66": {
+    "name": "Gollum the Abandoned",
+    "cost": "1B",
+    "type": "Legendary Creature — Halfling Horror",
+    "rules_text": "Gollum can't block.\nWhen Gollum enters, exile up to one target card from an opponent's graveyard. Each opponent loses 2 life.\n{2}, Sacrifice an artifact or creature: Return this card from your graveyard to your hand. Activate only as a sorcery."
+  },
+  "67": {
     "name": "Dwarven Provisioner",
     "cost": "1W",
     "type": "Creature — Dwarf Citizen",
     "rules_text": "{3}{W}: Creatures you control get +1/+1 until end of turn."
   },
-  "64": {
+  "68": {
     "name": "Thrór's Map",
     "cost": "2",
     "type": "Legendary Artifact",
     "rules_text": "When Thrór's Map enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle.\n{2}, {T}: Draw a card, then discard a card."
   },
-  "65": {
+  "69": {
     "name": "Bombur, Gentle Dreamer",
     "cost": "2R",
     "type": "Legendary Creature — Dwarf Bard",
     "rules_text": "Storied\nBombur doesn't untap during your untap step unless you have an enduring story."
   },
-  "66": {
+  "70": {
     "name": "Eagle's Rescue",
     "cost": "2W/UW/U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has flying.\n{2}{W/U}{W/U}: Return this card from your graveyard to the battlefield attached to target creature you control with power 1 or less. Activate only as a sorcery."
   },
-  "67": {
+  "71": {
     "name": "Pinecone Strike",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Choose one or both —\n• Pinecone Strike deals 3 damage to target creature. If that creature would die this turn, exile it instead.\n• Destroy target artifact token."
   },
-  "68": {
+  "72": {
     "name": "Bothersome Noisemaker",
     "cost": "1R",
     "type": "Creature — Goblin Bard",
     "rules_text": "Whenever you cast a noncreature spell, amass Goblins 1."
   },
-  "69": {
+  "73": {
+    "name": "Elven Passage",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. You may behold an Elf. If you do, untap that land."
+  },
+  "74": {
     "name": "Goblin-town",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {R}.\n{2}{B}{R}, {T}, Sacrifice this land: Put two +1/+1 counters on target Goblin or Orc you control. Activate only as a sorcery."
   },
-  "70": {
+  "75": {
+    "name": "Dwarven Shortsword",
+    "cost": "3W",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, create a 2/2 red Dwarf creature token, then attach this Equipment to it.\nEquipped creature gets +1/+2.\nEquip {2}"
+  },
+  "76": {
     "name": "Galion, Elvenking's Butler",
     "cost": "2GG",
     "type": "Legendary Creature — Elf Advisor",
     "rules_text": "Whenever Galion attacks, choose up to one other target creature you control. Its base power and toughness become equal to Galion's power and toughness until end of turn."
   },
-  "71": {
+  "77": {
+    "name": "Iron Hills Blacksmith",
+    "cost": "1W",
+    "type": "Creature — Dwarf Artificer",
+    "rules_text": "Double strike\nWhen this creature enters, create a colorless Equipment artifact token named Axe with \"Equipped creature gets +1/+0\" and equip {2}."
+  },
+  "78": {
     "name": "Óin the Brave",
     "cost": "1R",
     "type": "Legendary Creature — Dwarf Warrior",
     "rules_text": "Storied\nAs long as you have an enduring story, Óin gets +1/+0 and has haste.\n{1}, {T}, Discard a card: Draw a card."
   },
-  "72": {
+  "79": {
     "name": "The Queen of Dale",
     "cost": "1W",
     "type": "Legendary Creature — Human Noble",
     "rules_text": "Whenever an opponent casts their first noncreature spell each turn, you recruit."
   },
-  "73": {
+  "80": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "74": {
+  "81": {
     "name": "Iron Hills",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}.\n{2}{R}{W}, {T}, Sacrifice this land: Put two +1/+1 counters on target Dwarf you control. Activate only as a sorcery."
   },
-  "75": {
+  "82": {
+    "name": "Bilbo, Luckwearer",
+    "cost": "1U",
+    "type": "Legendary Creature — Halfling Rogue",
+    "rules_text": "Bilbo can't be blocked.\nWhenever Bilbo deals combat damage to a player, draw a card, then discard a card.\nExchange control of two target nonland permanents that share a card type."
+  },
+  "83": {
     "name": "Long Lake Nuisance",
     "cost": "3U",
     "type": "Creature — Bird",
     "rules_text": "Flying\nWhen this creature enters, recruit."
   },
-  "76": {
+  "84": {
     "name": "Elvenking's Halls",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}.\n{2}{G}{U}, {T}, Sacrifice this land: Put two +1/+1 counters on target Elf you control. Activate only as a sorcery."
   },
-  "77": {
+  "85": {
     "name": "Burn, Burn, Tree and Fern",
     "cost": "3R",
     "type": "Enchantment — Saga",
     "rules_text": "I — This Saga deals 6 damage to target creature an opponent controls.\nII — Destroy target artifact an opponent controls.\nIII, IV — Add {R}."
   },
-  "78": {
+  "86": {
+    "name": "Roll-Roll-Roll-Roll",
+    "cost": "2U",
+    "type": "Enchantment — Saga",
+    "rules_text": "I, II, III, IV — Exile up to one target creature or land you control. If you do, return it to the battlefield under its owner's control at the beginning of the next end step."
+  },
+  "87": {
     "name": "Through the Forest Gate",
     "cost": "6GG",
     "type": "Sorcery",
     "rules_text": "Look at the top twenty cards of your library, put any number of land cards from among them onto the battlefield tapped, then shuffle. You gain 8 life."
   },
-  "79": {
+  "88": {
     "name": "Dáin's Company",
     "cost": "RW",
     "type": "Creature — Dwarf Warrior",
     "rules_text": "This creature has lifelink as long as you control another Dwarf.\nWhen this creature enters, look at the top four cards of your library. You may reveal a Dwarf or Equipment card from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
   },
-  "80": {
+  "89": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "81": {
+  "90": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "82": {
+  "91": {
     "name": "Front Porch Sentries",
     "cost": "1B",
     "type": "Creature — Goblin Soldier",
     "rules_text": "When this creature dies, target creature an opponent controls gets -1/-1 until end of turn."
   },
-  "83": {
+  "92": {
     "name": "Bifur, Melodic Rider",
     "cost": "4R/WR/W",
     "type": "Legendary Creature — Dwarf Bard",
     "rules_text": "Storied\nWhenever Bifur enters or attacks, put a +1/+1 counter on target creature.\nAs long as you have an enduring story, if a triggered ability of a Dwarf you control triggers, that ability triggers an additional time."
   },
-  "84": {
+  "93": {
+    "name": "Troop of Ponies",
+    "cost": "2",
+    "type": "Creature — Horse",
+    "rules_text": "{2}, {T}, Sacrifice this creature: Search your library for up to two basic land cards, reveal them, put one onto the battlefield tapped and the other into your hand, then shuffle."
+  },
+  "94": {
     "name": "Ragged Short Spear",
     "cost": "1R",
     "type": "Artifact — Equipment",
     "rules_text": "When this Equipment enters, you may discard a card. If you do, draw two cards.\nEquipped creature gets +2/+0.\nEquip {3}"
   },
-  "85": {
+  "95": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "86": {
+  "96": {
+    "name": "Iron Hills Stalwart",
+    "cost": "4R",
+    "type": "Creature — Dwarf Warrior",
+    "rules_text": "Reach, Trample\nWhen this creature enters, attach target Equipment you control to up to one target creature you control."
+  },
+  "97": {
+    "name": "Thorin Oakenshield",
+    "cost": "RW",
+    "type": "Legendary Creature — Dwarf Noble",
+    "rules_text": "Trample, Storied\nAs long as you have an enduring story, artifacts and creatures you control have ward {1}."
+  },
+  "98": {
     "name": "Patient Instructor",
     "cost": "2W/U",
     "type": "Creature — Human Citizen",
     "rules_text": "Vigilance\nWhen this creature enters, recruit."
   },
-  "87": {
+  "99": {
+    "name": "Gleaming Splendor",
+    "cost": "1W",
+    "type": "Enchantment",
+    "rules_text": "Whenever an opponent draws their second card each turn, you create a Treasure token.\n{2}{W}: Two target players each draw a card."
+  },
+  "100": {
     "name": "Misty Mountains Raider",
     "cost": "4R",
     "type": "Creature — Goblin Soldier",
     "rules_text": "Whenever you attack, amass Goblins 2."
   },
-  "88": {
+  "101": {
     "name": "Guardian of the Halls",
     "cost": "1G",
     "type": "Creature — Elf Soldier",
     "rules_text": "Trample\n{5}{G}{G}: Put three +1/+1 counters on this creature."
   },
-  "89": {
+  "102": {
     "name": "The Misty Mountains Cold",
     "cost": "2R",
     "type": "Enchantment — Saga",
     "rules_text": "I, II, III, IV — Create a Treasure token. Then if you control four or more Treasures, sacrifice this Saga. If you do, create a 6/6 red Dragon creature token with flying."
   },
-  "90": {
+  "103": {
     "name": "Smaug the Magnificent",
     "cost": "2RR",
     "type": "Legendary Creature — Dragon",
     "rules_text": "Flying, Haste\nWhenever Smaug attacks, he deals damage equal to the number of Treasures you control to any target.\nAt the beginning of your upkeep, create a Treasure token."
   },
-  "91": {
+  "104": {
     "name": "Old Thrush",
     "cost": "2",
     "type": "Creature — Bird",
     "rules_text": "Flying\nWhen this creature enters, you gain 2 life. You may search your library for a basic land card, reveal it, then shuffle and put that card on top."
   },
-  "92": {
+  "105": {
     "name": "Fíli the Pathfinder",
     "cost": "3W",
     "type": "Legendary Creature — Dwarf Scout",
     "rules_text": "Storied\nAs long as you have an enduring story, creatures you control get +1/+1.\nWhenever Fíli or another nontoken Dwarf you control enters, create a 2/2 red Dwarf creature token."
   },
-  "93": {
+  "106": {
+    "name": "Desolation of Smaug",
+    "cost": "2RR",
+    "type": "Sorcery",
+    "rules_text": "Desolation of Smaug deals 3 damage to each non-Dragon creature.\nAdd four mana in any combination of colors. Spend this mana only to cast Dragon spells."
+  },
+  "107": {
+    "name": "Gandalf, Wandering Wizard",
+    "cost": "4U",
+    "type": "Legendary Creature — Avatar Wizard",
+    "rules_text": "Ward {3}\n{6}: Gandalf's owner shuffles him into their library and draws three cards."
+  },
+  "108": {
+    "name": "The Black Arrow",
+    "cost": "3",
+    "type": "Legendary Artifact — Equipment",
+    "rules_text": "Flash\nWhen The Black Arrow enters, it deals 1 damage to any target. If a Dragon is dealt damage this way, destroy it.\nEquipped creature gets +1/+1 and has reach.\nEquip {1}"
+  },
+  "109": {
     "name": "Eagle of the Great Shelf",
     "cost": "4W",
     "type": "Creature — Bird Soldier",
     "rules_text": "Flying\nWhenever this creature attacks, it gets +1/+1 until end of turn for each other creature you control."
   },
-  "94": {
+  "110": {
+    "name": "Orcrist, Goblin-cleaver",
+    "cost": "3",
+    "type": "Legendary Artifact — Equipment",
+    "rules_text": "Equipped creature gets +2/+2 and has trample.\nWhenever equipped creature deals combat damage to a player, choose a creature type. Create a Treasure token for each creature you control of that type.\nEquip {3}"
+  },
+  "111": {
+    "name": "Gandalf, Spark Starter",
+    "cost": "4RR",
+    "type": "Legendary Creature — Avatar Wizard",
+    "rules_text": "Reach\nWhen Gandalf enters, he deals 3 damage divided as you choose among one, two, or three targets."
+  },
+  "112": {
     "name": "Mirkwood",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {G}.\n{2}{B}{G}, {T}, Sacrifice this land: Put two +1/+1 counters on target Bear, Spider, or Wolf you control. Activate only as a sorcery."
   },
-  "95": {
+  "113": {
     "name": "Lake-town Lookout",
     "cost": "W",
     "type": "Creature — Human Scout",
     "rules_text": "When this creature dies, recruit."
   },
-  "96": {
+  "114": {
     "name": "Stone-Giant of High Pass",
     "cost": "5RR",
     "type": "Creature — Giant",
     "rules_text": "Whenever this creature enters or attacks, create a 3/1 colorless Wall artifact creature token with defender named Stone Boulder.\n{2}{R}, Sacrifice an artifact: This creature deals 4 damage to any target."
   },
-  "97": {
+  "115": {
+    "name": "Bard, King of Dale",
+    "cost": "4WU",
+    "type": "Legendary Creature — Human Noble Archer",
+    "rules_text": "Reach, Vigilance\nIf you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.\nIf one or more tokens would be created under your control, twice that many of those tokens are created instead."
+  },
+  "116": {
+    "name": "Elven Raft-Steerer",
+    "cost": "2U",
+    "type": "Creature — Elf Pilot",
+    "rules_text": "Landfall — Whenever a land you control enters, choose one —\n• Tap target creature an opponent controls.\n• Untap target creature you control."
+  },
+  "117": {
     "name": "Warg Tactics",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Choose one —\n• Destroy target creature with flying.\n• Put a +1/+1 counter on target creature you control. It gains trample and hexproof until end of turn."
   },
-  "98": {
+  "118": {
     "name": "Stony-Voiced Goblins",
     "cost": "1B",
     "type": "Creature — Goblin Bard",
     "rules_text": "When this creature enters, each opponent discards a card."
   },
-  "99": {
+  "119": {
     "name": "Great Gilded Boat",
     "cost": "2U",
     "type": "Artifact — Vehicle",
     "rules_text": "Whenever you attack, recruit.\nCrew 2"
   },
-  "100": {
+  "120": {
+    "name": "Celebrate the Mountain-king",
+    "cost": "3W",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, for each opponent, exile up to one target nonland permanent that player controls until this enchantment leaves the battlefield.\nWhen this enchantment enters, recruit."
+  },
+  "121": {
+    "name": "Beorn's Hospitality",
+    "cost": "1G",
+    "type": "Enchantment",
+    "rules_text": "Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature you control.\n{5}{G}{G}: This enchantment becomes a Bear creature in addition to its other types and gains \"This creature's power and toughness are each equal to the number of lands you control.\""
+  },
+  "122": {
     "name": "Quarrel",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature you control deals damage equal to its power to target creature an opponent controls."
   },
-  "101": {
+  "123": {
     "name": "Lake-town Mariners",
     "cost": "4UU",
     "type": "Creature — Human Citizen",
     "rules_text": "Vigilance\nWard {2}\nExile two target creatures and/or lands you control, then return them to the battlefield under their owner's control."
   },
-  "102": {
+  "124": {
     "name": "Sound the Trumpets",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "Counter target spell. If that spell's mana value was 2 or less, recruit."
   },
-  "103": {
+  "125": {
     "name": "The Notary Hobbits",
     "cost": "3GG",
     "type": "Legendary Creature — Halfling Advisor",
     "rules_text": "When The Notary Hobbits enter, if they're not a token, create two tokens that are copies of them, except the tokens aren't legendary.\n{T}: Add {C} for each Halfling you control."
   },
-  "104": {
+  "126": {
     "name": "Boughside Wanderers",
     "cost": "4GG",
     "type": "Creature — Elf Scout",
     "rules_text": "When this creature enters, look at the top four cards of your library. You may reveal a permanent card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.\nLandfall — Whenever a land you control enters, this creature gets +2/+2 until end of turn."
   },
-  "105": {
+  "127": {
     "name": "Stir Up Trouble",
     "cost": "B",
     "type": "Sorcery",
     "rules_text": "As an additional cost to cast this spell, sacrifice an artifact or creature or pay {4}.\nDestroy target creature."
   },
-  "106": {
+  "128": {
+    "name": "Down, Down to Goblin-town",
+    "cost": "2B",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — Target opponent reveals their hand. You choose a nonland card from it. That player discards that card.\nII — Amass Goblins 1.\nIII, IV — Target opponent loses 1 life and you gain 1 life."
+  },
+  "129": {
+    "name": "Down in the Valley",
+    "cost": "2G",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nII — This Saga gains \"Landfall — Whenever a land you control enters, create a 1/1 green Elf creature token.\"\nIII, IV — Elves you control get +1/+0 and gain vigilance until end of turn."
+  },
+  "130": {
     "name": "The Sackville-Bagginses",
     "cost": "1B",
     "type": "Legendary Creature — Halfling Citizen",
     "rules_text": "When The Sackville-Bagginses enter, you may sacrifice another creature or artifact. If you do, draw a card and create a Treasure token.\nWhenever you sacrifice a token, target opponent loses 1 life."
   },
-  "107": {
+  "131": {
+    "name": "Old Fat Spider Can't See Me",
+    "cost": "2U",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — Target creature you control gains hexproof for as long as this Saga remains on the battlefield.\nII — Prevent all damage that would be dealt by up to one target creature for as long as this Saga remains on the battlefield.\nIII, IV — Draw a card."
+  },
+  "132": {
     "name": "Bard the Bowman",
     "cost": "1WU",
     "type": "Legendary Creature — Human Archer",
     "rules_text": "Reach\nWhenever you draw your second card each turn, put a +1/+1 counter on target creature. It gains lifelink until end of turn."
   },
-  "108": {
+  "133": {
     "name": "Desolation Prowler",
     "cost": "1B",
     "type": "Creature — Wolf",
     "rules_text": "Pay 2 life: This creature gets +2/+2 until end of turn. Activate only once each turn."
   },
-  "109": {
+  "134": {
+    "name": "Goblin Plate Mail",
+    "cost": "1B/R",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, amass Goblins 1, then attach this Equipment to the amassed Army.\nEquipped creature gets +1/+0 and has menace.\nEquip {4}"
+  },
+  "135": {
     "name": "Fearsome Goblin Pair",
     "cost": "2B/R",
     "type": "Creature — Goblin Soldier",
     "rules_text": "When this creature dies, amass Goblins 4."
   },
-  "110": {
+  "136": {
     "name": "Nasty Little Rabbit",
     "cost": "G",
     "type": "Creature — Rabbit",
     "rules_text": "Ferocious — At the beginning of combat on your turn, if you control a creature with power 4 or greater, put a +1/+1 counter on this creature."
   },
-  "111": {
+  "137": {
     "name": "Crude Bent Blade",
     "cost": "2B",
     "type": "Artifact — Equipment",
     "rules_text": "When this Equipment enters, target opponent sacrifices a creature of their choice.\nEquipped creature gets +2/+1.\nEquip {2}"
   },
-  "112": {
+  "138": {
     "name": "Bilbo's Gambit",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Gift a Treasure\nGift a Treasure\nReturn target spell to its owner's hand. If the gift was promised, players can't cast spells this turn."
   },
-  "113": {
+  "139": {
     "name": "Mirkwood Pathmaker",
     "cost": "2G",
     "type": "Creature — Elf Ranger",
     "rules_text": "Mirkwood Pathmaker's power and toughness are each equal to the number of lands you control."
   },
-  "114": {
+  "140": {
+    "name": "Along the Crooked Way",
+    "cost": "2B",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, return target creature card from your graveyard to your hand.\nWhenever a creature card leaves your graveyard, amass Goblins 1.\n{1}{B}: Goblins and Orcs you control gain menace until end of turn."
+  },
+  "141": {
+    "name": "Thranduil, Sindarin Liege",
+    "cost": "2G/UG/U",
+    "type": "Legendary Creature — Elf Noble",
+    "rules_text": "Other Elves you control get +1/+1.\nLandfall — Whenever a land you control enters, create a 1/1 green Elf creature token.\nMill four cards, then put up to two land cards from among them into your hand."
+  },
+  "142": {
     "name": "Dwarven Mattock",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "When this Equipment enters, attach it to target Dwarf you control.\nEquipped creature gets +2/+2 and has ward {1}.\nEquip {3}"
   },
-  "115": {
+  "143": {
     "name": "Vow to Erebor",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Untap target creature you control. It gets +2/+2 until end of turn. If it's a Dwarf, you may attach an Equipment you control to it."
   },
-  "116": {
+  "144": {
     "name": "Bolg's Company",
     "cost": "BR",
     "type": "Creature — Goblin Soldier",
     "rules_text": "This creature has haste as long as you control another Goblin.\n{T}, Sacrifice another Goblin: Add {B}{R}."
   },
-  "117": {
+  "145": {
     "name": "Bilbo Baggins, Burglar",
     "cost": "2U",
     "type": "Legendary Creature — Halfling Rogue",
     "rules_text": "When Bilbo Baggins enters, draw a card.\nScry 2."
   },
-  "118": {
+  "146": {
     "name": "Smaug, the Great Calamity",
     "cost": "5RR",
     "type": "Legendary Creature — Dragon",
     "rules_text": "Flying\nSpew Flame deals 5 damage to target creature."
   },
-  "119": {
+  "147": {
     "name": "Enchanted River's Grasp",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature and remove all counters from it.\nEnchanted creature loses all abilities and doesn't untap during its controller's untap step."
   },
-  "120": {
+  "148": {
     "name": "Snowslope Hunter",
     "cost": "2R",
     "type": "Creature — Goblin Ranger",

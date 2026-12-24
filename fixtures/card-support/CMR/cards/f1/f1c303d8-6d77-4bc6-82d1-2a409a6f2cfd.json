@@ -7,7 +7,14 @@
     "590"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.CMR.belbe-corrupted-observer",
+    "set.CMR.belbe-corrupted-observer-one",
+    "set.CMR.belbe-corrupted-observer-theirs"
+  ]
 }

@@ -6,7 +6,15 @@
     "148"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.source-pump.expires"
+  ],
+  "set_cases": [
+    "set.FRF.yasova-dragonclaw",
+    "set.FRF.yasova-dragonclaw-decline",
+    "set.FRF.yasova-dragonclaw-equal",
+    "set.FRF.yasova-dragonclaw-less"
+  ]
 }

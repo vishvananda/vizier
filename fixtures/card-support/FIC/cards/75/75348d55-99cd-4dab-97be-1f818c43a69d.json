@@ -7,7 +7,18 @@
     "169"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.FIC.edgar-master-machinist",
+    "set.FIC.edgar-master-machinist-artifact",
+    "set.FIC.edgar-master-machinist-creature",
+    "set.FIC.edgar-master-machinist-once",
+    "set.FIC.edgar-master-machinist-ownturn",
+    "set.FIC.edgar-master-machinist-theirturn",
+    "set.FIC.edgar-master-machinist-twice"
+  ]
 }

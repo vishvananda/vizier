@@ -194,9 +194,18 @@ fn every_supported_card_has_an_independently_admitted_complete_carrier() {
     let mut errors = Vec::new();
     let mut expected_receipts = 0;
     for card in cards {
+        // A card that conjures another card by name carries that card.
+        let graph = CompiledCard::with_named_conjure_dependencies(vec![card.clone()], |name| {
+            cards
+                .iter()
+                .find(|card| card.card.name == name)
+                .cloned()
+                .ok_or_else(|| name.to_owned())
+        })
+        .expect("published conjured card");
         let venture =
             vizier_rules::Capability::CoreAction(vizier_rules::ActionKind::VentureIntoDungeon);
-        let expected = printed_receipts(card)
+        let expected = graph.iter().map(printed_receipts).sum::<usize>()
             + if card.card.dungeon.is_none()
                 && card
                     .all_abilities()
@@ -221,16 +230,13 @@ fn every_supported_card_has_an_independently_admitted_complete_carrier() {
                 0
             };
         expected_receipts += expected;
-        match draft(std::slice::from_ref(card), &rules) {
-            Ok(card_records) => {
-                assert_eq!(card_records.len(), 1);
-                assert_eq!(
-                    card_records.values().next().unwrap().syntax.uses().len(),
-                    expected,
-                    "{}",
-                    card.card.name
-                );
-                records.extend(card_records);
+        match draft(&graph, &rules) {
+            Ok(mut card_records) => {
+                assert_eq!(card_records.len(), graph.len());
+                let key = CardKey::Oracle(card.card.oracle_id.clone());
+                let record = card_records.remove(&key).expect("record of the card");
+                assert_eq!(record.syntax.uses().len(), expected, "{}", card.card.name);
+                records.insert(key, record);
             }
             Err(error) => errors.push(format!("{}: {error}", card.card.name)),
         }

@@ -9,7 +9,15 @@
     "429"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_condition.dies_own_turn",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MKM.wojek-investigator",
+    "set.MKM.wojek-investigator-blocked",
+    "set.MKM.wojek-investigator-equal",
+    "set.MKM.wojek-investigator-unblocked"
+  ]
 }

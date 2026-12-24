@@ -6,7 +6,14 @@
     "172"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.WAR.planewide-celebration",
+    "set.WAR.planewide-celebration-artifact",
+    "set.WAR.planewide-celebration-instant"
+  ]
 }

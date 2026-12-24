@@ -6,7 +6,15 @@
     "1"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.GNT.militant-angel",
+    "set.GNT.militant-angel-ground-block",
+    "set.GNT.militant-angel-ground-block-partner",
+    "set.GNT.militant-angel-no-attack"
+  ]
 }

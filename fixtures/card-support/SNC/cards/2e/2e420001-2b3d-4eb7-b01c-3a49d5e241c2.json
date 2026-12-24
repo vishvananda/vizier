@@ -7,7 +7,13 @@
     "409"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.SNC.rabble-rousing",
+    "set.SNC.rabble-rousing-nine"
+  ]
 }

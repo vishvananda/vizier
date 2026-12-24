@@ -6,7 +6,16 @@
     "18"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.shared_proofs.festival_only_in_an_opponents_upkeep"
+  ],
+  "set_cases": [
+    "set.PLS.surprise-deployment",
+    "set.PLS.surprise-deployment-before",
+    "set.PLS.surprise-deployment-combat",
+    "set.PLS.surprise-deployment-main",
+    "set.PLS.surprise-deployment-white"
+  ]
 }

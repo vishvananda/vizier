@@ -6,7 +6,18 @@
     "122"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.second_draw_late_source",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.TLA.wolfbat-between",
+    "set.TLA.wolfbat-block",
+    "set.TLA.wolfbat-decline",
+    "set.TLA.wolfbat-finality",
+    "set.TLA.wolfbat-open",
+    "set.TLA.wolfbat-return",
+    "set.TLA.wolfbat-return-next-turn"
+  ]
 }

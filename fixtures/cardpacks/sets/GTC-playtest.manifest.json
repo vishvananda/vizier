@@ -1,8 +1,14 @@
 {
-  "-11": {
+  "-12": {
     "name": "Spirit Token",
     "cost": "",
     "type": "Token Creature — Spirit",
+    "rules_text": ""
+  },
+  "-11": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
     "rules_text": ""
   },
   "-10": {
@@ -12,39 +18,39 @@
     "rules_text": ""
   },
   "-9": {
-    "name": "Soldier Token",
-    "cost": "",
-    "type": "Token Creature — Soldier",
-    "rules_text": ""
-  },
-  "-8": {
     "name": "Rat Token",
     "cost": "",
     "type": "Token Creature — Rat",
     "rules_text": ""
   },
-  "-7": {
+  "-8": {
     "name": "Ooze Token",
     "cost": "",
     "type": "Token Creature — Ooze",
     "rules_text": ""
   },
-  "-6": {
+  "-7": {
     "name": "Knight Token",
     "cost": "",
     "type": "Token Creature — Knight",
     "rules_text": ""
   },
-  "-5": {
+  "-6": {
     "name": "Horror Token",
     "cost": "",
     "type": "Token Creature — Horror",
     "rules_text": ""
   },
-  "-4": {
+  "-5": {
     "name": "Frog Lizard Token",
     "cost": "",
     "type": "Token Creature — Frog Lizard",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
     "rules_text": ""
   },
   "-3": {
@@ -54,9 +60,9 @@
     "rules_text": ""
   },
   "-2": {
-    "name": "Copy Token",
+    "name": "Cleric Token",
     "cost": "",
-    "type": "Token Creature",
+    "type": "Token Creature — Cleric",
     "rules_text": ""
   },
   "-1": {
@@ -252,1002 +258,1068 @@
     "rules_text": "Choose one —\n• Return target creature you control and all Auras you control attached to it to their owner's hand.\n• Destroy target creature and you lose life equal to its toughness.\n• Return target creature card with mana value 1 or less from your graveyard to the battlefield."
   },
   "31": {
+    "name": "Angelic Skirmisher",
+    "cost": "4WW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nAt the beginning of each combat, choose first strike, vigilance, or lifelink. Creatures you control gain that ability until end of turn."
+  },
+  "32": {
     "name": "Truefire Paladin",
     "cost": "RW",
     "type": "Creature — Human Knight",
     "rules_text": "Vigilance\n{R}{W}: This creature gets +2/+0 until end of turn.\n{R}{W}: This creature gains first strike until end of turn."
   },
-  "32": {
+  "33": {
     "name": "Enter the Infinite",
     "cost": "8UUUU",
     "type": "Sorcery",
     "rules_text": "Draw cards equal to the number of cards in your library, then put a card from your hand on top of your library. You have no maximum hand size until your next turn."
   },
-  "33": {
+  "34": {
     "name": "Biomass Mutation",
     "cost": "XG/UG/U",
     "type": "Instant",
     "rules_text": "Creatures you control have base power and toughness X/X until end of turn."
   },
-  "34": {
+  "35": {
     "name": "Skinbrand Goblin",
     "cost": "1R",
     "type": "Creature — Goblin Warrior",
     "rules_text": "Bloodrush — {R}, Discard this card: Target attacking creature gets +2/+1 until end of turn."
   },
-  "35": {
+  "36": {
     "name": "Mugging",
     "cost": "R",
     "type": "Sorcery",
     "rules_text": "Mugging deals 2 damage to target creature. That creature can't block this turn."
   },
-  "36": {
+  "37": {
     "name": "Scab-Clan Charger",
     "cost": "3G",
     "type": "Creature — Centaur Warrior",
     "rules_text": "Bloodrush — {1}{G}, Discard this card: Target attacking creature gets +2/+4 until end of turn."
   },
-  "37": {
+  "38": {
     "name": "Dying Wish",
     "cost": "1B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature you control\nWhen enchanted creature dies, target player loses X life and you gain X life, where X is its power."
   },
-  "38": {
+  "39": {
     "name": "Stolen Identity",
     "cost": "4UU",
     "type": "Sorcery",
     "rules_text": "Create a token that's a copy of target artifact or creature.\nCipher"
   },
-  "39": {
+  "40": {
     "name": "Prime Speaker Zegana",
     "cost": "2GGUU",
     "type": "Legendary Creature — Merfolk Wizard",
     "rules_text": "Prime Speaker Zegana enters with X +1/+1 counters on it, where X is the greatest power among other creatures you control.\nWhen Prime Speaker Zegana enters, draw cards equal to its power."
   },
-  "40": {
+  "41": {
     "name": "Burning-Tree Emissary",
     "cost": "R/GR/G",
     "type": "Creature — Human Shaman",
     "rules_text": "When this creature enters, add {R}{G}."
   },
-  "41": {
+  "42": {
     "name": "Treasury Thrull",
     "cost": "4WB",
     "type": "Creature — Thrull",
     "rules_text": "Extort\nWhenever this creature attacks, you may return target artifact, creature, or enchantment card from your graveyard to your hand."
   },
-  "42": {
+  "43": {
     "name": "Court Street Denizen",
     "cost": "2W",
     "type": "Creature — Human Soldier",
     "rules_text": "Whenever another white creature you control enters, tap target creature an opponent controls."
   },
-  "43": {
+  "44": {
     "name": "Smite",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Destroy target blocked creature."
   },
-  "44": {
+  "45": {
     "name": "Angelic Edict",
     "cost": "4W",
     "type": "Sorcery",
     "rules_text": "Exile target creature or enchantment."
   },
-  "45": {
+  "46": {
     "name": "Syndicate Enforcer",
     "cost": "3B",
     "type": "Creature — Human Rogue",
     "rules_text": "Extort"
   },
-  "46": {
+  "47": {
     "name": "Incursion Specialist",
     "cost": "1U",
     "type": "Creature — Human Wizard",
     "rules_text": "Whenever you cast your second spell each turn, this creature gets +2/+0 until end of turn and can't be blocked this turn."
   },
-  "47": {
+  "48": {
     "name": "Spark Trooper",
     "cost": "1RRW",
     "type": "Creature — Elemental Soldier",
     "rules_text": "Trample, lifelink, Haste\nAt the beginning of the end step, sacrifice this creature."
   },
-  "48": {
+  "49": {
     "name": "Merciless Eviction",
     "cost": "4WB",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Exile all artifacts.\n• Exile all creatures.\n• Exile all enchantments.\n• Exile all planeswalkers."
   },
-  "49": {
+  "50": {
     "name": "Primal Visitation",
     "cost": "3RG",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +3/+3 and has haste."
   },
-  "50": {
+  "51": {
     "name": "Shadow Alley Denizen",
     "cost": "B",
     "type": "Creature — Vampire Rogue",
     "rules_text": "Whenever another black creature you control enters, target creature gains intimidate until end of turn."
   },
-  "51": {
+  "52": {
     "name": "Riot Gear",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+2.\nEquip {2}"
   },
-  "52": {
+  "53": {
     "name": "Crackling Perimeter",
     "cost": "1R",
     "type": "Enchantment",
     "rules_text": "Tap an untapped Gate you control: This enchantment deals 1 damage to each opponent."
   },
-  "53": {
+  "54": {
     "name": "Scatter Arc",
     "cost": "3U",
     "type": "Instant",
     "rules_text": "Counter target noncreature spell.\nDraw a card."
   },
-  "54": {
+  "55": {
     "name": "Murder Investigation",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature you control\nWhen enchanted creature dies, create X 1/1 white Soldier creature tokens, where X is its power."
   },
-  "55": {
+  "56": {
     "name": "Razortip Whip",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}, {T}: This artifact deals 1 damage to target opponent or planeswalker."
   },
-  "56": {
+  "57": {
     "name": "Sacred Foundry",
     "cost": "",
     "type": "Land — Mountain Plains",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {R}.)"
   },
-  "57": {
+  "58": {
     "name": "Arrows of Justice",
     "cost": "2R/W",
     "type": "Instant",
     "rules_text": "Arrows of Justice deals 4 damage to target attacking or blocking creature."
   },
-  "58": {
+  "59": {
     "name": "Knight Watch",
     "cost": "4W",
     "type": "Sorcery",
     "rules_text": "Create two 2/2 white Knight creature tokens with vigilance."
   },
-  "59": {
+  "60": {
     "name": "Coerced Confession",
     "cost": "4U/B",
     "type": "Sorcery",
     "rules_text": "Target player mills four cards. You draw a card for each creature card put into their graveyard this way."
   },
-  "60": {
+  "61": {
     "name": "Madcap Skills",
     "cost": "1R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +3/+0 and has menace."
   },
-  "61": {
+  "62": {
     "name": "Ripscale Predator",
     "cost": "4RR",
     "type": "Creature — Dinosaur",
     "rules_text": "Menace"
   },
-  "62": {
+  "63": {
     "name": "Miming Slime",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Create an X/X green Ooze creature token, where X is the greatest power among creatures you control."
   },
-  "63": {
+  "64": {
     "name": "Tin Street Market",
     "cost": "4R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nEnchanted land has \"{T}, Discard a card: Draw a card.\""
   },
-  "64": {
+  "65": {
     "name": "Illness in the Ranks",
     "cost": "B",
     "type": "Enchantment",
     "rules_text": "Creature tokens get -1/-1."
   },
-  "65": {
+  "66": {
     "name": "Dimir Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {U} or {B}."
   },
-  "66": {
+  "67": {
     "name": "Alpha Authority",
     "cost": "1G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has hexproof and can't be blocked by more than one creature."
   },
-  "67": {
+  "68": {
     "name": "Debtor's Pulpit",
     "cost": "4W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nEnchanted land has \"{T}: Tap target creature.\""
   },
-  "68": {
+  "69": {
     "name": "Contaminated Ground",
     "cost": "1B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nEnchanted land is a Swamp.\nWhenever enchanted land becomes tapped, its controller loses 2 life."
   },
-  "69": {
+  "70": {
     "name": "Urbis Protector",
     "cost": "4WW",
     "type": "Creature — Human Cleric",
     "rules_text": "When this creature enters, create a 4/4 white Angel creature token with flying."
   },
-  "70": {
+  "71": {
     "name": "Scorchwalker",
     "cost": "3R",
     "type": "Creature — Elemental",
     "rules_text": "Bloodrush — {1}{R}{R}, Discard this card: Target attacking creature gets +5/+1 until end of turn."
   },
-  "71": {
+  "72": {
     "name": "Orzhov Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {B}."
   },
-  "72": {
+  "73": {
     "name": "Gideon, Champion of Justice",
     "cost": "2WW",
     "type": "Legendary Planeswalker — Gideon",
     "rules_text": "+1: Put a loyalty counter on Gideon for each creature target opponent controls.\n0: Until end of turn, Gideon becomes a Human Soldier creature with power and toughness each equal to the number of loyalty counters on him and gains indestructible. He's still a planeswalker. Prevent all damage that would be dealt to him this turn.\n−15: Exile all other permanents."
   },
-  "73": {
+  "74": {
     "name": "Tower Defense",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Creatures you control get +0/+5 and gain reach until end of turn."
   },
-  "74": {
+  "75": {
     "name": "Mystic Genesis",
     "cost": "2GUU",
     "type": "Instant",
     "rules_text": "Counter target spell. Create an X/X green Ooze creature token, where X is that spell's mana value."
   },
-  "75": {
+  "76": {
     "name": "Ember Beast",
     "cost": "2R",
     "type": "Creature — Beast",
     "rules_text": "This creature can't attack or block alone."
   },
-  "76": {
+  "77": {
     "name": "Corpse Blockade",
     "cost": "2B",
     "type": "Creature — Zombie",
     "rules_text": "Defender\nSacrifice another creature: This creature gains deathtouch until end of turn."
   },
-  "77": {
+  "78": {
     "name": "Crowned Ceratok",
     "cost": "3G",
     "type": "Creature — Rhino",
     "rules_text": "Trample\nEach creature you control with a +1/+1 counter on it has trample."
   },
-  "78": {
+  "79": {
     "name": "Blind Obedience",
     "cost": "1W",
     "type": "Enchantment",
     "rules_text": "Extort\nArtifacts and creatures your opponents control enter tapped."
   },
-  "79": {
+  "80": {
     "name": "Skygames",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nEnchanted land has \"{T}: Target creature gains flying until end of turn. Activate only as a sorcery.\""
   },
-  "80": {
+  "81": {
     "name": "Boros Reckoner",
     "cost": "R/WR/WR/W",
     "type": "Creature — Minotaur Wizard",
     "rules_text": "Whenever this creature is dealt damage, it deals that much damage to any target.\n{R/W}: This creature gains first strike until end of turn."
   },
-  "81": {
+  "82": {
     "name": "Skyknight Legionnaire",
     "cost": "1RW",
     "type": "Creature — Human Knight",
     "rules_text": "Flying, Haste"
   },
-  "82": {
+  "83": {
     "name": "Last Thoughts",
     "cost": "3U",
     "type": "Sorcery",
     "rules_text": "Draw a card.\nCipher"
   },
-  "83": {
+  "84": {
     "name": "Devour Flesh",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Target player sacrifices a creature of their choice, then gains life equal to that creature's toughness."
   },
-  "84": {
+  "85": {
     "name": "Mindeye Drake",
     "cost": "4U",
     "type": "Creature — Drake",
     "rules_text": "Flying\nWhen this creature dies, target player mills five cards."
   },
-  "85": {
+  "86": {
     "name": "Homing Lightning",
     "cost": "2RR",
     "type": "Instant",
     "rules_text": "Homing Lightning deals 4 damage to target creature and each other creature with the same name as that creature."
   },
-  "86": {
+  "87": {
     "name": "Assemble the Legion",
     "cost": "3RW",
     "type": "Enchantment",
     "rules_text": "At the beginning of your upkeep, put a muster counter on this enchantment. Then create a 1/1 red and white Soldier creature token with haste for each muster counter on this enchantment."
   },
-  "87": {
+  "88": {
     "name": "Clinging Anemones",
     "cost": "3U",
     "type": "Creature — Jellyfish",
     "rules_text": "Defender\nEvolve"
   },
-  "88": {
+  "89": {
     "name": "Predator's Rapport",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Choose target creature you control. You gain life equal to that creature's power plus its toughness."
   },
-  "89": {
+  "90": {
     "name": "Skarrg Goliath",
     "cost": "6GG",
     "type": "Creature — Beast",
     "rules_text": "Trample\nBloodrush — {5}{G}{G}, Discard this card: Target attacking creature gets +9/+9 and gains trample until end of turn."
   },
-  "90": {
+  "91": {
     "name": "Godless Shrine",
     "cost": "",
     "type": "Land — Plains Swamp",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {B}.)"
   },
-  "91": {
+  "92": {
     "name": "Boros Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}."
   },
-  "92": {
+  "93": {
     "name": "Dutiful Thrull",
     "cost": "W",
     "type": "Creature — Thrull",
     "rules_text": "{B}: Regenerate this creature."
   },
-  "93": {
+  "94": {
     "name": "Basilica Screecher",
     "cost": "1B",
     "type": "Creature — Bat",
     "rules_text": "Flying\nExtort"
   },
-  "94": {
+  "95": {
     "name": "Dimir Keyrune",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add {U} or {B}.\n{U}{B}: This artifact becomes a 2/2 blue and black Horror artifact creature until end of turn and can't be blocked this turn."
   },
-  "95": {
+  "96": {
     "name": "Fortress Cyclops",
     "cost": "3RW",
     "type": "Creature — Cyclops Soldier",
     "rules_text": "Whenever this creature attacks, it gets +3/+0 until end of turn.\nWhenever this creature blocks, it gets +0/+3 until end of turn."
   },
-  "96": {
+  "97": {
     "name": "Drakewing Krasis",
     "cost": "1GU",
     "type": "Creature — Lizard Drake",
     "rules_text": "Flying, Trample"
   },
-  "97": {
+  "98": {
     "name": "Midnight Recovery",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Return target creature card from your graveyard to your hand.\nCipher"
   },
-  "98": {
+  "99": {
     "name": "Rubblebelt Raiders",
     "cost": "1R/GR/GR/G",
     "type": "Creature — Human Warrior",
     "rules_text": "Whenever this creature attacks, put a +1/+1 counter on it for each attacking creature you control."
   },
-  "99": {
+  "100": {
     "name": "Death's Approach",
     "cost": "B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets -X/-X, where X is the number of creature cards in its controller's graveyard."
   },
-  "100": {
+  "101": {
     "name": "Skarrg Guildmage",
     "cost": "RG",
     "type": "Creature — Human Shaman",
     "rules_text": "{R}{G}: Creatures you control gain trample until end of turn.\n{1}{R}{G}: Target land you control becomes a 4/4 Elemental creature until end of turn. It's still a land."
   },
-  "101": {
+  "102": {
     "name": "Wildwood Rebirth",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Return target creature card from your graveyard to your hand."
   },
-  "102": {
+  "103": {
     "name": "Killing Glare",
     "cost": "XB",
     "type": "Instant",
     "rules_text": "Destroy target creature with power X or less."
   },
-  "103": {
+  "104": {
     "name": "Aetherize",
     "cost": "3U",
     "type": "Instant",
     "rules_text": "Return all attacking creatures to their owner's hand."
   },
-  "104": {
+  "105": {
     "name": "Boros Elite",
     "cost": "W",
     "type": "Creature — Human Soldier",
     "rules_text": "Battalion — Whenever this creature and at least two other creatures attack, this creature gets +2/+2 until end of turn."
   },
-  "105": {
+  "106": {
     "name": "Ruination Wurm",
     "cost": "4RG",
     "type": "Creature — Wurm",
     "rules_text": ""
   },
-  "106": {
+  "107": {
     "name": "Hold the Gates",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "Creatures you control get +0/+1 for each Gate you control and have vigilance."
   },
-  "107": {
+  "108": {
     "name": "Firemane Avenger",
     "cost": "2RW",
     "type": "Creature — Angel",
     "rules_text": "Flying\nBattalion — Whenever this creature and at least two other creatures attack, this creature deals 3 damage to any target and you gain 3 life."
   },
-  "108": {
+  "109": {
     "name": "Holy Mantle",
     "cost": "2WW",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has protection from creatures."
   },
-  "109": {
+  "110": {
     "name": "Assault Griffin",
     "cost": "3W",
     "type": "Creature — Griffin",
     "rules_text": "Flying"
   },
-  "110": {
+  "111": {
     "name": "Horror of the Dim",
     "cost": "4B",
     "type": "Creature — Horror",
     "rules_text": "{U}: This creature gains hexproof until end of turn."
   },
-  "111": {
+  "112": {
     "name": "Experiment One",
     "cost": "G",
     "type": "Creature — Human Ooze",
     "rules_text": "Evolve\nRemove two +1/+1 counters from this creature: Regenerate it."
   },
-  "112": {
+  "113": {
     "name": "Wrecking Ogre",
     "cost": "4R",
     "type": "Creature — Ogre Warrior",
     "rules_text": "Double strike\nBloodrush — {3}{R}{R}, Discard this card: Target attacking creature gets +3/+3 and gains double strike until end of turn."
   },
-  "113": {
+  "114": {
     "name": "Grisly Spectacle",
     "cost": "2BB",
     "type": "Instant",
     "rules_text": "Destroy target nonartifact creature. Its controller mills cards equal to that creature's power."
   },
-  "114": {
+  "115": {
     "name": "Hindervines",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Prevent all combat damage that would be dealt this turn by creatures with no +1/+1 counters on them."
   },
-  "115": {
+  "116": {
     "name": "Molten Primordial",
     "cost": "5RR",
     "type": "Creature — Avatar",
     "rules_text": "Haste\nWhen this creature enters, for each opponent, gain control of up to one target creature that player controls until end of turn. Untap those creatures. They gain haste until end of turn."
   },
-  "116": {
+  "117": {
     "name": "Giant Adephage",
     "cost": "5GG",
     "type": "Creature — Insect",
     "rules_text": "Trample\nWhenever this creature deals combat damage to a player, create a token that's a copy of this creature."
   },
-  "117": {
+  "118": {
     "name": "Smog Elemental",
     "cost": "4BB",
     "type": "Creature — Elemental",
     "rules_text": "Flying\nCreatures with flying your opponents control get -1/-1."
   },
-  "118": {
+  "119": {
     "name": "Syndic of Tithes",
     "cost": "1W",
     "type": "Creature — Human Cleric",
     "rules_text": "Extort"
   },
-  "119": {
+  "120": {
     "name": "Knight of Obligation",
     "cost": "3W",
     "type": "Creature — Human Knight",
     "rules_text": "Vigilance\nExtort"
   },
-  "120": {
+  "121": {
     "name": "Call of the Nightwing",
     "cost": "2UB",
     "type": "Sorcery",
     "rules_text": "Create a 1/1 blue and black Horror creature token with flying.\nCipher"
   },
-  "121": {
+  "122": {
     "name": "Metropolis Sprite",
     "cost": "1U",
     "type": "Creature — Faerie Rogue",
     "rules_text": "Flying\n{U}: This creature gets +1/-1 until end of turn."
   },
-  "122": {
+  "123": {
     "name": "Spell Rupture",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Counter target spell unless its controller pays {X}, where X is the greatest power among creatures you control."
   },
-  "123": {
+  "124": {
+    "name": "Fathom Mage",
+    "cost": "2GU",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Evolve\nWhenever a +1/+1 counter is put on this creature, you may draw a card."
+  },
+  "125": {
     "name": "Cartel Aristocrat",
     "cost": "WB",
     "type": "Creature — Human Advisor",
     "rules_text": "Sacrifice another creature: This creature gains protection from the color of your choice until end of turn."
   },
-  "124": {
+  "126": {
     "name": "Wojek Halberdiers",
     "cost": "RW",
     "type": "Creature — Human Soldier",
     "rules_text": "Battalion — Whenever this creature and at least two other creatures attack, this creature gains first strike until end of turn."
   },
-  "125": {
+  "127": {
     "name": "Orzhov Keyrune",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add {W} or {B}.\n{W}{B}: This artifact becomes a 1/4 white and black Thrull artifact creature with lifelink until end of turn."
   },
-  "126": {
+  "128": {
     "name": "Gruul Keyrune",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add {R} or {G}.\n{R}{G}: This artifact becomes a 3/2 red and green Beast artifact creature with trample until end of turn."
   },
-  "127": {
+  "129": {
     "name": "Boros Keyrune",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add {R} or {W}.\n{R}{W}: This artifact becomes a 1/1 red and white Soldier artifact creature with double strike until end of turn."
   },
-  "128": {
+  "130": {
     "name": "Spire Tracer",
     "cost": "G",
     "type": "Creature — Elf Scout",
     "rules_text": "This creature can't be blocked except by creatures with flying or reach."
   },
-  "129": {
+  "131": {
     "name": "Hands of Binding",
     "cost": "1U",
     "type": "Sorcery",
     "rules_text": "Tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step.\nCipher"
   },
-  "130": {
+  "132": {
     "name": "Act of Treason",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn."
   },
-  "131": {
+  "133": {
     "name": "Warmind Infantry",
     "cost": "2R",
     "type": "Creature — Elemental Soldier",
     "rules_text": "Battalion — Whenever this creature and at least two other creatures attack, this creature gets +2/+0 until end of turn."
   },
-  "132": {
+  "134": {
     "name": "Simic Keyrune",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add {G} or {U}.\n{G}{U}: This artifact becomes a 2/3 green and blue Crab artifact creature with hexproof until end of turn."
   },
-  "133": {
+  "135": {
     "name": "Firefist Striker",
     "cost": "1R",
     "type": "Creature — Human Soldier",
     "rules_text": "Battalion — Whenever this creature and at least two other creatures attack, target creature can't block this turn."
   },
-  "134": {
+  "136": {
     "name": "Purge the Profane",
     "cost": "2WB",
     "type": "Sorcery",
     "rules_text": "Target opponent discards two cards and you gain 2 life."
   },
-  "135": {
+  "137": {
     "name": "Crypt Ghast",
     "cost": "3B",
     "type": "Creature — Spirit",
     "rules_text": "Extort\nWhenever you tap a Swamp for mana, add an additional {B}."
   },
-  "136": {
+  "138": {
     "name": "Bomber Corps",
     "cost": "1R",
     "type": "Creature — Human Soldier",
     "rules_text": "Battalion — Whenever this creature and at least two other creatures attack, this creature deals 1 damage to any target."
   },
-  "137": {
+  "139": {
     "name": "Ivy Lane Denizen",
     "cost": "3G",
     "type": "Creature — Elf Warrior",
     "rules_text": "Whenever another green creature you control enters, put a +1/+1 counter on target creature."
   },
-  "138": {
+  "140": {
     "name": "Greenside Watcher",
     "cost": "1G",
     "type": "Creature — Elf Druid",
     "rules_text": "{T}: Untap target Gate."
   },
-  "139": {
+  "141": {
     "name": "Shielded Passage",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Prevent all damage that would be dealt to target creature this turn."
   },
-  "140": {
+  "142": {
+    "name": "Skullcrack",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Players can't gain life this turn. Damage can't be prevented this turn. Skullcrack deals 3 damage to target player or planeswalker."
+  },
+  "143": {
     "name": "Clan Defiance",
     "cost": "XRG",
     "type": "Sorcery",
     "rules_text": "Choose one or more —\n• Clan Defiance deals X damage to target creature with flying.\n• Clan Defiance deals X damage to target creature without flying.\n• Clan Defiance deals X damage to target player or planeswalker."
   },
-  "141": {
+  "144": {
+    "name": "Deathpact Angel",
+    "cost": "3WBB",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nWhen this creature dies, create a 1/1 white and black Cleric creature token. It has \"{3}{W}{B}{B}, {T}, Sacrifice this token: Return a card named Deathpact Angel from your graveyard to the battlefield.\""
+  },
+  "145": {
+    "name": "Mark for Death",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Target creature an opponent controls blocks this turn if able. Untap that creature. Other creatures that player controls can't block this turn."
+  },
+  "146": {
     "name": "Leyline Phantom",
     "cost": "4U",
     "type": "Creature — Illusion",
     "rules_text": "When this creature deals combat damage, return it to its owner's hand."
   },
-  "142": {
+  "147": {
     "name": "Nav Squad Commandos",
     "cost": "4W",
     "type": "Creature — Human Soldier",
     "rules_text": "Battalion — Whenever this creature and at least two other creatures attack, this creature gets +1/+1 until end of turn. Untap it."
   },
-  "143": {
+  "148": {
     "name": "Thespian's Stage",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{2}, {T}: This land becomes a copy of target land, except it has this ability."
   },
-  "144": {
+  "149": {
     "name": "Five-Alarm Fire",
     "cost": "1RR",
     "type": "Enchantment",
     "rules_text": "Whenever a creature you control deals combat damage, put a blaze counter on this enchantment.\nRemove five blaze counters from this enchantment: It deals 5 damage to any target."
   },
-  "145": {
+  "150": {
     "name": "Dinrova Horror",
     "cost": "4UB",
     "type": "Creature — Horror",
     "rules_text": "When this creature enters, return target permanent to its owner's hand, then that player discards a card."
   },
-  "146": {
+  "151": {
     "name": "Agoraphobia",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets -5/-0.\n{2}{U}: Return this Aura to its owner's hand."
   },
-  "147": {
+  "152": {
     "name": "Way of the Thief",
     "cost": "3U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2.\nEnchanted creature can't be blocked as long as you control a Gate."
   },
-  "148": {
+  "153": {
     "name": "Borborygmos Enraged",
     "cost": "4RRGG",
     "type": "Legendary Creature — Cyclops",
     "rules_text": "Trample\nWhenever Borborygmos Enraged deals combat damage to a player, reveal the top three cards of your library. Put all land cards revealed this way into your hand and the rest into your graveyard.\nDiscard a land card: Borborygmos Enraged deals 3 damage to any target."
   },
-  "149": {
+  "154": {
     "name": "Elusive Krasis",
     "cost": "1GU",
     "type": "Creature — Fish Mutant",
     "rules_text": "This creature can't be blocked.\nEvolve"
   },
-  "150": {
+  "155": {
     "name": "Keymaster Rogue",
     "cost": "3U",
     "type": "Creature — Human Rogue",
     "rules_text": "This creature can't be blocked.\nWhen this creature enters, return a creature you control to its owner's hand."
   },
-  "151": {
+  "156": {
+    "name": "Realmwright",
+    "cost": "U",
+    "type": "Creature — Vedalken Wizard",
+    "rules_text": "As this creature enters, choose a basic land type.\nLands you control are the chosen type in addition to their other types."
+  },
+  "157": {
     "name": "Executioner's Swing",
     "cost": "WB",
     "type": "Instant",
     "rules_text": "Target creature that dealt damage this turn gets -5/-5 until end of turn."
   },
-  "152": {
+  "158": {
     "name": "Naturalize",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Destroy target artifact or enchantment."
   },
-  "153": {
+  "159": {
     "name": "Hellraiser Goblin",
     "cost": "2R",
     "type": "Creature — Goblin Berserker",
     "rules_text": "Creatures you control have haste and attack each combat if able."
   },
-  "154": {
+  "160": {
+    "name": "Rust Scarab",
+    "cost": "4G",
+    "type": "Creature — Insect",
+    "rules_text": "Whenever this creature becomes blocked, you may destroy target artifact or enchantment defending player controls."
+  },
+  "161": {
     "name": "Frenzied Tilling",
     "cost": "3RG",
     "type": "Sorcery",
     "rules_text": "Destroy target land. Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle."
   },
-  "155": {
+  "162": {
     "name": "Urban Evolution",
     "cost": "3GU",
     "type": "Sorcery",
     "rules_text": "Draw three cards. You may play an additional land this turn."
   },
-  "156": {
+  "163": {
     "name": "Slate Street Ruffian",
     "cost": "2B",
     "type": "Creature — Human Warrior",
     "rules_text": "Whenever this creature becomes blocked, defending player discards a card."
   },
-  "157": {
+  "164": {
     "name": "Simic Charm",
     "cost": "GU",
     "type": "Instant",
     "rules_text": "Choose one —\n• Target creature gets +3/+3 until end of turn.\n• Permanents you control gain hexproof until end of turn.\n• Return target creature to its owner's hand."
   },
-  "158": {
+  "165": {
     "name": "Immortal Servitude",
     "cost": "XW/BW/BW/B",
     "type": "Sorcery",
     "rules_text": "Return each creature card with mana value X from your graveyard to the battlefield."
   },
-  "159": {
+  "166": {
     "name": "Cloudfin Raptor",
     "cost": "U",
     "type": "Creature — Bird Mutant",
     "rules_text": "Flying\nEvolve"
   },
-  "160": {
+  "167": {
+    "name": "Undercity Informer",
+    "cost": "2B",
+    "type": "Creature — Human Rogue",
+    "rules_text": "{1}, Sacrifice a creature: Target player reveals cards from the top of their library until they reveal a land card, then puts those cards into their graveyard."
+  },
+  "168": {
     "name": "Nimbus Swimmer",
     "cost": "XGU",
     "type": "Creature — Leviathan",
     "rules_text": "Flying\nThis creature enters with X +1/+1 counters on it."
   },
-  "161": {
+  "169": {
     "name": "Disciple of the Old Ways",
     "cost": "1G",
     "type": "Creature — Human Warrior",
     "rules_text": "{R}: This creature gains first strike until end of turn."
   },
-  "162": {
+  "170": {
     "name": "Foundry Champion",
     "cost": "4RW",
     "type": "Creature — Elemental Soldier",
     "rules_text": "When this creature enters, it deals damage to any target equal to the number of creatures you control.\n{R}: This creature gets +1/+0 until end of turn.\n{W}: This creature gets +0/+1 until end of turn."
   },
-  "163": {
+  "171": {
     "name": "Gruul Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {G}."
   },
-  "164": {
+  "172": {
     "name": "One Thousand Lashes",
     "cost": "2WB",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block, and its activated abilities can't be activated.\nAt the beginning of the upkeep of enchanted creature's controller, that player loses 1 life."
   },
-  "165": {
+  "173": {
     "name": "Aerial Maneuver",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+1 and gains flying and first strike until end of turn."
   },
-  "166": {
+  "174": {
     "name": "Towering Thunderfist",
     "cost": "4R",
     "type": "Creature — Giant Soldier",
     "rules_text": "{W}: This creature gains vigilance until end of turn."
   },
-  "167": {
+  "175": {
     "name": "High Priest of Penance",
     "cost": "WB",
     "type": "Creature — Human Cleric",
     "rules_text": "Whenever this creature is dealt damage, you may destroy target nonland permanent."
   },
-  "168": {
+  "176": {
     "name": "Hydroform",
     "cost": "GU",
     "type": "Instant",
     "rules_text": "Target land becomes a 3/3 Elemental creature with flying until end of turn. It's still a land."
   },
-  "169": {
+  "177": {
     "name": "Hellkite Tyrant",
     "cost": "4RR",
     "type": "Creature — Dragon",
     "rules_text": "Flying, Trample\nWhenever this creature deals combat damage to a player, gain control of all artifacts that player controls.\nAt the beginning of your upkeep, if you control twenty or more artifacts, you win the game."
   },
-  "170": {
+  "178": {
     "name": "Guildscorn Ward",
     "cost": "W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has protection from multicolored."
   },
-  "171": {
+  "179": {
     "name": "Shattering Blow",
     "cost": "1R/W",
     "type": "Instant",
     "rules_text": "Exile target artifact."
   },
-  "172": {
+  "180": {
     "name": "Gift of Orzhova",
     "cost": "1W/BW/B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +1/+1 and has flying and lifelink."
   },
-  "173": {
+  "181": {
     "name": "Zhur-Taa Swine",
     "cost": "3RG",
     "type": "Creature — Boar",
     "rules_text": "Bloodrush — {1}{R}{G}, Discard this card: Target attacking creature gets +5/+4 until end of turn."
   },
-  "174": {
+  "182": {
     "name": "Structural Collapse",
     "cost": "5R",
     "type": "Sorcery",
     "rules_text": "Target player sacrifices an artifact and a land of their choice. Structural Collapse deals 2 damage to that player."
   },
-  "175": {
+  "183": {
     "name": "Mental Vapors",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Target player discards a card.\nCipher"
   },
-  "176": {
+  "184": {
     "name": "Totally Lost",
     "cost": "4U",
     "type": "Instant",
     "rules_text": "Put target nonland permanent on top of its owner's library."
   },
-  "177": {
+  "185": {
     "name": "Guardian of the Gateless",
     "cost": "4W",
     "type": "Creature — Angel",
     "rules_text": "Flying\nThis creature can block any number of creatures.\nWhenever this creature blocks, it gets +1/+1 until end of turn for each creature it's blocking."
   },
-  "178": {
+  "186": {
     "name": "Wasteland Viper",
     "cost": "G",
     "type": "Creature — Snake",
     "rules_text": "Deathtouch\nBloodrush — {G}, Discard this card: Target attacking creature gets +1/+2 and gains deathtouch until end of turn."
   },
-  "179": {
+  "187": {
     "name": "Gyre Sage",
     "cost": "1G",
     "type": "Creature — Elf Druid",
     "rules_text": "Evolve\n{T}: Add {G} for each +1/+1 counter on this creature."
   },
-  "180": {
+  "188": {
     "name": "Gruul Charm",
     "cost": "RG",
     "type": "Instant",
     "rules_text": "Choose one —\n• Creatures without flying can't block this turn.\n• Gain control of all permanents you own.\n• Gruul Charm deals 3 damage to each creature with flying."
   },
-  "181": {
+  "189": {
     "name": "Gruul Ragebeast",
     "cost": "5RG",
     "type": "Creature — Beast",
     "rules_text": "Whenever this creature or another creature you control enters, that creature fights target creature an opponent controls."
   },
-  "182": {
+  "190": {
     "name": "Furious Resistance",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target blocking creature gets +3/+0 and gains first strike until end of turn."
   },
-  "183": {
+  "191": {
     "name": "Foundry Street Denizen",
     "cost": "R",
     "type": "Creature — Goblin Warrior",
     "rules_text": "Whenever another red creature you control enters, this creature gets +1/+0 until end of turn."
   },
-  "184": {
+  "192": {
     "name": "Simic Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}."
   },
-  "185": {
+  "193": {
     "name": "Martial Glory",
     "cost": "RW",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+0 until end of turn.\nTarget creature gets +0/+3 until end of turn."
   },
-  "186": {
+  "194": {
     "name": "Biovisionary",
     "cost": "1GU",
     "type": "Creature — Human Wizard",
     "rules_text": "At the beginning of the end step, if you control four or more creatures named Biovisionary, you win the game."
   },
-  "187": {
+  "195": {
     "name": "Ghor-Clan Rampager",
     "cost": "2RG",
     "type": "Creature — Beast",
     "rules_text": "Trample\nBloodrush — {R}{G}, Discard this card: Target attacking creature gets +4/+4 and gains trample until end of turn."
   },
-  "188": {
+  "196": {
     "name": "Pit Fight",
     "cost": "1R/G",
     "type": "Instant",
     "rules_text": "Target creature you control fights another target creature."
   },
-  "189": {
+  "197": {
     "name": "Daring Skyjek",
     "cost": "1W",
     "type": "Creature — Human Knight",
     "rules_text": "Battalion — Whenever this creature and at least two other creatures attack, this creature gains flying until end of turn."
   },
-  "190": {
+  "198": {
+    "name": "Vizkopa Guildmage",
+    "cost": "WB",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{1}{W}{B}: Target creature gains lifelink until end of turn.\n{1}{W}{B}: Whenever you gain life this turn, each opponent loses that much life."
+  },
+  "199": {
     "name": "Slaughterhorn",
     "cost": "2G",
     "type": "Creature — Beast",
     "rules_text": "Bloodrush — {G}, Discard this card: Target attacking creature gets +3/+2 until end of turn."
   },
-  "191": {
+  "200": {
     "name": "Sunhome Guildmage",
     "cost": "RW",
     "type": "Creature — Human Wizard",
     "rules_text": "{1}{R}{W}: Creatures you control get +1/+0 until end of turn.\n{2}{R}{W}: Create a 1/1 red and white Soldier creature token with haste."
   },
-  "192": {
+  "201": {
+    "name": "Diluvian Primordial",
+    "cost": "5UU",
+    "type": "Creature — Avatar",
+    "rules_text": "Flying\nWhen this creature enters, for each opponent, you may cast up to one target instant or sorcery card from that player's graveyard without paying its mana cost. If a spell cast this way would be put into a graveyard, exile it instead."
+  },
+  "202": {
+    "name": "Soul Ransom",
+    "cost": "2UB",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nYou control enchanted creature.\nDiscard two cards: This Aura's controller sacrifices it, then draws two cards. Only your opponents may activate this ability."
+  },
+  "203": {
     "name": "Shadow Slice",
     "cost": "4B",
     "type": "Sorcery",
     "rules_text": "Target opponent loses 3 life.\nCipher"
   },
-  "193": {
+  "204": {
     "name": "Deathcult Rogue",
     "cost": "1U/BU/B",
     "type": "Creature — Human Rogue",
     "rules_text": "This creature can't be blocked except by Rogues."
   },
-  "194": {
+  "205": {
     "name": "Sage's Row Denizen",
     "cost": "2U",
     "type": "Creature — Vedalken Wizard",
     "rules_text": "Whenever another blue creature you control enters, target player mills two cards."
   },
-  "195": {
+  "206": {
     "name": "Watery Grave",
     "cost": "",
     "type": "Land — Island Swamp",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {U} or {B}.)"
   },
-  "196": {
+  "207": {
     "name": "Millennial Gargoyle",
     "cost": "4",
     "type": "Artifact Creature — Gargoyle",
     "rules_text": "Flying"
   },
-  "197": {
+  "208": {
     "name": "Gateway Shade",
     "cost": "2B",
     "type": "Creature — Shade",

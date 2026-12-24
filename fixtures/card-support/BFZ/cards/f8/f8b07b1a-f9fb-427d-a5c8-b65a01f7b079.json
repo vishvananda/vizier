@@ -6,7 +6,15 @@
     "43"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.delayed_created.until_leaves_returns_the_card"
+  ],
+  "set_cases": [
+    "set.BFZ.quarantine-field",
+    "set.BFZ.quarantine-field-land",
+    "set.BFZ.quarantine-field-leaves",
+    "set.BFZ.quarantine-field-three"
+  ]
 }

@@ -6,7 +6,14 @@
     "34"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.ZNC.open-into-wonder",
+    "set.ZNC.open-into-wonder-block",
+    "set.ZNC.open-into-wonder-legal-block"
+  ]
 }

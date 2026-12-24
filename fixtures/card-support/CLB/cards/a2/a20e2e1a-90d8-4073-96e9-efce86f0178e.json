@@ -7,7 +7,14 @@
     "664"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.CLB.astral-dragon",
+    "set.CLB.astral-dragon-creature-target",
+    "set.CLB.astral-dragon-noncreature-target"
+  ]
 }

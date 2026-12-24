@@ -7,7 +7,16 @@
     "107★"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.each_player_shuffles_hand_graveyard_then_draws",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.40K.birth-of-the-imperium",
+    "set.40K.birth-of-the-imperium-draw-four",
+    "set.40K.birth-of-the-imperium-draw-two",
+    "set.40K.birth-of-the-imperium-two",
+    "set.40K.birth-of-the-imperium-vigilance"
+  ]
 }

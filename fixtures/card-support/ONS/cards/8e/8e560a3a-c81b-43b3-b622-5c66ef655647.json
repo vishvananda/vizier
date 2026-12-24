@@ -6,7 +6,13 @@
     "201"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.effects.fixed_library_reorder_entry_boundary"
+  ],
+  "set_cases": [
+    "set.ONS.erratic-explosion",
+    "set.ONS.erratic-explosion-creature"
+  ]
 }

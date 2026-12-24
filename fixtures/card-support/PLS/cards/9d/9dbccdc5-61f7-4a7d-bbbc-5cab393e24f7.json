@@ -6,7 +6,15 @@
     "122"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.prevention.shielded_passage_one_creature"
+  ],
+  "set_cases": [
+    "set.PLS.rith-s-charm",
+    "set.PLS.rith-s-charm-basic",
+    "set.PLS.rith-s-charm-prevent",
+    "set.PLS.rith-s-charm-saprolings"
+  ]
 }

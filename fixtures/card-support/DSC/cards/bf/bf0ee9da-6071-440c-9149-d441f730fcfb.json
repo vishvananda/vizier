@@ -7,7 +7,16 @@
     "52"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.granted_abilities.persist_from_activation"
+  ],
+  "set_cases": [
+    "set.DSC.persistent-constrictor",
+    "set.DSC.persistent-constrictor-again",
+    "set.DSC.persistent-constrictor-own",
+    "set.DSC.persistent-constrictor-persist",
+    "set.DSC.persistent-constrictor-theirs"
+  ]
 }

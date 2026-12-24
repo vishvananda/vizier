@@ -6,7 +6,16 @@
     "140"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.SOI.tooth-collector",
+    "set.SOI.tooth-collector-delirium",
+    "set.SOI.tooth-collector-delirium-own",
+    "set.SOI.tooth-collector-delirium-theirs",
+    "set.SOI.tooth-collector-three"
+  ]
 }

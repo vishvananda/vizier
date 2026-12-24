@@ -7,7 +7,12 @@
     "320"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_condition.dies_own_turn",
+    "foundation.subtype_change.equipment_adds_type"
+  ],
+  "set_cases": [
+    "set.MKC.armed-with-proof"
+  ]
 }

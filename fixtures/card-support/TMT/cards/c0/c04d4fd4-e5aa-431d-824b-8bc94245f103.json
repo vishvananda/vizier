@@ -6,7 +6,14 @@
     "40"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.cant_be_blocked_by_wall_rejects_wall",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.TMT.fugitive-droid",
+    "set.TMT.fugitive-droid-artifact-entered-block",
+    "set.TMT.fugitive-droid-artifact-entered-noblock"
+  ]
 }

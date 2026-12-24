@@ -6,7 +6,16 @@
     "55"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.HML.koskun-falls",
+    "set.HML.koskun-falls-decline",
+    "set.HML.koskun-falls-no-creature",
+    "set.HML.koskun-falls-unpaid",
+    "set.HML.koskun-falls-unpaid-partner"
+  ]
 }

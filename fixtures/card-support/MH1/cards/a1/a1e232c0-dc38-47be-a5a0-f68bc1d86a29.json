@@ -6,7 +6,16 @@
     "116"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.effects.artifact_protection_rejects_blocker"
+  ],
+  "set_cases": [
+    "set.MH1.yawgmoth-thran-physician",
+    "set.MH1.yawgmoth-thran-physician-bear-blocker",
+    "set.MH1.yawgmoth-thran-physician-human-blocker",
+    "set.MH1.yawgmoth-thran-physician-sacrifice-itself",
+    "set.MH1.yawgmoth-thran-physician-sacrifice-other"
+  ]
 }

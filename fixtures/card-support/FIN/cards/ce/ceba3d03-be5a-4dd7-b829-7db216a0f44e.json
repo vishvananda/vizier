@@ -10,7 +10,17 @@
     "530"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.FIN.clive-ifrit-s-dominant",
+    "set.FIN.clive-ifrit-s-dominant-fight",
+    "set.FIN.clive-ifrit-s-dominant-ifrit",
+    "set.FIN.clive-ifrit-s-dominant-none",
+    "set.FIN.clive-ifrit-s-dominant-owner",
+    "set.FIN.clive-ifrit-s-dominant-self"
+  ]
 }

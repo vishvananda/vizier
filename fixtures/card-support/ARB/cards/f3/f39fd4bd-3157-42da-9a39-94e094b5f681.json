@@ -6,7 +6,12 @@
     "83"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.ARB.tainted-sigil"
+  ]
 }

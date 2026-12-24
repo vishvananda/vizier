@@ -42,6 +42,16 @@ fn published_live_programs_do_not_bypass_separate_resolution_handlers() {
             assert!(!super::supports_invocation(definition, program));
             continue;
         }
+        if definition.resolution_object_choice.is_some()
+            && crate::game::program_action::contains(
+                &program.operations,
+                vizier_rules::ActionKind::Amass,
+            )
+        {
+            // The choice of an Army has its own owner too (rule 701.47a).
+            assert!(!super::supports_invocation(definition, program));
+            continue;
+        }
         inspected += 1;
         assert!(
             super::supports_invocation(definition, program),

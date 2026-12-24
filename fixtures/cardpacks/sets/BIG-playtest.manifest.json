@@ -1,14 +1,32 @@
 {
-  "-5": {
+  "-8": {
     "name": "Treasure Token",
     "cost": "",
     "type": "Token Artifact — Treasure",
     "rules_text": ""
   },
-  "-4": {
+  "-7": {
+    "name": "Map Token",
+    "cost": "",
+    "type": "Token Artifact — Map",
+    "rules_text": ""
+  },
+  "-6": {
     "name": "Golem Token",
     "cost": "",
     "type": "Token Artifact Creature — Golem",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Artifact",
     "rules_text": ""
   },
   "-3": {
@@ -18,9 +36,9 @@
     "rules_text": ""
   },
   "-2": {
-    "name": "Copy Token",
+    "name": "Construct Token",
     "cost": "",
-    "type": "Token Artifact",
+    "type": "Token Artifact Creature — Construct",
     "rules_text": ""
   },
   "-1": {
@@ -48,45 +66,93 @@
     "rules_text": "Ward {1}\nAt the beginning of your upkeep, exile the top X cards of your library, where X is the number of card types among other nonland permanents you control. You may play those cards this turn."
   },
   "3": {
+    "name": "Collector's Cage",
+    "cost": "1W",
+    "type": "Artifact",
+    "rules_text": "Hideaway 5\n{1}, {T}: Put a +1/+1 counter on target creature you control. Then if you control three or more creatures with different powers, you may play the exiled card without paying its mana cost."
+  },
+  "4": {
     "name": "Generous Plunderer",
     "cost": "1R",
     "type": "Creature — Human Rogue",
     "rules_text": "Menace\nAt the beginning of your upkeep, you may create a Treasure token. When you do, target opponent creates a tapped Treasure token.\nWhenever this creature attacks, it deals damage to defending player equal to the number of artifacts they control."
   },
-  "4": {
+  "5": {
     "name": "Molten Duplication",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Create a token that's a copy of target artifact or creature you control, except it's an artifact in addition to its other types. It gains haste until end of turn. Sacrifice it at the beginning of the next end step."
   },
-  "5": {
+  "6": {
+    "name": "Worldwalker Helm",
+    "cost": "2U",
+    "type": "Artifact",
+    "rules_text": "If you would create one or more artifact tokens, instead create those tokens plus an additional Map token.\n{1}{U}, {T}: Create a token that's a copy of target artifact token you control."
+  },
+  "7": {
     "name": "Torpor Orb",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "Creatures entering don't cause abilities to trigger."
   },
-  "6": {
+  "8": {
     "name": "Harvester of Misery",
     "cost": "3BB",
     "type": "Creature — Spirit",
     "rules_text": "Menace\nWhen this creature enters, other creatures get -2/-2 until end of turn.\n{1}{B}, Discard this card: Target creature gets -2/-2 until end of turn."
   },
-  "7": {
+  "9": {
+    "name": "Territory Forge",
+    "cost": "4R",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, if you cast it, exile target artifact or land.\nThis artifact has all activated abilities of the exiled card."
+  },
+  "10": {
+    "name": "Sword of Wealth and Power",
+    "cost": "3",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +2/+2 and has protection from instants and from sorceries.\nWhenever equipped creature deals combat damage to a player, create a Treasure token. When you next cast an instant or sorcery spell this turn, copy that spell. You may choose new targets for the copy.\nEquip {2}"
+  },
+  "11": {
+    "name": "Grand Abolisher",
+    "cost": "WW",
+    "type": "Creature — Human Cleric",
+    "rules_text": "During your turn, your opponents can't cast spells or activate abilities of artifacts, creatures, or enchantments."
+  },
+  "12": {
     "name": "Legion Extruder",
     "cost": "1R",
     "type": "Artifact",
     "rules_text": "When this artifact enters, it deals 2 damage to any target.\n{2}, {T}, Sacrifice another artifact: Create a 3/3 colorless Golem artifact creature token."
   },
-  "8": {
+  "13": {
     "name": "Lotus Ring",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Indestructible\nEquipped creature gets +3/+3 and has vigilance and \"{T}, Sacrifice this creature: Add three mana of any one color.\"\nEquip {3}"
   },
-  "9": {
+  "14": {
     "name": "Vaultborn Tyrant",
     "cost": "5GG",
     "type": "Creature — Dinosaur",
     "rules_text": "Trample\nWhenever this creature or another creature you control with power 4 or greater enters, you gain 3 life and draw a card.\nWhen this creature dies, if it's not a token, create a token that's a copy of it, except it's an artifact in addition to its other types."
+  },
+  "15": {
+    "name": "Simulacrum Synthesizer",
+    "cost": "2U",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, scry 2.\nWhenever another artifact you control with mana value 3 or greater enters, create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\""
+  },
+  "16": {
+    "name": "Sandstorm Salvager",
+    "cost": "2G",
+    "type": "Creature — Human Artificer",
+    "rules_text": "When this creature enters, create a 3/3 colorless Golem artifact creature token.\n{2}, {T}: Put a +1/+1 counter on each creature token you control. They gain trample until end of turn."
+  },
+  "17": {
+    "name": "Ancient Cornucopia",
+    "cost": "2G",
+    "type": "Artifact",
+    "rules_text": "Whenever you cast a spell that's one or more colors, you may gain 1 life for each of that spell's colors. Do this only once each turn.\n{T}: Add one mana of any color."
   }
 }

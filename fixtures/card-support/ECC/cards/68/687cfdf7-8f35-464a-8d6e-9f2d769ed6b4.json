@@ -7,7 +7,17 @@
     "26"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.ECC.subterfuge",
+    "set.ECC.subterfuge-attacks",
+    "set.ECC.subterfuge-encore",
+    "set.ECC.subterfuge-ground-block",
+    "set.ECC.subterfuge-no-block",
+    "set.ECC.subterfuge-stays-home"
+  ]
 }

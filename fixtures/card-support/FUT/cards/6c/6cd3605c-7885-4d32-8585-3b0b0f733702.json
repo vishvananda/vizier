@@ -6,7 +6,13 @@
     "6"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.shared_proofs.cast_without_another_spell"
+  ],
+  "set_cases": [
+    "set.FUT.even-the-odds",
+    "set.FUT.even-the-odds-equal"
+  ]
 }

@@ -6,7 +6,18 @@
     "202"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.awaken.repeated_animation",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.RTR.teleportal",
+    "set.RTR.teleportal-not-yours",
+    "set.RTR.teleportal-overload-blocked",
+    "set.RTR.teleportal-overload-open",
+    "set.RTR.teleportal-target",
+    "set.RTR.teleportal-target-blocked",
+    "set.RTR.teleportal-yours"
+  ]
 }

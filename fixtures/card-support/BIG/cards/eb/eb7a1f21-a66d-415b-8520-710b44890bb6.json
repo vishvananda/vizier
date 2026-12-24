@@ -8,7 +8,13 @@
     "71"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.BIG.simulacrum-synthesizer",
+    "set.BIG.simulacrum-synthesizer-construct"
+  ]
 }

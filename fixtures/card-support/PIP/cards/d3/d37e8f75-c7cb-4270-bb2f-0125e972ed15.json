@@ -9,7 +9,16 @@
     "929"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.PIP.rampaging-yao-guai",
+    "set.PIP.rampaging-yao-guai-both",
+    "set.PIP.rampaging-yao-guai-combat",
+    "set.PIP.rampaging-yao-guai-over",
+    "set.PIP.rampaging-yao-guai-within"
+  ]
 }

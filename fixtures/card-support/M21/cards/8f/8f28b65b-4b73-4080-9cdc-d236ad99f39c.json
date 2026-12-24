@@ -6,7 +6,14 @@
     "211"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.discard_then_scry",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.M21.track-down",
+    "set.M21.track-down-instant",
+    "set.M21.track-down-land"
+  ]
 }

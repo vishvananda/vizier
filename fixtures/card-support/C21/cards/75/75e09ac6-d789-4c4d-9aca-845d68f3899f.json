@@ -6,7 +6,14 @@
     "111"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_cost_rejects_unpayable_attack",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.MKC.windborn-muse",
+    "set.MKC.windborn-muse-paid",
+    "set.MKC.windborn-muse-unpaid"
+  ]
 }

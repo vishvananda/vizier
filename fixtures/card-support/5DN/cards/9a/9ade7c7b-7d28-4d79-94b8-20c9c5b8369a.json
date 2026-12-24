@@ -6,7 +6,15 @@
     "122"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.cant_be_blocked_by_wall_rejects_wall",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.5DN.ferropede-block",
+    "set.5DN.ferropede-charge",
+    "set.5DN.ferropede-decline",
+    "set.5DN.ferropede-noblock"
+  ]
 }

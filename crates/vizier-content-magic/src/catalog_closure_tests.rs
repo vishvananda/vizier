@@ -58,6 +58,31 @@ fn physical_card_roots_reach_owned_rows_shared_tokens_and_all_meld_members() {
     }
 }
 
+/// The engine finds the Ring by its identity, so no owned row names it (rule
+/// 701.54c). A card that tempts a player brings it, and no other card does.
+#[test]
+fn the_ring_travels_with_a_card_that_tempts() {
+    let catalog = catalog();
+    let ring = catalog
+        .cards
+        .iter()
+        .find(|card| crate::is_ring_emblem(&catalog, card.id))
+        .expect("a published card tempts with the Ring");
+    let closure = |name: &str| {
+        let card = catalog.id_for_name(name).expect("published card");
+        catalog.definition_closure(&BTreeSet::from([card])).unwrap()
+    };
+    let plain = closure("Lightning Bolt");
+    assert!(!plain.rows().contains(&DefinitionRow::Card(ring.id)));
+    let tempting = closure("Call of the Ring");
+    assert!(tempting.rows().contains(&DefinitionRow::Card(ring.id)));
+    let face = catalog.face(ring.default_face).unwrap();
+    assert!(!face.abilities.is_empty());
+    for &ability in &face.abilities {
+        assert!(tempting.rows().contains(&DefinitionRow::Ability(ability)));
+    }
+}
+
 #[test]
 fn all_card_roots_cover_the_owned_graph_without_changing_the_catalog() {
     let catalog = catalog();

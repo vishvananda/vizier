@@ -1,26 +1,62 @@
 {
-  "-6": {
+  "-12": {
     "name": "Zombie Token",
     "cost": "",
     "type": "Token Creature — Zombie",
     "rules_text": ""
   },
-  "-5": {
+  "-11": {
     "name": "Treasure Token",
     "cost": "",
     "type": "Token Artifact — Treasure",
     "rules_text": ""
   },
-  "-4": {
+  "-10": {
+    "name": "Snake Token",
+    "cost": "",
+    "type": "Token Creature — Snake",
+    "rules_text": ""
+  },
+  "-9": {
     "name": "Shapeshifter Token",
     "cost": "",
     "type": "Token Creature — Shapeshifter",
     "rules_text": ""
   },
-  "-3": {
+  "-8": {
+    "name": "Scarecrow Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Scarecrow",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Saproling Token",
+    "cost": "",
+    "type": "Token Creature — Saproling",
+    "rules_text": ""
+  },
+  "-6": {
     "name": "Plant Token",
     "cost": "",
     "type": "Token Creature — Plant",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Elf Warrior Token",
+    "cost": "",
+    "type": "Token Creature — Elf Warrior",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Elemental Token",
+    "cost": "",
+    "type": "Token Creature — Elemental",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Elemental Token",
+    "cost": "",
+    "type": "Token Creature — Elemental",
     "rules_text": ""
   },
   "-2": {
@@ -30,9 +66,9 @@
     "rules_text": ""
   },
   "-1": {
-    "name": "Elemental Token",
+    "name": "Copy Token",
     "cost": "",
-    "type": "Token Creature — Elemental",
+    "type": "Token Creature",
     "rules_text": ""
   },
   "0": {
@@ -48,606 +84,756 @@
     "rules_text": "As an additional cost to cast this spell, pay X life.\nFire Covenant deals X damage divided as you choose among any number of target creatures."
   },
   "2": {
+    "name": "Impulsivity",
+    "cost": "6R",
+    "type": "Creature — Elemental Incarnation",
+    "rules_text": "When this creature enters, you may cast target instant or sorcery card from a graveyard without paying its mana cost. If that spell would be put into a graveyard, exile it instead.\nEncore\nEncore {7}{R}{R}"
+  },
+  "3": {
     "name": "Black Sun's Zenith",
     "cost": "XBB",
     "type": "Sorcery",
     "rules_text": "Put X -1/-1 counters on each creature. Shuffle Black Sun's Zenith into its owner's library."
   },
-  "3": {
+  "4": {
     "name": "Chain Reaction",
     "cost": "2RR",
     "type": "Sorcery",
     "rules_text": "Chain Reaction deals X damage to each creature, where X is the number of creatures on the battlefield."
   },
-  "4": {
+  "5": {
+    "name": "Command Tower",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add one mana of any color in your commander's color identity."
+  },
+  "6": {
     "name": "Rakdos Carnarium",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {B}{R}."
   },
-  "5": {
+  "7": {
     "name": "Ancient Ziggurat",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell."
   },
-  "6": {
+  "8": {
+    "name": "Arcane Signet",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{T}: Add one mana of any color in your commander's color identity."
+  },
+  "9": {
+    "name": "Belonging",
+    "cost": "5W",
+    "type": "Creature — Elemental Incarnation",
+    "rules_text": "When this creature enters, create three 1/1 colorless Shapeshifter creature tokens with changeling.\nEncore\nEncore {6}{W}{W}"
+  },
+  "10": {
     "name": "Cathartic Reunion",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "As an additional cost to cast this spell, discard two cards.\nDraw three cards."
   },
-  "7": {
+  "11": {
     "name": "Ingot Chewer",
     "cost": "4R",
     "type": "Creature — Elemental",
     "rules_text": "When this creature enters, destroy target artifact.\nEvoke {R}"
   },
-  "8": {
+  "12": {
     "name": "Hoofprints of the Stag",
     "cost": "1W",
     "type": "Kindred Enchantment — Elemental",
     "rules_text": "Whenever you draw a card, you may put a hoofprint counter on this enchantment.\n{2}{W}, Remove four hoofprint counters from this enchantment: Create a 4/4 white Elemental creature token with flying. Activate only during your turn."
   },
-  "9": {
+  "13": {
     "name": "Omnath, Locus of Rage",
     "cost": "3RRGG",
     "type": "Legendary Creature — Elemental",
     "rules_text": "Landfall — Whenever a land you control enters, create a 5/5 red and green Elemental creature token.\nWhenever Omnath or another Elemental you control dies, Omnath deals 3 damage to any target."
   },
-  "10": {
+  "14": {
     "name": "Golgari Rot Farm",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {B}{G}."
   },
-  "11": {
+  "15": {
     "name": "Terramorphic Expanse",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
   },
-  "12": {
+  "16": {
     "name": "Dusk Urchins",
     "cost": "2B",
     "type": "Creature — Ouphe",
     "rules_text": "Whenever this creature attacks or blocks, put a -1/-1 counter on it.\nWhen this creature dies, draw a card for each -1/-1 counter on it."
   },
-  "13": {
+  "17": {
     "name": "Grave Venerations",
     "cost": "3B",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, you become the monarch.\nAt the beginning of your end step, if you're the monarch, return up to one target creature card from your graveyard to your hand.\nWhenever a creature you control dies, each opponent loses 1 life and you gain 1 life."
   },
-  "14": {
+  "18": {
     "name": "Canyon Slough",
     "cost": "",
     "type": "Land — Swamp Mountain",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {B} or {R}.)"
   },
-  "15": {
+  "19": {
     "name": "Mulldrifter",
     "cost": "4U",
     "type": "Creature — Elemental",
     "rules_text": "Flying\nWhen this creature enters, draw two cards.\nEvoke {2}{U}"
   },
-  "16": {
+  "20": {
     "name": "Exotic Orchard",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "17": {
+  "21": {
     "name": "Risen Reef",
     "cost": "1GU",
     "type": "Creature — Elemental",
     "rules_text": "Whenever this creature or another Elemental you control enters, look at the top card of your library. If it's a land card, you may put it onto the battlefield tapped. If you don't put the card onto the battlefield, put it into your hand."
   },
-  "18": {
+  "22": {
     "name": "Seaside Citadel",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G}, {W}, or {U}."
   },
-  "19": {
+  "23": {
     "name": "Return of the Wildspeaker",
     "cost": "4G",
     "type": "Instant",
     "rules_text": "Choose one —\n• Draw cards equal to the greatest power among non-Human creatures you control.\n• Non-Human creatures you control get +3/+3 until end of turn."
   },
-  "20": {
+  "24": {
+    "name": "Jubilation",
+    "cost": "5G",
+    "type": "Creature — Elemental Incarnation",
+    "rules_text": "When this creature enters, creatures you control get +2/+2 and gain trample until end of turn.\nEncore\nEncore {7}{G}{G}"
+  },
+  "25": {
     "name": "Jungle Shrine",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R}, {G}, or {W}."
   },
-  "21": {
+  "26": {
     "name": "Shatter the Sky",
     "cost": "2WW",
     "type": "Sorcery",
     "rules_text": "Each player who controls a creature with power 4 or greater draws a card. Then destroy all creatures."
   },
-  "22": {
+  "27": {
     "name": "Garruk's Uprising",
     "cost": "2G",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, if you control a creature with power 4 or greater, draw a card.\nCreatures you control have trample.\nWhenever a creature you control with power 4 or greater enters, draw a card."
   },
-  "23": {
+  "28": {
     "name": "Flamekin Village",
     "cost": "",
     "type": "Land",
     "rules_text": "As this land enters, you may reveal an Elemental card from your hand. If you don't, this land enters tapped.\n{T}: Add {R}.\n{R}, {T}: Target creature gains haste until end of turn."
   },
-  "24": {
+  "29": {
     "name": "Persist",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Return target nonlegendary creature card from your graveyard to the battlefield with a -1/-1 counter on it."
   },
-  "25": {
+  "30": {
     "name": "Blowfly Infestation",
     "cost": "2B",
     "type": "Enchantment",
     "rules_text": "Whenever a creature dies, if it had a -1/-1 counter on it, put a -1/-1 counter on target creature."
   },
-  "26": {
+  "31": {
     "name": "Smoldering Marsh",
     "cost": "",
     "type": "Land — Swamp Mountain",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {B} or {R}.)"
   },
-  "27": {
+  "32": {
     "name": "Aberrant Return",
     "cost": "4BB",
     "type": "Sorcery",
     "rules_text": "Put one, two, or three target creature cards from graveyards onto the battlefield under your control. Each of them enters with an additional -1/-1 counter on it."
   },
-  "28": {
+  "33": {
     "name": "Wickerbough Elder",
     "cost": "3G",
     "type": "Creature — Treefolk Shaman",
     "rules_text": "This creature enters with a -1/-1 counter on it.\n{G}, Remove a -1/-1 counter from this creature: Destroy target artifact or enchantment."
   },
-  "29": {
+  "34": {
     "name": "Binding the Old Gods",
     "cost": "2BG",
     "type": "Enchantment — Saga",
     "rules_text": "I — Destroy target nonland permanent an opponent controls.\nII — Search your library for a Forest card, put it onto the battlefield tapped, then shuffle.\nIII — Creatures you control gain deathtouch until end of turn."
   },
-  "30": {
+  "35": {
     "name": "Vernal Fen",
     "cost": "",
     "type": "Land — Swamp Forest",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {B} or {G}.)"
   },
-  "31": {
+  "36": {
     "name": "Grim Poppet",
     "cost": "7",
     "type": "Artifact Creature — Scarecrow",
     "rules_text": "This creature enters with three -1/-1 counters on it.\nRemove a -1/-1 counter from this creature: Put a -1/-1 counter on another target creature."
   },
-  "32": {
+  "37": {
     "name": "Contagion Clasp",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters, put a -1/-1 counter on target creature.\n{4}, {T}: Proliferate."
   },
-  "33": {
+  "38": {
     "name": "Avenger of Zendikar",
     "cost": "5GG",
     "type": "Creature — Elemental",
     "rules_text": "When this creature enters, create a 0/1 green Plant creature token for each land you control.\nLandfall — Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control."
   },
-  "34": {
+  "39": {
     "name": "Bane of Progress",
     "cost": "4GG",
     "type": "Creature — Elemental",
     "rules_text": "When this creature enters, destroy all artifacts and enchantments. Put a +1/+1 counter on this creature for each permanent destroyed this way."
   },
-  "35": {
+  "40": {
     "name": "Carnifex Demon",
     "cost": "4BB",
     "type": "Creature — Phyrexian Demon",
     "rules_text": "Flying\nThis creature enters with two -1/-1 counters on it.\n{B}, Remove a -1/-1 counter from this creature: Put a -1/-1 counter on each other creature."
   },
-  "36": {
+  "41": {
     "name": "Archfiend of Ifnir",
     "cost": "3BB",
     "type": "Creature — Demon",
     "rules_text": "Flying\nWhenever you cycle or discard another card, put a -1/-1 counter on each creature your opponents control.\nCycling {2}"
   },
-  "37": {
+  "42": {
     "name": "Necroskitter",
     "cost": "1BB",
     "type": "Creature — Elemental",
     "rules_text": "Wither\nWhenever a creature an opponent controls with a -1/-1 counter on it dies, you may return that card to the battlefield under your control."
   },
-  "38": {
+  "43": {
     "name": "Chromatic Lantern",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "Lands you control have \"{T}: Add one mana of any color.\"\n{T}: Add one mana of any color."
   },
-  "39": {
+  "44": {
     "name": "Primal Beyond",
     "cost": "",
     "type": "Land",
     "rules_text": "As this land enters, you may reveal an Elemental card from your hand. If you don't, this land enters tapped.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast an Elemental spell or activate an ability of an Elemental."
   },
-  "40": {
+  "45": {
     "name": "Sandsteppe Citadel",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W}, {B}, or {G}."
   },
-  "41": {
+  "46": {
     "name": "Village Pillagers",
     "cost": "3RR",
     "type": "Creature — Goblin Warrior",
     "rules_text": "Wither\nWhen this creature enters, it deals 1 damage to each creature your opponents control.\nWhenever a creature an opponent controls with a counter on it dies, you create a tapped Treasure token."
   },
-  "42": {
+  "47": {
     "name": "Riveteers Overlook",
     "cost": "",
     "type": "Land",
     "rules_text": "When this land enters, sacrifice it. When you do, search your library for a basic Swamp, Mountain, or Forest card, put it onto the battlefield tapped, then shuffle and you gain 1 life."
   },
-  "43": {
+  "48": {
     "name": "Unclaimed Territory",
     "cost": "",
     "type": "Land",
     "rules_text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type."
   },
-  "44": {
+  "49": {
     "name": "Painful Truths",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Converge — You draw X cards and lose X life, where X is the number of colors of mana spent to cast this spell."
   },
-  "45": {
+  "50": {
     "name": "Hoarder's Greed",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "You lose 2 life and draw two cards, then clash with an opponent. If you win, repeat this process."
   },
-  "46": {
+  "51": {
     "name": "Terminate",
     "cost": "BR",
     "type": "Instant",
     "rules_text": "Destroy target creature. It can't be regenerated."
   },
-  "47": {
+  "52": {
     "name": "Oft-Nabbed Goat",
     "cost": "1B",
     "type": "Creature — Goat",
     "rules_text": "{1}: Draw a card. Gain control of this creature and put a -1/-1 counter on it. Only your opponents may activate this ability and only as a sorcery.\nWhen this creature dies, if it had one or more -1/-1 counters on it, its owner draws that many cards and each other player loses that much life."
   },
-  "48": {
+  "53": {
     "name": "Dragonskull Summit",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Swamp or a Mountain.\n{T}: Add {B} or {R}."
   },
-  "49": {
+  "54": {
     "name": "Rain-Slicked Copse",
     "cost": "",
     "type": "Land — Forest Island",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {U} or {G}.)"
   },
-  "50": {
+  "55": {
     "name": "Gruul Turf",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {R}{G}."
   },
-  "51": {
+  "56": {
+    "name": "Subterfuge",
+    "cost": "4U",
+    "type": "Creature — Elemental Incarnation",
+    "rules_text": "When this creature enters, target creature gains flying and \"Whenever this creature deals combat damage to a player, draw that many cards\" until end of turn.\nEncore\nEncore {7}{U}{U}"
+  },
+  "57": {
     "name": "Thriving Isle",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nAs it enters, choose a color other than blue.\n{T}: Add {U} or one mana of the chosen color."
   },
-  "52": {
+  "58": {
     "name": "Sol Ring",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "53": {
+  "59": {
     "name": "Faeburrow Elder",
     "cost": "1GW",
     "type": "Creature — Treefolk Druid",
     "rules_text": "Vigilance\nThis creature gets +1/+1 for each color among permanents you control.\n{T}: For each color among permanents you control, add one mana of that color."
   },
-  "54": {
+  "60": {
     "name": "Shriekmaw",
     "cost": "4B",
     "type": "Creature — Elemental",
     "rules_text": "Fear\nWhen this creature enters, destroy target nonartifact, nonblack creature.\nEvoke {1}{B}"
   },
-  "55": {
+  "61": {
     "name": "Secluded Courtyard",
     "cost": "",
     "type": "Land",
     "rules_text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature source of the chosen type."
   },
-  "56": {
+  "62": {
     "name": "Blasphemous Act",
     "cost": "8R",
     "type": "Sorcery",
     "rules_text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature."
   },
-  "57": {
+  "63": {
     "name": "Harmonize",
     "cost": "2GG",
     "type": "Sorcery",
     "rules_text": "Draw three cards."
   },
-  "58": {
+  "64": {
     "name": "Night's Whisper",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "You draw two cards and lose 2 life."
   },
-  "59": {
+  "65": {
+    "name": "Glissa Sunslayer",
+    "cost": "1BG",
+    "type": "Legendary Creature — Phyrexian Zombie Elf",
+    "rules_text": "First strike, Deathtouch\nWhenever Glissa Sunslayer deals combat damage to a player, choose one —\n• You draw a card and lose 1 life.\n• Destroy target enchantment.\n• Remove up to three counters from target permanent."
+  },
+  "66": {
+    "name": "Lamentation",
+    "cost": "5B",
+    "type": "Creature — Elemental Incarnation",
+    "rules_text": "When this creature enters, destroy target creature an opponent controls. You gain 3 life.\nEncore\nEncore {6}{B}{B}"
+  },
+  "67": {
+    "name": "Cultivate",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle."
+  },
+  "68": {
     "name": "Foundation Breaker",
     "cost": "3G",
     "type": "Creature — Elemental",
     "rules_text": "When this creature enters, you may destroy target artifact or enchantment.\nEvoke {1}{G}"
   },
-  "60": {
+  "69": {
     "name": "Raging Ravine",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {G}.\n{2}{R}{G}: Until end of turn, this land becomes a 3/3 red and green Elemental creature with \"Whenever this creature attacks, put a +1/+1 counter on it.\" It's still a land."
   },
-  "61": {
+  "70": {
     "name": "Thriving Bluff",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nAs it enters, choose a color other than red.\n{T}: Add {R} or one mana of the chosen color."
   },
-  "62": {
+  "71": {
+    "name": "Incandescent Soulstoke",
+    "cost": "2R",
+    "type": "Creature — Elemental Shaman",
+    "rules_text": "Other Elemental creatures you control get +1/+1.\n{1}{R}, {T}: You may put an Elemental creature card from your hand onto the battlefield. That creature gains haste until end of turn. Sacrifice it at the beginning of the next end step."
+  },
+  "72": {
     "name": "Abundant Growth",
     "cost": "G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nWhen this Aura enters, draw a card.\nEnchanted land has \"{T}: Add one mana of any color.\""
   },
-  "63": {
+  "73": {
     "name": "Infernal Grasp",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Destroy target creature. You lose 2 life."
   },
-  "64": {
+  "74": {
     "name": "Rootbound Crag",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}."
   },
-  "65": {
+  "75": {
     "name": "Fellwar Stone",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "66": {
+  "76": {
     "name": "Yarok, the Desecrated",
     "cost": "2BGU",
     "type": "Legendary Creature — Elemental Horror",
     "rules_text": "Deathtouch, lifelink\nIf a permanent entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."
   },
-  "67": {
+  "77": {
+    "name": "Cavalier of Thorns",
+    "cost": "2GGG",
+    "type": "Creature — Elemental Knight",
+    "rules_text": "Reach\nWhen this creature enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield and the rest into your graveyard.\nWhen this creature dies, you may exile it. If you do, put another target card from your graveyard on top of your library."
+  },
+  "78": {
     "name": "Putrefy",
     "cost": "1BG",
     "type": "Instant",
     "rules_text": "Destroy target artifact or creature. It can't be regenerated."
   },
-  "68": {
+  "79": {
     "name": "Savage Lands",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B}, {R}, or {G}."
   },
-  "69": {
+  "80": {
+    "name": "Ferrafor, Young Yew",
+    "cost": "6G",
+    "type": "Legendary Creature — Treefolk Druid",
+    "rules_text": "When Ferrafor enters, create a number of 1/1 green Saproling creature tokens equal to the number of counters among creatures target player controls.\n{T}: Double the number of each kind of counter on target creature."
+  },
+  "81": {
+    "name": "Horde of Notions",
+    "cost": "WUBRG",
+    "type": "Legendary Creature — Elemental",
+    "rules_text": "Vigilance, Trample, Haste\n{W}{U}{B}{R}{G}: You may play target Elemental card from your graveyard without paying its mana cost."
+  },
+  "82": {
     "name": "Thriving Grove",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nAs it enters, choose a color other than green.\n{T}: Add {G} or one mana of the chosen color."
   },
-  "70": {
+  "83": {
+    "name": "Hapatra, Vizier of Poisons",
+    "cost": "BG",
+    "type": "Legendary Creature — Human Cleric",
+    "rules_text": "Whenever Hapatra deals combat damage to a player, you may put a -1/-1 counter on target creature.\nWhenever you put one or more -1/-1 counters on a creature, create a 1/1 green Snake creature token with deathtouch."
+  },
+  "84": {
     "name": "Channeler Initiate",
     "cost": "1G",
     "type": "Creature — Human Druid",
     "rules_text": "When this creature enters, put three -1/-1 counters on target creature you control.\n{T}, Remove a -1/-1 counter from this creature: Add one mana of any color."
   },
-  "71": {
+  "85": {
+    "name": "Assassin's Trophy",
+    "cost": "BG",
+    "type": "Instant",
+    "rules_text": "Destroy target permanent an opponent controls. Its controller may search their library for a basic land card, put it onto the battlefield, then shuffle."
+  },
+  "86": {
     "name": "Distant Melody",
     "cost": "3U",
     "type": "Sorcery",
     "rules_text": "Choose a creature type. Draw a card for each permanent you control of that type."
   },
-  "72": {
+  "87": {
     "name": "Maelstrom Wanderer",
     "cost": "5GUR",
     "type": "Legendary Creature — Elemental",
     "rules_text": "Creatures you control have haste.\nCascade, cascade"
   },
-  "73": {
+  "88": {
     "name": "Ifnir Deadlands",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{T}, Pay 1 life: Add {B}.\n{2}{B}{B}, {T}, Sacrifice a Desert: Put two -1/-1 counters on target creature an opponent controls. Activate only as a sorcery."
   },
-  "74": {
+  "89": {
     "name": "The Scorpion God",
     "cost": "3BR",
     "type": "Legendary Creature — God",
     "rules_text": "Whenever a creature with a -1/-1 counter on it dies, draw a card.\n{1}{B}{R}: Put a -1/-1 counter on another target creature.\nWhen The Scorpion God dies, return it to its owner's hand at the beginning of the next end step."
   },
-  "75": {
+  "90": {
     "name": "Springleaf Parade",
     "cost": "XGG",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, create X 1/1 colorless Shapeshifter creature tokens with changeling.\nCreature tokens you control have \"{T}: Add one mana of any color.\""
   },
-  "76": {
+  "91": {
     "name": "Evolution Sage",
     "cost": "2G",
     "type": "Creature — Elf Druid",
     "rules_text": "Landfall — Whenever a land you control enters, proliferate."
   },
-  "77": {
+  "92": {
+    "name": "Kindred Summons",
+    "cost": "5GG",
+    "type": "Instant",
+    "rules_text": "Choose a creature type. Reveal cards from the top of your library until you reveal X creature cards of the chosen type, where X is the number of creatures you control of that type. Put those cards onto the battlefield, then shuffle the rest of the revealed cards into your library."
+  },
+  "93": {
+    "name": "Cream of the Crop",
+    "cost": "1G",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control enters, you may look at the top X cards of your library, where X is that creature's power. If you do, put one of those cards on top of your library and the rest on the bottom of your library in any order."
+  },
+  "94": {
     "name": "Festering Thicket",
     "cost": "",
     "type": "Land — Swamp Forest",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {B} or {G}.)"
   },
-  "78": {
+  "95": {
+    "name": "Vernal Sovereign",
+    "cost": "4GW",
+    "type": "Creature — Elemental Elk",
+    "rules_text": "Whenever this creature enters or attacks, create a green and white Elemental creature token with \"This token's power and toughness are each equal to the number of creatures you control.\""
+  },
+  "96": {
     "name": "Thriving Moor",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nAs it enters, choose a color other than black.\n{T}: Add {B} or one mana of the chosen color."
   },
-  "79": {
+  "97": {
     "name": "Skinrender",
     "cost": "2BB",
     "type": "Creature — Phyrexian Zombie",
     "rules_text": "When this creature enters, put three -1/-1 counters on target creature."
   },
-  "80": {
+  "98": {
+    "name": "Wickersmith's Tools",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Whenever one or more -1/-1 counters are put on a creature, put a charge counter on this artifact.\n{T}: Add one mana of any color.\n{5}, {T}, Sacrifice this artifact: Create X tapped 2/2 colorless Scarecrow artifact creature tokens, where X is the number of charge counters on this artifact."
+  },
+  "99": {
     "name": "Ignoble Hierarch",
     "cost": "G",
     "type": "Creature — Goblin Shaman",
     "rules_text": "Exalted\n{T}: Add {B}, {R}, or {G}."
   },
-  "81": {
+  "100": {
     "name": "Woodland Cemetery",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Swamp or a Forest.\n{T}: Add {B} or {G}."
   },
-  "82": {
+  "101": {
     "name": "Devoted Druid",
     "cost": "1G",
     "type": "Creature — Elf Druid",
     "rules_text": "{T}: Add {G}.\nPut a -1/-1 counter on this creature: Untap this creature."
   },
-  "83": {
+  "102": {
     "name": "Massacre Girl, Known Killer",
     "cost": "2BB",
     "type": "Legendary Creature — Human Assassin",
     "rules_text": "Menace\nCreatures you control have wither.\nWhenever a creature an opponent controls dies, if its toughness was less than 1, draw a card."
   },
-  "84": {
+  "103": {
     "name": "Soul Snuffers",
     "cost": "2BB",
     "type": "Creature — Elemental Shaman",
     "rules_text": "When this creature enters, put a -1/-1 counter on each creature."
   },
-  "85": {
+  "104": {
+    "name": "Fertile Ground",
+    "cost": "1G",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional one mana of any color."
+  },
+  "105": {
     "name": "Thriving Heath",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nAs it enters, choose a color other than white.\n{T}: Add {W} or one mana of the chosen color."
   },
-  "86": {
+  "106": {
     "name": "Nesting Grounds",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{1}, {T}: Move a counter from target permanent you control onto a second target permanent. Activate only as a sorcery."
   },
-  "87": {
+  "107": {
+    "name": "Path to Exile",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle."
+  },
+  "108": {
     "name": "Sheltered Thicket",
     "cost": "",
     "type": "Land — Mountain Forest",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {R} or {G}.)"
   },
-  "88": {
+  "109": {
     "name": "Midnight Banshee",
     "cost": "3BBB",
     "type": "Creature — Spirit",
     "rules_text": "Wither\nAt the beginning of your upkeep, put a -1/-1 counter on each nonblack creature."
   },
-  "89": {
+  "110": {
     "name": "Elemental Spectacle",
     "cost": "5G",
     "type": "Sorcery",
     "rules_text": "Vivid — Create a number of 5/5 red and green Elemental creature tokens equal to the number of colors among permanents you control. Then you gain life equal to the number of creatures you control."
   },
-  "90": {
+  "111": {
     "name": "Cinder Glade",
     "cost": "",
     "type": "Land — Mountain Forest",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {R} or {G}.)"
   },
-  "91": {
+  "112": {
     "name": "Liliana, Death Wielder",
     "cost": "5BB",
     "type": "Legendary Planeswalker — Liliana",
     "rules_text": "+2: Put a -1/-1 counter on up to one target creature.\n−3: Destroy target creature with a -1/-1 counter on it.\n−10: Return all creature cards from your graveyard to the battlefield."
   },
-  "92": {
+  "113": {
+    "name": "Auntie Ool, Cursewretch",
+    "cost": "1BRG",
+    "type": "Legendary Creature — Goblin Warlock",
+    "rules_text": "Ward—Blight 2.\nWhenever one or more -1/-1 counters are put on a creature, draw a card if you control that creature. If you don't control it, its controller loses 1 life."
+  },
+  "114": {
     "name": "Abundant Countryside",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell.\n{6}, {T}: Create a 1/1 colorless Shapeshifter creature token with changeling."
   },
-  "93": {
+  "115": {
     "name": "Frontier Bivouac",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G}, {U}, or {R}."
   },
-  "94": {
+  "116": {
     "name": "Smokebraider",
     "cost": "1R",
     "type": "Creature — Elemental Shaman",
     "rules_text": "{T}: Add two mana in any combination of colors. Spend this mana only to cast Elemental spells or activate abilities of Elementals."
   },
-  "95": {
+  "117": {
     "name": "Jegantha, the Wellspring",
     "cost": "4R/G",
     "type": "Legendary Creature — Elemental Elk",
     "rules_text": "Companion — No card in your starting deck has more than one of the same mana symbol in its mana cost.\n{T}: Add {W}{U}{B}{R}{G}. This mana can't be spent to pay generic mana costs."
   },
-  "96": {
+  "118": {
+    "name": "Flourishing Defenses",
+    "cost": "4G",
+    "type": "Enchantment",
+    "rules_text": "Whenever a -1/-1 counter is put on a creature, you may create a 1/1 green Elf Warrior creature token."
+  },
+  "119": {
     "name": "Grave Titan",
     "cost": "4BB",
     "type": "Creature — Giant",
     "rules_text": "Deathtouch\nWhenever this creature enters or attacks, create two 2/2 black Zombie creature tokens."
   },
-  "97": {
+  "120": {
     "name": "Kulrath Knight",
     "cost": "3B/RB/R",
     "type": "Creature — Elemental Knight",
     "rules_text": "Flying, Wither\nCreatures your opponents control with counters on them can't attack or block."
   },
-  "98": {
+  "121": {
+    "name": "Cathartic Pyre",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Cathartic Pyre deals 3 damage to target creature or planeswalker.\n• Discard up to two cards, then draw that many cards."
+  },
+  "122": {
     "name": "Opulent Palace",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B}, {G}, or {U}."
   },
-  "99": {
+  "123": {
     "name": "Fury",
     "cost": "3RR",
     "type": "Creature — Elemental Incarnation",
     "rules_text": "Double strike\nWhen this creature enters, it deals 4 damage divided as you choose among any number of target creatures and/or planeswalkers.\nEvoke—Exile a red card from your hand."
   },
-  "100": {
+  "124": {
     "name": "Sinister Gnarlbark",
     "cost": "2B",
     "type": "Creature — Treefolk Warlock",
     "rules_text": "At the beginning of your end step, draw a card and blight 1."
   },
-  "101": {
+  "125": {
     "name": "Timeless Lotus",
     "cost": "5",
     "type": "Legendary Artifact",
     "rules_text": "Timeless Lotus enters tapped.\n{T}: Add {W}{U}{B}{R}{G}."
   },
-  "102": {
+  "126": {
+    "name": "Dread Tiller",
+    "cost": "1BG",
+    "type": "Artifact Creature — Scarecrow",
+    "rules_text": "When this creature enters, put a -1/-1 counter on target creature.\nWhenever a creature with a -1/-1 counter on it dies, you may put a land card from your hand or graveyard onto the battlefield tapped."
+  },
+  "127": {
     "name": "Omnath, Locus of the Roil",
     "cost": "1GUR",
     "type": "Legendary Creature — Elemental",

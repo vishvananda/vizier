@@ -6,7 +6,14 @@
     "9"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.FIN.battle-menu",
+    "set.FIN.battle-menu-power-four",
+    "set.FIN.battle-menu-power-three"
+  ]
 }

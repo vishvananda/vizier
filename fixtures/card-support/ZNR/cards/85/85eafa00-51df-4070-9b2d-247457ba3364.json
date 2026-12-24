@@ -7,7 +7,15 @@
     "351"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.ZNR.relic-robber",
+    "set.ZNR.relic-robber-cannot-block",
+    "set.ZNR.relic-robber-may-block",
+    "set.ZNR.relic-robber-upkeep"
+  ]
 }

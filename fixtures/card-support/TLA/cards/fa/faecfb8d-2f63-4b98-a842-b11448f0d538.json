@@ -6,7 +6,16 @@
     "222"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.TLA.foggy-swamp-spirit-keeper",
+    "set.TLA.foggy-swamp-spirit-keeper-token-block",
+    "set.TLA.foggy-swamp-spirit-keeper-token-block-partner",
+    "set.TLA.foggy-swamp-spirit-keeper-token-blocked",
+    "set.TLA.foggy-swamp-spirit-keeper-token-blocked-partner"
+  ]
 }

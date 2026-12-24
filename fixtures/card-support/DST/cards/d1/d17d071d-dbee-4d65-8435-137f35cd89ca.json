@@ -6,7 +6,12 @@
     "146"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.fixed_token_owners.source_departs"
+  ],
+  "set_cases": [
+    "set.DST.sundering-titan"
+  ]
 }

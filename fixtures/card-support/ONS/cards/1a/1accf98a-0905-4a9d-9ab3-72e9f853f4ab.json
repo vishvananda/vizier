@@ -6,7 +6,18 @@
     "211"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.ONS.grand-melee",
+    "set.ONS.grand-melee-no-block",
+    "set.ONS.grand-melee-one-stays",
+    "set.ONS.grand-melee-one-stays-ok",
+    "set.ONS.grand-melee-opponent-block",
+    "set.ONS.grand-melee-opponent-no-block",
+    "set.ONS.grand-melee-own-stays",
+    "set.ONS.grand-melee-own-stays-ok"
+  ]
 }

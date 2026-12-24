@@ -6,7 +6,16 @@
     "4"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_cost_rejects_unpayable_attack",
+    "foundation.exert.vigilance"
+  ],
+  "set_cases": [
+    "set.CMM.baird-steward-of-argive",
+    "set.CMM.baird-steward-of-argive-player-paid",
+    "set.CMM.baird-steward-of-argive-player-unpaid",
+    "set.CMM.baird-steward-of-argive-walker-paid",
+    "set.CMM.baird-steward-of-argive-walker-unpaid"
+  ]
 }

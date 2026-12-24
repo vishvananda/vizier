@@ -7,7 +7,13 @@
     "45"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.VOC.priest-of-the-blessed-graf",
+    "set.VOC.priest-of-the-blessed-graf-equal"
+  ]
 }

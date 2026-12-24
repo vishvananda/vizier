@@ -6,7 +6,14 @@
     "58"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.OTJ.nimble-brigand",
+    "set.OTJ.nimble-brigand-crime",
+    "set.OTJ.nimble-brigand-nocrime"
+  ]
 }

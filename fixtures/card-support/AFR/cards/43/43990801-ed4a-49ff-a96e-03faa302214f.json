@@ -7,7 +7,15 @@
     "348"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.exert.vigilance",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.AFR.iron-golem",
+    "set.AFR.iron-golem-block",
+    "set.AFR.iron-golem-noblock",
+    "set.AFR.iron-golem-stay"
+  ]
 }

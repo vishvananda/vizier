@@ -7,7 +7,14 @@
     "307"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.offered_mana.mana_value_unpayable"
+  ],
+  "set_cases": [
+    "set.THB.thassa-s-intervention",
+    "set.THB.thassa-s-intervention-countered",
+    "set.THB.thassa-s-intervention-paid"
+  ]
 }

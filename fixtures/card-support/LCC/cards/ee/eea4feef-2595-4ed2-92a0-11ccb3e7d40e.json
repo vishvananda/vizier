@@ -6,7 +6,14 @@
     "109"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.CNS.coercive-portal",
+    "set.CNS.coercive-portal-homage",
+    "set.CNS.coercive-portal-tie"
+  ]
 }

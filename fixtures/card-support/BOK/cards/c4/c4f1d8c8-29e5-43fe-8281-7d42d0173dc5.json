@@ -6,7 +6,15 @@
     "41"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.amounts3.unread_x_sets_the_target_bound",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.BOK.minamo-sightbender",
+    "set.BOK.minamo-sightbender-blocked",
+    "set.BOK.minamo-sightbender-equal",
+    "set.BOK.minamo-sightbender-too-small"
+  ]
 }

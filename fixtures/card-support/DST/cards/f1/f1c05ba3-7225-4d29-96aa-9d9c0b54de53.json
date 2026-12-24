@@ -6,7 +6,14 @@
     "66"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.DST.pulse-of-the-forge",
+    "set.DST.pulse-of-the-forge-equal",
+    "set.DST.pulse-of-the-forge-walker"
+  ]
 }

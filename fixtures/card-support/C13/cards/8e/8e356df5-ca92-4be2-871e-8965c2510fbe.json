@@ -6,7 +6,14 @@
     "125"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.TDC.tempt-with-vengeance",
+    "set.TDC.tempt-with-vengeance-declined",
+    "set.TDC.tempt-with-vengeance-two-opponents"
+  ]
 }

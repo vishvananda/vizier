@@ -6,7 +6,16 @@
     "42"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.events.state_trigger_waits_once"
+  ],
+  "set_cases": [
+    "set.WTH.manta-ray",
+    "set.WTH.manta-ray-green-block",
+    "set.WTH.manta-ray-island",
+    "set.WTH.manta-ray-no-island",
+    "set.WTH.manta-ray-sacrifice"
+  ]
 }

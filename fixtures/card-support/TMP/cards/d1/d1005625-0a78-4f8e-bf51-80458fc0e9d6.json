@@ -6,7 +6,14 @@
     "168"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_objects.remove_one_from_target",
+    "foundation.replacement_bodies.coin_outcome_bodies"
+  ],
+  "set_cases": [
+    "set.TMP.chaotic-goo-decline",
+    "set.TMP.chaotic-goo-lose",
+    "set.TMP.chaotic-goo-win"
+  ]
 }

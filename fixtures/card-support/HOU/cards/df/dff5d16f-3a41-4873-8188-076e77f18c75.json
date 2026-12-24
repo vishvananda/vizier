@@ -6,7 +6,16 @@
     "153"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.HOU.leave",
+    "set.HOU.leave-chance-graveyard",
+    "set.HOU.leave-chance-hand",
+    "set.HOU.leave-not-owned",
+    "set.HOU.leave-owned"
+  ]
 }

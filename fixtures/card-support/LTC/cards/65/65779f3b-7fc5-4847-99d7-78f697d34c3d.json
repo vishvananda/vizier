@@ -6,7 +6,14 @@
     "177"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.MID.sunset-revelry",
+    "set.MID.sunset-revelry-life-only",
+    "set.MID.sunset-revelry-no-life"
+  ]
 }

@@ -1,20 +1,32 @@
 {
-  "-7": {
+  "-9": {
     "name": "Thopter Token",
     "cost": "",
     "type": "Token Artifact Creature — Thopter",
     "rules_text": ""
   },
-  "-6": {
+  "-8": {
+    "name": "Spirit Token",
+    "cost": "",
+    "type": "Token Creature — Spirit",
+    "rules_text": ""
+  },
+  "-7": {
     "name": "Plant Token",
     "cost": "",
     "type": "Token Creature — Plant",
     "rules_text": ""
   },
-  "-5": {
+  "-6": {
     "name": "Ooze Token",
     "cost": "",
     "type": "Token Creature — Ooze",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Goblin Token",
+    "cost": "",
+    "type": "Token Creature — Goblin",
     "rules_text": ""
   },
   "-4": {
@@ -210,903 +222,1095 @@
     "rules_text": "You may play an additional land on each of your turns.\nTo solve — You control seven or more lands.\nSolved — You may look at the top card of your library any time, and you may play lands and cast creature and enchantment spells from the top of your library."
   },
   "28": {
+    "name": "Agency Outfitter",
+    "cost": "4UU",
+    "type": "Creature — Sphinx Detective",
+    "rules_text": "Flying\nWhen this creature enters, you may search your graveyard, hand and/or library for a card named Magnifying Glass and/or a card named Thinking Cap and put them onto the battlefield. If you search your library this way, shuffle."
+  },
+  "29": {
+    "name": "Delney, Streetwise Lookout",
+    "cost": "2W",
+    "type": "Legendary Creature — Human Scout",
+    "rules_text": "Creatures you control with power 2 or less can't be blocked by creatures with power 3 or greater.\nIf a triggered ability of a creature you control with power 2 or less triggers, that ability triggers an additional time."
+  },
+  "30": {
     "name": "Essence of Antiquity",
     "cost": "3WW",
     "type": "Artifact Creature — Golem",
     "rules_text": "Disguise {2}{W}\nWhen this creature is turned face up, creatures you control gain hexproof until end of turn. Untap them."
   },
-  "29": {
+  "31": {
     "name": "Aurelia, the Law Above",
     "cost": "3RW",
     "type": "Legendary Creature — Angel",
     "rules_text": "Flying, Vigilance, Haste\nWhenever a player attacks with three or more creatures, you draw a card.\nWhenever a player attacks with five or more creatures, Aurelia deals 3 damage to each of your opponents and you gain 3 life."
   },
-  "30": {
+  "32": {
     "name": "Out Cold",
     "cost": "3U",
     "type": "Instant",
     "rules_text": "This spell can't be countered.\nTap up to two target creatures and put a stun counter on each of them. Investigate."
   },
-  "31": {
+  "33": {
     "name": "Not on My Watch",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Exile target attacking creature."
   },
-  "32": {
+  "34": {
     "name": "Cold Case Cracker",
     "cost": "3U",
     "type": "Creature — Spirit Detective",
     "rules_text": "Flying\nWhen this creature dies, investigate."
   },
-  "33": {
+  "35": {
     "name": "Candlestick",
     "cost": "U",
     "type": "Artifact — Clue Equipment",
     "rules_text": "Equipped creature gets +1/+1 and has \"Whenever this creature attacks, surveil 2.\"\n{2}, Sacrifice this Equipment: Draw a card.\nEquip {2}"
   },
-  "34": {
+  "36": {
     "name": "Case of the Filched Falcon",
     "cost": "U",
     "type": "Enchantment — Case",
     "rules_text": "When this Case enters, investigate.\nTo solve — You control three or more artifacts.\nSolved — {2}{U}, Sacrifice this Case: Put four +1/+1 counters on target noncreature artifact. It becomes a 0/0 Bird creature with flying in addition to its other types."
   },
-  "35": {
+  "37": {
     "name": "Axebane Ferox",
     "cost": "2GG",
     "type": "Creature — Beast",
     "rules_text": "Deathtouch, Haste\nWard—Collect evidence 4."
   },
-  "36": {
+  "38": {
     "name": "Agency Coroner",
     "cost": "4B",
     "type": "Creature — Ogre Cleric",
     "rules_text": "{2}{B}, Sacrifice another creature: Draw a card. If the sacrificed creature was suspected, draw two cards instead."
   },
-  "37": {
+  "39": {
     "name": "Aftermath Analyst",
     "cost": "1G",
     "type": "Creature — Elf Detective",
     "rules_text": "When this creature enters, mill three cards.\n{3}{G}, Sacrifice this creature: Return all land cards from your graveyard to the battlefield tapped."
   },
-  "38": {
+  "40": {
     "name": "Urgent Necropsy",
     "cost": "2BG",
     "type": "Instant",
     "rules_text": "As an additional cost to cast this spell, collect evidence X, where X is the total mana value of the permanents this spell targets.\nDestroy up to one target artifact, up to one target creature, up to one target enchantment, and up to one target planeswalker."
   },
-  "39": {
+  "41": {
     "name": "Granite Witness",
     "cost": "2WU",
     "type": "Artifact Creature — Gargoyle Detective",
     "rules_text": "Flying, Vigilance\nDisguise {W/U}{W/U}\nWhen this creature is turned face up, you may tap or untap target creature."
   },
-  "40": {
+  "42": {
     "name": "Museum Nightwatch",
     "cost": "3W",
     "type": "Creature — Centaur Soldier",
     "rules_text": "When this creature dies, create a 2/2 white and blue Detective creature token.\nDisguise {1}{W}"
   },
-  "41": {
+  "43": {
     "name": "Coerced to Kill",
     "cost": "3UB",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nYou control enchanted creature.\nEnchanted creature has base power and toughness 1/1, has deathtouch, and is an Assassin in addition to its other types."
   },
-  "42": {
+  "44": {
     "name": "Undercover Crocodelf",
     "cost": "4GU",
     "type": "Creature — Elf Crocodile Detective",
     "rules_text": "Whenever this creature deals combat damage to a player, investigate.\nDisguise {3}{G/U}{G/U}"
   },
-  "43": {
+  "45": {
     "name": "Unyielding Gatekeeper",
     "cost": "1W",
     "type": "Creature — Elephant Cleric",
     "rules_text": "Disguise {1}{W}\nWhen this creature is turned face up, exile another target nonland permanent. If you controlled it, return it to the battlefield tapped. Otherwise, its controller creates a 2/2 white and blue Detective creature token."
   },
-  "44": {
+  "46": {
     "name": "Unauthorized Exit",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Return target nonland permanent to its owner's hand. Surveil 1."
   },
-  "45": {
+  "47": {
     "name": "Person of Interest",
     "cost": "3R",
     "type": "Creature — Human Rogue",
     "rules_text": "When this creature enters, suspect it. Create a 2/2 white and blue Detective creature token."
   },
-  "46": {
+  "48": {
+    "name": "Unscrupulous Agent",
+    "cost": "1B",
+    "type": "Creature — Elf Detective",
+    "rules_text": "When this creature enters, target opponent exiles a card from their hand."
+  },
+  "49": {
     "name": "Undergrowth Recon",
     "cost": "1GG",
     "type": "Enchantment",
     "rules_text": "At the beginning of your upkeep, return target land card from your graveyard to the battlefield tapped."
   },
-  "47": {
+  "50": {
     "name": "Cornered Crook",
     "cost": "4R",
     "type": "Creature — Lizard Warrior",
     "rules_text": "When this creature enters, you may sacrifice an artifact. When you do, this creature deals 3 damage to any target."
   },
-  "48": {
+  "51": {
     "name": "They Went This Way",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Investigate."
   },
-  "49": {
+  "52": {
     "name": "Caught Red-Handed",
     "cost": "4R",
     "type": "Instant",
     "rules_text": "This spell can't be countered.\nGain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. Suspect it."
   },
-  "50": {
+  "53": {
     "name": "Anzrag, the Quake-Mole",
     "cost": "2RG",
     "type": "Legendary Creature — Mole God",
     "rules_text": "Whenever Anzrag becomes blocked, untap each creature you control. After this phase, there is an additional combat phase.\n{3}{R}{R}{G}{G}: Anzrag must be blocked each combat this turn if able."
   },
-  "51": {
+  "54": {
     "name": "Rubblebelt Braggart",
     "cost": "4R",
     "type": "Creature — Lizard Warrior",
     "rules_text": "Whenever this creature attacks, if it's not suspected, you may suspect it."
   },
-  "52": {
+  "55": {
     "name": "Haazda Vigilante",
     "cost": "4W",
     "type": "Creature — Giant Soldier",
     "rules_text": "Whenever this creature enters or attacks, put a +1/+1 counter on target creature you control with power 2 or less."
   },
-  "53": {
+  "56": {
     "name": "Coveted Falcon",
     "cost": "1UU",
     "type": "Artifact Creature — Bird",
     "rules_text": "Flying\nWhenever this creature attacks, gain control of target permanent you own but don't control.\nDisguise {1}{U}\nWhen this creature is turned face up, target opponent gains control of any number of target permanents you control. Draw a card for each one they gained control of this way."
   },
-  "54": {
+  "57": {
     "name": "Repeat Offender",
     "cost": "1B",
     "type": "Creature — Human Assassin",
     "rules_text": "{2}{B}: If this creature is suspected, put a +1/+1 counter on it. Otherwise, suspect it."
   },
-  "55": {
+  "58": {
     "name": "Slice from the Shadows",
     "cost": "XB",
     "type": "Instant",
     "rules_text": "This spell can't be countered.\nTarget creature gets -X/-X until end of turn."
   },
-  "56": {
+  "59": {
     "name": "Reckless Detective",
     "cost": "1R",
     "type": "Creature — Devil Detective",
     "rules_text": "Whenever this creature attacks, you may sacrifice an artifact or discard a card. If you do, draw a card and this creature gets +2/+0 until end of turn."
   },
-  "57": {
+  "60": {
     "name": "Expose the Culprit",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Choose one or both —\n• Turn target face-down creature face up.\n• Exile any number of face-up creatures you control with disguise in a face-down pile, shuffle that pile, then cloak them."
   },
-  "58": {
+  "61": {
     "name": "Curious Inquiry",
     "cost": "U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +1/+1 and has \"Whenever this creature deals combat damage to a player, investigate.\""
   },
-  "59": {
+  "62": {
     "name": "Treacherous Greed",
     "cost": "1WB",
     "type": "Instant",
     "rules_text": "As an additional cost to cast this spell, sacrifice a creature that dealt damage this turn.\nDraw three cards. Each opponent loses 3 life and you gain 3 life."
   },
-  "60": {
+  "63": {
     "name": "Benthic Criminologists",
     "cost": "4U",
     "type": "Creature — Merfolk Wizard",
     "rules_text": "Whenever this creature enters or attacks, you may sacrifice an artifact. If you do, draw a card."
   },
-  "61": {
+  "64": {
     "name": "Sample Collector",
     "cost": "2G",
     "type": "Creature — Troll Detective",
     "rules_text": "Whenever this creature attacks, you may collect evidence 3. When you do, put a +1/+1 counter on target creature you control."
   },
-  "62": {
+  "65": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "63": {
+  "66": {
     "name": "Alley Assailant",
     "cost": "2B",
     "type": "Creature — Vampire Rogue",
     "rules_text": "This creature enters tapped.\nDisguise {4}{B}{B}\nWhen this creature is turned face up, target opponent loses 3 life and you gain 3 life."
   },
-  "64": {
+  "67": {
     "name": "Projektor Inspector",
     "cost": "2U",
     "type": "Creature — Human Detective",
     "rules_text": "Whenever this creature or another Detective you control enters and whenever a Detective you control is turned face up, you may draw a card. If you do, discard a card."
   },
-  "65": {
+  "68": {
     "name": "Crime Novelist",
     "cost": "2R",
     "type": "Creature — Goblin Bard",
     "rules_text": "Whenever you sacrifice an artifact, put a +1/+1 counter on this creature and add {R}."
   },
-  "66": {
+  "69": {
     "name": "Soul Enervation",
     "cost": "3B",
     "type": "Enchantment",
     "rules_text": "Flash\nWhen this enchantment enters, target creature gets -4/-4 until end of turn.\nWhenever one or more creature cards leave your graveyard, each opponent loses 1 life and you gain 1 life."
   },
-  "67": {
+  "70": {
     "name": "Trostani, Three Whispers",
     "cost": "GG/WW",
     "type": "Legendary Creature — Dryad",
     "rules_text": "{1}{G}: Target creature gains deathtouch until end of turn.\n{G/W}: Target creature gains vigilance until end of turn.\n{2}{W}: Target creature gains double strike until end of turn."
   },
-  "68": {
+  "71": {
     "name": "Shady Informant",
     "cost": "3BR",
     "type": "Creature — Ogre Rogue",
     "rules_text": "When this creature dies, it deals 2 damage to any target.\nDisguise {2}{B/R}{B/R}"
   },
-  "69": {
+  "72": {
     "name": "Wispdrinker Vampire",
     "cost": "2WB",
     "type": "Creature — Vampire Rogue",
     "rules_text": "Flying\nWhenever another creature you control with power 2 or less enters, each opponent loses 1 life and you gain 1 life.\n{5}{W}{B}: Creatures you control with power 2 or less gain deathtouch and lifelink until end of turn."
   },
-  "70": {
+  "73": {
     "name": "Dramatic Accusation",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step.\n{U}{U}: Shuffle enchanted creature into its owner's library."
   },
-  "71": {
+  "74": {
     "name": "Marketwatch Phantom",
     "cost": "1W",
     "type": "Creature — Spirit Detective",
     "rules_text": "Whenever another creature you control with power 2 or less enters, this creature gains flying until end of turn."
   },
-  "72": {
+  "75": {
+    "name": "Leyline of the Guildpact",
+    "cost": "G/WG/UB/GR/G",
+    "type": "Enchantment",
+    "rules_text": "If this card is in your opening hand, you may begin the game with it on the battlefield.\nEach nonland permanent you control is all colors.\nLands you control are every basic land type in addition to their other types."
+  },
+  "76": {
     "name": "Forensic Researcher",
     "cost": "2U",
     "type": "Creature — Merfolk Detective",
     "rules_text": "{T}: Untap another target permanent you control.\n{T}, Collect evidence 3: Tap target creature you don't control."
   },
-  "73": {
+  "77": {
     "name": "Knife",
     "cost": "R",
     "type": "Artifact — Clue Equipment",
     "rules_text": "During your turn, equipped creature gets +1/+0 and has first strike.\n{2}, Sacrifice this Equipment: Draw a card.\nEquip {2}"
   },
-  "74": {
+  "78": {
     "name": "The Chase Is On",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+0 and gains first strike until end of turn. Investigate."
   },
-  "75": {
+  "79": {
     "name": "Exit Specialist",
     "cost": "1U",
     "type": "Creature — Human Detective",
     "rules_text": "This creature can't be blocked by creatures with power 3 or greater.\nDisguise {1}{U}\nWhen this creature is turned face up, return another target creature to its owner's hand."
   },
-  "76": {
+  "80": {
     "name": "Branch of Vitu-Ghazi",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\nDisguise {3}\nWhen this land is turned face up, add two mana of any one color. Until end of turn, you don't lose this mana as steps and phases end."
   },
-  "77": {
+  "81": {
     "name": "Forum Familiar",
     "cost": "W",
     "type": "Creature — Cat",
     "rules_text": "Disguise {1}{W}\nWhen this creature is turned face up, return another target permanent you control to its owner's hand and put a +1/+1 counter on this creature."
   },
-  "78": {
+  "82": {
     "name": "Lightning Helix",
     "cost": "RW",
     "type": "Instant",
     "rules_text": "Lightning Helix deals 3 damage to any target and you gain 3 life."
   },
-  "79": {
+  "83": {
     "name": "Make Your Move",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Destroy target artifact, enchantment, or creature with power 4 or greater."
   },
-  "80": {
+  "84": {
     "name": "Sanctuary Wall",
     "cost": "1W",
     "type": "Artifact Creature — Wall",
     "rules_text": "Defender\n{2}{W}, {T}: Tap target creature. You may put a stun counter on it. If you do, put a stun counter on this creature."
   },
-  "81": {
+  "85": {
     "name": "Underground Mortuary",
     "cost": "",
     "type": "Land — Swamp Forest",
     "rules_text": "This land enters tapped.\nWhen this land enters, surveil 1.\n({T}: Add {B} or {G}.)"
   },
-  "82": {
+  "86": {
+    "name": "Behind the Mask",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, you may collect evidence 6.\nUntil end of turn, target artifact or creature becomes an artifact creature with base power and toughness 4/3. If evidence was collected, it has base power and toughness 1/1 until end of turn instead."
+  },
+  "87": {
     "name": "Krovod Haunch",
     "cost": "W",
     "type": "Artifact — Food Equipment",
     "rules_text": "Equipped creature gets +2/+0.\n{2}, {T}, Sacrifice this Equipment: You gain 3 life.\nWhen this Equipment is put into a graveyard from the battlefield, you may pay {1}{W}. If you do, create two 1/1 white Dog creature tokens.\nEquip {2}"
   },
-  "83": {
+  "88": {
     "name": "Mistway Spy",
     "cost": "U",
     "type": "Creature — Merfolk Detective",
     "rules_text": "Flying\nDisguise {1}{U}\nWhen this creature is turned face up, until end of turn, whenever a creature you control deals combat damage to a player, investigate."
   },
-  "84": {
+  "89": {
     "name": "Fuss",
     "cost": "2R/W",
     "type": "Instant",
     "rules_text": "Put a +1/+1 counter on each attacking creature you control.\n//\nCreate three 1/1 colorless Thopter artifact creature tokens with flying. Surveil 2."
   },
-  "85": {
+  "90": {
     "name": "Rune-Brand Juggler",
     "cost": "BR",
     "type": "Creature — Human Shaman",
     "rules_text": "When this creature enters, suspect up to one target creature you control.\n{3}{B}{R}, Sacrifice a suspected creature: Target creature gets -5/-5 until end of turn."
   },
-  "86": {
+  "91": {
+    "name": "Magnetic Snuffler",
+    "cost": "5",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "When this creature enters, return target Equipment card from your graveyard to the battlefield attached to this creature.\nWhenever you sacrifice an artifact, put a +1/+1 counter on this creature."
+  },
+  "92": {
+    "name": "Call a Surprise Witness",
+    "cost": "1W",
+    "type": "Sorcery",
+    "rules_text": "Return target creature card with mana value 3 or less from your graveyard to the battlefield. Put a flying counter on it. It's a Spirit in addition to its other types."
+  },
+  "93": {
+    "name": "Krenko, Baron of Tin Street",
+    "cost": "2R",
+    "type": "Legendary Creature — Goblin",
+    "rules_text": "Haste\n{T}, Sacrifice an artifact: Put a +1/+1 counter on each Goblin you control.\nWhenever an artifact is put into a graveyard from the battlefield, you may pay {R}. If you do, create a 1/1 red Goblin creature token. It gains haste until end of turn."
+  },
+  "94": {
     "name": "Suspicious Detonation",
     "cost": "4R",
     "type": "Sorcery",
     "rules_text": "This spell costs {3} less to cast if you've sacrificed an artifact this turn.\nThis spell can't be countered.\nSuspicious Detonation deals 4 damage to target creature."
   },
-  "87": {
+  "95": {
     "name": "Hedge Whisperer",
     "cost": "G",
     "type": "Creature — Elf Druid Detective",
     "rules_text": "You may choose not to untap this creature during your untap step.\n{3}{G}, {T}, Collect evidence 4: Target land you control becomes a 5/5 green Plant Boar creature with haste for as long as this creature remains tapped. It's still a land. Activate only as a sorcery."
   },
-  "88": {
+  "96": {
     "name": "Furtive Courier",
     "cost": "2U",
     "type": "Creature — Merfolk Advisor",
     "rules_text": "This creature can't be blocked as long as you've sacrificed an artifact this turn.\nWhenever this creature attacks, draw a card, then discard a card."
   },
-  "89": {
+  "97": {
     "name": "Murder",
     "cost": "1BB",
     "type": "Instant",
     "rules_text": "Destroy target creature."
   },
-  "90": {
+  "98": {
+    "name": "Undercity Eliminator",
+    "cost": "3BB",
+    "type": "Creature — Gorgon Assassin",
+    "rules_text": "When this creature enters, you may sacrifice an artifact or creature. When you do, exile target creature an opponent controls."
+  },
+  "99": {
     "name": "Makeshift Binding",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, exile target creature an opponent controls until this enchantment leaves the battlefield. You gain 2 life."
   },
-  "91": {
+  "100": {
     "name": "Hide in Plain Sight",
     "cost": "3G",
     "type": "Sorcery",
     "rules_text": "Look at the top five cards of your library, cloak two of them, and put the rest on the bottom of your library in a random order."
   },
-  "92": {
+  "101": {
     "name": "Case of the Crimson Pulse",
     "cost": "2R",
     "type": "Enchantment — Case",
     "rules_text": "When this Case enters, discard a card, then draw two cards.\nTo solve — You have no cards in hand.\nSolved — At the beginning of your upkeep, discard your hand, then draw two cards."
   },
-  "93": {
+  "102": {
+    "name": "Extract a Confession",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, you may collect evidence 6.\nEach opponent sacrifices a creature of their choice. If evidence was collected, instead each opponent sacrifices a creature with the greatest power among creatures they control."
+  },
+  "103": {
     "name": "Meddling Youths",
     "cost": "3RW",
     "type": "Creature — Human Detective",
     "rules_text": "Haste\nWhenever you attack with three or more creatures, investigate."
   },
-  "94": {
+  "104": {
     "name": "Galvanize",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Galvanize deals 3 damage to target creature. If you've drawn two or more cards this turn, Galvanize deals 5 damage to that creature instead."
   },
-  "95": {
+  "105": {
     "name": "Surveillance Monitor",
     "cost": "3U",
     "type": "Creature — Vedalken Detective",
     "rules_text": "When this creature enters, you may collect evidence 4.\nWhenever you collect evidence, create a 1/1 colorless Thopter artifact creature token with flying."
   },
-  "96": {
+  "106": {
+    "name": "Forensic Gadgeteer",
+    "cost": "2U",
+    "type": "Creature — Vedalken Artificer Detective",
+    "rules_text": "Whenever you cast an artifact spell, investigate.\nActivated abilities of artifacts you control cost {1} less to activate. This effect can't reduce the mana in that cost to less than one mana."
+  },
+  "107": {
     "name": "Long Goodbye",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "This spell can't be countered.\nDestroy target creature or planeswalker with mana value 3 or less."
   },
-  "97": {
+  "108": {
     "name": "Gravestone Strider",
     "cost": "2",
     "type": "Artifact Creature — Golem",
     "rules_text": "{1}: Add one mana of any color. Activate only once each turn.\n{2}, Exile this card from your graveyard: Exile target card from a graveyard."
   },
-  "98": {
+  "109": {
     "name": "Elegant Parlor",
     "cost": "",
     "type": "Land — Mountain Plains",
     "rules_text": "This land enters tapped.\nWhen this land enters, surveil 1.\n({T}: Add {W} or {R}.)"
   },
-  "99": {
+  "110": {
     "name": "Seasoned Consultant",
     "cost": "1W",
     "type": "Creature — Human Detective",
     "rules_text": "Whenever you attack with three or more creatures, this creature gets +2/+0 until end of turn."
   },
-  "100": {
+  "111": {
+    "name": "Connecting the Dots",
+    "cost": "1R",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control attacks, exile the top card of your library face down.\n{1}{R}, Discard your hand, Sacrifice this enchantment: Put all cards exiled with this enchantment into their owners' hands."
+  },
+  "112": {
+    "name": "Presumed Dead",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature gets +2/+0 and gains \"When this creature dies, return it to the battlefield under its owner's control and suspect it.\""
+  },
+  "113": {
     "name": "Evidence Examiner",
     "cost": "GU",
     "type": "Creature — Merfolk Detective",
     "rules_text": "At the beginning of combat on your turn, you may collect evidence 4.\nWhenever you collect evidence, investigate."
   },
-  "101": {
+  "114": {
     "name": "Rope",
     "cost": "G",
     "type": "Artifact — Clue Equipment",
     "rules_text": "Equipped creature gets +1/+2, has reach, and can't be blocked by more than one creature.\n{2}, Sacrifice this Equipment: Draw a card.\nEquip {3}"
   },
-  "102": {
+  "115": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "103": {
+  "116": {
     "name": "Thinking Cap",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+2.\nEquip Detective {1}\nEquip {3}"
   },
-  "104": {
+  "117": {
     "name": "Harried Dronesmith",
     "cost": "3R",
     "type": "Creature — Human Artificer",
     "rules_text": "At the beginning of combat on your turn, create a 1/1 colorless Thopter artifact creature token with flying. It gains haste until end of turn. Sacrifice it at the beginning of your next end step."
   },
-  "105": {
+  "118": {
     "name": "Warleader's Call",
     "cost": "1RW",
     "type": "Enchantment",
     "rules_text": "Creatures you control get +1/+1.\nWhenever a creature you control enters, this enchantment deals 1 damage to each opponent."
   },
-  "106": {
+  "119": {
     "name": "Get a Leg Up",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Until end of turn, target creature gets +1/+1 for each creature you control and gains reach."
   },
-  "107": {
+  "120": {
     "name": "Case of the Gorgon's Kiss",
     "cost": "B",
     "type": "Enchantment — Case",
     "rules_text": "When this Case enters, destroy up to one target creature that was dealt damage this turn.\nTo solve — Three or more creature cards were put into graveyards from anywhere this turn.\nSolved — This Case is a 4/4 Gorgon creature with deathtouch and lifelink in addition to its other types."
   },
-  "108": {
+  "121": {
     "name": "Shock",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Shock deals 2 damage to any target."
   },
-  "109": {
+  "122": {
+    "name": "Blood Spatter Analysis",
+    "cost": "BR",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, it deals 3 damage to target creature an opponent controls.\nWhenever one or more creatures die, mill a card and put a bloodstain counter on this enchantment. Then sacrifice it if it has five or more bloodstain counters on it. When you do, return target creature card from your graveyard to your hand."
+  },
+  "123": {
+    "name": "Wojek Investigator",
+    "cost": "2W",
+    "type": "Creature — Angel Detective",
+    "rules_text": "Flying, Vigilance\nAt the beginning of your upkeep, investigate once for each opponent who has more cards in hand than you."
+  },
+  "124": {
+    "name": "Assassin's Trophy",
+    "cost": "BG",
+    "type": "Instant",
+    "rules_text": "Destroy target permanent an opponent controls. Its controller may search their library for a basic land card, put it onto the battlefield, then shuffle."
+  },
+  "125": {
     "name": "Gleaming Geardrake",
     "cost": "UR",
     "type": "Artifact Creature — Drake",
     "rules_text": "Flying\nWhen this creature enters, investigate.\nWhenever you sacrifice an artifact, put a +1/+1 counter on this creature."
   },
-  "110": {
+  "126": {
     "name": "Chalk Outline",
     "cost": "3G",
     "type": "Enchantment",
     "rules_text": "Whenever one or more creature cards leave your graveyard, create a 2/2 white and blue Detective creature token, then investigate."
   },
-  "111": {
+  "127": {
+    "name": "Flotsam",
+    "cost": "1G/U",
+    "type": "Instant",
+    "rules_text": "Mill three cards. Investigate.\n//\nEach opponent mills three cards, then you may cast a spell from each opponent's graveyard without paying its mana cost. If a spell cast this way would be put into a graveyard, exile it instead."
+  },
+  "128": {
     "name": "Auspicious Arrival",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+2 until end of turn. Investigate."
   },
-  "112": {
+  "129": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "113": {
+  "130": {
     "name": "Commercial District",
     "cost": "",
     "type": "Land — Mountain Forest",
     "rules_text": "This land enters tapped.\nWhen this land enters, surveil 1.\n({T}: Add {R} or {G}.)"
   },
-  "114": {
+  "131": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "115": {
+  "132": {
     "name": "Persuasive Interrogators",
     "cost": "4BB",
     "type": "Creature — Gorgon Detective",
     "rules_text": "When this creature enters, investigate.\nWhenever you sacrifice a Clue, target opponent gets two poison counters."
   },
-  "116": {
+  "133": {
     "name": "Slime Against Humanity",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Create a 0/0 green Ooze creature token with trample. Put X +1/+1 counters on it, where X is two plus the total number of cards you own in exile and in your graveyard that are Oozes or are named Slime Against Humanity.\nA deck can have any number of cards named Slime Against Humanity."
   },
-  "117": {
+  "134": {
     "name": "Kraul Whipcracker",
     "cost": "BG",
     "type": "Creature — Insect Assassin",
     "rules_text": "Reach\nWhen this creature enters, destroy target token an opponent controls."
   },
-  "118": {
+  "135": {
     "name": "Proft's Eidetic Memory",
     "cost": "1U",
     "type": "Legendary Enchantment",
     "rules_text": "When Proft's Eidetic Memory enters, draw a card.\nYou have no maximum hand size.\nAt the beginning of combat on your turn, if you've drawn more than one card this turn, put X +1/+1 counters on target creature you control, where X is the number of cards you've drawn this turn minus one."
   },
-  "119": {
+  "136": {
     "name": "Faerie Snoop",
     "cost": "1UB",
     "type": "Creature — Faerie Detective",
     "rules_text": "Flying\nDisguise {1}{U/B}{U/B}\nWhen this creature is turned face up, look at the top two cards of your library. Put one into your hand and the other into your graveyard."
   },
-  "120": {
+  "137": {
     "name": "Fanatical Strength",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 and gains trample until end of turn."
   },
-  "121": {
+  "138": {
     "name": "Scene of the Crime",
     "cost": "",
     "type": "Artifact Land — Clue",
     "rules_text": "This land enters tapped.\n{T}: Add {C}.\n{T}, Tap an untapped creature you control: Add one mana of any color.\n{2}, Sacrifice this land: Draw a card."
   },
-  "122": {
+  "139": {
+    "name": "Cease",
+    "cost": "1B/G",
+    "type": "Instant",
+    "rules_text": "Exile up to two target cards from a single graveyard. Target player gains 2 life and draws a card.\n//\nDestroy all artifacts and enchantments."
+  },
+  "140": {
+    "name": "Polygraph Orb",
+    "cost": "4B",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, look at the top four cards of your library. Put two of them into your hand and the rest into your graveyard. You lose 2 life.\n{2}, {T}, Collect evidence 3: Each opponent loses 3 life unless they discard a card or sacrifice a creature."
+  },
+  "141": {
     "name": "The Pride of Hull Clade",
     "cost": "10G",
     "type": "Legendary Creature — Crocodile Elk Turtle",
     "rules_text": "This spell costs {X} less to cast, where X is the total toughness of creatures you control.\nDefender\n{2}{U}{U}: Until end of turn, target creature you control gets +1/+0, gains \"Whenever this creature deals combat damage to a player, draw cards equal to its toughness,\" and can attack as though it didn't have defender."
   },
-  "123": {
+  "142": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "124": {
+  "143": {
     "name": "Sanitation Automaton",
     "cost": "2",
     "type": "Artifact Creature — Construct",
     "rules_text": "When this creature enters, surveil 1."
   },
-  "125": {
+  "144": {
     "name": "Perimeter Enforcer",
     "cost": "1W",
     "type": "Creature — Human Detective",
     "rules_text": "Flying, lifelink\nWhenever another Detective you control enters and whenever a Detective you control is turned face up, this creature gets +1/+1 until end of turn."
   },
-  "126": {
+  "145": {
     "name": "Demand Answers",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "As an additional cost to cast this spell, sacrifice an artifact or discard a card.\nDraw two cards."
   },
-  "127": {
+  "146": {
     "name": "Culvert Ambusher",
     "cost": "3GG",
     "type": "Creature — Wurm Horror",
     "rules_text": "When this creature enters or is turned face up, target creature blocks this turn if able.\nDisguise {4}{G}"
   },
-  "128": {
+  "147": {
     "name": "Hunted Bonebrute",
     "cost": "2B",
     "type": "Creature — Skeleton Beast",
     "rules_text": "Menace\nWhen this creature enters, target opponent creates two 1/1 white Dog creature tokens.\nWhen this creature dies, each opponent loses 3 life.\nDisguise {1}{B}"
   },
-  "129": {
+  "148": {
     "name": "Novice Inspector",
     "cost": "W",
     "type": "Creature — Human Detective",
     "rules_text": "When this creature enters, investigate."
   },
-  "130": {
+  "149": {
     "name": "Bolrac-Clan Basher",
     "cost": "4RR",
     "type": "Creature — Cyclops Warrior",
     "rules_text": "Double strike, Trample\nDisguise {3}{R}{R}"
   },
-  "131": {
+  "150": {
+    "name": "Innocent Bystander",
+    "cost": "1R",
+    "type": "Creature — Goblin Citizen",
+    "rules_text": "Whenever this creature is dealt 3 or more damage, investigate."
+  },
+  "151": {
     "name": "Deadly Complication",
     "cost": "1BR",
     "type": "Sorcery",
     "rules_text": "Choose one or both —\n• Destroy target creature.\n• Put a +1/+1 counter on target suspected creature you control. You may have it become no longer suspected."
   },
-  "132": {
+  "152": {
     "name": "Eliminate the Impossible",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Investigate. Creatures your opponents control get -2/-0 until end of turn. If any of them are suspected, they're no longer suspected."
   },
-  "133": {
+  "153": {
     "name": "Offender at Large",
     "cost": "4R",
     "type": "Creature — Giant Rogue",
     "rules_text": "Disguise {4}{R}\nWhen this creature enters or is turned face up, up to one target creature gets +2/+0 until end of turn."
   },
-  "134": {
+  "154": {
+    "name": "Bubble Smuggler",
+    "cost": "1U",
+    "type": "Creature — Octopus Fish",
+    "rules_text": "Disguise {5}{U}\nAs this creature is turned face up, put four +1/+1 counters on it."
+  },
+  "155": {
     "name": "Hedge Maze",
     "cost": "",
     "type": "Land — Forest Island",
     "rules_text": "This land enters tapped.\nWhen this land enters, surveil 1.\n({T}: Add {U} or {G}.)"
   },
-  "135": {
+  "156": {
     "name": "Audience with Trostani",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Create a 0/1 green Plant creature token, then draw cards equal to the number of differently named creature tokens you control."
   },
-  "136": {
+  "157": {
     "name": "Sanguine Savior",
     "cost": "1WB",
     "type": "Creature — Vampire Cleric",
     "rules_text": "Flying, lifelink\nDisguise {W/B}{W/B}\nWhen this creature is turned face up, another target creature you control gains lifelink until end of turn."
   },
-  "137": {
+  "158": {
     "name": "Slimy Dualleech",
     "cost": "3B",
     "type": "Creature — Leech",
     "rules_text": "At the beginning of combat on your turn, target creature you control with power 2 or less gets +1/+0 and gains deathtouch until end of turn."
   },
-  "138": {
+  "159": {
     "name": "Massacre Girl, Known Killer",
     "cost": "2BB",
     "type": "Legendary Creature — Human Assassin",
     "rules_text": "Menace\nCreatures you control have wither.\nWhenever a creature an opponent controls dies, if its toughness was less than 1, draw a card."
   },
-  "139": {
+  "160": {
     "name": "Meticulous Archive",
     "cost": "",
     "type": "Land — Plains Island",
     "rules_text": "This land enters tapped.\nWhen this land enters, surveil 1.\n({T}: Add {W} or {U}.)"
   },
-  "140": {
+  "161": {
     "name": "Case of the Shattered Pact",
     "cost": "2",
     "type": "Enchantment — Case",
     "rules_text": "When this Case enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nTo solve — There are five colors among permanents you control.\nSolved — At the beginning of combat on your turn, target creature you control gains flying, double strike, and vigilance until end of turn."
   },
-  "141": {
+  "162": {
     "name": "Rakdos, Patron of Chaos",
     "cost": "4BR",
     "type": "Legendary Creature — Demon",
     "rules_text": "Flying, Trample\nAt the beginning of your end step, target opponent may sacrifice two nonland, nontoken permanents of their choice. If they don't, you draw two cards."
   },
-  "142": {
+  "163": {
     "name": "Greenbelt Radical",
     "cost": "3G",
     "type": "Creature — Centaur Citizen",
     "rules_text": "Disguise {5}{G}{G}\nWhen this creature is turned face up, put a +1/+1 counter on each creature you control. Creatures you control gain trample until end of turn."
   },
-  "143": {
+  "164": {
     "name": "Festerleech",
     "cost": "B",
     "type": "Creature — Zombie Leech",
     "rules_text": "Whenever this creature deals combat damage to a player, you mill two cards.\n{1}{B}: This creature gets +2/+2 until end of turn. Activate only once each turn."
   },
-  "144": {
+  "165": {
+    "name": "Burden of Proof",
+    "cost": "1U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant creature\nEnchanted creature gets +2/+2 as long as it's a Detective you control. Otherwise, it has base power and toughness 1/1 and can't block Detectives."
+  },
+  "166": {
     "name": "Snarling Gorehound",
     "cost": "B",
     "type": "Creature — Dog",
     "rules_text": "Menace\nWhenever another creature you control with power 2 or less enters, surveil 1."
   },
-  "145": {
+  "167": {
     "name": "Thundering Falls",
     "cost": "",
     "type": "Land — Island Mountain",
     "rules_text": "This land enters tapped.\nWhen this land enters, surveil 1.\n({T}: Add {U} or {R}.)"
   },
-  "146": {
+  "168": {
     "name": "Fae Flight",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nWhen this Aura enters, enchanted creature gains hexproof until end of turn.\nEnchanted creature gets +1/+0 and has flying."
   },
-  "147": {
+  "169": {
+    "name": "Due Diligence",
+    "cost": "2W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, target creature you control other than enchanted creature gets +2/+2 and gains vigilance until end of turn.\nEnchanted creature gets +2/+2 and has vigilance."
+  },
+  "170": {
+    "name": "Teysa, Opulent Oligarch",
+    "cost": "1WB",
+    "type": "Legendary Creature — Human Advisor",
+    "rules_text": "Deathtouch\nAt the beginning of your end step, investigate for each opponent who lost life this turn.\nWhenever a Clue you control is put into a graveyard from the battlefield, create a 1/1 white and black Spirit creature token with flying. This ability triggers only once each turn."
+  },
+  "171": {
     "name": "Lush Portico",
     "cost": "",
     "type": "Land — Forest Plains",
     "rules_text": "This land enters tapped.\nWhen this land enters, surveil 1.\n({T}: Add {W} or {G}.)"
   },
-  "148": {
+  "172": {
     "name": "Vengeful Creeper",
     "cost": "4G",
     "type": "Creature — Plant Elemental",
     "rules_text": "Disguise {5}{G}\nWhen this creature is turned face up, destroy target artifact or enchantment an opponent controls."
   },
-  "149": {
+  "173": {
     "name": "Rakish Scoundrel",
     "cost": "2BG",
     "type": "Creature — Elf Rogue",
     "rules_text": "Deathtouch\nWhen this creature enters or is turned face up, target creature gains indestructible until end of turn.\nDisguise {4}{B/G}{B/G}"
   },
-  "150": {
+  "174": {
     "name": "Insidious Roots",
     "cost": "BG",
     "type": "Enchantment",
     "rules_text": "Creature tokens you control have \"{T}: Add one mana of any color.\"\nWhenever one or more creature cards leave your graveyard, create a 0/1 green Plant creature token, then put a +1/+1 counter on each Plant you control."
   },
-  "151": {
+  "175": {
     "name": "Gadget Technician",
     "cost": "2UR",
     "type": "Creature — Goblin Artificer",
     "rules_text": "When this creature enters or is turned face up, create a 1/1 colorless Thopter artifact creature token with flying.\nDisguise {U/R}{U/R}"
   },
-  "152": {
+  "176": {
     "name": "Voja, Jaws of the Conclave",
     "cost": "2RGW",
     "type": "Legendary Creature — Wolf",
     "rules_text": "Vigilance, trample, ward {3}\nWhenever Voja attacks, put X +1/+1 counters on each creature you control, where X is the number of Elves you control. Draw a card for each Wolf you control."
   },
-  "153": {
+  "177": {
     "name": "Absolving Lammasu",
     "cost": "4W",
     "type": "Creature — Lammasu",
     "rules_text": "Flying\nWhen this creature enters, all suspected creatures are no longer suspected.\nWhen this creature dies, you gain 3 life and suspect up to one target creature an opponent controls."
   },
-  "154": {
+  "178": {
     "name": "Homicide Investigator",
     "cost": "1B",
     "type": "Creature — Human Detective",
     "rules_text": "Whenever one or more nontoken creatures you control die, investigate. This ability triggers only once each turn."
   },
-  "155": {
+  "179": {
+    "name": "Relive the Past",
+    "cost": "5GW",
+    "type": "Sorcery",
+    "rules_text": "Return up to one target artifact card, up to one target land card, and up to one target non-Aura enchantment card from your graveyard to the battlefield. They are 5/5 Elemental creatures in addition to their other types."
+  },
+  "180": {
     "name": "It Doesn't Add Up",
     "cost": "3BB",
     "type": "Instant",
     "rules_text": "Return target creature card from your graveyard to the battlefield. Suspect it."
   },
-  "156": {
+  "181": {
     "name": "Alquist Proft, Master Sleuth",
     "cost": "1WU",
     "type": "Legendary Creature — Human Detective",
     "rules_text": "Vigilance\nWhen Alquist Proft enters, investigate.\n{X}{W}{U}{U}, {T}, Sacrifice a Clue: You draw X cards and gain X life."
   },
-  "157": {
+  "182": {
     "name": "Ezrim, Agency Chief",
     "cost": "1WWUU",
     "type": "Legendary Creature — Archon Detective",
     "rules_text": "Flying\nWhen Ezrim enters, investigate twice.\n{1}, Sacrifice an artifact: Ezrim gains your choice of vigilance, lifelink, or hexproof until end of turn."
   },
-  "158": {
+  "183": {
     "name": "Public Thoroughfare",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, sacrifice it unless you tap an untapped artifact or land you control.\n{T}: Add one mana of any color."
   },
-  "159": {
+  "184": {
     "name": "Riftburst Hellion",
     "cost": "5RG",
     "type": "Creature — Hellion",
     "rules_text": "Reach\nDisguise {4}{R/G}{R/G}"
   },
-  "160": {
+  "185": {
     "name": "Felonious Rage",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target creature you control gets +2/+0 and gains haste until end of turn. When that creature dies this turn, create a 2/2 white and blue Detective creature token."
   },
-  "161": {
+  "186": {
     "name": "Basilica Stalker",
     "cost": "5B",
     "type": "Creature — Vampire Detective",
     "rules_text": "Flying\nWhenever this creature deals combat damage to a player, you gain 1 life and surveil 1.\nDisguise {4}{B}"
   },
-  "162": {
+  "187": {
     "name": "Barbed Servitor",
     "cost": "3B",
     "type": "Artifact Creature — Construct",
     "rules_text": "Indestructible\nWhen this creature enters, suspect it.\nWhenever this creature deals combat damage to a player, you draw a card and you lose 1 life.\nWhenever this creature is dealt damage, target opponent loses that much life."
   },
-  "163": {
+  "188": {
     "name": "Jaded Analyst",
     "cost": "1U",
     "type": "Creature — Human Detective",
     "rules_text": "Defender\nWhenever you draw your second card each turn, this creature loses defender and gains vigilance until end of turn."
   },
-  "164": {
+  "189": {
     "name": "Conspiracy Unraveler",
     "cost": "5UU",
     "type": "Creature — Sphinx Detective",
     "rules_text": "Flying\nYou may collect evidence 10 rather than pay the mana cost for spells you cast."
   },
-  "165": {
+  "190": {
     "name": "On the Job",
     "cost": "2WW",
     "type": "Instant",
     "rules_text": "Creatures you control get +2/+1 until end of turn. Investigate."
   },
-  "166": {
+  "191": {
     "name": "Detective's Satchel",
     "cost": "2UR",
     "type": "Artifact",
     "rules_text": "When this artifact enters, investigate twice.\n{T}: Create a 1/1 colorless Thopter artifact creature token with flying. Activate only if you've sacrificed an artifact this turn."
   },
-  "167": {
+  "192": {
     "name": "Defenestrated Phantom",
     "cost": "4WW",
     "type": "Creature — Spirit",
     "rules_text": "Flying\nDisguise {4}{W}"
   },
-  "168": {
+  "193": {
     "name": "Vannifar, Evolved Enigma",
     "cost": "2GU",
     "type": "Legendary Creature — Elf Ooze Wizard",
     "rules_text": "At the beginning of combat on your turn, choose one —\n• Cloak a card from your hand.\n• Put a +1/+1 counter on each colorless creature you control."
   },
-  "169": {
+  "194": {
+    "name": "No More Lies",
+    "cost": "WU",
+    "type": "Instant",
+    "rules_text": "Counter target spell unless its controller pays {3}. If that spell is countered this way, exile it instead of putting it into its owner's graveyard."
+  },
+  "195": {
+    "name": "Reenact the Crime",
+    "cost": "1UUU",
+    "type": "Instant",
+    "rules_text": "Exile target nonland card in a graveyard that was put there from anywhere this turn. Copy it. You may cast the copy without paying its mana cost."
+  },
+  "196": {
+    "name": "Analyze the Pollen",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, you may collect evidence 8.\nSearch your library for a basic land card. If evidence was collected, instead search your library for a creature or land card. Reveal that card, put it into your hand, then shuffle."
+  },
+  "197": {
     "name": "Lead Pipe",
     "cost": "B",
     "type": "Artifact — Clue Equipment",
     "rules_text": "Equipped creature gets +2/+0.\nWhenever equipped creature dies, each opponent loses 1 life.\n{2}, Sacrifice this Equipment: Draw a card.\nEquip {2}"
   },
-  "170": {
+  "198": {
     "name": "Deduce",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Draw a card. Investigate."
   },
-  "171": {
+  "199": {
     "name": "Neighborhood Guardian",
     "cost": "1W",
     "type": "Creature — Unicorn",
     "rules_text": "Whenever another creature you control with power 2 or less enters, target creature you control gets +1/+1 until end of turn."
   },
-  "172": {
+  "200": {
     "name": "Topiary Panther",
     "cost": "4GG",
     "type": "Creature — Plant Cat",
     "rules_text": "Trample\nBasic landcycling {1}{G}"
   },
-  "173": {
+  "201": {
     "name": "Red Herring",
     "cost": "1R",
     "type": "Artifact Creature — Clue Fish",
     "rules_text": "Haste\nThis creature attacks each combat if able.\n{2}, Sacrifice this creature: Draw a card."
   },
-  "174": {
+  "202": {
     "name": "Clandestine Meddler",
     "cost": "2B",
     "type": "Creature — Vampire Rogue",
     "rules_text": "When this creature enters, suspect up to one other target creature you control.\nWhenever one or more suspected creatures you control attack, surveil 1."
   },
-  "175": {
+  "203": {
+    "name": "Buried in the Garden",
+    "cost": "2GW",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant land\nWhen this Aura enters, exile target nonland permanent you don't control until this Aura leaves the battlefield.\nWhenever enchanted land is tapped for mana, its controller adds an additional one mana of any color."
+  },
+  "204": {
     "name": "Magnifying Glass",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{4}, {T}: Investigate."
   },
-  "176": {
+  "205": {
+    "name": "Vein Ripper",
+    "cost": "3BBB",
+    "type": "Creature — Vampire Assassin",
+    "rules_text": "Flying\nWard—Sacrifice a creature.\nWhenever a creature dies, target opponent loses 2 life and you gain 2 life."
+  },
+  "206": {
     "name": "Case of the Ransacked Lab",
     "cost": "2U",
     "type": "Enchantment — Case",
     "rules_text": "Instant and sorcery spells you cast cost {1} less to cast.\nTo solve — You've cast four or more instant and sorcery spells this turn.\nSolved — Whenever you cast an instant or sorcery spell, draw a card."
   },
-  "177": {
+  "207": {
     "name": "Wrench",
     "cost": "W",
     "type": "Artifact — Clue Equipment",
     "rules_text": "Equipped creature gets +1/+1 and has vigilance and \"{3}, {T}: Tap target creature.\"\n{2}, Sacrifice this Equipment: Draw a card.\nEquip {2}"
+  },
+  "208": {
+    "name": "Vengeful Tracker",
+    "cost": "1R",
+    "type": "Creature — Human Detective",
+    "rules_text": "Whenever an opponent sacrifices an artifact, this creature deals 2 damage to them."
+  },
+  "209": {
+    "name": "Goblin Maskmaker",
+    "cost": "R",
+    "type": "Creature — Goblin Citizen",
+    "rules_text": "Whenever this creature attacks, face-down spells you cast this turn cost {1} less to cast."
   }
 }

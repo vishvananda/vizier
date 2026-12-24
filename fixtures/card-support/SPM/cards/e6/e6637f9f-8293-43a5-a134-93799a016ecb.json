@@ -6,7 +6,16 @@
     "43"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.SPM.secret-identity",
+    "set.SPM.secret-identity-flying",
+    "set.SPM.secret-identity-ground",
+    "set.SPM.secret-identity-hexproof",
+    "set.SPM.secret-identity-reveal"
+  ]
 }

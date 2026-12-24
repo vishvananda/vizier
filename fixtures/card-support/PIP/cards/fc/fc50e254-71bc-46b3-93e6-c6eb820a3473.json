@@ -7,7 +7,16 @@
     "570"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_dealer.source",
+    "foundation.counter_objects.remove_one_from_target"
+  ],
+  "set_cases": [
+    "set.PIP.bloatfly-swarm",
+    "set.PIP.bloatfly-swarm-flyblock",
+    "set.PIP.bloatfly-swarm-ground",
+    "set.PIP.bloatfly-swarm-none",
+    "set.PIP.bloatfly-swarm-over"
+  ]
 }

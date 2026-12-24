@@ -7,7 +7,20 @@
     "182"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_acts.duelist_draws_for_two_counters",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.TLE.wan-shi-tong-all-knowing",
+    "set.TLE.wan-shi-tong-all-knowing-block",
+    "set.TLE.wan-shi-tong-all-knowing-blocked",
+    "set.TLE.wan-shi-tong-all-knowing-bottom",
+    "set.TLE.wan-shi-tong-all-knowing-flying",
+    "set.TLE.wan-shi-tong-all-knowing-land",
+    "set.TLE.wan-shi-tong-all-knowing-noblock",
+    "set.TLE.wan-shi-tong-all-knowing-nonland",
+    "set.TLE.wan-shi-tong-all-knowing-unblocked"
+  ]
 }

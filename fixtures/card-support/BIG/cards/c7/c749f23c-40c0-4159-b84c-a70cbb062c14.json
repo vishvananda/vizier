@@ -8,7 +8,19 @@
     "67"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.BIG.grand-abolisher",
+    "set.BIG.grand-abolisher-artifact",
+    "set.BIG.grand-abolisher-creature",
+    "set.BIG.grand-abolisher-enchantment",
+    "set.BIG.grand-abolisher-land",
+    "set.BIG.grand-abolisher-own",
+    "set.BIG.grand-abolisher-own-ability",
+    "set.BIG.grand-abolisher-their-turn"
+  ]
 }

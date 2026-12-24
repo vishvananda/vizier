@@ -6,7 +6,16 @@
     "286"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_amount.pair",
+    "foundation.library_choices.search_subtype"
+  ],
+  "set_cases": [
+    "set.LCI.volatile-fault",
+    "set.LCI.volatile-fault-basic-target",
+    "set.LCI.volatile-fault-mana",
+    "set.LCI.volatile-fault-nonbasic-target",
+    "set.LCI.volatile-fault-own-target"
+  ]
 }

@@ -9,7 +9,19 @@
     "1029"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.WHO.run-for-your-life",
+    "set.WHO.run-for-your-life-enough",
+    "set.WHO.run-for-your-life-escape",
+    "set.WHO.run-for-your-life-exact",
+    "set.WHO.run-for-your-life-excess",
+    "set.WHO.run-for-your-life-fast",
+    "set.WHO.run-for-your-life-short",
+    "set.WHO.run-for-your-life-slow"
+  ]
 }

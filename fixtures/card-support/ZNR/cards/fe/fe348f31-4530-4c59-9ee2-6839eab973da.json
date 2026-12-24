@@ -8,7 +8,15 @@
     "385"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.ZNR.orah-skyclave-hierophant",
+    "set.ZNR.orah-skyclave-hierophant-equal",
+    "set.ZNR.orah-skyclave-hierophant-lesser",
+    "set.ZNR.orah-skyclave-hierophant-self"
+  ]
 }

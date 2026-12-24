@@ -6,7 +6,16 @@
     "63"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.EMN.grizzled-angler",
+    "set.EMN.grizzled-angler-must",
+    "set.EMN.grizzled-angler-old",
+    "set.EMN.grizzled-angler-own",
+    "set.EMN.grizzled-angler-stays"
+  ]
 }

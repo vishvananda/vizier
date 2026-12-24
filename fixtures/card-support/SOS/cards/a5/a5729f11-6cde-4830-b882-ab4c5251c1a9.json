@@ -7,7 +7,17 @@
     "363"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.SOS.lorehold-charm",
+    "set.SOS.lorehold-charm-artifact",
+    "set.SOS.lorehold-charm-creature",
+    "set.SOS.lorehold-charm-foe",
+    "set.SOS.lorehold-charm-three",
+    "set.SOS.lorehold-charm-trample"
+  ]
 }

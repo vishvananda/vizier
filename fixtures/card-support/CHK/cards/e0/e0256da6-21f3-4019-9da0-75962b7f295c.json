@@ -6,7 +6,15 @@
     "106"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.library_steps.combat_damage_gains_life"
+  ],
+  "set_cases": [
+    "set.CHK.cruel-deceiver",
+    "set.CHK.cruel-deceiver-nonland",
+    "set.CHK.cruel-deceiver-once",
+    "set.CHK.cruel-deceiver-twice"
+  ]
 }

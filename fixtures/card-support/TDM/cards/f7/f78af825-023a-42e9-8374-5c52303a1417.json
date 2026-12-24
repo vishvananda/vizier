@@ -9,7 +9,16 @@
     "411"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.TDM.elspeth-storm-slayer",
+    "set.TDM.elspeth-storm-slayer-destroy",
+    "set.TDM.elspeth-storm-slayer-small",
+    "set.TDM.elspeth-storm-slayer-theirs",
+    "set.TDM.elspeth-storm-slayer-wings"
+  ]
 }

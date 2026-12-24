@@ -6,7 +6,15 @@
     "140"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.replacement_bodies.coin_outcome_bodies",
+    "foundation.shared_proofs.festival_only_in_an_opponents_upkeep"
+  ],
+  "set_cases": [
+    "set.INV.chaotic-strike",
+    "set.INV.chaotic-strike-blocked",
+    "set.INV.chaotic-strike-early",
+    "set.INV.chaotic-strike-lost"
+  ]
 }

@@ -7,7 +7,15 @@
     "473"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.CLB.far-traveler",
+    "set.CLB.far-traveler-legal",
+    "set.CLB.far-traveler-theirs",
+    "set.CLB.far-traveler-untapped"
+  ]
 }

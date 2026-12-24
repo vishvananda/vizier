@@ -6,7 +6,15 @@
     "12"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.CHK.hikari-twilight-guardian",
+    "set.CHK.hikari-twilight-guardian-decline",
+    "set.CHK.hikari-twilight-guardian-flying",
+    "set.CHK.hikari-twilight-guardian-owner"
+  ]
 }

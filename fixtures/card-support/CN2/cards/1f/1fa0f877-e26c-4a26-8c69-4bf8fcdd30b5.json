@@ -6,7 +6,15 @@
     "34"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.player_facts.monarch_counter"
+  ],
+  "set_cases": [
+    "set.CN2.keeper-of-keys",
+    "set.CN2.keeper-of-keys-block",
+    "set.CN2.keeper-of-keys-not-monarch",
+    "set.CN2.keeper-of-keys-unblockable-partner"
+  ]
 }

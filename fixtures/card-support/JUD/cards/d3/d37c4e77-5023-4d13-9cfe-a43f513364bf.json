@@ -6,7 +6,17 @@
     "57"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.JUD.wormfang-drake",
+    "set.JUD.wormfang-drake-alone",
+    "set.JUD.wormfang-drake-decline",
+    "set.JUD.wormfang-drake-flying",
+    "set.JUD.wormfang-drake-flying-legal",
+    "set.JUD.wormfang-drake-return"
+  ]
 }

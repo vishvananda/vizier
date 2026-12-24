@@ -6,7 +6,14 @@
     "71"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.TMP.legacy-s-allure",
+    "set.TMP.legacy-s-allure-decline",
+    "set.TMP.legacy-s-allure-take"
+  ]
 }

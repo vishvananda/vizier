@@ -1,26 +1,38 @@
 {
-  "-6": {
+  "-8": {
     "name": "Zombie Token",
     "cost": "",
     "type": "Token Creature — Zombie",
     "rules_text": ""
   },
-  "-5": {
+  "-7": {
     "name": "Warrior Token",
     "cost": "",
     "type": "Token Creature — Warrior",
     "rules_text": ""
   },
-  "-4": {
+  "-6": {
+    "name": "Snake Token",
+    "cost": "",
+    "type": "Token Creature — Snake",
+    "rules_text": ""
+  },
+  "-5": {
     "name": "Insect Token",
     "cost": "",
     "type": "Token Creature — Insect",
     "rules_text": ""
   },
-  "-3": {
+  "-4": {
     "name": "Horse Token",
     "cost": "",
     "type": "Token Creature — Horse",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature — Zombie",
     "rules_text": ""
   },
   "-2": {
@@ -36,915 +48,1065 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Rhonas's Last Stand",
+    "cost": "GG",
+    "type": "Sorcery",
+    "rules_text": "Create a 5/4 green Snake creature token. Lands you control don't untap during your next untap step."
+  },
+  "1": {
     "name": "Strategic Planning",
     "cost": "1U",
     "type": "Sorcery",
     "rules_text": "Look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard."
   },
-  "1": {
+  "2": {
     "name": "Chaos Maw",
     "cost": "5RR",
     "type": "Creature — Hellion",
     "rules_text": "When this creature enters, it deals 3 damage to each other creature."
   },
-  "2": {
+  "3": {
     "name": "Crested Sunmare",
     "cost": "3WW",
     "type": "Creature — Horse",
     "rules_text": "Other Horses you control have indestructible.\nAt the beginning of each end step, if you gained life this turn, create a 5/5 white Horse creature token."
   },
-  "3": {
+  "4": {
     "name": "River Hoopoe",
     "cost": "GU",
     "type": "Creature — Bird",
     "rules_text": "Flying\n{3}{G}{U}: You gain 2 life and draw a card."
   },
-  "4": {
+  "5": {
     "name": "Razaketh's Rite",
     "cost": "3BB",
     "type": "Sorcery",
     "rules_text": "Search your library for a card, put that card into your hand, then shuffle.\nCycling {B}"
   },
-  "5": {
+  "6": {
     "name": "Struggle",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Struggle deals damage to target creature equal to the number of lands you control.\n//\nAftermath\nEach player shuffles their graveyard into their library."
   },
-  "6": {
+  "7": {
     "name": "Defiant Khenra",
     "cost": "1R",
     "type": "Creature — Jackal Warrior",
     "rules_text": ""
   },
-  "7": {
+  "8": {
     "name": "Puncturing Blow",
     "cost": "2RR",
     "type": "Sorcery",
     "rules_text": "Puncturing Blow deals 5 damage to target creature. If that creature would die this turn, exile it instead."
   },
-  "8": {
+  "9": {
     "name": "Djeru's Renunciation",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Tap up to two target creatures.\nCycling {W}"
   },
-  "9": {
+  "10": {
+    "name": "Razaketh, the Foulblooded",
+    "cost": "5BBB",
+    "type": "Legendary Creature — Demon",
+    "rules_text": "Flying, Trample\nPay 2 life, Sacrifice another creature: Search your library for a card, put that card into your hand, then shuffle."
+  },
+  "11": {
     "name": "Survivors' Encampment",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{T}, Tap an untapped creature you control: Add one mana of any color."
   },
-  "10": {
+  "12": {
     "name": "Overcome",
     "cost": "3GG",
     "type": "Sorcery",
     "rules_text": "Creatures you control get +2/+2 and gain trample until end of turn."
   },
-  "11": {
+  "13": {
     "name": "Life Goes On",
     "cost": "G",
     "type": "Instant",
     "rules_text": "You gain 4 life. If a creature died this turn, you gain 8 life instead."
   },
-  "12": {
+  "14": {
     "name": "Claim",
     "cost": "B",
     "type": "Sorcery",
     "rules_text": "Return target creature card with mana value 2 or less from your graveyard to the battlefield.\n//\nAftermath\nTarget creature gets +2/+0 and gains haste until end of turn."
   },
-  "13": {
+  "15": {
     "name": "Desert of the Glorified",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "This land enters tapped.\n{T}: Add {B}.\nCycling {1}{B}"
   },
-  "14": {
+  "16": {
     "name": "Wildfire Eternal",
     "cost": "3R",
     "type": "Creature — Zombie Jackal Cleric",
     "rules_text": "Afflict 4 (Whenever this creature becomes blocked, defending player loses 4 life.)\nWhenever this creature attacks and isn't blocked, you may cast an instant or sorcery spell from your hand without paying its mana cost."
   },
-  "15": {
+  "17": {
     "name": "Fervent Paincaster",
     "cost": "2R",
     "type": "Creature — Human Wizard",
     "rules_text": "{T}: This creature deals 1 damage to target player or planeswalker.\n{T}, Exert this creature: It deals 1 damage to target creature."
   },
-  "16": {
+  "18": {
     "name": "Scrounger of Souls",
     "cost": "4B",
     "type": "Creature — Horror",
     "rules_text": "Lifelink"
   },
-  "17": {
+  "19": {
     "name": "Proven Combatant",
     "cost": "U",
     "type": "Creature — Human Warrior",
     "rules_text": "Eternalize {4}{U}{U}"
   },
-  "18": {
+  "20": {
     "name": "Desert of the True",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "This land enters tapped.\n{T}: Add {W}.\nCycling {1}{W}"
   },
-  "19": {
+  "21": {
     "name": "Beneath the Sands",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\nCycling {2}"
   },
-  "20": {
+  "22": {
     "name": "Zealot of the God-Pharaoh",
     "cost": "3R",
     "type": "Creature — Minotaur Archer",
     "rules_text": "{4}{R}: This creature deals 2 damage to target opponent or planeswalker."
   },
-  "21": {
+  "23": {
     "name": "Farm",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Destroy target attacking or blocking creature.\n//\nAftermath\nDraw two cards, then discard two cards."
   },
-  "22": {
+  "24": {
     "name": "Countervailing Winds",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Counter target spell unless its controller pays {1} for each card in your graveyard.\nCycling {2}"
   },
-  "23": {
+  "25": {
     "name": "Ominous Sphinx",
     "cost": "3UU",
     "type": "Creature — Sphinx",
     "rules_text": "Flying\nWhenever you cycle or discard a card, target creature an opponent controls gets -2/-0 until end of turn."
   },
-  "24": {
+  "26": {
     "name": "Firebrand Archer",
     "cost": "1R",
     "type": "Creature — Human Archer",
     "rules_text": "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent."
   },
-  "25": {
+  "27": {
     "name": "Solitary Camel",
     "cost": "2W",
     "type": "Creature — Camel",
     "rules_text": "This creature has lifelink as long as you control a Desert or there is a Desert card in your graveyard."
   },
-  "26": {
+  "28": {
     "name": "Desert of the Fervent",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "This land enters tapped.\n{T}: Add {R}.\nCycling {1}{R}"
   },
-  "27": {
+  "29": {
     "name": "Frilled Sandwalla",
     "cost": "G",
     "type": "Creature — Lizard",
     "rules_text": "{1}{G}: This creature gets +2/+2 until end of turn. Activate only once each turn."
   },
-  "28": {
+  "30": {
     "name": "Steadfast Sentinel",
     "cost": "3W",
     "type": "Creature — Human Cleric",
     "rules_text": "Vigilance\nEternalize {4}{W}{W}"
   },
-  "29": {
+  "31": {
     "name": "Appeal",
     "cost": "G",
     "type": "Sorcery",
     "rules_text": "Until end of turn, target creature gains trample and gets +X/+X, where X is the number of creatures you control.\n//\nAftermath\nTap up to two target creatures your opponents control. Creatures you control gain vigilance until end of turn."
   },
-  "30": {
+  "32": {
     "name": "God-Pharaoh's Faithful",
     "cost": "W",
     "type": "Creature — Human Wizard",
     "rules_text": "Whenever you cast a blue, black, or red spell, you gain 1 life."
   },
-  "31": {
+  "33": {
     "name": "Champion of Wits",
     "cost": "2U",
     "type": "Creature — Snake Wizard",
     "rules_text": "When this creature enters, you may draw cards equal to its power. If you do, discard two cards.\nEternalize {5}{U}{U}"
   },
-  "32": {
+  "34": {
     "name": "Hostile Desert",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{2}, Exile a land card from your graveyard: This land becomes a 3/4 Elemental creature until end of turn. It's still a land."
   },
-  "33": {
+  "35": {
     "name": "Crash Through",
     "cost": "R",
     "type": "Sorcery",
     "rules_text": "Creatures you control gain trample until end of turn.\nDraw a card."
   },
-  "34": {
+  "36": {
     "name": "Sandblast",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Sandblast deals 5 damage to target attacking or blocking creature."
   },
-  "35": {
+  "37": {
     "name": "Dagger of the Worthy",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+0 and has afflict 1.\nEquip {2}"
   },
-  "36": {
+  "38": {
+    "name": "Lethal Sting",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, put a -1/-1 counter on a creature you control.\nDestroy target creature."
+  },
+  "39": {
     "name": "Traveler's Amulet",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{1}, Sacrifice this artifact: Search your library for a basic land card, reveal it, put it into your hand, then shuffle."
   },
-  "37": {
+  "40": {
     "name": "Harrier Naga",
     "cost": "2G",
     "type": "Creature — Snake Warrior",
     "rules_text": ""
   },
-  "38": {
+  "41": {
     "name": "Swarm Intelligence",
     "cost": "6U",
     "type": "Enchantment",
     "rules_text": "Whenever you cast an instant or sorcery spell, you may copy that spell. You may choose new targets for the copy."
   },
-  "39": {
+  "42": {
     "name": "Dune Diviner",
     "cost": "2G",
     "type": "Creature — Snake Cleric",
     "rules_text": "{1}, Tap an untapped Desert you control: You gain 1 life."
   },
-  "40": {
+  "43": {
     "name": "Ramunap Excavator",
     "cost": "2G",
     "type": "Creature — Snake Cleric",
     "rules_text": "You may play lands from your graveyard."
   },
-  "41": {
+  "44": {
     "name": "Desert of the Mindful",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "This land enters tapped.\n{T}: Add {U}.\nCycling {1}{U}"
   },
-  "42": {
+  "45": {
     "name": "Inferno Jet",
     "cost": "5R",
     "type": "Sorcery",
     "rules_text": "Inferno Jet deals 6 damage to target opponent or planeswalker.\nCycling {2}"
   },
-  "43": {
+  "46": {
     "name": "Tragic Lesson",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Draw two cards. Then discard a card unless you return a land you control to its owner's hand."
   },
-  "44": {
+  "47": {
     "name": "Hour of Promise",
     "cost": "4G",
     "type": "Sorcery",
     "rules_text": "Search your library for up to two land cards, put them onto the battlefield tapped, then shuffle. Then if you control three or more Deserts, create two 2/2 black Zombie creature tokens."
   },
-  "45": {
+  "48": {
+    "name": "Nicol Bolas, the Deceiver",
+    "cost": "5UBR",
+    "type": "Legendary Planeswalker — Bolas",
+    "rules_text": "+3: Each opponent loses 3 life unless that player sacrifices a nonland permanent of their choice or discards a card.\n−3: Destroy target creature. Draw a card.\n−11: Nicol Bolas deals 7 damage to each opponent. You draw seven cards."
+  },
+  "49": {
     "name": "Wretched Camel",
     "cost": "1B",
     "type": "Creature — Zombie Camel",
     "rules_text": "When this creature dies, if you control a Desert or there is a Desert card in your graveyard, target player discards a card."
   },
-  "46": {
+  "50": {
     "name": "Burning-Fist Minotaur",
     "cost": "1R",
     "type": "Creature — Minotaur Wizard",
     "rules_text": "First strike\n{1}{R}, Discard a card: This creature gets +2/+0 until end of turn."
   },
-  "47": {
+  "51": {
     "name": "Merciless Eternal",
     "cost": "2B",
     "type": "Creature — Zombie Cleric",
     "rules_text": "Afflict 2 (Whenever this creature becomes blocked, defending player loses 2 life.)\n{2}{B}, Discard a card: This creature gets +2/+2 until end of turn."
   },
-  "48": {
+  "52": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "49": {
+  "53": {
     "name": "Dutiful Servants",
     "cost": "3W",
     "type": "Creature — Zombie",
     "rules_text": ""
   },
-  "50": {
+  "54": {
     "name": "Sunset Pyramid",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "This artifact enters with three brick counters on it.\n{2}, {T}, Remove a brick counter from this artifact: Draw a card.\n{2}, {T}: Scry 1."
   },
-  "51": {
+  "55": {
     "name": "Frontline Devastator",
     "cost": "3R",
     "type": "Creature — Zombie Minotaur Warrior",
     "rules_text": "Afflict 2 (Whenever this creature becomes blocked, defending player loses 2 life.)\n{1}{R}: This creature gets +1/+0 until end of turn."
   },
-  "52": {
+  "56": {
     "name": "Apocalypse Demon",
     "cost": "4BB",
     "type": "Creature — Demon",
     "rules_text": "Flying\nApocalypse Demon's power and toughness are each equal to the number of cards in your graveyard.\nAt the beginning of your upkeep, tap this creature unless you sacrifice another creature."
   },
-  "53": {
+  "57": {
     "name": "Feral Prowler",
     "cost": "1G",
     "type": "Creature — Cat",
     "rules_text": "When this creature dies, draw a card."
   },
-  "54": {
+  "58": {
     "name": "Eternal of Harsh Truths",
     "cost": "2U",
     "type": "Creature — Zombie Cleric",
     "rules_text": "Afflict 2 (Whenever this creature becomes blocked, defending player loses 2 life.)\nWhenever this creature attacks and isn't blocked, draw a card."
   },
-  "55": {
+  "59": {
     "name": "Djeru, With Eyes Open",
     "cost": "3WW",
     "type": "Legendary Creature — Human Warrior",
     "rules_text": "Vigilance\nWhen Djeru enters, you may search your library for a planeswalker card, reveal it, put it into your hand, then shuffle.\nIf a source would deal damage to a planeswalker you control, prevent 1 of that damage."
   },
-  "56": {
+  "60": {
     "name": "Ambuscade",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Target creature you control gets +1/+0 until end of turn. It deals damage equal to its power to target creature an opponent controls."
   },
-  "57": {
+  "61": {
     "name": "Scavenger Grounds",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{2}, {T}, Sacrifice a Desert: Exile all graveyards."
   },
-  "58": {
+  "62": {
     "name": "Unquenchable Thirst",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, if you control a Desert or there is a Desert card in your graveyard, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "59": {
+  "63": {
     "name": "Nissa's Defeat",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Destroy target Forest, green enchantment, or green planeswalker. If that permanent was a Nissa planeswalker, draw a card."
   },
-  "60": {
+  "64": {
     "name": "Blur of Blades",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Put a -1/-1 counter on target creature. Blur of Blades deals 2 damage to that creature's controller."
   },
-  "61": {
+  "65": {
+    "name": "Kefnet's Last Word",
+    "cost": "2UU",
+    "type": "Sorcery",
+    "rules_text": "Gain control of target artifact, creature, or enchantment. Lands you control don't untap during your next untap step."
+  },
+  "66": {
     "name": "Mirage Mirror",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
   },
-  "62": {
+  "67": {
     "name": "Khenra Scrapper",
     "cost": "2R",
     "type": "Creature — Jackal Warrior",
     "rules_text": "Menace\nYou may exert this creature as it attacks. When you do, it gets +2/+0 until end of turn."
   },
-  "63": {
+  "68": {
     "name": "Hope Tender",
     "cost": "1G",
     "type": "Creature — Human Druid",
     "rules_text": "{1}, {T}: Untap target land.\n{1}, {T}, Exert this creature: Untap two target lands."
   },
-  "64": {
+  "69": {
+    "name": "Hour of Eternity",
+    "cost": "XXUUU",
+    "type": "Sorcery",
+    "rules_text": "Exile X target creature cards from your graveyard. For each card exiled this way, create a token that's a copy of that card, except it's a 4/4 black Zombie."
+  },
+  "70": {
     "name": "Angel of the God-Pharaoh",
     "cost": "4WW",
     "type": "Creature — Angel",
     "rules_text": "Flying\nCycling {2}"
   },
-  "65": {
+  "71": {
     "name": "Dauntless Aven",
     "cost": "2W",
     "type": "Creature — Bird Warrior",
     "rules_text": "Flying\nWhenever this creature attacks, untap target creature you control."
   },
-  "66": {
+  "72": {
     "name": "Spellweaver Eternal",
     "cost": "1U",
     "type": "Creature — Zombie Snake Wizard",
     "rules_text": "Prowess\nAfflict 2 (Whenever this creature becomes blocked, defending player loses 2 life.)"
   },
-  "67": {
+  "73": {
     "name": "Striped Riverwinder",
     "cost": "6U",
     "type": "Creature — Serpent",
     "rules_text": "Hexproof\nCycling {U}"
   },
-  "68": {
+  "74": {
     "name": "Supreme Will",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Choose one —\n• Counter target spell unless its controller pays {3}.\n• Look at the top four cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order."
   },
-  "69": {
+  "75": {
     "name": "Bitterbow Sharpshooters",
     "cost": "4G",
     "type": "Creature — Jackal Archer",
     "rules_text": "Reach, Vigilance"
   },
-  "70": {
+  "76": {
     "name": "Lurching Rotbeast",
     "cost": "3B",
     "type": "Creature — Zombie Beast",
     "rules_text": "Cycling {B}"
   },
-  "71": {
+  "77": {
     "name": "Wall of Forgotten Pharaohs",
     "cost": "2",
     "type": "Artifact Creature — Wall",
     "rules_text": "Defender\n{T}: This creature deals 1 damage to target player or planeswalker. Activate only if you control a Desert or there is a Desert card in your graveyard."
   },
-  "72": {
+  "78": {
     "name": "Carrion Screecher",
     "cost": "3B",
     "type": "Creature — Zombie Bird",
     "rules_text": "Flying"
   },
-  "73": {
+  "79": {
     "name": "Moaning Wall",
     "cost": "2B",
     "type": "Creature — Zombie Wall",
     "rules_text": "Defender\nCycling {2}"
   },
-  "74": {
+  "80": {
     "name": "Liliana's Defeat",
     "cost": "B",
     "type": "Sorcery",
     "rules_text": "Destroy target black creature or black planeswalker. If that permanent was a Liliana planeswalker, her controller loses 3 life."
   },
-  "75": {
+  "81": {
     "name": "Refuse",
     "cost": "3R",
     "type": "Instant",
     "rules_text": "Refuse deals damage to target spell's controller equal to that spell's mana value.\n//\nAftermath\nCopy target instant or sorcery spell. You may choose new targets for the copy."
   },
-  "76": {
+  "82": {
     "name": "Adorned Pouncer",
     "cost": "1W",
     "type": "Creature — Cat",
     "rules_text": "Double strike\nEternalize {3}{W}{W}"
   },
-  "77": {
+  "83": {
     "name": "Shefet Dunes",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{T}, Pay 1 life: Add {W}.\n{2}{W}{W}, {T}, Sacrifice a Desert: Creatures you control get +1/+1 until end of turn. Activate only as a sorcery."
   },
-  "78": {
+  "84": {
     "name": "Unsummon",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Return target creature to its owner's hand."
   },
-  "79": {
+  "85": {
     "name": "Desert of the Indomitable",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "This land enters tapped.\n{T}: Add {G}.\nCycling {1}{G}"
   },
-  "80": {
+  "86": {
     "name": "Driven",
     "cost": "1G",
     "type": "Sorcery",
     "rules_text": "Until end of turn, creatures you control gain trample and \"Whenever this creature deals combat damage to a player, draw a card.\"\n//\nAftermath\nUntil end of turn, creatures you control gain menace and \"Whenever this creature deals combat damage to a player, that player discards a card.\""
   },
-  "81": {
+  "87": {
     "name": "Open Fire",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Open Fire deals 3 damage to any target."
   },
-  "82": {
+  "88": {
     "name": "Tenacious Hunter",
     "cost": "2GG",
     "type": "Creature — Crocodile",
     "rules_text": "As long as a creature has a -1/-1 counter on it, this creature has vigilance and deathtouch."
   },
-  "83": {
+  "89": {
     "name": "Rhonas's Stalwart",
     "cost": "1G",
     "type": "Creature — Human Warrior",
     "rules_text": "You may exert this creature as it attacks. When you do, it gets +1/+1 until end of turn and can't be blocked by creatures with power 2 or less this turn."
   },
-  "84": {
+  "90": {
     "name": "Jace's Defeat",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Counter target blue spell. If it was a Jace planeswalker spell, scry 2."
   },
-  "85": {
+  "91": {
     "name": "Oketra's Avenger",
     "cost": "1W",
     "type": "Creature — Human Warrior",
     "rules_text": "You may exert this creature as it attacks. When you do, prevent all combat damage that would be dealt to it this turn."
   },
-  "86": {
+  "92": {
     "name": "Accursed Horde",
     "cost": "3B",
     "type": "Creature — Zombie",
     "rules_text": "{1}{B}: Target attacking Zombie gains indestructible until end of turn."
   },
-  "87": {
+  "93": {
     "name": "Grisly Survivor",
     "cost": "2B",
     "type": "Creature — Minotaur Warrior",
     "rules_text": "Whenever you cycle or discard a card, this creature gets +2/+0 until end of turn."
   },
-  "88": {
+  "94": {
     "name": "Consign",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Return target nonland permanent to its owner's hand.\n//\nAftermath\nTarget opponent discards two cards."
   },
-  "89": {
+  "95": {
     "name": "Khenra Eternal",
     "cost": "1B",
     "type": "Creature — Zombie Jackal Warrior",
     "rules_text": "Afflict 1 (Whenever this creature becomes blocked, defending player loses 1 life.)"
   },
-  "90": {
+  "96": {
     "name": "Hour of Revelation",
     "cost": "3WWW",
     "type": "Sorcery",
     "rules_text": "This spell costs {3} less to cast if there are ten or more nonland permanents on the battlefield.\nDestroy all nonland permanents."
   },
-  "91": {
+  "97": {
     "name": "Sidewinder Naga",
     "cost": "2G",
     "type": "Creature — Snake Warrior",
     "rules_text": "As long as you control a Desert or there is a Desert card in your graveyard, this creature gets +1/+0 and has trample."
   },
-  "92": {
+  "98": {
+    "name": "Wasp of the Bitter End",
+    "cost": "1B",
+    "type": "Creature — Insect Horror",
+    "rules_text": "Flying\nWhenever you cast a Bolas planeswalker spell, you may sacrifice this creature. If you do, destroy target creature."
+  },
+  "99": {
     "name": "Gilded Cerodon",
     "cost": "4R",
     "type": "Creature — Beast",
     "rules_text": "Whenever this creature attacks, if you control a Desert or there is a Desert card in your graveyard, target creature can't block this turn."
   },
-  "93": {
+  "100": {
     "name": "Bloodwater Entity",
     "cost": "1UR",
     "type": "Creature — Elemental",
     "rules_text": "Flying\nProwess\nWhen this creature enters, you may put target instant or sorcery card from your graveyard on top of your library."
   },
-  "94": {
+  "101": {
     "name": "Unconventional Tactics",
     "cost": "2W",
     "type": "Sorcery",
     "rules_text": "Target creature gets +3/+3 and gains flying until end of turn.\nWhenever a Zombie you control enters, you may pay {W}. If you do, return this card from your graveyard to your hand."
   },
-  "95": {
+  "102": {
     "name": "Mummy Paramount",
     "cost": "1W",
     "type": "Creature — Zombie",
     "rules_text": "Whenever another Zombie you control enters, this creature gets +1/+1 until end of turn."
   },
-  "96": {
+  "103": {
     "name": "Torment of Venom",
     "cost": "2BB",
     "type": "Instant",
     "rules_text": "Put three -1/-1 counters on target creature. Its controller loses 3 life unless they sacrifice another nonland permanent of their choice or discard a card."
   },
-  "97": {
+  "104": {
     "name": "Marauding Boneslasher",
     "cost": "2B",
     "type": "Creature — Zombie Minotaur",
     "rules_text": "This creature can't block unless you control another Zombie."
   },
-  "98": {
+  "105": {
     "name": "Pride Sovereign",
     "cost": "2G",
     "type": "Creature — Cat",
     "rules_text": "This creature gets +1/+1 for each other Cat you control.\n{W}, {T}, Exert this creature: Create two 1/1 white Cat creature tokens with lifelink."
   },
-  "99": {
+  "106": {
     "name": "Ramunap Hydra",
     "cost": "3G",
     "type": "Creature — Snake Hydra",
     "rules_text": "Reach, Vigilance, Trample\nThis creature gets +1/+1 as long as you control a Desert.\nThis creature gets +1/+1 as long as there is a Desert card in your graveyard."
   },
-  "100": {
+  "107": {
     "name": "Desert's Hold",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, if you control a Desert or there is a Desert card in your graveyard, you gain 3 life.\nEnchanted creature can't attack or block, and its activated abilities can't be activated."
   },
-  "101": {
+  "108": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "102": {
+  "109": {
     "name": "Chandra's Defeat",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Chandra's Defeat deals 5 damage to target red creature or red planeswalker. If that permanent is a Chandra planeswalker, you may discard a card. If you do, draw a card."
   },
-  "103": {
+  "110": {
     "name": "Devotee of Strength",
     "cost": "2G",
     "type": "Creature — Snake Wizard",
     "rules_text": "{4}{G}: Target creature gets +2/+2 until end of turn."
   },
-  "104": {
+  "111": {
+    "name": "Avid Reclaimer",
+    "cost": "2G",
+    "type": "Creature — Human Druid",
+    "rules_text": "{T}: Add {G} or {U}. If you control a Nissa planeswalker, you gain 2 life."
+  },
+  "112": {
+    "name": "Fraying Sanity",
+    "cost": "2U",
+    "type": "Enchantment — Aura Curse",
+    "rules_text": "Enchant player\nAt the beginning of each end step, enchanted player mills X cards, where X is the number of cards put into their graveyard from anywhere this turn."
+  },
+  "113": {
     "name": "Grind",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Put a -1/-1 counter on each of up to two target creatures.\n//\nAftermath\nExile any number of target creatures that have -1/-1 counters on them."
   },
-  "105": {
+  "114": {
     "name": "Magmaroth",
     "cost": "3R",
     "type": "Creature — Elemental",
     "rules_text": "At the beginning of your upkeep, put a -1/-1 counter on this creature.\nWhenever you cast a noncreature spell, remove a -1/-1 counter from this creature."
   },
-  "106": {
+  "115": {
     "name": "Nissa, Genesis Mage",
     "cost": "5GG",
     "type": "Legendary Planeswalker — Nissa",
     "rules_text": "+2: Untap up to two target creatures and up to two target lands.\n−3: Target creature gets +5/+5 until end of turn.\n−10: Look at the top ten cards of your library. You may put any number of creature and/or land cards from among them onto the battlefield. Put the rest on the bottom of your library in a random order."
   },
-  "107": {
+  "116": {
+    "name": "Hazoret's Undying Fury",
+    "cost": "4RR",
+    "type": "Sorcery",
+    "rules_text": "Shuffle your library, then exile the top four cards. You may cast any number of spells with mana value 5 or less from among them without paying their mana costs. Lands you control don't untap during your next untap step."
+  },
+  "117": {
     "name": "Ifnir Deadlands",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{T}, Pay 1 life: Add {B}.\n{2}{B}{B}, {T}, Sacrifice a Desert: Put two -1/-1 counters on target creature an opponent controls. Activate only as a sorcery."
   },
-  "108": {
+  "118": {
     "name": "Crook of Condemnation",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Exile target card from a graveyard.\n{1}, Exile this artifact: Exile all graveyards."
   },
-  "109": {
+  "119": {
     "name": "The Scorpion God",
     "cost": "3BR",
     "type": "Legendary Creature — God",
     "rules_text": "Whenever a creature with a -1/-1 counter on it dies, draw a card.\n{1}{B}{R}: Put a -1/-1 counter on another target creature.\nWhen The Scorpion God dies, return it to its owner's hand at the beginning of the next end step."
   },
-  "110": {
+  "120": {
+    "name": "Neheb, the Eternal",
+    "cost": "3RR",
+    "type": "Legendary Creature — Zombie Minotaur Warrior",
+    "rules_text": "Afflict 3 (Whenever this creature becomes blocked, defending player loses 3 life.)\nAt the beginning of each of your postcombat main phases, add {R} for each 1 life your opponents have lost this turn."
+  },
+  "121": {
+    "name": "Imaginary Threats",
+    "cost": "2UU",
+    "type": "Instant",
+    "rules_text": "Creatures target opponent controls attack this turn if able. During that player's next untap step, creatures they control don't untap.\nCycling {2}"
+  },
+  "122": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "111": {
+  "123": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "112": {
+  "124": {
+    "name": "Sinuous Striker",
+    "cost": "2U",
+    "type": "Creature — Snake Warrior",
+    "rules_text": "{U}: This creature gets +1/-1 until end of turn.\nEternalize—{3}{U}{U}, Discard a card"
+  },
+  "125": {
     "name": "Aerial Guide",
     "cost": "2U",
     "type": "Creature — Drake",
     "rules_text": "Flying\nWhenever this creature attacks, another target attacking creature gains flying until end of turn."
   },
-  "113": {
+  "126": {
+    "name": "Oketra's Last Mercy",
+    "cost": "1WW",
+    "type": "Sorcery",
+    "rules_text": "Your life total becomes equal to your starting life total. Lands you control don't untap during your next untap step."
+  },
+  "127": {
     "name": "Hollow One",
     "cost": "5",
     "type": "Artifact Creature — Golem",
     "rules_text": "This spell costs {2} less to cast for each card you've cycled or discarded this turn.\nCycling {2}"
   },
-  "114": {
+  "128": {
     "name": "Hour of Devastation",
     "cost": "3RR",
     "type": "Sorcery",
     "rules_text": "All creatures lose indestructible until end of turn. Hour of Devastation deals 5 damage to each creature and each non-Bolas planeswalker."
   },
-  "115": {
+  "129": {
+    "name": "Doomfall",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Target opponent exiles a creature they control.\n• Target opponent reveals their hand. You choose a nonland card from it. Exile that card."
+  },
+  "130": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "116": {
+  "131": {
     "name": "Manalith",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add one mana of any color."
   },
-  "117": {
+  "132": {
     "name": "Dreamstealer",
     "cost": "2B",
     "type": "Creature — Human Wizard",
     "rules_text": "Menace\nWhenever this creature deals combat damage to a player, that player discards that many cards.\nEternalize {4}{B}{B}"
   },
-  "118": {
+  "133": {
+    "name": "Bontu's Last Reckoning",
+    "cost": "1BB",
+    "type": "Sorcery",
+    "rules_text": "Destroy all creatures. Lands you control don't untap during your next untap step."
+  },
+  "134": {
     "name": "Ipnu Rivulet",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{T}, Pay 1 life: Add {U}.\n{1}{U}, {T}, Sacrifice a Desert: Target player mills four cards."
   },
-  "119": {
+  "135": {
     "name": "Ammit Eternal",
     "cost": "2B",
     "type": "Creature — Zombie Crocodile Demon",
     "rules_text": "Afflict 3 (Whenever this creature becomes blocked, defending player loses 3 life.)\nWhenever an opponent casts a spell, put a -1/-1 counter on this creature.\nWhenever this creature deals combat damage to a player, remove all -1/-1 counters from it."
   },
-  "120": {
+  "136": {
+    "name": "Majestic Myriarch",
+    "cost": "4G",
+    "type": "Creature — Chimera",
+    "rules_text": "Majestic Myriarch's power and toughness are each equal to twice the number of creatures you control.\nAt the beginning of each combat, this creature gains flying until end of turn if you control a creature with flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, reach, trample, and vigilance."
+  },
+  "137": {
+    "name": "Endless Sands",
+    "cost": "",
+    "type": "Land — Desert",
+    "rules_text": "{T}: Add {C}.\n{2}, {T}: Exile target creature you control.\n{4}, {T}, Sacrifice this land: Return each creature card exiled with this land to the battlefield under its owner's control."
+  },
+  "138": {
     "name": "Sand Strangler",
     "cost": "3R",
     "type": "Creature — Beast",
     "rules_text": "When this creature enters, if you control a Desert or there is a Desert card in your graveyard, you may have this creature deal 3 damage to target creature."
   },
-  "121": {
+  "139": {
+    "name": "The Scarab God",
+    "cost": "3UB",
+    "type": "Legendary Creature — God",
+    "rules_text": "At the beginning of your upkeep, each opponent loses X life and you scry X, where X is the number of Zombies you control.\n{2}{U}{B}: Exile target creature card from a graveyard. Create a token that's a copy of it, except it's a 4/4 black Zombie.\nWhen The Scarab God dies, return it to its owner's hand at the beginning of the next end step."
+  },
+  "140": {
     "name": "Dunes of the Dead",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\nWhen this land is put into a graveyard from the battlefield, create a 2/2 black Zombie creature token."
   },
-  "122": {
+  "141": {
     "name": "Riddleform",
     "cost": "1U",
     "type": "Enchantment",
     "rules_text": "Whenever you cast a noncreature spell, you may have this enchantment become a 3/3 Sphinx creature with flying in addition to its other types until end of turn.\n{2}{U}: Scry 1."
   },
-  "123": {
+  "142": {
     "name": "Crypt of the Eternals",
     "cost": "",
     "type": "Land",
     "rules_text": "When this land enters, you gain 1 life.\n{T}: Add {C}.\n{1}, {T}: Add {U}, {B}, or {R}."
   },
-  "124": {
+  "143": {
     "name": "Ramunap Ruins",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{T}, Pay 1 life: Add {R}.\n{2}{R}{R}, {T}, Sacrifice a Desert: This land deals 2 damage to each opponent."
   },
-  "125": {
+  "144": {
     "name": "Thorned Moloch",
     "cost": "2R",
     "type": "Creature — Lizard",
     "rules_text": "Prowess\nThis creature has first strike as long as it's attacking."
   },
-  "126": {
+  "145": {
     "name": "Granitic Titan",
     "cost": "4RR",
     "type": "Creature — Elemental",
     "rules_text": "Menace\nCycling {2}"
   },
-  "127": {
+  "146": {
     "name": "Banewhip Punisher",
     "cost": "2B",
     "type": "Creature — Human Warrior",
     "rules_text": "When this creature enters, you may put a -1/-1 counter on target creature.\n{B}, Sacrifice this creature: Destroy target creature that has a -1/-1 counter on it."
   },
-  "128": {
+  "147": {
     "name": "Manticore Eternal",
     "cost": "3RR",
     "type": "Creature — Zombie Manticore",
     "rules_text": "Afflict 3 (Whenever this creature becomes blocked, defending player loses 3 life.)\nThis creature attacks each combat if able."
   },
-  "129": {
+  "148": {
     "name": "Hour of Glory",
     "cost": "3B",
     "type": "Instant",
     "rules_text": "Exile target creature. If that creature was a God, its controller reveals their hand and exiles all cards from it with the same name as that creature."
   },
-  "130": {
+  "149": {
     "name": "Gideon's Defeat",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Exile target white creature that's attacking or blocking. If it was a Gideon planeswalker, you gain 5 life."
   },
-  "131": {
+  "150": {
     "name": "Aven Reedstalker",
     "cost": "3U",
     "type": "Creature — Bird Warrior",
     "rules_text": "Flash, Flying"
   },
-  "132": {
+  "151": {
     "name": "Seer of the Last Tomorrow",
     "cost": "2U",
     "type": "Creature — Snake Cleric",
     "rules_text": "{U}, {T}, Discard a card: Target player mills three cards."
   },
-  "133": {
+  "152": {
     "name": "Steward of Solidarity",
     "cost": "1W",
     "type": "Creature — Human Warrior",
     "rules_text": "{T}, Exert this creature: Create a 1/1 white Warrior creature token with vigilance."
   },
-  "134": {
+  "153": {
     "name": "Oasis Ritualist",
     "cost": "3G",
     "type": "Creature — Snake Druid",
     "rules_text": "{T}: Add one mana of any color.\n{T}, Exert this creature: Add two mana of any one color."
   },
-  "135": {
+  "154": {
     "name": "Earthshaker Khenra",
     "cost": "1R",
     "type": "Creature — Jackal Warrior",
     "rules_text": "Haste\nWhen this creature enters, target creature with power less than or equal to this creature's power can't block this turn.\nEternalize {4}{R}{R}"
   },
-  "136": {
+  "155": {
+    "name": "Leave",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Return any number of target permanents you own to your hand.\n//\nAftermath\nDiscard any number of cards, then draw that many cards."
+  },
+  "156": {
     "name": "The Locust God",
     "cost": "4UR",
     "type": "Legendary Creature — God",
     "rules_text": "Flying\nWhenever you draw a card, create a 1/1 blue and red Insect creature token with flying and haste.\n{2}{U}{R}: Draw a card, then discard a card.\nWhen The Locust God dies, return it to its owner's hand at the beginning of the next end step."
   },
-  "137": {
+  "157": {
     "name": "Reason",
     "cost": "U",
     "type": "Sorcery",
     "rules_text": "Scry 3.\n//\nAftermath\nLook at the top card of your library. You may put it onto the battlefield if it's a creature card. If you don't, put it into your hand."
   },
-  "138": {
+  "158": {
     "name": "Rampaging Hippo",
     "cost": "4GG",
     "type": "Creature — Hippo",
     "rules_text": "Trample\nCycling {2}"
   },
-  "139": {
+  "159": {
     "name": "Cunning Survivor",
     "cost": "1U",
     "type": "Creature — Human Warrior",
     "rules_text": "Whenever you cycle or discard a card, this creature gets +1/+0 until end of turn and can't be blocked this turn."
   },
-  "140": {
+  "160": {
     "name": "Aven of Enduring Hope",
     "cost": "4W",
     "type": "Creature — Bird Cleric",
     "rules_text": "Flying\nWhen this creature enters, you gain 3 life."
   },
-  "141": {
+  "161": {
     "name": "Woodland Stream",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}."
   },
-  "142": {
+  "162": {
     "name": "Unraveling Mummy",
     "cost": "1WB",
     "type": "Creature — Zombie",
     "rules_text": "{1}{W}: Target attacking Zombie gains lifelink until end of turn.\n{1}{B}: Target attacking Zombie gains deathtouch until end of turn."
   },
-  "143": {
+  "163": {
     "name": "Hashep Oasis",
     "cost": "",
     "type": "Land — Desert",
     "rules_text": "{T}: Add {C}.\n{T}, Pay 1 life: Add {G}.\n{1}{G}{G}, {T}, Sacrifice a Desert: Target creature gets +3/+3 until end of turn. Activate only as a sorcery."
   },
-  "144": {
+  "164": {
     "name": "Resilient Khenra",
     "cost": "1G",
     "type": "Creature — Jackal Wizard",
     "rules_text": "When this creature enters, you may have target creature get +X/+X until end of turn, where X is this creature's power.\nEternalize {4}{G}{G}"
   },
-  "145": {
+  "165": {
     "name": "Kindled Fury",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+0 and gains first strike until end of turn."
   },
-  "146": {
+  "166": {
+    "name": "Sifter Wurm",
+    "cost": "5GG",
+    "type": "Creature — Wurm",
+    "rules_text": "Trample\nWhen this creature enters, scry 3, then reveal the top card of your library. You gain life equal to that card's mana value."
+  },
+  "167": {
     "name": "Cinder Barrens",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {R}."
   },
-  "147": {
+  "168": {
     "name": "Brambleweft Behemoth",
     "cost": "4GG",
     "type": "Creature — Elemental",
     "rules_text": "Trample"
   },
-  "148": {
+  "169": {
+    "name": "Sunscourge Champion",
+    "cost": "2W",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, you gain life equal to its power.\nEternalize—{2}{W}{W}, Discard a card"
+  },
+  "170": {
+    "name": "Obelisk Spider",
+    "cost": "1BG",
+    "type": "Creature — Spider",
+    "rules_text": "Reach\nWhenever this creature deals combat damage to a creature, put a -1/-1 counter on that creature.\nWhenever you put one or more -1/-1 counters on a creature, each opponent loses 1 life and you gain 1 life."
+  },
+  "171": {
+    "name": "Ruin Rat",
+    "cost": "1B",
+    "type": "Creature — Rat",
+    "rules_text": "Deathtouch\nWhen this creature dies, exile target card from an opponent's graveyard."
+  },
+  "172": {
     "name": "Abrade",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Choose one —\n• Abrade deals 3 damage to target creature.\n• Destroy target artifact."
   },
-  "149": {
+  "173": {
     "name": "Gift of Strength",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 and gains reach until end of turn."
   },
-  "150": {
+  "174": {
     "name": "Quarry Beetle",
     "cost": "4G",
     "type": "Creature — Insect",
     "rules_text": "When this creature enters, you may return target land card from your graveyard to the battlefield."
   },
-  "151": {
+  "175": {
     "name": "Without Weakness",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Target creature you control gains indestructible until end of turn.\nCycling {2}"
+  },
+  "176": {
+    "name": "Samut, the Tested",
+    "cost": "2RG",
+    "type": "Legendary Planeswalker — Samut",
+    "rules_text": "+1: Up to one target creature gains double strike until end of turn.\n−2: Samut deals 2 damage divided as you choose among one or two targets.\n−7: Search your library for up to two creature and/or planeswalker cards, put them onto the battlefield, then shuffle."
   }
 }

@@ -7,7 +7,19 @@
     "182"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.detain.nonland",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.ACR.tax-collector",
+    "set.ACR.tax-collector-activate-detained",
+    "set.ACR.tax-collector-activate-free",
+    "set.ACR.tax-collector-arrest",
+    "set.ACR.tax-collector-attack-detained",
+    "set.ACR.tax-collector-attack-free",
+    "set.ACR.tax-collector-block-detained",
+    "set.ACR.tax-collector-block-free"
+  ]
 }

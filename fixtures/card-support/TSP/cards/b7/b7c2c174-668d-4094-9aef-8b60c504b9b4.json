@@ -6,7 +6,14 @@
     "30"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.TSP.opal-guardian",
+    "set.TSP.opal-guardian-block",
+    "set.TSP.opal-guardian-noblock"
+  ]
 }

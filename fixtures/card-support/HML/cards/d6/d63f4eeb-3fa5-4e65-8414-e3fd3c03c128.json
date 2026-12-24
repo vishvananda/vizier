@@ -6,7 +6,15 @@
     "45"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_kinds.shield_order",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.HML.drudge-spell",
+    "set.HML.drudge-spell-regenerates",
+    "set.HML.drudge-spell-theirs",
+    "set.HML.drudge-spell-token"
+  ]
 }

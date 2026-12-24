@@ -6,7 +6,16 @@
     "150"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.DOM.warcry-phoenix",
+    "set.DOM.warcry-phoenix-declined",
+    "set.DOM.warcry-phoenix-ground-block",
+    "set.DOM.warcry-phoenix-haste",
+    "set.DOM.warcry-phoenix-no-block"
+  ]
 }

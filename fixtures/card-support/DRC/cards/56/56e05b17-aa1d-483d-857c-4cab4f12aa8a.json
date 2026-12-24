@@ -6,7 +6,17 @@
     "143"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.C21.triplicate-titan",
+    "set.C21.triplicate-titan-ground-block",
+    "set.C21.triplicate-titan-no-block",
+    "set.C21.triplicate-titan-token-flying",
+    "set.C21.triplicate-titan-token-ground",
+    "set.C21.triplicate-titan-trample"
+  ]
 }

@@ -1,26 +1,32 @@
 {
-  "-6": {
+  "-7": {
     "name": "Thopter Token",
     "cost": "",
     "type": "Token Artifact Creature — Thopter",
     "rules_text": ""
   },
-  "-5": {
+  "-6": {
     "name": "Servo Token",
     "cost": "",
     "type": "Token Artifact Creature — Servo",
     "rules_text": ""
   },
-  "-4": {
+  "-5": {
     "name": "Ragavan",
     "cost": "",
     "type": "Token Legendary Creature — Monkey",
     "rules_text": ""
   },
-  "-3": {
+  "-4": {
     "name": "Gremlin Token",
     "cost": "",
     "type": "Token Creature — Gremlin",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Etherium Cell",
+    "cost": "",
+    "type": "Token Artifact",
     "rules_text": ""
   },
   "-2": {
@@ -270,735 +276,795 @@
     "rules_text": "When this creature enters, you may return target artifact to its owner's hand."
   },
   "39": {
+    "name": "Tezzeret the Schemer",
+    "cost": "2UB",
+    "type": "Legendary Planeswalker — Tezzeret",
+    "rules_text": "+1: Create a colorless artifact token named Etherium Cell with \"{T}, Sacrifice this token: Add one mana of any color.\"\n−2: Target creature gets +X/-X until end of turn, where X is the number of artifacts you control.\n−7: You get an emblem with \"At the beginning of combat on your turn, target artifact you control becomes an artifact creature with base power and toughness 5/5.\""
+  },
+  "40": {
     "name": "Walking Ballista",
     "cost": "XX",
     "type": "Artifact Creature — Construct",
     "rules_text": "This creature enters with X +1/+1 counters on it.\n{4}: Put a +1/+1 counter on this creature.\nRemove a +1/+1 counter from this creature: It deals 1 damage to any target."
   },
-  "40": {
+  "41": {
     "name": "Renegade's Getaway",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Target permanent gains indestructible until end of turn. Create a 1/1 colorless Servo artifact creature token."
   },
-  "41": {
+  "42": {
     "name": "Gonti's Machinations",
     "cost": "B",
     "type": "Enchantment",
     "rules_text": "Whenever you lose life for the first time each turn, you get {E}.\nPay {E}{E}, Sacrifice this enchantment: Each opponent loses 3 life. You gain life equal to the life lost this way."
   },
-  "42": {
+  "43": {
     "name": "Ridgescale Tusker",
     "cost": "3GG",
     "type": "Creature — Pangolin Beast",
     "rules_text": "When this creature enters, put a +1/+1 counter on each other creature you control."
   },
-  "43": {
+  "44": {
     "name": "Scrapper Champion",
     "cost": "3R",
     "type": "Creature — Human Artificer",
     "rules_text": "Double strike\nWhen this creature enters, you get {E}{E}.\nWhenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it."
   },
-  "44": {
+  "45": {
     "name": "Shielded Aether Thief",
     "cost": "1U",
     "type": "Creature — Vedalken Rogue",
     "rules_text": "Flash\nWhenever this creature blocks, you get {E}.\n{T}, Pay {E}{E}{E}: Draw a card."
   },
-  "45": {
+  "46": {
     "name": "Welder Automaton",
     "cost": "2",
     "type": "Artifact Creature — Construct",
     "rules_text": "{3}{R}: This creature deals 1 damage to each opponent."
   },
-  "46": {
+  "47": {
     "name": "Aethertide Whale",
     "cost": "4UU",
     "type": "Creature — Whale",
     "rules_text": "Flying\nWhen this creature enters, you get six {E}.\nPay {E}{E}{E}{E}: Return this creature to its owner's hand."
   },
-  "47": {
+  "48": {
     "name": "Quicksmith Spy",
     "cost": "3U",
     "type": "Creature — Human Artificer",
     "rules_text": "When this creature enters, target artifact you control gains \"{T}: Draw a card\" for as long as you control this creature."
   },
-  "48": {
+  "49": {
     "name": "Spire of Industry",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}, Pay 1 life: Add one mana of any color. Activate only if you control an artifact."
   },
-  "49": {
+  "50": {
     "name": "Efficient Construction",
     "cost": "3U",
     "type": "Enchantment",
     "rules_text": "Whenever you cast an artifact spell, create a 1/1 colorless Thopter artifact creature token with flying."
   },
-  "50": {
+  "51": {
     "name": "Sram's Expertise",
     "cost": "2WW",
     "type": "Sorcery",
     "rules_text": "Create three 1/1 colorless Servo artifact creature tokens.\nYou may cast a spell with mana value 3 or less from your hand without paying its mana cost."
   },
-  "51": {
+  "52": {
     "name": "Take into Custody",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Tap target creature. It doesn't untap during its controller's next untap step."
   },
-  "52": {
+  "53": {
     "name": "Augmenting Automaton",
     "cost": "1",
     "type": "Artifact Creature — Construct",
     "rules_text": "{1}{B}: This creature gets +1/+1 until end of turn."
   },
-  "53": {
+  "54": {
     "name": "Lifecrafter's Bestiary",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "At the beginning of your upkeep, scry 1.\nWhenever you cast a creature spell, you may pay {G}. If you do, draw a card."
   },
-  "54": {
+  "55": {
     "name": "Lifecrafter's Gift",
     "cost": "3G",
     "type": "Instant",
     "rules_text": "Put a +1/+1 counter on target creature, then put a +1/+1 counter on each creature you control with a +1/+1 counter on it."
   },
-  "55": {
+  "56": {
     "name": "Untethered Express",
     "cost": "4",
     "type": "Artifact — Vehicle",
     "rules_text": "Trample\nWhenever this Vehicle attacks, put a +1/+1 counter on it.\nCrew 1"
   },
-  "56": {
+  "57": {
     "name": "Yahenni's Expertise",
     "cost": "2BB",
     "type": "Sorcery",
     "rules_text": "All creatures get -3/-3 until end of turn.\nYou may cast a spell with mana value 3 or less from your hand without paying its mana cost."
   },
-  "57": {
+  "58": {
     "name": "Gonti's Aether Heart",
     "cost": "6",
     "type": "Legendary Artifact",
     "rules_text": "Whenever Gonti's Aether Heart or another artifact you control enters, you get {E}{E}.\nPay eight {E}, Exile Gonti's Aether Heart: Take an extra turn after this one."
   },
-  "58": {
+  "59": {
     "name": "Servo Schematic",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters or is put into a graveyard from the battlefield, create a 1/1 colorless Servo artifact creature token."
   },
-  "59": {
+  "60": {
     "name": "Shipwreck Moray",
     "cost": "3U",
     "type": "Creature — Fish",
     "rules_text": "When this creature enters, you get {E}{E}{E}{E}.\nPay {E}: This creature gets +2/-2 until end of turn."
   },
-  "60": {
+  "61": {
     "name": "Wrangle",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Gain control of target creature with power 4 or less until end of turn. Untap that creature. It gains haste until end of turn."
   },
-  "61": {
+  "62": {
     "name": "Prizefighter Construct",
     "cost": "5",
     "type": "Artifact Creature — Construct",
     "rules_text": ""
   },
-  "62": {
+  "63": {
     "name": "Watchful Automaton",
     "cost": "3",
     "type": "Artifact Creature — Construct",
     "rules_text": "{2}{U}: Scry 1."
   },
-  "63": {
+  "64": {
     "name": "Renegade Rallier",
     "cost": "1GW",
     "type": "Creature — Human Warrior",
     "rules_text": "Revolt — When this creature enters, if a permanent left the battlefield under your control this turn, return target permanent card with mana value 2 or less from your graveyard to the battlefield."
   },
-  "64": {
+  "65": {
     "name": "Reservoir Walker",
     "cost": "5",
     "type": "Artifact Creature — Construct",
     "rules_text": "When this creature enters, you gain 3 life and get {E}{E}{E}."
   },
-  "65": {
+  "66": {
     "name": "Maverick Thopterist",
     "cost": "3UR",
     "type": "Creature — Human Artificer",
     "rules_text": "Improvise\nWhen this creature enters, create two 1/1 colorless Thopter artifact creature tokens with flying."
   },
-  "66": {
+  "67": {
     "name": "Aegis Automaton",
     "cost": "2",
     "type": "Artifact Creature — Construct",
     "rules_text": "{4}{W}: Return another target creature you control to its owner's hand."
   },
-  "67": {
+  "68": {
     "name": "Aether Poisoner",
     "cost": "1B",
     "type": "Creature — Human Artificer",
     "rules_text": "Deathtouch\nWhen this creature enters, you get {E}{E}.\nWhenever this creature attacks, you may pay {E}{E}. If you do, create a 1/1 colorless Servo artifact creature token."
   },
-  "68": {
+  "69": {
     "name": "Frontline Rebel",
     "cost": "2R",
     "type": "Creature — Human Warrior",
     "rules_text": "This creature attacks each combat if able."
   },
-  "69": {
+  "70": {
     "name": "Weldfast Engineer",
     "cost": "1BR",
     "type": "Creature — Human Artificer",
     "rules_text": "At the beginning of combat on your turn, target artifact creature you control gets +2/+0 until end of turn."
   },
-  "70": {
+  "71": {
     "name": "Wind-Kin Raiders",
     "cost": "4UU",
     "type": "Creature — Human Artificer",
     "rules_text": "Improvise, Flying"
   },
-  "71": {
+  "72": {
     "name": "Rishkar, Peema Renegade",
     "cost": "2G",
     "type": "Legendary Creature — Elf Druid",
     "rules_text": "When Rishkar enters, put a +1/+1 counter on each of up to two target creatures.\nEach creature you control with a counter on it has \"{T}: Add {G}.\""
   },
-  "72": {
+  "73": {
     "name": "Kari Zev, Skyship Raider",
     "cost": "1R",
     "type": "Legendary Creature — Human Pirate",
     "rules_text": "First strike, Menace\nWhenever Kari Zev attacks, create Ragavan, a legendary 2/1 red Monkey creature token. Ragavan enters tapped and attacking. Exile that token at end of combat."
   },
-  "73": {
+  "74": {
     "name": "Inspiring Statuary",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "Nonartifact spells you cast have improvise."
   },
-  "74": {
+  "75": {
     "name": "Aethersphere Harvester",
     "cost": "3",
     "type": "Artifact — Vehicle",
     "rules_text": "Flying\nWhen this Vehicle enters, you get {E}{E}.\nPay {E}: This Vehicle gains lifelink until end of turn.\nCrew 1"
   },
-  "75": {
+  "76": {
     "name": "Leave in the Dust",
     "cost": "3U",
     "type": "Instant",
     "rules_text": "Return target nonland permanent to its owner's hand.\nDraw a card."
   },
-  "76": {
+  "77": {
     "name": "Sram, Senior Edificer",
     "cost": "1W",
     "type": "Legendary Creature — Dwarf Advisor",
     "rules_text": "Whenever you cast an Aura, Equipment, or Vehicle spell, draw a card."
   },
-  "77": {
+  "78": {
     "name": "Ice Over",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant artifact or creature\nEnchanted permanent doesn't untap during its controller's untap step."
   },
-  "78": {
+  "79": {
     "name": "Foundry Assembler",
     "cost": "5",
     "type": "Artifact Creature — Assembly-Worker",
     "rules_text": "Improvise"
   },
-  "79": {
+  "80": {
     "name": "Aetherstream Leopard",
     "cost": "2G",
     "type": "Creature — Cat",
     "rules_text": "Trample\nWhen this creature enters, you get {E}.\nWhenever this creature attacks, you may pay {E}. If you do, it gets +2/+0 until end of turn."
   },
-  "80": {
+  "81": {
     "name": "Planar Bridge",
     "cost": "6",
     "type": "Legendary Artifact",
     "rules_text": "{8}, {T}: Search your library for a permanent card, put it onto the battlefield, then shuffle."
   },
-  "81": {
+  "82": {
     "name": "Bastion Enforcer",
     "cost": "2W",
     "type": "Creature — Dwarf Soldier",
     "rules_text": ""
   },
-  "82": {
+  "83": {
     "name": "Freejam Regent",
     "cost": "4RR",
     "type": "Creature — Cat Dragon",
     "rules_text": "Improvise, Flying\n{1}{R}: This creature gets +2/+0 until end of turn."
   },
-  "83": {
+  "84": {
+    "name": "Disallow",
+    "cost": "1UU",
+    "type": "Instant",
+    "rules_text": "Counter target spell, activated ability, or triggered ability."
+  },
+  "85": {
     "name": "Lifecraft Awakening",
     "cost": "XG",
     "type": "Instant",
     "rules_text": "Put X +1/+1 counters on target artifact you control. If it isn't a creature or Vehicle, it becomes a 0/0 Construct artifact creature."
   },
-  "84": {
+  "86": {
+    "name": "Ajani Unyielding",
+    "cost": "4GW",
+    "type": "Legendary Planeswalker — Ajani",
+    "rules_text": "+2: Reveal the top three cards of your library. Put all nonland permanent cards revealed this way into your hand and the rest on the bottom of your library in any order.\n−2: Exile target creature. Its controller gains life equal to its power.\n−9: Put five +1/+1 counters on each creature you control and five loyalty counters on each other planeswalker you control."
+  },
+  "87": {
     "name": "Aether Chaser",
     "cost": "1R",
     "type": "Creature — Human Artificer",
     "rules_text": "First strike\nWhen this creature enters, you get {E}{E}.\nWhenever this creature attacks, you may pay {E}{E}. If you do, create a 1/1 colorless Servo artifact creature token."
   },
-  "85": {
+  "88": {
     "name": "Daring Demolition",
     "cost": "2BB",
     "type": "Sorcery",
     "rules_text": "Destroy target creature or Vehicle."
   },
-  "86": {
+  "89": {
     "name": "Bastion Inventor",
     "cost": "5U",
     "type": "Creature — Vedalken Artificer",
     "rules_text": "Improvise, Hexproof"
   },
-  "87": {
+  "90": {
     "name": "Aethergeode Miner",
     "cost": "1W",
     "type": "Creature — Dwarf Scout",
     "rules_text": "Whenever this creature attacks, you get {E}{E}.\nPay {E}{E}: Exile this creature, then return it to the battlefield under its owner's control."
   },
-  "88": {
+  "91": {
     "name": "Barricade Breaker",
     "cost": "7",
     "type": "Artifact Creature — Juggernaut",
     "rules_text": "Improvise\nThis creature attacks each combat if able."
   },
-  "89": {
+  "92": {
     "name": "Aether Inspector",
     "cost": "3W",
     "type": "Creature — Dwarf Artificer",
     "rules_text": "Vigilance\nWhen this creature enters, you get {E}{E}.\nWhenever this creature attacks, you may pay {E}{E}. If you do, create a 1/1 colorless Servo artifact creature token."
   },
-  "90": {
+  "93": {
     "name": "Gremlin Infestation",
     "cost": "3R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant artifact\nAt the beginning of your end step, this Aura deals 2 damage to enchanted artifact's controller.\nWhen enchanted artifact is put into a graveyard, create a 2/2 red Gremlin creature token."
   },
-  "91": {
+  "94": {
     "name": "Resourceful Return",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Return target creature card from your graveyard to your hand. If you control an artifact, draw a card."
   },
-  "92": {
+  "95": {
     "name": "Deadeye Harpooner",
     "cost": "2W",
     "type": "Creature — Dwarf Warrior",
     "rules_text": "Revolt — When this creature enters, if a permanent left the battlefield under your control this turn, destroy target tapped creature an opponent controls."
   },
-  "93": {
+  "96": {
     "name": "Inspiring Roar",
     "cost": "3W",
     "type": "Sorcery",
     "rules_text": "Put a +1/+1 counter on each creature you control."
   },
-  "94": {
+  "97": {
     "name": "Rishkar's Expertise",
     "cost": "4GG",
     "type": "Sorcery",
     "rules_text": "Draw cards equal to the greatest power among creatures you control.\nYou may cast a spell with mana value 5 or less from your hand without paying its mana cost."
   },
-  "95": {
+  "98": {
     "name": "Herald of Anguish",
     "cost": "5BB",
     "type": "Creature — Demon",
     "rules_text": "Improvise, Flying\nAt the beginning of your end step, each opponent discards a card.\n{1}{B}, Sacrifice an artifact: Target creature gets -2/-2 until end of turn."
   },
-  "96": {
+  "99": {
     "name": "Pendulum of Patterns",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters, you gain 3 life.\n{5}, {T}, Sacrifice this artifact: Draw a card."
   },
-  "97": {
+  "100": {
     "name": "Thopter Arrest",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, exile target artifact or creature an opponent controls until this enchantment leaves the battlefield."
   },
-  "98": {
+  "101": {
     "name": "Sweatworks Brawler",
     "cost": "3R",
     "type": "Creature — Human Artificer",
     "rules_text": "Improvise, Menace"
   },
-  "99": {
+  "102": {
     "name": "Lathnu Sailback",
     "cost": "4R",
     "type": "Creature — Lizard",
     "rules_text": ""
   },
-  "100": {
+  "103": {
     "name": "Countless Gears Renegade",
     "cost": "1W",
     "type": "Creature — Dwarf Artificer",
     "rules_text": "Revolt — When this creature enters, if a permanent left the battlefield under your control this turn, create a 1/1 colorless Servo artifact creature token."
   },
-  "101": {
+  "104": {
     "name": "Baral's Expertise",
     "cost": "3UU",
     "type": "Sorcery",
     "rules_text": "Return up to three target artifacts and/or creatures to their owners' hands.\nYou may cast a spell with mana value 4 or less from your hand without paying its mana cost."
   },
-  "102": {
+  "105": {
     "name": "Hungry Flames",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Hungry Flames deals 3 damage to target creature and 2 damage to target player or planeswalker."
   },
-  "103": {
+  "106": {
     "name": "Ornithopter",
     "cost": "0",
     "type": "Artifact Creature — Thopter",
     "rules_text": "Flying"
   },
-  "104": {
+  "107": {
     "name": "Narnam Renegade",
     "cost": "G",
     "type": "Creature — Elf Warrior",
     "rules_text": "Deathtouch\nRevolt — This creature enters with a +1/+1 counter on it if a permanent left the battlefield under your control this turn."
   },
-  "105": {
+  "108": {
     "name": "Tranquil Expanse",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {W}."
   },
-  "106": {
+  "109": {
+    "name": "Tezzeret's Betrayal",
+    "cost": "3UB",
+    "type": "Sorcery",
+    "rules_text": "Destroy target creature. You may search your library and/or graveyard for a card named Tezzeret, Master of Metal, reveal it, and put it into your hand. If you search your library this way, shuffle."
+  },
+  "110": {
     "name": "Implement of Improvement",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{W}, Sacrifice this artifact: You gain 2 life.\nWhen this artifact is put into a graveyard from the battlefield, draw a card."
   },
-  "107": {
+  "111": {
     "name": "Shock",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Shock deals 2 damage to any target."
   },
-  "108": {
+  "112": {
+    "name": "Siege Modification",
+    "cost": "1RR",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature or Vehicle\nAs long as enchanted permanent is a Vehicle, it's a creature in addition to its other types.\nEnchanted creature gets +3/+0 and has first strike."
+  },
+  "113": {
     "name": "Spire Patrol",
     "cost": "2WU",
     "type": "Creature — Human Soldier",
     "rules_text": "Flying\nWhen this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step."
   },
-  "109": {
+  "114": {
     "name": "Druid of the Cowl",
     "cost": "1G",
     "type": "Creature — Elf Druid",
     "rules_text": "{T}: Add {G}."
   },
-  "110": {
+  "115": {
     "name": "Pacification Array",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{2}, {T}: Tap target artifact or creature."
   },
-  "111": {
+  "116": {
     "name": "Rogue Refiner",
     "cost": "1GU",
     "type": "Creature — Human Rogue",
     "rules_text": "When this creature enters, draw a card and you get {E}{E}."
   },
-  "112": {
+  "117": {
     "name": "Prey Upon",
     "cost": "G",
     "type": "Sorcery",
     "rules_text": "Target creature you control fights target creature you don't control."
   },
-  "113": {
+  "118": {
     "name": "Ghirapur Osprey",
     "cost": "2W",
     "type": "Creature — Bird",
     "rules_text": "Flying"
   },
-  "114": {
+  "119": {
     "name": "Alley Evasion",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Choose one —\n• Target creature you control gets +1/+2 until end of turn.\n• Return target creature you control to its owner's hand."
   },
-  "115": {
+  "120": {
     "name": "Implement of Ferocity",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{G}, Sacrifice this artifact: Put a +1/+1 counter on target creature. Activate only as a sorcery.\nWhen this artifact is put into a graveyard from the battlefield, draw a card."
   },
-  "116": {
+  "121": {
     "name": "Consulate Dreadnought",
     "cost": "1",
     "type": "Artifact — Vehicle",
     "rules_text": "Crew 6"
   },
-  "117": {
+  "122": {
+    "name": "Crackdown Construct",
+    "cost": "4",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "Whenever you activate an ability of an artifact or creature that isn't a mana ability, this creature gets +1/+1 until end of turn."
+  },
+  "123": {
     "name": "Aether Herder",
     "cost": "3G",
     "type": "Creature — Elf Artificer Druid",
     "rules_text": "When this creature enters, you get {E}{E}.\nWhenever this creature attacks, you may pay {E}{E}. If you do, create a 1/1 colorless Servo artifact creature token."
   },
-  "118": {
+  "124": {
     "name": "Precise Strike",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+0 and gains first strike until end of turn."
   },
-  "119": {
+  "125": {
     "name": "Metallic Rebuke",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Improvise\nCounter target spell unless its controller pays {3}."
   },
-  "120": {
+  "126": {
     "name": "Greenbelt Rampager",
     "cost": "G",
     "type": "Creature — Elephant",
     "rules_text": "When this creature enters, pay {E}{E}. If you can't, return this creature to its owner's hand and you get {E}."
   },
-  "121": {
+  "127": {
     "name": "Tezzeret's Touch",
     "cost": "1UB",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant artifact\nEnchanted artifact is a creature with base power and toughness 5/5 in addition to its other types.\nWhen enchanted artifact is put into a graveyard, return that card to its owner's hand."
   },
-  "122": {
+  "128": {
     "name": "Highspire Infusion",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 until end of turn. You get {E}{E}."
   },
-  "123": {
+  "129": {
+    "name": "Winding Constrictor",
+    "cost": "BG",
+    "type": "Creature — Snake",
+    "rules_text": "If one or more counters would be put on an artifact or creature you control, that many plus one of each of those kinds of counters are put on that permanent instead.\nIf you would get one or more counters, you get that many plus one of each of those kinds of counters instead."
+  },
+  "130": {
     "name": "Irontread Crusher",
     "cost": "4",
     "type": "Artifact — Vehicle",
     "rules_text": "Crew 3"
   },
-  "124": {
+  "131": {
     "name": "Solemn Recruit",
     "cost": "1WW",
     "type": "Creature — Dwarf Warrior",
     "rules_text": "Double strike\nRevolt — At the beginning of your end step, if a permanent left the battlefield under your control this turn, put a +1/+1 counter on this creature."
   },
-  "125": {
+  "132": {
     "name": "Decommission",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Destroy target artifact or enchantment.\nRevolt — If a permanent left the battlefield under your control this turn, you gain 3 life."
   },
-  "126": {
+  "133": {
     "name": "Invigorated Rampage",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Choose one —\n• Target creature gets +4/+0 and gains trample until end of turn.\n• Two target creatures each get +2/+0 and gain trample until end of turn."
   },
-  "127": {
+  "134": {
     "name": "Paradox Engine",
     "cost": "5",
     "type": "Legendary Artifact",
     "rules_text": "Whenever you cast a spell, untap all nonland permanents you control."
   },
-  "128": {
+  "135": {
     "name": "Verdant Automaton",
     "cost": "2",
     "type": "Artifact Creature — Construct",
     "rules_text": "{3}{G}: Put a +1/+1 counter on this creature."
   },
-  "129": {
+  "136": {
     "name": "Renegade Wheelsmith",
     "cost": "1RW",
     "type": "Creature — Dwarf Pilot",
     "rules_text": "Whenever this creature becomes tapped, target creature can't block this turn."
   },
-  "130": {
+  "137": {
     "name": "Quicksmith Rebel",
     "cost": "3R",
     "type": "Creature — Human Artificer",
     "rules_text": "When this creature enters, target artifact you control gains \"{T}: This artifact deals 2 damage to any target\" for as long as you control this creature."
   },
-  "131": {
+  "138": {
     "name": "Unbridled Growth",
     "cost": "G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nEnchanted land has \"{T}: Add one mana of any color.\"\nSacrifice this Aura: Draw a card."
   },
-  "132": {
+  "139": {
     "name": "Reckless Racer",
     "cost": "2R",
     "type": "Creature — Human Pilot",
     "rules_text": "First strike\nWhenever this creature becomes tapped, you may discard a card. If you do, draw a card."
   },
-  "133": {
+  "140": {
     "name": "Aetherwind Basker",
     "cost": "4GGG",
     "type": "Creature — Lizard",
     "rules_text": "Trample\nWhenever this creature enters or attacks, you get {E} for each creature you control.\nPay {E}: This creature gets +1/+1 until end of turn."
   },
-  "134": {
+  "141": {
     "name": "Fourth Bridge Prowler",
     "cost": "B",
     "type": "Creature — Human Rogue",
     "rules_text": "When this creature enters, you may have target creature get -1/-1 until end of turn."
   },
-  "135": {
+  "142": {
     "name": "Enraged Giant",
     "cost": "5R",
     "type": "Creature — Giant",
     "rules_text": "Improvise, Trample, Haste"
   },
-  "136": {
+  "143": {
     "name": "Aeronaut Admiral",
     "cost": "3W",
     "type": "Creature — Human Pilot",
     "rules_text": "Flying\nVehicles you control have flying."
   },
-  "137": {
+  "144": {
     "name": "Tezzeret's Simulacrum",
     "cost": "3",
     "type": "Artifact Creature — Golem",
     "rules_text": "{T}: Target opponent loses 1 life. If you control a Tezzeret planeswalker, that player loses 3 life instead."
   },
-  "138": {
+  "145": {
     "name": "Audacious Infiltrator",
     "cost": "1W",
     "type": "Creature — Dwarf Rogue",
     "rules_text": "This creature can't be blocked by artifact creatures."
   },
-  "139": {
+  "146": {
     "name": "Night Market Aeronaut",
     "cost": "3B",
     "type": "Creature — Aetherborn Warrior",
     "rules_text": "Flying\nRevolt — This creature enters with a +1/+1 counter on it if a permanent left the battlefield under your control this turn."
   },
-  "140": {
+  "147": {
     "name": "Kari Zev's Expertise",
     "cost": "1RR",
     "type": "Sorcery",
     "rules_text": "Gain control of target creature or Vehicle until end of turn. Untap it. It gains haste until end of turn.\nYou may cast a spell with mana value 2 or less from your hand without paying its mana cost."
   },
-  "141": {
+  "148": {
     "name": "Dawnfeather Eagle",
     "cost": "4W",
     "type": "Creature — Bird",
     "rules_text": "Flying\nWhen this creature enters, creatures you control get +1/+1 and gain vigilance until end of turn."
   },
-  "142": {
+  "149": {
     "name": "Foundry Hornet",
     "cost": "3B",
     "type": "Creature — Insect",
     "rules_text": "Flying\nWhen this creature enters, if you control a creature with a +1/+1 counter on it, creatures your opponents control get -1/-1 until end of turn."
   },
-  "143": {
+  "150": {
     "name": "Destructive Tampering",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Destroy target artifact.\n• Creatures without flying can't block this turn."
   },
-  "144": {
+  "151": {
     "name": "Glint-Sleeve Siphoner",
     "cost": "1B",
     "type": "Creature — Human Rogue",
     "rules_text": "Menace\nWhenever this creature enters or attacks, you get {E}.\nAt the beginning of your upkeep, you may pay {E}{E}. If you do, you draw a card and you lose 1 life."
   },
-  "145": {
+  "152": {
     "name": "Pia's Revolution",
     "cost": "2R",
     "type": "Enchantment",
     "rules_text": "Whenever a nontoken artifact is put into your graveyard from the battlefield, return that card to your hand unless target opponent has this enchantment deal 3 damage to them."
   },
-  "146": {
+  "153": {
     "name": "Submerged Boneyard",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U} or {B}."
   },
-  "147": {
+  "154": {
     "name": "Universal Solvent",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{7}, {T}, Sacrifice this artifact: Destroy target permanent."
   },
-  "148": {
+  "155": {
+    "name": "Secret Salvage",
+    "cost": "3BB",
+    "type": "Sorcery",
+    "rules_text": "Exile target nonland card from your graveyard. Search your library for any number of cards with the same name as that card, reveal them, put them into your hand, then shuffle."
+  },
+  "156": {
+    "name": "Hinterland Drake",
+    "cost": "2U",
+    "type": "Creature — Drake",
+    "rules_text": "Flying\nThis creature can't block artifact creatures."
+  },
+  "157": {
     "name": "Implement of Combustion",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{R}, Sacrifice this artifact: It deals 1 damage to target player or planeswalker.\nWhen this artifact is put into a graveyard from the battlefield, draw a card."
   },
-  "149": {
+  "158": {
     "name": "Reverse Engineer",
     "cost": "3UU",
     "type": "Sorcery",
     "rules_text": "Improvise\nDraw three cards."
   },
-  "150": {
+  "159": {
     "name": "Hidden Stockpile",
     "cost": "WB",
     "type": "Enchantment",
     "rules_text": "Revolt — At the beginning of your end step, if a permanent left the battlefield under your control this turn, create a 1/1 colorless Servo artifact creature token.\n{1}, Sacrifice a creature: Scry 1."
   },
-  "151": {
+  "160": {
     "name": "Chandra's Revolution",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Chandra's Revolution deals 4 damage to target creature. Tap target land. That land doesn't untap during its controller's next untap step."
   },
-  "152": {
+  "161": {
     "name": "Filigree Crawler",
     "cost": "4",
     "type": "Artifact Creature — Insect",
     "rules_text": "When this creature dies, create a 1/1 colorless Thopter artifact creature token with flying."
   },
-  "153": {
+  "162": {
     "name": "Aether Swooper",
     "cost": "1U",
     "type": "Creature — Vedalken Artificer",
     "rules_text": "Flying\nWhen this creature enters, you get {E}{E}.\nWhenever this creature attacks, you may pay {E}{E}. If you do, create a 1/1 colorless Servo artifact creature token."
   },
-  "154": {
+  "163": {
     "name": "Renegade Map",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "This artifact enters tapped.\n{T}, Sacrifice this artifact: Search your library for a basic land card, reveal it, put it into your hand, then shuffle."
   },
-  "155": {
+  "164": {
     "name": "Peacewalker Colossus",
     "cost": "3",
     "type": "Artifact — Vehicle",
     "rules_text": "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.\nCrew 4"
   },
-  "156": {
+  "165": {
     "name": "Caught in the Brights",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block.\nWhen a Vehicle you control attacks, exile enchanted creature."
   },
-  "157": {
+  "166": {
     "name": "Alley Strangler",
     "cost": "2B",
     "type": "Creature — Aetherborn Rogue",
     "rules_text": "Menace"
   },
-  "158": {
+  "167": {
     "name": "Natural Obsolescence",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Put target artifact on the bottom of its owner's library."
   },
-  "159": {
+  "168": {
     "name": "Outland Boar",
     "cost": "2RG",
     "type": "Creature — Boar",
     "rules_text": "This creature can't be blocked by creatures with power 2 or less."
   },
-  "160": {
+  "169": {
     "name": "Yahenni, Undying Partisan",
     "cost": "2B",
     "type": "Legendary Creature — Aetherborn Vampire",
     "rules_text": "Haste\nWhenever a creature an opponent controls dies, put a +1/+1 counter on Yahenni.\nSacrifice another creature: Yahenni gains indestructible until end of turn."
+  },
+  "170": {
+    "name": "Tezzeret the Schemer Emblem",
+    "cost": "",
+    "type": "",
+    "rules_text": "At the beginning of combat on your turn, target artifact you control becomes an artifact creature with base power and toughness 5/5."
   }
 }

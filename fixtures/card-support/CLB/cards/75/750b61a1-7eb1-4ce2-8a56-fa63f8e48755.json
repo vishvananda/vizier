@@ -6,7 +6,15 @@
     "211"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_amount.pair",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.CLB.you-ve-been-caught-stealing",
+    "set.CLB.you-ve-been-caught-stealing-both-block",
+    "set.CLB.you-ve-been-caught-stealing-bribe",
+    "set.CLB.you-ve-been-caught-stealing-one-block"
+  ]
 }

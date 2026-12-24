@@ -7,7 +7,14 @@
     "387"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.MH3.null-elemental-blast",
+    "set.MH3.null-elemental-blast-gold",
+    "set.MH3.null-elemental-blast-mono"
+  ]
 }

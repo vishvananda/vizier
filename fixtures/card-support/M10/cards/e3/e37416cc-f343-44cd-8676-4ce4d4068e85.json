@@ -6,7 +6,18 @@
     "56"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.M12.ice-cage",
+    "set.M12.ice-cage-activate",
+    "set.M12.ice-cage-activate-other",
+    "set.M12.ice-cage-attack",
+    "set.M12.ice-cage-attack-other",
+    "set.M12.ice-cage-block",
+    "set.M12.ice-cage-block-none"
+  ]
 }

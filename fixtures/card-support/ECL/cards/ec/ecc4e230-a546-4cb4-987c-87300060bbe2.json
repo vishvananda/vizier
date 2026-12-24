@@ -7,7 +7,14 @@
     "344"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.ECL.trystan-s-command",
+    "set.ECL.trystan-s-command-elf",
+    "set.ECL.trystan-s-command-nonelf"
+  ]
 }

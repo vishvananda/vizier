@@ -6,7 +6,16 @@
     "130"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.C15.noble-quarry",
+    "set.C15.noble-quarry-both",
+    "set.C15.noble-quarry-self",
+    "set.C15.noble-quarry-self-split",
+    "set.C15.noble-quarry-split"
+  ]
 }

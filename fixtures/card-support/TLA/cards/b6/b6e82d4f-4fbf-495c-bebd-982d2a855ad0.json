@@ -6,7 +6,15 @@
     "155"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.combat.attack_restriction_rejects_missing_defender_land"
+  ],
+  "set_cases": [
+    "set.TLA.tiger-dillo-attack-four",
+    "set.TLA.tiger-dillo-attack-three",
+    "set.TLA.tiger-dillo-block-four",
+    "set.TLA.tiger-dillo-block-three"
+  ]
 }

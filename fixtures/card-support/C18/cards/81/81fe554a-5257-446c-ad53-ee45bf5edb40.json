@@ -6,7 +6,16 @@
     "110"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.combat.attack_restriction_rejects_missing_defender_land"
+  ],
+  "set_cases": [
+    "set.CMR.vow-of-flight",
+    "set.CMR.vow-of-flight-no-attack",
+    "set.CMR.vow-of-flight-no-attack-partner",
+    "set.CMR.vow-of-flight-no-walker",
+    "set.CMR.vow-of-flight-no-walker-partner"
+  ]
 }

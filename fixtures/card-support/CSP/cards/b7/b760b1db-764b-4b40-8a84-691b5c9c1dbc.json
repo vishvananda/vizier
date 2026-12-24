@@ -6,7 +6,14 @@
     "118"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_hand_entry.attack",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.CSP.rimehorn-aurochs",
+    "set.CSP.rimehorn-aurochs-forced-block",
+    "set.CSP.rimehorn-aurochs-forced-none"
+  ]
 }

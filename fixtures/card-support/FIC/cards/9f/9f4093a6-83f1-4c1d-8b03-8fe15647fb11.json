@@ -7,7 +7,18 @@
     "116"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.FIC.the-falcon-airship-restored",
+    "set.FIC.the-falcon-airship-restored-crew-exact",
+    "set.FIC.the-falcon-airship-restored-crew-short",
+    "set.FIC.the-falcon-airship-restored-decline",
+    "set.FIC.the-falcon-airship-restored-ground",
+    "set.FIC.the-falcon-airship-restored-return",
+    "set.FIC.the-falcon-airship-restored-unblocked"
+  ]
 }

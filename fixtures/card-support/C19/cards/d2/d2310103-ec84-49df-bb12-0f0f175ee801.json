@@ -6,7 +6,19 @@
     "114"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.amounts3.unread_x_sets_the_target_bound",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.BRC.geth-lord-of-the-vault",
+    "set.BRC.geth-lord-of-the-vault-black-blocker",
+    "set.BRC.geth-lord-of-the-vault-exact",
+    "set.BRC.geth-lord-of-the-vault-exact-own",
+    "set.BRC.geth-lord-of-the-vault-exact-theirs",
+    "set.BRC.geth-lord-of-the-vault-intimidate",
+    "set.BRC.geth-lord-of-the-vault-over",
+    "set.BRC.geth-lord-of-the-vault-under"
+  ]
 }

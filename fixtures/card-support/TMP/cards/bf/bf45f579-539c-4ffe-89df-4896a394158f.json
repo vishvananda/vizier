@@ -6,7 +6,17 @@
     "180"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.TMP.hand-to-hand",
+    "set.TMP.hand-to-hand-ability",
+    "set.TMP.hand-to-hand-flash",
+    "set.TMP.hand-to-hand-main",
+    "set.TMP.hand-to-hand-mana",
+    "set.TMP.hand-to-hand-opponent"
+  ]
 }

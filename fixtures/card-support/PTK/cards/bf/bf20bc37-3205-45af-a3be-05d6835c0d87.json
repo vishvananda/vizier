@@ -6,7 +6,16 @@
     "108"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.PTK.diaochan-artful-beauty",
+    "set.PTK.diaochan-artful-beauty-after-attack",
+    "set.PTK.diaochan-artful-beauty-before-attack",
+    "set.PTK.diaochan-artful-beauty-own-turn",
+    "set.PTK.diaochan-artful-beauty-their-turn"
+  ]
 }

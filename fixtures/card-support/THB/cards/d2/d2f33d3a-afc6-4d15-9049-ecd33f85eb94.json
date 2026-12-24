@@ -6,7 +6,16 @@
     "230"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.damage_trigger.dies_in_damage"
+  ],
+  "set_cases": [
+    "set.THB.warden-of-the-chained",
+    "set.THB.warden-of-the-chained-alone",
+    "set.THB.warden-of-the-chained-alone-partner",
+    "set.THB.warden-of-the-chained-three",
+    "set.THB.warden-of-the-chained-three-partner"
+  ]
 }

@@ -7,7 +7,15 @@
     "655"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.CMR.szat-s-will",
+    "set.CMR.szat-s-will-both-refused",
+    "set.CMR.szat-s-will-commander",
+    "set.CMR.szat-s-will-smaller"
+  ]
 }

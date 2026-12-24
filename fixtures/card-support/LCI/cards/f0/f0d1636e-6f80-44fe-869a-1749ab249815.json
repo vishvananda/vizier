@@ -7,7 +7,16 @@
     "342"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_rule.capacity_as_monarch",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.LCI.molten-collapse",
+    "set.LCI.molten-collapse-not-descended",
+    "set.LCI.molten-collapse-one-mode",
+    "set.LCI.molten-collapse-value-one",
+    "set.LCI.molten-collapse-value-two"
+  ]
 }

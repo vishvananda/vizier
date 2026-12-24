@@ -6,7 +6,14 @@
     "36"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.P02.exhaustion",
+    "set.P02.exhaustion-ends",
+    "set.P02.exhaustion-opponent",
+    "set.P02.exhaustion-self"
+  ]
 }

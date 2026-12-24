@@ -7,7 +7,15 @@
     "250"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.modifier_and_tap.untap_replaced",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.SPM.hydro-man-fluid-felon",
+    "set.SPM.hydro-man-fluid-felon-land",
+    "set.SPM.hydro-man-fluid-felon-next-turn",
+    "set.SPM.hydro-man-fluid-felon-untap"
+  ]
 }

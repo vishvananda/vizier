@@ -9,7 +9,13 @@
     "999"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.state_atoms.blocked_stays",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.WHO.dinosaurs-on-a-spaceship",
+    "set.WHO.dinosaurs-on-a-spaceship-suspend"
+  ]
 }

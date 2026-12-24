@@ -7,7 +7,18 @@
     "326"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.MKC.koma-cosmos-serpent",
+    "set.MKC.koma-cosmos-serpent-bear",
+    "set.MKC.koma-cosmos-serpent-self",
+    "set.MKC.koma-cosmos-serpent-self-partner",
+    "set.MKC.koma-cosmos-serpent-silenced",
+    "set.MKC.koma-cosmos-serpent-silenced-partner",
+    "set.MKC.koma-cosmos-serpent-token"
+  ]
 }

@@ -6,7 +6,16 @@
     "147"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.shared_proofs.spell_only_prohibition_rejects_spell"
+  ],
+  "set_cases": [
+    "set.AFC.shielding-plax",
+    "set.AFC.shielding-plax-ability",
+    "set.AFC.shielding-plax-ability-other",
+    "set.AFC.shielding-plax-other-creature",
+    "set.AFC.shielding-plax-own-creature"
+  ]
 }

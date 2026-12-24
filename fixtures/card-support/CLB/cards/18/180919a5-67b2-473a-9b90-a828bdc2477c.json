@@ -8,7 +8,15 @@
     "499"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.CLB.shadowheart-dark-justiciar",
+    "set.CLB.shadowheart-dark-justiciar-noncreature",
+    "set.CLB.shadowheart-dark-justiciar-other",
+    "set.CLB.shadowheart-dark-justiciar-self"
+  ]
 }
