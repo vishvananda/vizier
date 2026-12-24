@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ORI.swift-reckoning-one";
+case = "With only one instant of its caster in the graveyard Swift Reckoning cannot be cast as though it had flash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Swift Reckoning"];
+covers = ["307.1", "601.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "82b0c006-bf58-4f05-8801-e5d2857a6fd6" as $card { owner = A; zone = hand;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g3 { owner = B; zone = graveyard;  }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g4 { owner = B; zone = graveyard;  }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  A cast $card targeting $att;
+}

@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = false;
+$created_token_1.zone = battlefield;
+$created_token_1.tapped = true;
+$created_token_1.name = "Skyclave Relic";
+$created_token_2.tapped = true;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+$s1.zone = B.graveyard;
+$s2.zone = B.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

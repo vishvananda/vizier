@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NPH.chained-throatseeker-clean";
+case = "It cannot attack a player without poison although its controller is poisoned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Chained Throatseeker"];
+covers = ["508.1c", "702.90b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { counters = {"poison": 1}; }
+  mana A = {};
+  mana B = {};
+  card oracle "f971a597-caa7-4289-ae8f-1efdc9abb593" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A attack [$card] at B;
+}

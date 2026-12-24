@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.DKA.call-to-the-kindred";
+case = "At the upkeep of its controller only, the Aura finds a Human among the top five cards and puts the other four on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Call to the Kindred"];
+covers = ["303.4a", "503.1a", "603.2", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c2fb8d4c-b973-42a0-9e9c-7abd5cc2c22e" as $card { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $sixth; card oracle "50608184-90d3-43d2-a221-deb186c78323" as $c5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c4; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd1; }
+}
+
+actions {
+  A cast $card targeting $wiz;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $cadet;
+  A choose for $card choice 0 = ordered [$c1, $c2, $c4, $c5];
+  A pass priority;
+  B pass priority;
+}

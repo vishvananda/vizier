@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SPM.sandman-s-quicksand-mayhem-old";
+case = "A Sandman's Quicksand that was not discarded this turn cannot be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Sandman's Quicksand"];
+covers = ["702.187a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; }
+  card oracle "f2b376d2-a2f4-4d23-a1fb-eb7b6ebd0b7a" as $card { owner = A; zone = hand; }
+  card oracle "f2b376d2-a2f4-4d23-a1fb-eb7b6ebd0b7a" as $old { owner = A; zone = graveyard; }
+  card oracle "67419470-3418-466f-b3c1-4ded1d0ee34b" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $card; };
+  A cast $old;
+}

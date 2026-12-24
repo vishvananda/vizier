@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$top.zone = A.hand;
+$next.zone = A.library;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+$land.subtypes = ["Mountain", "Plains", "Island", "Swamp", "Forest"];
+$plain.subtypes = ["Mountain"];
+B.mana[0].kind = green;
+B.mana[0].amount = 1;
+stack.objects = [];

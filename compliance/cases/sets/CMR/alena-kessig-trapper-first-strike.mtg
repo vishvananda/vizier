@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.alena-kessig-trapper-first-strike";
+case = "Alena deals first-strike damage and kills the blocker before it can deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Alena, Kessig Trapper"];
+covers = ["702.7b", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ca349ba9-b5ea-48e6-a617-c9b7f2708853" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $horde { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$horde -> $card];
+}

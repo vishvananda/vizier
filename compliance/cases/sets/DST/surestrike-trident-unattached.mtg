@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DST.surestrike-trident-unattached";
+case = "The cost unattaches the Trident";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Surestrike Trident"];
+covers = ["701.3d", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "bf09b97b-9387-4b94-a3fc-00080881f052" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fe0fcb4e-92fd-4e64-99d1-043092ea21e3" as $jace_m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+  A activate $bear ability printed 1 targeting B;
+  A activate $jace_m ability printed 2;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$ogre -> $bear];
+}

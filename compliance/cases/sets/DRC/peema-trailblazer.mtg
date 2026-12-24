@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DRC.peema-trailblazer";
+case = "Trample damage gives that much energy and the exhaust ability pays six, adds two counters and draws by the greatest own power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRC", "Peema Trailblazer"];
+covers = ["702.19b", "510.2", "122.1", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 5}; }
+  card oracle "88600bd4-4dcc-4788-bba4-78b6cf5ad8f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l7; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blk -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$blk: 1, B: 2];
+  A pass priority; B pass priority;
+  A activate $card ability printed 3;
+}

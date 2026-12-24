@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIN.serah-farron";
+case = "After a nonlegendary creature the first legendary creature spell costs two less and the second costs its full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Serah Farron // Crystallized Serah"];
+covers = ["601.2f", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 3, black: 1, colorless: 7 };
+  mana B = {};
+  card oracle "a8a7a3b7-015c-4fbd-8b90-e0ddf71663e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $lady;
+  A cast $bark;
+}

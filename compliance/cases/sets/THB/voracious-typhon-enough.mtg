@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THB.voracious-typhon-enough";
+case = "With four other cards in the graveyard the card escapes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Voracious Typhon"];
+covers = ["702.138a", "702.138c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "f62784c0-9c67-4a05-a09b-aabf03a9390f" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f4 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { exile = $f1; exile = $f2; exile = $f3; exile = $f4; };
+}

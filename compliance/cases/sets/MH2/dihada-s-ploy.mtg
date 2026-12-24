@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MH2.dihada-s-ploy";
+case = "Ploy gains one life after one discard, then its jump-start cast gains three life for all three cards discarded this turn and exiles it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Dihada's Ploy"];
+covers = ["702.133a", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "cc929343-db65-43d5-9bf6-9f0bd77c2cd8" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $extra;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c4;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $h1;
+  A cast $card choosing { discard = $h2; };
+  A choose for $card choice 0 = $c1;
+}

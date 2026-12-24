@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.name = "Tomb of the Dusk Rose";
+$card.card_types = ["Land"];
+$card.tapped = true;
+$b1.zone = battlefield;
+$b1.controller = A;
+$b2.zone = exile;
+$b3.zone = exile;
+A.mana[0].amount = absent;
+stack.objects = [];

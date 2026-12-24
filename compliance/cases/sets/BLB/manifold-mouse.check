@@ -1,0 +1,10 @@
+legal;
+$card.zone = battlefield;
+$plain.zone = battlefield;
+battlefield.objects = [$card, $plain, $created_token_1];
+$created_token_1.name = "Manifold Mouse";
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.subtypes = ["Mouse", "Soldier"];
+A.mana[0].amount = absent;
+stack.objects = [];

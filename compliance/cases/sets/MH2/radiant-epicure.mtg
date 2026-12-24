@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH2.radiant-epicure";
+case = "Radiant Epicure cast with three colors and two colorless mana drains the opponent for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Radiant Epicure"];
+covers = ["603.6a", "601.2h", "105.4", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "cdea4344-24b6-4659-a830-c51d4b348af5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

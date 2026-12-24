@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.careful-cultivation-channel";
+case = "Channel discards the card for a 1/1 green Human Monk that later taps for green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Careful Cultivation"];
+covers = ["702.34a", "602.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "83959c3d-053c-4d95-a1b0-fe92f2b906db" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ZNR.omnath-locus-of-creation-first";
+case = "The first land of a turn gains four life and adds no mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Omnath, Locus of Creation"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd133d30-51ff-4114-a7d7-029345f0f0d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $l1;
+  A pass priority; B pass priority;
+}

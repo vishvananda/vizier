@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-trigger-of-the-cleanup-step-waits-until-the-next-turn",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-trigger-of-the-cleanup-step-waits-until-the-next-turn",
+   "kind": "engine",
+   "card": "900b9409-9c16-414d-8674-2ea42c2415a1",
+   "name": "Magmakin Artillerist",
+   "case": "set.DFT.magmakin-artillerist-cleanup",
+   "task": "B719",
+   "kit": "B19",
+   "catalog_hash": "429982c0f9b8a03178263b5bfceb373eae314fd883798fd602b7d78dc1d06ba2",
+   "boundary": "both",
+   "rule": "514.3a",
+   "note": "A discards two cards in the cleanup step, so the discard trigger is put on the stack there and the active player A must get priority in that cleanup step. The engine instead moves on to B's upkeep and gives B priority with the trigger on the stack, so A's pass is refused with no_priority.",
+   "observed": "native: expected legal; adapter returned category 1; no_priority\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PassPriority)",
+   "check_sha": "836a9d02b3916726",
+   "mtg_sha": "5d811f6b6f43c5b2",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DFT.magmakin-artillerist-cleanup",
+  "mtg": "compliance = 5;\nid = \"set.DFT.magmakin-artillerist-cleanup\";\ncase = \"Two cards discarded in the cleanup step deal two damage while the active player has priority in that step\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DFT\", \"Magmakin Artillerist\"];\ncovers = [\"514.1\", \"514.3a\", \"603.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"900b9409-9c16-414d-8674-2ea42c2415a1\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h1 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h2 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h3 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h4 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h5 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h6 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h7 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h8 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h9 { owner = A; zone = hand; }\n}\n\nactions {\n  A attack [] at B;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = [$h1, $h2];\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$h1.zone = A.graveyard;\n$h2.zone = A.graveyard;\n$h3.zone = A.hand;\nB.life = 18;\n"
+ }
+}

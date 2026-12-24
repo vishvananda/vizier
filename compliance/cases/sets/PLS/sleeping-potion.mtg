@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PLS.sleeping-potion";
+case = "Sleeping Potion taps its host, keeps it tapped through the untap step, and is sacrificed when a spell or an ability targets the host";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Sleeping Potion"];
+covers = ["303.4a", "603.6a", "502.3", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "c8fbcef0-2cbf-4a59-8322-374dd9153ebf" as $p1 { owner = A; zone = hand; }
+  card oracle "c8fbcef0-2cbf-4a59-8322-374dd9153ebf" as $p2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+}
+
+actions {
+  A cast $p1 targeting $w1;
+  A cast $p2 targeting $w2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $shock targeting $w1;
+  B pass priority;
+  A activate $sorc ability printed 1 targeting $w2;
+}

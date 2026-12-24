@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.HML.drudge-spell";
+case = "The Skeleton token regenerates with its ability, yet is destroyed when Drudge Spell is returned to hand; other creatures stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Drudge Spell"];
+covers = ["602.2b", "701.19c", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 2, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d63f4eeb-3fa5-4e65-8414-e3fd3c03c128" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b { owner = A; zone = graveyard; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A activate $card ability printed 1 choosing { exile = $a; exile = $b; };
+  A activate $created_token_3 ability printed 1;
+  A cast $boom targeting $card;
+}

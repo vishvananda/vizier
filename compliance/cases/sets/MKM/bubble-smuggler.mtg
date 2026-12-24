@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKM.bubble-smuggler";
+case = "Cast face down it has ward two, and turned face up it gets four +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Bubble Smuggler"];
+covers = ["702.168a", "702.168d", "614.1e", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 8 };
+  mana B = { red: 1 };
+  card oracle "ca22fa33-5460-4d31-a9c8-4115d35b994c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A activate $card ability printed 1;
+}

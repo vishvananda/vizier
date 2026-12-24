@@ -1,0 +1,13 @@
+legal;
+A.cards_drawn = 3;
+B.cards_drawn = 2;
+$a3.zone = A.hand;
+$a4.zone = A.library;
+$dead.zone = battlefield;
+$think.zone = exile;
+$murder.zone = B.graveyard;
+$card.zone = battlefield;
+$card.counter["-1/-1"] = 1;
+$card.power = 2;
+$card.toughness = 2;
+stack.objects = [];

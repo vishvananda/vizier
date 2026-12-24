@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.urza-s-command-powerstone";
+case = "Urza's Command gives only the creatures of others -2/-0 and creates one tapped Powerstone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Urza's Command"];
+covers = ["611.2c", "613.4c", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f5c30dec-072c-4f02-b5d8-5eccfd1cffcf" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; };
+}

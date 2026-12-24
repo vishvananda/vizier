@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DSC.s-ance-board-demon";
+case = "Seance Board mana pays for this spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Séance Board"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8331d2ff-3729-4014-8dcb-278644d2632a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"soul": 3}; }
+  card oracle "ea912e4f-c734-4c7b-9e80-8961ca57cdd3" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

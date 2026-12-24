@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WHO.gallifrey-falls";
+case = "Gallifrey Falls exiles each creature it kills and each damaged creature that dies later that turn, and no other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Gallifrey Falls // No More"];
+covers = ["120.3e", "614.6", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 4};
+  mana B = {black: 2, colorless: 1, red: 1};
+  card oracle "d4424585-9564-4ec2-8267-3f5438e1f29e" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "856245a6-c697-4f03-90be-77d8eb2d274e" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $th { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A cast $th;
+  A pass priority;
+  B cast $kill targeting $th;
+  A pass priority;
+  B cast $bolt targeting $big;
+}

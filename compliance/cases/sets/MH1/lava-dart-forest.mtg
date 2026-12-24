@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH1.lava-dart-forest";
+case = "A Forest cannot be sacrificed for the flashback cost of Lava Dart";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Lava Dart"];
+covers = ["702.34a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e48891e3-30a2-4fc8-a858-cec33c6e4ab5" as $card { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $land; target_group 1 = [B]; };
+}

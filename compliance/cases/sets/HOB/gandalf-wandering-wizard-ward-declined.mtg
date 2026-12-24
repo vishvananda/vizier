@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOB.gandalf-wandering-wizard-ward-declined";
+case = "Ward counters the Shock of an opponent who does not pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Gandalf, Wandering Wizard"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "c996bc53-184d-4dc3-8244-e8d9528516a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

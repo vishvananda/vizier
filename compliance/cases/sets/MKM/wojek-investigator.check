@@ -1,0 +1,9 @@
+legal;
+$card.tapped = false;
+B.life = 18;
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.subtypes = ["Clue"];
+battlefield.objects = [$card, $bear, $created_token_1, $created_token_2];
+turn.number = 3;
+turn.active_player = A;
+stack.objects = [];

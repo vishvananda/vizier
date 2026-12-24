@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.clive-ifrit-s-dominant";
+case = "Clive discards the hand and draws as many cards as its controller's devotion to red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Clive, Ifrit's Dominant // Ifrit, Warden of Inferno"];
+covers = ["603.6a", "700.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 4};
+  mana B = {};
+  card oracle "ceba3d03-be5a-4dd7-b829-7db216a0f44e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

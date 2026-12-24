@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DSK.killer-s-mask";
+case = "The Mask manifests one of the top two cards, puts the other into the graveyard and gives the manifested creature menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Killer's Mask"];
+covers = ["701.62a", "702.111b", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "93a04ce0-9b8e-4d69-82bf-d4c89a9856a9" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $extra; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $second; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $second;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $second, $c2 -> $second];
+  A assign combat_damage from $second = [$c1: 2, $c2: 0];
+}

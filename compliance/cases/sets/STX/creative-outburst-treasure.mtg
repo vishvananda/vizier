@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.STX.creative-outburst-treasure";
+case = "Discarding Creative Outburst for two hybrid mana creates a Treasure token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Creative Outburst"];
+covers = ["602.2a", "107.4e", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = {};
+  card oracle "ffc79d71-5a1f-40a8-80af-84c85e12ba6e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

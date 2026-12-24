@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RNA.gruul-spellbreaker-counter";
+case = "Riot gives a +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Gruul Spellbreaker"];
+covers = ["702.136a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "827b3ed0-09b3-4d89-8b81-dd89cc002782" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

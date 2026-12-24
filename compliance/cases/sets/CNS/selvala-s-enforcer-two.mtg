@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CNS.selvala-s-enforcer-two";
+case = "Two nonland cards revealed give two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Selvala's Enforcer"];
+covers = ["603.6a", "701.20a", "121.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "8ee2dd43-cda2-4cb7-9e4b-1946d5b7467e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_top; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_top; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VIS.zhalfirin-crusader-redirect";
+case = "One of the two damage from Shock is dealt to the opponent instead of the Crusader";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Zhalfirin Crusader"];
+covers = ["602.2b", "614.9", "615.1", "120.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "9e60c102-412e-4956-a7bb-a2cd737d6692" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 2 targeting B;
+  B pass priority;
+  A pass priority;
+}

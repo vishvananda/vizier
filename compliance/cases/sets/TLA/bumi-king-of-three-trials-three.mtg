@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLA.bumi-king-of-three-trials-three";
+case = "Bumi cannot choose three modes with only two Lessons of its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Bumi, King of Three Trials"];
+covers = ["700.2b", "603.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "f7493bcf-5c17-4562-a759-37082ec49ff8" as $card { owner = A; zone = hand; }
+  card oracle "9ae1fded-2e77-498a-98e7-4a4908447175" as $l1 { owner = A; zone = graveyard; }
+  card oracle "5e113f0f-4469-4276-82e1-0a804f3de444" as $l2 { owner = A; zone = graveyard; }
+  card oracle "9ae1fded-2e77-498a-98e7-4a4908447175" as $o1 { owner = B; zone = graveyard; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $o2 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $junk { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1, 2, 3];
+}

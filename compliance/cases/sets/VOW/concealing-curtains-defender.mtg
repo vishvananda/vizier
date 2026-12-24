@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.VOW.concealing-curtains-defender";
+case = "Curtains have defender and cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Concealing Curtains // Revealing Eye"];
+covers = ["702.3b", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3a56b02-7290-4352-a862-f2de608f2a86" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B;
+}

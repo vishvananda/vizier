@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.sunscourge-champion";
+case = "The Champion gains two life for its power, and its eternalized 4/4 black Zombie copy gains four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Sunscourge Champion"];
+covers = ["603.6a", "119.3", "702.129a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 4, red: 1 };
+  mana B = {};
+  card oracle "f5e9c69f-b949-4e9a-91d8-e0d52f8d8d3e" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bolt targeting $card;
+  A activate $card ability printed 2 choosing { discard = $h; };
+}

@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.MIR.warping-wurm";
+case = "Phasing takes it out, it returns with a counter, leaves when the payment is declined, returns with a second counter and stays when paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Warping Wurm"];
+covers = ["702.26a", "702.26c", "603.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c54c1517-cf7c-4afb-92f8-70c9d1591b45" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [2, 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [2, 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment activate $g1;
+  A payment activate $g2;
+  A payment activate $u1;
+  A payment activate $u2;
+  A payment commit;
+}

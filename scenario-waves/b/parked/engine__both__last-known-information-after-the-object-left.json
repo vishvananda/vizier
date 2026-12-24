@@ -1,6 +1,6 @@
 {
  "key": "engine/both/last-known-information-after-the-object-left",
- "cards": 2,
+ "cards": 4,
  "rows": [
   {
    "key": "engine/both/last-known-information-after-the-object-left",
@@ -51,6 +51,57 @@
    "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); ",
    "check_sha": "0ea6e92f100f4432",
    "mtg_sha": "7745ac8adc6883cf",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/last-known-information-after-the-object-left",
+   "kind": "engine",
+   "card": "b46da6bd-578c-4040-97c3-0005b78e31be",
+   "name": "Mask of Griselbrand",
+   "case": "set.DSC.mask-of-griselbrand",
+   "task": "B693",
+   "kit": "B19",
+   "catalog_hash": "c56d0cabe636ee2e758b4461eed47f95fbbcf57b66c7f19e1a646ebe0a090c17",
+   "boundary": "both",
+   "rule": "603.10a",
+   "note": "Equipped 3/3 dies to Murder: the dies trigger must use its last known power 3, offer to pay 3 life and draw 3. The engine stops with engine fault program_evaluation as soon as the creature dies (also on combat death).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "5df0f2e5d185aa46",
+   "mtg_sha": "f64904429825f457",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/last-known-information-after-the-object-left",
+   "kind": "engine",
+   "card": "b46da6bd-578c-4040-97c3-0005b78e31be",
+   "name": "Mask of Griselbrand",
+   "case": "set.DSC.mask-of-griselbrand-decline",
+   "task": "B693",
+   "kit": "B19",
+   "catalog_hash": "c56d0cabe636ee2e758b4461eed47f95fbbcf57b66c7f19e1a646ebe0a090c17",
+   "boundary": "both",
+   "rule": "603.10a",
+   "note": "Equipped creature dies and the controller declines to pay: no card is drawn. The engine stops with engine fault program_evaluation when the creature dies.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "66bdde3ce96a4f7e",
+   "mtg_sha": "7552b0f3f4c6751a",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/last-known-information-after-the-object-left",
+   "kind": "engine",
+   "card": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9",
+   "name": "Nissa's Revelation",
+   "case": "set.GNT.nissa-s-revelation",
+   "task": "B706",
+   "kit": "B19",
+   "catalog_hash": "7c5c0b4a5f6e5b3e2652a7d315c7534fea93dc1304d99cfafa667195c9b37d82",
+   "boundary": "both",
+   "rule": "608.2h",
+   "note": "A scries 5, reveals a 4/6 creature card on top, draws 4 (incl. that card) and must gain 6 life (A.life 26), using its last known toughness after it left the library. The four draws happen but A.life differs. With a 0/2 creature card, which stays on top, the life gain works.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=26); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=26); observed TypedValue(kind='integer', value=20); ",
+   "check_sha": "2aef56d089ce0c16",
+   "mtg_sha": "5f385caf68ae4e0f",
    "state": "open"
   }
  ],

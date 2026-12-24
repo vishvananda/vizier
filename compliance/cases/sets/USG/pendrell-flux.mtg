@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.USG.pendrell-flux";
+case = "The controller of the enchanted creature pays its mana cost in their upkeep and keeps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Pendrell Flux"];
+covers = ["303.4a", "503.1a", "603.2", "118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 1};
+  mana B = {};
+  card oracle "fe902db2-3b1d-4266-88eb-307f878fc317" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B payment activate $f;
+  B payment activate $m;
+  B payment commit;
+}

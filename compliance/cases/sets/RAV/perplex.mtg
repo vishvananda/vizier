@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.RAV.perplex";
+case = "Perplex transmutes into a card of mana value three, counters a spell whose controller keeps the hand and fails when the controller discards it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Perplex"];
+covers = ["702.53a", "118.12", "701.9a", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, black: 3, colorless: 3 };
+  mana B = { red: 2 };
+  card oracle "904f9e0c-cb7f-4611-8bf7-2e408e8ab237" as $card { owner = A; zone = hand;  }
+  card oracle "904f9e0c-cb7f-4611-8bf7-2e408e8ab237" as $card2 { owner = A; zone = hand;  }
+  card oracle "904f9e0c-cb7f-4611-8bf7-2e408e8ab237" as $seek { owner = A; zone = hand;  }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand;  }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $h2 { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_two; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a_four; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $b_three; }
+}
+
+actions {
+  A activate $seek ability printed 2;
+  A choose for $seek choice 0 = 1;
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card targeting $bolt;
+  B choose for $card choice 0 = false;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card2 targeting $shock;
+  B choose for $card2 choice 0 = true;
+  B choose for $card2 choice 0 = $h1;
+  B choose for $card2 choice 0 = $h2;
+  A pass priority;
+  B pass priority;
+}

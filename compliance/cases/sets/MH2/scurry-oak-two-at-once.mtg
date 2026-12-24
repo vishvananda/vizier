@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH2.scurry-oak-two-at-once";
+case = "Two counters put at once on the Oak make only one Squirrel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Scurry Oak"];
+covers = ["603.2c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eee6c02b-7d6a-4445-ad27-8b03176147d4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "34fe53c2-8909-4786-b5c0-331de997ff81" as $viv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $viv ability printed 1 targeting $card;
+  A choose for $card choice 0 = true;
+}

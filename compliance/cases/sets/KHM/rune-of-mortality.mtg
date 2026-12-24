@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.KHM.rune-of-mortality";
+case = "Each Rune draws a card, the creature and the Equipment host give deathtouch and a plain artifact gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Rune of Mortality"];
+covers = ["303.4a", "603.6a", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 7 };
+  mana B = {};
+  card oracle "b827f8d2-07da-4358-9496-a68f8ccdbfe5" as $r1 { owner = A; zone = hand; }
+  card oracle "b827f8d2-07da-4358-9496-a68f8ccdbfe5" as $r2 { owner = A; zone = hand; }
+  card oracle "b827f8d2-07da-4358-9496-a68f8ccdbfe5" as $r3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $k1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $k2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $k3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $r1 targeting $bear;
+  A cast $r2 targeting $sword;
+  A cast $r3 targeting $rod;
+  A activate $sword ability printed 2 targeting $mem;
+  A activate $rod ability printed 1 targeting $k3;
+  A attack [$bear, $mem] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$k1 -> $bear, $k2 -> $mem];
+}

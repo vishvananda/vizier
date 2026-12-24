@@ -1,0 +1,8 @@
+legal;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.subtypes = ["Treasure"];
+battlefield.objects = [$card, $mate, $theirs, $created_token_1, $created_token_2];
+$card.counter["+1/+1"] = 1;
+$mate.counter["+1/+1"] = 1;
+$theirs.counter["+1/+1"] = absent;
+stack.objects = [];

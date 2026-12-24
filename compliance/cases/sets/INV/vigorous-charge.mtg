@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.INV.vigorous-charge";
+case = "Kicked, the target tramples and you gain life equal to the six combat damage it deals, not the damage of another attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Vigorous Charge"];
+covers = ["702.33d", "702.19b", "603.7c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1 };
+  mana B = {};
+  card oracle "b8ce3f84-2053-4d16-ab3d-e552bd8d0e8c" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$own]; };
+  A attack [$own, $mate] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $own];
+  A assign combat_damage from $own = [$theirs: 2, B: 4];
+  A pass priority;
+  B pass priority;
+}

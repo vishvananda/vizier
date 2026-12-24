@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.mirrorshell-crab-unpaid";
+case = "Ward counters a spell that is not paid for";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Mirrorshell Crab"];
+covers = ["702.21a", "118.12a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "cd727e02-5064-4b89-9398-e3cc4463ba56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

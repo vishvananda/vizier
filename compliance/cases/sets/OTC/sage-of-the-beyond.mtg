@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTC.sage-of-the-beyond";
+case = "A flashback spell costs two less while a spell from the hand costs full price, and the flying Sage takes no Fault Line damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Sage of the Beyond"];
+covers = ["601.2f", "118.7a", "702.34a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1 };
+  card oracle "fc74f6a6-9064-4e1b-8dc1-446192bbc448" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $hand { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $yard { owner = A; zone = graveyard; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; }
+}
+
+actions {
+  A cast $hand;
+  A cast $yard;
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+}

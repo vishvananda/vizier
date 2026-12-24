@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DGM.rot-farm-skeleton-four";
+case = "With four cards in the library the ability can be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Rot Farm Skeleton"];
+covers = ["602.2b", "701.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f7b2c135-1b99-4b69-89d9-3fef25b509d4" as $card { owner = A; zone = graveyard; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $land { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l4; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 2;
+}

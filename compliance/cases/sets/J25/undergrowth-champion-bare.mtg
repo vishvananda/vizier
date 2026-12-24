@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.undergrowth-champion-bare";
+case = "Without a counter damage is dealt, and with a counter later damage is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Undergrowth Champion"];
+covers = ["615.1a", "120.3e", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "cb0eb84d-b41b-4147-aa7c-089b7fabd835" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B activate $tim ability printed 1 targeting $card;
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting $card;
+}

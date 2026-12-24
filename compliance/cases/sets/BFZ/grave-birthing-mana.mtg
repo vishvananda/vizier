@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BFZ.grave-birthing-mana";
+case = "The Eldrazi Scion token is sacrificed for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Grave Birthing"];
+covers = ["702.114a", "608.2c", "111.4", "605.1a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b25962ab-21b5-47f9-bdef-35b911b45671" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $g2 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = $g2;
+  A activate $created_token_1 ability printed 1;
+}

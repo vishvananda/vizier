@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.WHO.the-five-doctors-graveyard";
+case = "Searching only the graveyard, The Five Doctors puts the Doctor card there into the hand and does not shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Five Doctors"];
+covers = ["608.2c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "dbdd93d2-f2c6-43f9-93e6-2185c7df83bc" as $card { owner = A; zone = hand; }
+  card oracle "c51da69b-7fd7-43a3-be29-c44fc0c36130" as $healer_g { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "c51da69b-7fd7-43a3-be29-c44fc0c36130" as $healer_1 { owner = A; }
+    card oracle "e3559565-0512-4525-addb-bf27903bcd13" as $nurse { owner = A; }
+    card oracle "9e4fa592-71f8-4c71-8c91-78e6326cd736" as $doom { owner = A; }
+    card oracle "c51da69b-7fd7-43a3-be29-c44fc0c36130" as $healer_2 { owner = A; }
+    card oracle "3778e06c-62c7-4b8f-90ff-b2fc2d2e213c" as $thirteen { owner = A; }
+    card oracle "c51da69b-7fd7-43a3-be29-c44fc0c36130" as $healer_3 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; }
+  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; };
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = [$healer_g];
+}

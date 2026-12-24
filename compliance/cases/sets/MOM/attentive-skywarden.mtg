@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MOM.attentive-skywarden";
+case = "Combat damage to a player transforms the Incubator token of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Attentive Skywarden"];
+covers = ["510.1b", "603.2", "701.27a", "111.10i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "896213bb-28a0-45a4-abbd-35af51f1d9aa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d" as $eyes { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $eyes;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $created_token_1;
+  A pass priority;
+  B pass priority;
+}

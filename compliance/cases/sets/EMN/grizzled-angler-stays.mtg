@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EMN.grizzled-angler-stays";
+case = "A green creature card, a colorless noncreature card and a colorless creature card of the opponent do not transform the Angler";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Grizzled Angler // Grisly Anglerfish"];
+covers = ["608.2c", "105.2c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d37effd3-d194-4609-9994-6d70038a68f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $m2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

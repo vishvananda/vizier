@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFR.precipitous-drop";
+case = "Precipitous Drop ventures on entering and gives -2/-2 while no dungeon is completed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Precipitous Drop"];
+covers = ["303.4a", "701.49b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d60c8cfe-435c-419e-a44b-b47d49d1afef" as $card { owner = A; zone = hand; }
+  card oracle "363b2213-4c70-4cb0-b895-81393c1082a7" as $spawn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $spawn;
+  A choose for $card choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+}

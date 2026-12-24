@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TOR.flash-of-defiance";
+case = "Flashed back for its mana and 3 life, the sorcery stops green and white creatures from blocking a lured attacker while a blue one still blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Flash of Defiance"];
+covers = ["702.34a", "509.1b", "509.1c", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9f66855d-3ae8-4163-a5f1-aa23a9cd06a5" as $card { owner = A; zone = graveyard; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A cast $card;
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blue -> $attacker];
+}

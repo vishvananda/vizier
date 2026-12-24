@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BIG.simulacrum-synthesizer";
+case = "Entering scries two, and the Synthesizer itself makes no Construct";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Simulacrum Synthesizer"];
+covers = ["603.6a", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "eb7a1f21-a66d-415b-8520-710b44890bb6" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m { owner = A; zone = hand; }
+  card oracle "3aa0e73f-ac88-47a5-9cc5-0c941a939eae" as $bags { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$l1, $l2];
+  A cast $m;
+  A cast $bags;
+}

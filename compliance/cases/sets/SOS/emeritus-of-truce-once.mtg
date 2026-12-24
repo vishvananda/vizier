@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.emeritus-of-truce-once";
+case = "Casting the copy unprepares Emeritus, so the spell cannot be cast a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Emeritus of Truce // Swords to Plowshares"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e6c41473-2398-4888-9f0c-467dce7c39a4" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast prepared $card targeting $wurm;
+  A cast prepared $card targeting $big;
+}

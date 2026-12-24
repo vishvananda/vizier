@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOB.the-black-arrow-spider";
+case = "The entering Black Arrow deals exactly one damage to a creature that is no Dragon and does not destroy it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "The Black Arrow"];
+covers = ["603.6a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "cb2803ee-825b-420e-b404-c7c44f15ec15" as $card { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $spider;
+  A pass priority; B pass priority;
+}

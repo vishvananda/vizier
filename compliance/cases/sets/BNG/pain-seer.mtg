@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BNG.pain-seer";
+case = "Pain Seer untapping in the untap step puts the revealed top card into the hand and costs its mana value in life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Pain Seer"];
+covers = ["502.3", "603.2", "701.20a", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "910036e7-ae27-4adb-a314-d9760bce1eb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $top; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

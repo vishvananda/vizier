@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOW.foreboding-statue-theirs";
+case = "The end step of the opponent does not transform the Statue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Foreboding Statue // Forsaken Thresher"];
+covers = ["603.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d8c0f103-4658-4f4f-8429-c06bdd017846" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"omen": 3}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x0; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

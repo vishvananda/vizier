@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTR.the-grey-havens-color";
+case = "The Grey Havens makes the color of a legendary creature card in the own graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "The Grey Havens"];
+covers = ["605.3b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a1a9695e-073b-4a65-b3ec-2cfddc23202a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = A; zone = graveyard; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 producing white;
+}

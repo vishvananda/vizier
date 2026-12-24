@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C17.blood-tribute";
+case = "Kicked by tapping a Vampire, Blood Tribute takes half of 15 rounded up and gains that much; not kicked it takes half of 7 and gains nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Blood Tribute"];
+covers = ["702.33a", "702.33d", "119.3", "107.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 8 };
+  mana B = {};
+  card oracle "aa2da79c-b36c-4120-8d7d-f5571e87e45e" as $card { owner = A; zone = hand; }
+  card oracle "aa2da79c-b36c-4120-8d7d-f5571e87e45e" as $plain { owner = A; zone = hand; }
+  player B { life = 15; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; target_group 1 = [B]; sacrifice = $vamp; };
+  A cast $plain choosing { target_group 1 = [B]; };
+}

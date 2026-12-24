@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THB.chainweb-aracnir-reach";
+case = "The Aracnir blocks a flying creature with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Chainweb Aracnir"];
+covers = ["702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c45423ad-1920-46f7-bcc1-ecade5880821" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B attack [$foe] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $foe];
+}

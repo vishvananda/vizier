@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LTC.witch-king-sky-scourge-twice";
+case = "Undying returns Witch-king once, and with its counter it stays in the graveyard the second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Witch-king, Sky Scourge"];
+covers = ["702.93a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 2 };
+  mana B = {};
+  card oracle "84137013-7a23-4bc8-b855-04889373fdae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $card;
+  A cast $m2 targeting $card;
+}

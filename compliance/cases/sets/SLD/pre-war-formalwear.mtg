@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SLD.pre-war-formalwear";
+case = "The entering Formalwear returns a creature card with mana value 3 and attaches to it, giving plus two plus two and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Pre-War Formalwear"];
+covers = ["603.6a", "202.3", "301.5b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c5782f70-05c6-4df9-812d-7ecbe2dbaaff" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $ogre;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$ogre] at B;
+}

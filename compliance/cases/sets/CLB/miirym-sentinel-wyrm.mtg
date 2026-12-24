@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CLB.miirym-sentinel-wyrm";
+case = "Miirym copies another nontoken Dragon of its controller without the legendary supertype, and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Miirym, Sentinel Wyrm"];
+covers = ["603.6a", "707.2", "707.9b", "704.5j", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, red: 1, white: 1, colorless: 7 };
+  mana B = {};
+  card oracle "880fcf86-e6a9-482c-b91d-750f293127b2" as $card { owner = A; zone = hand; }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $drom { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $their { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $q1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $q2; }
+}
+
+actions {
+  A cast $card;
+  A cast $drom;
+  A cast $mem;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $their;
+}

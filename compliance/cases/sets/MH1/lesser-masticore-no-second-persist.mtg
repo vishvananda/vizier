@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH1.lesser-masticore-no-second-persist";
+case = "A Masticore that already has a -1/-1 counter dies and stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Lesser Masticore"];
+covers = ["702.79a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "a6a257bd-ee19-4246-b997-5288e6fa41e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $card;
+}

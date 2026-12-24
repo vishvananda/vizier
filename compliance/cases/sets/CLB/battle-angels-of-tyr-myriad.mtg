@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.CLB.battle-angels-of-tyr-myriad";
+case = "Attacking B, the Angels create a token that attacks C and is exiled at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Battle Angels of Tyr"];
+covers = ["702.116a", "510.1b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c2bd0c24-3973-48bc-a591-3779e3640c5d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = C;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

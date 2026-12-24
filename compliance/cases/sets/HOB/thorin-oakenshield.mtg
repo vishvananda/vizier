@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.HOB.thorin-oakenshield";
+case = "With an enduring story ward 1 guards own creatures and artifacts only, and Thorin tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Thorin Oakenshield"];
+covers = ["702.195a", "702.21a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 4 };
+  card oracle "bdd41af0-bbd1-4ecd-a699-99f006f5e5ce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $paid { owner = B; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $unpaid { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting $theirs;
+  A pass priority;
+  B cast $paid targeting $bear;
+  B payment auto;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $unpaid targeting $jar;
+  B payment cancel;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 1, B: 2];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.imaginary-threats-partly";
+case = "A creature of the target opponent may not stay at home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Imaginary Threats"];
+covers = ["508.1d", "502.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b1bc4498-43c0-461c-afba-ef81d743e5aa" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting B;
+  B attack [$one] at A;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.OGW.abstruse-interference";
+case = "Each cast makes a colorless Eldrazi Scion, only the unpaid spell is countered, and a Scion is sacrificed for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Abstruse Interference"];
+covers = ["702.114a", "701.6a", "118.12a", "111.10", "605.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "e8ebf5cb-3a26-4bbd-812b-414c129e4bb7" as $first { owner = A; zone = hand; }
+  card oracle "e8ebf5cb-3a26-4bbd-812b-414c129e4bb7" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $paid { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $unpaid { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $paid targeting A hold;
+  B pass priority;
+  A cast $first targeting $paid;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $unpaid targeting A hold;
+  B pass priority;
+  A cast $second targeting $unpaid;
+  B payment cancel;
+  B pass priority;
+  A activate $created_token_1 ability printed 1;
+}

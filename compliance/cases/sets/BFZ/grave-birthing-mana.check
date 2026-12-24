@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+$card.colors = [];
+$g2.zone = exile;
+$g1.zone = B.graveyard;
+$top.zone = A.hand;
+$under.zone = A.library;
+A.cards_drawn = 1;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;
+$created_token_1.zone = absent;

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.careful-cultivation-mana";
+case = "The enchanted creature taps for exactly two green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Careful Cultivation"];
+covers = ["605.1a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "83959c3d-053c-4d95-a1b0-fe92f2b906db" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A activate $host ability printed 1;
+}

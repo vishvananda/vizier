@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BFZ.spell-shrivel";
+case = "A paid spell resolves and an unpaid spell is countered and exiled by the colorless Spell Shrivel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Spell Shrivel"];
+covers = ["702.114a", "701.6a", "118.12a", "614.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 2, colorless: 8 };
+  card oracle "bfaf376f-90f9-45d9-bfbe-dd84a2a4688b" as $first { owner = A; zone = hand; }
+  card oracle "bfaf376f-90f9-45d9-bfbe-dd84a2a4688b" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $paid { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $unpaid { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $paid targeting A hold;
+  B pass priority;
+  A cast $first targeting $paid;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $unpaid targeting A hold;
+  B pass priority;
+  A cast $second targeting $unpaid;
+  B payment cancel;
+}

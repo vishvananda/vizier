@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOC.alibou-ancient-witness-other-legal";
+case = "Another artifact creature cast this turn attacks with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Alibou, Ancient Witness"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e5e8e116-10fe-48b0-b3d8-6edb39bd5f90" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $m;
+  A attack [$m] at B hold;
+  A choose for $card choice 0 = B;
+}

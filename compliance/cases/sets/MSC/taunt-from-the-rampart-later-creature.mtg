@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MSC.taunt-from-the-rampart-later-creature";
+case = "A creature that the opponent flashes in after Taunt resolved is not one of those creatures and blocks the lured attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Taunt from the Rampart"];
+covers = ["608.2c", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, white: 1, colorless: 4 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "9138a768-d01d-4603-9bae-d3bff6cd2f61" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $goaded { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $late { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A cast $card;
+  A pass priority;
+  B cast $late;
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$late -> $attacker, $created_token_1 -> $attacker];
+  A assign combat_damage from $attacker = [$late: 1, $created_token_1: 0];
+}

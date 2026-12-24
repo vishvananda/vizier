@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONE.kaya-intangible-slayer-creature";
+case = "The minus three exiles a creature and makes a 1/1 white Spirit copy with flying that survives Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Kaya, Intangible Slayer"];
+covers = ["606.4", "707.2", "707.9b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9260ae3d-59bf-4e46-a13e-930754c3f0d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters={"loyalty": 5}; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $arm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters={"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting $arm;
+  A cast $tremor;
+}

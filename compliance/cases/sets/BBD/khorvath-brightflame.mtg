@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.BBD.khorvath-brightflame";
+case = "Khorvath fetches Sylvia, both attack at once in the air, and only the Knight of its team escapes Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Khorvath Brightflame"];
+covers = ["702.124j", "702.10b", "702.9b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 7 };
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b96b1341-0c15-4816-be2d-5cc98b2afb63" as $card { owner = A; zone = hand; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "22a93a6d-fe58-4135-8ac2-6b92e9bb75a3" as $sylvia; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $sylvia;
+  A cast $sylvia;
+  A choose for $sylvia choice 0 = A;
+  A pass priority; B pass priority;
+  A choose for $sylvia choice 0 = false;
+  A attack [$card, $sylvia] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+}

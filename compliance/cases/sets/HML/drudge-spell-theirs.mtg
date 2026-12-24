@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HML.drudge-spell-theirs";
+case = "All Skeleton tokens, also those of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Drudge Spell"];
+covers = ["603.6c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = { black: 1 };
+  card oracle "d63f4eeb-3fa5-4e65-8414-e3fd3c03c128" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = A; zone = hand; }
+  card oracle "d63f4eeb-3fa5-4e65-8414-e3fd3c03c128" as $bd { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d { owner = B; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B activate $bd ability printed 1 choosing { exile = $c; exile = $d; };
+  A cast $boom targeting $card;
+}

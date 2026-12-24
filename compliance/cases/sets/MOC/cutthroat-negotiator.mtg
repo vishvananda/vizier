@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOC.cutthroat-negotiator";
+case = "Attacking with two nonland cards on top makes two tapped Treasures and each player draws one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Cutthroat Negotiator"];
+covers = ["508.1m", "701.20a", "111.10a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "af14101a-9cc0-4bd3-a9f9-2726353e40ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_top; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_top; }
+}
+
+actions {
+  A attack [$card] at B;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.GRN.hatchery-spider-nothing";
+case = "A green card with mana value 4, a colorless artifact creature and a colorless land cannot be put onto the battlefield with three creature cards in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Hatchery Spider"];
+covers = ["603.2", "701.20a", "105.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "d1950094-2cc9-48ce-ae1a-0ae78ba252c1" as $card { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g2 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gs { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $deep; card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $big; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art; }
+}
+
+actions {
+  A cast $card;
+  A cast $mists;
+}

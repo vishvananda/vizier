@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.TOR.spirit-flare-tapped";
+case = "A creature tapped in response deals no damage with Spirit Flare";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Spirit Flare"];
+covers = ["608.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p0 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p5 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p6 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p7 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "d19a2c28-8d09-40bf-aeb1-e699672b009f" as $first { owner = A; zone = hand; }
+  card oracle "d19a2c28-8d09-40bf-aeb1-e699672b009f" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $src { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $healer { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $att { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  A cast $first hold choosing { target_group 1 = [$src]; target_group 2 = [$att]; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $second hold choosing { target_group 1 = [$healer]; target_group 2 = [$att]; };
+  A activate $healer ability printed 1 targeting A hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

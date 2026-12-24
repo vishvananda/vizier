@@ -1,0 +1,79 @@
+{
+ "key": "engine/both/a-blocked-unattached-equipment-creature-triggers-twice",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-blocked-unattached-equipment-creature-triggers-twice",
+   "kind": "engine",
+   "card": "e49c4d9a-6413-440f-ba5b-396fea6c03d9",
+   "name": "Simian Sling",
+   "case": "set.NEO.simian-sling-itself",
+   "task": "B695",
+   "kit": "B19",
+   "catalog_hash": "86906c77071d23df4c3b707da2a7dd4e741c87c50904e048018e55266ee2461c",
+   "boundary": "both",
+   "rule": "603.2c",
+   "note": "One blocked unattached Sling is one becomes-blocked event and must trigger once (B loses 1). The engine puts two triggers on the stack and asks for TriggerOrder of two candidates; the player view also faults there.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=19); observed TypedValue(kind='integer', value=18); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='crab', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: Some((TriggerPlacement(FlowAddress { game: DenseId(0), flow: EntityId { slot: 0, generation: 1 } }), TriggerOrder { candidates: [TriggerId(1), TriggerId(2)] }, [])); context: Some(\"recipient graph missing continu",
+   "check_sha": "b05670704972e78f",
+   "mtg_sha": "d8c0d4c8d40f4eab",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-blocked-unattached-equipment-creature-triggers-twice",
+   "kind": "engine",
+   "card": "e49c4d9a-6413-440f-ba5b-396fea6c03d9",
+   "name": "Simian Sling",
+   "case": "set.NEO.simian-sling",
+   "task": "B695",
+   "kit": "B19",
+   "catalog_hash": "86906c77071d23df4c3b707da2a7dd4e741c87c50904e048018e55266ee2461c",
+   "boundary": "both",
+   "rule": "603.2c",
+   "note": "Blocked wearer and blocked second Sling must give two triggers (B loses 2). The engine asks to order three, because the unattached Sling triggers twice; the player view also faults there.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=17); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='bear', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='crab', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='crab2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 11: Graph(IncompleteKnowledge); native stage: Some((TriggerPlacement(FlowAddress { game: DenseId(0), flow: EntityId { slot: 0, generation: 1 } }), TriggerOrder { candidates: [TriggerId(1), TriggerId(2), TriggerId(3)] }, [])); context: Some(\"recipient graph ",
+   "check_sha": "111f03cd6f7f4390",
+   "mtg_sha": "17c35148ce90df57",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-blocked-unattached-equipment-creature-triggers-twice",
+   "kind": "engine",
+   "card": "e49c4d9a-6413-440f-ba5b-396fea6c03d9",
+   "name": "Simian Sling",
+   "case": "set.NEO.simian-sling-itself",
+   "task": "B695",
+   "kit": "B19",
+   "catalog_hash": "86906c77071d23df4c3b707da2a7dd4e741c87c50904e048018e55266ee2461c",
+   "boundary": "both",
+   "rule": "603.2c",
+   "note": "one blocked unattached Sling triggers twice, so the engine asks for an order of two triggers; the rules give one trigger and no question",
+   "observed": "native: expected legal; adapter returned category 1; decision_pending\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: Some((TriggerPlacement(FlowAddress { game: DenseId(0), flow: EntityId { slot: 0, generation: 1 } }), TriggerOrder { candidates: [TriggerId(1), TriggerId(2)] }, [])); context: Some(\"recipient graph missing continu",
+   "check_sha": "b05670704972e78f",
+   "mtg_sha": "f2449475d04770b3",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-blocked-unattached-equipment-creature-triggers-twice",
+   "kind": "engine",
+   "card": "e49c4d9a-6413-440f-ba5b-396fea6c03d9",
+   "name": "Simian Sling",
+   "case": "set.NEO.simian-sling",
+   "task": "B695",
+   "kit": "B19",
+   "catalog_hash": "86906c77071d23df4c3b707da2a7dd4e741c87c50904e048018e55266ee2461c",
+   "boundary": "both",
+   "rule": "603.2c",
+   "note": "the blocked loose Sling triggers twice, so the engine asks for an order of three triggers; the rules give two",
+   "observed": "native: expected legal; adapter returned category 1; illegal_object_decision\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 11: Graph(IncompleteKnowledge); native stage: Some((TriggerPlacement(FlowAddress { game: DenseId(0), flow: EntityId { slot: 0, generation: 1 } }), TriggerOrder { candidates: [TriggerId(1), TriggerId(2), TriggerId(3)] }, [])); context: Some(\"recipient graph ",
+   "check_sha": "111f03cd6f7f4390",
+   "mtg_sha": "3469c699d6992cc1",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.NEO.simian-sling-itself",
+  "mtg": "compliance = 5;\nid = \"set.NEO.simian-sling-itself\";\ncase = \"A blocked unattached Sling deals one damage to the defending player\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NEO\", \"Simian Sling\"];\ncovers = [\"509.3c\", \"120.3a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"e49c4d9a-6413-440f-ba5b-396fea6c03d9\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$card] at B hold;\n  A pass priority;\n  B pass priority;\n  B block [$crab -> $card];\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\nB.life = 19;\nA.life = 20;\n$crab.damage = 1;\nstack.objects = [];\n"
+ }
+}

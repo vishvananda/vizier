@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOC.skyclave-relic";
+case = "Kicked Skyclave Relic makes two tapped copies, and the Relic and a copy survive destroy effects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Skyclave Relic"];
+covers = ["702.33a", "603.4", "707.2", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "eb44b65d-6b56-4f20-a4fb-c5dd147a54c4" as $card { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $s1 { owner = B; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A pass priority;
+  B cast $s1 targeting $card;
+  A pass priority;
+  B cast $s2 targeting $created_token_1;
+}

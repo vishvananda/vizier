@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.IKO.cloudpiercer";
+case = "One mutate trigger is declined and draws nothing, the other discards and draws one card, and the creature blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Cloudpiercer"];
+covers = ["702.140a", "702.140c", "608.2c", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "ed7885bf-c557-4328-b1a4-54780b2315f4" as $card { owner = A; zone = hand; }
+  card oracle "ed7885bf-c557-4328-b1a4-54780b2315f4" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $junk { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $keep { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bd; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $host choice 0 = false;
+  A cast $card2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$host2]; };
+  A choose for $card2 choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $host2 choice 0 = true;
+  A choose for $host2 choice 0 = $junk;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$host -> $drake];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.group-project-theirs";
+case = "A creature of the opponent does not pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Group Project"];
+covers = ["702.34a", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e1ce210e-2d1d-4ab4-bfb7-8e36884797fc" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $third { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $tapped { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $bear; sacrifice = $crab; sacrifice = $third; };
+}

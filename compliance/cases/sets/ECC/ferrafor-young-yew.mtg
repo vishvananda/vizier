@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECC.ferrafor-young-yew";
+case = "Ferrafor creates one Saproling for each counter among the creatures of the targeted player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Ferrafor, Young Yew"];
+covers = ["603.6a", "111.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "a46f9136-b904-403e-b263-e99c9a2fe2ec" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $inc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

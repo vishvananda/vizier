@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.khalni-heart-expedition-two";
+case = "Khalni Heart Expedition cannot be activated with only two quest counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Khalni Heart Expedition"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be6155de-c5b2-415c-ad83-142f9926462a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"quest": 2}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb; card oracle "4474ecee-0ec3-409b-90df-738d9313fe3c" as $cave; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

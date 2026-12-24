@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOB.gandalf-wandering-wizard";
+case = "The owner of Gandalf shuffles him into their library and draws three cards, not the player who activates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Gandalf, Wandering Wizard"];
+seed = 1;
+covers = ["602.2b", "401.2", "701.24a", "121.1", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "c996bc53-184d-4dc3-8244-e8d9528516a0" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f10; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

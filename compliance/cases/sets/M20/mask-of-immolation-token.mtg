@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M20.mask-of-immolation-token";
+case = "The entering Mask creates exactly one red 1/1 Elemental creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Mask of Immolation"];
+covers = ["603.6a", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "dd86d11f-0bd8-49a9-936d-e407ea2c1818" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+}

@@ -1,6 +1,6 @@
 {
  "key": "engine/both/another-target-of-a-leaves-trigger-accepts-the-source-itself",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "engine/both/another-target-of-a-leaves-trigger-accepts-the-source-itself",
@@ -17,6 +17,23 @@
    "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
    "check_sha": "5ccf1eaf7169f6fb",
    "mtg_sha": "33ce352b922804c5",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/another-target-of-a-leaves-trigger-accepts-the-source-itself",
+   "kind": "engine",
+   "card": "84856b92-5ce8-47f3-9a1c-78d6a3e26aca",
+   "name": "Eden, Seat of the Sanctum",
+   "case": "set.FIN.eden-seat-of-the-sanctum-only-itself",
+   "task": "B726",
+   "kit": "B19",
+   "catalog_hash": "36d767d57de806e4beeb4f522ca31cda038dc28b3b379357e81918b95773db1b",
+   "boundary": "both",
+   "rule": "603.12",
+   "note": "Eden says return ANOTHER target permanent card. With only Eden and two instants in the graveyard the reflexive trigger has no legal target and must be removed (603.3d). The engine asks for a target and accepts Eden itself, which then returns to the hand (the AST excludes the battlefield source object, not the card that it became).",
+   "observed": "native: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); \nplayer-view: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); ",
+   "check_sha": "57b0c6f8b727d2b5",
+   "mtg_sha": "b079296952a7d076",
    "state": "open"
   }
  ],

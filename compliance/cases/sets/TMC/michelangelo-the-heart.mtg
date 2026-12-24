@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.TMC.michelangelo-the-heart";
+case = "No trigger on a turn without an attack; after an attack with trample the second main phase gives one counter and one Food";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Michelangelo, the Heart"];
+covers = ["702.19b", "603.4", "122.1", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f11e914c-16bc-4836-bc14-bc1b5de9cd87" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$cadet -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$cadet: 1, B: 1];
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

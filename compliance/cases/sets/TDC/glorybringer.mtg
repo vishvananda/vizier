@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.TDC.glorybringer";
+case = "The hasty flying Glorybringer exerts to deal four damage and stays tapped, while the unexerted copy untaps and deals none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Glorybringer"];
+covers = ["702.10b", "702.9b", "701.43a", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "b75c3902-633e-4d24-acde-d7a9cc8f466e" as $card { owner = A; zone = hand; }
+  card oracle "b75c3902-633e-4d24-acde-d7a9cc8f466e" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $second] at B hold;
+  A choose for $card choice 0 = [$card];
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

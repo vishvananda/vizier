@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THS.nylea-s-presence";
+case = "Nylea's Presence draws one card and lets the enchanted Mountain of the opponent make green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Nylea's Presence"];
+covers = ["303.4a", "603.6a", "121.1", "305.6", "305.7", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 1};
+  mana B = {};
+  card oracle "93fe5eed-520f-467a-8e27-6f40eaa727e8" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A pass priority;
+  B activate $land ability printed 4;
+}

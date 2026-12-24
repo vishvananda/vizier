@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOM.glissa-herald-of-predation-strike";
+case = "Glissa's third mode gives first strike and deathtouch to its controller's Phyrexians and not to the opponent's";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Glissa, Herald of Predation"];
+covers = ["603.2b", "700.2b", "702.2b", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9b10e0f7-9414-4769-85d7-c1cd1c74a9a6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "81704164-bad9-4e52-9b69-3d49e92fe284" as $cyst { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 3;
+  A pass priority; B pass priority;
+  A attack [$card, $wall] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card, $cyst -> $wall];
+}

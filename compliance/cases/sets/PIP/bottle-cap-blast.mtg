@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PIP.bottle-cap-blast";
+case = "Four artifacts improvise the generic cost and three excess damage makes three tapped Treasures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Bottle-Cap Blast"];
+covers = ["702.126a", "120.4a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e9c78601-4bec-4d16-8fd9-88c6053bd9c4" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+}

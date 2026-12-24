@@ -1,0 +1,17 @@
+legal;
+$f.zone = battlefield;
+$f.tapped = true;
+$p.zone = battlefield;
+$p.tapped = true;
+$m.zone = A.library;
+$dual.zone = A.library;
+A.library.identity_epoch = 1;
+$card.zone = A.graveyard;
+$own.counter["+1/+1"] = 2;
+$own.power = 4;
+$own.toughness = 4;
+$mate.power = 4;
+$mate.toughness = 4;
+$mate.counter["+1/+1"] = 2;
+$theirs.power = 2;
+$theirs.toughness = 2;

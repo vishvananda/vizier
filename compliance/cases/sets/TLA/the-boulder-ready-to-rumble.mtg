@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLA.the-boulder-ready-to-rumble";
+case = "The Boulder attacking earthbends by the number of its controller's creatures with power four or greater";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Boulder, Ready to Rumble"];
+covers = ["508.1m", "608.2h", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d33ee141-a880-4368-a274-a6ae2f2c624b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+}

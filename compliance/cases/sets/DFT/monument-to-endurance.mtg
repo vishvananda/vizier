@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.DFT.monument-to-endurance";
+case = "Each discard of its controller takes a mode not yet chosen this turn, a fourth discard does nothing, a discard of the opponent does nothing, and the modes return in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Monument to Endurance"];
+covers = ["603.2", "700.2b", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e69e8de4-b521-4888-8074-17f1efe2f345" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $btribe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h3 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h4 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h5 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bh { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $h1; };
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A activate $tribe ability printed 1 choosing { discard = $h2; };
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+  A activate $tribe ability printed 1 choosing { discard = $h3; };
+  A choose for $card choice 0 = 3;
+  A pass priority; B pass priority;
+  A activate $tribe ability printed 1 choosing { discard = $h4; };
+  A pass priority;
+  B activate $btribe ability printed 1 choosing { discard = $bh; };
+}

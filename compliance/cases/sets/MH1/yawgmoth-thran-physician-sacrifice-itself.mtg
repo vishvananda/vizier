@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH1.yawgmoth-thran-physician-sacrifice-itself";
+case = "Yawgmoth's sacrifice cost: sacrifice-itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Yawgmoth, Thran Physician"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a1e232c0-dc38-47be-a5a0-f68bc1d86a29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$t]; sacrifice = $card; };
+}

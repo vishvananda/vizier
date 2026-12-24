@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+$card.colors = [];
+$a1.zone = exile;
+$a1.face_down = true;
+$a2.face_down = true;
+$a2.zone = exile;
+$g1.zone = A.library;
+$g2.zone = A.library;
+$g3.zone = A.library;
+$theirs.zone = B.graveyard;
+$b1.zone = B.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

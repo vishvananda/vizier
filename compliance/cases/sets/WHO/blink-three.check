@@ -1,0 +1,9 @@
+legal;
+$card.counter["lore"] = 3;
+$bear.zone = B.library;
+$stay.zone = battlefield;
+B.library.identity_epoch = 1;
+$created_token_1.controller = B;
+$created_token_1.subtypes = ["Clue"];
+battlefield.objects = [$card, $stay, $created_token_1];
+stack.objects = [];

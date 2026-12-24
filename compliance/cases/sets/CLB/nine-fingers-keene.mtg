@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CLB.nine-fingers-keene";
+case = "Nine-Fingers Keene puts a Gate from the top nine cards onto the battlefield, and with nine Gates the other eight cards go to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Nine-Fingers Keene"];
+covers = ["510.2", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e06007cf-dc6e-4b50-93d5-9a7c8ee9c023" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $r1; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $r2; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $r3; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $r4; card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $gate; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $r5; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $r6; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $r7; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $r8; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $gate;
+}

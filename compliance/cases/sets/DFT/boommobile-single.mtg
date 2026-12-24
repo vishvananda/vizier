@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DFT.boommobile-single";
+case = "The first activation of the exhaust ability is allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Boommobile"];
+covers = ["702.177a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "cb3edb86-ddd5-461c-98b5-ffb4df437a39" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 0; target_group 1 = [B]; };
+}

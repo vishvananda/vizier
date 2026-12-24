@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOI.thing-in-the-ice-counters";
+case = "Three instant and sorcery spells leave one ice counter, while a creature spell and an instant of the opponent remove none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Thing in the Ice // Awoken Horror"];
+covers = ["614.1c", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3, red: 2 };
+  mana B = { red: 1 };
+  card oracle "f2c10591-4c0c-4286-af91-e8d8d10a4c9d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $horror { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artificer { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A cast $artificer;
+  A pass priority;
+  B cast $bshock targeting A;
+  A cast $d;
+  A cast $s1 targeting B;
+  A cast $s2 targeting B;
+}

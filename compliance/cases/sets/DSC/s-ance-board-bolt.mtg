@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSC.s-ance-board-bolt";
+case = "Seance Board mana cannot pay for a creature that is no Demon or Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Séance Board"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8331d2ff-3729-4014-8dcb-278644d2632a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"soul": 2}; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+}

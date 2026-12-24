@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKM.blood-spatter-analysis";
+case = "Entering deals three damage, and two creatures dying together mill one card and put one bloodstain counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Blood Spatter Analysis"];
+covers = ["603.6a", "120.3e", "603.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "aa929252-5dcc-4c9b-9e7c-61d0bef98d6d" as $card { owner = A; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A cast $quake choosing { variable x = 1; };
+}

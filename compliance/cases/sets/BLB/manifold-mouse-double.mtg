@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLB.manifold-mouse-double";
+case = "The chosen double strike makes the other Mouse you control deal its damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Manifold Mouse"];
+covers = ["702.4b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b254ca74-2a96-4590-91bc-650f407daf5d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f5b7f4c-a3d2-4472-80f5-8504562fc7fd" as $duo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f5b7f4c-a3d2-4472-80f5-8504562fc7fd" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $duo;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 1;
+  A attack [$duo] at B;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.DSK.victor-valgavoth-s-seneschal-room";
+case = "Fully unlocking a Room is an event of its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Victor, Valgavoth's Seneschal"];
+covers = ["709.5i", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 3, colorless: 6 };
+  mana B = {};
+  card oracle "92bf8f05-cbfd-42d8-8bc1-d7f2e46f9872" as $card { owner = A; zone = hand; }
+  card oracle "cfcf34ba-b412-447f-b200-d841371c0a1c" as $room { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $rest;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m1;
+  }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 2]; };
+  A cast $card;
+  A activate $room ability printed 2;
+  A choose for $card choice 0 = ordered [$top, $second];
+  A pass priority;
+  B pass priority;
+}

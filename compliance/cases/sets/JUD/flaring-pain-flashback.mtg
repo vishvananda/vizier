@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JUD.flaring-pain-flashback";
+case = "Flaring Pain cast only with flashback from the graveyard stops Mark of Asylum from preventing Shock damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Flaring Pain"];
+covers = ["702.34a", "615.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "cad19ad2-3ea9-43f5-bb5a-b0793402fab0" as $card { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "d4327e06-ee89-459c-a43a-dc064e198fef" as $mark { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting $crab;
+}

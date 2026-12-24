@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ALL.phyrexian-boon";
+case = "A black host gets +2/+1 and a green host gets -1/-2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Phyrexian Boon"];
+covers = ["303.4a", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "f50d2a5c-2408-4c09-81cd-55e2ca9b1ce1" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a18e6468-b8a2-4681-b8fa-223ab5f3061a" as $b1 { owner = A; zone = hand; }
+  card oracle "a18e6468-b8a2-4681-b8fa-223ab5f3061a" as $b2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $b1 targeting $black;
+  A cast $b2 targeting $green;
+}

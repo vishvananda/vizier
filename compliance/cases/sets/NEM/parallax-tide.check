@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.hand;
+$al.zone = battlefield;
+$al.controller = A;
+$al.tapped = false;
+$bl.zone = battlefield;
+$bl.controller = B;
+$bl.tapped = false;
+$other.zone = battlefield;
+$boom.zone = B.graveyard;
+stack.objects = [];

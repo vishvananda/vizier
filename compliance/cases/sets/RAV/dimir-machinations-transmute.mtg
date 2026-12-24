@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RAV.dimir-machinations-transmute";
+case = "Transmuting Dimir Machinations discards it and fetches a card of mana value three, then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Dimir Machinations"];
+covers = ["702.53a", "701.23a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "cab67380-4e1a-4210-a98b-d2a21022b4b7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a_giant;
+    card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $b_murder;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_bear;
+  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 1;
+}

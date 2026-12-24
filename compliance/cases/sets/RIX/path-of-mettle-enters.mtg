@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.RIX.path-of-mettle-enters";
+case = "When Path of Mettle enters it deals one damage to each creature without first strike, double strike, vigilance or haste, on both sides";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Path of Mettle // Metzali, Tower of Triumph"];
+covers = ["603.6a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1 };
+  mana B = {};
+  card oracle "db9ea3f9-c723-422f-98cc-a3ef7ca2c290" as $card { owner = A; zone = hand; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $patrol { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a2f867cd-410d-4524-8660-38ad142f6b1f" as $shaman { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $nit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+}

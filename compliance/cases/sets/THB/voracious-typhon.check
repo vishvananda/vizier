@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 3;
+$card.power = 7;
+$card.toughness = 7;
+$hand.zone = battlefield;
+$hand.counter["+1/+1"] = absent;
+$hand.power = 4;
+$hand.toughness = 4;
+$f1.zone = exile;
+$f2.zone = exile;
+$f3.zone = exile;
+$f4.zone = exile;
+$f5.zone = A.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

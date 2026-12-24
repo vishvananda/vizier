@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SCG.decree-of-silence";
+case = "The Decree counters two spells of the opponent, not the spell of its controller, and is sacrificed at the third depletion counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Decree of Silence"];
+covers = ["603.2", "701.6a", "122.1", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card oracle "920684d0-aef3-4408-a66b-a0c9394c58f4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"depletion": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting A;
+  B pass priority;
+  A cast $mine targeting B;
+  B cast $s2 targeting A;
+}

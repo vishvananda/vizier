@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.VOW.wash-away";
+case = "Wash Away counters a flashback spell for U and a spell from the hand for its cleave cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Wash Away"];
+covers = ["702.148a", "118.9", "701.6a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 1 };
+  mana B = { blue: 1, red: 1, colorless: 2 };
+  card oracle "a4630da0-fe9b-4ead-9621-eac4b7825c35" as $first { owner = A; zone = hand; }
+  card oracle "a4630da0-fe9b-4ead-9621-eac4b7825c35" as $second { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $twice { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $twice hold;
+  B pass priority;
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$twice]; };
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$bolt]; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.saheeli-s-lattice-one";
+case = "One Dinosaur is enough material to craft";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Saheeli's Lattice // Mastercraft Raptor"];
+covers = ["702.167a", "702.167b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 4};
+  mana B = {};
+  card oracle "ef8df503-6160-4e40-a689-49e97fd56cd0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $dino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { exile = $dino; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.innocent-bystander";
+case = "Two damage makes no Clue; three damage at once makes one Clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Innocent Bystander"];
+covers = ["603.2", "701.16a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "c293f1c0-93de-4a73-aaf6-4e9f01e557ec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c293f1c0-93de-4a73-aaf6-4e9f01e557ec" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $card;
+  A cast $bolt targeting $second;
+}

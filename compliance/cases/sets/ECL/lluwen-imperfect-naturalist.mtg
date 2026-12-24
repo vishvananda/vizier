@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECL.lluwen-imperfect-naturalist";
+case = "Lluwen mills four cards and puts a milled creature card on top of the library, from where it is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Lluwen, Imperfect Naturalist"];
+covers = ["603.6a", "701.17a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "81ff5764-72ce-4b9a-a14f-07413700d935" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fifth; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

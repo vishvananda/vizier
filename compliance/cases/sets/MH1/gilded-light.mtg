@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH1.gilded-light";
+case = "Gilded Light stops a Shock that targets its caster, and a second copy cycles for a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Gilded Light"];
+covers = ["702.18a", "608.2b", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "f7e7b2aa-9fd2-41dd-b11e-3a233530dc83" as $card { owner = A; zone = hand; }
+  card oracle "f7e7b2aa-9fd2-41dd-b11e-3a233530dc83" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $second ability printed 2;
+}

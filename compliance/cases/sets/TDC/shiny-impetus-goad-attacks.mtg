@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TDC.shiny-impetus-goad-attacks";
+case = "The goaded creature attacks in its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Shiny Impetus"];
+covers = ["701.15b", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aae76e5c-f5e0-4d18-b465-e6a829be908a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba2; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb2; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$bear] at A;
+}

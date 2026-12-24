@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.LTR.meriadoc-brandybuck";
+case = "Two Halflings attacking a player make one Food, while an opponent's Halfling, a Bear or a Halfling attacking a planeswalker make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Meriadoc Brandybuck"];
+covers = ["508.1a", "508.3d", "603.2c", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fec6a4a7-4ded-4062-b99b-c1826dea7113" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a177295e-3b58-4e46-a1cb-fc003a7a0848" as $gaffer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cedeea30-b580-4ea7-bbc3-7358fed8ae61" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2c75b870-263b-41ab-9ece-6e3845bc3d8d" as $koth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A attack [$card, $gaffer] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$theirs] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$gaffer -> $koth, $bear] at B;
+}

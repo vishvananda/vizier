@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.practiced-offense";
+case = "Practiced Offense puts counters on the creatures of the chosen player and grants double strike, then lifelink by flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Practiced Offense"];
+covers = ["122.1a", "702.4b", "702.15b", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "99678cc9-59c8-4358-b847-8c38ffb4a050" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $y { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $z { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [A]; target_group 2 = [$x]; };
+  A choose for $card choice 0 = 1;
+  A cast $card choosing { target_group 1 = [B]; target_group 2 = [$y]; };
+  A choose for $card choice 0 = 2;
+  A attack [$x, $y] at B;
+}

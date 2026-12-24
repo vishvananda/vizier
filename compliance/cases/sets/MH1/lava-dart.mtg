@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH1.lava-dart";
+case = "Lava Dart deals one damage, then again from the graveyard for a sacrificed Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Lava Dart"];
+covers = ["120.3a", "120.3e", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e48891e3-30a2-4fc8-a858-cec33c6e4ab5" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $card choosing { sacrifice = $land; target_group 1 = [B]; };
+}

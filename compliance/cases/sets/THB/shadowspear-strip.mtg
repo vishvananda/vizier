@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.THB.shadowspear-strip";
+case = "The opponent's permanents lose hexproof and indestructible while the controller's Myr keeps indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Shadowspear"];
+covers = ["602.2b", "611.2c", "702.11b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 4, colorless: 3};
+  mana B = {black: 2, colorless: 1};
+  card oracle "8b27326f-e7b8-4a4d-b589-df459246d19a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $mymyr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $theirmyr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "960b1251-12af-4766-8df1-bb98e7e967f5" as $hermit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $m1 targeting $hermit;
+  A cast $m2 targeting $theirmyr;
+  A pass priority;
+  B cast $m3 targeting $mymyr;
+}

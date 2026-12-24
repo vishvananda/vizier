@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSK.nashi-searcher-in-the-dark";
+case = "Three combat damage mills three, the legendary and the enchantment card go to the hand and no counter is put";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Nashi, Searcher in the Dark"];
+covers = ["510.1b", "603.2", "701.17a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ade8fc6f-efaa-4a24-96d8-99ef5026cd74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  zone A.library bottom_to_top { card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $fourth; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m3; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $m2; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $m1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$m1, $m2];
+}

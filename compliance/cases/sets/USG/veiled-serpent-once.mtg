@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.USG.veiled-serpent-once";
+case = "Once it is a creature and no enchantment, a further spell of the opponent does not trigger it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Veiled Serpent"];
+covers = ["603.4", "205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "ff59a95c-28de-44cf-abbe-772417851ffa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A;
+  A pass priority;
+  B cast $second targeting A hold;
+}

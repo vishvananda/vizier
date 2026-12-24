@@ -1,0 +1,11 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 3;
+$a_top.zone = A.hand;
+$b_top.zone = B.hand;
+$a_under.zone = A.library;
+$b_under.zone = B.library;
+A.cards_drawn = 1;
+B.cards_drawn = 1;
+stack.objects = [];

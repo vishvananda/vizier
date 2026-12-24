@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.reckoner-bankbuster";
+case = "The Bankbuster enters with three charge counters and one activation draws a card and leaves two without tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Reckoner Bankbuster"];
+covers = ["614.1c", "602.2b", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "b6be94dc-7162-4887-b959-3bda709724eb" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

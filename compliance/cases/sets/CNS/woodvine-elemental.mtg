@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CNS.woodvine-elemental";
+case = "Two nonland cards give the attacking creatures plus two, each player draws one, and the Elemental tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Woodvine Elemental"];
+covers = ["701.20a", "611.2a", "702.19b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b265ac18-3923-46ba-b7b6-4190855815e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $b1; }
+}
+
+actions {
+  A attack [$card, $mate] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bear: 2, B: 4];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PIP.the-prydwen-steel-flagship";
+case = "Another nontoken artifact makes one 4/4 Knight; the Prydwen itself, a creature and a Treasure token make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "The Prydwen, Steel Flagship"];
+covers = ["603.6a", "111.4", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5, green: 1 };
+  mana B = {};
+  card oracle "f6ea8085-5ba9-43b6-994d-04be35c5793b" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art { owner = A; zone = hand; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $art;
+  A cast $inn;
+}

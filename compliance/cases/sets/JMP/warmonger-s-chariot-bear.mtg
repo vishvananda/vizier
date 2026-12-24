@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.warmonger-s-chariot-bear";
+case = "With the Chariot on another creature the Wall cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Warmonger's Chariot"];
+covers = ["702.3b", "702.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "90f4ec87-d33d-46c1-8cc7-3e7ad3f8ad70" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$wall] at B;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LTR.there-and-back-again-two";
+case = "Chapter two searches for a Mountain card that is no basic land, puts it onto the battlefield and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "There and Back Again"];
+covers = ["714.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "de4e5120-b958-4dcb-ad78-d0f726b7a881" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters={"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $volc; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $volc;
+}

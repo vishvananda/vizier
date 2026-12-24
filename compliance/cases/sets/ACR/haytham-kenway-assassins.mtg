@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ACR.haytham-kenway-assassins";
+case = "Damage of Assassins to Haytham and to the other Knight of its controller is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Haytham Kenway"];
+covers = ["702.16a", "702.16e", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ee6a9bac-cf5b-4edd-8cb2-874d8dd0e62a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $hull { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$widow, $hull] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $widow, $knight -> $hull];
+}

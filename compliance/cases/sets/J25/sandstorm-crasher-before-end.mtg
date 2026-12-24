@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.sandstorm-crasher-before-end";
+case = "Before the end step the token copy of the Bears is still on the battlefield, tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Sandstorm Crasher"];
+covers = ["707.2", "508.4", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d1597137-5609-4012-93bb-19c49c9cf2c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d1597137-5609-4012-93bb-19c49c9cf2c3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A choose for $card choice 0 = [$card];
+  A choose for $card choice 0 = $bears;
+  A pass priority;
+  B pass priority;
+  B block [$mem -> $card];
+  A assign combat_damage from $card = [$mem: 1, B: 2];
+}

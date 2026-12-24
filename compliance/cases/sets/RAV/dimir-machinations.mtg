@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.RAV.dimir-machinations";
+case = "Dimir Machinations exiles one of the top three cards of the opponent's library and returns the other two in the chosen order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Dimir Machinations"];
+covers = ["701.20e", "401.4", "608.2c", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "cab67380-4e1a-4210-a98b-d2a21022b4b7" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine;
+  }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = [$c2];
+  A choose for $card choice 0 = ordered [$c3, $c1];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ACR.raven-clan-war-axe";
+case = "The entering War-Axe searches the library for Eivor, puts that card into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Raven Clan War-Axe"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, white: 1, colorless: 1};
+  mana B = {};
+  card oracle "d306de95-a80e-4e85-b7d2-36c6ea769b15" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "1b4a07bd-5345-4520-bd05-b5173e08135c" as $eivor; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $eivor;
+}

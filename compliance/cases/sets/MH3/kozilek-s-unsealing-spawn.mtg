@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.kozilek-s-unsealing-spawn";
+case = "A creature spell of mana value four makes exactly two colorless 0/1 Spawns that sacrifice for colorless mana and draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Kozilek's Unsealing"];
+covers = ["603.2", "111.1", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bd9d761f-79cc-4082-8375-51af582f1472" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1; }
+}
+
+actions {
+  A cast $crab;
+  A activate $created_token_2 ability printed 1;
+}

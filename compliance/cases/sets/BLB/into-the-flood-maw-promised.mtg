@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.into-the-flood-maw-promised";
+case = "A promised gift lets Into the Flood Maw return an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Into the Flood Maw"];
+covers = ["702.174a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "8cb36a67-9206-4665-a03f-64f52ba559c4" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = B; target_group 1 = [$art]; };
+}

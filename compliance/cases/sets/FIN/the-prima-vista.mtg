@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.the-prima-vista";
+case = "A noncreature spell with four mana spent makes the Vista a 5/3 creature that attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Prima Vista"];
+covers = ["603.4", "601.2h", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a09d9754-a321-4018-a237-e613e915b642" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ae3c3a2-bd17-4fea-ae27-9d2d1eaf8cc0" as $rain { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rain;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.wash-away-hand";
+case = "Without cleave a spell cast from the hand is no legal target (hand)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Wash Away"];
+covers = ["702.148a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1 };
+  card oracle "a4630da0-fe9b-4ead-9621-eac4b7825c35" as $first { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$bolt]; };
+}

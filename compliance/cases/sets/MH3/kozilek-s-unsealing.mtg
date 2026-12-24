@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MH3.kozilek-s-unsealing";
+case = "Creature spells of mana value four to six make two Spawns each and a creature spell of seven draws three, while other spells do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Kozilek's Unsealing"];
+covers = ["603.2", "202.3", "111.1", "121.2", "702.114a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 1, red: 1, green: 7, colorless: 25 };
+  mana B = {};
+  card oracle "bd9d761f-79cc-4082-8375-51af582f1472" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = hand; }
+  card oracle "5114f3e0-339d-46d6-9d44-97fa0afbd7c5" as $slag { owner = A; zone = hand; }
+  card oracle "979a5d92-1c67-4fa4-b932-638b0cc1adcd" as $insignia { owner = A; zone = hand; }
+  card oracle "20932bca-52be-4288-9c7d-4154650c5ec9" as $mono { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d9; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d8; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d7; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d6; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d4; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1; }
+}
+
+actions {
+  A cast $crab;
+  A cast $bard;
+  A cast $wurm;
+  A cast $ogre;
+  A cast $insignia;
+  A cast $mono;
+  A cast $slag;
+}

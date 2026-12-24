@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.AFR.precipitous-drop-completed";
+case = "After its controller completes a dungeon Precipitous Drop gives -5/-5 instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Precipitous Drop"];
+covers = ["701.49b", "309.7", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 2, colorless: 10 };
+  mana B = {};
+  card oracle "d60c8cfe-435c-419e-a44b-b47d49d1afef" as $card { owner = A; zone = hand; }
+  card oracle "363b2213-4c70-4cb0-b895-81393c1082a7" as $spawn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $d1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $d2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $d3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $spawn;
+  A choose for $card choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+  A activate $d1 ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $d1 choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [$d1];
+  A choose for $created_ability_1 choice 0 = [$d2];
+  A activate $d3 ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $d3 choice 0 = 0;
+  A pass priority; B pass priority;
+}

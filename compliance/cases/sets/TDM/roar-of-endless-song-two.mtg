@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDM.roar-of-endless-song-two";
+case = "Chapter two creates a 5/5 green Elephant token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Roar of Endless Song"];
+covers = ["714.3c", "714.2b"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3570093-3c16-42e7-a83d-2ff611a891b5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters={"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

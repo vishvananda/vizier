@@ -1,0 +1,9 @@
+legal;
+$card.tapped = true;
+$g1.zone = B.graveyard;
+$g2.zone = B.graveyard;
+$f1.zone = B.graveyard;
+$f2.zone = B.graveyard;
+$rest.zone = B.library;
+stack.objects = [];
+A.mana[0].amount = absent;

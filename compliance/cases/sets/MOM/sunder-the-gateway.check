@@ -1,0 +1,17 @@
+legal;
+$art.zone = B.graveyard;
+$ench.zone = B.graveyard;
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Phyrexian"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_2.card_types = ["Artifact"];
+$created_token_2.subtypes = ["Incubator"];
+$created_token_2.counter["+1/+1"] = 2;
+$created_token_2.controller = A;
+$created_token_3.card_types = ["Artifact"];
+$created_token_3.subtypes = ["Incubator"];
+$created_token_3.counter["+1/+1"] = 2;
+$created_token_3.controller = A;
+$created_token_4.zone = absent;
+A.mana[0].amount = absent;

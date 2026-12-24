@@ -1,6 +1,6 @@
 {
  "key": "engine/both/illegal_target_decision",
- "cards": 3,
+ "cards": 5,
  "rows": [
   {
    "key": "engine/both/illegal_target_decision",
@@ -51,6 +51,40 @@
    "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
    "check_sha": "035916f919183d52",
    "mtg_sha": "ab736226347207ef",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "ff52f955-98de-4f12-9ec7-f1d73e3edae9",
+   "name": "Pollen Remedy",
+   "case": "set.PLS.pollen-remedy",
+   "task": "B709",
+   "kit": "B19",
+   "catalog_hash": "92ef7d03a0d1912f3fc681937f9ca0300e1d077609099adfe859d9762edb95d4",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "Any number of targets with divided prevention may name creatures and players. Every cast is refused with illegal_target_decision, also one creature with division 3, kicked or unkicked.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "c9911890bb17b324",
+   "mtg_sha": "799106e1ad8b206b",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "891c6ca5-d238-4ac2-8df4-c6dc9a807562",
+   "name": "Mega Flare",
+   "case": "set.FIC.mega-flare",
+   "task": "B709",
+   "kit": "B19",
+   "catalog_hash": "7aed2f8102f7a276ded739291f40fc47abf60f63aa9d8d31e171c9a6c19f9e2f",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "Up to one target creature per opponent is legal, also none. Every cast of Mega Flare is refused with illegal_target_decision: one opposing creature, kicked or not, and an empty target list.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "c5b01c7894d8dfe4",
+   "mtg_sha": "9075b03fe310d327",
    "state": "open"
   }
  ],

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.marauding-mako";
+case = "Two cards discarded at once give two counters, and cycling another Mako gives one more and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Marauding Mako"];
+covers = ["603.2", "122.1a", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "e349be42-5f14-44a9-9608-281985c10e2d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b0695221-a61a-41e4-8195-3eeaaab2d969" as $bombs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h2 { owner = A; zone = hand; }
+  card oracle "e349be42-5f14-44a9-9608-281985c10e2d" as $other { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $spare; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+}
+
+actions {
+  A activate $bombs ability printed 1 choosing { discard = $h1; discard = $h2; target_group 1 = [B]; };
+  A activate $other ability printed 2;
+}

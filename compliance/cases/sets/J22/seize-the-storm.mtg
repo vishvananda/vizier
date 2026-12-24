@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.J22.seize-the-storm";
+case = "Cast from hand and flashed back, Seize the Storm makes two trampling Elementals that count own instants and sorceries in the graveyard and own flashback cards in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Seize the Storm"];
+covers = ["702.34a", "604.3", "702.19b", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 3, colorless: 10 };
+  mana B = {};
+  card oracle "d3455e93-3a05-42db-945d-c4c85f4ac827" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $cast_shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gy_shock { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $gy_bolt { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $gy_div { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gy_bear { owner = A; zone = graveyard; }
+  card oracle "cad19ad2-3ea9-43f5-bb5a-b0793402fab0" as $ex_flash { owner = A; zone = exile; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ex_plain { owner = A; zone = exile; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $their_gy { owner = B; zone = graveyard; }
+  card oracle "cad19ad2-3ea9-43f5-bb5a-b0793402fab0" as $their_ex { owner = B; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $card;
+  A cast $card;
+  A cast $cast_shock targeting B;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$blocker: 2, B: 4];
+}

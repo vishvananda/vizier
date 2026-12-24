@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/an-unlocked-room-that-gives-lands-a-mana-ability-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-unlocked-room-that-gives-lands-a-mana-ability-stops",
+   "kind": "engine",
+   "card": "a341eb75-e6a0-468b-8c83-61102249c648",
+   "name": "Greenhouse // Rickety Gazebo",
+   "case": "set.DSK.greenhouse-colors",
+   "task": "B698",
+   "kit": "B19",
+   "catalog_hash": "7eec1016b92fdb029e4708f4bfb9dbb6f98b9bcbe139057e2cffbc6af2134f60",
+   "boundary": "both",
+   "rule": "613.1f",
+   "note": "With Greenhouse unlocked, each land A controls must gain a mana ability of any color (613.1f layer 6). The cast of Greenhouse with any land of A on the battlefield (Wastes or Forest) stops with engine fault: characteristics.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: characteristics\nplayer-view: expected legal; adapter returned category 4; engine fault: characteristics",
+   "check_sha": "6e7f9f38c1259cdc",
+   "mtg_sha": "a70abcd61ff39626",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DSK.greenhouse-colors",
+  "mtg": "compliance = 5;\nid = \"set.DSK.greenhouse-colors\";\ncase = \"With Greenhouse each land of its controller can make mana of every color\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DSK\", \"Greenhouse // Rickety Gazebo\"];\ncovers = [\"709.5e\", \"613.1f\", \"605.1a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1, colorless: 2 };\n  mana B = {};\n  card oracle \"a341eb75-e6a0-468b-8c83-61102249c648\" as $card { owner = A; zone = hand; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card choosing { mode_group 1 = [mode 1]; };\n  A activate $w1 ability printed 2 producing white;\n  A activate $w2 ability printed 2 producing blue;\n  A activate $w3 ability printed 2 producing black;\n  A activate $w4 ability printed 2 producing red;\n  A activate $w5 ability printed 2 producing green;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\nA.mana[0].kind = white;\n$w1.tapped = true;\nA.mana[1].kind = blue;\n$w2.tapped = true;\nA.mana[2].kind = black;\n$w3.tapped = true;\nA.mana[3].kind = red;\n$w4.tapped = true;\nA.mana[4].kind = green;\n$w5.tapped = true;\n"
+ }
+}

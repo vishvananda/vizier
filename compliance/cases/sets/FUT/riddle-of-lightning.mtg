@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FUT.riddle-of-lightning";
+case = "Riddle of Lightning scries three, reveals the chosen top card and deals damage equal to its mana value to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Riddle of Lightning"];
+covers = ["701.22a", "701.20a", "202.3", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "ea480035-9f1b-40c9-a3a5-ce7cd093dfcf" as $card { owner = A; zone = hand;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $four; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $three; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $zero; }
+}
+
+actions {
+  A cast $card targeting $wall;
+  A choose for $card choice 0 = ordered [$zero];
+  A choose for $card choice 0 = ordered [$four, $three];
+}

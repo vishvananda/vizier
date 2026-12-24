@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$card.counter["lore"] = 2;
+$created_token_1.power = 5;
+$created_token_1.toughness = 5;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Elephant"];
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

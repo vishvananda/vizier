@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.KHM.halvar-god-of-battle-decline";
+case = "The attachment may stay where it is, and the equipped creature strikes twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Halvar, God of Battle // Sword of the Realms"];
+covers = ["608.2d", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  card oracle "acfc3e07-757f-4ccf-a65e-bee07ce87f40" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $ss { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ss;
+  A activate $ss ability printed 2 targeting $elf;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $ss;
+  A choose for $card choice 1 = $bear;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A attack [$elf] at B;
+}

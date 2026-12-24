@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M14.illusionary-armor";
+case = "Illusionary Armor gives +4/+4 and is sacrificed when a spell or an ability targets its creature, which stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Illusionary Armor"];
+covers = ["613.4c", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, red: 1, colorless: 12 };
+  mana B = {};
+  card oracle "f36603d4-571d-4d03-a9cb-d1f2af3eb3c1" as $c1 { owner = A; zone = hand; }
+  card oracle "f36603d4-571d-4d03-a9cb-d1f2af3eb3c1" as $c2 { owner = A; zone = hand; }
+  card oracle "f36603d4-571d-4d03-a9cb-d1f2af3eb3c1" as $c3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $w3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 targeting $w1;
+  A cast $c2 targeting $w2;
+  A cast $c3 targeting $w3;
+  A cast $shock targeting $w1;
+  A activate $sorc ability printed 1 targeting $w2;
+}

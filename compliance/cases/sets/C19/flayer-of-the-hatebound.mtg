@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.C19.flayer-of-the-hatebound";
+case = "Flayer returns by undying and deals five damage, another creature from the own graveyard deals its power, and other entries do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Flayer of the Hatebound"];
+covers = ["702.93a", "603.6a", "120.1", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ba9f3c5d-556f-48d1-8d87-723f7893cfcd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $theirwolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zf { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $oct { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $s1 targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $zf targeting $oct;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $mem;
+  A cast $s2 targeting $theirwolf;
+  A pass priority; B pass priority;
+}

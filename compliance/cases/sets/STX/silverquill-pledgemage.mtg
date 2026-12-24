@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.silverquill-pledgemage";
+case = "Casting a sorcery lets its controller give it lifelink for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Silverquill Pledgemage"];
+covers = ["603.2", "700.2", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "ff72b900-ce3c-4cc4-a50e-e501e17631ca" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $spike { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $thopter;
+  A cast $spike targeting B;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

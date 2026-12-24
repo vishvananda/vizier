@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.DSK.victor-valgavoth-s-seneschal";
+case = "Victor counts its own enchantments only and surveils, then makes the opponent discard, then steals a creature card, then does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Victor, Valgavoth's Seneschal"];
+covers = ["603.2", "603.6a", "608.2c", "701.25a", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, green: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "92bf8f05-cbfd-42d8-8bc1-d7f2e46f9872" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $s1 { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $s2 { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $s3 { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $s4 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $keep { owner = A; zone = hand; }
+  card oracle "c910c1c0-2b78-4e0f-bb55-e0581b2e07e8" as $theirs { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h1 { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h2 { owner = B; zone = hand; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $gig { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $rest;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $creature;
+  A pass priority;
+  B cast $theirs targeting $card;
+  A cast $s1;
+  A choose for $card choice 0 = ordered [$top, $second];
+  A cast $s2;
+  B choose for $card choice 0 = $h1;
+  A cast $s3;
+  A choose for $card choice 0 = $gig;
+  A cast $s4;
+}

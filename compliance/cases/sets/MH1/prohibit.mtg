@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MH1.prohibit";
+case = "Prohibit counters mana value two but not three, and when kicked mana value four but not five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Prohibit"];
+covers = ["702.33a", "608.2c", "202.3", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4, colorless: 8 };
+  mana B = { green: 1, blue: 2, colorless: 11 };
+  card oracle "d95f1797-56f9-41be-a5fe-8398961f4b8b" as $c1 { owner = A; zone = hand; }
+  card oracle "d95f1797-56f9-41be-a5fe-8398961f4b8b" as $c2 { owner = A; zone = hand; }
+  card oracle "d95f1797-56f9-41be-a5fe-8398961f4b8b" as $c3 { owner = A; zone = hand; }
+  card oracle "d95f1797-56f9-41be-a5fe-8398961f4b8b" as $c4 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; zone = hand; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $c1 targeting $bear choosing { choice 0 = false; };
+  B cast $drake hold;
+  B pass priority;
+  A cast $c2 targeting $drake choosing { choice 0 = false; };
+  B cast $crab hold;
+  B pass priority;
+  A cast $c3 targeting $crab choosing { choice 0 = true; };
+  B cast $golem hold;
+  B pass priority;
+  A cast $c4 targeting $golem choosing { choice 0 = true; };
+}

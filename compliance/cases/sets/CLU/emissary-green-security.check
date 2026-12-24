@@ -1,0 +1,6 @@
+legal;
+battlefield.objects = [$card, $mate, $theirs];
+$card.counter["+1/+1"] = 2;
+$mate.counter["+1/+1"] = 2;
+$theirs.counter["+1/+1"] = absent;
+stack.objects = [];

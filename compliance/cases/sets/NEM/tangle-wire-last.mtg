@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEM.tangle-wire-last";
+case = "A Wire with no fade counter left is sacrificed in its controller's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Tangle Wire"];
+covers = ["702.32a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c4ea0931-43e0-4214-9e0b-213eee3a7e69" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $spare; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+}

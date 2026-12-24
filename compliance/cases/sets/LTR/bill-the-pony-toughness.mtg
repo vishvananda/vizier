@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTR.bill-the-pony-toughness";
+case = "A sacrificed Food lets one creature assign combat damage equal to its toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Bill the Pony"];
+covers = ["602.2b", "701.21a", "510.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e461ef8d-59ca-440a-8773-da1de3b6b195" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { target_group 1 = [$crab]; sacrifice = $created_token_1; };
+  A attack [$crab, $idle] at B;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.HOB.celebrate-the-mountain-king";
+case = "Entering exiles one nonland permanent of each opponent, and recruit draws and discards a nonland card for a Soldier token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Celebrate the Mountain-king"];
+covers = ["603.6a", "610.3", "701.70a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  player A { }
+  player B { }
+  player C { }
+  card oracle "d51136fa-3c13-48a5-83fd-51fe00010a4b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cm { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $am { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = [$bm];
+  A choose for $card choice 1 = [$cm];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = $junk;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

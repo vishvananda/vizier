@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDC.diviner-of-mist-five";
+case = "A sorcery of mana value five cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Diviner of Mist"];
+covers = ["608.2g", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "abf4dcd8-5176-4f4a-b7c1-5ce24ff181bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba7f1b09-5727-484d-a502-3dcf4d618c56" as $big { owner = A; zone = graveyard; }
+  card oracle "a2cb30d7-c0a9-4f79-bc19-fc88c4986725" as $small { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $big;
+}

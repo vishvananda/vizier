@@ -1,6 +1,6 @@
 {
  "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
- "cards": 3,
+ "cards": 5,
  "rows": [
   {
    "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
@@ -51,6 +51,40 @@
    "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Ultimate Spider-Man'); observed TypedValue(kind='string', value='Miles Morales'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Ultimate Spider-Man'); observed TypedValue(kind='string', value='Miles Morales'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
    "check_sha": "63e694541cd5ffa6",
    "mtg_sha": "b6d4e33390d2b400",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
+   "kind": "engine",
+   "card": "fe01c96b-eb78-4477-bec2-944b2a28c778",
+   "name": "Eddie Brock // Venom, Lethal Protector",
+   "case": "set.SPM.eddie-brock-transform",
+   "task": "B699",
+   "kit": "B19",
+   "catalog_hash": "80f8a0ed0d989d3b39af10ce0823f6825d9e2437286b37ac91519a34f1233e5e",
+   "boundary": "both",
+   "rule": "712.9",
+   "note": "The {3}{B}{R}{G} ability must transform the modal double-faced Eddie Brock into Venom (back face is a creature, 701.27a, 712.9). The cost is paid and the ability resolves, but the permanent stays Eddie Brock 3/3.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Venom, Lethal Protector'); observed TypedValue(kind='string', value='Eddie Brock'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=3); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=3); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Venom, Lethal Protector'); observed TypedValue(kind='string', value='Eddie Brock'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=3); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=3); ",
+   "check_sha": "ba73b8f5767b3384",
+   "mtg_sha": "cdc19aa1781878c2",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
+   "kind": "engine",
+   "card": "c867a778-97ef-4872-b890-b088b96a1281",
+   "name": "Jennifer Walters // The Sensational She-Hulk",
+   "case": "set.MSH.jennifer-walters-transform",
+   "task": "B699",
+   "kit": "B19",
+   "catalog_hash": "d56c9be7d6bbdd1ea3a153bad724f136b78c67929bc646e88b8210df6587f66d",
+   "boundary": "both",
+   "rule": "712.9",
+   "note": "The {3}{G}{W}{W} ability must transform the modal double-faced Jennifer Walters into The Sensational She-Hulk (creature back face, 701.27a, 712.9). It resolves, but the permanent stays Jennifer Walters 2/3.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='The Sensational She-Hulk'); observed TypedValue(kind='string', value='Jennifer Walters'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=2); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=3); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='The Sensational She-Hulk'); observed TypedValue(kind='string', value='Jennifer Walters'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=2); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=3); ",
+   "check_sha": "b906bbd84f3a6550",
+   "mtg_sha": "24e26e0d87bf6fe1",
    "state": "open"
   }
  ],

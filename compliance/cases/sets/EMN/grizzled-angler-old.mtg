@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EMN.grizzled-angler-old";
+case = "A colorless creature card that was already in the graveyard lets the Angler transform while its ability resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Grizzled Angler // Grisly Anglerfish"];
+covers = ["608.2c", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d37effd3-d194-4609-9994-6d70038a68f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $m2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

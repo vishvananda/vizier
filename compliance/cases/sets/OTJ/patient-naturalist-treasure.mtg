@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTJ.patient-naturalist-treasure";
+case = "With no land among the three milled cards its controller gets a Treasure, although older and deeper lands exist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Patient Naturalist"];
+covers = ["603.6a", "701.17a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ba7c1062-f777-4ba9-84df-ec340a9ec514" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first; }
+}
+
+actions {
+  A cast $card;
+}

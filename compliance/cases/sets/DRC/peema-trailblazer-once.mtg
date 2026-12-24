@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DRC.peema-trailblazer-once";
+case = "The exhaust ability is activated once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRC", "Peema Trailblazer"];
+covers = ["602.5b", "702.177a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 12}; }
+  card oracle "88600bd4-4dcc-4788-bba4-78b6cf5ad8f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

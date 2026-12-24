@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MKC.watcher-of-hours-ward";
+case = "Ward counters a Bolt when three mana is not paid, lets a Bolt resolve when exactly three is paid, and Watcher flies over Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Watcher of Hours"];
+covers = ["702.21a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 2, colorless: 3 };
+  card oracle "b2354092-7a4c-4e69-9c0a-0a2e146dc00c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $tremor;
+  A pass priority;
+  B cast $b1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A pass priority;
+  B cast $b2 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority; B pass priority;
+}

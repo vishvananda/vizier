@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/library.objects",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/library.objects",
+   "kind": "grammar",
+   "card": "9597c974-6120-43a7-9ad3-7e4fddc8c9f5",
+   "name": "Aid from the Cowl",
+   "case": "set.MOC.aid-from-the-cowl-declined",
+   "task": "B729",
+   "kit": "B19",
+   "catalog_hash": "8e392437c06f74985dc0ed94b24696e7d2dd4ac6973ff797a5762def595f16ce",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Ruling 2017-02-09: a permanent card that the player does not put onto the battlefield may still be put on the bottom. The AST offers the bottom only for a nonpermanent card (If/otherwise), so after declining no second question comes. The missing line is a second answer 'A choose for $card choice 0 = true;' (yes, to the bottom); with it the run stops with no pending object choice.",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='top'), TypedValue(kind='object', value='under')), True)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='under'), TypedValue(kind='object', value='top')), True)); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='top'), TypedValue(kind='object', value='under')), True)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='under'), TypedValue(kind='object', value='top')), True)); ",
+   "check_sha": "43c6cac3b5cc6f55",
+   "mtg_sha": "570576f89f4ec422",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MOC.aid-from-the-cowl-declined",
+  "mtg": "compliance = 5;\nid = \"set.MOC.aid-from-the-cowl-declined\";\ncase = \"A declined permanent card may still be put on the bottom of the library\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MOC\", \"Aid from the Cowl\"];\ncovers = [\"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"9597c974-6120-43a7-9ad3-7e4fddc8c9f5\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"1573f7f9-672c-421a-b1ac-3d0d8aea59ca\" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top {\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $under;\n    card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $top;\n  }\n}\n\nactions {\n  A activate $crypt ability printed 1 choosing { target_group 1 = [B]; };\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = false;\n}\n",
+  "check": "legal;\nA.library.objects = [$top, $under];\nstack.objects = [];\n"
+ }
+}

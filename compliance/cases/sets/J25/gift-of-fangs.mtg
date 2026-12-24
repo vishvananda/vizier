@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.gift-of-fangs";
+case = "A Vampire gets +2/+2 and a creature that is no Vampire gets -2/-2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Gift of Fangs"];
+covers = ["303.4a", "613.4c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "901f0a8f-7462-4970-8d21-265c8c0188e6" as $f1 { owner = A; zone = hand; }
+  card oracle "901f0a8f-7462-4970-8d21-265c8c0188e6" as $f2 { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $war { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $f1 targeting $vamp;
+  A cast $f2 targeting $war;
+}

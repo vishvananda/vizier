@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NEO.mirrorshell-crab-paid";
+case = "The opponent pays exactly three against the channel ability and the Bolt still resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Mirrorshell Crab"];
+covers = ["118.12a", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 3 };
+  card oracle "cd727e02-5064-4b89-9398-e3cc4463ba56" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A activate $card ability printed 2 targeting $bolt;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+}

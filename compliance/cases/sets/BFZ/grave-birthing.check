@@ -1,0 +1,16 @@
+legal;
+$card.zone = A.graveyard;
+$card.colors = [];
+$g2.zone = exile;
+$g1.zone = B.graveyard;
+$top.zone = A.hand;
+$under.zone = A.library;
+A.cards_drawn = 1;
+$created_token_1.controller = A;
+$created_token_1.name = "Eldrazi Scion Token";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Eldrazi", "Scion"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.zone = absent;

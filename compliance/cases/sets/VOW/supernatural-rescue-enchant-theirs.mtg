@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VOW.supernatural-rescue-enchant-theirs";
+case = "Supernatural Rescue cannot enchant a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Supernatural Rescue"];
+covers = ["303.4a", "702.5a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 3};
+  mana B = {};
+  card oracle "a77510ef-baf0-4cc5-b659-6aaaed0b02f4" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $b1;
+}

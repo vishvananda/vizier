@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMC.wooden-cane";
+case = "The entering Cane makes a red Mutant and attaches to it, so the token is a 4/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Wooden Cane"];
+covers = ["603.6a", "111.4", "701.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 3};
+  mana B = {};
+  card oracle "d41eec6c-de14-4809-abae-b94355674a33" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+}

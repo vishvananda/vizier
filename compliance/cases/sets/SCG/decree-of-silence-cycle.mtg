@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SCG.decree-of-silence-cycle";
+case = "Cycling the Decree counters the spell of the opponent before its controller draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Decree of Silence"];
+covers = ["702.29a", "702.29c", "603.2", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "920684d0-aef3-4408-a66b-a0c9394c58f4" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_extra; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_top; }
+}
+
+actions {
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A activate $card ability printed 2 hold;
+  A choose for $card choice 0 = $bolt;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+}

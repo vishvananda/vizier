@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECL.ashling-s-command-damage";
+case = "Ashling's Command deals 2 damage to each creature of the chosen player and that player creates two Treasure tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Ashling's Command"];
+covers = ["700.2a", "120.3e", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9651d197-a408-4665-a292-58d5471f4ffc" as $card { owner = A; zone = hand; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [B]; target_group 2 = [B]; };
+}

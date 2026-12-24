@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDM.roar-of-endless-song";
+case = "Chapter one creates a 5/5 green Elephant token when the Saga is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Roar of Endless Song"];
+covers = ["714.3a", "714.2b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a3570093-3c16-42e7-a83d-2ff611a891b5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

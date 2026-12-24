@@ -1,0 +1,12 @@
+legal;
+turn.active_player = B;
+$w1.tapped = true;
+$w2.tapped = true;
+$other.tapped = false;
+$w1.damage = 2;
+$w2.damage = 1;
+$p1.zone = A.graveyard;
+$p2.zone = A.graveyard;
+$w1.zone = battlefield;
+$w2.zone = battlefield;
+stack.objects = [];

@@ -1,0 +1,45 @@
+{
+ "key": "engine/player/PlayerView-autotap-has-no-payment-nodes-N,-candidates-N,-truncated-true",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-autotap-has-no-payment-nodes-N,-candidates-N,-truncated-true",
+   "kind": "engine",
+   "card": "895f23a2-55b7-4cc0-8939-2efaaf097e6f",
+   "name": "Solphim, Mayhem Dominus",
+   "case": "set.ONE.solphim-mayhem-dominus-counter",
+   "task": "B686",
+   "kit": "B19",
+   "catalog_hash": "a763eee47ced3869346a721476dc463eb23aa8628c5fba7f3a4a4139602ce707",
+   "boundary": "player",
+   "rule": "107.4f",
+   "note": "{1}{R/P}{R/P} with only a Forest: each {R/P} may be paid with 2 life, so the activation (discard two cards) is legal and A goes to 16. Native does this; the player view reports UNSUPPORTED (autotap has no payment), and the script language has no line that pays a Phyrexian symbol with life by hand.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap has no payment: nodes=1, candidates=0, truncated=true",
+   "check_sha": "22fc7bde69b4283d",
+   "mtg_sha": "49477644bb0e1179",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-autotap-has-no-payment-nodes-N,-candidates-N,-truncated-true",
+   "kind": "engine",
+   "card": "b168e4e6-f572-4d9f-b98f-95b2611354cb",
+   "name": "Zopandrel, Hunger Dominus",
+   "case": "set.ONE.zopandrel-hunger-dominus-counter",
+   "task": "B730",
+   "kit": "B19",
+   "catalog_hash": "3414e063fc8661c7e97fb609ca11eadc014ca54cde50f2aa8b0471f275a1f4f5",
+   "boundary": "player",
+   "rule": "107.4f",
+   "note": "A has no mana and 20 life and two other creatures, so both {G/P} symbols can be paid with 2 life each. native pays it (life 16); player-view reports UNSUPPORTED: PlayerView autotap has no payment (candidates=0), so the player cannot activate.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap has no payment: nodes=1, candidates=0, truncated=true",
+   "check_sha": "73a15358cf3f7061",
+   "mtg_sha": "e081d4a6a16cc17b",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ONE.solphim-mayhem-dominus-counter",
+  "mtg": "compliance = 5;\nid = \"set.ONE.solphim-mayhem-dominus-counter\";\ncase = \"Paying one mana and four life and discarding two cards gives Solphim an indestructible counter and Murder does not destroy it\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ONE\", \"Solphim, Mayhem Dominus\"];\ncovers = [\"107.4f\", \"602.2b\", \"122.1b\", \"702.12b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = { black: 2, colorless: 1 };\n  card oracle \"895f23a2-55b7-4cc0-8939-2efaaf097e6f\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $j1 { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $j2 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $forest { owner = A; controller = A; zone = battlefield; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $murder { owner = B; zone = hand; }\n}\n\nactions {\n  A activate $card ability printed 2 choosing { discard = $j1; discard = $j2; };\n  A pass priority;\n  B cast $murder targeting $card;\n}\n",
+  "check": "legal;\n$card.counter[\"indestructible\"] = 1;\n$card.zone = battlefield;\nA.life = 16;\n$j1.zone = A.graveyard;\n$j2.zone = A.graveyard;\n$murder.zone = B.graveyard;\n$forest.tapped = true;\n"
+ }
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ZNR.scourge-of-the-skyclaves";
+case = "Kicked, the cast halves each life total rounded up; the power and toughness are 20 minus the highest life; unkicked nothing is lost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Scourge of the Skyclaves"];
+covers = ["702.33d", "603.4", "604.3", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 6 };
+  mana B = {};
+  player A { life = 13; }
+  player B { life = 15; }
+  card oracle "c6dfc91f-bfac-40c2-99e5-0cec981f7f1f" as $card { owner = A; zone = hand; }
+  card oracle "c6dfc91f-bfac-40c2-99e5-0cec981f7f1f" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A cast $second choosing { choice 0 = false; };
+}

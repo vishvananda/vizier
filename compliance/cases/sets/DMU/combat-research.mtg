@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.DMU.combat-research";
+case = "Both enchanted creatures draw on combat damage and only the legendary one gets +1/+1 and ward 1, which the opponent pays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Combat Research"];
+covers = ["303.4a", "603.2", "702.21a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "fbfd7f38-be9a-49bf-8769-79e1e7e8dfdc" as $r1 { owner = A; zone = hand; }
+  card oracle "fbfd7f38-be9a-49bf-8769-79e1e7e8dfdc" as $r2 { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $r1 targeting $isa;
+  A cast $r2 targeting $bear;
+  A attack [$isa, $bear] at B;
+  A choose for $isa choice 0 = ordered [1, 2];
+  A pass priority;
+  B cast $s1 targeting $isa hold;
+  B payment activate $m1;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  B payment activate $m2;
+  B payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting $bear;
+}

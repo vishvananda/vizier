@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MKM.burden-of-proof-block-detective";
+case = "A creature of the opponent with Burden of Proof cannot block a Detective";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Burden of Proof"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d1767573-713d-4f63-a09d-e94150655093" as $card { owner = A; zone = hand; }
+  card oracle "75e7f7c7-fa98-497b-bf5e-8f74571e190c" as $det { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $blocker;
+  A attack [$det] at B hold;
+  B block [$blocker -> $det];
+}

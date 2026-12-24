@@ -1,0 +1,11 @@
+legal;
+$t1.zone = A.library;
+$t2.zone = A.library;
+$t3.zone = A.library;
+A.cards_drawn = 0;
+$mine.zone = battlefield;
+$foe.zone = battlefield;
+$foe2.zone = B.hand;
+battlefield.objects = [$mine, $foe];
+$card.zone = A.graveyard;
+stack.objects = [];

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C20.souvenir-snatcher";
+case = "Mutated onto a Bear it takes control of an artifact of the opponent and flies over Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Souvenir Snatcher"];
+covers = ["702.140a", "702.140c", "702.9a", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = { red: 2, colorless: 1 };
+  card oracle "ee8fb1d0-db86-489f-8d23-4238b2e8eba4" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $card choice 0 = 1;
+  A choose for $host choice 0 = $goblet;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+}

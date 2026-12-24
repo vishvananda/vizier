@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+B.life = 15;
+$bear.zone = A.hand;
+$ship.zone = A.hand;
+$small.zone = A.hand;
+$ogre.zone = A.library;
+$spell.zone = A.library;
+$sixth.zone = A.hand;
+A.library.identity_epoch = 1;
+stack.objects = [];

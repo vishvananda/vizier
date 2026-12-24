@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.hydra-disintegrator";
+case = "The entering Disintegrator makes a black Villain and attaches to it, so the token is a 5/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "HYDRA Disintegrator"];
+covers = ["603.6a", "111.4", "701.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 4};
+  mana B = {};
+  card oracle "cf16702d-9a0e-4e4c-82cb-d9b0b1e23f15" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+}

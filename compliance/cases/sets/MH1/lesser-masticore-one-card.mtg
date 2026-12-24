@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH1.lesser-masticore-one-card";
+case = "With one other card to discard Masticore is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Lesser Masticore"];
+covers = ["601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "a6a257bd-ee19-4246-b997-5288e6fa41e1" as $card { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $junk { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { discard = $junk; };
+}

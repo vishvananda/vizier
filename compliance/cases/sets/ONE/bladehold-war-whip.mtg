@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONE.bladehold-war-whip";
+case = "For Mirrodin creates a red Rebel with the War-Whip attached, which strikes twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Bladehold War-Whip"];
+covers = ["702.163a", "702.4b", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {red: 1, white: 1, colorless: 1};
+  mana B = {};
+  card oracle "d3142c6b-86e9-42b7-916c-ce7c34e7bd53" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B;
+}

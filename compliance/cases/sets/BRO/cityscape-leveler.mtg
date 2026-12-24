@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BRO.cityscape-leveler";
+case = "Casting Cityscape Leveler destroys a nonland permanent and its controller gets a tapped Powerstone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Cityscape Leveler"];
+covers = ["603.2", "603.3d", "701.8a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "d4d65797-2b92-4265-9169-133120c86c7f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

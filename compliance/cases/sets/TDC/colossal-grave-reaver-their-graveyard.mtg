@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDC.colossal-grave-reaver-their-graveyard";
+case = "Creature cards that are put into the graveyard of the opponent are left there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Colossal Grave-Reaver"];
+covers = ["603.2", "701.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1 };
+  mana B = {};
+  card oracle "df8e0d1b-b47c-4807-9c9b-84dcec835254" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $glimpse { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $n2; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $ccrab; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $n1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $glimpse targeting B;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $ccrab;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOW.supernatural-rescue-enchant-own";
+case = "Without a Spirit the Aura is cast as a sorcery on a creature of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Supernatural Rescue"];
+covers = ["303.4a", "303.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 3};
+  mana B = {};
+  card oracle "a77510ef-baf0-4cc5-b659-6aaaed0b02f4" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A choose for $card choice 0 = [];
+}

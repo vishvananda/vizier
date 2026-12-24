@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMP.grindstone-differ";
+case = "A green card and a red card share no color and the process does not repeat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Grindstone"];
+covers = ["701.17a", "608.2c", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "97560adc-814e-450c-9ca7-f9364e910a0b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

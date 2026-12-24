@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$card.damage = 0;
+$card.power = 1;
+$card.toughness = 1;
+$card.card_types = ["Land", "Creature"];
+$card.subtypes = ["Skeleton"];
+$card.colors = [black];
+$shock.zone = A.graveyard;
+A.mana[0].amount = absent;

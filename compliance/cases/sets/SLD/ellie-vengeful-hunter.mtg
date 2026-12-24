@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SLD.ellie-vengeful-hunter";
+case = "Two life and another creature buy two damage to a player and indestructible, so Murder does not destroy Ellie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Ellie, Vengeful Hunter"];
+covers = ["602.2b", "119.4", "120.3a", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "e619cb66-8c0d-408a-829c-6f02bf25fd0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B choosing { sacrifice = $memnite; };
+  A pass priority;
+  B cast $murder targeting $card;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BLC.hazel-s-brewmaster-notfood";
+case = "An artifact that is no Food gets no ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Hazel's Brewmaster"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e8180024-1979-4677-9a0d-e08d4b7c825a" as $card { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = B; zone = graveyard; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $elves;
+  A pass priority;
+  B pass priority;
+  A activate $memnite ability printed 1;
+}

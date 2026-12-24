@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOM.sunder-the-gateway";
+case = "Sunder the Gateway destroys an artifact and an enchantment with an Incubate each, and its other mode incubates and transforms one Incubator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Sunder the Gateway"];
+covers = ["700.2a", "701.8a", "701.53a", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 3 };
+  mana B = {};
+  card oracle "88d49309-e7d7-486d-8696-cd66bec2fe33" as $c1 { owner = A; zone = hand; }
+  card oracle "88d49309-e7d7-486d-8696-cd66bec2fe33" as $c2 { owner = A; zone = hand; }
+  card oracle "88d49309-e7d7-486d-8696-cd66bec2fe33" as $c3 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$art]; };
+  A cast $c2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$ench]; };
+  A cast $c3 choosing { mode_group 1 = [mode 2]; };
+  A choose for $c3 choice 0 = $created_token_1;
+}

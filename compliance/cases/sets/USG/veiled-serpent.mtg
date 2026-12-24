@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.USG.veiled-serpent";
+case = "Only an opponent's spell wakes the Serpent, before that spell resolves, and as a creature it does not wake again and attacks a player with an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Veiled Serpent"];
+covers = ["603.4", "613.1d", "508.1c", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1, red: 1 };
+  card oracle "ff59a95c-28de-44cf-abbe-772417851ffa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ff59a95c-28de-44cf-abbe-772417851ffa" as $other { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $spare; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $alarm;
+  A pass priority;
+  B cast $dis targeting $card;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A pass priority;
+  A activate $other ability printed 2;
+  A attack [$card] at B;
+}

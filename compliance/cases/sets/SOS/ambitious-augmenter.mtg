@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.ambitious-augmenter";
+case = "Only spells that cost more mana than its power give a counter, and only the Augmenter that dies with counters leaves a Fractal with them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Ambitious Augmenter"];
+covers = ["702.191a", "603.4", "603.10a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d87f0e52-486e-49b4-9cf1-12e238857340" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "d87f0e52-486e-49b4-9cf1-12e238857340" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $second;
+  A cast $shock targeting $second;
+  A cast $murder targeting $card;
+}

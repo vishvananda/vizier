@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ZNR.maddening-cacophony";
+case = "Kicked, only the opponent mills half of a five card library rounded up, which is three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Maddening Cacophony"];
+covers = ["702.33d", "701.17a", "107.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "e0f0f290-c83f-4d97-9f5d-786c7136b0d1" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b01;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b02;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b03;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b04;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b05;
+  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+}

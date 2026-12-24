@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WHO.blink-four";
+case = "The token of chapter four stays a creature when its controller casts one and attacks with vigilance on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Blink"];
+covers = ["702.20b", "714.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f5fba11b-7669-40a0-97c7-6cb7c13acedd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters={"lore": 3}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $mem;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B;
+}

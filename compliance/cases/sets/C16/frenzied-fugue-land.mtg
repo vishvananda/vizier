@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C16.frenzied-fugue-land";
+case = "Fugue on a tapped land of the opponent gives its controller the land untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Frenzied Fugue"];
+covers = ["303.4a", "613.1b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 3};
+  mana B = {};
+  card oracle "b3f9bd29-8dd6-4915-8ffd-02e02f26fed8" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A activate $land ability printed 1;
+}

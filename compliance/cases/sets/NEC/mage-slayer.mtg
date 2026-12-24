@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEC.mage-slayer";
+case = "The attacking equipped creature deals damage equal to its power to the attacked player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Mage Slayer"];
+covers = ["702.6a", "508.1m", "120.3a", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "db444262-c40f-4c80-9d14-265c32f77cf1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+}

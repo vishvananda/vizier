@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ZEN.sadistic-sacrament";
+case = "Sadistic Sacrament exiles three cards of the target library, or fifteen when kicked, and shuffles it each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Sadistic Sacrament"];
+covers = ["702.33a", "701.23a", "701.13a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 7 };
+  mana B = {  };
+  card oracle "e3d08582-85ba-48c4-a453-4a5a385a0c3e" as $card { owner = A; zone = hand; }
+  card oracle "e3d08582-85ba-48c4-a453-4a5a385a0c3e" as $second { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c01; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c02; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c03; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c04; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c05; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c06; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c07; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c08; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c09; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c13; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c14; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c15; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c16; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c17; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c18; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c19; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own; }
+}
+
+actions {
+  A cast $card targeting B choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = [$c01, $c02, $c03];
+  A cast $second targeting B choosing { mode_group 1 = [mode 2]; };
+  A choose for $second choice 0 = [$c04, $c05, $c06, $c07, $c08, $c09, $c10, $c11, $c12, $c13, $c14, $c15, $c16, $c17, $c18];
+}

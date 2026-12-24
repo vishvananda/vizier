@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ECL.grub-s-command-destroy";
+case = "Two Grub's Commands destroy an artifact and a creature, and each mills five cards of the chosen player and returns only the Goblin cards milled that way";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Grub's Command"];
+covers = ["701.8a", "701.17a", "608.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "8173e160-9a22-43f7-90d1-9ada043bc1b7" as $card { owner = A; zone = hand; }
+  card oracle "8173e160-9a22-43f7-90d1-9ada043bc1b7" as $second { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_low; card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $a_sixth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $a_tarfire; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $a_hero; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $b_sixth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $b_hero; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [$stone]; target_group 2 = [A]; };
+  A cast $second choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [$bear]; target_group 2 = [B]; };
+}

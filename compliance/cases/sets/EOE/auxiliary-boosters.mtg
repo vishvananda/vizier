@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EOE.auxiliary-boosters";
+case = "The Robot gets the Boosters, equip moves them to a Bear, and Tremor hits the grounded Robot but not the flying 3/4 Bear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Auxiliary Boosters"];
+covers = ["603.6a", "701.3a", "702.6a", "702.9a", "613.4c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 7 };
+  mana B = {};
+  card oracle "ffa3b20b-d77b-43d5-86ac-6a591df1877f" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A activate $card ability printed 3 targeting $bear;
+  A cast $tremor;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LTR.bill-the-pony";
+case = "Bill the Pony enters and creates two Food tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Bill the Pony"];
+covers = ["603.6a", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e461ef8d-59ca-440a-8773-da1de3b6b195" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

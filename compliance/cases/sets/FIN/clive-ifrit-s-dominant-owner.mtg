@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.clive-ifrit-s-dominant-owner";
+case = "Ifrit returns under the control of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Clive, Ifrit's Dominant // Ifrit, Warden of Inferno"];
+covers = ["701.27a", "110.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 4};
+  mana B = {};
+  card oracle "ceba3d03-be5a-4dd7-b829-7db216a0f44e" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  B choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+}

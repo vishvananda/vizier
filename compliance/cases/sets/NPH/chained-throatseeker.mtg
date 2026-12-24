@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NPH.chained-throatseeker";
+case = "Against a poisoned player it attacks and deals its damage as poison and as -1/-1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Chained Throatseeker"];
+covers = ["702.90b", "702.90c", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { counters = {"poison": 1}; }
+  mana A = {};
+  mana B = {};
+  card oracle "f971a597-caa7-4289-ae8f-1efdc9abb593" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f971a597-caa7-4289-ae8f-1efdc9abb593" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  B block [$crab -> $second];
+}

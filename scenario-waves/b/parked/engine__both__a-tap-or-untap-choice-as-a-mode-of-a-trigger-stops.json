@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-tap-or-untap-choice-as-a-mode-of-a-trigger-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-tap-or-untap-choice-as-a-mode-of-a-trigger-stops",
+   "kind": "engine",
+   "card": "c450f6b7-bb2a-4b8c-aec7-d27555137b63",
+   "name": "Retreat to Coralhelm",
+   "case": "set.DSC.retreat-to-coralhelm-untap",
+   "task": "B700",
+   "kit": "B19",
+   "catalog_hash": "501cba78661fd67711fe6083bd1c2a2ebab102647b37ce28a541c409abad1b17",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "By 603.3c, 608.2d and 701.26b the landfall trigger with mode 1 resolves and A may tap or untap the targeted creature. The engine stops with unsupported_trigger_effect when the ability resolves.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect",
+   "check_sha": "872f99cb500e0440",
+   "mtg_sha": "ef3a65cf5f13b3c0",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-tap-or-untap-choice-as-a-mode-of-a-trigger-stops",
+   "kind": "engine",
+   "card": "c450f6b7-bb2a-4b8c-aec7-d27555137b63",
+   "name": "Retreat to Coralhelm",
+   "case": "set.DSC.retreat-to-coralhelm",
+   "task": "B700",
+   "kit": "B19",
+   "catalog_hash": "501cba78661fd67711fe6083bd1c2a2ebab102647b37ce28a541c409abad1b17",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "Same fault as the untap case: mode 1 (you may tap or untap target creature) stops with unsupported_trigger_effect on resolution. By 608.2d and 701.26a A taps the creature.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect",
+   "check_sha": "1788087e0e4033ca",
+   "mtg_sha": "acdcc1b6b4b9ddba",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DSC.retreat-to-coralhelm-untap",
+  "mtg": "compliance = 5;\nid = \"set.DSC.retreat-to-coralhelm-untap\";\ncase = \"The first mode of Retreat to Coralhelm can untap a tapped creature\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DSC\", \"Retreat to Coralhelm\"];\ncovers = [\"700.2b\", \"701.26b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"c450f6b7-bb2a-4b8c-aec7-d27555137b63\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $l1 { owner = A; zone = hand; }\n}\n\nactions {\n  A play $l1;\n  A choose for $card choice 0 = 1;\n  A choose for $card choice 0 = $own;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = untap;\n}\n",
+  "check": "legal;\n$own.tapped = false;\nstack.objects = [];\n"
+ }
+}

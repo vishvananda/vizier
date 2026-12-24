@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.FIN.exdeath-void-warlock";
+case = "Exdeath gains three life, transforms at the end step with six permanent cards in the graveyard, and Neo Exdeath has power six and tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Exdeath, Void Warlock // Neo Exdeath, Dimension's End"];
+covers = ["603.6a", "603.4", "701.27a", "604.3", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, green: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "98c9d798-8c48-4a2d-a076-ce17d31df6f5" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $zap { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; zone = graveyard; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $g3 { owner = A; zone = graveyard; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $g4 { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $g5 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $i1 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x0; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $y1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $y0; }
+}
+
+actions {
+  A cast $card;
+  A cast $zap targeting $mine;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blk -> $card];
+  A assign combat_damage from $card = [$blk: 2, B: 4];
+}

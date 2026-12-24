@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.origin-of-the-avengers";
+case = "Chapter one scries two and the chosen card goes to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Origin of the Avengers"];
+covers = ["714.3a", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d7f3178d-7b7c-4346-af50-a7b0206bee22" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$t2];
+}

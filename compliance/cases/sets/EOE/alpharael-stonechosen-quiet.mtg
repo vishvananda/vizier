@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EOE.alpharael-stonechosen-quiet";
+case = "Ward counters the spell when no card is discarded, and with nothing gone or warped the attack takes no life beyond combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Alpharael, Stonechosen"];
+covers = ["702.21a", "603.4", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  player B { life = 19; }
+  card oracle "ed43f1f9-ef96-47bc-8a54-e59154319f9d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A attack [$card] at B;
+}

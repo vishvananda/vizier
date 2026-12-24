@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.hand;
+$a.zone = exile;
+$b.zone = exile;
+$keeper.zone = battlefield;
+battlefield.objects = [$keeper, $created_token_1, $created_token_2];
+$created_token_1.name = "Soldier Token";
+$created_token_2.name = "Soldier Token";
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.grub-s-command";
+case = "Grub's Command copies your Goblin and then gives the creatures of the chosen player +1/+1 and haste, so the copy can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Grub's Command"];
+covers = ["700.2a", "707.2", "611.2c", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "8173e160-9a22-43f7-90d1-9ada043bc1b7" as $card { owner = A; zone = hand; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$goblin]; target_group 2 = [A]; };
+  A attack [$created_token_1] at B;
+}

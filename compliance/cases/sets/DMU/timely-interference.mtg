@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DMU.timely-interference";
+case = "Kicked, the target gets -1/-0, has to block, and you draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Timely Interference"];
+covers = ["702.33d", "509.1c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d64feb23-8259-4445-9b40-efc8b4466679" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; target_group 1 = [$theirs]; };
+  A attack [$own] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $own];
+}

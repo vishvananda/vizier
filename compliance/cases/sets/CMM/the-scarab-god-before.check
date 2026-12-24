@@ -1,0 +1,16 @@
+legal;
+$dead.zone = exile;
+$created_token_1.name = "Shivan Dragon";
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.controller = A;
+B.life = 18;
+A.life = 20;
+$c.zone = A.hand;
+$a.zone = A.library;
+$b.zone = A.library;
+$card.zone = A.graveyard;
+turn.phase = postcombat_main;

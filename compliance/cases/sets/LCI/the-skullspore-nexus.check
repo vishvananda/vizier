@@ -1,0 +1,12 @@
+legal;
+$big.zone = A.graveyard;
+$small.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$card.tapped = true;
+$created_token_1.power = 8;
+$created_token_1.toughness = 8;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Fungus", "Dinosaur"];
+battlefield.objects = [$card, $created_token_1];
+A.mana[0].amount = absent;
+stack.objects = [];

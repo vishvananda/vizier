@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VOW.edgar-charmed-groom-owner";
+case = "A stolen Edgar that dies returns transformed under the control of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Edgar, Charmed Groom // Edgar Markov's Coffin"];
+covers = ["110.2a", "712.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "96cb97ca-4ce0-4d33-86fb-4db4ce1956be" as $card { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $murder targeting $card;
+}

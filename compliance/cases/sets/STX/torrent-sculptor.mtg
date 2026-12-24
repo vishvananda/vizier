@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.STX.torrent-sculptor";
+case = "Torrent Sculptor exiles a sorcery of mana value five for three counters and its ward counters only the Shock that is not paid for";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Torrent Sculptor // Flamethrower Sonata"];
+covers = ["702.21a", "603.6a", "122.1a", "107.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "8a9fe2dd-50a7-4010-96ba-df4dec265e16" as $card { owner = A; zone = hand; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $axe;
+  A pass priority;
+  B cast $s1 targeting $card;
+  B payment cancel;
+  A pass priority;
+  B cast $s2 targeting $card;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+}

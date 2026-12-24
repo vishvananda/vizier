@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSC.polluted-cistern-locked";
+case = "Cast as Dim Oubliette only, the milled cards drain nothing because the Cistern door is locked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Polluted Cistern // Dim Oubliette"];
+covers = ["709.5d", "709.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "cfcf34ba-b412-447f-b200-d841371c0a1c" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m3; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $m2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = $old;
+}

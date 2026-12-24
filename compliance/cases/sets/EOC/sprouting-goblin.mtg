@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EOC.sprouting-goblin";
+case = "A kicked Goblin searches for a nonbasic land with basic land types, puts it into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Sprouting Goblin"];
+covers = ["702.33a", "603.4", "701.23a", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b0871e12-b156-4fa6-b01c-acaae222b3a5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $other;
+    card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual;
+  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $dual;
+}

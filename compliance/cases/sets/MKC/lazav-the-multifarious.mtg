@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKC.lazav-the-multifarious";
+case = "Lazav surveils Serra Angel into the graveyard and becomes a copy of it for X equal five, keeping its name and legendary type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Lazav, the Multifarious"];
+covers = ["701.25a", "707.2", "707.9a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "c14bcef2-6d49-4430-86d0-e5a87ba442d9" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$angel];
+  A activate $card ability printed 2 choosing { variable x = 5; target_group 1 = [$angel]; };
+}

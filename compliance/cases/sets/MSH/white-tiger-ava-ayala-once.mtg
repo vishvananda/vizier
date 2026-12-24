@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.white-tiger-ava-ayala-once";
+case = "The first activation of the power-up ability is allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "White Tiger, Ava Ayala"];
+covers = ["702.193a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "e2084d73-5a4c-4b17-942a-93c1a1f7ac2a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

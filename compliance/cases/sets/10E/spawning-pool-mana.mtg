@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.10E.spawning-pool-mana";
+case = "Spawning Pool taps for one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Spawning Pool"];
+covers = ["605.1a", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f3bf22cf-0a6f-4fb6-ba82-63ce290308d6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

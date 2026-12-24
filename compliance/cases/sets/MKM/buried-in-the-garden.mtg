@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.buried-in-the-garden";
+case = "Buried in the Garden exiles a creature of the opponent and the enchanted land adds one mana of any color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Buried in the Garden"];
+covers = ["303.4a", "603.6a", "610.3", "106.12a", "605.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, white: 1, colorless: 2};
+  mana B = {};
+  card oracle "f1f0eab3-681b-4c2d-b590-555951920880" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A activate $land ability printed 1;
+  A choose for $land choice 0 = 2;
+}

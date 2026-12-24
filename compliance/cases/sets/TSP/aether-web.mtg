@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.TSP.aether-web";
+case = "Two flashed Aether Webs let one Bears block a flyer and another block a shadow creature, each as a 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Aether Web"];
+covers = ["702.8a", "702.17b", "702.28b", "613.4c", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $flyblock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $shadowblock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "97e7778f-971c-4425-8f6d-f4ff3fae000f" as $w1 { owner = A; zone = hand; }
+  card oracle "97e7778f-971c-4425-8f6d-f4ff3fae000f" as $w2 { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ccb3ac8-0509-431b-a196-d3cbf4fa80ae" as $sol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba2; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb2; }
+}
+
+actions {
+  B attack [$drake, $sol] at A hold;
+  B pass priority;
+  A cast $w1 hold targeting $flyblock;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $w2 hold targeting $shadowblock;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$flyblock -> $drake, $shadowblock -> $sol];
+}

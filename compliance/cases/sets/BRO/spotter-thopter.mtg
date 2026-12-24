@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BRO.spotter-thopter";
+case = "Cast with prototype it is a blue 2/3 that scries two, and a flying Thopter can be blocked by a creature that blocks only flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Spotter Thopter"];
+covers = ["702.160a", "718.3b", "701.22a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ccf13531-60bd-4ebd-9a5b-68e2d05ce620" as $card { owner = A; zone = hand; }
+  card oracle "ccf13531-60bd-4ebd-9a5b-68e2d05ce620" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first; }
+}
+
+actions {
+  A cast $card face back;
+  A choose for $card choice 0 = ordered [$first, $second];
+  A attack [$old] at B hold;
+  A pass priority; B pass priority;
+  B block [$sprite -> $old];
+}

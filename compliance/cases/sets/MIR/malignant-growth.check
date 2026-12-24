@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$card.counter["age"] = 2;
+$card.counter["growth"] = 2;
+$i1.tapped = true;
+$i2.tapped = true;
+$a_top.zone = A.hand;
+$a_extra.zone = A.library;
+$b1.zone = B.hand;
+$b2.zone = B.hand;
+$b3.zone = B.hand;
+$b_extra.zone = B.library;
+B.cards_drawn = 3;
+A.life = 20;
+B.life = 18;
+stack.objects = [];
+turn.active_player = B;

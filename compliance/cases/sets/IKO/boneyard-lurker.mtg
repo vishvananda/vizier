@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.IKO.boneyard-lurker";
+case = "Mutated for green hybrid mana, the Lurker returns a permanent card from the graveyard of A to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Boneyard Lurker"];
+covers = ["702.140a", "107.4e", "702.140e", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "88aa5cd0-811a-4682-b2b0-2decbd13b332" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $card choice 0 = 1;
+  A choose for $host choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+}

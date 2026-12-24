@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.manifold-mouse";
+case = "Offspring paid once makes a 1/1 token copy; the copy cast without it makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Manifold Mouse"];
+covers = ["702.175a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "b254ca74-2a96-4590-91bc-650f407daf5d" as $card { owner = A; zone = hand; }
+  card oracle "b254ca74-2a96-4590-91bc-650f407daf5d" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A cast $plain choosing { mode_group 1 = [mode 1]; };
+}

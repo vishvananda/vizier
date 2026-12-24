@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.jill-shiva-s-dominant-land";
+case = "Jill cannot return a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Jill, Shiva's Dominant // Shiva, Warden of Ice"];
+covers = ["601.2c", "603.3d", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c6655e05-9e31-4a74-a97d-1eeb473fe900" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $nit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirland1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $trinket { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$theirland1];
+}

@@ -1,0 +1,17 @@
+legal;
+turn.number = 3;
+$bear.zone = A.hand;
+$theirs.zone = battlefield;
+$card.zone = battlefield;
+$second.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Phyrexian Mite Token";
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Phyrexian", "Mite"];
+B.life = 16;
+B.counter["poison"] = 2;
+stack.objects = [];

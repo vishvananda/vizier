@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BBD.soulblade-corrupter-any-attacker";
+case = "Any creature that attacks an opponent of the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Soulblade Corrupter"];
+covers = ["603.2", "102.2", "702.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d708573-10b8-44fb-b61b-9ad65e3eb465" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player C { life = 20; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $cb { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$one] at C hold;
+  B pass priority; C pass priority; A pass priority;
+  C block [$cb -> $one];
+}

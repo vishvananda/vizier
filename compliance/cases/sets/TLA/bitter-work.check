@@ -1,0 +1,11 @@
+legal;
+$land.power = 4;
+$land.toughness = 4;
+$land.card_types = ["Land", "Creature"];
+$land.counter["+1/+1"] = 4;
+B.life = 12;
+$c1.zone = A.hand;
+$c2.zone = A.library;
+A.cards_drawn = 1;
+$m1.tapped = true;
+$m4.tapped = true;

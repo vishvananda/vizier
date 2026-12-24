@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LTC.witch-king-sky-scourge";
+case = "Attacking Wraiths exile eight cards that may be played this turn, and Witch-king returns once with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Witch-king, Sky Scourge"];
+covers = ["603.2", "702.93a", "702.9a", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "84137013-7a23-4bc8-b855-04889373fdae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $c2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; }
+}
+
+actions {
+  A attack [$card, $wraith, $bear] at B;
+  A play $c1;
+  A cast $c2;
+  A cast $murder targeting $card;
+}

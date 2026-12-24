@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.KHM.halvar-god-of-battle";
+case = "Halvar gives double strike to its controller's enchanted and equipped creatures only and moves an Aura or Equipment at each combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Halvar, God of Battle // Sword of the Realms"];
+covers = ["702.4b", "603.2b", "701.3a", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 2};
+  mana B = {};
+  card oracle "acfc3e07-757f-4ccf-a65e-bee07ce87f40" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura2 { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $ss { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $aura targeting $bear;
+  A cast $aura2 targeting $theirs;
+  A cast $ss;
+  A activate $ss ability printed 2 targeting $elf;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $aura;
+  A choose for $card choice 1 = $plain;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A attack [$bear, $plain, $elf] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $ss;
+  A choose for $card choice 1 = $bear;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+  B attack [$theirs] at A;
+}

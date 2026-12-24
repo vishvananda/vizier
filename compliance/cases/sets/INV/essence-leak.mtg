@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.INV.essence-leak";
+case = "A green and a red permanent ask their controller for their mana cost at upkeep and a colorless one does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Essence Leak"];
+covers = ["303.4a", "503.1a", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "cb02daf6-9013-4ccc-bf1f-773b757ac468" as $l1 { owner = A; zone = hand; }
+  card oracle "cb02daf6-9013-4ccc-bf1f-773b757ac468" as $l2 { owner = A; zone = hand; }
+  card oracle "cb02daf6-9013-4ccc-bf1f-773b757ac468" as $l3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd1; }
+}
+
+actions {
+  A cast $l1 targeting $bear;
+  A cast $l2 targeting $piker;
+  A cast $l3 targeting $orni;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $bear choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  B pass priority;
+  A pass priority;
+  B payment activate $f1;
+  B payment activate $f2;
+  B payment commit;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.howlsquad-heavy-slow";
+case = "At speed 1 Howlsquad Heavy has no mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Howlsquad Heavy"];
+covers = ["702.178a", "702.179a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd45a29f-73bc-435c-9d50-09a4ecaa77be" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $card ability printed 4;
+}

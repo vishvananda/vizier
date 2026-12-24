@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.souls-of-the-lost-cost";
+case = "With one card to discard the spell can be cast, and an instant card does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Souls of the Lost"];
+covers = ["601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c05d5a51-8e39-4475-9743-1adc60283c5a" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $z { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $fod { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $z targeting B;
+  A cast $card choosing { discard = $fod; };
+}

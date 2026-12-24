@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ACR.haytham-kenway-leaves";
+case = "The exiled creature returns when Haytham leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Haytham Kenway"];
+covers = ["610.3", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "ee6a9bac-cf5b-4edd-8cb2-874d8dd0e62a" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$theirs];
+  A pass priority; B pass priority;
+  A cast $murder targeting $card;
+}

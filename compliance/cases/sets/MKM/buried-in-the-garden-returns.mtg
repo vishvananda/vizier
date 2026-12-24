@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MKM.buried-in-the-garden-returns";
+case = "The white mana of the enchanted land pays for Demystify and the exiled creature returns when the Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Buried in the Garden"];
+covers = ["610.3a", "106.12a", "605.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, white: 1, colorless: 2};
+  mana B = {};
+  card oracle "f1f0eab3-681b-4c2d-b590-555951920880" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A activate $land ability printed 1;
+  A choose for $land choice 0 = 1;
+  A cast $demy targeting $card;
+}

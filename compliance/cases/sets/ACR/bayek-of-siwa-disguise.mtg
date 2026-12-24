@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ACR.bayek-of-siwa-disguise";
+case = "Bayek is cast face down with disguise, its ward counters a Shock, and it is turned face up for its disguise cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Bayek of Siwa"];
+covers = ["702.168a", "702.21a", "116.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "b0322e2e-e9f9-4fe2-a7a5-3e49665ad177" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A pass priority;
+  B cast $shock targeting $card;
+  B payment cancel;
+  A activate $card ability printed 3;
+}

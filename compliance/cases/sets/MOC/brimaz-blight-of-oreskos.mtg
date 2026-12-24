@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOC.brimaz-blight-of-oreskos";
+case = "Phyrexian and artifact creature spells incubate their mana value, other spells do not, and after a Phyrexian died the end step proliferates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Brimaz, Blight of Oreskos"];
+covers = ["603.2", "701.53a", "202.3", "603.4", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6, red: 1 };
+  mana B = {};
+  card oracle "a6e7cbfc-6d5a-4a67-9dad-d512d3c97bda" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c93bce5a-48cc-4dc5-930b-1e084c2bae7d" as $emis { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $sliver { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $emis;
+  A cast $sliver;
+  A cast $bear;
+  A cast $ring;
+  A cast $bolt targeting $walker;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$created_token_1, $created_token_2];
+}

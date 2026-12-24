@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.10E.beacon-of-immortality";
+case = "Beacon of Immortality doubles the life total of the target player and is shuffled into the library of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Beacon of Immortality"];
+covers = ["701.10a", "701.24a", "119.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  player A { life = 13; }
+  card oracle "bfcdf563-c6e5-4a54-bb63-4aba219b94e2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting A;
+}

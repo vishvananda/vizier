@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LRW.weed-strangle";
+case = "Weed Strangle destroys its target and only a won clash gains life equal to that creature toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Weed Strangle"];
+covers = ["701.8a", "701.30a", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 6 };
+  mana B = {};
+  card oracle "af64ce09-b7d9-4db9-905e-c4356f242ced" as $first { owner = A; zone = hand; }
+  card oracle "af64ce09-b7d9-4db9-905e-c4356f242ced" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_low; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a_high; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_top; }
+}
+
+actions {
+  A cast $first targeting $crab;
+  A choose for $first choice 0 = [$a_high];
+  B choose for $first choice 0 = [];
+  A cast $second targeting $bear;
+  A choose for $second choice 0 = [];
+  B choose for $second choice 0 = [];
+}
