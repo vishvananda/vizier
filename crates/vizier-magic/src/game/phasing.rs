@@ -107,8 +107,8 @@ pub(super) fn phase_out_mutations_for_state(
     group: &[ObjectId],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     use crate::state::{
-        DesignationOccurrenceId, DesignationState, Duration, LastKnownId,
-        capture_object_information, object_information::LAST_AVAILABLE_INFORMATION,
+        DesignationState, Duration, LastKnownId, capture_object_information,
+        object_information::LAST_AVAILABLE_INFORMATION,
     };
     let mut snapshots = Vec::with_capacity(group.len());
     let mut changes = Vec::new();
@@ -144,8 +144,9 @@ pub(super) fn phase_out_mutations_for_state(
         )
         .map_err(|_| EngineFault::InvalidResolutionEffect)?;
         let mut designations = object.designations.clone();
+        let occurrence = state.free_designation(&designations);
         designations.push(DesignationState {
-            id: DesignationOccurrenceId(state.next_transaction.0),
+            id: occurrence,
             kind: LAST_AVAILABLE_INFORMATION,
             slot: 0,
             value: TypedValue::Object(ObjectReference::LastKnown(snapshot.id)),
@@ -230,7 +231,7 @@ pub(super) fn phase_out_objects_for_state(
     state: &crate::state::MagicState,
     objects: &[crate::state::ObjectReference],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    use crate::state::{DesignationOccurrenceId, DesignationState, Duration, ObjectReference};
+    use crate::state::{DesignationState, Duration, ObjectReference};
     let query = super::query::RulesQuery::new(state, &engine.pack, &engine.characteristic_rules);
     let battlefield = query.location(crate::state::ZoneKind::Battlefield, None);
     let mut group = Vec::new();
@@ -262,8 +263,9 @@ pub(super) fn phase_out_objects_for_state(
         let Some(player) = phase_in.get(object) else {
             continue;
         };
+        let occurrence = state.free_designation(after);
         after.push(DesignationState {
-            id: DesignationOccurrenceId(state.next_transaction.0 + 1),
+            id: occurrence,
             kind: NEXT_TURN_PHASE_IN,
             slot: 0,
             value: TypedValue::Player(*player),
@@ -289,7 +291,7 @@ pub(super) fn phase_out_until_next_turn_for_state(
     targets: &[ObjectId],
     phase_in_player: vizier_core::PlayerId,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    use crate::state::{DesignationOccurrenceId, DesignationState, Duration};
+    use crate::state::{DesignationState, Duration};
     let query = super::query::RulesQuery::new(state, &engine.pack, &engine.characteristic_rules);
     let mut group = Vec::new();
     let mut seen = BTreeSet::new();
@@ -305,8 +307,9 @@ pub(super) fn phase_out_until_next_turn_for_state(
         let MagicEventKind::ObjectDesignationsChanged { after, .. } = mutation else {
             continue;
         };
+        let occurrence = state.free_designation(after);
         after.push(DesignationState {
-            id: DesignationOccurrenceId(state.next_transaction.0 + 1),
+            id: occurrence,
             kind: NEXT_TURN_PHASE_IN,
             slot: 0,
             value: TypedValue::Player(phase_in_player),

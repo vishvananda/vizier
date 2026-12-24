@@ -8,11 +8,11 @@ use vizier_core::ObjectId;
 use super::query::RulesQuery;
 use super::{EngineFault, MagicEngine};
 use crate::state::{
-    CardLikeRepresentation, CardSubstrate, DesignationOccurrenceId, DesignationState, Duration,
-    FaceOrientation, FaceState, LastKnownId, MagicEventKind, ObjectProvenance, ObjectReference,
-    ObjectRole, ObjectState, PREPARED_DESIGNATION, PREPARED_SOURCE_DESIGNATION, RegionPlacement,
-    Representation, RuleTag, RulesSource, TargetRef, TypedValue, VirtualObjectKind,
-    ZoneChangeRequest, ZoneKind, capture_object_information,
+    CardLikeRepresentation, CardSubstrate, DesignationState, Duration, FaceOrientation, FaceState,
+    LastKnownId, MagicEventKind, ObjectProvenance, ObjectReference, ObjectRole, ObjectState,
+    PREPARED_DESIGNATION, PREPARED_SOURCE_DESIGNATION, RegionPlacement, Representation, RuleTag,
+    RulesSource, TargetRef, TypedValue, VirtualObjectKind, ZoneChangeRequest, ZoneKind,
+    capture_object_information,
 };
 
 pub(super) const PREPARED_COPY: RuleTag = RuleTag(722_001);
@@ -90,7 +90,7 @@ fn plan_with_restore(
         .map_err(|_| EngineFault::Arena)?[pending];
     let timestamp = state.next_timestamp;
     let event = state.next_event;
-    let designation_id = DesignationOccurrenceId(state.next_transaction.0);
+    let designation_id = state.free_designation(&permanent.designations);
     // Frozen source information gives the link an exact incarnation without
     // requiring a live reference to survive retirement of either object.
     let pending_snapshots = mutations

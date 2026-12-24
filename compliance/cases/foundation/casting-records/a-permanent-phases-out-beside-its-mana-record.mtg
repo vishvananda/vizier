@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.casting_records.a_permanent_phases_out_beside_its_mana_record";
+case = "A creature that five colors of mana paid for phases out in the turn it was cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-spent", "persistence:casting-records-a-permanent-phases-out-beside-its-mana-record"];
+covers = ["400.7d", "702.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cdea4344-24b6-4659-a830-c51d4b348af5" as $epicure { owner = A; zone = hand; }
+  card oracle "82506e51-3fe1-446f-83c9-69e67583cefc" as $slip { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+}
+
+actions {
+  A cast $epicure;
+  checkpoint;
+  A cast $slip targeting $epicure;
+}

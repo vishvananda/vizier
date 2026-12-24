@@ -2,9 +2,9 @@
 use super::query::RulesQuery;
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
-    CommittedEvent, DesignationOccurrenceId, DesignationState, Duration, InherentAbilityKind,
-    InherentAbilityState, MONARCH_DESIGNATION, MagicEventKind, MagicState, PendingTrigger,
-    PendingTriggerOrigin, RuleTag, RulesSource, TriggerPlacement, TypedValue,
+    CommittedEvent, DesignationState, Duration, InherentAbilityKind, InherentAbilityState,
+    MONARCH_DESIGNATION, MagicEventKind, MagicState, PendingTrigger, PendingTriggerOrigin, RuleTag,
+    RulesSource, TriggerPlacement, TypedValue,
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_engine::exclusive_designation::ExclusiveDesignation;
@@ -42,9 +42,9 @@ impl ExclusiveDesignation for Grant<'_> {
     fn is_designation(&self, record: &DesignationState) -> bool {
         record.kind == MONARCH_DESIGNATION
     }
-    fn new_record(&self, _: PlayerId) -> Result<DesignationState, EngineFault> {
+    fn new_record(&self, player: PlayerId) -> Result<DesignationState, EngineFault> {
         Ok(DesignationState {
-            id: DesignationOccurrenceId(self.0.next_transaction().0),
+            id: self.0.free_designation(&self.records(player)),
             kind: MONARCH_DESIGNATION,
             slot: 0,
             value: TypedValue::Bool(true),

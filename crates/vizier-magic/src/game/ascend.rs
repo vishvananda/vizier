@@ -2,9 +2,8 @@
 use super::EngineFault;
 use crate::CardPack;
 use crate::state::{
-    CITYS_BLESSING_DESIGNATION, CharacteristicQuery, CharacteristicRules, DesignationOccurrenceId,
-    DesignationState, Duration, MagicEventKind, MagicState, ObjectRole, RuleTag, RulesSource,
-    TypedValue,
+    CITYS_BLESSING_DESIGNATION, CharacteristicQuery, CharacteristicRules, DesignationState,
+    Duration, MagicEventKind, MagicState, ObjectRole, RuleTag, RulesSource, TypedValue,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_core::PlayerId;
@@ -48,7 +47,7 @@ fn grant(state: &MagicState, player: PlayerId) -> Option<MagicEventKind> {
         .clone();
     let mut after = before.clone();
     after.push(DesignationState {
-        id: DesignationOccurrenceId(state.next_transaction.0),
+        id: state.free_designation(&before),
         kind: CITYS_BLESSING_DESIGNATION,
         slot: 0,
         value: TypedValue::Bool(true),

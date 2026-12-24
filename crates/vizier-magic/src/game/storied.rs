@@ -3,8 +3,8 @@ use super::EngineFault;
 use crate::{
     CardPack,
     state::{
-        CharacteristicQuery, CharacteristicRules, DesignationKindId, DesignationOccurrenceId,
-        DesignationState, Duration, MagicEventKind, MagicState, RulesSource, TypedValue,
+        CharacteristicQuery, CharacteristicRules, DesignationKindId, DesignationState, Duration,
+        MagicEventKind, MagicState, RulesSource, TypedValue,
         enduring_story::{DESIGNATION, RULE},
     },
 };
@@ -84,7 +84,7 @@ impl DesignationAccess for StoryAccess<'_> {
     }
     fn create(&self, kind: DesignationKindId) -> DesignationState {
         DesignationState {
-            id: DesignationOccurrenceId(self.state.next_transaction.0),
+            id: self.state.free_designation(self.before),
             kind,
             slot: 0,
             value: TypedValue::Bool(true),

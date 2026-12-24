@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.casting_records.a_prepared_permanent_keeps_its_mana_record";
+case = "A permanent becomes prepared beside the record of the mana spent to cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-spent", "persistence:casting-records-a-prepared-permanent-keeps-its-mana-record"];
+covers = ["400.7d", "722.3a", "722.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d751580b-bb72-4d1d-be27-d0410f883b2a" as $painter { owner = A; zone = hand; }
+  card oracle "cdea4344-24b6-4659-a830-c51d4b348af5" as $reader { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 2, red: 2, colorless: 3 };
+}
+
+actions {
+  A cast $painter;
+  checkpoint;
+  A cast prepared $painter targeting $bear;
+}

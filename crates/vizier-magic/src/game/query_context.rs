@@ -473,6 +473,13 @@ impl<'a> RulesQuery<'a> {
         self.state.next_transaction
     }
 
+    pub(in crate::game) fn free_designation(
+        &self,
+        records: &[crate::state::DesignationState],
+    ) -> crate::state::DesignationOccurrenceId {
+        self.state.free_designation(records)
+    }
+
     pub(in crate::game) fn next_effect_ids(
         &self,
         count: usize,

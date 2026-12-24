@@ -3,9 +3,9 @@ use super::command::{faulted, rejected};
 use super::in_flight::{InFlightAction, InFlightSubject};
 use super::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
-    CharacteristicQuery, CharacteristicRules, DamageRecipient, DesignationKindId,
-    DesignationOccurrenceId, DesignationState, Duration, MagicEventKind, MagicState, ModeId,
-    ObjectReference, RuleTag, RulesSource, StackChoices, TurnIdRef, TypedValue, ZoneKind,
+    CharacteristicQuery, CharacteristicRules, DamageRecipient, DesignationKindId, DesignationState,
+    Duration, MagicEventKind, MagicState, ModeId, ObjectReference, RuleTag, RulesSource,
+    StackChoices, TurnIdRef, TypedValue, ZoneKind,
 };
 use vizier_content_magic::CostExprId;
 use vizier_core::{ObjectId, PlayerId};
@@ -159,7 +159,7 @@ fn grant(state: &MagicState, player: PlayerId) -> Option<MagicEventKind> {
     }
     let mut after = before.clone();
     after.push(DesignationState {
-        id: DesignationOccurrenceId(state.next_transaction.0),
+        id: state.free_designation(&before),
         kind: ENTITLEMENT,
         slot: 0,
         value: TypedValue::Bool(true),
