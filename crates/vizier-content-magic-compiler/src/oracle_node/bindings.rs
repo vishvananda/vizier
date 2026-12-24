@@ -284,6 +284,9 @@ pub struct Scope {
     pub(super) live_condition: bool,
     /// A program of an entry: the event's subject is the entering source,
     /// whose controller is the ability's controller.
+    /// A condition program whose observer supplies the object of its event,
+    /// which a test can also take as an operand.
+    pub(super) condition_object: bool,
     pub(super) entering_source: bool,
     /// The condition has tested that the source is attacking, so its
     /// defending player exists (rule 508.5).

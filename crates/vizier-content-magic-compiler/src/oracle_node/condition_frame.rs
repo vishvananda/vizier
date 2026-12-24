@@ -207,6 +207,7 @@ fn program(
     scope.spell_unrecorded = matches!(moment, Moment::BeforeCast);
     scope.entering_source = matches!(moment, Moment::Entering);
     scope.live_condition = frame.live;
+    scope.condition_object = frame.event_object;
     if matches!(moment, Moment::OfAmount) {
         scope.damage_amount = EventAmount::Available;
     }
@@ -700,7 +701,7 @@ fn player_state(
 }
 
 /// The object of the event, which the program takes as one parameter.
-fn event_object(scope: &mut Scope) -> Register {
+pub(super) fn event_object(scope: &mut Scope) -> Register {
     if let Some(object) = scope.observed_object {
         return object;
     }

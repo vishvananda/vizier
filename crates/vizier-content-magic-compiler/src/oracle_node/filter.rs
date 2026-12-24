@@ -1838,6 +1838,10 @@ fn object_input(
     if computed && let Some(object) = super::object_refs::event_object(scope, object) {
         return Ok(Input::Register(object));
     }
+    // "Other Mountains" in a condition of an entry: the observer's object.
+    if computed && matches!(object, ir::ObjectRef::EventSubject) && scope.condition_object {
+        return Ok(Input::Register(super::condition_frame::event_object(scope)));
+    }
     // A delayed body holds the object of its creator's event as a target.
     if computed
         && matches!(object, ir::ObjectRef::EventSubject)
