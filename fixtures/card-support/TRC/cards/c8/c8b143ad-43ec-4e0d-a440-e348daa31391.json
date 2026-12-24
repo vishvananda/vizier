@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "name": "Swiftfoot Boots",
+  "oracle_id": "c8b143ad-43ec-4e0d-a440-e348daa31391",
+  "collector_numbers": [
+    "501"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.haste_attacks_immediately",
+    "foundation.effects.equip_attaches_and_buffs",
+    "foundation.effects.equip_detaches_when_carrier_leaves",
+    "foundation.effects.equip_rejects_opponent_creature",
+    "foundation.effects.equip_rejects_stack_timing",
+    "foundation.effects.haste_allows_immediate_tap_activation",
+    "foundation.effects.hexproof_friendly_spell",
+    "foundation.effects.hexproof_opponent_ability",
+    "foundation.effects.hexproof_opponent_spell"
+  ],
+  "set_cases": [
+    "set.AFC.swiftfoot-boots-equip-foe",
+    "set.AFC.swiftfoot-boots-equip-own",
+    "set.AFC.swiftfoot-boots-haste-own-target",
+    "set.AFC.swiftfoot-boots-hexproof-host",
+    "set.AFC.swiftfoot-boots-hexproof-other",
+    "set.M12.swiftfoot-boots"
+  ]
+}

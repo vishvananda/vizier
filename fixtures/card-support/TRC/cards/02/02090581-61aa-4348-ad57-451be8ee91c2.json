@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "name": "Ponder",
+  "oracle_id": "02090581-61aa-4348-ad57-451be8ee91c2",
+  "collector_numbers": [
+    "440"
+  ],
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.TDC.ponder",
+    "set.TDC.ponder-shuffle"
+  ]
+}

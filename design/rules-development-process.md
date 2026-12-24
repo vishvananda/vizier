@@ -175,8 +175,8 @@ and the cards that no other set covers.
 
 The card pipeline keys sets by three-character codes in paths, case IDs and
 agent contracts, so the importer rejects Scryfall's longer codes, which mostly
-belong to promotional products. At the 2026-08-27 snapshot, 31,871 cards are
-playable. Importing the 196 planned sets covers all but two of them: Sewers of
+belong to promotional products. At the 2026-12-24 snapshot, 32,702 cards are
+playable. The 216 imported sets cover all but two of them: Sewers of
 Estark and Windseeker Centaur, which appear only in `PHPR`.
 
 ## 2. Trace the production path

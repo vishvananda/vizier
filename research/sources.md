@@ -38,7 +38,7 @@ silently encoding a forum answer or old printed wording.
 | [Tournament Rules PDF](https://media.wizards.com/ContentResources/WPN/MTG_MTR_2026_Feb27_EN.pdf) | Published 2026-02-27 | Full ignored snapshot; SHA-256 in manifest |
 | [Wizards rules landing page](https://magic.wizards.com/en/rules) | Checked 2026-08-22 | Canonical current-release discovery page |
 | [WPN documents page](https://wpn.wizards.com/en/rules-documents) | Checked 2026-08-22 | Canonical current-policy discovery page |
-| [Scryfall bulk manifest](https://api.scryfall.com/bulk-data) | Snapshot timestamps in manifest | Discovers `oracle_cards` and `rulings` JSONL gzip files |
+| [Scryfall bulk manifest](https://api.scryfall.com/bulk-data) | Snapshot timestamps in manifest | Discovers the `default_cards`, `oracle_cards` and `rulings` JSONL gzip files |
 
 The August rules include newer object layouts and mechanics such as Omen,
 Station, Preparation, Warp, Infinity, Paradigm, and Power-up. An implementation
@@ -53,14 +53,15 @@ contains one representative object per Oracle ID. The current endpoint exposes
 `jsonl_download_uri` gzip files; consumers must not assume the historical
 single-JSON-array shape.
 
-The 2026-08-22 local snapshot contains 38,626 unique Oracle IDs and 78,949
-ruling rows. All rows were parsed, Oracle IDs were unique, and every ruling
-foreign key resolved. See `card-data.md` for the exact scope of “every card.”
+The pinned card source contains 39,415 unique Oracle IDs, and the rulings
+snapshot of 2026-12-24 contains 80,941 rows. All rows were parsed, Oracle IDs
+were unique, and every ruling foreign key resolved. See `card-data.md` for the
+exact scope of “every card.”
 
 Scryfall asks bulk consumers not to crawl individual card endpoints, to send a
 descriptive `User-Agent` and `Accept` header, and to stay below 10 requests per
-second for ordinary API use. The sync script makes one manifest request and two
-bulk downloads.
+second for ordinary API use. The sync script makes one manifest request and one
+download for each bulk file that it refreshes.
 
 ## Networking and security sources
 

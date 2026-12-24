@@ -1,9 +1,9 @@
 {
   "derived": {
     "catalog_summary": {
-      "bytes": 1216,
+      "bytes": 1215,
       "path": "research/catalog-summary.json",
-      "sha256": "bd5956597ce1cd1bfd1a7768b7a9b3ef38286c1398f13bef265f4efcfc911aec"
+      "sha256": "d86843030c17b3af646f6f11bcc2097b97731c18b282a0fd877650822fbf9efd"
     }
   },
   "entries": {
@@ -18,15 +18,15 @@
       "url": "https://media.wizards.com/2026/downloads/MagicCompRules%2020260819.txt"
     },
     "default_cards": {
-      "bytes": 78055140,
+      "bytes": 56277547,
       "description": "A JSON file containing every card object on Scryfall in English or the printed language if the card is only available in one language.",
       "discovery_url": "https://api.scryfall.com/bulk-data",
       "path": "research/snapshots/default-cards.jsonl.gz",
       "publisher": "Scryfall",
-      "sha256": "7f2ad93d97095bb0fc54d6aa3de617e20613e295a11558b9115156299c27706b",
+      "sha256": "ae47b810eade0b18bf3ba4955525e5785f005b1764dddcfefa385515911f74b7",
       "type": "default_cards",
-      "updated_at": "2026-08-27T21:05:41.765+00:00",
-      "url": "https://data.scryfall.io/default-cards/default-cards-20260827210541.jsonl.gz"
+      "updated_at": "2026-12-24T22:06:39.049+00:00",
+      "url": "https://data.scryfall.io/default-cards/default-cards-20261224220639.jsonl.gz"
     },
     "oracle_cards": {
       "bytes": 24531037,
@@ -56,15 +56,15 @@
       "url": "https://github.com/vishvananda/oracle-grammar/releases/download/faces-oracle-20261219100206-s243-g0.27.0-r4/oracle-source.jsonl.gz"
     },
     "rulings": {
-      "bytes": 5366171,
+      "bytes": 5509273,
       "description": "A JSON file containing all Rulings on Scryfall. Each ruling refers to cards via an `oracle_id`.",
       "discovery_url": "https://api.scryfall.com/bulk-data",
       "path": "research/snapshots/rulings.jsonl.gz",
       "publisher": "Scryfall",
-      "sha256": "00a7f89daf9f928a740dd9329b8fcb2269352c3e947cdf8b8fc045c7e4ebec5d",
+      "sha256": "9fbff7c6fd6aa9fc6f38ab3b729c853c21e231df0dd9a6118f47b8101555ac19",
       "type": "rulings",
-      "updated_at": "2026-08-22T21:00:35.673+00:00",
-      "url": "https://data.scryfall.io/rulings/rulings-20260822210035.jsonl.gz"
+      "updated_at": "2026-12-24T22:00:33.106+00:00",
+      "url": "https://data.scryfall.io/rulings/rulings-20261224220033.jsonl.gz"
     },
     "tournament_rules": {
       "bytes": 545753,
@@ -77,7 +77,7 @@
       "url": "https://media.wizards.com/ContentResources/WPN/MTG_MTR_2026_Feb27_EN.pdf"
     }
   },
-  "fetched_at": "2026-08-22T22:56:39+00:00",
+  "fetched_at": "2026-12-24T22:28:13+00:00",
   "schema_version": 2,
   "user_agent": "vizier-research/0.1 (local CCG engine research)"
 }

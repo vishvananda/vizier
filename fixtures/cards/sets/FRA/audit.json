@@ -1,0 +1,4547 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 108,
+    "evidence_manifest": 1
+  },
+  "card_count": 285,
+  "status_counts": {
+    "parsed": 246,
+    "unsupported": 39
+  },
+  "cards": [
+    {
+      "name": "Academic Ascent",
+      "oracle_id": "406e853b-713f-4c89-9efb-aca74a11183f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Aerid Konstrari",
+      "oracle_id": "172a8f58-c420-4497-b962-c5853f923667",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::activated at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtype::heartwood at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Afterthought Sentry",
+      "oracle_id": "f0c533a2-751a-4c5a-8cec-b83da3c8c62f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ajani Resolute",
+      "oracle_id": "0d60c095-4c6c-4618-8ef3-508f3d454efa",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ajani Unrelenting",
+      "oracle_id": "71620e92-45a4-49cb-94d5-348013ecf886",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ajani's Anguish",
+      "oracle_id": "4a37f4a0-2869-4f81-b51b-4c3e7e0e0671",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Apex Witchstalker",
+      "oracle_id": "253d0cf7-65d3-4f13-aaf2-aae5bb60ac46",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Arcane Amphisbaena",
+      "oracle_id": "5c151e3b-fcf2-4adb-a60b-9eff0c360705",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Archive Arbiter",
+      "oracle_id": "36cb3d18-019c-464d-b591-8c87e1b81f31",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Arni, Humble Scribe",
+      "oracle_id": "a680d1ab-99f2-43d0-b289-5fdba4083d03",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Arni, Renowned Champion",
+      "oracle_id": "1a929c4f-ae1f-44d9-a0a7-2ca2dc928dee",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Artifist Acumen",
+      "oracle_id": "129b41cf-8327-42f0-b186-1111b42c08ab",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Avatar of Burgeoning Echoes",
+      "oracle_id": "08e8a63c-9fcc-48cf-a9af-15cbaeec943f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Awaken the Inferno",
+      "oracle_id": "e729fce5-a1cf-4e95-9fd5-fccf4f704d31",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bestial Incursion",
+      "oracle_id": "bc00f29a-e9d2-4b86-bb22-33b686ac4365",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Blazing Crescendo",
+      "oracle_id": "6344c96a-efa5-4125-8219-d333228391cf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Blessed Ghoul",
+      "oracle_id": "fe99d90e-4809-4310-a3f7-ceb540511d55",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bloodline Recollector // Ancestral Craving",
+      "oracle_id": "c8e9a7e1-28ae-40e3-8715-1bb0aa2057c7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bloombrute",
+      "oracle_id": "b7040175-7411-43a8-9b46-dba1d7c2135d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Blossom-Blessed Angel // Seed Suture",
+      "oracle_id": "cd61c26b-8d3c-4730-92f2-0d94d961bafd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Break Under Pressure",
+      "oracle_id": "8dd23c50-cc84-4064-89cd-8d52fbfbd4ab",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Budding Insurgent",
+      "oracle_id": "723669e0-4a04-45ec-8c76-b1a369aa6892",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Campus Crier",
+      "oracle_id": "c1a9d60f-a469-48f9-8f1c-3ca5ae86bd64",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Carnivorous Cultivator // Enroot",
+      "oracle_id": "db655c5a-06f6-42bc-8180-d9ca1c1d939a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cast Away Doubt",
+      "oracle_id": "bcf29dd7-6d5a-4139-958e-7c59434c0770",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Chandra's Emberling",
+      "oracle_id": "d3576617-7867-4c3d-aa31-d6742483465b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Chandra, Chill of Compliance",
+      "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Torch of Defiance",
+      "oracle_id": "12cc800c-c7be-4811-8207-fd01a99cc892",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Charge the Sanctum",
+      "oracle_id": "9d835137-584c-46bd-952e-4b2812bba1a3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Clash of Elements",
+      "oracle_id": "78304a06-4c9a-4cdf-b67f-067d88762381",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "condition::movedtoownerslibrary at abilities[{number}].body.instructions[{number}].condition [engine:record of the cards put into a library]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::eachplayer at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
+          "semantic_fragments": [
+            "ability:activated",
+            "scope:each-player"
+          ],
+          "likely_primitives": [
+            "SelectorKind::PlayersInTurnOrder"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::eachplayer at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
+          "semantic_fragments": [
+            "ability:activated",
+            "scope:each-player"
+          ],
+          "likely_primitives": [
+            "SelectorKind::PlayersInTurnOrder"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Codie, Ravenous Codex",
+      "oracle_id": "a17e414c-8de0-47fd-bcbc-540c7fec7642",
+      "status": "unsupported",
+      "provisional_route": "D",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::state at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "D"
+        }
+      ]
+    },
+    {
+      "name": "Command the Stage",
+      "oracle_id": "13bfc51f-d079-40ef-a4ba-47d06d3150a3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:history of a window other than this turn]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::source at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Compel Brutality",
+      "oracle_id": "3a9059ac-c595-4e71-b704-b04d2d47db70",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Countersculpt",
+      "oracle_id": "fc3353e9-fe24-4ca7-bff8-9da767f2903a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Craftwork Crusher",
+      "oracle_id": "d25284b9-50e4-4dcb-9aaf-6f6478c4a90a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Craterclaw Colossus",
+      "oracle_id": "71355b51-e70e-47b0-8460-933af3567141",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cruel Calculations",
+      "oracle_id": "69b96fe5-9733-4b43-bd66-075742e142d9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cryotheory Adept",
+      "oracle_id": "a9b3ee21-1af1-4e7e-8e48-d7c90d056f5c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Curse-Marred Demon",
+      "oracle_id": "f30a084c-5705-40f5-8e0d-2083d33973c7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Danitha, Spear of Agony",
+      "oracle_id": "4b5c7f11-75f2-4bad-86cd-f0232861f569",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Danitha, Sword of Hope",
+      "oracle_id": "f7b754d3-9863-420d-895d-00e70b8b078a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dark Matter Manipulator",
+      "oracle_id": "6a3862f0-8dfc-4ac9-8eb9-faefcad685d4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Darklight Phoenix",
+      "oracle_id": "e4b51c2d-7e56-435b-89d6-85e33df65879",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dedicated Commons",
+      "oracle_id": "d4e0749a-e179-4c19-8536-bf8f1a198549",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Denzilore Fatehold",
+      "oracle_id": "0f8de7f0-c61d-415d-b4db-4959374343da",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Deserted Beach",
+      "oracle_id": "f0ec8681-da50-466b-8cdd-1dc710deccd9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Desperate Futurescribe",
+      "oracle_id": "83c12f50-e5a1-479d-afab-edb0b40412f2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Diviner of Victory // Unwind History",
+      "oracle_id": "e7b78acd-5288-4528-97a8-a5b43de90bf5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Divining Duelist",
+      "oracle_id": "d0ce03fa-2284-4217-85b2-4db6b8a88c94",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Draconic Visitor",
+      "oracle_id": "6745e850-68f6-480b-a1e0-e06180dde169",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Eardrum Rattler",
+      "oracle_id": "25151d18-8e73-4b0d-a8d2-e5fa291e5729",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Edgar, Ancient Bloodlord",
+      "oracle_id": "cab2bc93-f38b-4301-ac42-05765615586b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Edgar, Moonlit Sovereign",
+      "oracle_id": "1917bda6-c0e1-4c80-8009-74c28cf6b8e9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Emergency Phytomedic // Seed Suture",
+      "oracle_id": "7737ccdc-49f2-463e-8ffd-43ab98d11f45",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Emrakul, the Exigent Doom",
+      "oracle_id": "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Enlightened Confidant",
+      "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Entrust the Spark",
+      "oracle_id": "b796ecc8-a2e8-4ab9-8736-6825b650434d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Essence Burn",
+      "oracle_id": "f1216f36-00fd-4d03-85c1-f4910a02d4d0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Extended Absence",
+      "oracle_id": "973fb1e3-83d5-4763-bea8-799b426a8848",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Extrapolate the Impossible",
+      "oracle_id": "1f47c869-f4a9-43b0-aec0-8da4e3a3fec5",
+      "status": "unsupported",
+      "provisional_route": "E",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose"
+          ],
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards outside the game]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "E"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Eye of Jace",
+      "oracle_id": "c8f802ad-4621-4f71-b52d-fbc55853dc88",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Face Yourself",
+      "oracle_id": "3c0fe71c-bee1-41d3-aeb5-1723028eedde",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fatehold Annex",
+      "oracle_id": "d35876a3-e891-43d3-a50c-69e8469497e0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fatehold Charm",
+      "oracle_id": "313aee0e-4090-4589-b323-a4edbda21c68",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fatehold Chronologist // Peer Review",
+      "oracle_id": "1063822f-47d3-42e9-8a21-f62b12609fe1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fateshaper Aspirant",
+      "oracle_id": "bb3996b6-b68d-4ea1-b3dd-1600f8da2f1c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fblthp, Impossibly Lost",
+      "oracle_id": "17e7212e-69d8-4014-af98-447baed2cae7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "movementdestination::library at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Fblthp, Knows the Way",
+      "oracle_id": "48b891b6-3175-4864-bb98-af131098c557",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Ferocity of the Hunt",
+      "oracle_id": "747a1b36-eb4f-44e6-9e5a-bb1a0259a471",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Flickering Hound",
+      "oracle_id": "162421d2-8761-437f-bed9-578b61c96f1f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Flourishing Grapple",
+      "oracle_id": "6b4f1569-2025-46a8-89ba-79859208b04e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Forest",
+      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Formidable Commons",
+      "oracle_id": "3e51c060-1e86-4a0e-8fee-8b7273161468",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Frostbite Pyromental",
+      "oracle_id": "9a104f73-597b-49e3-8088-13db31f61900",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fulminous Forte",
+      "oracle_id": "2a29d028-d1a4-413f-9c01-d6842294420a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gallia, Tragic Host",
+      "oracle_id": "58285b70-0d13-4723-b5a4-91fb6f9ccf03",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gallia, the Merrymaker",
+      "oracle_id": "87f39199-3e4b-44fa-8406-62019eb43c10",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gardenize",
+      "oracle_id": "e74a2a4c-ca3c-49e8-9b0f-b4d1bb91fb54",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Garruk, Curse Breaker",
+      "oracle_id": "184d4672-05a9-4182-8b3f-3561fb33ed62",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event value]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Garruk, Veiled Butcher",
+      "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Geist of Saint Thalia",
+      "oracle_id": "ef32a4a9-14e2-4738-b4c2-53ce5e1d2a53",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Generous Revival",
+      "oracle_id": "f8601f5f-0f7c-4689-9d15-137f1e82c49c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Germinate Recruits",
+      "oracle_id": "2c3a1313-a66e-4317-9732-e4ff9288b0db",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ghalta the Immovable",
+      "oracle_id": "0d496c6e-8f7b-420f-9197-dacd2feb528f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ghalta the Unstoppable",
+      "oracle_id": "8e5ea773-a60b-4502-9db5-ce93fa61cc89",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gideon the Oathless",
+      "oracle_id": "7afa530f-ea51-4bee-af3b-59b83ea5cb25",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "eventspec::anyof at abilities[{number}].event [engine:the activating player beside other events]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Gideon's Memorial",
+      "oracle_id": "c8f08704-7330-4fa9-b456-2e96aa252a2c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Graft Surgeon",
+      "oracle_id": "fe7938ce-6289-4bf8-a8f5-85ecccbb7f86",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Greenhouse Propagator",
+      "oracle_id": "b6b77cb9-49a5-4d1a-ae2d-02ae176dc1fa",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Grim Repriser",
+      "oracle_id": "e853e2fb-f90d-4934-aa70-c8d3cdf12e56",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "activationlimits at abilities[{number}].ability.ability.limits [engine:activation condition of this form]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerset::opponentsof at abilities[{number}].ability.ability.limits.condition.left.event [engine:several players for this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Guiding Hydra",
+      "oracle_id": "24f1445c-16c9-45c0-be56-0266e6c78cdb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hall of Echoes",
+      "oracle_id": "dc0a51d4-5b7e-4987-b1fe-349fd118a625",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::legendruleexempt at abilities[{number}].body.instructions[{number}].operation.changes [engine:legend rule exemption]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hallway Heckler // Vicious Verse",
+      "oracle_id": "d1af8018-35b5-4b6f-93c8-1ed6bd8c92b1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hapatra, the Desert Fang",
+      "oracle_id": "6894345f-52a6-46e4-b278-0783087daee1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hapatra, the Desert Frost",
+      "oracle_id": "ac0f161a-e5ec-4a95-9f37-305bdf1ac900",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Haunted Ridge",
+      "oracle_id": "e2a37967-4212-4553-9f77-bcb613405807",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Heartstring Puller",
+      "oracle_id": "2cdcf65c-03d2-416f-8a3f-0322f75e8595",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Heartwood Crafter // Soul Tether",
+      "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hexhaven Battalion",
+      "oracle_id": "158823ed-6015-437a-82b0-8dadb1e9aab2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hexhaven Dueling Arena",
+      "oracle_id": "2cc075da-f79b-4050-84eb-2c1b9a30260c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hexhaven Invigorator",
+      "oracle_id": "12d617b1-c95b-4b1c-a586-ccfdf5898b03",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hungering Puppetbeast",
+      "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hunter's Axe",
+      "oracle_id": "d7d59fef-1401-464b-b1bb-ee5da92cde51",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Icy Reception",
+      "oracle_id": "612c7807-be70-4e2f-afd2-3d3c03eddbbe",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Identity Echo",
+      "oracle_id": "4dbf8c43-d7c5-4037-875e-6accd87aaf6f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Infinite Coursework",
+      "oracle_id": "666b34b5-a0c2-43e3-befd-7c3979313682",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ingris Stingerquill",
+      "oracle_id": "bda098cb-31ec-41a1-a9d7-122877cc69d2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Innovative Commons",
+      "oracle_id": "6812e4d3-0034-4fc8-9ee9-520f76a0ea94",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Inspired Tethermage",
+      "oracle_id": "80c2784b-f27d-4a51-9380-171eb32b961d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Island",
+      "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Jace's Machinations",
+      "oracle_id": "89bd056d-8f5b-4d0e-b80a-58a984e21100",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Jace, Reality Sculptor",
+      "oracle_id": "bf0e9e00-fba5-448a-9052-ae730aea4bf8",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "activationlimits at abilities[{number}] [engine:limit on loyalty abilities]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::difference at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Jiang Yanggu, Alone",
+      "oracle_id": "fa8b3557-b35a-4a68-ab85-cf09683f3bc5",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "condition::objectmatches at abilities[{number}].event.defenders [engine:operand that a condition program does not take]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event in this frame]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Jiang Yanggu, Never Alone",
+      "oracle_id": "4ba661d7-1cb8-4fec-bfaa-5f2797235fcf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Karn, Argent Defender",
+      "oracle_id": "aecc621f-67da-41a7-9d47-05ded302ae35",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Karn, Gilded Guardian",
+      "oracle_id": "20b90a18-ff62-4995-b0d6-fbef44dca357",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Keeper of the Quiet Hour",
+      "oracle_id": "ecdfee75-15fd-41ea-89d4-4bfc1fa4d032",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kindred Judgment",
+      "oracle_id": "b5dce42a-a769-4d7d-b29e-8722f79d4092",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kiora of Fire and Ashes",
+      "oracle_id": "02b41d0e-82e7-4307-8cc4-8175ff78ea1f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kiora of Salt and Sand",
+      "oracle_id": "e70bb7f8-8098-49c5-929c-68f63cd821c5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Konstrari Annex",
+      "oracle_id": "31ea4f3f-392a-4319-a95b-eb28790a80e6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Konstrari Charm",
+      "oracle_id": "40961b23-b153-434a-aeb9-b9c2ff613dcb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Konstrari Improviser // Soul Tether",
+      "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Koth of the Homestead",
+      "oracle_id": "567aeb60-a441-41b1-98f4-54510d299317",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Koth, the Geomancer",
+      "oracle_id": "3b17da84-ae4d-4fc1-a327-85e54e6156c6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kwia Vigorbloom",
+      "oracle_id": "07a28621-e617-46b0-af3e-2efb03b5056a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Last Gasp",
+      "oracle_id": "a82c3860-4dd6-4ffd-aa8f-ab8df687db6c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lich's Relic",
+      "oracle_id": "0540eaca-0e03-4831-955a-192ae2b87d35",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Liliana the Faultless",
+      "oracle_id": "22c2e66d-a2a1-46db-a70a-dff5ad5d6c14",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Liliana the Repentant",
+      "oracle_id": "5eb4403f-f199-4f75-a7c6-e76783f9b07d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Living Library",
+      "oracle_id": "81f022a7-fd19-4340-b8a0-6b11ab3e9d91",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Loot, the Anomaly",
+      "oracle_id": "e0142e7d-7b0b-4290-a56c-5fa950fdccf8",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::unique at abilities[{number}].then[{number}].changes[{number}].rule [engine:combat damage of a negative power]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:damage",
+            "proposal:damage"
+          ],
+          "likely_primitives": [
+            "EffectPrimitive::DealDamage",
+            "ProposalKind::Damage"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Loot, the Nexus",
+      "oracle_id": "a99ce9db-9b7d-45a0-bee7-0875fc62ca48",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Loyal Tutor",
+      "oracle_id": "7e52f151-d1f6-4fcb-9b21-1baecae27da6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lyra, Archangel of Dawn",
+      "oracle_id": "0fca3328-484f-4050-925e-91840710b5d6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lyra, Tolarian Archangel",
+      "oracle_id": "d9060fff-0b65-4b3d-930d-6e36315b802c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mabel, Bitter Recluse",
+      "oracle_id": "36924990-8e3a-434e-bcd1-f03603cb350d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mabel, Valley Hero",
+      "oracle_id": "ab56f7cf-9538-45b5-a657-1e2ebef1e92b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Marwyn, the Clearcutter",
+      "oracle_id": "aff4e43d-cafa-47de-8e39-011f9254a26a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Marwyn, the Preserver",
+      "oracle_id": "eb03f6c1-c94f-4f09-b2e9-a55ce5533653",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Massacre Girl, Most Wanted",
+      "oracle_id": "81f35914-73bf-429f-ba20-32e23ac30159",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Master of Barbs",
+      "oracle_id": "e8c36337-135c-460d-a1da-cc01743dda71",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Medic's Kitesail",
+      "oracle_id": "eacfe895-5106-437c-b8c1-2ff03c107744",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Memory Trap",
+      "oracle_id": "70616a8c-9b6c-408e-8f3e-2c348ec136d8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Meticulous Commons",
+      "oracle_id": "7fdd471f-ec95-4aa7-8f8a-ad8946de5ab4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mind Meanderer",
+      "oracle_id": "18d1765b-3b60-4dda-93a6-d02a4e53f185",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mindseeker Oculus",
+      "oracle_id": "aa9547b3-e4e4-4557-9dd1-3aa9a7cb9937",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mountain",
+      "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Multiply by Zero",
+      "oracle_id": "d940611f-f84d-43fa-82d6-eecb4fb54164",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Murmuring Volume",
+      "oracle_id": "4baa7847-dfcc-4aa3-aa64-2deeaa3f013b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "No Admittance",
+      "oracle_id": "d53ae01b-87e1-48e1-9fc3-23a734ce6622",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Null Summoner",
+      "oracle_id": "56c412be-daab-4461-931f-1e2ea8ecd75d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.then[{number}].changes[{number}] [engine:permission for this set of cards]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Omnipresence",
+      "oracle_id": "8dad1fa8-3533-4e3c-b9b3-fcd57b20a33d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Overgrown Farmland",
+      "oracle_id": "709d2f10-1585-48c3-9058-ddd5f62f0452",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Overwrite the Multiverse",
+      "oracle_id": "d0372cde-bf30-4a1b-93bb-9ff4ac1c116d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Paradox Shaper // Omit Variables",
+      "oracle_id": "511951ed-fbff-4e44-9429-27f237496672",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Perfected Theory",
+      "oracle_id": "d824a319-fa74-42e4-9cbe-dba1576d6bad",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pia, Aether Ascetic",
+      "oracle_id": "6519dc16-4960-4220-aaa8-7e4279743714",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pia, Determined Rebuilder",
+      "oracle_id": "a49c0c64-ea87-44f4-9acf-e7181962aeb2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Plains",
+      "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Plan for All Outcomes",
+      "oracle_id": "7fd2cac5-cd29-4a47-9e89-9c6be39a0b67",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pompous Battlemage // Improvised Act",
+      "oracle_id": "33e3793c-098f-4897-88f3-9f9ce9081e0f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Precise Redaction",
+      "oracle_id": "c251b676-0e98-4047-bed1-d72c83aa8da0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Predictive Preparations",
+      "oracle_id": "d06a5642-861b-4b0d-9ea5-07046b7e1d37",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Primal Witchstalker",
+      "oracle_id": "c21fafaf-4510-4752-a501-606ae68e6699",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Proctor of Potential",
+      "oracle_id": "c612ba0a-5134-45fa-a762-f4621bda4f83",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Proft, Consulting Detective",
+      "oracle_id": "45473bdb-b96f-4213-a46d-b2dbdf6b5e56",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Proft, Sinister Mastermind",
+      "oracle_id": "a350856c-87f2-4605-999f-4e26aa362a55",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Prophesied End",
+      "oracle_id": "45f4d057-5134-40a2-9590-ddba73a65582",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Protege's Awakening",
+      "oracle_id": "07617648-6490-4719-acec-7705671f7e01",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Prudent Fateseer // Peer Review",
+      "oracle_id": "63f67baa-3f37-41b8-9ee6-3c37f828917d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Puppet Crafting",
+      "oracle_id": "d13c111a-ebfc-48ac-b734-f203c7c29d21",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pyre Rhymer // Molten Tide",
+      "oracle_id": "8940f503-fc6d-4fae-be74-22c660cae1a7",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Rampart Hunter",
+      "oracle_id": "0867755a-9fb9-42ad-897e-6206fbfbc1f8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rank Rat",
+      "oracle_id": "64e7ef06-ba30-4b19-9d44-ca77944cc930",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Recursive Recruitment",
+      "oracle_id": "b73e35b0-b8c9-471a-bdff-f7dc8f453d7a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Refute Destiny",
+      "oracle_id": "2a18b3f0-8a78-46d8-b60f-3cd634062f1b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Repurposed Enforcer",
+      "oracle_id": "b775a404-ec0a-47ff-bb9d-eae2273d945b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rescue Girl, First Responder",
+      "oracle_id": "df6fc0b4-333b-4f6c-804c-ba6c8e29c88e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Restore with Empathy",
+      "oracle_id": "cb1e697f-6689-4f0b-8725-61d51432b8dd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Return to the Light Realms",
+      "oracle_id": "217e76ca-ea94-417c-b5b0-82e2302eeee8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rewrite Regrets",
+      "oracle_id": "42565432-3a17-4274-87fc-016ab900e313",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rise of the Deathbringer",
+      "oracle_id": "57ea9f63-8267-4303-a3dd-9ded220294dc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rockfall Vale",
+      "oracle_id": "185c70c1-8403-4ae5-b45d-3679d4ee092a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Roiling Canopy",
+      "oracle_id": "c6e87760-4cd0-4281-82d4-7a377ea960ad",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Room of Refuge",
+      "oracle_id": "27d5b2eb-94fe-45fb-806c-354044de7ba5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ruric Thar, Biomagus",
+      "oracle_id": "873fa095-5662-407a-bd24-9a1c4712a428",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ruric Thar, Magecrusher",
+      "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Saheeli, Consul of Oversight",
+      "oracle_id": "dfa95c0e-393d-4b22-9de3-45a7efc0ba14",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Saheeli, Jewel of Avishkar",
+      "oracle_id": "83705258-1f42-41db-a32e-de99ffd759eb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Samut, Hazoret's Champion",
+      "oracle_id": "add02a36-8811-438b-a8e1-f5c8a8146b4e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Samut, Tyrant of Naktamun",
+      "oracle_id": "a275f7ac-7dae-4422-875a-f34f24b6f28a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sanctum Lurker",
+      "oracle_id": "3ebd64d2-c178-45a2-a51f-9869754baa0f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:planeswalker that stays with zero loyalty]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Screeching Soulbreaker",
+      "oracle_id": "47e33aa1-2f54-471c-a484-de13bcd2dceb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Seasoned Cryomancer",
+      "oracle_id": "c3936db3-d3b6-4a92-9773-6f3c52dc419d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Semester Foreseer // Peer Review",
+      "oracle_id": "21b8d59f-a90d-44ff-a2e3-9f439ac3e14a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Shatterwing Pegasus",
+      "oracle_id": "7d6641e7-4d14-4a06-b588-0c752af529bd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Shipwreck Marsh",
+      "oracle_id": "5f42b67f-87fd-4f98-a0e8-0c8313f4bbc8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Silence the Echo",
+      "oracle_id": "43654381-c55c-4d6d-abfd-12932ceb5a4a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Simulacrum Shaper",
+      "oracle_id": "9e45e2da-7064-4ec0-8d09-55fc7d1aeaa8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Skilled Battlecarver",
+      "oracle_id": "4fc7c7a0-bfff-4833-a0d0-a38dc29e9dfb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Solarium Sentry",
+      "oracle_id": "afddba56-f9a0-4917-8167-c9fd17ca9954",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Solitary Cell",
+      "oracle_id": "66a22b35-3dc0-4a74-8474-e73293403de6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Solve for Disappointment",
+      "oracle_id": "3241a3f5-7ae5-4497-9dd2-a55f3370a055",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Something Worth Saving",
+      "oracle_id": "46cf0e3e-3c3e-4eb8-a71a-4b4b87744ced",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sphinx of False Conclusions",
+      "oracle_id": "9f004382-c57b-4fde-af97-0c85516c3cf4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sphinx's Approach",
+      "oracle_id": "48b1ac27-430f-4fd9-a71b-6ad125c57fe3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Stingcaster Mage",
+      "oracle_id": "056b651e-e0e2-4333-9235-d1ffe8fcca29",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stingerquill Annex",
+      "oracle_id": "26e20ae5-4059-4d63-9db5-6e12421d1aba",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stingerquill Charm",
+      "oracle_id": "987aadac-d6a6-4e50-9468-9e8e53cc5529",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stingerquill Voxmancer // Vicious Verse",
+      "oracle_id": "e8f755f7-ec93-4d2e-bffc-c719984fa13d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stinging Vitriol",
+      "oracle_id": "624cf822-0b4e-4f0c-9893-a53cb094f616",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sureshot Sower",
+      "oracle_id": "5bbc9d7d-91bd-4a58-8d19-f7be650720b7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Surgical Precision",
+      "oracle_id": "0caccec3-4942-499a-9434-0c94389afcf8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Surveillance Phantasm",
+      "oracle_id": "b97648b7-ae98-45c9-8f0f-a52d6faf2d2d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Swamp",
+      "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tam's Resistance",
+      "oracle_id": "7500b7dc-588d-46bd-acc5-885dcd464668",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tam, the Possibility",
+      "oracle_id": "c92c7744-0c92-4a36-9ada-4ffca812009e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed repetition of a decision]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tarmogoyf",
+      "oracle_id": "45900b2f-f6a9-4c42-9642-008f3c1cf6dd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tenured Tethermage",
+      "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Terminal Criticism",
+      "oracle_id": "213b0814-f768-4408-9cb7-6f5960bcbb7a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tether Technician",
+      "oracle_id": "a9d0657f-2c5e-4b6f-b8ae-d657cc0f7aef",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tethermage's Advantage",
+      "oracle_id": "b4f89885-eeb9-46c7-9820-9758b624ca24",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tetsuko Umezawa, Fugitive",
+      "oracle_id": "ceeeacbc-01b0-4421-aaca-2ce6cdbe45d7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tetsuko Umezawa, Pursuer",
+      "oracle_id": "708d4567-a5a3-437f-bae4-ae10f1537aa9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Teyo, Diamondblade Mage",
+      "oracle_id": "a3bfbe1a-7831-45bd-9e42-790c28f6054c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Teyo, Lightshield Expert",
+      "oracle_id": "77a9fac6-3c26-4456-9e0b-f5839a3dcae2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Thalia, the Survivor",
+      "oracle_id": "55ef129e-698e-424f-be3c-3fbba6c2cc3e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Echoverse Fulcrum",
+      "oracle_id": "c04197ad-d2f3-499f-b863-bed0c869519c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Theorist, Jace Beleren",
+      "oracle_id": "89a6e876-0b00-4671-9652-766fd7ef9bf2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Theoretical Necromancer",
+      "oracle_id": "6c5ed756-b999-49f7-9a52-fb8196202f0f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Theorist's Proxy",
+      "oracle_id": "0089acfe-da66-4dd7-b1e5-4d7407f58257",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Theorist's Sanctum",
+      "oracle_id": "37513bd8-7303-4ac6-a7a7-224184faf758",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Theorix Annex",
+      "oracle_id": "00ad5200-5179-4d1b-8bb3-a09e1b31be58",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Theorix Charm",
+      "oracle_id": "cf527bbd-e898-4aa9-909d-daec2f4b62ad",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Theorix Metamage // Omit Variables",
+      "oracle_id": "92a0aa44-0ef7-4e6f-8288-7c33067c5fd1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tinybones, Pocket Nuisance",
+      "oracle_id": "97dcf9fb-3f2f-4aa6-959a-e3c4889c1673",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Titanbones, Towering Heart",
+      "oracle_id": "510bccb1-61cd-49f1-a54a-80352653d1e3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tomik, Izzet Sparkmage",
+      "oracle_id": "16604fee-cd8d-41e4-8269-3c7ff756613d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tomik, Orzhov Lawmage",
+      "oracle_id": "7a501f7e-eec8-45f7-9ac3-483fd8f5ca5e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Transformative Commons",
+      "oracle_id": "8ec56e2a-380f-4de7-9fb7-52de803008fc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Traxos, Academy Guardian",
+      "oracle_id": "7b9a574f-6d56-421b-8fbd-94da1e6e3ce1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Traxos, Scourge Eternal",
+      "oracle_id": "acf4abde-4034-4fcf-b531-78c935aecd8c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Twinned Vision",
+      "oracle_id": "fa1cc78f-26bc-4d5d-973b-7cb7d7490973",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Twisted Fates",
+      "oracle_id": "3ce30a19-e716-478f-be89-e2d95753cfed",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Uldaros Theorix",
+      "oracle_id": "020d561b-2e5d-439e-9e6a-318d23e73542",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operand::term at abilities[{number}].ability.body.instructions[{number}].body [engine:offer of a card group with its own limit]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Undulating Witness",
+      "oracle_id": "77b684b8-227b-40de-80b4-15d0e70914f4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Unflinching Hortimancer",
+      "oracle_id": "7cd0bd74-2463-4e9d-9802-69ac4ef6d543",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Unsummon",
+      "oracle_id": "837182db-1bf3-4a2c-bd01-1af9d9873561",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Variable Chaser // Arc of Fortune",
+      "oracle_id": "67c603cc-ad66-4a1c-8386-5901c9c01bfb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Verdant Kraken",
+      "oracle_id": "83c61083-b357-4775-a855-5a9013cc2bdf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vigorbloom Annex",
+      "oracle_id": "fcb35d42-bcd2-427c-9640-ff3602b79912",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vigorbloom Charm",
+      "oracle_id": "826f17d1-3806-4579-8b1b-2082b7b03d69",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vigorbloom Vanguard // Seed Suture",
+      "oracle_id": "bd416426-d037-45e3-9647-816bf982cbea",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vindictive Triumph",
+      "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Vinelasher Adept",
+      "oracle_id": "b5918fb0-c33f-4e33-ac6d-8f94723d4296",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Violent Echoes",
+      "oracle_id": "e8ecec61-cc47-4051-a599-0e7470764488",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Void Extrapolator // Omit Variables",
+      "oracle_id": "517f84b5-cf99-410d-96ea-910740231dac",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vraska's Final Mercy",
+      "oracle_id": "7799413d-e313-4a05-ad28-f4c926c26d28",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vraska, Soul of Stone",
+      "oracle_id": "cad63b31-667b-4518-bc49-be4ffb82bc63",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vraska, the Cutting Glare",
+      "oracle_id": "580de511-863c-4b7a-9d2e-fcdf6e12d54b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Warrior's Blades",
+      "oracle_id": "f47419a5-b975-4934-a987-ea064a0c7c1a",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::countcounters at abilities[{number}].limits.modifiers.amount [engine:counters of a target that is no permanent]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Way of the Cryomancer",
+      "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createtrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:granted created trigger]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Way of the Deathbringer",
+      "oracle_id": "54775625-bf44-4035-969e-7e70578c8b98",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Way of the Healer",
+      "oracle_id": "cb27dc83-85ee-4f54-b032-41cd1806d3ac",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Way of the Mentor",
+      "oracle_id": "ce924285-f4c5-44e6-909b-f5f7d302ebaf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Way of the Mind Sculptor",
+      "oracle_id": "94be2e86-ba0e-4b8d-9b9c-114adacb26db",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Way of the Necromancer",
+      "oracle_id": "f3087daa-d2ff-4227-abff-3398da6297af",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Way of the Paradox",
+      "oracle_id": "76771cd1-6b74-49bb-9421-8845fe344567",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Way of the Pyromancer",
+      "oracle_id": "68d3f547-674a-4d8a-b02f-01bc2f161916",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Way of the Warlord",
+      "oracle_id": "10721d62-dc68-43b4-bfa2-dcb8cf8ea980",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Way of the Wildspeaker",
+      "oracle_id": "501580b9-692c-4804-be34-012a25ba8adf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Whiplash Wordsmith // Vicious Verse",
+      "oracle_id": "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerset::opponentsof at abilities[{number}].condition.left.event [engine:several players for this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Winter, Team Player",
+      "oracle_id": "254f133a-eee5-48b9-b19f-110555e49300",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Winter, Tormented Loner",
+      "oracle_id": "84eaac2e-74ce-4a16-9faa-409df7c58eb3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Woodwork Prodigy // Soul Tether",
+      "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Wrath of the Bloodmane",
+      "oracle_id": "c1994d6a-984d-4b75-9198-1f1822eab6eb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Wrecking Gecko",
+      "oracle_id": "4a9e0294-c967-4e90-b776-6d3195034a23",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Yargle, Glutton of Urborg",
+      "oracle_id": "ed66cd31-958f-4b28-82a3-e04acc819afc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Yargle, Goliath of Otaria",
+      "oracle_id": "014d0bcd-b80f-4c43-8f00-f4c31e8f3370",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Yoshimaru, Beloved Companion",
+      "oracle_id": "c00a0be5-d9a9-4263-a87e-7bf2d128ab3a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Yoshimaru, Scrappy Stray",
+      "oracle_id": "c87da757-3daa-4874-a1e4-be0aa2adcb28",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Your Fate Ends Here",
+      "oracle_id": "28a362c2-0c99-48e0-b9cb-485a6c1f350b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Yuriko, Blade of the Mighty",
+      "oracle_id": "f89b0143-4b19-4ab1-a96b-356b21e435ef",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "condition::objectmatches at abilities[{number}].event.defenders [engine:operand that a condition program does not take]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Yuriko, Hope from the Shadows",
+      "oracle_id": "983f4fde-ab04-44f0-a294-c3b472de0b19",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Samut, Tyrant of Naktamun",
+          "oracle_id": "a275f7ac-7dae-4422-875a-f34f24b6f28a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Samut, Tyrant of Naktamun",
+          "oracle_id": "a275f7ac-7dae-4422-875a-f34f24b6f28a"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Way of the Mind Sculptor",
+          "oracle_id": "94be2e86-ba0e-4b8d-9b9c-114adacb26db"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Way of the Mind Sculptor",
+          "oracle_id": "94be2e86-ba0e-4b8d-9b9c-114adacb26db"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::countcounters at abilities[{number}].limits.modifiers.amount [engine:counters of a target that is no permanent]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Warrior's Blades",
+          "oracle_id": "f47419a5-b975-4934-a987-ea064a0c7c1a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Warrior's Blades",
+          "oracle_id": "f47419a5-b975-4934-a987-ea064a0c7c1a"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed repetition of a decision]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tam, the Possibility",
+          "oracle_id": "c92c7744-0c92-4a36-9ada-4ffca812009e"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tam, the Possibility",
+          "oracle_id": "c92c7744-0c92-4a36-9ada-4ffca812009e"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Theorist's Sanctum",
+          "oracle_id": "37513bd8-7303-4ac6-a7a7-224184faf758"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Theorist's Sanctum",
+          "oracle_id": "37513bd8-7303-4ac6-a7a7-224184faf758"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "movementdestination::library at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Fblthp, Impossibly Lost",
+          "oracle_id": "17e7212e-69d8-4014-af98-447baed2cae7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Fblthp, Impossibly Lost",
+          "oracle_id": "17e7212e-69d8-4014-af98-447baed2cae7"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Omnipresence",
+          "oracle_id": "8dad1fa8-3533-4e3c-b9b3-fcd57b20a33d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Omnipresence",
+          "oracle_id": "8dad1fa8-3533-4e3c-b9b3-fcd57b20a33d"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ruric Thar, Magecrusher",
+          "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ruric Thar, Magecrusher",
+          "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Vindictive Triumph",
+          "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Vindictive Triumph",
+          "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Garruk, Veiled Butcher",
+          "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Garruk, Veiled Butcher",
+          "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operand::term at abilities[{number}].ability.body.instructions[{number}].body [engine:offer of a card group with its own limit]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Uldaros Theorix",
+          "oracle_id": "020d561b-2e5d-439e-9e6a-318d23e73542"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Uldaros Theorix",
+          "oracle_id": "020d561b-2e5d-439e-9e6a-318d23e73542"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event value]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Garruk, Curse Breaker",
+          "oracle_id": "184d4672-05a9-4182-8b3f-3561fb33ed62"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Garruk, Curse Breaker",
+          "oracle_id": "184d4672-05a9-4182-8b3f-3561fb33ed62"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Pyre Rhymer // Molten Tide",
+          "oracle_id": "8940f503-fc6d-4fae-be74-22c660cae1a7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Pyre Rhymer // Molten Tide",
+          "oracle_id": "8940f503-fc6d-4fae-be74-22c660cae1a7"
+        }
+      ]
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:granted created trigger]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Way of the Cryomancer",
+          "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Way of the Cryomancer",
+          "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009"
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Sphinx's Approach",
+          "oracle_id": "48b1ac27-430f-4fd9-a71b-6ad125c57fe3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Sphinx's Approach",
+          "oracle_id": "48b1ac27-430f-4fd9-a71b-6ad125c57fe3"
+        }
+      ]
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.then[{number}].changes[{number}] [engine:permission for this set of cards]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Null Summoner",
+          "oracle_id": "56c412be-daab-4461-931f-1e2ea8ecd75d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Null Summoner",
+          "oracle_id": "56c412be-daab-4461-931f-1e2ea8ecd75d"
+        }
+      ]
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::opponentsof at abilities[{number}].condition.left.event [engine:several players for this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Whiplash Wordsmith // Vicious Verse",
+          "oracle_id": "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Whiplash Wordsmith // Vicious Verse",
+          "oracle_id": "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94"
+        }
+      ]
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::legendruleexempt at abilities[{number}].body.instructions[{number}].operation.changes [engine:legend rule exemption]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Hall of Echoes",
+          "oracle_id": "dc0a51d4-5b7e-4987-b1fe-349fd118a625"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Hall of Echoes",
+          "oracle_id": "dc0a51d4-5b7e-4987-b1fe-349fd118a625"
+        }
+      ]
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:planeswalker that stays with zero loyalty]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Sanctum Lurker",
+          "oracle_id": "3ebd64d2-c178-45a2-a51f-9869754baa0f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Sanctum Lurker",
+          "oracle_id": "3ebd64d2-c178-45a2-a51f-9869754baa0f"
+        }
+      ]
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::unique at abilities[{number}].then[{number}].changes[{number}].rule [engine:combat damage of a negative power]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Loot, the Anomaly",
+          "oracle_id": "e0142e7d-7b0b-4290-a56c-5fa950fdccf8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Loot, the Anomaly",
+          "oracle_id": "e0142e7d-7b0b-4290-a56c-5fa950fdccf8"
+        }
+      ]
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 5,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 495,
+      "blocked_cards": [
+        {
+          "name": "Aerid Konstrari",
+          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
+        },
+        {
+          "name": "Heartwood Crafter // Soul Tether",
+          "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f"
+        },
+        {
+          "name": "Hungering Puppetbeast",
+          "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18"
+        },
+        {
+          "name": "Konstrari Improviser // Soul Tether",
+          "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937"
+        },
+        {
+          "name": "Woodwork Prodigy // Soul Tether",
+          "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 22,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 5,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 495,
+      "blocked_cards": [
+        {
+          "name": "Aerid Konstrari",
+          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
+        },
+        {
+          "name": "Heartwood Crafter // Soul Tether",
+          "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f"
+        },
+        {
+          "name": "Hungering Puppetbeast",
+          "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18"
+        },
+        {
+          "name": "Konstrari Improviser // Soul Tether",
+          "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937"
+        },
+        {
+          "name": "Woodwork Prodigy // Soul Tether",
+          "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 23,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 3,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 295,
+      "blocked_cards": [
+        {
+          "name": "Chandra, Chill of Compliance",
+          "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c"
+        },
+        {
+          "name": "Enlightened Confidant",
+          "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5"
+        },
+        {
+          "name": "Fblthp, Knows the Way",
+          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 24,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::objectmatches at abilities[{number}].event.defenders [engine:operand that a condition program does not take]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 195,
+      "blocked_cards": [
+        {
+          "name": "Jiang Yanggu, Alone",
+          "oracle_id": "fa8b3557-b35a-4a68-ab85-cf09683f3bc5"
+        },
+        {
+          "name": "Yuriko, Blade of the Mighty",
+          "oracle_id": "f89b0143-4b19-4ab1-a96b-356b21e435ef"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 195,
+      "blocked_cards": [
+        {
+          "name": "Chandra, Chill of Compliance",
+          "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c"
+        },
+        {
+          "name": "Enlightened Confidant",
+          "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 26,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tenured Tethermage",
+          "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 27,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::activated at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Aerid Konstrari",
+          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 28,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "activationlimits at abilities[{number}] [engine:limit on loyalty abilities]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Jace, Reality Sculptor",
+          "oracle_id": "bf0e9e00-fba5-448a-9052-ae730aea4bf8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 29,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "activationlimits at abilities[{number}].ability.ability.limits [engine:activation condition of this form]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Grim Repriser",
+          "oracle_id": "e853e2fb-f90d-4934-aa70-c8d3cdf12e56"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 30,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::movedtoownerslibrary at abilities[{number}].body.instructions[{number}].condition [engine:record of the cards put into a library]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Clash of Elements",
+          "oracle_id": "78304a06-4c9a-4cdf-b67f-067d88762381"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 31,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Emrakul, the Exigent Doom",
+          "oracle_id": "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 32,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::anyof at abilities[{number}].event [engine:the activating player beside other events]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Gideon the Oathless",
+          "oracle_id": "7afa530f-ea51-4bee-af3b-59b83ea5cb25"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 33,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:history of a window other than this turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Command the Stage",
+          "oracle_id": "13bfc51f-d079-40ef-a4ba-47d06d3150a3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 34,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::state at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Codie, Ravenous Codex",
+          "oracle_id": "a17e414c-8de0-47fd-bcbc-540c7fec7642"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 35,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "D",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Codie, Ravenous Codex",
+          "oracle_id": "a17e414c-8de0-47fd-bcbc-540c7fec7642"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 36,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Yuriko, Blade of the Mighty",
+          "oracle_id": "f89b0143-4b19-4ab1-a96b-356b21e435ef"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 37,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event in this frame]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Jiang Yanggu, Alone",
+          "oracle_id": "fa8b3557-b35a-4a68-ab85-cf09683f3bc5"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 38,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Command the Stage",
+          "oracle_id": "13bfc51f-d079-40ef-a4ba-47d06d3150a3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 39,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Jace, Reality Sculptor",
+          "oracle_id": "bf0e9e00-fba5-448a-9052-ae730aea4bf8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 40,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Extrapolate the Impossible",
+          "oracle_id": "1f47c869-f4a9-43b0-aec0-8da4e3a3fec5"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 41,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards outside the game]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "E",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Extrapolate the Impossible",
+          "oracle_id": "1f47c869-f4a9-43b0-aec0-8da4e3a3fec5"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 42,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Extrapolate the Impossible",
+          "oracle_id": "1f47c869-f4a9-43b0-aec0-8da4e3a3fec5"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 43,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
+      "semantic_fragments": [
+        "ability:activated",
+        "scope:each-player"
+      ],
+      "likely_primitives": [
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Clash of Elements",
+          "oracle_id": "78304a06-4c9a-4cdf-b67f-067d88762381"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 44,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
+      "semantic_fragments": [
+        "ability:activated",
+        "scope:each-player"
+      ],
+      "likely_primitives": [
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Clash of Elements",
+          "oracle_id": "78304a06-4c9a-4cdf-b67f-067d88762381"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 45,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Extrapolate the Impossible",
+          "oracle_id": "1f47c869-f4a9-43b0-aec0-8da4e3a3fec5"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 46,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Fblthp, Knows the Way",
+          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 47,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Gideon the Oathless",
+          "oracle_id": "7afa530f-ea51-4bee-af3b-59b83ea5cb25"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 48,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Emrakul, the Exigent Doom",
+          "oracle_id": "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 49,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::opponentsof at abilities[{number}].ability.ability.limits.condition.left.event [engine:several players for this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Grim Repriser",
+          "oracle_id": "e853e2fb-f90d-4934-aa70-c8d3cdf12e56"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 50,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Fblthp, Knows the Way",
+          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 51,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tenured Tethermage",
+          "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 52,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "subtype::heartwood at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Aerid Konstrari",
+          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "ability_clauses": [
+        "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+        "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+        "ability::activated at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
+        "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
+        "activationlimits at abilities[{number}] [engine:limit on loyalty abilities]",
+        "activationlimits at abilities[{number}].ability.ability.limits [engine:activation condition of this form]",
+        "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
+        "condition::movedtoownerslibrary at abilities[{number}].body.instructions[{number}].condition [engine:record of the cards put into a library]",
+        "condition::objectmatches at abilities[{number}].event.defenders [engine:operand that a condition program does not take]",
+        "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
+        "eventspec::anyof at abilities[{number}].event [engine:the activating player beside other events]",
+        "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed repetition of a decision]",
+        "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:history of a window other than this turn]",
+        "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
+        "movementdestination::library at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
+        "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
+        "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
+        "objectfilter::state at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
+        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
+        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
+        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event in this frame]",
+        "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
+        "objectref::source at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
+        "objectset::difference at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
+        "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards outside the game]",
+        "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "operand::term at abilities[{number}].ability.body.instructions[{number}].body [engine:offer of a card group with its own limit]",
+        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
+        "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+        "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
+        "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
+        "playerrule::playpermission at abilities[{number}].ability.then[{number}].changes[{number}] [engine:permission for this set of cards]",
+        "playerset::opponentsof at abilities[{number}].ability.ability.limits.condition.left.event [engine:several players for this instruction]",
+        "playerset::opponentsof at abilities[{number}].condition.left.event [engine:several players for this instruction]",
+        "rulechange::legendruleexempt at abilities[{number}].body.instructions[{number}].operation.changes [engine:legend rule exemption]",
+        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:planeswalker that stays with zero loyalty]",
+        "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
+        "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+        "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
+        "subtype::heartwood at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "E",
+      "blocked_count": 34,
+      "complete_unlock_count": 32,
+      "score": 35444,
+      "blocked_cards": [
+        {
+          "name": "Aerid Konstrari",
+          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Chandra, Chill of Compliance",
+          "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Clash of Elements",
+          "oracle_id": "78304a06-4c9a-4cdf-b67f-067d88762381",
+          "remaining_blocker_count": 2
+        },
+        {
+          "name": "Codie, Ravenous Codex",
+          "oracle_id": "a17e414c-8de0-47fd-bcbc-540c7fec7642",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Command the Stage",
+          "oracle_id": "13bfc51f-d079-40ef-a4ba-47d06d3150a3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Emrakul, the Exigent Doom",
+          "oracle_id": "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Enlightened Confidant",
+          "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Extrapolate the Impossible",
+          "oracle_id": "1f47c869-f4a9-43b0-aec0-8da4e3a3fec5",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Fblthp, Impossibly Lost",
+          "oracle_id": "17e7212e-69d8-4014-af98-447baed2cae7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Fblthp, Knows the Way",
+          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Garruk, Veiled Butcher",
+          "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Gideon the Oathless",
+          "oracle_id": "7afa530f-ea51-4bee-af3b-59b83ea5cb25",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Grim Repriser",
+          "oracle_id": "e853e2fb-f90d-4934-aa70-c8d3cdf12e56",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hall of Echoes",
+          "oracle_id": "dc0a51d4-5b7e-4987-b1fe-349fd118a625",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Heartwood Crafter // Soul Tether",
+          "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Hungering Puppetbeast",
+          "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Jace, Reality Sculptor",
+          "oracle_id": "bf0e9e00-fba5-448a-9052-ae730aea4bf8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Jiang Yanggu, Alone",
+          "oracle_id": "fa8b3557-b35a-4a68-ab85-cf09683f3bc5",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Konstrari Improviser // Soul Tether",
+          "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Null Summoner",
+          "oracle_id": "56c412be-daab-4461-931f-1e2ea8ecd75d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Omnipresence",
+          "oracle_id": "8dad1fa8-3533-4e3c-b9b3-fcd57b20a33d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ruric Thar, Magecrusher",
+          "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Samut, Tyrant of Naktamun",
+          "oracle_id": "a275f7ac-7dae-4422-875a-f34f24b6f28a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sanctum Lurker",
+          "oracle_id": "3ebd64d2-c178-45a2-a51f-9869754baa0f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sphinx's Approach",
+          "oracle_id": "48b1ac27-430f-4fd9-a71b-6ad125c57fe3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tam, the Possibility",
+          "oracle_id": "c92c7744-0c92-4a36-9ada-4ffca812009e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tenured Tethermage",
+          "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Theorist's Sanctum",
+          "oracle_id": "37513bd8-7303-4ac6-a7a7-224184faf758",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Uldaros Theorix",
+          "oracle_id": "020d561b-2e5d-439e-9e6a-318d23e73542",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Vindictive Triumph",
+          "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Way of the Mind Sculptor",
+          "oracle_id": "94be2e86-ba0e-4b8d-9b9c-114adacb26db",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Whiplash Wordsmith // Vicious Verse",
+          "oracle_id": "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Woodwork Prodigy // Soul Tether",
+          "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Yuriko, Blade of the Mighty",
+          "oracle_id": "f89b0143-4b19-4ab1-a96b-356b21e435ef",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aerid Konstrari",
+          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
+        },
+        {
+          "name": "Chandra, Chill of Compliance",
+          "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c"
+        },
+        {
+          "name": "Codie, Ravenous Codex",
+          "oracle_id": "a17e414c-8de0-47fd-bcbc-540c7fec7642"
+        },
+        {
+          "name": "Command the Stage",
+          "oracle_id": "13bfc51f-d079-40ef-a4ba-47d06d3150a3"
+        },
+        {
+          "name": "Emrakul, the Exigent Doom",
+          "oracle_id": "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f"
+        },
+        {
+          "name": "Enlightened Confidant",
+          "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5"
+        },
+        {
+          "name": "Fblthp, Impossibly Lost",
+          "oracle_id": "17e7212e-69d8-4014-af98-447baed2cae7"
+        },
+        {
+          "name": "Fblthp, Knows the Way",
+          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
+        },
+        {
+          "name": "Garruk, Veiled Butcher",
+          "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792"
+        },
+        {
+          "name": "Gideon the Oathless",
+          "oracle_id": "7afa530f-ea51-4bee-af3b-59b83ea5cb25"
+        },
+        {
+          "name": "Grim Repriser",
+          "oracle_id": "e853e2fb-f90d-4934-aa70-c8d3cdf12e56"
+        },
+        {
+          "name": "Hall of Echoes",
+          "oracle_id": "dc0a51d4-5b7e-4987-b1fe-349fd118a625"
+        },
+        {
+          "name": "Heartwood Crafter // Soul Tether",
+          "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f"
+        },
+        {
+          "name": "Hungering Puppetbeast",
+          "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18"
+        },
+        {
+          "name": "Jace, Reality Sculptor",
+          "oracle_id": "bf0e9e00-fba5-448a-9052-ae730aea4bf8"
+        },
+        {
+          "name": "Jiang Yanggu, Alone",
+          "oracle_id": "fa8b3557-b35a-4a68-ab85-cf09683f3bc5"
+        },
+        {
+          "name": "Konstrari Improviser // Soul Tether",
+          "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937"
+        },
+        {
+          "name": "Null Summoner",
+          "oracle_id": "56c412be-daab-4461-931f-1e2ea8ecd75d"
+        },
+        {
+          "name": "Omnipresence",
+          "oracle_id": "8dad1fa8-3533-4e3c-b9b3-fcd57b20a33d"
+        },
+        {
+          "name": "Ruric Thar, Magecrusher",
+          "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b"
+        },
+        {
+          "name": "Samut, Tyrant of Naktamun",
+          "oracle_id": "a275f7ac-7dae-4422-875a-f34f24b6f28a"
+        },
+        {
+          "name": "Sanctum Lurker",
+          "oracle_id": "3ebd64d2-c178-45a2-a51f-9869754baa0f"
+        },
+        {
+          "name": "Sphinx's Approach",
+          "oracle_id": "48b1ac27-430f-4fd9-a71b-6ad125c57fe3"
+        },
+        {
+          "name": "Tam, the Possibility",
+          "oracle_id": "c92c7744-0c92-4a36-9ada-4ffca812009e"
+        },
+        {
+          "name": "Tenured Tethermage",
+          "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068"
+        },
+        {
+          "name": "Theorist's Sanctum",
+          "oracle_id": "37513bd8-7303-4ac6-a7a7-224184faf758"
+        },
+        {
+          "name": "Uldaros Theorix",
+          "oracle_id": "020d561b-2e5d-439e-9e6a-318d23e73542"
+        },
+        {
+          "name": "Vindictive Triumph",
+          "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6"
+        },
+        {
+          "name": "Way of the Mind Sculptor",
+          "oracle_id": "94be2e86-ba0e-4b8d-9b9c-114adacb26db"
+        },
+        {
+          "name": "Whiplash Wordsmith // Vicious Verse",
+          "oracle_id": "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94"
+        },
+        {
+          "name": "Woodwork Prodigy // Soul Tether",
+          "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8"
+        },
+        {
+          "name": "Yuriko, Blade of the Mighty",
+          "oracle_id": "f89b0143-4b19-4ab1-a96b-356b21e435ef"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event value]",
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+        "operation::createtrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:granted created trigger]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3303,
+      "blocked_cards": [
+        {
+          "name": "Garruk, Curse Breaker",
+          "oracle_id": "184d4672-05a9-4182-8b3f-3561fb33ed62",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Pyre Rhymer // Molten Tide",
+          "oracle_id": "8940f503-fc6d-4fae-be74-22c660cae1a7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Way of the Cryomancer",
+          "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Garruk, Curse Breaker",
+          "oracle_id": "184d4672-05a9-4182-8b3f-3561fb33ed62"
+        },
+        {
+          "name": "Pyre Rhymer // Molten Tide",
+          "oracle_id": "8940f503-fc6d-4fae-be74-22c660cae1a7"
+        },
+        {
+          "name": "Way of the Cryomancer",
+          "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "rulechange::unique at abilities[{number}].then[{number}].changes[{number}].rule [engine:combat damage of a negative power]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Loot, the Anomaly",
+          "oracle_id": "e0142e7d-7b0b-4290-a56c-5fa950fdccf8",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Loot, the Anomaly",
+          "oracle_id": "e0142e7d-7b0b-4290-a56c-5fa950fdccf8"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::countcounters at abilities[{number}].limits.modifiers.amount [engine:counters of a target that is no permanent]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Warrior's Blades",
+          "oracle_id": "f47419a5-b975-4934-a987-ea064a0c7c1a",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Warrior's Blades",
+          "oracle_id": "f47419a5-b975-4934-a987-ea064a0c7c1a"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "scope:each-player"
+      ],
+      "ability_clauses": [
+        "operation::eachplayer at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
+        "operation::eachplayer at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:no action that each player of a set takes as itself]"
+      ],
+      "likely_primitives": [
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 102,
+      "blocked_cards": [
+        {
+          "name": "Clash of Elements",
+          "oracle_id": "78304a06-4c9a-4cdf-b67f-067d88762381",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Extrapolate the Impossible",
+          "oracle_id": "1f47c869-f4a9-43b0-aec0-8da4e3a3fec5",
+          "remaining_blocker_count": 3
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ]
+}

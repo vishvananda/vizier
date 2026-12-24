@@ -56,7 +56,7 @@ class Snapshot:
 
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--oracle", type=Path, default=card_set.ORACLE_CARDS)
+    parser.add_argument("--oracle", type=Path, default=card_set.CATALOG_CARDS)
     parser.add_argument("--default-cards", type=Path, default=card_set.DEFAULT_CARDS)
     parser.add_argument("--manifest", type=Path, default=card_set.RESEARCH_MANIFEST)
     parser.add_argument(
@@ -106,7 +106,7 @@ def imported_sets(support_root: Path) -> dict[str, set[str]]:
 
 def read_snapshot(oracle: Path, default_cards: Path, manifest_path: Path) -> Snapshot:
     entries = json.loads(manifest_path.read_text(encoding="utf-8"))["entries"]
-    card_set.verify_snapshot(oracle, entries["oracle_cards"]["sha256"])
+    card_set.verify_snapshot(oracle, entries["oracle_grammar_source"]["sha256"])
     card_set.verify_snapshot(default_cards, entries["default_cards"]["sha256"])
     released_by = card_corpus.snapshot_date(entries)
     names: dict[str, str] = {}

@@ -1,0 +1,4481 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 108,
+    "evidence_manifest": 1
+  },
+  "card_count": 311,
+  "status_counts": {
+    "parsed": 269,
+    "unsupported": 42
+  },
+  "cards": [
+    {
+      "name": "70,000 Light-Years from Home",
+      "oracle_id": "9356aee1-3d2b-4d17-8863-663e1ddf56f3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "A Good Day to Die",
+      "oracle_id": "4c4559a5-a7a4-4a40-8a8f-e7375c741748",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Academy Instructor",
+      "oracle_id": "8802b7f0-1ed1-4872-9939-182afb8441ca",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Adversary by Algorithm",
+      "oracle_id": "37f3eda9-3242-4d62-846f-935543d8f4fd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "All Good Things...",
+      "oracle_id": "61dc9770-1e29-49fa-a31b-b63b5f0496fb",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::largestsharedgroup at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].condition.left [engine:size of the largest group with a shared value]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Amok Time",
+      "oracle_id": "98a752ff-f041-4032-9f3f-c6c4007f10f1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Andoria",
+      "oracle_id": "79134f5e-94db-4a40-ba75-2569b839cf35",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Andromedan Automatons",
+      "oracle_id": "2da322e6-a8e2-4d7a-bd34-54a3dfa85940",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Antagonist Incorporator",
+      "oracle_id": "6f0b814b-94e6-48f2-9ccf-c376ca03bba3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Anthropological Mission",
+      "oracle_id": "535c0280-fdb5-4ff8-8608-c2f98b8a7ffc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Armus, Skin of Evil",
+      "oracle_id": "42c77c4d-90bb-45d6-a9e0-36704b5a2b11",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Artificial Anomaly",
+      "oracle_id": "7e550295-eaf4-4962-bc52-261d7c2d71ae",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Assault Drone",
+      "oracle_id": "18832d7a-9a1f-45f1-a0f9-8e768a36af07",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Assembly Specialist",
+      "oracle_id": "deb26a1b-2b83-4da2-a2e5-31c17a57eb1e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Astute Terraformer",
+      "oracle_id": "c5a7a82e-3c13-4fa1-8bf5-bb85b2890f75",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Automated Warfare System",
+      "oracle_id": "b28b4fe9-1a35-48c1-8818-f6f786b04e3e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bajor",
+      "oracle_id": "93d7f6e7-b6b0-48f3-891a-73970826af3b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bat'leth",
+      "oracle_id": "1000d26e-7a29-48df-806f-9eb7d4e1082d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Battle-Scarred Survivalist",
+      "oracle_id": "0e0e15d9-bd29-495a-9975-d1bd2ebb4bff",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Beckett Mariner, Impetuous Ensign",
+      "oracle_id": "1033a0cb-1a00-46c4-83d5-68a6eac85feb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Blastoneuron",
+      "oracle_id": "87bcc935-e7e7-4e98-a23c-01c5a9b7cfcd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Blood Crypt",
+      "oracle_id": "43985bbc-a0f6-4812-984e-392bc8562633",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Boarding Action",
+      "oracle_id": "f9f70fb6-953e-40e8-a15d-ea3ee62d09e3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Borg Cube",
+      "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::allof at abilities[{number}].filter [engine:affinity that tests each permanent with a predicate]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Brad Boimler, Eager Ensign",
+      "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Branching Timeline",
+      "oracle_id": "6e13c619-706d-4c77-bc7d-187df0fd054a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Brazen Bluff",
+      "oracle_id": "9ac20f38-adc4-40a9-95c9-bbdc689b928b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playterms at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Breeding Pool",
+      "oracle_id": "20283c4a-f1f0-42f0-bc08-6da87474426b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cantankerous Captain",
+      "oracle_id": "2375e6e4-bea2-4fa2-b0d5-467e3076962c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::zone at abilities[{number}].ability.body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Captain Benjamin Sisko",
+      "oracle_id": "f997ad8a-6903-47b1-83af-837b3b55a3d4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:record of this event]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Captain James T. Kirk",
+      "oracle_id": "19edde54-153f-46b8-8a8d-a20fdef0667f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Captain Jean-Luc Picard",
+      "oracle_id": "04624f75-5981-4607-aa8f-706554f826e1",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Captain Jonathan Archer",
+      "oracle_id": "85df3564-5134-4dc2-9021-40ec84ee6d08",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Captain Kathryn Janeway",
+      "oracle_id": "d77d1895-ce02-4302-87c9-649e852fd0ea",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Captain Michael Burnham",
+      "oracle_id": "9a71aa6c-2d5f-468d-b588-252fae37ccbb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Captain Pike, Fullness of Time",
+      "oracle_id": "745633e6-8635-4d99-8a4e-edc5d500bb3d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "oracle face assembly refused: attribution",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Captain's Tutelage",
+      "oracle_id": "1d41aacf-e15d-4457-b12a-c71bcdb7b5de",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cardassia Prime",
+      "oracle_id": "aff720b4-b8ef-46ea-9a3d-e101999e6526",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cetacean Ops",
+      "oracle_id": "64e39ec9-358a-4aa0-a7e9-164e8aa0b236",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cha'DIch Investigator",
+      "oracle_id": "cfdef803-6f7a-4055-8d51-8e8c60953928",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Class-F Shuttlecraft",
+      "oracle_id": "4ccc91f2-4d6e-4d64-b438-3d8b4361040a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cleveland Booker, Empath",
+      "oracle_id": "b80879d3-5abd-47e5-8b8c-61db120854e4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cloak and Phaser",
+      "oracle_id": "668a9b6b-731c-4127-9c88-1c6112ffd590",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cloistered Telepath",
+      "oracle_id": "8656291d-8de7-4341-b1ee-0fcd65d629a4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cold-Blooded Crew",
+      "oracle_id": "d5e9b04f-4a97-4da1-bf86-3715fc75ab23",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Collation Trimatrix",
+      "oracle_id": "4042ab14-c579-4d82-a642-576b88508ec7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Collective Drone",
+      "oracle_id": "d9806ba7-8af4-4e8e-9238-7bc40c6bee0b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Combadge",
+      "oracle_id": "ccd0e613-17c1-4a97-b519-de0376d596f0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Command Decision",
+      "oracle_id": "1c4afb0d-6d6e-4d21-9fe0-5621cd2fd27c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Command Subadjunct",
+      "oracle_id": "85b67121-340f-4cff-a26d-2160aa923ec3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Commander Raffi Musiker",
+      "oracle_id": "4f8a70cb-2487-4e6d-9a3f-c6c5313b8e82",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Common Goal",
+      "oracle_id": "d4030d30-4c24-458c-87a9-c2f80bb68d27",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Conquest Mission",
+      "oracle_id": "35906166-71d1-4089-bbe4-4055edb81fb0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Consider the Prime Directive",
+      "oracle_id": "9f1d416c-60de-4796-a513-097d1d9a2305",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Constable Odo",
+      "oracle_id": "74b58f31-7634-4b51-a900-6fbfccfb3cd2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Crystalline Entity",
+      "oracle_id": "ca6f43d8-1498-4a13-b1cc-2d135b24a8b6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Culber and Stamets, Star-Crossed",
+      "oracle_id": "5b8e8ef2-2f04-4485-ae12-08f52dac81a2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cybernetic Specialist",
+      "oracle_id": "9fc49a69-f80c-478f-b237-66f155c0c09a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "D'Ghor Bloodletter",
+      "oracle_id": "ae5ee92a-5915-49ce-aa4c-611ab711b2ef",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "D'Vana Tendi, Optimistic Ensign",
+      "oracle_id": "6bb42689-b169-43cb-b787-f0e348063cd6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "D-7 Battle Cruiser",
+      "oracle_id": "5e696f9a-425c-470a-870e-10d2ba3bb27d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::triggered at abilities[{number}].stages[{number}].abilities[{number}] [engine:a station ability that no charge threshold can hold]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "DOT-7 Repair Squad",
+      "oracle_id": "b860f64c-e830-49ea-a478-5dc87e8a3be1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dahar Master",
+      "oracle_id": "c9bc1a28-8d3c-4d9f-a67d-b044cfe9d6c1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dal R'El, Augment Orphan",
+      "oracle_id": "7cecf129-3df9-4ebf-b194-28d1b34faaab",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Daniels, Temporal Agent",
+      "oracle_id": "2e44a02f-af94-4696-b979-cdf68285c87a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Data, New Life",
+      "oracle_id": "010630c6-5d7b-43e0-90a9-3e3cef9a4e6b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dathon and Picard at El-Adrel",
+      "oracle_id": "76b7e1ee-43f0-4b56-822a-71b064c9201b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dathon, His Heart Open",
+      "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "David and Carol Marcus, Creators",
+      "oracle_id": "15885e58-76a9-49fa-ae67-a0482aacd81c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "De-evolve",
+      "oracle_id": "663e120a-a74f-47fb-aa0a-9d1a75db626e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Deanna Troi, Psychic Counsel",
+      "oracle_id": "cf612cbe-7af8-48fd-875e-a669e05cfb49",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Death Is Irrelevant",
+      "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Deep Space 9",
+      "oracle_id": "14442f5b-0bad-4c58-b268-d775787571d8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Deep Space Scan",
+      "oracle_id": "5dabb7c1-8937-42b0-87c6-1cc7af46aaae",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dominion Assault Force",
+      "oracle_id": "b093916c-cc0a-4b3b-9de6-8a2db53cdfe0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dominion Infiltration",
+      "oracle_id": "30597aff-ebb6-4927-b350-fe559fb92c8f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dominion Saboteur",
+      "oracle_id": "af03149b-9307-443c-aefa-69bda52607ba",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dominion Supervisor",
+      "oracle_id": "d151c8ed-58bf-4b82-a993-1d81f789aa0e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dr. Beverly Crusher",
+      "oracle_id": "5fe6f4ae-3fb1-4df6-8760-88c8666068df",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dr. Joseph M'Benga",
+      "oracle_id": "046c4052-4c3c-4207-b44e-e9a98a8c017f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dr. Leonard \"Bones\" McCoy",
+      "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Dr. McCoy, Surly Surgeon",
+      "oracle_id": "df8a0737-5841-4c17-b567-e9296541c3c9",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Earth, Sector 001",
+      "oracle_id": "c75d87b0-7de9-4c50-b781-9749d67c1e07",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Eject the Warp Core",
+      "oracle_id": "c06c17c2-203c-4b4a-8564-f29bc41c9eb5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Elim Garak, Simple Tailor",
+      "oracle_id": "c83465bd-f95f-4c57-b9ce-925a85b45276",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Emergency Holographic Crew",
+      "oracle_id": "0b74d7de-8b9e-4a75-870e-230536fa8d79",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Emergency Medical Hologram",
+      "oracle_id": "8170dcbb-9879-414c-819d-ea2658ff770c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Encounter the Unknown",
+      "oracle_id": "78c423ad-1f8b-4262-b64f-a98899da9372",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Energize",
+      "oracle_id": "275257ea-3c72-4ca9-b2fc-e50efa071bdb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Engineered Explosives",
+      "oracle_id": "95fd897e-9086-42c4-8e0d-61bb02333c5f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ensign Pavel Chekov",
+      "oracle_id": "7d7e232f-e4f9-41db-a2d9-cfe88721b7a9",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Enterprise NX-01",
+      "oracle_id": "947729a8-f8b0-4e08-9a87-6602af0e3c0a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Erica Ortegas, Plucky Pilot",
+      "oracle_id": "8b2514e5-4124-4f6c-b6b7-24c0ab3d3971",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Excalbian Gamemaster",
+      "oracle_id": "f409e869-ea1a-4e08-b19e-949436d01cc1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Exploratory Mission",
+      "oracle_id": "3fdba8ee-6dfe-480d-b84a-43922229d9b4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Federation Field Medic",
+      "oracle_id": "3759f1de-eda1-4f09-b12b-ea5f5fc731d7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Federation Outpost",
+      "oracle_id": "a8bcc930-3efe-4595-b164-f5985e1dc289",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Federation Probe",
+      "oracle_id": "6fc7401f-66fe-4d17-be2f-afcf892be740",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Federation Resupply",
+      "oracle_id": "4450d4e0-2825-4536-bb0f-f3a36f1f682c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ferenginar",
+      "oracle_id": "2e0753ad-7f76-4d26-8e87-6f201378f333",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Final Frontier",
+      "oracle_id": "26f7e903-2a00-4878-b8b7-d5abe35c9526",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "First Contact",
+      "oracle_id": "81229e0a-8413-40cf-8087-9d580cbb21c3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::nthcast at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:record of the qualities of each spell cast this turn]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Forest",
+      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Free Borg Revolutionaries",
+      "oracle_id": "28914782-92f4-407f-beb6-5e290a49000c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fugitive Listener",
+      "oracle_id": "e6939d1e-6ff8-4559-8526-0e4d0e749e20",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gabriel Lorca, Mirror Menace",
+      "oracle_id": "6349eecb-dabd-4dcb-a8fb-c8ee66f61461",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gaseous Anomaly",
+      "oracle_id": "1fb736bf-c9bd-45ab-86ce-7f138f1724b2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "General Chang, Cold Warrior",
+      "oracle_id": "72217c2e-4f6b-41da-8de1-bb6892d3c452",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Genesis Device",
+      "oracle_id": "bb86849c-fdec-4ca5-a8c0-ed682d921759",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Genesis Effect",
+      "oracle_id": "ec763f36-3504-4bfe-8481-1a7d0bff8d8e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Georgiou, Terran Emperor",
+      "oracle_id": "31932df4-0be8-45c4-8b22-84119d9c20ba",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ghost of Illyria",
+      "oracle_id": "e705b055-14b3-4de0-b4a7-39626839dea8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Godless Shrine",
+      "oracle_id": "73864fcc-1bde-4bc0-831e-2b93e546e417",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gowron, Eager for Battle",
+      "oracle_id": "40616029-e1a8-4e7c-bc7b-e381779c57cc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Grand Nagus Zek",
+      "oracle_id": "654ce8c5-b329-4046-9728-7fa276bc8695",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gray and Adira, Forever Joined",
+      "oracle_id": "34a39862-c18b-4c1b-8920-207627c40934",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Guidance Failure",
+      "oracle_id": "6c18f853-684b-42f6-8bc6-e86596131ab1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gul Dukat, Colonial Prefect",
+      "oracle_id": "f41f0290-0f9d-4c51-935e-f69d2120e4a7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Gwyndala, the Progeny",
+      "oracle_id": "852c38fe-8bfa-420b-b961-7b91af9b38d1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "H.M.S. Bounty, Unlikely Timeship",
+      "oracle_id": "eaa47a9b-79ad-4f42-a98b-dcf76138207c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::eventhistory at abilities[{number}].stages[{number}].abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Hallowed Fountain",
+      "oracle_id": "f1750962-a87c-49f6-b731-02ae971ac6ea",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "He's Dead, Jim",
+      "oracle_id": "ee7150d1-8b38-4387-9b9c-a40180430170",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hemmer, Fixing What Is Broken",
+      "oracle_id": "83d8e98d-ab97-40b1-820a-2d193a5ed261",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Highly Illogical",
+      "oracle_id": "38c43f30-0e01-4dcd-88fc-f1de318a5e29",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hit It!",
+      "oracle_id": "62361438-3da4-4ce9-95b8-fc361b824f58",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hive Mind Coprocessor",
+      "oracle_id": "8e6ae6ed-065c-47bd-a3c6-69b2608e7ddc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Holo-Engineer",
+      "oracle_id": "0d830d0c-3339-49cc-8527-4f4edf787925",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hologram Janeway",
+      "oracle_id": "b572be16-ad13-4f9f-bcf6-085f81e5292c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hologram Stalker",
+      "oracle_id": "8f91e7aa-a2d4-42ed-a959-3acd621679a5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Horta",
+      "oracle_id": "e8ac0742-15f5-4cf0-888f-f1c2c97fc144",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hoshi Sato, Exolinguist",
+      "oracle_id": "39426cd1-8c0d-4ec6-8747-f0693080f8f2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Humpback Whales",
+      "oracle_id": "a7285536-6cc1-448e-839a-606d585fbd9d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "I'm a Doctor, Not a . . .",
+      "oracle_id": "ad1d8eca-e3bf-479f-a442-bcd8c31bfe7f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Impossible Choice",
+      "oracle_id": "e277ed07-2113-4465-a45c-a64490814c1d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "In the Pale Moonlight",
+      "oracle_id": "90c78f79-982f-4acd-a8ba-0c6ce115a248",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Infinite Diversity",
+      "oracle_id": "c7d8ed66-d66e-42fd-9c3e-8c2d8194e009",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Interstellar Effigy",
+      "oracle_id": "76f52fad-8db2-42f0-8e12-f4341e4c8680",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Island",
+      "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Isolinear Processor",
+      "oracle_id": "ef5d7b38-b782-4fb0-b6cd-3da36995ab39",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Jadzia Dax, Living Legacy",
+      "oracle_id": "67601646-f906-4824-9269-3cf89766d25f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Jake Sisko, War Correspondent",
+      "oracle_id": "f0c1c97f-b8e1-49ec-b369-3d2694c33f29",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Jett Reno, Problem Solver",
+      "oracle_id": "492ba01e-c0fa-414c-95fd-df5b59212d2a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kai Winn, Faithless Leader",
+      "oracle_id": "16a5ed42-ee86-4dcb-b8ea-239ac2b13d67",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Khaaaaaaaaaaaannn!",
+      "oracle_id": "45b1a19b-6a0c-4534-9106-99c2e5fc30d6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Khan, Despot by Design",
+      "oracle_id": "b7ea2089-abcd-4e60-8201-93801eae5084",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Khan, Vengeful Heart",
+      "oracle_id": "d2a86d0c-a4fe-434c-a45c-812cdec9169f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kira Nerys, Firebrand",
+      "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
+          "semantic_fragments": [
+            "ability:activated",
+            "proposal:tap-state"
+          ],
+          "likely_primitives": [
+            "ActionKind::SetObjectTapped",
+            "ProposalKind::TapState"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Kirk, Commanding Officer",
+      "oracle_id": "e85ad29a-ebd6-4f81-af99-556deaedbfe0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kobayashi Maru Scenario",
+      "oracle_id": "2b7ac3e8-0a7d-4b8a-a6a6-4cacc9b4f9de",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "L'Rell, Fierce Visionary",
+      "oracle_id": "ea684e78-483c-4b89-b184-b2aeede83cc7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "La'An Noonien-Singh, Security",
+      "oracle_id": "ed3b80eb-8915-4428-89b8-90f4278f2733",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lieutenant Commander Data",
+      "oracle_id": "ebe988c1-96e0-4a99-86b5-d948837545de",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Live Long and Prosper",
+      "oracle_id": "ff6bc9f5-5a83-42d9-b1a4-f0979aed28ad",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Locutus, the One Who Speaks",
+      "oracle_id": "46ba09a7-42e4-42cd-911c-71d0ade01180",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lore, Positronic Provocateur",
+      "oracle_id": "ee712451-01de-4486-9048-fafb5aa5a584",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lt. Cmdr. Geordi La Forge",
+      "oracle_id": "cb3b4cfe-fd8d-4a26-905e-8ccd30f033a3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lwaxana Troi, Charming Guest",
+      "oracle_id": "e56472ec-6ae8-48b2-a4ce-0ed154161c06",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createtriggerrule at abilities[{number}].body.instructions[{number}].operation [engine:no temporary change to how often abilities trigger]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "MACO Strike Team",
+      "oracle_id": "0d60cfb1-dd77-4013-b862-41e95fdb53ae",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Make It So",
+      "oracle_id": "a9368972-4697-4a10-97e3-324149a26fba",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Malfunctioning Holodeck",
+      "oracle_id": "3f04c38b-d6bd-405f-b69c-009df87801dd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Marooned",
+      "oracle_id": "74e02bdf-a074-4356-9d06-0df01dd2df66",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Melkotian Adjudicator",
+      "oracle_id": "1fdcdb1c-a140-40ee-b711-5ea539eb1084",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Miles O'Brien, Transporter Ops",
+      "oracle_id": "31e3f39f-8b18-4316-984f-4d57d2d480ca",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mirror Universe Intrusion",
+      "oracle_id": "007d08e8-4db2-47d1-ba39-8bb8efa491a1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Moopsy",
+      "oracle_id": "89b9efc8-d1cd-4b2a-acf3-4f0dd1629167",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mountain",
+      "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mr. Spock, Science Officer",
+      "oracle_id": "869bde03-8813-43a9-9df5-a21c62511b4b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mugato",
+      "oracle_id": "eb9a3b52-62ad-467f-b62a-0273ceee48e5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Munitions Enthusiast",
+      "oracle_id": "0013f005-2b49-48a4-8a74-9bbdadc88c9f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Neelix, Moral Support",
+      "oracle_id": "7fba522b-a292-4d1f-9999-f787ba2d5fd1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ni'Var Science Academy",
+      "oracle_id": "45bf09bb-4141-4166-bdae-6dac39e7f316",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Nog, Ambitious Cadet",
+      "oracle_id": "5a8ae1c0-1935-4d03-aa94-9e9088650821",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "change::grantability at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}] [engine:a granted static ability that needs a second definition]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Nyota Uhura, Communications",
+      "oracle_id": "d89f34e4-8628-4faf-89e6-c9c16023ae8b",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::chosennumber at abilities[{number}].ability.event.spells.test.value [engine:target bound that a read of the source and its controller does not give]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Oberth-Class Starship",
+      "oracle_id": "fb5e53cf-e12e-469b-b9ea-9debc967e77e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Obsidian Order Operative",
+      "oracle_id": "7145e1b7-b991-4651-b21d-0620cb017090",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Open Communications",
+      "oracle_id": "b08c5b86-4f84-46a3-877f-bbf71ec17adb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Organic Avulsion Unit",
+      "oracle_id": "f1e28022-b06b-4efb-9f85-c36d8302ef99",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Orion",
+      "oracle_id": "47e3aa22-8806-408f-b93e-0d0b800866f6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Overflow Submatrix",
+      "oracle_id": "523c244b-7292-40c7-8b12-27106fffe63f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Overgrown Tomb",
+      "oracle_id": "975ec9a3-6f20-4177-8211-82526e092538",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pah-Wraith",
+      "oracle_id": "e47c340d-b20b-4103-955b-3f76424c43f8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pattern Buffer Preservation",
+      "oracle_id": "690d0d8f-48b9-40a6-b881-6f17ac19bf3b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Peace in Our Time",
+      "oracle_id": "b19ce6f2-7778-4779-8173-973eb7ee0b02",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Perils of the Past",
+      "oracle_id": "f1f77fb4-2c83-4cbf-894e-624abe6cd95f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pet Sehlat",
+      "oracle_id": "509f255f-c3ee-4836-a583-d018060d0c4d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Phlox, Unorthodox Doctor",
+      "oracle_id": "b04cb333-ca7a-464f-a084-03cf8f468baf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Photosynthetic Physician",
+      "oracle_id": "08787942-456f-4c71-a821-1c90b5639ca1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Picard, Leading by Example",
+      "oracle_id": "4b36f8e2-ba7d-4bc7-890f-dd6ab73eef17",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Plains",
+      "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Planetary Bombardment",
+      "oracle_id": "2c2fdeff-a0c6-44cb-9603-4a9865f62985",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Planetary Patrol",
+      "oracle_id": "fba54c2d-a664-4e4c-b9d4-e24cf2523ab9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Plasma Cascade",
+      "oracle_id": "46ce40e9-b7fb-4f40-a7ab-f8a2234d1d63",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Primary Unimatrix Adjunct",
+      "oracle_id": "be3dd0c8-32c2-4a56-9290-1fc9e366bae2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pure Energy",
+      "oracle_id": "f4831eee-fef6-4fef-a174-400a25d0837d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Q Continuum",
+      "oracle_id": "457cf958-8129-4bf6-b4d5-211eb8c58763",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Q, Stacking the Deck",
+      "oracle_id": "6866f0a4-5fe6-40d9-bbfc-6f116f4e415d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::scoped at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Qo'noS",
+      "oracle_id": "cab718af-8e6f-4766-856e-3a61ba98f94d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Quark's Bar",
+      "oracle_id": "800d0f33-31c9-43da-a649-8860646eca1f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Quark, Humble Proprietor",
+      "oracle_id": "61703e94-cb57-44d8-b37b-7b14b3cfd86d",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:sacrifice",
+            "proposal:zone-move"
+          ],
+          "likely_primitives": [
+            "ActionKind::SacrificeObject",
+            "ProposalKind::ZoneMove"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Cosmozoan",
+      "oracle_id": "5cbe6066-07f8-45de-b3b4-b8590d111b0d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Reckless Impulse",
+      "oracle_id": "584cf0fd-112a-4ca6-9c0e-1f3228a7d325",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Red Alert!",
+      "oracle_id": "4636afb5-453a-4f27-8916-1cbc32459ba6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Relentless Drednok",
+      "oracle_id": "98cbac1d-7896-4c63-a265-03bc5d670fa6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Replicator",
+      "oracle_id": "a91b8eb4-d4f7-4e24-ae49-1f51e610c7ca",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Resistance Is Futile",
+      "oracle_id": "49975689-85f8-4221-bb11-3d3f68a1a7ac",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Risa",
+      "oracle_id": "365a4644-74f4-4af9-81ab-0d328ca5edce",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rogue Artificial Intelligence",
+      "oracle_id": "4849f2f8-0c0e-470d-a4f5-76547a9570a0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rok-Tahk, Budding Scientist",
+      "oracle_id": "ef919269-043f-45ab-a5da-403cdaa4da23",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Romulan Bird-of-Prey",
+      "oracle_id": "e614f97b-da8e-4569-9bdd-f76371c66836",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Romulus",
+      "oracle_id": "14c4ad24-7f38-409b-8ef0-341f233982da",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rules of Acquisition",
+      "oracle_id": "5068eba6-ccf0-45f2-b0db-40f787ee3308",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rutherford, Upgraded Ensign",
+      "oracle_id": "42258216-fe2b-42d0-a6ce-76ecf8104c10",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Saavik, Stoic Student",
+      "oracle_id": "53aaa919-d08f-4b76-8583-bc2d4635f991",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sacred Foundry",
+      "oracle_id": "45181cb8-2090-4471-ba90-e5a8f04d525f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Salt Vampire",
+      "oracle_id": "31c7453e-33b8-4eb6-abac-28cdb35fb993",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sarcophagus, Ship of the Dead",
+      "oracle_id": "22b86863-c992-405b-949a-bdf8859884ef",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sarek, Federation Ambassador",
+      "oracle_id": "72c51539-5f15-4636-8cb8-b688cf53f431",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Saru, Unthreatened",
+      "oracle_id": "b6a21e53-6f62-4874-b9cc-84ae177a0da6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Saurian Explorer",
+      "oracle_id": "00f4cab8-b135-4118-8e3a-92097178abb6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Savvy Profiteer",
+      "oracle_id": "e96a9f9a-9326-4f0b-98ad-23210c97299f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Scotty, Miracle Worker",
+      "oracle_id": "8e5057ae-165c-4fe4-b712-a638b7eea038",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::casting at abilities[{number}].ability.then[{number}].changes[{number}].grantability [engine:a casting permission of this form]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sela, Tal Shiar Paradox",
+      "oracle_id": "0cbf0f7a-7f5e-4819-9a9f-f655f92fd5f1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Set Phasers to . . .",
+      "oracle_id": "4da9b548-898d-431b-8aa5-9cb7bf579219",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Seven of Nine",
+      "oracle_id": "3c037865-d38c-48da-aee9-308975e12638",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Seven of Nine, Unassimilated",
+      "oracle_id": "af9c9b8a-0713-4904-8e86-2b3331ec5495",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Shields Up!",
+      "oracle_id": "0e14940b-87e1-4139-8f30-3629b3ad3a59",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Shuttle Ace",
+      "oracle_id": "4b5b0864-7ddd-497d-a7d6-a31c49bb9c7b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sickbay",
+      "oracle_id": "1d4163d9-ca02-4f25-9f53-01f6d7cc4b70",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Silicate Surveyor",
+      "oracle_id": "1b248ef5-ec57-481d-b47a-357d3867054f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Spatial Anomaly",
+      "oracle_id": "a4f31512-a91c-42e0-9929-5069386c3c71",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Species 8472",
+      "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Spock, Always Your Friend",
+      "oracle_id": "bdfe5809-17d4-4239-a9ee-6accdef99035",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stable Wormhole",
+      "oracle_id": "dba55309-cb21-42db-8968-8da07227a1be",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Starfleet Academy",
+      "oracle_id": "de8ebef9-fa0e-42df-a1bc-5c4b86d1bdd1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Starfleet Security",
+      "oracle_id": "896077f9-b26e-4964-9279-03ee284a3e89",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Starfleet Spanner Jockey",
+      "oracle_id": "d41ff489-7d74-4b06-b3a1-638f3e3303d1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Steam Vents",
+      "oracle_id": "17039058-822d-409f-938c-b727a366ba63",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stomping Ground",
+      "oracle_id": "16052b52-ade1-406f-a06b-ce7ea607fb63",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Storied Veteran",
+      "oracle_id": "b1012ac3-77f8-4384-b947-84c094d6b59e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stray from History",
+      "oracle_id": "adbbb968-5721-427c-a15a-320d49ab4c3e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Subcommander T'Pol",
+      "oracle_id": "e6973668-4ea7-4920-82a5-73abfc1c9fd5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Subspace Anomaly",
+      "oracle_id": "1a28a83a-de27-4aaa-b35f-1e7075fc1e43",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sulu, Space Swashbuckler",
+      "oracle_id": "d090131d-428c-4a98-afc5-595b9bc7adce",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Support Mission",
+      "oracle_id": "59a4c4cf-07b4-4009-bbea-7da7b31f09a1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Suurok-Class Science Vessel",
+      "oracle_id": "5d2016ed-3ea0-4938-b95e-ee582307e475",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Suus Mahna Practitioner",
+      "oracle_id": "e7d22ef6-a926-4964-bfd6-f7345b20e74e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Swamp",
+      "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sylvia Tilly, Joy of Discovery",
+      "oracle_id": "d4c1dbc8-23d8-49e0-bc2d-d005e9215172",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Syndicate Liquidators",
+      "oracle_id": "2f32de5c-4d85-42bc-b1bf-f762a46e5efc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tactical Officer",
+      "oracle_id": "1397e7d5-4aa4-4c8d-8957-845579b775f7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tal Shiar Analyst",
+      "oracle_id": "bca4d45d-cae4-46f3-b5ac-22fbac59fe56",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tal Shiar Operative",
+      "oracle_id": "53641cda-7093-4fed-97f1-380f771e00b0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Targ Wrangler",
+      "oracle_id": "a066eeb1-61fc-448b-bbab-650d672652ad",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tasha Yar, Out of Time",
+      "oracle_id": "1a9607a2-58cb-4bb8-b454-4813528221f8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tea, Earl Grey, Hot",
+      "oracle_id": "6f2e8083-29af-4cdb-a2cb-216b2f3f5616",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tell Me What You See",
+      "oracle_id": "abfdfae5-61aa-42d6-9c8e-83fda59de233",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Temple Garden",
+      "oracle_id": "f413a83d-a40d-434c-b20a-4c707c0527fa",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Temporal Anomaly",
+      "oracle_id": "cf0d1859-699e-47d4-bc91-7c5ff61fabe9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Temporal Conqueror",
+      "oracle_id": "306002e6-d68d-47ad-879b-e6060efebeff",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tenacious Drone",
+      "oracle_id": "af6351a9-ac01-4fed-9ea9-a352d21a8312",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Test of Conviction",
+      "oracle_id": "beffaea5-beeb-4d4e-aca3-82c698caf6f8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Test of Courage",
+      "oracle_id": "101b2387-58a1-4ef9-8395-0024713e217b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Test of Identity",
+      "oracle_id": "8cb700bb-daa5-4a26-bb84-e22bc11bdaff",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Test of Loyalty",
+      "oracle_id": "6cb1c3fb-033a-4de5-ad07-69d9ad0ca5ae",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Test of Priorities",
+      "oracle_id": "cd24de4f-ce88-4fbb-9e8d-93ea7c260b4c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Caretaker",
+      "oracle_id": "f77ea393-4142-4c06-8bb3-589ca74a7338",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:record of this event]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "The City on the Edge of Forever",
+      "oracle_id": "47c9ef8c-7ba7-4702-bd8c-5fedc59c8166",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Destruction of Praxis",
+      "oracle_id": "028d6812-55db-40df-9288-89c2e478c76c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::zone at abilities[{number}].ability.body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "The Doctor, EMH",
+      "oracle_id": "3b04f5b9-40d9-49aa-a38d-0f946401263c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Duras Sisters",
+      "oracle_id": "03973bad-1b3c-4488-a23e-232b192c95cc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Holodeck",
+      "oracle_id": "ecf28b5d-a719-47d4-8ad9-d24b6297ebde",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "The Inner Light",
+      "oracle_id": "0de3aad2-5f4c-4437-b0b3-4b867309528d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Measure of a Man",
+      "oracle_id": "727e98cc-b295-47f9-9d3d-bcf38c9f56d2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Naked Time",
+      "oracle_id": "2cf79dd0-c9db-403e-969d-6c09e7aaa575",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Needs of the Many",
+      "oracle_id": "984e0426-10ba-4c17-b26e-ce21100ec398",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Traveler",
+      "oracle_id": "b61718eb-dc6a-4199-b7c7-42eccf4158e8",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Unicomplex",
+      "oracle_id": "b38fcf9a-464a-432a-b13c-9a206d52dcd9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Wrath of Khan",
+      "oracle_id": "22249955-0741-470e-bc2b-f32d4510849b",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "There's Coffee in that Nebula",
+      "oracle_id": "887614f9-f12f-47bc-ae56-1438cd7cad10",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Those Old Scientists",
+      "oracle_id": "5ca4e8c4-8358-49be-bafb-85849bf9bd01",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Transporter Malfunction",
+      "oracle_id": "6eb9865e-513c-43c6-81e1-6ad000e9c48e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tricorder",
+      "oracle_id": "1385679f-bdcd-4d7e-8266-1df0e36cc2da",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Troubling Tribbles",
+      "oracle_id": "fc76eddd-8f2a-45e3-95d2-3074d971effb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Type-2 Phaser",
+      "oracle_id": "9d4d3682-e904-412d-b8ae-734962865dfb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "U.S.S. Cerritos, Following Up",
+      "oracle_id": "472eac8f-2b82-4fa9-a40c-af11ec40f19e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "U.S.S. Discovery, at Black Alert",
+      "oracle_id": "13dbfe3f-1e04-4c4f-953c-7c949dba9d33",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "U.S.S. Enterprise-A, Free Spirit",
+      "oracle_id": "5e2958fd-ede6-4563-babc-4924d3e95754",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "U.S.S. Enterprise-D, Galaxy-Class",
+      "oracle_id": "d95af032-3efd-40c7-8229-ade9d974934f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "U.S.S. Excelsior, Cutting Edge",
+      "oracle_id": "9f4ae54b-f77d-43df-87d5-792ac0905058",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "U.S.S. Reliant, From Hell's Heart",
+      "oracle_id": "edaa05ba-8b15-4156-b725-1e0c418a9ae5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "U.S.S. Voyager, Lone Wanderer",
+      "oracle_id": "33e8904a-9285-4031-900c-0a5c8f0bf6c0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Una Chin-Riley, Number One",
+      "oracle_id": "0529c6fa-a35f-4d33-b274-93446ce68419",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Unexplored Territory",
+      "oracle_id": "6e5d4bbd-4999-4acd-8775-25e02d901035",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "V'Ger, the Intruder",
+      "oracle_id": "f50ec16b-13f5-4e20-ae09-9c7dee9d223b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vash, Freelance Archaeologist",
+      "oracle_id": "ec5a9dde-b89d-4c54-8563-4a7170f5cefd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vengeance Mission",
+      "oracle_id": "eae07535-487b-48ac-b99e-b4b62286254c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vexing Drone",
+      "oracle_id": "8e90e417-65ca-48bc-a32d-b93976519fe9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vulcan",
+      "oracle_id": "c7b6bc1f-9161-415e-a097-d9c8cd81d4ae",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Vulcan Mind-Meld",
+      "oracle_id": "a6aa204a-0be9-4a38-b54c-82538adfe7f1",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Warp Core",
+      "oracle_id": "6a2df97a-341d-4bc4-9f5c-661b6ca78fd0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Warp Speed",
+      "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
+          "semantic_fragments": [
+            "ability:activated",
+            "proposal:tap-state"
+          ],
+          "likely_primitives": [
+            "ActionKind::SetObjectTapped",
+            "ProposalKind::TapState"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Watery Grave",
+      "oracle_id": "fc9ec820-4245-4a96-b009-5308a818ca58",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Wesley Crusher, Starfleet Cadet",
+      "oracle_id": "5c3cbb08-cbe1-42f5-9ac7-e558b85648bb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Will Riker, First in the Field",
+      "oracle_id": "7c1fd7c6-2f3d-496f-9f09-660a13ef923f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Worf, Honor-Bound Warrior",
+      "oracle_id": "2ecda53d-ac24-4b28-aed8-2a5fb1449f85",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Worf, Intelligence Contractor",
+      "oracle_id": "dfff6f8f-b038-4619-8190-7a6918afab1e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Xenobotanist",
+      "oracle_id": "a9df60bf-f327-4d50-ab4d-99324fc2dcfe",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Xindi Surveyors",
+      "oracle_id": "5fdff691-686d-4ce0-bd12-eea676a648b4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Year of Hell",
+      "oracle_id": "83f426db-3b25-4407-afd0-0465e3900c24",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Zefram Cochrane, Warp Pioneer",
+      "oracle_id": "fea67446-f413-4a8c-b79a-49172e798fff",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Zero, Incorporeal Sensate",
+      "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::zone at abilities[{number}].ability.body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 2195,
+      "blocked_cards": [
+        {
+          "name": "Cantankerous Captain",
+          "oracle_id": "2375e6e4-bea2-4fa2-b0d5-467e3076962c"
+        },
+        {
+          "name": "The Destruction of Praxis",
+          "oracle_id": "028d6812-55db-40df-9288-89c2e478c76c"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Cantankerous Captain",
+          "oracle_id": "2375e6e4-bea2-4fa2-b0d5-467e3076962c"
+        },
+        {
+          "name": "The Destruction of Praxis",
+          "oracle_id": "028d6812-55db-40df-9288-89c2e478c76c"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::casting at abilities[{number}].ability.then[{number}].changes[{number}].grantability [engine:a casting permission of this form]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Scotty, Miracle Worker",
+          "oracle_id": "8e5057ae-165c-4fe4-b712-a638b7eea038"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Scotty, Miracle Worker",
+          "oracle_id": "8e5057ae-165c-4fe4-b712-a638b7eea038"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::scoped at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Q, Stacking the Deck",
+          "oracle_id": "6866f0a4-5fe6-40d9-bbfc-6f116f4e415d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Q, Stacking the Deck",
+          "oracle_id": "6866f0a4-5fe6-40d9-bbfc-6f116f4e415d"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::triggered at abilities[{number}].stages[{number}].abilities[{number}] [engine:a station ability that no charge threshold can hold]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "D-7 Battle Cruiser",
+          "oracle_id": "5e696f9a-425c-470a-870e-10d2ba3bb27d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "D-7 Battle Cruiser",
+          "oracle_id": "5e696f9a-425c-470a-870e-10d2ba3bb27d"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "change::grantability at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}] [engine:a granted static ability that needs a second definition]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Nog, Ambitious Cadet",
+          "oracle_id": "5a8ae1c0-1935-4d03-aa94-9e9088650821"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Nog, Ambitious Cadet",
+          "oracle_id": "5a8ae1c0-1935-4d03-aa94-9e9088650821"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Daniels, Temporal Agent",
+          "oracle_id": "2e44a02f-af94-4696-b979-cdf68285c87a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Daniels, Temporal Agent",
+          "oracle_id": "2e44a02f-af94-4696-b979-cdf68285c87a"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:record of this event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "The Caretaker",
+          "oracle_id": "f77ea393-4142-4c06-8bb3-589ca74a7338"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "The Caretaker",
+          "oracle_id": "f77ea393-4142-4c06-8bb3-589ca74a7338"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventhistory at abilities[{number}].stages[{number}].abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "H.M.S. Bounty, Unlikely Timeship",
+          "oracle_id": "eaa47a9b-79ad-4f42-a98b-dcf76138207c"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "H.M.S. Bounty, Unlikely Timeship",
+          "oracle_id": "eaa47a9b-79ad-4f42-a98b-dcf76138207c"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::largestsharedgroup at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].condition.left [engine:size of the largest group with a shared value]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "All Good Things...",
+          "oracle_id": "61dc9770-1e29-49fa-a31b-b63b5f0496fb"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "All Good Things...",
+          "oracle_id": "61dc9770-1e29-49fa-a31b-b63b5f0496fb"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ensign Pavel Chekov",
+          "oracle_id": "7d7e232f-e4f9-41db-a2d9-cfe88721b7a9"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ensign Pavel Chekov",
+          "oracle_id": "7d7e232f-e4f9-41db-a2d9-cfe88721b7a9"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Species 8472",
+          "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Species 8472",
+          "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::nthcast at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:record of the qualities of each spell cast this turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "First Contact",
+          "oracle_id": "81229e0a-8413-40cf-8087-9d580cbb21c3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "First Contact",
+          "oracle_id": "81229e0a-8413-40cf-8087-9d580cbb21c3"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Captain Kathryn Janeway",
+          "oracle_id": "d77d1895-ce02-4302-87c9-649e852fd0ea"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Captain Kathryn Janeway",
+          "oracle_id": "d77d1895-ce02-4302-87c9-649e852fd0ea"
+        }
+      ]
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Zero, Incorporeal Sensate",
+          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Zero, Incorporeal Sensate",
+          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Will Riker, First in the Field",
+          "oracle_id": "7c1fd7c6-2f3d-496f-9f09-660a13ef923f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Will Riker, First in the Field",
+          "oracle_id": "7c1fd7c6-2f3d-496f-9f09-660a13ef923f"
+        }
+      ]
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "The Wrath of Khan",
+          "oracle_id": "22249955-0741-470e-bc2b-f32d4510849b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "The Wrath of Khan",
+          "oracle_id": "22249955-0741-470e-bc2b-f32d4510849b"
+        }
+      ]
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Dr. Leonard \"Bones\" McCoy",
+          "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Dr. Leonard \"Bones\" McCoy",
+          "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32"
+        }
+      ]
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtriggerrule at abilities[{number}].body.instructions[{number}].operation [engine:no temporary change to how often abilities trigger]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Lwaxana Troi, Charming Guest",
+          "oracle_id": "e56472ec-6ae8-48b2-a4ce-0ed154161c06"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Lwaxana Troi, Charming Guest",
+          "oracle_id": "e56472ec-6ae8-48b2-a4ce-0ed154161c06"
+        }
+      ]
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Dathon, His Heart Open",
+          "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Dathon, His Heart Open",
+          "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b"
+        }
+      ]
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Death Is Irrelevant",
+          "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Death Is Irrelevant",
+          "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d"
+        }
+      ]
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Captain Jean-Luc Picard",
+          "oracle_id": "04624f75-5981-4607-aa8f-706554f826e1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Captain Jean-Luc Picard",
+          "oracle_id": "04624f75-5981-4607-aa8f-706554f826e1"
+        }
+      ]
+    },
+    {
+      "rank": 22,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "oracle face assembly refused: attribution",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Captain Pike, Fullness of Time",
+          "oracle_id": "745633e6-8635-4d99-8a4e-edc5d500bb3d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Captain Pike, Fullness of Time",
+          "oracle_id": "745633e6-8635-4d99-8a4e-edc5d500bb3d"
+        }
+      ]
+    },
+    {
+      "rank": 23,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Exploratory Mission",
+          "oracle_id": "3fdba8ee-6dfe-480d-b84a-43922229d9b4"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Exploratory Mission",
+          "oracle_id": "3fdba8ee-6dfe-480d-b84a-43922229d9b4"
+        }
+      ]
+    },
+    {
+      "rank": 24,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Vulcan Mind-Meld",
+          "oracle_id": "a6aa204a-0be9-4a38-b54c-82538adfe7f1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Vulcan Mind-Meld",
+          "oracle_id": "a6aa204a-0be9-4a38-b54c-82538adfe7f1"
+        }
+      ]
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "The Holodeck",
+          "oracle_id": "ecf28b5d-a719-47d4-8ad9-d24b6297ebde"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "The Holodeck",
+          "oracle_id": "ecf28b5d-a719-47d4-8ad9-d24b6297ebde"
+        }
+      ]
+    },
+    {
+      "rank": 26,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:sacrifice",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "ActionKind::SacrificeObject",
+        "ProposalKind::ZoneMove"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Quark, Humble Proprietor",
+          "oracle_id": "61703e94-cb57-44d8-b37b-7b14b3cfd86d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Quark, Humble Proprietor",
+          "oracle_id": "61703e94-cb57-44d8-b37b-7b14b3cfd86d"
+        }
+      ]
+    },
+    {
+      "rank": 27,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Brazen Bluff",
+          "oracle_id": "9ac20f38-adc4-40a9-95c9-bbdc689b928b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Brazen Bluff",
+          "oracle_id": "9ac20f38-adc4-40a9-95c9-bbdc689b928b"
+        }
+      ]
+    },
+    {
+      "rank": 28,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Warp Speed",
+          "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Warp Speed",
+          "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2"
+        }
+      ]
+    },
+    {
+      "rank": 29,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Erica Ortegas, Plucky Pilot",
+          "oracle_id": "8b2514e5-4124-4f6c-b6b7-24c0ab3d3971"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Erica Ortegas, Plucky Pilot",
+          "oracle_id": "8b2514e5-4124-4f6c-b6b7-24c0ab3d3971"
+        }
+      ]
+    },
+    {
+      "rank": 30,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Kira Nerys, Firebrand",
+          "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Kira Nerys, Firebrand",
+          "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae"
+        }
+      ]
+    },
+    {
+      "rank": 31,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Brad Boimler, Eager Ensign",
+          "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Brad Boimler, Eager Ensign",
+          "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef"
+        }
+      ]
+    },
+    {
+      "rank": 32,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Dr. McCoy, Surly Surgeon",
+          "oracle_id": "df8a0737-5841-4c17-b567-e9296541c3c9"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Dr. McCoy, Surly Surgeon",
+          "oracle_id": "df8a0737-5841-4c17-b567-e9296541c3c9"
+        }
+      ]
+    },
+    {
+      "rank": 33,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Marooned",
+          "oracle_id": "74e02bdf-a074-4356-9d06-0df01dd2df66"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Marooned",
+          "oracle_id": "74e02bdf-a074-4356-9d06-0df01dd2df66"
+        }
+      ]
+    },
+    {
+      "rank": 34,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Temporal Conqueror",
+          "oracle_id": "306002e6-d68d-47ad-879b-e6060efebeff"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Temporal Conqueror",
+          "oracle_id": "306002e6-d68d-47ad-879b-e6060efebeff"
+        }
+      ]
+    },
+    {
+      "rank": 35,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Sylvia Tilly, Joy of Discovery",
+          "oracle_id": "d4c1dbc8-23d8-49e0-bc2d-d005e9215172"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Sylvia Tilly, Joy of Discovery",
+          "oracle_id": "d4c1dbc8-23d8-49e0-bc2d-d005e9215172"
+        }
+      ]
+    },
+    {
+      "rank": 36,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::chosennumber at abilities[{number}].ability.event.spells.test.value [engine:target bound that a read of the source and its controller does not give]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 1080,
+      "blocked_cards": [
+        {
+          "name": "Nyota Uhura, Communications",
+          "oracle_id": "d89f34e4-8628-4faf-89e6-c9c16023ae8b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Nyota Uhura, Communications",
+          "oracle_id": "d89f34e4-8628-4faf-89e6-c9c16023ae8b"
+        }
+      ]
+    },
+    {
+      "rank": 37,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Infinite Diversity",
+          "oracle_id": "c7d8ed66-d66e-42fd-9c3e-8c2d8194e009"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 38,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:record of this event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Captain Benjamin Sisko",
+          "oracle_id": "f997ad8a-6903-47b1-83af-837b3b55a3d4"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 39,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Gul Dukat, Colonial Prefect",
+          "oracle_id": "f41f0290-0f9d-4c51-935e-f69d2120e4a7"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 40,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Kai Winn, Faithless Leader",
+          "oracle_id": "16a5ed42-ee86-4dcb-b8ea-239ac2b13d67"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 41,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].filter [engine:affinity that tests each permanent with a predicate]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Borg Cube",
+          "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 42,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Infinite Diversity",
+          "oracle_id": "c7d8ed66-d66e-42fd-9c3e-8c2d8194e009"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 43,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Borg Cube",
+          "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 44,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Gul Dukat, Colonial Prefect",
+          "oracle_id": "f41f0290-0f9d-4c51-935e-f69d2120e4a7"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 45,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Kai Winn, Faithless Leader",
+          "oracle_id": "16a5ed42-ee86-4dcb-b8ea-239ac2b13d67"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 46,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Captain Benjamin Sisko",
+          "oracle_id": "f997ad8a-6903-47b1-83af-837b3b55a3d4"
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "ability_clauses": [
+        "ability::casting at abilities[{number}].ability.then[{number}].changes[{number}].grantability [engine:a casting permission of this form]",
+        "ability::scoped at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
+        "ability::triggered at abilities[{number}].stages[{number}].abilities[{number}] [engine:a station ability that no charge threshold can hold]",
+        "change::grantability at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}] [engine:a granted static ability that needs a second definition]",
+        "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
+        "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
+        "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:record of this event]",
+        "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:record of this event]",
+        "expr::eventhistory at abilities[{number}].stages[{number}].abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
+        "expr::largestsharedgroup at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].condition.left [engine:size of the largest group with a shared value]",
+        "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
+        "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
+        "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
+        "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
+        "objectfilter::allof at abilities[{number}].filter [engine:affinity that tests each permanent with a predicate]",
+        "objectfilter::nthcast at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:record of the qualities of each spell cast this turn]",
+        "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
+        "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+        "objectset::zone at abilities[{number}].ability.body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
+        "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
+        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
+        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
+        "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
+        "oracle face assembly refused: attribution",
+        "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
+        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+        "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
+        "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
+        "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
+        "playterms at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
+        "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
+        "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
+        "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
+        "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]",
+        "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
+        "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 35,
+      "complete_unlock_count": 35,
+      "score": 38539,
+      "blocked_cards": [
+        {
+          "name": "All Good Things...",
+          "oracle_id": "61dc9770-1e29-49fa-a31b-b63b5f0496fb",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Borg Cube",
+          "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Brad Boimler, Eager Ensign",
+          "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Brazen Bluff",
+          "oracle_id": "9ac20f38-adc4-40a9-95c9-bbdc689b928b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Cantankerous Captain",
+          "oracle_id": "2375e6e4-bea2-4fa2-b0d5-467e3076962c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Captain Benjamin Sisko",
+          "oracle_id": "f997ad8a-6903-47b1-83af-837b3b55a3d4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Captain Jean-Luc Picard",
+          "oracle_id": "04624f75-5981-4607-aa8f-706554f826e1",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Captain Kathryn Janeway",
+          "oracle_id": "d77d1895-ce02-4302-87c9-649e852fd0ea",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Captain Pike, Fullness of Time",
+          "oracle_id": "745633e6-8635-4d99-8a4e-edc5d500bb3d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "D-7 Battle Cruiser",
+          "oracle_id": "5e696f9a-425c-470a-870e-10d2ba3bb27d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Daniels, Temporal Agent",
+          "oracle_id": "2e44a02f-af94-4696-b979-cdf68285c87a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dathon, His Heart Open",
+          "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Death Is Irrelevant",
+          "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Dr. McCoy, Surly Surgeon",
+          "oracle_id": "df8a0737-5841-4c17-b567-e9296541c3c9",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Ensign Pavel Chekov",
+          "oracle_id": "7d7e232f-e4f9-41db-a2d9-cfe88721b7a9",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Erica Ortegas, Plucky Pilot",
+          "oracle_id": "8b2514e5-4124-4f6c-b6b7-24c0ab3d3971",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Exploratory Mission",
+          "oracle_id": "3fdba8ee-6dfe-480d-b84a-43922229d9b4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "First Contact",
+          "oracle_id": "81229e0a-8413-40cf-8087-9d580cbb21c3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Gul Dukat, Colonial Prefect",
+          "oracle_id": "f41f0290-0f9d-4c51-935e-f69d2120e4a7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "H.M.S. Bounty, Unlikely Timeship",
+          "oracle_id": "eaa47a9b-79ad-4f42-a98b-dcf76138207c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Infinite Diversity",
+          "oracle_id": "c7d8ed66-d66e-42fd-9c3e-8c2d8194e009",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kai Winn, Faithless Leader",
+          "oracle_id": "16a5ed42-ee86-4dcb-b8ea-239ac2b13d67",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Marooned",
+          "oracle_id": "74e02bdf-a074-4356-9d06-0df01dd2df66",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Nog, Ambitious Cadet",
+          "oracle_id": "5a8ae1c0-1935-4d03-aa94-9e9088650821",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Q, Stacking the Deck",
+          "oracle_id": "6866f0a4-5fe6-40d9-bbfc-6f116f4e415d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Scotty, Miracle Worker",
+          "oracle_id": "8e5057ae-165c-4fe4-b712-a638b7eea038",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Species 8472",
+          "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sylvia Tilly, Joy of Discovery",
+          "oracle_id": "d4c1dbc8-23d8-49e0-bc2d-d005e9215172",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Temporal Conqueror",
+          "oracle_id": "306002e6-d68d-47ad-879b-e6060efebeff",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "The Caretaker",
+          "oracle_id": "f77ea393-4142-4c06-8bb3-589ca74a7338",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "The Destruction of Praxis",
+          "oracle_id": "028d6812-55db-40df-9288-89c2e478c76c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "The Holodeck",
+          "oracle_id": "ecf28b5d-a719-47d4-8ad9-d24b6297ebde",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Vulcan Mind-Meld",
+          "oracle_id": "a6aa204a-0be9-4a38-b54c-82538adfe7f1",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Will Riker, First in the Field",
+          "oracle_id": "7c1fd7c6-2f3d-496f-9f09-660a13ef923f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Zero, Incorporeal Sensate",
+          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "All Good Things...",
+          "oracle_id": "61dc9770-1e29-49fa-a31b-b63b5f0496fb"
+        },
+        {
+          "name": "Borg Cube",
+          "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace"
+        },
+        {
+          "name": "Brad Boimler, Eager Ensign",
+          "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef"
+        },
+        {
+          "name": "Brazen Bluff",
+          "oracle_id": "9ac20f38-adc4-40a9-95c9-bbdc689b928b"
+        },
+        {
+          "name": "Cantankerous Captain",
+          "oracle_id": "2375e6e4-bea2-4fa2-b0d5-467e3076962c"
+        },
+        {
+          "name": "Captain Benjamin Sisko",
+          "oracle_id": "f997ad8a-6903-47b1-83af-837b3b55a3d4"
+        },
+        {
+          "name": "Captain Jean-Luc Picard",
+          "oracle_id": "04624f75-5981-4607-aa8f-706554f826e1"
+        },
+        {
+          "name": "Captain Kathryn Janeway",
+          "oracle_id": "d77d1895-ce02-4302-87c9-649e852fd0ea"
+        },
+        {
+          "name": "Captain Pike, Fullness of Time",
+          "oracle_id": "745633e6-8635-4d99-8a4e-edc5d500bb3d"
+        },
+        {
+          "name": "D-7 Battle Cruiser",
+          "oracle_id": "5e696f9a-425c-470a-870e-10d2ba3bb27d"
+        },
+        {
+          "name": "Daniels, Temporal Agent",
+          "oracle_id": "2e44a02f-af94-4696-b979-cdf68285c87a"
+        },
+        {
+          "name": "Dathon, His Heart Open",
+          "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b"
+        },
+        {
+          "name": "Death Is Irrelevant",
+          "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d"
+        },
+        {
+          "name": "Dr. McCoy, Surly Surgeon",
+          "oracle_id": "df8a0737-5841-4c17-b567-e9296541c3c9"
+        },
+        {
+          "name": "Ensign Pavel Chekov",
+          "oracle_id": "7d7e232f-e4f9-41db-a2d9-cfe88721b7a9"
+        },
+        {
+          "name": "Erica Ortegas, Plucky Pilot",
+          "oracle_id": "8b2514e5-4124-4f6c-b6b7-24c0ab3d3971"
+        },
+        {
+          "name": "Exploratory Mission",
+          "oracle_id": "3fdba8ee-6dfe-480d-b84a-43922229d9b4"
+        },
+        {
+          "name": "First Contact",
+          "oracle_id": "81229e0a-8413-40cf-8087-9d580cbb21c3"
+        },
+        {
+          "name": "Gul Dukat, Colonial Prefect",
+          "oracle_id": "f41f0290-0f9d-4c51-935e-f69d2120e4a7"
+        },
+        {
+          "name": "H.M.S. Bounty, Unlikely Timeship",
+          "oracle_id": "eaa47a9b-79ad-4f42-a98b-dcf76138207c"
+        },
+        {
+          "name": "Infinite Diversity",
+          "oracle_id": "c7d8ed66-d66e-42fd-9c3e-8c2d8194e009"
+        },
+        {
+          "name": "Kai Winn, Faithless Leader",
+          "oracle_id": "16a5ed42-ee86-4dcb-b8ea-239ac2b13d67"
+        },
+        {
+          "name": "Marooned",
+          "oracle_id": "74e02bdf-a074-4356-9d06-0df01dd2df66"
+        },
+        {
+          "name": "Nog, Ambitious Cadet",
+          "oracle_id": "5a8ae1c0-1935-4d03-aa94-9e9088650821"
+        },
+        {
+          "name": "Q, Stacking the Deck",
+          "oracle_id": "6866f0a4-5fe6-40d9-bbfc-6f116f4e415d"
+        },
+        {
+          "name": "Scotty, Miracle Worker",
+          "oracle_id": "8e5057ae-165c-4fe4-b712-a638b7eea038"
+        },
+        {
+          "name": "Species 8472",
+          "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d"
+        },
+        {
+          "name": "Sylvia Tilly, Joy of Discovery",
+          "oracle_id": "d4c1dbc8-23d8-49e0-bc2d-d005e9215172"
+        },
+        {
+          "name": "Temporal Conqueror",
+          "oracle_id": "306002e6-d68d-47ad-879b-e6060efebeff"
+        },
+        {
+          "name": "The Caretaker",
+          "oracle_id": "f77ea393-4142-4c06-8bb3-589ca74a7338"
+        },
+        {
+          "name": "The Destruction of Praxis",
+          "oracle_id": "028d6812-55db-40df-9288-89c2e478c76c"
+        },
+        {
+          "name": "The Holodeck",
+          "oracle_id": "ecf28b5d-a719-47d4-8ad9-d24b6297ebde"
+        },
+        {
+          "name": "Vulcan Mind-Meld",
+          "oracle_id": "a6aa204a-0be9-4a38-b54c-82538adfe7f1"
+        },
+        {
+          "name": "Will Riker, First in the Field",
+          "oracle_id": "7c1fd7c6-2f3d-496f-9f09-660a13ef923f"
+        },
+        {
+          "name": "Zero, Incorporeal Sensate",
+          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
+        "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
+        "operation::createtriggerrule at abilities[{number}].body.instructions[{number}].operation [engine:no temporary change to how often abilities trigger]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3303,
+      "blocked_cards": [
+        {
+          "name": "Dr. Leonard \"Bones\" McCoy",
+          "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Lwaxana Troi, Charming Guest",
+          "oracle_id": "e56472ec-6ae8-48b2-a4ce-0ed154161c06",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "The Wrath of Khan",
+          "oracle_id": "22249955-0741-470e-bc2b-f32d4510849b",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Dr. Leonard \"Bones\" McCoy",
+          "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32"
+        },
+        {
+          "name": "Lwaxana Troi, Charming Guest",
+          "oracle_id": "e56472ec-6ae8-48b2-a4ce-0ed154161c06"
+        },
+        {
+          "name": "The Wrath of Khan",
+          "oracle_id": "22249955-0741-470e-bc2b-f32d4510849b"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "ability_clauses": [
+        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
+        "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Kira Nerys, Firebrand",
+          "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Warp Speed",
+          "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Kira Nerys, Firebrand",
+          "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae"
+        },
+        {
+          "name": "Warp Speed",
+          "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:sacrifice"
+      ],
+      "ability_clauses": [
+        "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SacrificeObject",
+        "ProposalKind::ZoneMove"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Quark, Humble Proprietor",
+          "oracle_id": "61703e94-cb57-44d8-b37b-7b14b3cfd86d",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Quark, Humble Proprietor",
+          "oracle_id": "61703e94-cb57-44d8-b37b-7b14b3cfd86d"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::chosennumber at abilities[{number}].ability.event.spells.test.value [engine:target bound that a read of the source and its controller does not give]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Nyota Uhura, Communications",
+          "oracle_id": "d89f34e4-8628-4faf-89e6-c9c16023ae8b",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Nyota Uhura, Communications",
+          "oracle_id": "d89f34e4-8628-4faf-89e6-c9c16023ae8b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1677 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 108,
+    "evidence_manifest": 1
+  },
+  "card_count": 87,
+  "status_counts": {
+    "parsed": 72,
+    "unsupported": 15
+  },
+  "cards": [
+    {
+      "name": "Akroma, Angel of Fury",
+      "oracle_id": "2b80faaf-92fd-4fa0-a3f6-8bb263e7ff1d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Arcane Signet",
+      "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Archfiend of Despair",
+      "oracle_id": "9c36760b-57c5-488b-afc9-ef141942c6ab",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Archon of Cruelty",
+      "oracle_id": "aa1a6646-c1e6-4bff-9092-43ee3e137914",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Avacyn, Angel of Horror",
+      "oracle_id": "4af61d45-7114-4eb4-a905-9e03caf87454",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Azorius Signet",
+      "oracle_id": "e018773f-95b3-49a3-9674-6f04ddef2092",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Battlefield Forge",
+      "oracle_id": "6b75b94e-83b7-457e-ac41-7ca90b5a59aa",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Brainstorm",
+      "oracle_id": "36cd2364-d113-47d1-b2c4-b088d9eb88dd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Brainsurge",
+      "oracle_id": "46c727cb-1f47-4775-8af4-0230ef53966b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Caves of Koilos",
+      "oracle_id": "33de01e9-ce5a-42d4-afcb-343cd54a6d80",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Chromatic Lantern",
+      "oracle_id": "539f5396-d99a-417d-a84c-dff7930b5900",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Clifftop Retreat",
+      "oracle_id": "d7faa3c8-46cf-46b2-bfa4-89000307cf18",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Command Tower",
+      "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Contaminated Landscape",
+      "oracle_id": "28196fd9-00c9-4cd0-b603-0eec8511ec79",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Currency Converter",
+      "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:discard",
+            "action:exile",
+            "proposal:discard",
+            "proposal:zone-move"
+          ],
+          "likely_primitives": [
+            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
+            "ProposalKind::Discard",
+            "ProposalKind::ZoneMove",
+            "RegionKind::Exile"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Cursed Mirror",
+      "oracle_id": "4d67e2a7-4aa7-44cc-853b-500d7aac046d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dack Fayden, Helping Hand",
+      "oracle_id": "3b21abb0-9a58-4e62-9650-4b04ce2bfb12",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Angel",
+      "oracle_id": "d0259f7d-9bd7-4722-8fb9-439768308516",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Despark",
+      "oracle_id": "bd16434d-55ea-4c5a-a9ef-752971a4af16",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dimir Signet",
+      "oracle_id": "7d881c57-0bd9-4c57-aa4a-b10808b86143",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dreadhorde Invasion",
+      "oracle_id": "01deabbb-af6a-4998-99a7-35b7cfa9ef77",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Drowned Catacomb",
+      "oracle_id": "819fc966-434e-470f-91e9-a38df974ad17",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Elspeth, Sun's Champion",
+      "oracle_id": "05e6b243-48a6-4a42-bc5f-413441de9c33",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Exotic Orchard",
+      "oracle_id": "27b047e3-0d41-45e2-98e9-9391d7923a1e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fabled Passage",
+      "oracle_id": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fact or Fiction",
+      "oracle_id": "437b2dab-15e0-4b9a-a204-58622d37a3b3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fellwar Stone",
+      "oracle_id": "95560508-7ac9-4be9-8a3f-3c7d5b52807b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fetid Heath",
+      "oracle_id": "42bf259d-4bb9-49c3-b4ec-223dca62f4d6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Flawless Maneuver",
+      "oracle_id": "4e183439-17d2-47ff-9d99-5e22821d91e3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ginger, Queen of Sweets",
+      "oracle_id": "5ea93956-085d-409b-bd95-dd669fa69eeb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": [],
+      "named_cards": [
+        {
+          "name": "Gingerbrute",
+          "oracle_id": "10b8d4c7-7553-4d76-b643-d98b80701e13"
+        }
+      ]
+    },
+    {
+      "name": "Glacial Fortress",
+      "oracle_id": "027dd013-baa7-4111-b3c9-f4d1414e9c45",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Grand Crescendo",
+      "oracle_id": "dc600c06-8239-409e-b53d-20f813a3f5e7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Isolated Chapel",
+      "oracle_id": "7e5d9efe-48a9-434b-bb09-056e0e09cc9a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Izzet Signet",
+      "oracle_id": "2fda4fe7-8b0c-489c-a000-6d358e614e34",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Jace, Multiverse Architect",
+      "oracle_id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Jhoira, Weatherlight Corsair",
+      "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kher Keep",
+      "oracle_id": "79638767-fbc7-451a-b29f-d93f2ac6f102",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lingering Souls",
+      "oracle_id": "0b8c3337-04dd-4798-8203-6d8b8cfb936b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Martial Coup",
+      "oracle_id": "2b7c4dab-e432-4b34-b058-3cec5c0d72df",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mass Polymorph",
+      "oracle_id": "b133129d-1ffb-4b78-9f5b-852d163cc9b7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Memnarch, the Warden",
+      "oracle_id": "f2630b02-fb48-4167-8a47-8284f7d4c484",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mystic Gate",
+      "oracle_id": "e9f5feb2-2c1a-46ce-885a-4f378d7d10af",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Nissa, Leyline Tamer",
+      "oracle_id": "6067b8d0-5b00-402c-967d-e35a1304fafc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Niv-Mizzet, Ghost Counsel",
+      "oracle_id": "a5350327-e84c-44b6-8359-87882e521048",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Ob Nixilis, the Ascended",
+      "oracle_id": "3a49b518-61c8-4dea-8008-c5edf8384581",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Occult Epiphany",
+      "oracle_id": "6df1c314-b97b-4bbc-8b7e-a07785347a49",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Omnath, Locus of the Void",
+      "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Overlord of the Mistmoors",
+      "oracle_id": "7e64b1dc-a238-4bff-98ff-2bea44340568",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Path of Ancestry",
+      "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Path to Exile",
+      "oracle_id": "d683d985-9888-4d21-8b5f-69e69ce4a03b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Perilous Landscape",
+      "oracle_id": "e2b472dd-047d-47eb-9ebb-df6aa4b52dd4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Prairie Stream",
+      "oracle_id": "5330e24a-8568-446e-840a-594cd08bd1bc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Proteus Staff",
+      "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "program at abilities[{number}].body [engine:controller read before a control change]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Radiant Summit",
+      "oracle_id": "5dd0cc44-4647-4857-ad3b-22494099d08a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rakdos Signet",
+      "oracle_id": "3adb7681-977f-4a32-9ec8-51481b958268",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Reflecting Pool",
+      "oracle_id": "67f43ac6-2a58-4b53-b5d7-0330e2a252e2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Restless Anchorage",
+      "oracle_id": "91320daf-f69c-4350-b0fc-4bb37a6904b1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Restless Spire",
+      "oracle_id": "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::conditional at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Secure the Wastes",
+      "oracle_id": "b2347910-d6c6-4681-8316-7ef27056485c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Serra's Emissary",
+      "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::grantkeyword at abilities[{number}].changes[{number}] [engine:player protection of this form]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shark Typhoon",
+      "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Shivan Reef",
+      "oracle_id": "0fe16212-66c3-4e45-a641-7391e9b2e304",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Skrelv's Hive",
+      "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sol Ring",
+      "oracle_id": "6ad8011d-3471-4369-9d68-b264cc027487",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Staff of the Storyteller",
+      "oracle_id": "0c4e2c90-c17b-42cc-b4d7-cf75970fbe90",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stroke of Midnight",
+      "oracle_id": "9a107e48-3d50-4941-95b1-10f2b29a4245",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sulfur Falls",
+      "oracle_id": "6a6c5e17-6465-4a1f-9d63-8a3ce2edc522",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sulfurous Springs",
+      "oracle_id": "f5c38c01-4a40-469f-91a0-7479daf4e8e7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sunfall",
+      "oracle_id": "fb3f5097-0da0-458c-8508-60823567e2da",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sunken Ruins",
+      "oracle_id": "e6415ffb-8b7a-41c3-bedf-0d4112b7b795",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Swords to Plowshares",
+      "oracle_id": "b1544f21-7e98-461b-aed5-e748b0168c52",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Synthetic Destiny",
+      "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Talisman of Creativity",
+      "oracle_id": "14d2979d-5728-42d7-a027-0eb1f754655d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Talisman of Dominance",
+      "oracle_id": "4c0a0448-b9d6-43a0-8549-64066dac63f0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Talisman of Indulgence",
+      "oracle_id": "1d9aeaaa-66f6-41cb-9bac-162d6fd8662c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Talisman of Progress",
+      "oracle_id": "00e35322-1a9a-41e3-9ce1-359c8eaa3bc7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tamiyo, Upriser Crowned",
+      "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:damage",
+            "proposal:damage"
+          ],
+          "likely_primitives": [
+            "EffectPrimitive::DealDamage",
+            "ProposalKind::Damage"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:damage",
+            "proposal:damage"
+          ],
+          "likely_primitives": [
+            "EffectPrimitive::DealDamage",
+            "ProposalKind::Damage"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Teferi's Reproach",
+      "oracle_id": "9381b4a5-a8e0-412d-bc7f-ae15afa0f135",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "The Ur-Sphinx",
+      "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "count::perplayer at abilities[{number}].body.instructions[{number}].operation [engine:casts for each player during a resolution]",
+          "semantic_fragments": [
+            "ability:activated",
+            "scope:each-player"
+          ],
+          "likely_primitives": [
+            "SelectorKind::PlayersInTurnOrder"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Turbulent Crater",
+      "oracle_id": "e86a0b64-fe4a-4ea8-99e8-35860dbac765",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Turbulent Shore",
+      "oracle_id": "c13c5f07-dac5-47d0-a088-e24b9fbec3c5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Turbulent Wetlands",
+      "oracle_id": "b51c8659-ec4f-4213-beb1-49a7acd7366c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Underground River",
+      "oracle_id": "857febd9-cdd7-4f8e-a852-d88084b0cfbc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Venser, Fervent Forger",
+      "oracle_id": "9b1ae6d8-0cf3-4a67-9241-37f4bc5ddbdd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Whirlwind of Thought",
+      "oracle_id": "6467cbb7-1e4e-482d-a20f-6cb9fc0f1ad1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "White Sun's Twilight",
+      "oracle_id": "a38828be-781e-4340-9c6f-f40b1d34773f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Windcrag Siege",
+      "oracle_id": "64df560a-905f-45d1-bc70-14d99e3112d3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::conditional at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Restless Spire",
+          "oracle_id": "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Restless Spire",
+          "oracle_id": "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Teferi's Reproach",
+          "oracle_id": "9381b4a5-a8e0-412d-bc7f-ae15afa0f135"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Teferi's Reproach",
+          "oracle_id": "9381b4a5-a8e0-412d-bc7f-ae15afa0f135"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Jhoira, Weatherlight Corsair",
+          "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Jhoira, Weatherlight Corsair",
+          "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Skrelv's Hive",
+          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Skrelv's Hive",
+          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Dack Fayden, Helping Hand",
+          "oracle_id": "3b21abb0-9a58-4e62-9650-4b04ce2bfb12"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Dack Fayden, Helping Hand",
+          "oracle_id": "3b21abb0-9a58-4e62-9650-4b04ce2bfb12"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Proteus Staff",
+          "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Proteus Staff",
+          "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Jace, Multiverse Architect",
+          "oracle_id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Jace, Multiverse Architect",
+          "oracle_id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Currency Converter",
+          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "count::perplayer at abilities[{number}].body.instructions[{number}].operation [engine:casts for each player during a resolution]",
+      "semantic_fragments": [
+        "ability:activated",
+        "scope:each-player"
+      ],
+      "likely_primitives": [
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "The Ur-Sphinx",
+          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Shark Typhoon",
+          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Omnath, Locus of the Void",
+          "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Omnath, Locus of the Void",
+          "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Shark Typhoon",
+          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:discard",
+        "action:exile",
+        "proposal:discard",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
+        "ProposalKind::Discard",
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Currency Converter",
+          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Serra's Emissary",
+          "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tamiyo, Upriser Crowned",
+          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tamiyo, Upriser Crowned",
+          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Synthetic Destiny",
+          "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Synthetic Destiny",
+          "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::grantkeyword at abilities[{number}].changes[{number}] [engine:player protection of this form]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Serra's Emissary",
+          "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 22,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "The Ur-Sphinx",
+          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef"
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "ability_clauses": [
+        "ability::conditional at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
+        "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
+        "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
+        "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
+        "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
+        "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
+        "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
+        "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
+        "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+        "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
+        "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
+        "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+        "playerrule::grantkeyword at abilities[{number}].changes[{number}] [engine:player protection of this form]",
+        "program at abilities[{number}].body [engine:controller read before a control change]",
+        "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
+        "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 14,
+      "complete_unlock_count": 12,
+      "score": 13418,
+      "blocked_cards": [
+        {
+          "name": "Currency Converter",
+          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Dack Fayden, Helping Hand",
+          "oracle_id": "3b21abb0-9a58-4e62-9650-4b04ce2bfb12",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Jace, Multiverse Architect",
+          "oracle_id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Jhoira, Weatherlight Corsair",
+          "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Omnath, Locus of the Void",
+          "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Proteus Staff",
+          "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Restless Spire",
+          "oracle_id": "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Serra's Emissary",
+          "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Shark Typhoon",
+          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Skrelv's Hive",
+          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Synthetic Destiny",
+          "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Teferi's Reproach",
+          "oracle_id": "9381b4a5-a8e0-412d-bc7f-ae15afa0f135",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "The Ur-Sphinx",
+          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Dack Fayden, Helping Hand",
+          "oracle_id": "3b21abb0-9a58-4e62-9650-4b04ce2bfb12"
+        },
+        {
+          "name": "Jace, Multiverse Architect",
+          "oracle_id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b"
+        },
+        {
+          "name": "Jhoira, Weatherlight Corsair",
+          "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee"
+        },
+        {
+          "name": "Omnath, Locus of the Void",
+          "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33"
+        },
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        },
+        {
+          "name": "Proteus Staff",
+          "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c"
+        },
+        {
+          "name": "Restless Spire",
+          "oracle_id": "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9"
+        },
+        {
+          "name": "Serra's Emissary",
+          "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166"
+        },
+        {
+          "name": "Shark Typhoon",
+          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b"
+        },
+        {
+          "name": "Skrelv's Hive",
+          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e"
+        },
+        {
+          "name": "Synthetic Destiny",
+          "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e"
+        },
+        {
+          "name": "Teferi's Reproach",
+          "oracle_id": "9381b4a5-a8e0-412d-bc7f-ae15afa0f135"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "objectset::damage at abilities[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
+        "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1102,
+      "blocked_cards": [
+        {
+          "name": "Tamiyo, Upriser Crowned",
+          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tamiyo, Upriser Crowned",
+          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:discard",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
+        "ProposalKind::Discard",
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Currency Converter",
+          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "scope:each-player"
+      ],
+      "ability_clauses": [
+        "count::perplayer at abilities[{number}].body.instructions[{number}].operation [engine:casts for each player during a resolution]"
+      ],
+      "likely_primitives": [
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "The Ur-Sphinx",
+          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ]
+}

@@ -2,17 +2,18 @@
 
 ## What is covered
 
-The local Scryfall `oracle_cards` snapshot is the project's text reference for
-every Oracle ID exposed by that bulk product at the pinned timestamp. On
-2026-08-22 it verified as:
+The card source that Oracle Grammar publishes with each release is the project's
+text reference. It is Scryfall's `oracle_cards` product at the timestamp that
+Oracle Grammar parsed, so the text and the parsed faces always agree. The
+release of 2026-12-19 verified as:
 
-- 38,626 rows and 38,626 unique Oracle IDs;
-- 38,126 unique top-level names;
-- 6,429 additional card faces;
+- 39,415 rows and 39,415 unique Oracle IDs;
+- 38,906 unique top-level names;
+- 6,779 additional card faces;
 - 24 layouts, including ordinary, split, flip, transform, modal double-faced,
   meld, adventure, class, saga, prototype, case, omen, `prepare`, and
   `front_card` reference records;
-- 78,949 ruling rows concerning 19,938 Oracle IDs, with no orphan foreign keys.
+- 80,941 ruling rows concerning 20,387 Oracle IDs, with no orphan foreign keys.
 
 The generated `catalog-summary.json` is authoritative for exact current counts.
 The full gzip JSONL files reside in `research/snapshots/`, and
@@ -21,10 +22,23 @@ SHA-256. The ignored `hard-card-evidence.json` makes the smaller adversarial
 subset reviewable without scanning the full corpus.
 
 This is one representative printing per Oracle ID, not every physical printing,
-language, art treatment, or historical wording. If the product later needs
-printing inventory, ingest Scryfall's `default_cards` or `all_cards` as a
-separate catalog keyed by printing ID. Never overload Oracle ID with printing
-identity.
+language, art treatment, or historical wording. It cannot tell which cards
+belong to a set, so Vizier also pins Scryfall's `default_cards`, a separate
+catalog keyed by printing ID. Never overload Oracle ID with printing identity.
+
+New printings and rulings move alone:
+
+```sh
+python3 scripts/sync_research.py refresh default_cards rulings
+python3 scripts/card-corpus-coverage.py --sets
+```
+
+The second command prints the sets that now need an import with
+`scripts/update-card-set.sh`; refresh the imported sets in the same change. A
+new Oracle Grammar release moves the card text and the parsed faces together.
+
+Vizier's own older `oracle_cards` download stays pinned only as the release
+that compliance cases and set records name.
 
 ## Identity rules
 

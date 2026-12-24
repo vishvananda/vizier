@@ -69,8 +69,8 @@ class CoverageFixture:
         self.manifest.write_text(json.dumps({"entries": {
             "default_cards": {"sha256": self.digest(self.default),
                               "updated_at": "2026-08-27T21:05:41+00:00"},
-            "oracle_cards": {"sha256": self.digest(self.oracle),
-                             "updated_at": "2026-08-22T21:02:00+00:00"},
+            "oracle_cards": {"sha256": "0" * 64, "updated_at": "2026-08-22T21:02:00+00:00"},
+            "oracle_grammar_source": {"sha256": self.digest(self.oracle)},
             "comprehensive_rules": {"effective_date": "2026-08-07"},
         }}))
         self.registry = root / card_set.SETS_COVERAGE

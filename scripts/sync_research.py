@@ -59,6 +59,8 @@ BULK_TYPES = {
     "rulings": "rulings.jsonl.gz",
 }
 ORACLE_GRAMMAR_INPUTS = ("oracle_grammar_faces", "oracle_grammar_source")
+# The cards that the compiler reads; the summary and the evidence describe them.
+CATALOG_SOURCE = SNAPSHOTS / "oracle-grammar-source.jsonl.gz"
 
 CURATED_CARD_NAMES = {
     "Abyssal Persecutor",
@@ -399,15 +401,24 @@ def verify_tracked() -> dict[str, Any]:
     return manifest
 
 
-def refresh() -> None:
+def refresh(keys: Iterable[str] = ()) -> None:
+    """Pin the current upstream release of every source, or only of the bulk files in `keys`.
+
+    A partial refresh keeps every other pin. `oracle_cards` names the release
+    that each compliance case states, so new printings alone do not move it.
+    """
+    selected = set(keys)
+    if unknown := sorted(selected - BULK_TYPES.keys()):
+        raise ValueError(f"not a refreshable bulk file: {', '.join(unknown)}")
     SNAPSHOTS.mkdir(parents=True, exist_ok=True)
     fetched_at = utc_now()
     entries: dict[str, Any] = {}
     if MANIFEST.is_file():
         pinned = load_manifest()["entries"]
-        entries.update((key, pinned[key]) for key in ORACLE_GRAMMAR_INPUTS if key in pinned)
+        kept = pinned if selected else ORACLE_GRAMMAR_INPUTS
+        entries.update((key, pinned[key]) for key in kept if key in pinned)
 
-    for source in STATIC_SOURCES:
+    for source in () if selected else STATIC_SOURCES:
         destination = SNAPSHOTS / source["filename"]
         digest, size = download(source["url"], destination, "text/plain,application/pdf;q=0.9,*/*;q=0.8")
         entries[source["key"]] = {
@@ -420,6 +431,8 @@ def refresh() -> None:
     bulk_manifest = fetch_json(SCRYFALL_BULK_URL)
     definitions = {item["type"]: item for item in bulk_manifest.get("data", [])}
     for bulk_type, filename in BULK_TYPES.items():
+        if selected and bulk_type not in selected:
+            continue
         definition = definitions.get(bulk_type)
         if definition is None:
             raise RuntimeError(f"Scryfall bulk manifest does not contain {bulk_type!r}")
@@ -441,11 +454,11 @@ def refresh() -> None:
         }
 
     summary = summarize_catalog(
-        SNAPSHOTS / BULK_TYPES["oracle_cards"],
+        CATALOG_SOURCE,
         SNAPSHOTS / BULK_TYPES["rulings"],
     )
     evidence = build_hard_card_evidence(
-        SNAPSHOTS / BULK_TYPES["oracle_cards"],
+        CATALOG_SOURCE,
         SNAPSHOTS / BULK_TYPES["rulings"],
     )
     write_json_atomic(SUMMARY, summary)
@@ -509,11 +522,11 @@ def verify() -> None:
         raise RuntimeError("snapshot verification failed:\n- " + "\n- ".join(failures))
 
     summary = summarize_catalog(
-        SNAPSHOTS / BULK_TYPES["oracle_cards"],
+        CATALOG_SOURCE,
         SNAPSHOTS / BULK_TYPES["rulings"],
     )
     evidence = build_hard_card_evidence(
-        SNAPSHOTS / BULK_TYPES["oracle_cards"],
+        CATALOG_SOURCE,
         SNAPSHOTS / BULK_TYPES["rulings"],
     )
     expected_summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
@@ -533,7 +546,10 @@ def verify() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="operation", required=True)
-    subparsers.add_parser("refresh", help="discover and pin current upstream releases")
+    refresh_parser = subparsers.add_parser("refresh", help="discover and pin current upstream releases")
+    refresh_parser.add_argument(
+        "entries", nargs="*", help="bulk files to refresh, such as default_cards; every source when omitted"
+    )
     restore_parser = subparsers.add_parser("restore", help="download the exact releases in the manifest")
     restore_parser.add_argument("entries", nargs="*", help="snapshot entries to restore, or all when omitted")
     subparsers.add_parser("verify", help="verify snapshots and derived data without writing")
@@ -544,7 +560,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         operations = {
-            "refresh": refresh,
+            "refresh": lambda: refresh(args.entries),
             "restore": lambda: restore(args.entries),
             "verify": verify,
             "verify-tracked": verify_tracked,

@@ -27,7 +27,10 @@ import membership_cache
 ROOT = SCRIPT_DIR.parent
 RESEARCH_MANIFEST = ROOT / "research" / "snapshot-manifest.json"
 DEFAULT_CARDS = ROOT / "research" / "snapshots" / "default-cards.jsonl.gz"
+# The release that compliance cases and set records name.
 ORACLE_CARDS = ROOT / "research" / "snapshots" / "oracle-cards.jsonl.gz"
+# The cards that the compiler reads.
+CATALOG_CARDS = ROOT / "research" / "snapshots" / "oracle-grammar-source.jsonl.gz"
 ORIGINAL_SET_CODE = re.compile(r"^[A-Z0-9]{3,8}$")
 SETS_COVERAGE = Path("compliance/coverage/sets.conf")
 
