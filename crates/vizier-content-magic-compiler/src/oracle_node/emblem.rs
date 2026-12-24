@@ -231,6 +231,10 @@ fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
         revealed_hand_library: body.revealed_hand_library,
         event_player: body.event_player,
         observed_permanent: body.observed_permanent,
+        // "Return that card" and "it gains haste" read the event's object.
+        event_successor_read: body.event_successor_read,
+        cast_spell: body.cast_spell,
+        payment: body.payment.clone(),
         ..NodeBody::from_program(body.program.clone())
     };
     (*body != admitted).then_some("emblem trigger body")
