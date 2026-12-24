@@ -109,6 +109,9 @@ pub fn changes_control(operation: &StaticOperation) -> bool {
 /// No `PlayerAction` has tag 0.
 const OBJECT_ACTS: u32 = 1 << 0;
 
+/// In `player_actions`: an ability asks what happened to one object this turn.
+const OBJECT_HAPPENINGS: u32 = 1 << 31;
+
 const REPLACEABLE_DRAWS: u32 = 1 << 0;
 const PROHIBITS_EXPANSIONS: u32 = 1 << 1;
 const STATIC_MANA_PERMISSIONS: u32 = 1 << 2;
@@ -350,6 +353,11 @@ impl ReleaseFlags {
     fn add_ability(&mut self, catalog: &DefinitionCatalog, ability: &AbilityDefinition) {
         if let Some(trigger) = ability.trigger.as_ref() {
             for event in std::iter::once(&trigger.event).chain(&trigger.additional_events) {
+                if trigger.observation_condition
+                    == Some(crate::TriggerObservationCondition::FirstForObjectThisTurn)
+                {
+                    self.player_actions |= OBJECT_HAPPENINGS;
+                }
                 if matches!(event, TriggerEventKind::ObjectAct(_)) {
                     self.player_actions |= OBJECT_ACTS;
                 }
@@ -429,7 +437,9 @@ impl ReleaseFlags {
     ) -> Option<Self> {
         let known_actions = (0..=u8::MAX)
             .filter_map(PlayerAction::from_tag)
-            .fold(OBJECT_ACTS, |mask, action| mask | (1 << action.tag()));
+            .fold(OBJECT_ACTS | OBJECT_HAPPENINGS, |mask, action| {
+                mask | (1 << action.tag())
+            });
         (player_actions & !known_actions == 0).then_some(Self {
             bits,
             player_actions,
@@ -582,7 +592,7 @@ impl ReleaseFlags {
 
     #[must_use]
     pub const fn watches_any_player_action(self) -> bool {
-        self.player_actions & !OBJECT_ACTS != 0
+        self.player_actions & !(OBJECT_ACTS | OBJECT_HAPPENINGS) != 0
     }
 
     #[must_use]
@@ -593,6 +603,11 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn watches_object_acts(self) -> bool {
         self.player_actions & OBJECT_ACTS != 0
+    }
+
+    #[must_use]
+    pub const fn watches_object_happenings(self) -> bool {
+        self.player_actions & OBJECT_HAPPENINGS != 0
     }
 
     #[must_use]

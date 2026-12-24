@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.events34.two_kinds_are_one_placement";
+case = "Two kinds of counter put at once trigger the Great Goblin once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-counters", "persistence:events34-two-kinds-are-one-placement"];
+covers = ["122.6", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "83dcfac0-6efd-4e37-9402-15f9889e84e1" as $great { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dfa8415d-2474-46ca-b92f-6e12e3268cf5" as $fangs { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fangs targeting $subject hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $great choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

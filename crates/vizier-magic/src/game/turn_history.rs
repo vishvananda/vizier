@@ -237,6 +237,7 @@ fn observe_into(
     super::void_history::observe(state, pack, rules, event, &mut facts)?;
     super::filtered_history::observe(state, pack, rules, event, &mut facts)?;
     super::targeting_history::observe(state, pack, rules, event, &mut facts)?;
+    super::happenings::observe(state, pack, rules, event, &mut facts)?;
     Ok(facts)
 }
 

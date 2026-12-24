@@ -30,6 +30,11 @@ fn hash_fact<H: StateHasher>(hash: &mut H, value: &HistoryFact) {
             hash.tag(13);
             hash_object_reference(hash, object);
         }
+        HistoryFactKind::Happened { object, happening } => {
+            hash.tag(20);
+            hash_object_reference(hash, object);
+            hash.u64(u64::from(happening.code()));
+        }
         HistoryFactKind::PermanentAcquired {
             permanent,
             controller,

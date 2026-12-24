@@ -2,7 +2,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::{HistoryFactKind, HistorySpan};
 
-pub const RULES_HISTORY_FAMILY_COUNT: usize = 15;
+pub const RULES_HISTORY_FAMILY_COUNT: usize = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RulesHistoryFamily {
@@ -21,6 +21,7 @@ pub enum RulesHistoryFamily {
     PermanentAcquired,
     PlayerTally,
     Moved,
+    Happened,
 }
 
 impl RulesHistoryFamily {
@@ -40,6 +41,7 @@ impl RulesHistoryFamily {
         Self::PermanentAcquired,
         Self::PlayerTally,
         Self::Moved,
+        Self::Happened,
     ];
 
     #[must_use]
@@ -60,6 +62,7 @@ impl RulesHistoryFamily {
             Self::PermanentAcquired => 12,
             Self::PlayerTally => 13,
             Self::Moved => 14,
+            Self::Happened => 15,
         }
     }
 
@@ -79,7 +82,8 @@ impl RulesHistoryFamily {
             | Self::NonlandPermanentEntered
             | Self::PermanentAcquired
             | Self::PlayerTally
-            | Self::Moved => HistorySpan::Turn,
+            | Self::Moved
+            | Self::Happened => HistorySpan::Turn,
         }
     }
 }
@@ -108,6 +112,7 @@ impl<R> HistoryFactKind<R> {
             Self::PermanentAcquired { .. } => RulesHistoryFamily::PermanentAcquired,
             Self::Tallied { .. } => RulesHistoryFamily::PlayerTally,
             Self::Moved { .. } => RulesHistoryFamily::Moved,
+            Self::Happened { .. } => RulesHistoryFamily::Happened,
         }
     }
 }

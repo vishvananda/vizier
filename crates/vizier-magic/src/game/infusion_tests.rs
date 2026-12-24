@@ -34,6 +34,7 @@ fn life_gain_total_visits_each_history_candidate_once() {
                     Some(amount.get())
                 }
                 HistoryFactKind::FriendlyTargeted { .. }
+                | HistoryFactKind::Happened { .. }
                 | HistoryFactKind::PermanentAcquired { .. }
                 | HistoryFactKind::Discarded { .. }
                 | HistoryFactKind::NonlandPermanentLeft

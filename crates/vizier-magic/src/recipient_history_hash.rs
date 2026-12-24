@@ -143,6 +143,11 @@ fn observation(hash: &mut CanonicalHasher, value: &StreamHistoryObservation) {
             hash.tag(13);
             reference(hash, *object);
         }
+        HistoryObservationKind::Happened { object, happening } => {
+            hash.tag(20);
+            reference(hash, *object);
+            hash.u64(u64::from(happening.code()));
+        }
         HistoryObservationKind::CreatureDied { snapshot, arrivals } => {
             hash.tag(2);
             reference(hash, *snapshot);
@@ -259,6 +264,7 @@ fn family_tag(family: RulesHistoryFamily) -> u8 {
         RulesHistoryFamily::PermanentAcquired => 13,
         RulesHistoryFamily::PlayerTally => 14,
         RulesHistoryFamily::Moved => 15,
+        RulesHistoryFamily::Happened => 16,
     }
 }
 fn encode_fact(hash: &mut CanonicalHasher, value: &StreamHistoryFact) {
@@ -293,6 +299,10 @@ fn encode_fact(hash: &mut CanonicalHasher, value: &StreamHistoryFact) {
             recipient(hash, damaged);
         }
         HistoryFactKind::FriendlyTargeted { object } => reference(hash, *object),
+        HistoryFactKind::Happened { object, happening } => {
+            reference(hash, *object);
+            hash.u64(u64::from(happening.code()));
+        }
         HistoryFactKind::PermanentAcquired {
             permanent,
             controller,

@@ -244,6 +244,8 @@ pub(super) fn collect(
             } else {
                 None
             };
+            let first = trigger.observation_condition
+                == Some(TriggerObservationCondition::FirstForObjectThisTurn);
             let putter = if let Some(TriggerObservationCondition::CountersBy(scope)) =
                 trigger.observation_condition
             {
@@ -264,6 +266,7 @@ pub(super) fn collect(
                 watched.is_none_or(|watched| placement.kind == watched)
                     && placement.removed == removed
                     && putter.is_none_or(|scope| put_by(query, scope, controller, placement))
+                    && !(first && super::happenings::had_counters(query, placement.object, watched))
                     && threshold.is_none_or(|total| {
                         placement.total - placement.count < total && total <= placement.total
                     })

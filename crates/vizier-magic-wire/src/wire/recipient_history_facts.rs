@@ -53,6 +53,12 @@ pub(super) fn encode(value: &StreamHistoryFact) -> wire::HistoryFact {
             HistoryFactKind::FriendlyTargeted { object } => {
                 Kind::FriendlyTargeted(encode_reference(*object))
             }
+            HistoryFactKind::Happened { object, happening } => {
+                Kind::Happened(wire::HistoryHappening {
+                    object: Some(encode_reference(*object)),
+                    happening: happening.code(),
+                })
+            }
             HistoryFactKind::Died { creature, arrivals } => Kind::Died(wire::HistoryDeath {
                 snapshot: Some(encode_reference(*creature)),
                 arrivals: arrivals.iter().copied().map(encode_reference).collect(),
@@ -177,6 +183,11 @@ pub(super) fn decode(value: wire::HistoryFact) -> Result<StreamHistoryFact> {
             },
             Kind::FriendlyTargeted(value) => HistoryFactKind::FriendlyTargeted {
                 object: decode_reference(value)?,
+            },
+            Kind::Happened(value) => HistoryFactKind::Happened {
+                object: decode_reference(required(value.object, "happened.object")?)?,
+                happening: vizier_magic::state::Happening::from_code(value.happening)
+                    .ok_or(Error::InvalidField("history.happened.happening"))?,
             },
             Kind::Died(value) => HistoryFactKind::Died {
                 creature: decode_reference(required(value.snapshot, "died.snapshot")?)?,

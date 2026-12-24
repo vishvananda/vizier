@@ -192,3 +192,20 @@ fn counters_of_every_kind_have_one_observer() {
         admitted(type_line, text);
     }
 }
+
+/// Rule 603.2: the first time each turn that something happens to one object.
+#[test]
+fn the_first_time_an_object_is_concerned_has_an_observer() {
+    for (type_line, text) in [
+        (
+            "Creature — Dwarf",
+            "Whenever one or more +1/+1 counters are put on this creature for the first time each turn, you gain 1 life.",
+        ),
+        (
+            "Creature — Spirit",
+            "Whenever this creature becomes the target of a spell or ability for the first time each turn, counter that spell or ability.",
+        ),
+    ] {
+        admitted(type_line, text);
+    }
+}

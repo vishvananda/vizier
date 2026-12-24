@@ -139,6 +139,10 @@ pub(super) fn encode(
             encoder.u8(213);
             Ok(())
         }
+        TriggerObservationCondition::FirstForObjectThisTurn => {
+            encoder.u8(215);
+            Ok(())
+        }
         TriggerObservationCondition::CausedByOpponent => {
             encoder.u8(210);
             Ok(())
@@ -273,6 +277,7 @@ pub(super) fn decode(
         208 => Ok(TriggerObservationCondition::Exploited),
         210 => Ok(TriggerObservationCondition::CausedByOpponent),
         213 => Ok(TriggerObservationCondition::FirstAttackThisTurn),
+        215 => Ok(TriggerObservationCondition::FirstForObjectThisTurn),
         209 => Ok(TriggerObservationCondition::CountersBy(
             super::decode_trigger_controller_scope(decoder.u8()?)?,
         )),

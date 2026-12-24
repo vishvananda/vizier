@@ -40,6 +40,7 @@ pub(super) fn matches(
             | TriggerObservationCondition::OriginNotBattlefield
             | TriggerObservationCondition::CausedByOpponent
             | TriggerObservationCondition::FirstAttackThisTurn
+            | TriggerObservationCondition::FirstForObjectThisTurn
             | TriggerObservationCondition::CountersBy(_)
             | TriggerObservationCondition::Exploited
             | TriggerObservationCondition::NotDeclaredAsAttacker

@@ -403,6 +403,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::OriginNotBattlefield
             | TriggerObservationCondition::CausedByOpponent
             | TriggerObservationCondition::FirstAttackThisTurn
+                    | TriggerObservationCondition::FirstForObjectThisTurn
             | TriggerObservationCondition::CountersBy(_)
             | TriggerObservationCondition::Exploited
             | TriggerObservationCondition::NotDeclaredAsAttacker

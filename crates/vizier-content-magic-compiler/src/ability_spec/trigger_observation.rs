@@ -44,6 +44,7 @@ pub enum TriggerObservationCondition {
     CausedByOpponent,
     /// "Attacks for the first time each turn", said of the source.
     FirstAttackThisTurn,
+    FirstForObjectThisTurn,
     CardPlayedFromExile,
     CardPlayedOutsideHand,
     Exploited,
@@ -125,6 +126,7 @@ impl TriggerObservationCondition {
             | Self::OriginNotBattlefield
             | Self::CausedByOpponent
             | Self::FirstAttackThisTurn
+            | Self::FirstForObjectThisTurn
             | Self::Exploited
             | Self::NotDeclaredAsAttacker
             | Self::FriendlyTargetOrdinal(_)
@@ -192,6 +194,7 @@ impl TriggerObservationCondition {
             | Self::OriginNotBattlefield
             | Self::CausedByOpponent
             | Self::FirstAttackThisTurn
+            | Self::FirstForObjectThisTurn
             | Self::Exploited
             | Self::NotDeclaredAsAttacker
             | Self::FriendlyTargetOrdinal(_)
@@ -252,6 +255,7 @@ impl TriggerObservationCondition {
             | Self::OriginNotBattlefield
             | Self::CausedByOpponent
             | Self::FirstAttackThisTurn
+            | Self::FirstForObjectThisTurn
             | Self::Exploited
             | Self::NotDeclaredAsAttacker
             | Self::FriendlyTargetOrdinal(_)

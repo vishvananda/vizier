@@ -17,6 +17,10 @@ impl CardPack {
         self.flags.watches_object_acts()
     }
 
+    pub(crate) fn watches_object_happenings(&self) -> bool {
+        self.flags.watches_object_happenings()
+    }
+
     pub(crate) fn watches_counter_placement(&self) -> bool {
         self.flags.watches_counter_placement()
     }

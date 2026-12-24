@@ -144,6 +144,7 @@ pub(super) fn hash(
         crate::TriggerObservationCondition::Exploited => hash.tag(208),
         crate::TriggerObservationCondition::CausedByOpponent => hash.tag(210),
         crate::TriggerObservationCondition::FirstAttackThisTurn => hash.tag(213),
+        crate::TriggerObservationCondition::FirstForObjectThisTurn => hash.tag(215),
         crate::TriggerObservationCondition::CountersBy(scope) => {
             hash.tag(209);
             hash.tag(match scope {

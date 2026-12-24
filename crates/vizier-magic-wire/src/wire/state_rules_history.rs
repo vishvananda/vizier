@@ -75,6 +75,12 @@ pub(crate) fn encode_fact(value: &HistoryFact) -> wire::HistoryFact {
             HistoryFactKind::FriendlyTargeted { object } => {
                 Kind::FriendlyTargeted(encode_reference(object))
             }
+            HistoryFactKind::Happened { object, happening } => {
+                Kind::Happened(wire::HistoryHappening {
+                    object: Some(encode_reference(object)),
+                    happening: happening.code(),
+                })
+            }
             HistoryFactKind::Died { creature, arrivals } => Kind::Died(wire::HistoryDeath {
                 creature: Some(encode_reference(creature)),
                 arrivals: arrivals.iter().map(encode_reference).collect(),
@@ -238,6 +244,10 @@ pub(crate) fn decode_fact(value: wire::HistoryFact) -> Result<HistoryFact, WireE
         }
         Kind::FriendlyTargeted(object) => HistoryFactKind::FriendlyTargeted {
             object: decode_reference(object)?,
+        },
+        Kind::Happened(value) => HistoryFactKind::Happened {
+            object: decode_reference(required(value.object, "history.happened.object")?)?,
+            happening: crate::wire::decode_happening(value.happening)?,
         },
         Kind::Died(death) => HistoryFactKind::Died {
             creature: decode_reference(required(death.creature, "history.died.creature")?)?,

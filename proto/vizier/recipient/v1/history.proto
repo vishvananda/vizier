@@ -92,6 +92,11 @@ message HistoryMoved {
   vizier.mtg.v2.HistoryMove change = 2;
 }
 
+message HistoryHappening {
+  HistoryReference object = 1;
+  uint32 happening = 2;
+}
+
 message HistoryObservation {
   uint64 flow = 1;
   uint64 turn = 2;
@@ -113,6 +118,7 @@ message HistoryObservation {
     bool nonland_permanent_left = 11;
     bool spell_warped = 12;
     HistoryMoved moved = 19;
+    HistoryHappening happened = 20;
   }
 }
 
@@ -178,6 +184,7 @@ message HistoryFact {
     bool nonland_permanent_left = 12;
     bool spell_warped = 13;
     HistoryMoved moved = 20;
+    HistoryHappening happened = 21;
   }
 }
 message HistoryFlowCheckpoint {

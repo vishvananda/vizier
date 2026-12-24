@@ -221,6 +221,10 @@ fn collect_target(
         {
             return Err(EngineFault::TriggerConditionProgramUnhandled);
         }
+        let condition = trigger.observation_condition.as_ref();
+        if super::targeting_history::was_targeted_before(query, target, condition) {
+            continue;
+        }
         let subject = match trigger.controller_scope {
             TriggerControllerScope::Any => {
                 if !describes_cause(query, observed, target, controller, ability)? {

@@ -30,6 +30,45 @@ impl<R, T, F> Default for RulesHistory<R, T, F> {
     }
 }
 
+/// What happened to one object, for an ability that triggers the first time
+/// each turn (rule 603.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Happening {
+    /// It became the target of a spell or ability.
+    Targeted,
+    /// It became tapped.
+    Tapped,
+    /// Counters of this kind were put on it.
+    CountersPut(super::CounterKindId),
+}
+
+const FIRST_COUNTER_CODE: u32 = 16;
+
+impl Happening {
+    /// The number that hashes and wire messages carry.
+    #[must_use]
+    pub const fn code(self) -> u32 {
+        match self {
+            Self::Targeted => 1,
+            Self::Tapped => 2,
+            Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0 as u32,
+        }
+    }
+
+    /// The happening of a number, if it is one.
+    #[must_use]
+    pub fn from_code(code: u32) -> Option<Self> {
+        match code {
+            1 => Some(Self::Targeted),
+            2 => Some(Self::Tapped),
+            _ => code
+                .checked_sub(FIRST_COUNTER_CODE)
+                .and_then(|kind| kind.try_into().ok())
+                .map(|kind| Self::CountersPut(super::CounterKindId(kind))),
+        }
+    }
+}
+
 /// One fact, with when it happened and how long it is kept.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HistoryFact<R = ObjectReference, T = TurnId, F = FlowId> {
@@ -53,6 +92,8 @@ pub enum HistorySpan {
 pub enum HistoryFactKind<R = ObjectReference> {
     /// A permanent became a target of a spell or ability controlled by its controller.
     FriendlyTargeted { object: R },
+    /// Something happened to this object this turn, one fact however often.
+    Happened { object: R, happening: Happening },
     /// This exact battlefield incarnation entered or changed to this controller this turn.
     PermanentAcquired { permanent: R, controller: PlayerId },
     /// This exact graveyard incarnation was discarded by this player this turn.
@@ -138,6 +179,10 @@ impl<R, T, F> HistoryFact<R, T, F> {
         let kind = match &self.kind {
             HistoryFactKind::FriendlyTargeted { object } => HistoryFactKind::FriendlyTargeted {
                 object: reference(object)?,
+            },
+            HistoryFactKind::Happened { object, happening } => HistoryFactKind::Happened {
+                object: reference(object)?,
+                happening: *happening,
             },
             HistoryFactKind::PermanentAcquired {
                 permanent,
@@ -247,6 +292,10 @@ impl<R, T, F> HistoryFact<R, T, F> {
         let kind = match &self.kind {
             HistoryFactKind::FriendlyTargeted { object } => HistoryFactKind::FriendlyTargeted {
                 object: reference(object)?,
+            },
+            HistoryFactKind::Happened { object, happening } => HistoryFactKind::Happened {
+                object: reference(object)?,
+                happening: *happening,
             },
             HistoryFactKind::PermanentAcquired {
                 permanent,
@@ -371,7 +420,8 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
             HistoryFactKind::DamagedThisGame { source, recipient } => {
                 source == old || recipient_names_old(recipient)
             }
-            HistoryFactKind::FriendlyTargeted { object } => object == old,
+            HistoryFactKind::FriendlyTargeted { object }
+            | HistoryFactKind::Happened { object, .. } => object == old,
             HistoryFactKind::PermanentAcquired { permanent, .. } => permanent == old,
             HistoryFactKind::Died { creature, arrivals } => {
                 creature == old || arrivals.contains(old)
@@ -423,7 +473,8 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     // this exact source incarnation damaged before it left.
                     follow(source);
                 }
-                HistoryFactKind::FriendlyTargeted { object } => {
+                HistoryFactKind::FriendlyTargeted { object }
+                | HistoryFactKind::Happened { object, .. } => {
                     if object == old {
                         return false;
                     }

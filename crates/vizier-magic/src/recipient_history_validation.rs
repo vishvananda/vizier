@@ -298,7 +298,8 @@ pub(super) fn observation(
             player(*value, players)?;
             present(*card)?;
         }
-        HistoryObservationKind::FriendlyTargeted { object } => present(*object)?,
+        HistoryObservationKind::FriendlyTargeted { object }
+        | HistoryObservationKind::Happened { object, .. } => present(*object)?,
         HistoryObservationKind::PermanentAcquired {
             permanent,
             controller,
@@ -428,7 +429,9 @@ fn fact_kind(
                 present(*object)?;
             }
         }
-        HistoryFactKind::FriendlyTargeted { object } => present(*object)?,
+        HistoryFactKind::FriendlyTargeted { object } | HistoryFactKind::Happened { object, .. } => {
+            present(*object)?
+        }
         HistoryFactKind::PermanentAcquired {
             permanent,
             controller,

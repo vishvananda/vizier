@@ -1017,7 +1017,8 @@ pub(super) fn attack_observation_holds(
             vizier_content_magic::TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
             | vizier_content_magic::TriggerObservationCondition::OnlyOnceEachTurn
             // The declaration observer reads the attacks before it.
-            | vizier_content_magic::TriggerObservationCondition::FirstAttackThisTurn,
+            | vizier_content_magic::TriggerObservationCondition::FirstAttackThisTurn
+            | vizier_content_magic::TriggerObservationCondition::FirstForObjectThisTurn,
         ) => true,
         Some(vizier_content_magic::TriggerObservationCondition::SourceSaddled) => {
             super::saddle::is_saddled(query, source)

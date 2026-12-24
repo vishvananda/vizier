@@ -1016,6 +1016,20 @@ pub(super) fn validate_trigger(
     }
     // The observation reads the attacks of this turn. An intervening "if" is
     // a separate test of the trigger (rule 603.4), so both can apply.
+    if let crate::TriggerObservationCondition::FirstForObjectThisTurn = condition {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && matches!(
+                trigger.event,
+                crate::TriggerEventKind::BecomesTarget
+                    | crate::TriggerEventKind::CountersPlaced(_)
+                    | crate::TriggerEventKind::AnyCountersPlaced
+            )
+            && trigger.additional_events.is_empty()
+            && only_event_condition(catalog, trigger)
+            && trigger.intervening_condition.is_none())
+        .then_some(())
+        .ok_or(ArtifactError::InvalidReference);
+    }
     if let crate::TriggerObservationCondition::FirstAttackThisTurn = condition {
         return (ability.kind == crate::AbilityKind::Triggered
             && trigger.event == crate::TriggerEventKind::AttackersDeclared

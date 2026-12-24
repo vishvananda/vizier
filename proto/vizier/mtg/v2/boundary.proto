@@ -957,6 +957,7 @@ message VisibleHistoryFact {
     bool nonland_permanent_left = 11;
     bool spell_warped = 12;
     VisibleHistoryMoved moved = 19;
+    VisibleHistoryHappening happened = 20;
   }
 }
 
@@ -1022,6 +1023,11 @@ message VisibleHistoryDrew {
   vizier.core.v1.PlayerId player = 1;
   optional VisibleHistoryObject card = 2;
   uint32 ordinal = 3;
+}
+
+message VisibleHistoryHappening {
+  VisibleHistoryObject object = 1;
+  uint32 happening = 2;
 }
 
 message VisibleHistoryTapped {

@@ -722,7 +722,14 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         ir::EventSpec::FirstEachTurn(inner)
             if matches!(inner.as_ref(), ir::EventSpec::BecomesTarget { .. }) =>
         {
-            super::event_becomes_target::lower(lowering, event)
+            if super::event_becomes_target::first_friendly_target(event) {
+                super::event_becomes_target::lower(lowering, event)
+            } else {
+                ordinal::first_for_object(lowering, event, inner)
+            }
+        }
+        ir::EventSpec::FirstForObjectEachTurn(inner) => {
+            ordinal::first_for_object(lowering, event, inner)
         }
         ir::EventSpec::FirstEachTurn(inner) => ordinal_value(lowering, event, inner, 1),
         ir::EventSpec::BecomesTarget { .. } => super::event_becomes_target::lower(lowering, event),

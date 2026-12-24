@@ -371,6 +371,7 @@ fn counter_placement(trigger: &crate::TriggerDefinition) -> bool {
         None | Some(
             crate::TriggerObservationCondition::OnlyOnceEachTurn
                 | crate::TriggerObservationCondition::CountersBy(_)
+                | crate::TriggerObservationCondition::FirstForObjectThisTurn
         )
     ) || matches!(
         trigger.observation_condition,

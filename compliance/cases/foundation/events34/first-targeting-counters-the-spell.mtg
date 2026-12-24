@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.events34.first_targeting_counters_the_spell";
+case = "Jetting Glasskite counters the first spell that targets it in a turn and not the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-first", "persistence:events34-first-targeting-counters-the-spell"];
+covers = ["603.2", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "65b61373-835a-4b22-90d1-d019446e98f7" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $one { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one targeting $subject hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $two targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

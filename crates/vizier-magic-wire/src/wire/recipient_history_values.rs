@@ -27,6 +27,7 @@ pub(super) fn family_tag(index: usize) -> u32 {
         RulesHistoryFamily::PermanentAcquired => 13,
         RulesHistoryFamily::PlayerTally => 14,
         RulesHistoryFamily::Moved => 15,
+        RulesHistoryFamily::Happened => 16,
     }
 }
 

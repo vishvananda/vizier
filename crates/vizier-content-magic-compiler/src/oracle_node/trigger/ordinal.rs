@@ -35,6 +35,37 @@ fn first_attack(
     Ok(trigger)
 }
 
+/// "For the first time each turn" of the events of one object: a placement of
+/// counters or a targeting, which the engine records for each object.
+pub(super) fn first_for_object(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    counted: &ir::EventSpec,
+) -> Lowered<NodeTrigger> {
+    let mut trigger = super::lower_event(lowering, counted)?;
+    let recorded = |spec: &crate::TriggerSpec| {
+        matches!(
+            spec.event,
+            TriggerEventKind::CountersPlaced(_)
+                | TriggerEventKind::AnyCountersPlaced
+                | TriggerEventKind::BecomesTarget
+        ) && spec.observation_condition.is_none()
+    };
+    // One count of a whole group is not a count of each of its objects.
+    if !trigger.alternatives.is_empty()
+        || !recorded(&trigger.spec)
+        || trigger.spec.subject == TriggerSubject::SimultaneousMatching
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            event,
+            NodeCapability::Engine("turn history of the events of one object"),
+        ));
+    }
+    trigger.spec.observation_condition = Some(TriggerObservationCondition::FirstForObjectThisTurn);
+    Ok(trigger)
+}
+
 /// The event that brings a player's count this turn to a number: the
 /// "second spell each turn" (rule 603.2).
 pub(super) fn ordinal(

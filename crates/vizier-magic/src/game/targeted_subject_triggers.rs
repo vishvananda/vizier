@@ -46,6 +46,10 @@ pub(super) fn collect(
             if !super::describes_cause(query, observed, source, controller, ability)? {
                 continue;
             }
+            let condition = trigger.observation_condition.as_ref();
+            let missed = |target| {
+                super::super::targeting_history::was_targeted_before(query, target, condition)
+            };
             // A described subject reads the shared predicate with the
             // source's inputs, once for each targeted permanent.
             if let Some(watcher) = Watcher::of(query, source, controller, ability) {
@@ -54,7 +58,7 @@ pub(super) fn collect(
                     .iter()
                     .copied()
                     .filter(|&target| {
-                        query.object(target).is_some_and(|object| matches!(&object.role, ObjectRole::Permanent(status) if !status.phased_out))
+                        !missed(target) && query.object(target).is_some_and(|object| matches!(&object.role, ObjectRole::Permanent(status) if !status.phased_out))
                     })
                     .collect();
                 let observed_before = output.len();
@@ -69,7 +73,7 @@ pub(super) fn collect(
                 continue;
             }
             for &target in &observed.targets {
-                if trigger.exclude_source && source == target {
+                if trigger.exclude_source && source == target || missed(target) {
                     continue;
                 }
                 if !query.object(target).is_some_and(|object| matches!(&object.role, ObjectRole::Permanent(status) if !status.phased_out)) {continue;}

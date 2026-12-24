@@ -46,6 +46,12 @@ pub(super) fn encode_visible_history_fact(value: &VisibleHistoryFact) -> wire::V
             HistoryFactKind::FriendlyTargeted { object } => {
                 Kind::FriendlyTargeted(encode_object(object))
             }
+            HistoryFactKind::Happened { object, happening } => {
+                Kind::Happened(wire::VisibleHistoryHappening {
+                    object: Some(encode_object(object)),
+                    happening: happening.code(),
+                })
+            }
             HistoryFactKind::Died { creature, arrivals } => Kind::Died(wire::VisibleHistoryDeath {
                 creature: Some(encode_object(creature)),
                 arrivals: arrivals.iter().map(encode_object).collect(),
@@ -191,6 +197,10 @@ pub(super) fn decode_visible_history_fact(
         },
         Kind::FriendlyTargeted(object) => HistoryFactKind::FriendlyTargeted {
             object: decode_object(object)?,
+        },
+        Kind::Happened(value) => HistoryFactKind::Happened {
+            object: decode_object(required(value.object, "history.happened.object")?)?,
+            happening: crate::wire::decode_happening(value.happening)?,
         },
         Kind::Died(death) => HistoryFactKind::Died {
             creature: decode_object(required(death.creature, "history.died.creature")?)?,

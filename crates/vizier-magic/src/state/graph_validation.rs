@@ -485,7 +485,8 @@ fn validate_rules_history(
                 recipient(damaged);
                 references.push(source.clone());
             }
-            HistoryFactKind::FriendlyTargeted { object } => references.push(object.clone()),
+            HistoryFactKind::FriendlyTargeted { object }
+            | HistoryFactKind::Happened { object, .. } => references.push(object.clone()),
             HistoryFactKind::PermanentAcquired {
                 permanent,
                 controller,

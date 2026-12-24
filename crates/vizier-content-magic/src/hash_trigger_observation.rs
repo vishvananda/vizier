@@ -49,6 +49,7 @@ pub(super) fn hash(
         Some(crate::TriggerObservationCondition::Exploited) => hash.tag(208),
         Some(crate::TriggerObservationCondition::CausedByOpponent) => hash.tag(210),
         Some(crate::TriggerObservationCondition::FirstAttackThisTurn) => hash.tag(213),
+        Some(crate::TriggerObservationCondition::FirstForObjectThisTurn) => hash.tag(215),
         Some(crate::TriggerObservationCondition::CountersBy(scope)) => {
             hash.tag(209);
             hash.tag(match scope {

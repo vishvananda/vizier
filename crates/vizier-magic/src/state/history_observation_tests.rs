@@ -150,6 +150,7 @@ fn draw_ordinals_include_redacted_and_departed_cards_without_hidden_linkage() {
             HistoryFactKind::Damage { .. }
             | HistoryFactKind::DamagedThisGame { .. }
             | HistoryFactKind::FriendlyTargeted { .. }
+            | HistoryFactKind::Happened { .. }
             | HistoryFactKind::PermanentAcquired { .. }
             | HistoryFactKind::Died { .. }
             | HistoryFactKind::LifeGained { .. }
@@ -210,6 +211,7 @@ fn turn_expiry_keeps_other_flows_and_replaces_each_players_last_completed_turn()
             HistoryFactKind::Damage { .. }
             | HistoryFactKind::DamagedThisGame { .. }
             | HistoryFactKind::FriendlyTargeted { .. }
+            | HistoryFactKind::Happened { .. }
             | HistoryFactKind::PermanentAcquired { .. }
             | HistoryFactKind::Died { .. }
             | HistoryFactKind::LifeGained { .. }

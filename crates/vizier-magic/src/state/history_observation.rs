@@ -24,6 +24,11 @@ pub struct HistoryObservation<R = ObjectReference, T = TurnId, F = FlowId> {
 pub enum HistoryObservationKind<R = ObjectReference, T = TurnId> {
     /// A newly chosen target controlled by the targeting stack object’s controller.
     FriendlyTargeted { object: R },
+    /// Something happened to this object.
+    Happened {
+        object: R,
+        happening: super::Happening,
+    },
     /// A battlefield entry or an actual change of effective controller.
     PermanentAcquired { permanent: R, controller: PlayerId },
     /// Completed discard into the graveyard, naming the new incarnation.
@@ -104,6 +109,10 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     object: object.clone(),
                 }
             }
+            HistoryObservationKind::Happened { object, happening } => HistoryFactKind::Happened {
+                object: object.clone(),
+                happening: *happening,
+            },
             HistoryObservationKind::PermanentAcquired {
                 permanent,
                 controller,
@@ -290,6 +299,12 @@ impl<R, T, F> HistoryObservation<R, T, F> {
             HistoryObservationKind::FriendlyTargeted { object } => {
                 HistoryObservationKind::FriendlyTargeted {
                     object: reference(object)?,
+                }
+            }
+            HistoryObservationKind::Happened { object, happening } => {
+                HistoryObservationKind::Happened {
+                    object: reference(object)?,
+                    happening: *happening,
                 }
             }
             HistoryObservationKind::PermanentAcquired {

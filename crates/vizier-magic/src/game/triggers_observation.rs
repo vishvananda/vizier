@@ -1137,6 +1137,7 @@ pub(super) fn spell_cast_matches(
             | vizier_content_magic::TriggerObservationCondition::Exploited
             | vizier_content_magic::TriggerObservationCondition::NotDeclaredAsAttacker
             | vizier_content_magic::TriggerObservationCondition::FirstAttackThisTurn
+            | vizier_content_magic::TriggerObservationCondition::FirstForObjectThisTurn
             | vizier_content_magic::TriggerObservationCondition::FriendlyTargetOrdinal(_)
             | vizier_content_magic::TriggerObservationCondition::PermanentSet(_)
             | vizier_content_magic::TriggerObservationCondition::SourceSaddled

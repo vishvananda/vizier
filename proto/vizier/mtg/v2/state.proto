@@ -1778,6 +1778,7 @@ message HistoryFact {
     bool nonland_permanent_left = 12;
     bool spell_warped = 13;
     HistoryMoved moved = 20;
+    HistoryHappening happened = 21;
   }
 }
 
@@ -1842,6 +1843,11 @@ message HistoryDrew {
   vizier.core.v1.PlayerId player = 1;
   optional ObjectReference card = 2;
   uint32 ordinal = 3;
+}
+
+message HistoryHappening {
+  ObjectReference object = 1;
+  uint32 happening = 2;
 }
 
 message HistoryTappedForAbility {

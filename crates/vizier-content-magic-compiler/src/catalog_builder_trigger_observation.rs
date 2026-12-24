@@ -139,6 +139,9 @@ pub(super) fn lower(
         crate::TriggerObservationCondition::FirstAttackThisTurn => {
             Ok(vizier_content_magic::TriggerObservationCondition::FirstAttackThisTurn)
         }
+        crate::TriggerObservationCondition::FirstForObjectThisTurn => {
+            Ok(vizier_content_magic::TriggerObservationCondition::FirstForObjectThisTurn)
+        }
         crate::TriggerObservationCondition::CausedByOpponent => {
             Ok(vizier_content_magic::TriggerObservationCondition::CausedByOpponent)
         }

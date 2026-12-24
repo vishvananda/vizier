@@ -139,7 +139,8 @@ impl Known {
                     check_object(source)?;
                     check_recipient(recipient)?;
                 }
-                HistoryFactKind::FriendlyTargeted { object } => check_object(object)?,
+                HistoryFactKind::FriendlyTargeted { object }
+                | HistoryFactKind::Happened { object, .. } => check_object(object)?,
                 HistoryFactKind::PermanentAcquired { permanent, .. } => check_object(permanent)?,
                 HistoryFactKind::Died { creature, arrivals } => {
                     check_object(creature)?;

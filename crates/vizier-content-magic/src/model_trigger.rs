@@ -993,6 +993,9 @@ pub enum TriggerObservationCondition {
     /// The source of the ability was not declared as an attacker earlier in
     /// the turn: "attacks for the first time each turn" (rule 508.3a).
     FirstAttackThisTurn,
+    /// "For the first time each turn": nothing of this kind happened to the
+    /// same object earlier in the turn.
+    FirstForObjectThisTurn,
     /// A permanent leaves the battlefield for a zone other than a graveyard
     /// (rule 700.4).
     LeavesWithoutDying,

@@ -51,6 +51,19 @@ pub(super) fn observe(
     Ok(())
 }
 
+/// Whether an ability that triggers the first time each turn has missed it:
+/// the permanent was a target earlier in this turn.
+pub(super) fn was_targeted_before(
+    query: RulesQuery<'_>,
+    target: ObjectId,
+    condition: Option<&TriggerObservationCondition>,
+) -> bool {
+    condition == Some(&TriggerObservationCondition::FirstForObjectThisTurn)
+        && super::happenings::happened(query, target, |known| {
+            known == crate::state::Happening::Targeted
+        })
+}
+
 pub(super) fn matches(
     query: RulesQuery<'_>,
     target: ObjectId,

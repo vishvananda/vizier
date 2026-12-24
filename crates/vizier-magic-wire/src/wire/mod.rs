@@ -380,3 +380,9 @@ pub(crate) fn bounded(len: usize, field: &'static str) -> Result<(), WireError> 
 
 mod target_relation_rule;
 mod voting;
+
+/// The happening of a wire number. An unknown number is refused.
+fn decode_happening(code: u32) -> Result<vizier_magic::state::Happening, WireError> {
+    vizier_magic::state::Happening::from_code(code)
+        .ok_or_else(|| WireError::new(WireErrorKind::InvalidEnum, "history.happened.happening"))
+}
