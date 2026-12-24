@@ -315,3 +315,25 @@ fn the_defeat_of_a_siege_lowers_without_text() {
     assert!(super::siege::defeat(0).is_ok());
     assert!(compile("Battle — Siege", "When this Siege enters, draw a card.").is_err());
 }
+
+/// Rules 107.3a and 702.62a: no time counters in the declaration stand for an
+/// announced X, which the printed line must keep from being 0.
+#[test]
+fn suspend_x_lowers_with_its_limit() {
+    admitted(
+        "Sorcery",
+        "Suspend X—{X}{W}{W}. X can't be 0.\nDraw a card.",
+    );
+    assert!(compile("Sorcery", "Suspend X—{X}{W}{W}.\nDraw a card.").is_err());
+}
+
+/// Rule 601.2b: a keyword or a timing rule can stand above an additional cost.
+#[test]
+fn a_rule_above_an_additional_cost_keeps_the_cost_on_the_spell() {
+    for text in [
+        "Cast this spell only during your end step.\nAs an additional cost to cast this spell, pay X life.\nDraw X cards.",
+        "This spell has flash as long as you control a permanent with flash.\nAs an additional cost to cast this spell, sacrifice a creature.\nDestroy target creature.",
+    ] {
+        admitted("Sorcery", text);
+    }
+}

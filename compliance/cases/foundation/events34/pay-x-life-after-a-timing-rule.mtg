@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.events34.pay_x_life_after_a_timing_rule";
+case = "A spell with a timing rule pays X life and draws X cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "casting"];
+covers = ["601.2b", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 5 };
+  card oracle "925f11c3-fd32-4aa7-a130-6554b81ad3eb" as $necro { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $necro choosing { variable x = 2; };
+}

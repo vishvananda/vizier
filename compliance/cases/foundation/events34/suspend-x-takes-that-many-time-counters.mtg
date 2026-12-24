@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.events34.suspend_x_takes_that_many_time_counters";
+case = "Suspend X exiles the card with X time counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "casting"];
+covers = ["107.3a", "702.62a"];
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card oracle "3a1e85fe-7064-4df7-bc3b-24131cd15d06" as $suspended { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $suspended ability printed 2 choosing { variable x = 2; };
+}

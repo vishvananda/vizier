@@ -117,16 +117,31 @@ impl Declaration {
             .iter()
             .any(|kind| matches!(kind.as_str(), "Instant" | "Sorcery"));
         match self {
-            Self::Flashback(cost, additional) if spell && additional.is_empty() => bind_mana_cost(
-                &mut face.flashback_cost,
-                cost,
-                clauses,
-                face_index,
-                FrameSyntaxSubject::FlashbackCost,
-                "Flashback",
-                crate::compiler_flashback::registered_cost_registry(),
-            )
-            .inspect(|_| crate::compiler_flashback::record(coverage)),
+            Self::Flashback(cost, additional)
+                if spell && additional.is_empty() && face.flashback_cost.is_none() =>
+            {
+                if cost.symbols.is_empty() {
+                    return None;
+                }
+                let printed = format!("Flashback {}", printed_mana(&cost));
+                let origin = bind_printed_declaration(
+                    clauses,
+                    face_index,
+                    FrameSyntaxSubject::FlashbackCost,
+                    crate::compiler_flashback::registered_cost_registry(),
+                    |text| {
+                        // A reduction of this cost can follow on the line.
+                        text.strip_prefix(printed.as_str()).is_some_and(|rest| {
+                            matches!(rest, "" | ".")
+                                || rest
+                                    .starts_with(". This spell costs {X} less to cast this way, ")
+                        })
+                    },
+                )?;
+                face.flashback_cost = Some(cost);
+                crate::compiler_flashback::record(coverage);
+                Some(origin)
+            }
             // The grammar read the words after "Flashback—" into the cost.
             Self::Flashback(cost, additional) if spell && face.flashback_cost.is_none() => {
                 let origin = bind_printed_declaration(
@@ -237,11 +252,16 @@ impl Declaration {
                 Some(origin)
             }
             Self::Suspend(spec) if face.suspend.is_none() => {
-                let printed = format!(
-                    "Suspend {}—{}",
-                    spec.time_counters,
-                    printed_mana(&spec.mana_cost),
-                );
+                // No time counters stand for an announced X (rule 702.62a).
+                let printed = if spec.time_counters == 0 {
+                    format!("Suspend X—{}. X can't be 0", printed_mana(&spec.mana_cost))
+                } else {
+                    format!(
+                        "Suspend {}—{}",
+                        spec.time_counters,
+                        printed_mana(&spec.mana_cost),
+                    )
+                };
                 let origin = bind_printed_declaration(
                     clauses,
                     face_index,

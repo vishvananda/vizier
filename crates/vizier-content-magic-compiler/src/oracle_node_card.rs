@@ -25,6 +25,10 @@ mod attribution;
 mod bands;
 #[path = "oracle_node_chapters.rs"]
 mod chapters;
+#[path = "oracle_node_card_siege.rs"]
+mod siege_face;
+use siege_face::append_siege_defeat;
+pub(super) use siege_face::siege_front;
 #[path = "oracle_node_display.rs"]
 mod display;
 
@@ -1027,6 +1031,26 @@ fn append_clause(spell: &mut NodeLine, paragraph: NodeLine) {
     spell.display.tokens.extend(paragraph.display.tokens);
 }
 
+/// Whether a line is a keyword, a static ability or a casting restriction,
+/// which announces neither a spell nor a cost.
+fn announces_no_spell(ability: &NodeAbility) -> bool {
+    match ability {
+        NodeAbility::Keyword(_) | NodeAbility::Static(_) => true,
+        // A group without a declaration holds a timing rule of the spell.
+        NodeAbility::Group(group) => matches!(
+            group.declaration,
+            None | Some(oracle_node::NodeDeclaration::Restriction(_))
+        ),
+        NodeAbility::Prototype
+        | NodeAbility::Spell(_)
+        | NodeAbility::Activated(_)
+        | NodeAbility::Triggered(_)
+        | NodeAbility::Enchant(_)
+        | NodeAbility::Replacement(_)
+        | NodeAbility::DeckRule(_) => false,
+    }
+}
+
 fn bind_additional_costs(
     card: &NormalizedCard,
     index: usize,
@@ -1053,6 +1077,22 @@ fn bind_additional_costs(
         })
         .collect();
     if !cost_indices.is_empty() {
+        // Keywords and casting restrictions that stand above the cost state
+        // nothing about the spell that pays it.
+        // Aftermath reads its own keyword, which stands first.
+        let lead = if card.layout == Layout::Split {
+            0
+        } else {
+            abilities
+                .iter()
+                .take_while(|line| announces_no_spell(&line.ability))
+                .count()
+        };
+        let cost_indices: Vec<_> = if cost_indices.iter().any(|cost| *cost < lead) {
+            cost_indices
+        } else {
+            cost_indices.iter().map(|cost| cost - lead).collect()
+        };
         // The front spell of a modal double-faced card pays its own
         // costs. Playing the land face makes no casting choice (712.11).
         let single = (card.layout == Layout::Normal && card.faces.len() == 1)
@@ -1076,9 +1116,24 @@ fn bind_additional_costs(
             && matches!(&abilities[0].ability, NodeAbility::Keyword(keyword) if keyword.name == "Aftermath");
         // The Adventure is its own spell and pays its own costs (715.3c).
         let adventure = card.layout == Layout::Adventure && card.faces.len() == 2 && index == 1;
-        if !(aftermath || ((single || spell_with_land_back || adventure) && cost_indices == [0])) {
+        // The back spell of a modal double-faced card pays its own costs too.
+        let modal_back = card.layout == Layout::ModalDfc
+            && index == 1
+            && face
+                .type_line
+                .card_types
+                .iter()
+                .any(|kind| kind == "Instant" || kind == "Sorcery");
+        if !(aftermath
+            || ((single || spell_with_land_back || adventure || modal_back) && cost_indices == [0]))
+        {
             return Err(FaceRefusal::Declaration);
         }
+        let abilities: &mut [NodeLine] = if aftermath {
+            &mut *abilities
+        } else {
+            &mut abilities[lead..]
+        };
         if !face
             .type_line
             .card_types
@@ -1114,7 +1169,7 @@ fn bind_additional_costs(
                 body.additional_costs.clone_from(costs);
                 enchant.line = cost.line;
                 prepend_clause(cost, enchant);
-                cost.companion_of = Some(1);
+                cost.companion_of = Some(lead + 1);
                 return Ok(());
             }
             // A paid timing permission can carry its own permanent spell.
@@ -1214,11 +1269,11 @@ fn bind_additional_costs(
             if limit.source != cost.source {
                 prepend_clause(cost, limit);
             }
-            cost.companion_of = Some(2);
+            cost.companion_of = Some(lead + 2);
         } else {
             spell.line = cost.line;
             prepend_clause(cost, spell);
-            cost.companion_of = Some(cost_index + 1);
+            cost.companion_of = Some(lead + cost_index + 1);
         }
     }
     if abilities.iter().any(|line| {
@@ -1621,43 +1676,6 @@ fn lower_face<'e>(
         link_inputs,
         printed,
     })
-}
-
-/// A Siege has its defeat as an intrinsic ability, which only reminder text
-/// states (rule 310.12b). It has no printed text of its own.
-fn append_siege_defeat(
-    card: &NormalizedCard,
-    index: usize,
-    abilities: &mut Vec<NodeLine>,
-) -> Result<(), FaceRefusal> {
-    if !siege_front(card, index) {
-        return Ok(());
-    }
-    let ability = oracle_node::siege::defeat(abilities.len()).map_err(|_| FaceRefusal::Ability)?;
-    let line = abilities.last().map_or(0, |last| last.line + 1);
-    abilities.push(NodeLine {
-        ability,
-        line,
-        source: String::new(),
-        display: SourceDisplay { tokens: Vec::new() },
-        companion_of: None,
-        following_lines: Vec::new(),
-    });
-    Ok(())
-}
-
-/// Whether this face is the front of a Siege, which casts its other face.
-pub(super) fn siege_front(card: &NormalizedCard, index: usize) -> bool {
-    index == 0
-        && card.layout == Layout::Transform
-        && card.faces.len() == 2
-        && card.faces.first().is_some_and(|face| {
-            face.type_line
-                .card_types
-                .iter()
-                .any(|kind| kind == "Battle")
-                && face.type_line.subtypes.iter().any(|kind| kind == "Siege")
-        })
 }
 
 /// Complete global procedures from independently lowered operands. A shared

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.events34.a_back_face_spell_pays_its_own_additional_cost";
+case = "The back spell of a card takes a sacrifice that reduces its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "casting"];
+covers = ["601.2f", "712.11b"];
+
+state {
+  mana A = { black: 1, red: 1, colorless: 4 };
+  card oracle "0b299983-9f0f-404a-acd1-8f142572b1f1" as $extus { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+}
+
+actions {
+  A cast $extus face back choosing { variable x = 1; sacrifice = $mine; };
+}
