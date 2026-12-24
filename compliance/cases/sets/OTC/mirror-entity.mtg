@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTC.mirror-entity";
+case = "With X 3 the creatures of A have base 3/3 and are Elementals, the opposing creature and a later one are unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Mirror Entity"];
+covers = ["613.4b", "613.4c", "613.1d", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "17e905ca-c0bd-473d-95a7-e180ba5fea43" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $fly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $pw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 3;
+  };
+  A activate $pw ability printed 1;
+  A cast $late;
+}

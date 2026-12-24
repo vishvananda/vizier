@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.SOC.ominous-harvest";
+case = "After two permanents went to graveyards it is copied twice, and one copy gets the caster as its new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Ominous Harvest"];
+covers = ["702.69a", "707.10c", "119.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "76bc6518-dea4-4a5c-a8a7-352cd297197b" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $theirs;
+  A cast $card choosing { target_group 1 = [B]; };
+  A choose for $created_ability_1 choice 0 = A;
+  A choose for $created_ability_1 choice 1 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

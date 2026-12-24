@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CON.suicidal-charge";
+case = "Suicidal Charge shrinks only the creature of the opponent, which then attacks with power 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Suicidal Charge"];
+covers = ["602.2b", "611.2c", "613.4c", "508.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7b052ce1-ee82-4335-bc1d-9563bc59b948" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1;
+  B attack [$theirs, $second] at A;
+}

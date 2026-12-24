@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.MSH.s-h-i-e-l-d-spy-kit";
+case = "The equipped creature gets +1/+1, and only when it attacks alone it untaps and its controller scries 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "S.H.I.E.L.D. Spy Kit"];
+covers = ["702.6a", "613.4c", "506.5", "508.3a", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "6fd44fb9-3433-4cb0-95a4-4ac8170b2166" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mid; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $seen; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear, $idle] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$idle] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $seen;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

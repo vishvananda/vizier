@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KLD.madcap-experiment-top";
+case = "An artifact card on top enters and Madcap Experiment deals one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Madcap Experiment"];
+covers = ["608.2c", "701.20a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "684e2237-b860-45bf-a053-a02cc7ed1527" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble;
+  }
+}
+
+actions {
+  A cast $card;
+}

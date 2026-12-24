@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLA.the-legend-of-yangchen-nodraw";
+case = "Declining chapter two draws no card for either player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Legend of Yangchen // Avatar Yangchen"];
+covers = ["608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "521a63cf-5e83-4649-9800-c62b2fc474d6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OGW.cultivator-drone-c-cost";
+case = "The mana pays a cost that contains the colorless mana symbol, also for a blue permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Cultivator Drone"];
+covers = ["106.6", "107.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "6e62d553-d0d0-400e-a423-f0c3c1fdc911" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "047e09c0-cbd9-45ba-9729-bf35ebe24e69" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6452b6a6-6235-46a3-a712-a26592450438" as $lace { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lace targeting $other;
+  A activate $other ability printed 2;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OGW.remorseless-punishment";
+case = "The opponent declines twice and loses five life each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Remorseless Punishment"];
+covers = ["608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "42e07167-b490-46ad-9b5c-b483a4bb64e3" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; counters = {"loyalty": 3};}
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a0 { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = 3;
+  B choose for $card choice 0 = 3;
+}

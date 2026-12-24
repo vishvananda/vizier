@@ -1,0 +1,10 @@
+legal;
+$card.tapped = true;
+$white.zone = A.graveyard;
+$blue.zone = A.graveyard;
+$black.zone = A.graveyard;
+$sov.zone = battlefield;
+$other.zone = A.library;
+$top.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;

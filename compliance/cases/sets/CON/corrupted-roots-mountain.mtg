@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CON.corrupted-roots-mountain";
+case = "A Mountain cannot be enchanted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Corrupted Roots"];
+covers = ["303.4a", "115.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "0c6f343a-0088-477a-a6b5-256783ad0c27" as $r1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $r1 targeting $mtn;
+}

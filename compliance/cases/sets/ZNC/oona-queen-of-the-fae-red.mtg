@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZNC.oona-queen-of-the-fae-red";
+case = "Three cards are exiled and only the single red one gives a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNC", "Oona, Queen of the Fae"];
+covers = ["107.3a", "608.2c", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "6052822d-47a2-4d69-a32d-40cdd600d7a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $c5; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c3; card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $c2; card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $c1; }
+  zone A.library bottom_to_top { card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $mine; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 3; target_group 1 = [B]; };
+  A choose for $card choice 0 = 4;
+}

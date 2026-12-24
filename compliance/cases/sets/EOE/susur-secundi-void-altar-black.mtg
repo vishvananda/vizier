@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EOE.susur-secundi-void-altar-black";
+case = "The land taps for one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Susur Secundi, Void Altar"];
+covers = ["605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "50d6cadc-07e4-479e-90f4-e3a20f769bab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMP.carrionette-graveyard";
+case = "Carrionette in the graveyard may be activated and a controller without mana loses both";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Carrionette"];
+covers = ["602.5b", "113.6m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "24315f60-731a-40bb-85ba-eedba1b011ff" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A activate $card ability printed 1 targeting $bear;
+}

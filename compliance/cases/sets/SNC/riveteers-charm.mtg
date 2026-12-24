@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SNC.riveteers-charm";
+case = "The opponent sacrifices the planeswalker, which has the greatest mana value among their creatures and planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Riveteers Charm"];
+covers = ["700.2", "701.21a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "54e1b7f3-096a-4eb0-bcce-cce036d6cbe5" as $card { owner = A; zone = hand; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "632f1034-d2ad-432a-a79a-4bd1307be24a" as $a_gate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

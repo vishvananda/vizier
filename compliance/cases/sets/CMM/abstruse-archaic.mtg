@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CMM.abstruse-archaic";
+case = "One Archaic copies an artifact's activated ability with a new target, another copies an artifact's triggered ability, and a third attacks with vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Abstruse Archaic"];
+covers = ["702.20b", "602.2b", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "0727dc95-03df-4a2c-aed5-73fb840f3db7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0727dc95-03df-4a2c-aed5-73fb840f3db7" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0727dc95-03df-4a2c-aed5-73fb840f3db7" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = A; zone = hand;  }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A activate $rod ability printed 1 targeting B hold;
+  A activate $card ability printed 2 targeting $created_ability_1;
+  A choose for $card choice 0 = $wall;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $ramen hold;
+  A pass priority; B pass priority;
+  A activate $two ability printed 2 targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$three] at B;
+}

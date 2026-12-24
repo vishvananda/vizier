@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIC.ultimate-magic-meteor";
+case = "Cast from the hand it deals 7 to each creature and destroys no artifact or land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Ultimate Magic: Meteor"];
+covers = ["120.3e", "704.5g", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "31cc5d9d-9384-4a9b-ba7f-6a4edbcb7a35" as $card { owner = A; zone = hand; }
+  card oracle "1945e165-7636-4727-89ba-3811251ef175" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

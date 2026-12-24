@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ZNR.inscription-of-ruin";
+case = "Kicked, all three modes: the opponent discards two of three cards, a mana value 2 creature returns and a mana value 3 creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Inscription of Ruin"];
+covers = ["702.33a", "700.2a", "701.9a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 4 };
+  mana B = {};
+  card oracle "760e8561-4ec6-4594-ba5d-f79cb9f25fd0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2, mode 3]; target_group 1 = [B]; target_group 2 = [$dead]; target_group 3 = [$ogre]; };
+  B choose for $card choice 0 = $h1;
+  B choose for $card choice 0 = $h2;
+}

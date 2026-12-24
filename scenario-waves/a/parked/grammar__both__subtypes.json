@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/subtypes",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/subtypes",
+   "kind": "grammar",
+   "card": "6b3e1aaf-6909-400a-88f2-9e9fde9a0cf7",
+   "name": "The Eleventh Hour",
+   "case": "set.WHO.the-eleventh-hour-three",
+   "task": "A657",
+   "kit": "K15",
+   "catalog_hash": "30f2d7350964369fe0be827647d063dee86d5c99152fc0f92a917485a3f45e42",
+   "boundary": "both",
+   "rule": "205.1a",
+   "note": "Chapter III says the copy is a legendary Alien, not 'in addition to its other types', so Alien replaces the creature types: the copy of Grizzly Bears has subtypes [Alien] only (ruling 2023-10-13: it loses any non-Alien subtypes). The AST has Subtypes({Add: [Alien]}) and the token keeps Bear; only $created_token_1.subtypes differs.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Alien'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Alien'), TypedValue(kind='string', value='Bear')), False)); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Alien'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Alien'), TypedValue(kind='string', value='Bear')), False)); ",
+   "check_sha": "5bc0ab28041c73d7",
+   "mtg_sha": "68f39f36fdf9bb54",
+   "state": "open"
+  }
+ ]
+}

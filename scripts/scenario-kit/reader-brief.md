@@ -125,7 +125,7 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
   on it, say so in the verdict.
 - A scry of 3 is answered card by card: first the cards that go to the bottom, then `[]`, then the kept cards from the top down. The last kept card has no line.
 - `A.library.identity_epoch` starts at 0 and goes up by one for each shuffle of that library and for each time that cards are put into it in a chosen **or random** order ("put the rest on the bottom in a random order" is one more, a scry is one more also when every card stays on top, but the random order after **cascade** does not raise it): "shuffle and put that card on
-  top" is 2.
+  top" is 2. "Put it on top, then shuffle" is only the one shuffle: 1 (*Vortex Elemental*, *Void Stalker*). An `activate` or `cast` without `hold` has resolved before the next line begins.
 - The rest into the graveyard: if exactly one card goes to the hand, the rest is answered card by card, without a line for the last card. (Cards that were **revealed** go there without a question: Satyr Wayfinder.) If two or more cards go to the
   hand, the rest is one line with `ordered [...]`. If the text gives no choice of order, there is no line for the rest.
 - "Look at the top N cards, then put them back in any order": the first card named is the top card afterwards.
@@ -200,7 +200,8 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - `scn check` ran each case again with one mana less of each declared kind, and it refuses a case that still passes. So a mana cost that is paid with declared mana
   is proved, also if no fact shows the mana.
 - Declared mana goes away at the end of the step (rule 500.5). If a script pays with declared mana in a later step, the action is refused.
-- Clash: `[$top]` puts the revealed card on the bottom, `[]` leaves it on top. Exploit: `[]` sacrifices nothing. Fabricate and endure: `true` puts the counters, `false` makes the token.
+- `component "NAME"` names a card from outside the game. If the same choice also allows a card in exile (Coax from the Blind Eternities), it can name that card too.
+- Clash: `[$top]` puts the revealed card on the bottom, `[]` leaves it on top. The active player decides first (701.30c): in the turn of B the line of B comes first. Exploit: `[]` sacrifices nothing. Fabricate and endure: `true` puts the counters, `false` makes the token.
 - "You may choose not to untap": `tap` keeps it tapped, `untap` untaps it. "Choose a number", "put up to X counters": the number is the count itself.
 - *Camouflage*: one line for each creature of a pile, `[]` closes the pile. Blight as a cost and station name the creature after `sacrifice =`, and it is not sacrificed.
 - A refusal can have another reason than the limit that it shall show: a target with protection from a color of the spell, with hexproof or with shroud. Then the verdict is `problem`.
@@ -226,7 +227,7 @@ output of the tool.
 - A `cast` without `hold` whose cast trigger asks for a choice stops there. The passes after that `choose` resolve what still waits on the stack (the trigger or the spell); they do not
   leave the step.
 - `choice 0 = division [$a: 1, $b: 1];` divides counters or damage: one for `$a`, one for `$b`.
-- "Pay any amount of {E}", "pay any amount of life", "remove up to N counters": the number is a place in the list of amounts, which starts with zero: `choice 0 = 1` is none, `choice 0 = 3` is two. Only an amount of life without a list (*Necrodominance*) is the number itself: `choice 0 = 4` pays 4 life.
+- "Pay any amount of {E}", "pay any amount of life", "remove up to N counters": the number is a place in the list of amounts, which starts with zero: `choice 0 = 1` is none, `choice 0 = 3` is two. Only an amount of life without a list (*Necrodominance*, *Phyrexian Processor*) is the number itself: `choice 0 = 4` pays 4 life.
 - Lifelink counts for all damage of its source, also for damage by a triggered or activated ability (702.15b).
 - `mode_group 1 = [mode 701600]` casts the spell for the first cost that **another permanent** offers ("you may pay {0} rather than pay the mana cost for a spell you cast ..."), `[mode 701591]` pays the mana cost.
 - `choose ... = B` right after a cast names the opponent who then chooses.

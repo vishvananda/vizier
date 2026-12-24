@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLC.serra-s-boon";
+case = "A white creature gets +1/+2 and a creature that is not white gets -2/-1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Serra's Boon"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "1521f26b-9972-4e95-9e14-3ccbb078a1c8" as $card { owner = A; zone = hand; }
+  card oracle "1521f26b-9972-4e95-9e14-3ccbb078a1c8" as $card2 { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $red { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $white;
+  A cast $card2 targeting $red;
+}

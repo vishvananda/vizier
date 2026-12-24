@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.TMT.lita-little-orphan-amphibian";
+case = "Each other creature of the controller chooses a mode not yet chosen this turn and the modes return on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Lita, Little Orphan Amphibian"];
+covers = ["603.2", "700.2", "701.22a", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "212fdb7c-1c7e-4eed-b1ed-bcc14a425da8" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m3 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m4 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m5 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $card;
+  A cast $m1;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A cast $m2;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+  A cast $m3;
+  A choose for $card choice 0 = 3;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $top;
+  A cast $m4;
+  A pass priority;
+  B cast $alarm;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $m5;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+}

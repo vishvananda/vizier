@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ONC.wurmquake-flashback";
+case = "Cast with flashback for ten mana the Wurm is 10/10 and the card is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Wurmquake"];
+covers = ["702.34a", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 8 };
+  mana B = {};
+  card oracle "0eeb9a62-1b36-42f5-8820-3331fa5ca3a6" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

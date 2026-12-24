@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH1.crypt-rats-red";
+case = "Red mana cannot pay a part of X for Crypt Rats";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Crypt Rats"];
+covers = ["601.2b", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1 };
+  mana B = {};
+  card oracle "104095ed-55e3-408e-bf70-4fe06bb16d2f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; };
+}

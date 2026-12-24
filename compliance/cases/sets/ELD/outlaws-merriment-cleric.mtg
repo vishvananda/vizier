@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ELD.outlaws-merriment-cleric";
+case = "The cleric mode makes a red and white 2/1 Human Cleric that attacks at once and gains life for its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Outlaws' Merriment"];
+seed = 8;
+covers = ["603.2b", "700.2b", "111.3", "702.10b", "702.15b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "78826624-8784-4003-8813-230f299a588f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

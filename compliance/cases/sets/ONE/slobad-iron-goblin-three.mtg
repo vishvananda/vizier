@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONE.slobad-iron-goblin-three";
+case = "Slobad adds three red mana for an artifact of mana value three that is a 2/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Slobad, Iron Goblin"];
+covers = ["605.1a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "72062fb6-0329-424d-936a-882b638d6d57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $food; };
+}

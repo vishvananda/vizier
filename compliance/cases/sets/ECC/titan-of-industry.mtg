@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ECC.titan-of-industry";
+case = "On entering it destroys the chosen artifact and the chosen player gains five life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Titan of Industry"];
+covers = ["700.2", "603.3c", "701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 4 };
+  mana B = {};
+  card oracle "5d8acafe-c13e-43ca-a89e-0cfd12d95662" as $card { owner = A; zone = hand; }
+  card oracle "632f1034-d2ad-432a-a79a-4bd1307be24a" as $gate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1, 2];
+  A choose for $card choice 0 = $gate;
+  A choose for $card choice 1 = A;
+  A pass priority;
+  B pass priority;
+}

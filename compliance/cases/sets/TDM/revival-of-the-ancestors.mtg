@@ -1,0 +1,54 @@
+compliance = 5;
+id = "set.TDM.revival-of-the-ancestors";
+case = "Chapter two distributes three counters and chapter three gives only A's creatures trample and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Revival of the Ancestors"];
+covers = ["714.2b", "714.3c", "601.2d", "122.1a", "702.19b", "702.15b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5a848c1f-d11a-42fb-b9ce-663901fc9555" as $card { owner = A; zone = hand;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = division [$created_token_1: 2, $created_token_2: 1];
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $created_token_1];
+  A pass priority; B pass priority;
+  A assign combat_damage from $created_token_1 = [$bear: 2, B: 1];
+}

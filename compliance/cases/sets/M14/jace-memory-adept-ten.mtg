@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M14.jace-memory-adept-ten";
+case = "The 0 ability mills exactly ten cards of the target player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Jace, Memory Adept"];
+covers = ["606.3", "701.17a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4a4dc133-541f-456b-a95f-3d707e1c95e9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b10; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

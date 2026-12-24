@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.SHM.helm-of-the-ghastlord";
+case = "Helm of the Ghastlord gives a blue creature +1/+1 and a draw, a black creature +1/+1 and a discard, and a green creature nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Helm of the Ghastlord"];
+covers = ["303.4a", "613.4c", "603.2", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 9 };
+  mana B = {};
+  card oracle "66fa528f-0e3a-450f-9035-1ba5a8a921e6" as $card { owner = A; zone = hand; }
+  card oracle "66fa528f-0e3a-450f-9035-1ba5a8a921e6" as $card2 { owner = A; zone = hand; }
+  card oracle "66fa528f-0e3a-450f-9035-1ba5a8a921e6" as $card3 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card targeting $blue;
+  A cast $card2 targeting $black;
+  A cast $card3 targeting $green;
+  A attack [$blue, $black, $green] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $blue choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $black choice 0 = $h1;
+}

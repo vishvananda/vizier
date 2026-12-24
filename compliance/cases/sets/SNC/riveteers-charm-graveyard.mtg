@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SNC.riveteers-charm-graveyard";
+case = "The third mode exiles the whole graveyard of the chosen player and no other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Riveteers Charm"];
+covers = ["700.2", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "54e1b7f3-096a-4eb0-bcce-cce036d6cbe5" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g2 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3]; target_group 1 = [B]; };
+}

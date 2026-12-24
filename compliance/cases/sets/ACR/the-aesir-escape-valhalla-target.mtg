@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ACR.the-aesir-escape-valhalla-target";
+case = "Chapter two cannot target a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "The Aesir Escape Valhalla"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6afe197b-0779-4284-a192-357a3c89b7e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $theirs;
+}

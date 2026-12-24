@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C17.grappling-hook-lure";
+case = "With Elvish Bard also attacking, the targeted creature may block the equipped one only because of the Hook";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Grappling Hook"];
+covers = ["509.1c", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "24c193cc-3f83-4414-8cac-8b9f48d5bb6d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $host;
+  A attack [$host, $bard] at B hold;
+  A choose for $card choice 0 = $blocker;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  B block [$blocker -> $host];
+}

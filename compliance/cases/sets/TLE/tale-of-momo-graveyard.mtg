@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLE.tale-of-momo-graveyard";
+case = "Tale of Momo at full cost may search only the graveyard for an Ally creature card, and then the library is not shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Tale of Momo"];
+covers = ["601.2f", "701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "728157a3-fcd4-4295-85ff-1162dbb64f8a" as $card { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $ally { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $other;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $ally;
+}

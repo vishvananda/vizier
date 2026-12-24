@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.angel-of-condemnation-leaves-auto";
+case = "A spell can be paid automatically after the exert ability has exiled a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Angel of Condemnation"];
+covers = ["601.2h", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2317a33f-665e-4cbc-bb5c-16b912ac2eef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2};}
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $theirs;
+  A cast $bolt targeting $card;
+}

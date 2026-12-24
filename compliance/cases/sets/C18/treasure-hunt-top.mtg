@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C18.treasure-hunt-top";
+case = "A nonland card on top is the only card that goes to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Treasure Hunt"];
+covers = ["608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "05079479-86a6-4041-a395-83d325b6ddb7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem;
+  }
+}
+
+actions {
+  A cast $card;
+}

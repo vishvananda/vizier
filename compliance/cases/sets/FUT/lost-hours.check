@@ -1,0 +1,8 @@
+legal;
+$card.zone = A.graveyard;
+$b_bear.zone = B.library;
+$a0_forest.zone = B.hand;
+$c_shock.zone = B.hand;
+B.library.objects = [$low, $b_bear, $second, $top];
+B.cards_drawn = 0;
+A.mana[0].amount = absent;

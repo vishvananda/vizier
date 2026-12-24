@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDM.revival-of-the-ancestors-four";
+case = "Chapter two cannot choose four creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Revival of the Ancestors"];
+covers = ["601.2c", "601.2d", "603.3d"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5a848c1f-d11a-42fb-b9ce-663901fc9555" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = division [$m1: 1, $m2: 1, $m3: 1, $m4: 1];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UDS.rofellos-s-gift-one";
+case = "One revealed green card returns one enchantment card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Rofellos's Gift"];
+covers = ["608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "7c309759-e607-4bad-b615-f7c673e508ac" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $a0 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $e1 { owner = A; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $e2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1];
+  A choose for $card choice 0 = [$e2];
+}

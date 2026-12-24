@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M3C.filigree-racer-crew-one";
+case = "Crew 1 needs creatures with total power 1 or more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Filigree Racer"];
+covers = ["702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5d93b4a9-0d51-45bd-a0e7-90737d019822" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting B;
+  A activate $card ability printed 3 choosing { sacrifice = $crew; };
+}

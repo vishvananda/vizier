@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TMP.phyrexian-grimoire";
+case = "The opponent exiles the top card of the graveyard and the second one goes to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Phyrexian Grimoire"];
+covers = ["602.2b", "404.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "090052a8-9e5b-4024-881f-5f8b65db7aa7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.graveyard bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  B choose for $card choice 0 = $top;
+}

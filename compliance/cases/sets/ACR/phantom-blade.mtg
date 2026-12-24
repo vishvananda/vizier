@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ACR.phantom-blade";
+case = "The Blade enters on the Bears and destroys another creature, then equips the Giant which needs two blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Phantom Blade"];
+covers = ["603.6a", "702.6a", "702.111b", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "58d5d563-cb60-4977-86cd-f32cd811aa77" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $host;
+  A choose for $card choice 1 = $victim;
+  A pass priority; B pass priority;
+  A activate $card ability printed 3 targeting $second;
+  A attack [$second] at B hold;
+  A pass priority; B pass priority;
+  B block [$w1 -> $second, $w2 -> $second];
+  A assign combat_damage from $second = [$w1: 4, $w2: 0];
+}

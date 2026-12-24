@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.sheoldred-s-edict-walker";
+case = "The third mode makes only the opponent sacrifice a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Sheoldred's Edict"];
+covers = ["700.2a", "701.21a", "306.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "217062f5-96f1-454c-9507-17f34ef37070" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3]; };
+}

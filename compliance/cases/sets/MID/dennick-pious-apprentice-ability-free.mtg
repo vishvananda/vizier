@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MID.dennick-pious-apprentice-ability-free";
+case = "An enters trigger can target a graveyard card without Dennick";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Dennick, Pious Apprentice // Dennick, Pious Apparition"];
+covers = ["115.1a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "45802eb2-6848-416c-95e0-c1c1ea0620d0" as $card { owner = A; zone = hand; }
+  card oracle "180286e4-67fa-44d5-9e90-4a4e99c016a7" as $grub { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $gob { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $grub;
+  A choose for $grub choice 0 = $gob;
+  A pass priority; B pass priority;
+
+}

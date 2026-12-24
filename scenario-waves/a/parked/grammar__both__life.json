@@ -1,6 +1,6 @@
 {
  "key": "grammar/both/life",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "grammar/both/life",
@@ -17,6 +17,23 @@
    "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); ",
    "check_sha": "d83f6ee155ff3bbd",
    "mtg_sha": "3bd32b27ee2a1f83",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/life",
+   "kind": "grammar",
+   "card": "62d1300f-2b76-42b9-8e6c-f920712cd547",
+   "name": "Keeper of the Light",
+   "case": "set.EXO.keeper-of-the-light-response",
+   "task": "A626",
+   "kit": "K15",
+   "catalog_hash": "87624ba5109b0186b3886b81fc19772209f70a1fa5569aa822a3caad89436db8",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "The printed text makes the condition hold only as the ability is activated (ruling 2009-10-01). The opponent then stops meeting it in response, and the ability must still resolve. The AST puts the condition into the player target filter, so it is checked again on resolution and the ability does nothing. The same response that keeps the condition true resolves normally.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=19); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=19); ",
+   "check_sha": "a860726a7bfbb7a7",
+   "mtg_sha": "afeccfea19eedf3b",
    "state": "open"
   }
  ]

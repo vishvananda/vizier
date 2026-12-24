@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.WHO.the-sea-devils-walk";
+case = "The token cannot be blocked while the defending player controls an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Sea Devils"];
+covers = ["702.14c", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "09d7a2d5-9e6e-4d84-8f97-c36b11ccc6fb" as $card { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority; B pass priority;
+  B block [$c1 -> $created_token_1];
+}

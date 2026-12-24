@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TOR.acorn-harvest-hand";
+case = "Cast from the hand once it makes exactly two Squirrels, costs no life and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Acorn Harvest"];
+covers = ["111.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "6aeba615-2d37-4eb8-a377-41a517e95aa3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

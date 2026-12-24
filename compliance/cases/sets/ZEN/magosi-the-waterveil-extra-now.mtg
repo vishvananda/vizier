@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZEN.magosi-the-waterveil-extra-now";
+case = "The extra turn ability can be activated while Magosi is untapped and has a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Magosi, the Waterveil"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "4bdffa67-e6b3-4588-b76e-c11db6f043ca" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"eon": 1}; }
+}
+
+actions {
+  A activate $card ability printed 4 choosing { return = [$card]; };
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLB.you-look-upon-the-tarrasque";
+case = "Gather Your Courage gives plus five, indestructible against Murder, and all able blockers must block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "You Look Upon the Tarrasque"];
+covers = ["700.2a", "702.12b", "509.1c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "231a6f8a-624a-4bff-8648-0b4ef910a6aa" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $tap { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$mine]; };
+  A pass priority;
+  B cast $murder targeting $mine;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$x -> $mine, $y -> $mine];
+  A assign combat_damage from $mine = [$x: 5, $y: 2];
+}

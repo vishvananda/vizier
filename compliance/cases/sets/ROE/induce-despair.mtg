@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ROE.induce-despair";
+case = "Induce Despair gives the target minus four for a revealed Hill Giant and leaves another creature alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Induce Despair"];
+covers = ["601.2b", "701.20a", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1e8ff8b3-5b7f-47f2-9321-7a3b6f6e88aa" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $shown { owner = A; zone = hand; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target choosing { sacrifice = $shown; };
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOC.wight-of-the-reliquary-other";
+case = "Sacrificing another creature is a legal cost and taps the Wight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Wight of the Reliquary"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "4507df69-6bf7-43d6-a609-c032b61835d5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o1 { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $o2 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $mem; };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTC.wreck-and-rebuild";
+case = "Wreck and Rebuild destroys an artifact, and cast again with flashback destroys an enchantment and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Wreck and Rebuild"];
+covers = ["700.2a", "701.8a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7e10c141-dfb0-409b-b8c9-cdfe93b42a06" as $card { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$art]; };
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$ench]; };
+}

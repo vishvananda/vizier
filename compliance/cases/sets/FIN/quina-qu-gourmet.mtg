@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.quina-qu-gourmet";
+case = "Two Soldier tokens of its controller come with one Frog while those of the opponent do not, and a Frog is sacrificed for one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Quina, Qu Gourmet"];
+covers = ["614.1a", "111.2", "602.2b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "2acb15bd-6c89-4ff3-ab32-beac67e9c88a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "abe06b4d-e7f0-4125-8cfc-e36296e8bacd" as $frog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $mine { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+  A activate $card ability printed 2 choosing { sacrifice = $frog; };
+}

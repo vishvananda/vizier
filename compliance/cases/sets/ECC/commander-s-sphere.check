@@ -1,0 +1,11 @@
+legal;
+A.mana[0].kind = white;
+A.mana[0].amount = 1;
+A.mana[1].kind = blue;
+A.mana[1].amount = 1;
+$two.tapped = true;
+$two.zone = battlefield;
+$card.zone = A.graveyard;
+$top.zone = A.hand;
+$under.zone = A.library;
+A.cards_drawn = 1;

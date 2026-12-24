@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MMQ.diplomatic-escort-player";
+case = "A spell that targets a player is not a legal target for Diplomatic Escort";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Diplomatic Escort"];
+covers = ["115.9b", "601.2c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1 };
+  card oracle "55cc14d0-11ed-444d-884a-cfb692ba632b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 choosing { target_group 1 = [$shock]; discard = $junk; };
+}

@@ -1,0 +1,9 @@
+legal;
+A.life = 25;
+B.life = 20;
+$card.zone = B.library;
+$mine.zone = A.library;
+$theirs.zone = B.graveyard;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 1;
+A.mana[0].amount = absent;

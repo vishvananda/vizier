@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CMM.finale-of-devastation";
+case = "Finale of Devastation with X of ten puts a creature onto the battlefield, and only its controller's creatures get plus ten and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Finale of Devastation"];
+covers = ["701.23a", "701.24a", "107.3a", "611.2c", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 10 };
+  mana B = {};
+  card oracle "69872a9a-fe54-4e58-940c-89395af71acd" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $rest;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 10; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $bear;
+  A attack [$bear] at B;
+}

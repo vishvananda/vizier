@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WOE.three-bowls-of-porridge-damage";
+case = "The first mode deals exactly two damage to a creature and costs two mana and a tap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Three Bowls of Porridge"];
+covers = ["602.2b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "5369e40a-5fd6-4a9d-bdc9-4af510449649" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$giant]; };
+}

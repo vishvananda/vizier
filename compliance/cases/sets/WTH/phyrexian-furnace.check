@@ -1,0 +1,14 @@
+legal;
+$card.tapped = true;
+$card.zone = battlefield;
+$z_low.zone = exile;
+$a_mid.zone = B.graveyard;
+$b_high.zone = exile;
+$mine_low.zone = A.graveyard;
+$mine_high.zone = A.graveyard;
+$second.zone = A.graveyard;
+$top.zone = A.hand;
+$under.zone = A.library;
+A.cards_drawn = 1;
+$m.tapped = true;
+stack.objects = [];

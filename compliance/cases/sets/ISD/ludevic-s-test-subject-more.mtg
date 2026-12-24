@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ISD.ludevic-s-test-subject-more";
+case = "With more than five hatchling counters they are all removed and the egg transforms";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Ludevic's Test Subject // Ludevic's Abomination"];
+covers = ["122.1", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "53175678-1f5c-4889-9086-66381b3ddc3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"hatchling": 6}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.pyre-of-heroes-legal";
+case = "An artifact creature can be sacrificed in the same state";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Pyre of Heroes"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "691ba449-40e1-4976-8dab-9b1741ea37b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $sac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $sac; };
+}

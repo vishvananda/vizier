@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.inquisition-of-kozilek";
+case = "Only a nonland card with mana value 3 or less can be chosen: the mana value 4 card and the land are passed over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Inquisition of Kozilek"];
+covers = ["701.20a", "701.9a", "202.3", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "395611fa-aec2-4c9e-92c3-70cf95cc00f4" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a0_giant { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1_forest { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $c_murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = [1];
+}

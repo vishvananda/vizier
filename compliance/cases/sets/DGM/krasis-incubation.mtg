@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DGM.krasis-incubation";
+case = "Returning the Aura to hand puts two +1/+1 counters on the enchanted creature, which can then attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Krasis Incubation"];
+covers = ["602.2b", "122.1a", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "66e2e816-5197-4151-a6c0-352c34c2eec7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A activate $card ability printed 3 choosing { return = [$card]; };
+  A attack [$bear] at B;
+}

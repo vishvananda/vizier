@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.liliana-of-the-veil-noncreature";
+case = "Each player can discard a card that is no creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Liliana of the Veil"];
+covers = ["701.9b", "606.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0ba134d8-ee7d-48ec-8dc6-57942b8e9261" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = [$spell];
+  B choose for $card choice 0 = [$land];
+}

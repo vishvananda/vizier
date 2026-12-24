@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MMQ.diplomatic-escort-artifact-creature";
+case = "The same spell aimed at an artifact creature is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Diplomatic Escort"];
+covers = ["115.9b", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "55cc14d0-11ed-444d-884a-cfb692ba632b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+  card oracle "dc9374df-134d-4d32-842e-991e2bfb2dc1" as $blow { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $blow targeting $mem hold;
+  B pass priority;
+  A activate $card ability printed 1 choosing { target_group 1 = [$blow]; discard = $junk; };
+}

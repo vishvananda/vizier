@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECC.commander-s-sphere";
+case = "With a white and blue commander two Spheres make white and blue mana and one is then sacrificed to draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Commander's Sphere"];
+covers = ["605.1a", "903.4", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0b67c4e2-f88b-4e01-85a1-9d5f5b8db13b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0b67c4e2-f88b-4e01-85a1-9d5f5b8db13b" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $cmd { owner = A; zone = command; commander = A; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 producing white;
+  A activate $two ability printed 1 producing blue;
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.kitsune-ace";
+case = "An attacking Vehicle untaps Kitsune Ace and an attacking creature that is no Vehicle does not trigger it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Kitsune Ace"];
+covers = ["603.2", "700.2b", "702.122a", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1dbadf75-28cd-4525-8f51-9c53049b9b54" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $schooner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $schooner ability printed 1 choosing { sacrifice = $card; };
+  A attack [$schooner, $bear] at B hold;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+}

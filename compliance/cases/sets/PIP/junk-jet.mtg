@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PIP.junk-jet";
+case = "Junk Jet creates a Junk token, equips for 1, and sacrificing the token for 3 doubles the equipped creature's power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Junk Jet"];
+covers = ["603.6a", "111.10", "702.6a", "602.2b", "701.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "0347b8b7-0553-4a1f-9677-ad730470c345" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3 targeting $big;
+  A activate $card ability printed 2 choosing { sacrifice = $created_token_1; };
+  A attack [$big] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

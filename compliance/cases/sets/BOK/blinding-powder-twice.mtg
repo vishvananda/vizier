@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BOK.blinding-powder-twice";
+case = "The cost unattaches Blinding Powder, so the creature no longer has the ability for a second activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Blinding Powder"];
+covers = ["701.3d", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "75e13f7f-aded-405c-97ce-124fa0cb1929" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $crab;
+  A activate $crab ability printed 1 hold;
+  A activate $crab ability printed 1 hold;
+}

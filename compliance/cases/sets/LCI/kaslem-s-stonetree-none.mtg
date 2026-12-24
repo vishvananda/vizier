@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCI.kaslem-s-stonetree-none";
+case = "A seventh card that is a land cannot be taken, and with no land among six cards nothing enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Kaslem's Stonetree // Kaslem's Strider"];
+covers = ["608.2c", "701.20e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1ac3e4bc-1678-4280-a071-3dbc8ef4a2bf" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m_land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f_bear; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $e_memnite; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $d_memnite; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c_memnite; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b_shock; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0; }
+}
+
+actions {
+  A cast $card;
+}

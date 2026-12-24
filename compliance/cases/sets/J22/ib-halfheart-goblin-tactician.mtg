@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.J22.ib-halfheart-goblin-tactician";
+case = "A blocked Goblin is sacrificed for four damage to each of its blockers, Ib blocked is not, and two Mountains make two Goblins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Ib Halfheart, Goblin Tactician"];
+covers = ["509.3c", "603.2", "120.3e", "602.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6742c4b9-8fa6-439f-844d-04a09fa20c45" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $m1; sacrifice = $m2; };
+  A attack [$card, $hero] at B hold;
+  A pass priority; B pass priority;
+  B block [$s1 -> $hero, $w1 -> $hero, $w2 -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

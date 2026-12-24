@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DOM.mox-amber-no-red";
+case = "Mox Amber cannot add red mana for a legendary creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Mox Amber"];
+covers = ["106.5", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7a43bd27-fdd8-41f0-9bc4-92568f3408f1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45beca46-480c-4771-ba46-78b6ac7d5c2c" as $shrine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 1 producing red;
+}

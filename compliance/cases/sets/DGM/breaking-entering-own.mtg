@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DGM.breaking-entering-own";
+case = "Entering can take a creature card from its caster's own graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Breaking // Entering"];
+covers = ["608.2d", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "043370fd-9cfe-47ce-8019-e915cee1ae95" as $card { owner = A; zone = hand; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = $dead;
+  A attack [$dead] at B;
+}

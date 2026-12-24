@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MID.tovolar-dire-overlord-no-human";
+case = "A Werewolf that is no Human cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Tovolar, Dire Overlord // Tovolar, the Midnight Scourge"];
+covers = ["608.2d", "205.3m"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "45d49831-548a-4a0e-9a18-9f7397913895" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $ww { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87c43776-dd98-4e12-9b95-82d2b8f4f1ab" as $dw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; }
+  card oracle "02847b0d-03a1-4e30-902e-60bdf6952c58" as $gw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $shock targeting A;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$gw];
+}

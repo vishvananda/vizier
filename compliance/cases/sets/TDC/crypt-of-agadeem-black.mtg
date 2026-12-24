@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDC.crypt-of-agadeem-black";
+case = "The first mana ability adds one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Crypt of Agadeem"];
+covers = ["106.1a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "4fe8af73-c84a-44bd-9739-ee5c8b027874" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

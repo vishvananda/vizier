@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCI.kaslem-s-stonetree-craft-graveyard";
+case = "Craft can exile a Cave card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Kaslem's Stonetree // Kaslem's Strider"];
+covers = ["702.167a", "712.18"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "1ac3e4bc-1678-4280-a071-3dbc8ef4a2bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "71393988-ad6f-43fd-9978-c0de15ae8e87" as $cave { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { exile = $cave; };
+}

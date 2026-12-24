@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SHM.mercy-killing";
+case = "The creature of the opponent is sacrificed and its controller gets as many Elf Warriors as its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Mercy Killing"];
+covers = ["701.21a", "111.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4d80bac5-ce62-4c5c-873a-ce81d2697842" as $card { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $spider;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EOE.the-eternity-elevator-station";
+case = "Stationing a creature with power three puts three charge counters on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "The Eternity Elevator"];
+covers = ["702.184a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "11323af4-b8b8-4ca9-932f-377c7fd77dea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $mass { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $mass; };
+}

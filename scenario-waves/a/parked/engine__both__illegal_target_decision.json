@@ -1,6 +1,6 @@
 {
  "key": "engine/both/illegal_target_decision",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/illegal_target_decision",
@@ -34,6 +34,40 @@
    "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
    "check_sha": "55f66093e0d83ff4",
    "mtg_sha": "e7822c1121790279",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "4137a22c-f793-4e27-a9b2-72740a6e2121",
+   "name": "Abzan Charm",
+   "case": "set.DMC.abzan-charm-split",
+   "task": "A664",
+   "kit": "K15",
+   "catalog_hash": "bd45214803df4b8b48bcbcff890280d9ffa9fcdd07bfc6fb1ae9368079608b41",
+   "boundary": "both",
+   "rule": "601.2d",
+   "note": "A distributes the two +1/+1 counters as the spell is cast (601.2d), so this cast is legal. The engine refuses the mode 3 cast with divisions as illegal_target_decision; the same cast without the divisions line ends in ENGINE FAULT invalid_resolution_effect. I think the engine cannot take the division of a modal spell.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "9b5250d2c231056a",
+   "mtg_sha": "16bb264ea3437adc",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "4137a22c-f793-4e27-a9b2-72740a6e2121",
+   "name": "Abzan Charm",
+   "case": "set.DMC.abzan-charm-both",
+   "task": "A664",
+   "kit": "K15",
+   "catalog_hash": "bd45214803df4b8b48bcbcff890280d9ffa9fcdd07bfc6fb1ae9368079608b41",
+   "boundary": "both",
+   "rule": "601.2d",
+   "note": "A distributes the two +1/+1 counters as the spell is cast (601.2d), so this cast is legal. The engine refuses the mode 3 cast with divisions as illegal_target_decision; the same cast without the divisions line ends in ENGINE FAULT invalid_resolution_effect. I think the engine cannot take the division of a modal spell.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "0bd0bd7dbfbe1fda",
+   "mtg_sha": "51f373d9bd016bcb",
    "state": "open"
   }
  ]

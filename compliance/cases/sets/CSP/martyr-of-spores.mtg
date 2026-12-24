@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CSP.martyr-of-spores";
+case = "Each Martyr of Spores gives its target plus one for each green card revealed, two and then one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Martyr of Spores"];
+covers = ["602.2b", "611.2a", "701.20a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "46c128d5-92b7-4132-a865-4db299879579" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "46c128d5-92b7-4132-a865-4db299879579" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 hold choosing { target_group 1 = [$x]; variable x = 2; sacrifice = $g1; sacrifice = $g2; };
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 1 hold choosing { target_group 1 = [$y]; variable x = 1; sacrifice = $g1; };
+  A pass priority;
+  B pass priority;
+}

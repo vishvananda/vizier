@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DIS.prahv-spires-of-order-mana";
+case = "The mana ability adds one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Prahv, Spires of Order"];
+covers = ["605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "37ff5ba6-0763-4c73-85bf-66856e67b8f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

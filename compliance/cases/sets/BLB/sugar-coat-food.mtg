@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.sugar-coat-food";
+case = "A Food that is no creature can be enchanted, and an artifact creature that is enchanted loses the creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Sugar Coat"];
+covers = ["303.4a", "702.5a", "613.1d", "205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "1caa8c8a-ff45-4eee-a834-6e5e1fb54721" as $card { owner = A; zone = hand; }
+  card oracle "1caa8c8a-ff45-4eee-a834-6e5e1fb54721" as $second { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $ramen;
+  A cast $second targeting $thop;
+}

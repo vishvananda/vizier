@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TLE.bumi-s-feast-lecture-food";
+case = "With no other Food the spell makes one Food token and earthbends 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Bumi's Feast Lecture"];
+covers = ["111.10b", "701.66a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "41f53bb5-8a62-4e6b-b9c3-5aa530a036bc" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $land;
+}

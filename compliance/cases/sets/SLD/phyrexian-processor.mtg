@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.phyrexian-processor";
+case = "Three life paid as Phyrexian Processor enters makes its ability create a 3/3 black Phyrexian Minion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Phyrexian Processor"];
+covers = ["614.1c", "119.4", "111.4", "602.2b", "607.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "36c800cb-b1ca-4432-ad3c-4d8b90337f4c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 3;
+  A activate $card ability printed 2;
+}

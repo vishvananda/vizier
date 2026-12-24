@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.KHM.rune-of-might-equipment";
+case = "Rune of Might gives an enchanted Equipment the ability to give its creature +1/+1 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Rune of Might"];
+covers = ["613.1f", "702.19b", "301.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7826ce52-2fcc-422e-817e-6040de70f5f1" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $blade { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card targeting $blade;
+  A activate $blade ability printed 2 targeting $big;
+  A attack [$big] at B hold;
+  A pass priority; B pass priority;
+  B block [$chump -> $big];
+  A assign combat_damage from $big = [$chump: 1, B: 3];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.UDS.scent-of-nightshade-one";
+case = "One revealed black card gives the target -1/-1 and the reveal of a nonblack card is not offered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Scent of Nightshade"];
+covers = ["608.2h", "613.4c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2e88f39d-6177-42d9-b756-144219dc0961" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A choose for $card choice 0 = [1];
+}

@@ -1,0 +1,9 @@
+legal;
+$card.tapped = true;
+$myr.zone = B.graveyard;
+$newring.zone = battlefield;
+$newring.controller = B;
+$deep.zone = B.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+stack.objects = [];

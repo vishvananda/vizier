@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C19.leadership-vacuum";
+case = "Leadership Vacuum returns every commander the target player controls to the command zone, keeps other creatures and draws one card for its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Leadership Vacuum"];
+covers = ["601.2c", "608.2c", "903.9", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5f9dd005-1648-451e-b888-69ef81331c95" as $card { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $stolen { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "333cc91b-01ab-4491-a993-d8304fc382c6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $dead { owner = B; zone = graveyard; commander = B; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1;
+  }
+}
+
+actions {
+  A cast $card targeting B;
+}

@@ -1,0 +1,79 @@
+compliance = 5;
+id = "set.ORI.nissa-vastwood-seer-ultimate-seven";
+case = "The -7 ability cannot target seven lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Nissa, Vastwood Seer // Nissa, Sage Animist"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, A]; }
+  card oracle "35754a21-9fba-4370-a254-292918a777ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f7 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $rock { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z5; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z6; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z7; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z8; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z9; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z10; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $z11; }
+  
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  A play $f7;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $f1 ability printed 1;
+  A activate $f2 ability printed 1;
+  A activate $f3 ability printed 1;
+  A activate $f4 ability printed 1;
+  A activate $f5 ability printed 1;
+  A activate $f6 ability printed 1;
+  A activate $f7 ability printed 1;
+  A activate $card ability printed 3 choosing { target_group 1 = [$f1, $f2, $f3, $f4, $f5, $f6, $f7]; };
+}

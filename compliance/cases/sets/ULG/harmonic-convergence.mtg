@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ULG.harmonic-convergence";
+case = "Harmonic Convergence puts every enchantment of both players on top of its owner's library and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Harmonic Convergence"];
+covers = ["400.3", "401.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "400adeec-11b4-4a9c-9466-dcab524d87ea" as $card { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $a_anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $nyx { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $grave { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = ordered [$nyx, $stolen];
+}

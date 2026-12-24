@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M15.generator-servant-mana";
+case = "Generator Servant adds two colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Generator Servant"];
+covers = ["106.4", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "68ac061a-e4a3-46df-9169-62f6a8481584" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

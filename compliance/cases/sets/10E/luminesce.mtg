@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.10E.luminesce";
+case = "Luminesce prevents the damage of red and black sources of both players to players and creatures but not of a blue source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Luminesce"];
+covers = ["615.1a", "609.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1 };
+  mana B = { black: 1 };
+  card oracle "7b0f482d-35a3-47f1-8283-0fd47e30cc31" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "dafe63ef-f3d6-45e7-877a-573da92ba85e" as $pest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting $bear;
+  A pass priority;
+  B activate $pest ability printed 2;
+  A pass priority;
+  B activate $tim ability printed 1 targeting A;
+}

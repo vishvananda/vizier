@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TLA.the-legend-of-kuruk-extra-turn";
+case = "Waterbend twenty taps artifacts and creatures, and its controller takes an extra turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Legend of Kuruk // Avatar Kuruk"];
+covers = ["602.2b", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 16 };
+  mana B = {};
+  card oracle "201b8936-18f4-4881-a1d4-c308cf3832bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1374498c-58fd-40b9-b63b-f87fedc42e58" as $gear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib2; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

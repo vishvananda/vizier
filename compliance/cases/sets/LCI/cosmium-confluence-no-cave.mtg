@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.cosmium-confluence-no-cave";
+case = "With no Cave of your own nothing is chosen for the counters and the enchantment mode is used twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Cosmium Confluence"];
+covers = ["700.2d", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "798aaf78-16d9-474b-a963-f5e9c39aae6e" as $card { owner = A; zone = hand; }
+  card oracle "71393988-ad6f-43fd-9978-c0de15ae8e87" as $a_cave { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2, mode 3, mode 3]; target_group 1 = [$anthem]; target_group 2 = [$anthem2]; };
+}

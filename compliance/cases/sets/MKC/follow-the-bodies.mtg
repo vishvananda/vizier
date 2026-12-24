@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKC.follow-the-bodies";
+case = "After an enchantment and a creature went to graveyards from the battlefield it is copied twice and three Clues are created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Follow the Bodies"];
+covers = ["702.69a", "701.16a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2d6a0d89-7ebd-420e-9892-be1506ab3714" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $theirs;
+  A cast $card;
+}

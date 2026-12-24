@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.IKO.fiend-artisan";
+case = "Fiend Artisan counts its owners creature cards, sacrifices another creature and finds a creature card with mana value X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Fiend Artisan"];
+covers = ["613.4c", "602.2b", "107.3a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "43b8456a-3333-4936-a09c-324327619c36" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = graveyard; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $big; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pick; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 2; sacrifice = $fodder; };
+  A choose for $card choice 0 = $pick;
+}

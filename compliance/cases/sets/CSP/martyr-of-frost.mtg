@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.CSP.martyr-of-frost";
+case = "Martyr of Frost asks for two mana when two blue cards are revealed and counters a spell when its controller does not pay one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Martyr of Frost"];
+covers = ["602.2b", "118.12", "701.20a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 4 };
+  mana B = { red: 2 };
+  card oracle "196cacb0-a26a-4540-9143-57867a638085" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "196cacb0-a26a-4540-9143-57867a638085" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $u1 { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $u2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 hold choosing { target_group 1 = [$s1]; variable x = 2; sacrifice = $u1; sacrifice = $u2; };
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting A hold;
+  B pass priority;
+  A activate $second ability printed 1 hold choosing { target_group 1 = [$s2]; variable x = 1; sacrifice = $u1; };
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

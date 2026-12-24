@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WAR.widespread-brutality";
+case = "Without an Army you get a Zombie Army with two counters, and it deals two damage to each creature that is no Army";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Widespread Brutality"];
+covers = ["701.47a", "120.3e", "208.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "3a06f4c1-2af1-495f-914f-1ac4e26f87d4" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$fodder.zone = A.graveyard;
+$pick.zone = battlefield;
+$pick.controller = A;
+$big.zone = A.library;
+A.library.identity_epoch = 1;
+$card.power = 4;
+$card.toughness = 4;
+A.mana[0].amount = absent;
+stack.objects = [];

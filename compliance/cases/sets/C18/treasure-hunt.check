@@ -1,0 +1,10 @@
+legal;
+$f.zone = A.hand;
+$m.zone = A.hand;
+$shock.zone = A.hand;
+$next.zone = A.library;
+$under.zone = A.library;
+A.library.objects = [$under, $next];
+A.cards_drawn = 0;
+$card.zone = A.graveyard;
+stack.objects = [];

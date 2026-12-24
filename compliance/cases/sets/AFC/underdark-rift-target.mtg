@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AFC.underdark-rift-target";
+case = "Underdark Rift can target an artifact and puts it into the library of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Underdark Rift"];
+seed = 1;
+covers = ["601.2c", "401.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "199c7604-6b4b-4cec-b6c2-b6b2918b11c8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a9c3401-570c-41cb-a605-75dfa57d6ab7" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $t;
+}

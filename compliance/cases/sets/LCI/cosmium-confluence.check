@@ -1,0 +1,13 @@
+legal;
+$c_cave.zone = battlefield;
+$c_cave.tapped = true;
+$c_cave.counter["+1/+1"] = absent;
+A.library.identity_epoch = 1;
+$b_cave.counter["+1/+1"] = 3;
+$b_cave.power = 3;
+$b_cave.toughness = 3;
+$b_cave.card_types = ["Land", "Creature"];
+$b_cave.subtypes = ["Cave", "Elemental"];
+$a_cave.counter["+1/+1"] = absent;
+$anthem.zone = B.graveyard;
+B.life = 17;

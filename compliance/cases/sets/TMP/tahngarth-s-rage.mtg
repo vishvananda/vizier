@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMP.tahngarth-s-rage";
+case = "The enchanted creature gets +3/+0 while it attacks and -2/-1 after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Tahngarth's Rage"];
+covers = ["303.4a", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "5b0cb089-087d-4b91-9e63-8186dc737a00" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A attack [$giant] at B;
+}

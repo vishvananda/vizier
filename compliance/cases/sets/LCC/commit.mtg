@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCC.commit";
+case = "Commit puts a permanent that its caster controls but the opponent owns second from the top of the opponent's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Commit // Memory"];
+covers = ["400.3", "401.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "56fd8895-3be2-4591-86fa-87567d9cdc14" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $thing { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mid; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$thing]; };
+}

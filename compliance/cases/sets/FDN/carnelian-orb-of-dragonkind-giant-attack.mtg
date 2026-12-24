@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.carnelian-orb-of-dragonkind-giant-attack";
+case = "A creature that is no Dragon gets no haste from Orb mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Carnelian Orb of Dragonkind"];
+covers = ["106.6", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "651c967c-8f71-4eb5-b22f-545e55ea050e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $giant;
+  A attack [$giant] at B;
+}

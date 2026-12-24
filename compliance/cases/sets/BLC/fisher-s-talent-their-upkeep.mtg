@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.fisher-s-talent-their-upkeep";
+case = "The trigger is only in the controller's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Fisher's Talent"];
+covers = ["503.1a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "44ba2aa5-2bf5-4267-ae82-f0daf8f5e3e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

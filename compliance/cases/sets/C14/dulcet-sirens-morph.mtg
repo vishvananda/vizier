@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C14.dulcet-sirens-morph";
+case = "It is cast face down as a 2/2 and turned face up for one blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Dulcet Sirens"];
+covers = ["702.37a", "702.37e", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "37c3cd4d-8e9a-46d4-a9c2-55f70a321eb6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOC.dromoka-s-command-creature-spell";
+case = "Dromoka's Command cannot target a creature spell with its prevention mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Dromoka's Command"];
+covers = ["601.2c", "615.1", "122.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, white: 1 };
+  mana B = { red: 1, green: 1, colorless: 1 };
+  card oracle "3bd8ea71-cbcc-4659-b9a8-88cf27ee12d8" as $card { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $bbear hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 1, mode 3]; target_group 1 = [$bbear]; target_group 2 = [$bear]; };
+}

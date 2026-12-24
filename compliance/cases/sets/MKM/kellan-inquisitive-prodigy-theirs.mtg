@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKM.kellan-inquisitive-prodigy-theirs";
+case = "Destroying an artifact of the opponent draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Kellan, Inquisitive Prodigy // Tail the Suspect"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2f2d75a0-d751-4c74-b357-8f92a992447f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1374498c-58fd-40b9-b63b-f87fedc42e58" as $gear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1374498c-58fd-40b9-b63b-f87fedc42e58" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib2; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [$theirs];
+  A pass priority;
+  B pass priority;
+}

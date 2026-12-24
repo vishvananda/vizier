@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EOC.everflowing-chalice-counters";
+case = "Three charge counters give three colorless mana and a counter of another kind gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Everflowing Chalice"];
+covers = ["106.4", "122.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0a79237e-0811-4a8a-bd4d-db3ca91bff22" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3, "+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

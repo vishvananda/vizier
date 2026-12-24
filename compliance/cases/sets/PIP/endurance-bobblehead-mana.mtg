@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.PIP.endurance-bobblehead-mana";
+case = "The mana ability adds one mana of each of the five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Endurance Bobblehead"];
+covers = ["605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6a69116b-3d2e-4eac-9d02-902373de3cb7" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a69116b-3d2e-4eac-9d02-902373de3cb7" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a69116b-3d2e-4eac-9d02-902373de3cb7" as $c3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a69116b-3d2e-4eac-9d02-902373de3cb7" as $c4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a69116b-3d2e-4eac-9d02-902373de3cb7" as $c5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $c1 ability printed 1 producing white;
+  A activate $c2 ability printed 1 producing blue;
+  A activate $c3 ability printed 1 producing black;
+  A activate $c4 ability printed 1 producing red;
+  A activate $c5 ability printed 1 producing green;
+}

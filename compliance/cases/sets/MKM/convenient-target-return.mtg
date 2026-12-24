@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MKM.convenient-target-return";
+case = "The card returns from the graveyard to the hand for its activation cost.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Convenient Target"];
+covers = ["113.6m", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2f214dcf-9601-4ccb-bdac-2f9b9f6dff99" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

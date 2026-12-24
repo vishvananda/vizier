@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GPT.skarrgan-firebird-selfdamage";
+case = "Damage to the controller does not allow the return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Skarrgan Firebird"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4 };
+  mana B = {};
+  card oracle "42a96276-fddc-435e-bd47-04f9c6001ec7" as $card { owner = A; zone = graveyard; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spray targeting A;
+  A activate $card ability printed 3;
+}

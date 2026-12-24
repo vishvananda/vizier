@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOU.nissa-s-encouragement-none";
+case = "The search of Nissa's Encouragement finds no card that only has a land type Forest or a similar name, nor a Forest of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Nissa's Encouragement"];
+covers = ["701.23a", "701.24a", "201.2", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "55e897e9-5c70-4e32-8f24-3e0fefa319cd" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snow;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor;
+  }
+}
+
+actions {
+  A cast $card;
+}

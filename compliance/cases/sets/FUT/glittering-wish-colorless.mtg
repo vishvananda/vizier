@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FUT.glittering-wish-colorless";
+case = "A colorless card cannot be taken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Glittering Wish"];
+covers = ["608.2c", "400.11a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1 };
+  mana B = {};
+  player A { outside_game = [oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0", oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f", oracle "64c15098-f893-44f2-bf7f-162db8ab80e9"]; }
+  player B { outside_game = [oracle "b8ecddf7-ba89-40dd-9f63-5bad27dd850d"]; }
+  card oracle "45c29ac0-f9ca-4ab9-b93e-8b678509bcd7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = component "Welding Jar";
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RIX.golden-guardian-later";
+case = "A Guardian that survives the fight returns when it dies later in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Golden Guardian // Gold-Forge Garrison"];
+covers = ["603.7b", "701.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "58afb897-4d57-4b53-a5c3-b532cb3d5180" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $knight;
+  A pass priority;
+  B cast $shock targeting $card;
+}

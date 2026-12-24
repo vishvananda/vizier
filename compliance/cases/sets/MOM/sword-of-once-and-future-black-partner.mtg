@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOM.sword-of-once-and-future-black-partner";
+case = "The other Bear can be the target of the black spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Sword of Once and Future"];
+covers = ["702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { black: 1, colorless: 1 };
+  card oracle "1e0cf860-6be6-4b4b-9a67-0c19b6018ae1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A pass priority;
+  B cast $s targeting $other;
+}

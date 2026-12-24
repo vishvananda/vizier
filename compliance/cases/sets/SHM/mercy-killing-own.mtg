@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SHM.mercy-killing-own";
+case = "A borrowed creature with power six is sacrificed by its controller, who gets six tokens, and it goes to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Mercy Killing"];
+covers = ["701.21a", "111.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4d80bac5-ce62-4c5c-873a-ce81d2697842" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $wurm;
+}

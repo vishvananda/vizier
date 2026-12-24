@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C21.thousand-year-elixir";
+case = "A creature cast this turn pings, is untapped by the Elixir and pings again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Thousand-Year Elixir"];
+covers = ["302.6", "602.5a", "701.26b", "609.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4dc5726e-2f7e-4c2b-9616-c3301d212f78" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sorc;
+  A activate $sorc ability printed 1 choosing { target_group 1 = [B]; };
+  A activate $card ability printed 2 targeting $sorc;
+  A activate $sorc ability printed 1 choosing { target_group 1 = [B]; };
+}

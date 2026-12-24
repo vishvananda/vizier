@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WTH.phyrexian-furnace";
+case = "The Furnace exiles the bottom card of the targeted graveyard, then a sacrificed one exiles a targeted card and draws one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Phyrexian Furnace"];
+covers = ["602.2b", "404.2", "701.13a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4aafb7e7-b9fc-44ae-9c54-da11fd9dcc17" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4aafb7e7-b9fc-44ae-9c54-da11fd9dcc17" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z_low; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_mid; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b_high; }
+  zone A.graveyard bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $mine_low; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $mine_high; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A activate $second ability printed 2 targeting $b_high;
+}

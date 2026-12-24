@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M20.vivien-arkbow-ranger-wish-both";
+case = "The creature card is chosen from two cards outside the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Vivien, Arkbow Ranger"];
+covers = ["400.11b", "606.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { outside_game = [oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0", oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d"]; }
+  card oracle "3e83dec6-e1a0-4137-aaab-308dfd3122e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 6}; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = component "Grizzly Bears";
+}

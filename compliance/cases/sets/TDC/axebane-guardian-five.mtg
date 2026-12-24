@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TDC.axebane-guardian-five";
+case = "Five creatures with defender make exactly five mana in five different colors, which pays for Fusion Elemental";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Axebane Guardian"];
+covers = ["605.1a", "106.1b", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "060e0378-e335-4b3d-82aa-ae36639339f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $steel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $wood { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $stone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "1945e165-7636-4727-89ba-3811251ef175" as $ice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $fusion { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $fusion;
+}

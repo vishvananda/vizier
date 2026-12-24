@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.TLA.the-legend-of-roku-dragon-flies";
+case = "A creature without flying cannot block the Dragon token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Legend of Roku // Avatar Roku"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "2f26f270-26d9-46d3-957f-19f52d51eb03" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib2; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $created_token_1] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $created_token_1];
+}

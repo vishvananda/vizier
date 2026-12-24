@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDC.crypt-of-agadeem-count-black";
+case = "The counted mana casts a black spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Crypt of Agadeem"];
+covers = ["106.1a", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {  };
+  card oracle "4fe8af73-c84a-44bd-9739-ee5c8b027874" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $quag { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z1 { owner = A; zone = graveyard; }
+  card oracle "1e775053-ab50-4cf7-8eef-e19a6eb79e1b" as $z2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $quag;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WOE.beluna-grandsquall-book";
+case = "Beluna makes an Adventure artifact spell cost one less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Beluna Grandsquall // Seek Thrills"];
+covers = ["601.2f", "715.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "06374e6d-62fa-4833-81cd-b4d0a35e7365" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6d4e7943-1fdf-4085-8af0-658badbd0cb8" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; };
+}

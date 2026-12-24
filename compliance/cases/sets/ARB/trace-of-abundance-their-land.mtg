@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ARB.trace-of-abundance-their-land";
+case = "The controller of the land adds the additional mana, not the controller of the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Trace of Abundance"];
+covers = ["605.1b", "303.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "530140f1-e992-4b5e-882c-c15bacc328fa" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $forest;
+  A pass priority;
+  B activate $forest ability printed 1;
+  B choose for $forest choice 0 = 3;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.cybernetica-datasmith-protection-damage";
+case = "Damage from a Robot attacker to the blocking Datasmith is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Cybernetica Datasmith"];
+covers = ["702.16e", "702.73a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "23a265ef-d651-4d8d-94dd-0072f83541f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $r { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$r] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $r];
+}

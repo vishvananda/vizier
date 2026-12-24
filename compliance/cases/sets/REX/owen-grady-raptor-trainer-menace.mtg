@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.REX.owen-grady-raptor-trainer-menace";
+case = "Taps to put a menace counter on a Dinosaur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Owen Grady, Raptor Trainer"];
+covers = ["602.2b", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $dino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $dino;
+  A choose for $card choice 0 = 2;
+}

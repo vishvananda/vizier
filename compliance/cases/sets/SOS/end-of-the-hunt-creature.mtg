@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.end-of-the-hunt-creature";
+case = "A creature with a greater mana value than the planeswalker is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "End of the Hunt"];
+covers = ["608.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "74b8182e-54be-444a-97b1-84fc5fd3c290" as $card { owner = A; zone = hand; }
+  card oracle "fe0fcb4e-92fd-4e64-99d1-043092ea21e3" as $mine { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; counters = {"loyalty": 5};}
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $a_walker { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; counters = {"loyalty": 3};}
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = 1;
+}

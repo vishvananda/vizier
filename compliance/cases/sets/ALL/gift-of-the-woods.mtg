@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ALL.gift-of-the-woods";
+case = "An enchanted creature that becomes blocked and one that blocks each get +0/+3 and give 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Gift of the Woods"];
+covers = ["303.4a", "509.1h", "603.2", "613.4c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "491c6f69-9b75-4d5d-b41f-a14b2fbfdd07" as $card { owner = A; zone = hand; }
+  card oracle "491c6f69-9b75-4d5d-b41f-a14b2fbfdd07" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $second targeting $giant;
+  A attack [$bear, $plain] at B hold;
+  B block [$m1 -> $bear, $m2 -> $bear, $giant -> $plain];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $bear = [$m1: 1, $m2: 1];
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ISD.wooden-stake";
+case = "The equipped Bear that a Vampire blocks destroys it before damage, although it was to be regenerated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Wooden Stake"];
+covers = ["702.6a", "509.3d", "701.19a", "701.8a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "1b26dbb7-0ae5-4279-87b6-1b722c30a386" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vamp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3172ac0-213c-4da4-8b7a-8f84bc237cde" as $touch { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$vamp -> $bear];
+  A pass priority;
+  B cast $touch targeting $vamp hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

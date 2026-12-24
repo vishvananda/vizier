@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.flare-of-cultivation";
+case = "Flare of Cultivation is cast for the sacrifice of a green creature and puts one basic land onto the battlefield tapped and the other into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Flare of Cultivation"];
+covers = ["118.9", "701.21a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1766f1f4-0924-4436-8379-94030adcccc5" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $bear; };
+  A choose for $card choice 0 = [$forest, $plains];
+  A choose for $card choice 0 = $forest;
+}

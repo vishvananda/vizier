@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSH.echo-perceptive-prodigy-trigger";
+case = "The triggered ability of a creature is copied, so two cards are drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Echo, Perceptive Prodigy"];
+covers = ["602.2b", "707.10", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1091c83a-a4b9-457f-a69a-9a44a7e10759" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "30929713-47dc-40f0-883c-4bd41aa399d5" as $inn { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A cast $inn hold;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2 targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

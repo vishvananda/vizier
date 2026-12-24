@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WAR.gideon-s-battle-cry-none";
+case = "Gideon's Battle Cry searches a library and graveyard without the named card, finds nothing among other cards with a part of that name and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Gideon's Battle Cry"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "7528f47d-c758-42bc-bdfe-5aca805c4126" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $g1 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "813c19f5-3580-488d-9eee-c7a563def532" as $w1; card oracle "51eae7ff-fed9-4afe-8053-7690379449dd" as $w2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+}

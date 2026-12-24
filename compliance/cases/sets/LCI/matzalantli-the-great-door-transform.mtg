@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.matzalantli-the-great-door-transform";
+case = "With four permanent types among the cards in its controller's graveyard it transforms into The Core and stays tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Matzalantli, the Great Door // The Core"];
+covers = ["602.5", "701.27a", "110.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "16182e01-22ff-4786-985d-919b47c4aa4d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = graveyard; }
+  card oracle "1374498c-58fd-40b9-b63b-f87fedc42e58" as $gear { owner = A; zone = graveyard; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HML.hazduhr-the-abbot-one";
+case = "With X = 1 only one damage of a Shock is dealt to Hazduhr";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Hazduhr the Abbot"];
+covers = ["614.9", "115.1", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "35844d8b-8f68-4248-b921-e766757a9e26" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a55202a9-bddb-40df-b93f-06678ae1e0ea" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a55202a9-bddb-40df-b93f-06678ae1e0ea" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 1; target_group 1 = [$wall]; };
+  A pass priority;
+  B cast $s1 targeting $wall;
+}

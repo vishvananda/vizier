@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSH.hex-magic-mine";
+case = "Hex Magic permits the card that it exiled from the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Hex Magic"];
+covers = ["406.1", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2283729c-11db-471c-9f63-46092c97bd00" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = exile; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $zap { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+  }
+}
+
+actions {
+  A cast $card;
+  A cast $zap targeting B;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.vorinclex";
+case = "Vorinclex searches for two cards with the Forest type, one of them not named Forest, and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Vorinclex // The Grand Evolution"];
+covers = ["603.6a", "701.23a", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "166e5680-b8cf-47da-bcae-3591367c5fb4" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $vista; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest, $vista];
+}

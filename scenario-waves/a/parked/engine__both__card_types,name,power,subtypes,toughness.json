@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/card_types,name,power,subtypes,toughness",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/card_types,name,power,subtypes,toughness",
+   "kind": "engine",
+   "card": "4a46ea59-6c5d-4bed-9951-b5590f9a1bdb",
+   "name": "Tony Stark // The Invincible Iron Man",
+   "case": "set.MSH.tony-stark-transform",
+   "task": "A662",
+   "kit": "K15",
+   "catalog_hash": "2c1fc0eb7a5a6519734cbb4c567a2010bfdefd23e650336fd6819b3e8f6d73ee",
+   "boundary": "both",
+   "rule": "701.27a",
+   "note": "Tony Stark is a modal double-faced card, so {4}{U}{R}: Transform must turn him into The Invincible Iron Man (712.3, 712.9). The cost is paid and the ability resolves, but the permanent stays on its front face.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='The Invincible Iron Man'); observed TypedValue(kind='string', value='Tony Stark'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_CARD_TYPES: 'CHARACTERISTICS_FACT_KIND_CARD_TYPES'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Artifact'), TypedValue(kind='string', value='Creature')), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Creature'),), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Human'), TypedValue(kind='string', value='Hero')), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Artificer'), TypedValue(kind='string', value='Hero'), TypedValue(kind='string', value='Human')), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=3); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='The Invincible Iron Man'); observed TypedValue(kind='string', value='Tony Stark'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_CARD_TYPES: 'CHARACTERISTICS_FACT_KIND_CARD_TYPES'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Artifact'), TypedValue(kind='string', value='Creature')), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Creature'),), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Human'), TypedValue(kind='string', value='Hero')), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Artificer'), TypedValue(kind='string', value='Hero'), TypedValue(kind='string', value='Human')), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=3); ",
+   "check_sha": "55aaf1691fb20c32",
+   "mtg_sha": "f63a918435c52b62",
+   "state": "open"
+  }
+ ]
+}

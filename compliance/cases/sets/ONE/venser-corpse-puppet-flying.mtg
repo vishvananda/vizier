@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.ONE.venser-corpse-puppet-flying";
+case = "The second mode gives the artifact creature flying and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Venser, Corpse Puppet"];
+covers = ["700.2b", "702.9b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "17c934a7-3480-4309-a217-ca2550538ae7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d1e797-bda2-4411-a546-919493768650" as $r1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $r1 targeting $g1;
+  A choose for $r1 choice 0 = [];
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $mem;
+  A pass priority; B pass priority;
+  A attack [$mem] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMP.essence-bottle-three";
+case = "Removing three elixir counters gains six life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Essence Bottle"];
+covers = ["602.2b", "118.3", "122.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "76f839b0-1d4c-4ad9-b44f-a8a13d6d109f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"elixir": 3, "charge": 3}; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 3; };
+}

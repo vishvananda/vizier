@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MSH.super-soldier-serum-block";
+case = "The blocking enchanted creature gets the targeted Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Super-Soldier Serum"];
+covers = ["509.3a", "702.7b", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6f2ba142-5e7c-4709-ae03-e028cb2a9872" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$giant] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$bear -> $giant];
+  A choose for $card choice 0 = [$sword];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

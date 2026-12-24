@@ -1,0 +1,9 @@
+legal;
+$top.zone = battlefield;
+$top.controller = A;
+A.life = 20;
+A.library.objects = [$deep];
+battlefield.objects = [$card, $top];
+$card.tapped = true;
+A.mana[0].amount = absent;
+stack.objects = [];

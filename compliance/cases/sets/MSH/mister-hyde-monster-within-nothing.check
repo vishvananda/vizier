@@ -1,0 +1,11 @@
+legal;
+turn.active_player = A;
+turn.number = 4;
+A.cards_drawn = 0;
+$second.zone = A.hand;
+$l3.zone = A.library;
+$top.zone = A.hand;
+$bear.counter["+1/+1"] = absent;
+$foe.counter["+1/+1"] = 1;
+$ring.counter["charge"] = 1;
+stack.objects = [];

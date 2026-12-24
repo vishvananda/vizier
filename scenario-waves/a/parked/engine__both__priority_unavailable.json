@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/priority_unavailable",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/priority_unavailable",
+   "kind": "engine",
+   "card": "06f11ff8-cc99-411d-b00b-464ba4b7b87d",
+   "name": "Summon: Magus Sisters",
+   "case": "set.FIC.summon-magus-sisters-counters",
+   "task": "A666",
+   "kit": "K15",
+   "catalog_hash": "494e23ab435195019031287b4873421d92abdef2124e7e872b4dbe3a2dfd8dad",
+   "boundary": "both",
+   "rule": "714.2b",
+   "note": "Chapter II from lore counter 1 must choose a random mode and ask for its target. The ability is on the stack, no target question exists ('no pending object choice' for a choose line, left out here) and passing is refused with priority_unavailable, also with the Saga as the only creature and for chapter III.",
+   "observed": "native: expected legal; adapter returned category 1; priority_unavailable\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PassPriority)",
+   "check_sha": "ed76dbb7a7157c17",
+   "mtg_sha": "58886b92cfa11c51",
+   "state": "open"
+  }
+ ]
+}

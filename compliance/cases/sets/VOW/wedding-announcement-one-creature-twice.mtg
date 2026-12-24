@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.VOW.wedding-announcement-one-creature-twice";
+case = "One creature that attacked in two combat phases is only one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Wedding Announcement // Wedding Festivity"];
+covers = ["508.1a", "608.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "259ac30c-cc05-4c04-9b23-71283f84b808" as $card { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA6; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB6; }
+  
+  mana A = {};
+  mana B = {};
+  card oracle "0f5a3a09-2f07-4774-9e0f-e99d9a444166" as $aurelia { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$aurelia] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$aurelia] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

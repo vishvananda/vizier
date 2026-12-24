@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMU.vohar-vodalian-desecrator";
+case = "Discarding the drawn instant makes the opponent lose 1 life and the controller gain 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Vohar, Vodalian Desecrator"];
+covers = ["602.2b", "121.1", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4380df08-7be4-48ca-9783-d644fd2ea27d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $under; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $top;
+}

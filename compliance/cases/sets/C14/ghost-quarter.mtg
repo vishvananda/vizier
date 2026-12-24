@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C14.ghost-quarter";
+case = "Ghost Quarter destroys the targeted land and its controller fetches a basic land and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Ghost Quarter"];
+covers = ["602.2b", "701.8a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2ec4288e-34c6-4831-a2c0-ba1ca1d9d1dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lbear; card oracle "02418479-9455-417f-a6a1-004356faff37" as $ltundra; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lforest; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $land;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = $lforest;
+}

@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$mem.zone = A.graveyard;
+$bear.zone = exile;
+$wolf.zone = A.library;
+$mem2.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

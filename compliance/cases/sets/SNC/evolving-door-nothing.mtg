@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SNC.evolving-door-nothing";
+case = "No card fits in a library with creatures of one and three colors, a colorless creature and a noncreature card of two colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Evolving Door"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "30e4849e-c58c-4b65-9fb3-7aa40c944904" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab; card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $thoctar; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem; card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $terminate; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bear; };
+}

@@ -1,0 +1,11 @@
+legal;
+$card.tapped = false;
+$junk.zone = A.graveyard;
+$third.zone = A.hand;
+$fourth.zone = A.hand;
+A.cards_drawn = 1;
+A.library.identity_epoch = 1;
+stack.objects = [];
+$second.zone = A.library;
+$top.zone = A.library;
+$fifth.zone = A.library;

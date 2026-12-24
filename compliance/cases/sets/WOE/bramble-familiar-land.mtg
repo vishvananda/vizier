@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.WOE.bramble-familiar-land";
+case = "Fetch Quest puts a milled land card onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Bramble Familiar // Fetch Quest"];
+covers = ["715.3d", "701.17a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "68f36dfa-bbd2-4860-b09b-37e35136be72" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $below;
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $eighth;
+    card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $m7;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m6;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m5;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $z_hit;
+    card oracle "6d4e7943-1fdf-4085-8af0-658badbd0cb8" as $a_book;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0;
+  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = 1;
+}

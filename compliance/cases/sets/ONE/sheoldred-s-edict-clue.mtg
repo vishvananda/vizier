@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONE.sheoldred-s-edict-clue";
+case = "The Saproling token is sacrificed and the Clue token stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Sheoldred's Edict"];
+covers = ["701.21a", "111.10f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2, white: 1 };
+  mana B = { green: 1 };
+  card oracle "217062f5-96f1-454c-9507-17f34ef37070" as $card { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $s { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "35bba442-1aec-4d33-b502-4c580d61644b" as $absence { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s;
+  A cast $absence targeting $bear;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMU.shadow-prophecy-one";
+case = "Up to two: with two basic land types the caster takes one of two cards and the other one goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Shadow Prophecy"];
+covers = ["305.6", "701.20e", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "620f3851-493d-496e-880a-4a9dee074e79" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$second];
+}

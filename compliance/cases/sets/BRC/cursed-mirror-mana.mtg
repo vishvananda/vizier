@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRC.cursed-mirror-mana";
+case = "Cursed Mirror that declines to copy stays an artifact and taps for one red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Cursed Mirror"];
+covers = ["605.1a", "106.1b", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4d67e2a7-4aa7-44cc-853b-500d7aac046d" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/stack-settlement-has-no-priority-holder",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/stack-settlement-has-no-priority-holder",
+   "kind": "engine",
+   "card": "06f11ff8-cc99-411d-b00b-464ba4b7b87d",
+   "name": "Summon: Magus Sisters",
+   "case": "set.FIC.summon-magus-sisters-fight",
+   "task": "A666",
+   "kit": "K15",
+   "catalog_hash": "494e23ab435195019031287b4873421d92abdef2124e7e872b4dbe3a2dfd8dad",
+   "boundary": "both",
+   "rule": "714.2b",
+   "note": "Casting the Saga must put chapter I on the stack with a mode chosen at random, let A choose its target (603.3c, 603.3d) and give A priority. The cast ends in ENGINE FAULT: stack settlement has no priority holder, for each seed 1-5. The line 'A choose for $card choice 0 = $giant;' after the cast is left out.",
+   "observed": "native: expected legal; adapter returned category 4; stack settlement has no priority holder\nplayer-view: expected legal; adapter returned category 4; stack settlement has no priority holder",
+   "check_sha": "c18400aa56e58574",
+   "mtg_sha": "45d53ed6f05ada6c",
+   "state": "open"
+  }
+ ]
+}

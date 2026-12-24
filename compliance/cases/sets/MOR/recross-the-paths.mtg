@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOR.recross-the-paths";
+case = "Recross the Paths puts the first land onto the battlefield, the rest on the bottom, wins the clash and returns to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Recross the Paths"];
+covers = ["701.30a", "701.30d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2c132e6f-2e9e-4b39-81a8-f88c32173cd5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$x1, $x2];
+  A choose for $card choice 0 = [];
+  B choose for $card choice 0 = [$btop];
+}

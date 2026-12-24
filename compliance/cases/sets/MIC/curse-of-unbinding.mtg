@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MIC.curse-of-unbinding";
+case = "The cursed player reveals down to a creature card, which the Curse controller gets, and bins the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Curse of Unbinding"];
+covers = ["303.4a", "603.2b", "701.20a", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6 };
+  mana B = {};
+  card oracle "7e79cb6c-df9a-46d1-b3c6-240297e7d47d" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top1; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

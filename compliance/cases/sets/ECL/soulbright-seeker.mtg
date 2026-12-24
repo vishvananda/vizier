@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.soulbright-seeker";
+case = "Casting it by revealing an Elemental card from hand costs only one red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Soulbright Seeker"];
+covers = ["601.2b", "601.2f", "701.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "762679dd-4345-43c3-929b-15959443aeb0" as $card { owner = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $e { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $e;
+  };
+}

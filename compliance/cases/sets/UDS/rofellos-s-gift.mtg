@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.UDS.rofellos-s-gift";
+case = "Two revealed green cards return two enchantment cards, from the graveyard of the caster only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Rofellos's Gift"];
+covers = ["608.2c", "701.20a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "7c309759-e607-4bad-b615-f7c673e508ac" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $a0 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $g2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1 { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $a2 { owner = B; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $e1 { owner = A; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $e2 { owner = A; zone = graveyard; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $e3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$g1, $g2];
+  A choose for $card choice 0 = [1, 2];
+}

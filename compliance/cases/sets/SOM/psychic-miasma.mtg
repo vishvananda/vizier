@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOM.psychic-miasma";
+case = "Miasma goes to the graveyard when the discarded card is no land and returns to its owner's hand when it is a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Psychic Miasma"];
+covers = ["701.9a", "608.2c", "608.2n", "400.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "43d69e13-27df-43a9-b610-6628dc02e3b4" as $first { owner = A; zone = hand; }
+  card oracle "43d69e13-27df-43a9-b610-6628dc02e3b4" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $kept { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $old { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $first targeting B;
+  B choose for $first choice 0 = $bear;
+  A cast $second targeting B;
+  B choose for $second choice 0 = $forest;
+}

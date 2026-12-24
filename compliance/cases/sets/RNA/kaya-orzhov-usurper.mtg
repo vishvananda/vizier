@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RNA.kaya-orzhov-usurper";
+case = "Plus one exiles two cards of one graveyard and gains two life for an exiled creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Kaya, Orzhov Usurper"];
+covers = ["606.3", "406.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7dd4a1a1-d5f4-4ac7-a9f6-34af411f070b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$bear, $shock]; };
+}

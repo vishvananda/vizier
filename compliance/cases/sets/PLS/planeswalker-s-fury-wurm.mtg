@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PLS.planeswalker-s-fury-wurm";
+case = "The revealed Craw Wurm makes the enchantment deal six damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Planeswalker's Fury"];
+covers = ["701.20a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "2e482522-2eef-4f6c-887a-fcc51be61dc2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $shown { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

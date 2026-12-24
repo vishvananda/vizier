@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.THS.meletis-charlatan-sorcery";
+case = "The controller of a sorcery copies it and draws the cards of both";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Meletis Charlatan"];
+covers = ["602.2b", "707.10"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "11dfe74c-bc8e-4d58-b526-41ea5b409135" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $spell { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

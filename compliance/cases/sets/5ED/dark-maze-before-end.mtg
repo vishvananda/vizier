@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.5ED.dark-maze-before-end";
+case = "Before the end step the Wall that attacked is still on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5ED", "Dark Maze"];
+covers = ["702.3b", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "44c65424-9c44-4bd8-9022-7ef5bb5b898e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B;
+}

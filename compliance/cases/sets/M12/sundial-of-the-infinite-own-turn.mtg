@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M12.sundial-of-the-infinite-own-turn";
+case = "The same activation is allowed during its controller's turn and ends that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Sundial of the Infinite"];
+covers = ["602.5b", "724.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "79d46e09-2548-440f-9c02-3c3dc39a0cd1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

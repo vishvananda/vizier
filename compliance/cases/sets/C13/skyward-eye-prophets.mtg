@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C13.skyward-eye-prophets";
+case = "A revealed creature card goes to the hand and a revealed land card goes to the battlefield, while a vigilant attacker stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Skyward Eye Prophets"];
+covers = ["702.20b", "602.2b", "608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "45bef776-121b-4489-9c46-f7b4fd4c3c0d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "45bef776-121b-4489-9c46-f7b4fd4c3c0d" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "45bef776-121b-4489-9c46-f7b4fd4c3c0d" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $beast; }
+}
+
+actions {
+  A attack [$three] at B;
+  A activate $card ability printed 2;
+  A activate $two ability printed 2;
+}

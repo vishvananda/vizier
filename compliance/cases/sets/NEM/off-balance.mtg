@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEM.off-balance";
+case = "A creature that attacks each combat stays at home after Off Balance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Off Balance"];
+covers = ["508.1c", "508.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "38d9401e-2840-455d-8478-8c976588d4ab" as $card { owner = A; zone = hand; }
+  card oracle "f0ee45b5-697b-48f8-b1a6-cb3ae75e4a29" as $herring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $herring;
+  B attack [] at A;
+}

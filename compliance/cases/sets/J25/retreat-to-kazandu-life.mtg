@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.retreat-to-kazandu-life";
+case = "The life mode gains exactly 2 life for a land, not for a nonland permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Retreat to Kazandu"];
+covers = ["603.6a", "700.2b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3f8e5ff1-af89-427e-924c-19a44f9a3788" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A play $land;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+}

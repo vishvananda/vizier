@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.aettir-and-priwen";
+case = "The equipped Bear has base power and toughness equal to the life of its controller, plus its counter, and follows the change of life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Aettir and Priwen"];
+covers = ["702.6a", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = { red: 1 };
+  player A { life = 7; }
+  card oracle "19d8937e-23fb-4758-a306-0e7af9bb44c4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+  A pass priority;
+  B cast $shock targeting A;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.5ED.dark-maze-defender";
+case = "Without its ability the Wall with defender cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5ED", "Dark Maze"];
+covers = ["702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "44c65424-9c44-4bd8-9022-7ef5bb5b898e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B;
+}

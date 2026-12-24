@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKC.obscuring-aether-own";
+case = "The controller of Obscuring Aether casts a face-down creature for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Obscuring Aether"];
+covers = ["702.37a", "601.2f", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 2 };
+  card oracle "70bfb805-2009-44c8-b5bd-2ca281637566" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $morph { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $morph ability printed 2;
+}

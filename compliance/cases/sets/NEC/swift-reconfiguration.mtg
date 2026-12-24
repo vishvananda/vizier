@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEC.swift-reconfiguration";
+case = "Cast with flash on an attacking creature, it makes it a noncreature Vehicle artifact that is removed from combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Swift Reconfiguration"];
+covers = ["702.8a", "303.4a", "205.1a", "506.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5d47e820-913f-441a-a6cc-37ab3181d79a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B attack [$foe] at A hold;
+  B pass priority;
+  A cast $card targeting $foe;
+}

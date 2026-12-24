@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ULG.walking-sponge-firststrike";
+case = "A creature that loses first strike trades damage with its blocker.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Walking Sponge"];
+covers = ["602.2b", "510.1", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "000e5d65-96c3-498b-bd01-72b1a1991850" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $knight;
+  A choose for $card choice 0 = 2;
+  A attack [$knight] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $knight];
+}

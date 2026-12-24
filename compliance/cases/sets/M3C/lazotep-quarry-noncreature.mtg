@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M3C.lazotep-quarry-noncreature";
+case = "A noncreature card with mana value X is no target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Lazotep Quarry"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "0d2fa39a-9cac-4a1f-bb1e-b6162e6d5169" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = A; zone = graveyard; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $paci { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { variable x = 2; target_group 1 = [$paci]; sacrifice = $desert; };
+}

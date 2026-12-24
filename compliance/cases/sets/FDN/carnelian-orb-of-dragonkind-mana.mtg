@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FDN.carnelian-orb-of-dragonkind-mana";
+case = "The Orb adds one red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Carnelian Orb of Dragonkind"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "651c967c-8f71-4eb5-b22f-545e55ea050e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

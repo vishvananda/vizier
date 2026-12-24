@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BRO.urza-planeswalker";
+case = "Urza activates twice in a turn: +2 makes artifact, instant and sorcery spells cheaper and gains two life, +1 draws two and discards one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Urza, Planeswalker"];
+covers = ["606.3", "601.2f", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "759406d7-44ae-4260-9ef5-3bb2c92f751a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $study { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = hand; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $e; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $study;
+  A cast $divination;
+  A cast $ogre;
+  A cast $rod;
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $e;
+}

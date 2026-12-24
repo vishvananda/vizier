@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ORI.nissa-vastwood-seer-no-basic-forest";
+case = "A nonbasic Forest and a basic Plains are not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Nissa, Vastwood Seer // Nissa, Sage Animist"];
+covers = ["701.23b", "205.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "35754a21-9fba-4370-a254-292918a777ba" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $ti; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.DKA.huntmaster-of-the-fells-damage";
+case = "Transforming into Ravager deals 2 damage to the opponent and to a creature of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Huntmaster of the Fells // Ravager of the Fells"];
+covers = ["603.2", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  card oracle "582328cd-660d-47a4-bb23-e91e80b9a907" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sa { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sb { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bred { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bm { owner = B; controller = B; zone = battlefield; }
+  card oracle "18710b5e-5403-48cd-9541-8154ba0a0b30" as $scouts { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA5; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB5; }
+  
+  mana A = {red: 1, green: 1, colorless: 2};
+  mana B = {};
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 1 = [$scouts];
+  A pass priority;
+  B pass priority;
+}

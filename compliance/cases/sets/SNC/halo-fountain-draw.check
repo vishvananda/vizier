@@ -1,0 +1,9 @@
+legal;
+$card.tapped = true;
+$one.tapped = false;
+$two.tapped = false;
+$top.zone = A.hand;
+$under.zone = A.library;
+A.cards_drawn = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.SOI.neglected-heirloom";
+case = "The Heirloom transforms with its equipped creature, and Ashmouth Blade gives three power and toughness and first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Neglected Heirloom // Ashmouth Blade"];
+covers = ["702.6a", "603.2", "701.27a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "1374498c-58fd-40b9-b63b-f87fedc42e58" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87c43776-dd98-4e12-9b95-82d2b8f4f1ab" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $blib0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $blib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $blib2; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $wolf;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$wolf] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $wolf];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

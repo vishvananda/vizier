@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOR.declaration-of-naught-other-name";
+case = "A spell whose name is not the chosen one is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Declaration of Naught"];
+covers = ["602.2b", "601.2c", "201.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  mana B = { red: 1 };
+  card oracle "55c71732-6ba1-401d-8759-4d64dae22133" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Scorching Spear";
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A activate $card ability printed 2 targeting $shock;
+}

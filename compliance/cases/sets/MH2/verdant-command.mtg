@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH2.verdant-command";
+case = "The chosen opponent creates two tapped green Squirrels and the caster gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Verdant Command"];
+covers = ["700.2", "111.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5a5d426b-e5eb-44f0-b5fe-c258bec6d59e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 4]; target_group 1 = [B]; target_group 2 = [A]; };
+}

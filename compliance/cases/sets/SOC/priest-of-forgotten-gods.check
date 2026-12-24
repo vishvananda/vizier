@@ -1,0 +1,17 @@
+legal;
+A.life = 18;
+B.life = 18;
+$f1.zone = A.graveyard;
+$f2.zone = A.graveyard;
+$keep.zone = A.graveyard;
+$b_bear.zone = B.graveyard;
+$c_drake.zone = battlefield;
+$a0.zone = battlefield;
+$card.zone = battlefield;
+$card.tapped = true;
+A.mana[0].kind = black;
+A.mana[0].amount = 2;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$draw.zone = A.library;
+stack.objects = [];

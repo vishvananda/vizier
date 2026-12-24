@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WHO.ace-s-baseball-bat";
+case = "A legendary creature equipped for one gets three power and attacks with first strike, and a Dalek blocks it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Ace's Baseball Bat"];
+covers = ["702.6e", "702.7b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "3f47ec32-4ee9-4bc0-96f2-310a939cb973" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18ae6be7-cfb6-42e3-a04e-99e9c1471ecd" as $dalek { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $isa;
+  A attack [$isa] at B hold;
+  A pass priority; B pass priority;
+  B block [$dalek -> $isa];
+}

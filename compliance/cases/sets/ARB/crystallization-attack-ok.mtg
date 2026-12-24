@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ARB.crystallization-attack-ok";
+case = "A creature that must attack stays home while enchanted, another one attacks, and a Shock gets it exiled.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Crystallization"];
+covers = ["508.1c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1 };
+  mana B = {};
+  card oracle "f0ee45b5-697b-48f8-b1a6-cb3ae75e4a29" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e50d4c9-343b-42e7-b777-9d479e97e776" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$other] at B;
+  A cast $shock targeting $bear;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DOM.thran-temporal-gateway-land";
+case = "Gateway puts a legendary land card from hand onto the battlefield without using the land play";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Thran Temporal Gateway"];
+covers = ["700.6", "305.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "36282c29-a44b-4156-9441-03aa4bf386a8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0_bear { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1_forest { owner = A; zone = hand; }
+  card oracle "978e0d87-3ff2-4a73-916c-ff0dc0ab2797" as $a2_blast { owner = A; zone = hand; }
+  card oracle "59119143-c0fa-49dd-adf0-e2fd3029c48b" as $b_land { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMP.cursed-scroll-wrong-name";
+case = "The revealed card does not have the chosen name, so Cursed Scroll deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Cursed Scroll"];
+covers = ["602.2b", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "514752ea-d453-41d4-97cf-b1dcdb4b4a08" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$crab]; };
+  A choose for $card choice 0 = "Mountain";
+}

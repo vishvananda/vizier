@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKC.obscuring-aether";
+case = "A face-down creature spell costs one less while a face-up one does not, and Obscuring Aether turns itself into a face-down 2/2 creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Obscuring Aether"];
+covers = ["702.37a", "601.2f", "708.2a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "70bfb805-2009-44c8-b5bd-2ca281637566" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $morph { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $morph ability printed 2;
+  A cast $bear;
+  A activate $card ability printed 2;
+}

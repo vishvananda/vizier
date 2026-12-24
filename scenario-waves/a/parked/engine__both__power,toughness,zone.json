@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/power,toughness,zone",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/power,toughness,zone",
+   "kind": "engine",
+   "card": "215c287d-56a5-46da-b49e-8524b6d320a4",
+   "name": "Sword of the Meek",
+   "case": "set.FUT.sword-of-the-meek-saproling",
+   "task": "A652",
+   "kit": "K15",
+   "catalog_hash": "dea999f40a39e2c30f2e335078d05de0288460210a8a670e570ad829399176a5",
+   "boundary": "both",
+   "rule": "603.6a",
+   "note": "A 1/1 creature token entering under A must trigger the Sword in the graveyard; after A takes the 'may' the Sword returns attached (token 2/3). The engine puts no trigger on the stack for a token (Sprout; Raise the Alarm also), while nontoken Memnite triggers it. Missing line after the cast: 'A choose for $card choice 0 = true;' (with two passes before it if held), which stops with 'no pending object choice'.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=1); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=1); ",
+   "check_sha": "9308b01b8f03da49",
+   "mtg_sha": "4d6c27362e30ecef",
+   "state": "open"
+  }
+ ]
+}

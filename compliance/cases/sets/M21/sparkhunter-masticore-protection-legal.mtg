@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M21.sparkhunter-masticore-protection-legal";
+case = "The same planeswalker ability can target another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Sparkhunter Masticore"];
+covers = ["702.16b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1306c72f-fc6b-470b-a95e-0364e0e30ac7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $chandra { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  B activate $chandra ability printed 3 targeting $bear;
+}

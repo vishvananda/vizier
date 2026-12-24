@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.felidar-retreat";
+case = "The first landfall mode creates a 2/2 white Cat Beast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Felidar Retreat"];
+covers = ["603.6a", "700.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "16629f59-bae8-4c19-bf50-443eb0ed6856" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.SOC.dirgur-focusmage-their-cost";
+case = "The instant of the opponent is not made cheaper";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Dirgur Focusmage // Braingeyser"];
+covers = ["601.2f", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "655ee0db-1913-464f-bd06-072c6bf446bd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a2cb30d7-c0a9-4f79-bc19-fc88c4986725" as $spell { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b5;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1;
+  }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $spell;
+}

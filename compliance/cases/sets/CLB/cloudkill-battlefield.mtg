@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.cloudkill-battlefield";
+case = "Cloudkill counts a commander its caster owns on the battlefield under the control of the opponent and gives all creatures minus six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Cloudkill"];
+covers = ["903.3", "608.2h", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "1941239b-e131-4bde-b493-1c8c805b6a3c" as $card { owner = A; zone = hand; }
+  card oracle "9ca808c5-9338-4199-a45b-df1a1a20625e" as $d_cmd { owner = A; zone = command; commander = A; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $stolen { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $stolen choice 0 = [];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NEM.parallax-dementia-stats";
+case = "The enchanted creature has power five and toughness four, and the fade counter stays through the upkeep of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Parallax Dementia"];
+covers = ["702.32a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6ec7a7fb-0bf9-47fa-af2b-5b13b3af3947" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

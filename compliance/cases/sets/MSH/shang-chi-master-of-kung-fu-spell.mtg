@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.shang-chi-master-of-kung-fu-spell";
+case = "The mana of Shang-Chi cannot cast a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Shang-Chi, Master of Kung Fu"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "700ef9c8-698b-45f7-a1fd-dec74e553224" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01990628-12b4-49c9-af3d-03120891efc4" as $handler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 producing red;
+  A cast $shock targeting B;
+}

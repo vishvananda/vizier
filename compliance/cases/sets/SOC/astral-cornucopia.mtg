@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOC.astral-cornucopia";
+case = "Astral Cornucopia cast with X of two has two charge counters and makes two red mana, counting none of another artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Astral Cornucopia"];
+covers = ["107.3a", "614.1c", "605.1a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "1bc42024-52da-4d93-8b47-544f0a4a72a1" as $card { owner = A; zone = hand; }
+  card oracle "1bc42024-52da-4d93-8b47-544f0a4a72a1" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A activate $card ability printed 2 producing red;
+}

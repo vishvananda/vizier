@@ -7,16 +7,16 @@
    "kind": "engine",
    "card": "0d96b60b-a060-48ee-bb83-93f1c4a10669",
    "name": "Green Sun's Zenith",
-   "case": "set.2X2.green-sun-s-zenith",
+   "case": "set.2X2.green-sun-s-zenith-none",
    "task": "A204",
-   "kit": "K06",
+   "kit": "K15",
    "catalog_hash": "3e16280ece0282b5e0a9531f217e15fdcb6b8cbe59b1018270c5e37fd747bf8e",
    "boundary": "both",
    "rule": "701.24a",
-   "note": "Two shuffles of the library of A: 'then shuffle' and 'shuffle Green Sun's Zenith into its owner's library'. Ruling 2016-06-08: effects that care about it see two. The identity epoch counts 1 for Beacon of Creation (shuffle the card into the library) and 1 for a search, but only 1 here, also when the search finds nothing (case -none). So one shuffle is not made or not counted. Cosi's Trickster would show it on the battlefield.",
+   "note": "The search finds no card. By 608.2c and 701.24a the library is still shuffled after the search and again when Green Sun's Zenith is shuffled into it, so identity_epoch must be 2 (ruling 2016-06-08). The case differs only in identity_epoch: one shuffle is missing or not counted when nothing is found. The cases that find a card count 2.",
    "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); ",
-   "check_sha": "bd5ddcfc1f81082b",
-   "mtg_sha": "0196bbd9c1376ede",
+   "check_sha": "ce115938d6e4dda6",
+   "mtg_sha": "e6cd2857fb747bb8",
    "state": "open"
   }
  ]

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOM.vorinclex-trample";
+case = "Vorinclex assigns the damage above lethal damage of its blocker to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Vorinclex // The Grand Evolution"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "166e5680-b8cf-47da-bcae-3591367c5fb4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$knight -> $card];
+  A assign combat_damage from $card = [$knight: 3, B: 3];
+}

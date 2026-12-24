@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PCY.rhystic-tutor";
+case = "No player pays, so the caster searches for a card, takes it and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Rhystic Tutor"];
+covers = ["118.12a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = { colorless: 2 };
+  card oracle "1c6da9a9-6395-460b-8150-ea46d7299dc2" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $found; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest; }
+}
+
+actions {
+  A cast $card;
+  B payment cancel;
+  A choose for $card choice 0 = $found;
+}

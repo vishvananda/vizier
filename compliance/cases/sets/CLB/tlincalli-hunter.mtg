@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.CLB.tlincalli-hunter";
+case = "Retrieve Prey exiles creature cards, Tlincalli Hunter lets one be cast for {0} this turn and another in the next turn, and the Hunter tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Tlincalli Hunter // Retrieve Prey"];
+covers = ["702.19b", "715.3d", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "79b69b38-c01d-499a-a865-8c1cecf9fae0" as $hunter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "79b69b38-c01d-499a-a865-8c1cecf9fae0" as $r1 { owner = A; zone = hand; }
+  card oracle "79b69b38-c01d-499a-a865-8c1cecf9fae0" as $r2 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $p1 { owner = A; zone = graveyard; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $p2 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A cast $r1 choosing { mode_group 1 = [mode 2]; target_group 1 = [$p1]; };
+  A cast $r2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$p2]; };
+  A cast $p1 choosing { mode_group 1 = [mode 701600]; };
+  A attack [$hunter] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$mem -> $hunter];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $hunter = [$mem: 1, B: 6];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $p2 choosing { mode_group 1 = [mode 701600]; };
+}

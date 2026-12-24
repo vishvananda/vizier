@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M21.sparkhunter-masticore-onecard";
+case = "With one other card to discard Masticore is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Sparkhunter Masticore"];
+covers = ["601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "1306c72f-fc6b-470b-a95e-0364e0e30ac7" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $junk { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { discard = $junk; };
+}

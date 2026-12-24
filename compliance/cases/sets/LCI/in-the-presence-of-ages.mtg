@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LCI.in-the-presence-of-ages";
+case = "In the Presence of Ages puts one creature card and one land card of the top four into the hand and the rest into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "In the Presence of Ages"];
+covers = ["608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "142a960c-4d8e-4b3b-a0db-435c22df8f92" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $fifth;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_shock;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear, $forest];
+}

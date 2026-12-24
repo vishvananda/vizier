@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FIN.memories-returning";
+case = "Flashed back, it splits the top five cards: three to the hand, two to the bottom chosen by the opponent, and it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Memories Returning"];
+covers = ["702.34a", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 7 };
+  mana B = {};
+  card oracle "6cdc6548-cb32-437f-850a-9002542ad3d5" as $card { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c5;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c1;
+  A choose for $card choice 0 = B;
+  B choose for $card choice 0 = $c2;
+  A choose for $card choice 0 = $c3;
+  B choose for $card choice 0 = $c4;
+}

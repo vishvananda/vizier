@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.overwhelming-splendor-seal-other";
+case = "With the other player cursed the same ability can be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Overwhelming Splendor"];
+covers = ["602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 6 };
+  mana B = {};
+  card oracle "1099588c-cc26-4523-8bd2-90e1e1433f53" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [A]; };
+  A pass priority;
+  B activate $seal ability printed 1 targeting $mine;
+}

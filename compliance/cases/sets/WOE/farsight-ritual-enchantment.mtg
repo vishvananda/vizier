@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.farsight-ritual-enchantment";
+case = "An enchantment pays bargain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Farsight Ritual"];
+covers = ["702.166a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "7de66ba3-6e97-4e0a-928e-7ce45dee278b" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d10; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d9; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d8; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d6; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d4; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; sacrifice = $seal; };
+  A choose for $card choice 0 = [$d8, $d7];
+}

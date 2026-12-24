@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CN2.burning-wish-declined";
+case = "Burning Wish is exiled also when you take no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Burning Wish"];
+covers = ["608.2c", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  player A { outside_game = [oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d", oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0", oracle "9342fbb8-ab35-4895-946d-951ba6a2b067"]; }
+  player B { outside_game = [oracle "14693689-d087-43b6-9c3f-63ab0648fc20"]; }
+  card oracle "13a884b5-8970-4d71-9082-a8b6c8db9a01" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MIR.hakim-loreweaver-one";
+case = "In its controller's upkeep Hakim returns one Aura card to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Hakim, Loreweaver"];
+covers = ["602.2b", "303.4f", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "43e99cba-a6e3-4abc-a92b-aaf5839c72d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $first { owner = A; zone = graveyard; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $second { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$first]; };
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKM.archdruid-s-charm-nothing";
+case = "The first mode finds nothing in a library without a creature or land card and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Archdruid's Charm"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "3c1ef404-e2c6-486d-a5a2-d5779c71d498" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $x1; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $x2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x3; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

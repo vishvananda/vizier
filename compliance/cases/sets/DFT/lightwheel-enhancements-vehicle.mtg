@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DFT.lightwheel-enhancements-vehicle";
+case = "A Vehicle can be enchanted, and crewed it attacks with vigilance and one more power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Lightwheel Enhancements"];
+covers = ["702.122a", "702.20b", "303.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "17fae94e-558f-449a-b30c-e3c37a068b79" as $card { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $ship;
+  A activate $ship ability printed 1 hold choosing { sacrifice = $crew; };
+  A pass priority;
+  B pass priority;
+  A attack [$ship] at B;
+}

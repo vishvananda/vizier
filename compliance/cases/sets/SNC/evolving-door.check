@@ -1,0 +1,10 @@
+legal;
+$card.tapped = true;
+$bear.zone = A.graveyard;
+$wolf.zone = battlefield;
+$wolf.controller = A;
+$thoctar.zone = A.library;
+$crab.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

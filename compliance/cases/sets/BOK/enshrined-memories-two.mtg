@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BOK.enshrined-memories-two";
+case = "Enshrined Memories with X two reveals only two cards, so the third creature card stays in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Enshrined Memories"];
+covers = ["107.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7b77fb85-a6d8-4f3e-8493-99ec5b5a6d67" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $third;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = ordered [$anthem];
+}

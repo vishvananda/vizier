@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMT.lita-little-orphan-amphibian-other";
+case = "A mode that was not chosen yet in the turn can be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Lita, Little Orphan Amphibian"];
+covers = ["603.2", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "212fdb7c-1c7e-4eed-b1ed-bcc14a425da8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A cast $m2;
+  A choose for $card choice 0 = 2;
+}

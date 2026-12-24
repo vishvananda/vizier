@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSH.echo-perceptive-prodigy";
+case = "Echo attacks with vigilance, then copies the ability of a creature and gives the copy a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Echo, Perceptive Prodigy"];
+covers = ["702.20b", "602.2b", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1091c83a-a4b9-457f-a69a-9a44a7e10759" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $tim ability printed 1 targeting B hold;
+  A activate $card ability printed 2 targeting $created_ability_1;
+  A choose for $card choice 0 = $wall;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EMA.relic-of-progenitus";
+case = "The targeted player chooses one card of their graveyard and only that card is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Relic of Progenitus"];
+covers = ["602.2b", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6a9c3401-570c-41cb-a605-75dfa57d6ab7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [B]; };
+  B choose for $card choice 0 = $b2;
+}

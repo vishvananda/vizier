@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DMU.inscribed-tablet-noland";
+case = "Without a land among the top five Inscribed Tablet draws one card, the sixth one that lies on top after the five went to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Inscribed Tablet"];
+covers = ["602.2b", "701.20a", "121.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "399d19cd-e6fa-4959-8d2a-9f1cfd52dce7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $seventh; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $sixth; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n1; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $n2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $n4; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $n5; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

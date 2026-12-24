@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NCC.oracle-s-vault-other-counter";
+case = "A counter of another kind does not count for the condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Oracle's Vault"];
+covers = ["122.1", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "220e3298-1663-4731-b50f-247076e1328b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"brick": 2, "charge": 1}; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $under; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

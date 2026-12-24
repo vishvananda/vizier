@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OGW.kazuul-s-toll-collector";
+case = "Toll Collector takes an Equipment from another creature for no mana and attacks with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Kazuul's Toll Collector"];
+covers = ["602.2b", "701.3a", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "3b0694ff-aa92-4a2e-a366-69fdf5a57c4b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $axe ability printed 2 targeting $bear;
+  A activate $card ability printed 1 targeting $axe;
+  A attack [$card] at B;
+}

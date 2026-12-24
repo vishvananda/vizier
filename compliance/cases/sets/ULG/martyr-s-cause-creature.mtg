@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ULG.martyr-s-cause-creature";
+case = "Martyr's Cause protects the chosen creature from the chosen Earthquake, while the other creature and the players still take its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Martyr's Cause"];
+covers = ["615.1a", "609.7a", "115.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 2 };
+  card oracle "72d1c789-e79f-4f15-80d0-981d4120b085" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $safe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $quake hold choosing { variable x = 2; };
+  B pass priority;
+  A activate $card ability printed 1 hold choosing { target_group 1 = [$safe]; sacrifice = $fodder; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $quake;
+  B pass priority;
+  A pass priority;
+}

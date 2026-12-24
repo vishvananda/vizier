@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.hunt-for-specimens";
+case = "Hunt for Specimens makes a black and green 1/1 Pest, learns a Lesson, and the Pest gains one life when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Hunt for Specimens"];
+covers = ["111.3", "701.48a", "603.6c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1, red: 1 };
+  mana B = {};
+  player A { outside_game = [oracle "a4825093-ea29-47d9-b52c-1c7735f1909e"]; }
+  card oracle "53f1bcff-55fb-4d38-b108-dcbed623f488" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = component "Spirit Summoning";
+  A cast $shock targeting $created_token_1;
+}

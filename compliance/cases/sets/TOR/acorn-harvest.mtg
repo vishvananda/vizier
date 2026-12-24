@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TOR.acorn-harvest";
+case = "Cast from the hand and again with flashback for mana and 3 life it makes two Squirrels each time and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Acorn Harvest"];
+covers = ["702.34a", "119.4", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "6aeba615-2d37-4eb8-a377-41a517e95aa3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $card;
+}

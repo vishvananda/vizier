@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MIR.ebony-charm";
+case = "The first mode makes the opponent lose exactly one life and you gain exactly one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Ebony Charm"];
+covers = ["700.2a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "2f3237fe-9e07-4aad-8bc8-7ef4b510dd36" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

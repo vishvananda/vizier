@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TLA.the-fire-nation-drill-strip";
+case = "Declining the tap destroys nothing, and the activated ability takes indestructible and hexproof from the opponent's permanents only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Fire Nation Drill"];
+covers = ["603.12", "611.2c", "702.11b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "3d4b9d71-4275-4c18-a4dc-9aad234eb92c" as $card { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "960b1251-12af-4766-8df1-bb98e7e967f5" as $hermit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A activate $card ability printed 3;
+  A cast $tremor;
+  A cast $murder targeting $hermit;
+}

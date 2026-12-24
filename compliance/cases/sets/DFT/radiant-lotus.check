@@ -1,0 +1,9 @@
+legal;
+A.mana[0].kind = red;
+A.mana[0].amount = 6;
+$card.tapped = true;
+$card.zone = battlefield;
+$a1.zone = A.graveyard;
+$a2.zone = A.graveyard;
+$a3.zone = battlefield;
+stack.objects = [];

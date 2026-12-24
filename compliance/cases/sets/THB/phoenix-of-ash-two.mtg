@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.THB.phoenix-of-ash-two";
+case = "With only two other cards in the graveyard the Phoenix cannot escape";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Phoenix of Ash"];
+covers = ["702.138a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4 };
+  mana B = {};
+  card oracle "0ad557fc-6b7e-4f7e-b060-e3c8ec8acf6d" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { exile = $g1; exile = $g2; };
+}

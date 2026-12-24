@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/controller,zone",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/controller,zone",
+   "kind": "engine",
+   "card": "06e4355b-02d4-4238-a6e6-b03a5773346c",
+   "name": "Pulsemage Advocate",
+   "case": "set.JUD.pulsemage-advocate",
+   "task": "A629",
+   "kit": "K15",
+   "catalog_hash": "8cfc2759981cda34a538d1921ea387a1c227f132f104949d0bcea0d408fb7955",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Three cards go to B's hand and A's target creature card must enter the battlefield under A's control. The cards return, but the creature card does not enter. Likely target slot 1 after a three-card group is not resolved.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='dead', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='dead', key=None); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='dead', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='dead', key=None); ",
+   "check_sha": "bdaa36565beda6ef",
+   "mtg_sha": "2d6920a65547966d",
+   "state": "open"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDC.frontier-siege-precombat";
+case = "With Khans Frontier Siege also adds two green mana at the beginning of the first main phase of the next turn of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Frontier Siege"];
+covers = ["505.1a", "603.2b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4cfaa5cf-cc3d-49a7-9544-38a8bb7e9ec1" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

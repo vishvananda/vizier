@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ORI.nissa-vastwood-seer";
+case = "Nissa searches for a basic Forest card and puts it into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Nissa, Vastwood Seer // Nissa, Sage Animist"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "35754a21-9fba-4370-a254-292918a777ba" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wf; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $ti; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl; }
+  
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $wf;
+}

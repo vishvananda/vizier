@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DSK.demonic-counsel";
+case = "With three card types in the graveyard only a Demon is found, and the next copy, with four types, finds any card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Demonic Counsel"];
+covers = ["701.23a", "701.24a", "608.2c", "205.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "712e3479-722c-40a1-9b61-d5bdde93042b" as $c1 { owner = A; zone = hand; }
+  card oracle "712e3479-722c-40a1-9b61-d5bdde93042b" as $c2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g4 { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $demon; }
+}
+
+actions {
+  A cast $c1;
+  A choose for $c1 choice 0 = $demon;
+  A cast $c2;
+  A choose for $c2 choice 0 = $ring;
+}

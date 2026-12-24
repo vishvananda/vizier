@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MID.katilda-dawnhart-prime-green";
+case = "Katilda taps for green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Katilda, Dawnhart Prime"];
+covers = ["605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c728edd-ab67-44ce-b19d-aa98dfce68bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4 producing green;
+}

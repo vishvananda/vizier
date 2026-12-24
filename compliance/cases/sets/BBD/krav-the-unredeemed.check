@@ -1,0 +1,13 @@
+legal;
+B.cards_drawn = 2;
+B.life = 22;
+A.life = 20;
+A.cards_drawn = 0;
+$card.counter["+1/+1"] = 2;
+$card.power = 5;
+$card.toughness = 5;
+$mem.zone = A.graveyard;
+$bear.zone = A.graveyard;
+$stay.zone = battlefield;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,11 @@
+legal;
+$basic.zone = A.hand;
+$nonbasic.zone = A.graveyard;
+$bear.zone = A.graveyard;
+$second.zone = A.library;
+$deep.zone = A.library;
+A.library.objects = [$deep, $second];
+$card.tapped = true;
+A.mana[0].amount = absent;
+A.cards_drawn = 0;
+stack.objects = [];

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLA.the-fire-nation-drill";
+case = "The entering Drill is tapped and then destroys a creature with power exactly 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Fire Nation Drill"];
+covers = ["603.12", "701.8a", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "3d4b9d71-4275-4c18-a4dc-9aad234eb92c" as $card { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $five { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $four;
+  A pass priority;
+  B pass priority;
+}

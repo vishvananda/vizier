@@ -1,0 +1,15 @@
+legal;
+$theirs.counter["-1/-1"] = 1;
+$theirs.power = 2;
+$theirs.toughness = 2;
+$theirs2.counter["-1/-1"] = 1;
+$theirs2.power = 1;
+$mine.counter["-1/-1"] = absent;
+$mine2.counter["-1/-1"] = absent;
+$ring.counter["-1/-1"] = absent;
+$mine2.zone = battlefield;
+$want.zone = A.library;
+$grave.zone = A.graveyard;
+A.library.identity_epoch = 0;
+$card.zone = A.graveyard;
+stack.objects = [];

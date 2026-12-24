@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.tlincalli-hunter-from-hand";
+case = "Tlincalli Hunter does not let a creature spell from the hand be cast for {0}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Tlincalli Hunter // Retrieve Prey"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "79b69b38-c01d-499a-a865-8c1cecf9fae0" as $hunter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear choosing { mode_group 1 = [mode 701600]; };
+}

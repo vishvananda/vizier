@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ZNR.lithoform-engine-trigger";
+case = "The Engine copies a triggered ability of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Lithoform Engine"];
+covers = ["603.2", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c1177f22-a1cf-4da3-a68d-ff954e878403" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $goblin hold;
+  A pass priority;
+  B pass priority;
+  A choose for $goblin choice 0 = B;
+  A activate $card ability printed 1 targeting $created_ability_1;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $goblin choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $goblin choice 0 = true;
+}

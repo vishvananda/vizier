@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EOC.everflowing-chalice";
+case = "Kicked twice the Chalice enters with two charge counters and taps for two colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Everflowing Chalice"];
+covers = ["702.33c", "614.1c", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "0a79237e-0811-4a8a-bd4d-db3ca91bff22" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 2; };
+  A activate $card ability printed 3;
+}

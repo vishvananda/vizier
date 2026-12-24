@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.dirgur-focusmage-bear-full";
+case = "A creature spell is cast for its full cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Dirgur Focusmage // Braingeyser"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "655ee0db-1913-464f-bd06-072c6bf446bd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

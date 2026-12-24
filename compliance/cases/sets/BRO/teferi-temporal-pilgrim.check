@@ -1,0 +1,16 @@
+legal;
+$card.counter["loyalty"] = 2;
+$created_token_1.name = "Spirit Token";
+$created_token_1.subtypes = ["Spirit"];
+$created_token_1.colors = [blue];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.counter["+1/+1"] = 1;
+$created_token_1.tapped = false;
+B.life = 17;
+$a1.zone = A.hand;
+$a2.zone = A.library;
+$b1.zone = B.hand;
+$created_token_2.zone = absent;
+stack.objects = [];

@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/life,zone",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/life,zone",
+   "kind": "engine",
+   "card": "0477b923-9f32-4e7f-ac08-c715cca819a4",
+   "name": "Spurnmage Advocate",
+   "case": "set.CMD.spurnmage-advocate",
+   "task": "A629",
+   "kit": "K15",
+   "catalog_hash": "95d9d4684f714370213fe543a0a85414efc54698a331913d02fabb329ed522fb",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "The two cards go to B's hand and the target attacking creature must be destroyed. The cards return, but the attacker survives and deals its damage. Likely target slot 1 after a two-card group is not resolved.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='att', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=18); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='att', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=18); ",
+   "check_sha": "c2d5d5c5c562a541",
+   "mtg_sha": "1d4a2a76f2b1b40e",
+   "state": "open"
+  }
+ ]
+}

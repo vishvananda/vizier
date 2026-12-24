@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.M15.hunter-s-ambush";
+case = "Hunter's Ambush prevents the combat damage of nongreen creatures but not that of a green creature and not noncombat damage of a nongreen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Hunter's Ambush"];
+covers = ["615.1a", "609.7b", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1f085891-0d99-46a6-8f09-b84f44d701f8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $seeker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$bear, $ogre] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$seeker -> $bear];
+  A pass priority;
+  B activate $tim ability printed 1 targeting A;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.patchwork-crawler";
+case = "Patchwork Crawler exiles two creature cards, gets two counters and uses the activated ability of each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Patchwork Crawler"];
+covers = ["602.2b", "122.1a", "607.2a", "113.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4, red: 1, black: 1 };
+  mana B = {};
+  card oracle "74cbe86b-cc8c-4a5f-93c3-f4eaced50393" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f75f9006-217d-4ec8-9c35-ceefe1c5ae4e" as $shade { owner = A; zone = graveyard; }
+  card oracle "01990628-12b4-49c9-af3d-03120891efc4" as $hand { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $shade;
+  A activate $card ability printed 1 targeting $hand;
+  A activate $card ability printed 3;
+  A activate $card ability printed 4;
+}

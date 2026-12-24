@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DIS.hide-seek";
+case = "Seek exiles a card with mana value five from the opponent's library, its caster gains five life and the opponent shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Hide // Seek"];
+covers = ["701.23", "202.3", "701.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1 };
+  mana B = {};
+  card oracle "60e59923-ecd9-457e-b772-693138e05ab2" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boars; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A choose for $card choice 0 = $boars;
+}

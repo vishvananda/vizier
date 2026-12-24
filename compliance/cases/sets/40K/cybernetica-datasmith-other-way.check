@@ -1,0 +1,11 @@
+legal;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Robot"];
+$created_token_1.controller = A;
+B.cards_drawn = 1;
+A.cards_drawn = 0;
+$b2.zone = B.hand;
+$b1.zone = B.library;

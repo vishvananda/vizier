@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.EOC.eumidian-hatchery-counter";
+case = "The Hatchery gets one more hatchling counter for each activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Eumidian Hatchery"];
+covers = ["602.2b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5b6d933e-2830-4f5a-b244-a421aa9615dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $nighthaze { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l1; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l2; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l3; }
+}
+
+actions {
+  A cast $nighthaze targeting $dwarf;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 1;
+}

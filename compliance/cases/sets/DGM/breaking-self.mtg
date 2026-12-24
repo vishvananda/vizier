@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DGM.breaking-self";
+case = "Breaking can target its own caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Breaking // Entering"];
+covers = ["115.1", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1 };
+  mana B = {};
+  card oracle "043370fd-9cfe-47ce-8019-e915cee1ae95" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $keep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p7; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

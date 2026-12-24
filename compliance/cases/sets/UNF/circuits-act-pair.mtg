@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.UNF.circuits-act-pair";
+case = "Circuits Act creates two Clown Robots when two of the three dice show the same result";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Circuits Act"];
+seed = 3;
+covers = ["706.2", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "14421f6a-2cd6-4438-9ac9-dc06d2c7befb" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

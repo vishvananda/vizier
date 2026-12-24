@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EOE.susur-secundi-void-altar-enters";
+case = "The played land enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Susur Secundi, Void Altar"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "50d6cadc-07e4-479e-90f4-e3a20f769bab" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

@@ -1,0 +1,40 @@
+{
+ "key": "engine/both/not_in_hand",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/not_in_hand",
+   "kind": "engine",
+   "card": "69ac3757-66f8-47d4-af7b-dda66c96c254",
+   "name": "Lost in Memories",
+   "case": "set.TLE.lost-in-memories",
+   "task": "A650",
+   "kit": "K15",
+   "catalog_hash": "03cf5b53b5bf67358eb00af2d28965a09f404ac43d42425b14ba59c64bcb11d8",
+   "boundary": "both",
+   "rule": "702.34a",
+   "note": "The granted trigger resolves with the Shock in A's graveyard as target; Shock must then be castable with flashback for {R} until end of turn (702.34a). The cast is refused (not_in_hand).",
+   "observed": "native: expected legal; adapter returned category 1; not_in_hand\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 6, generation: 1 } })",
+   "check_sha": "1efab9a4e60ba6a4",
+   "mtg_sha": "d8587c7bc12395b9",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/not_in_hand",
+   "kind": "engine",
+   "card": "69ac3757-66f8-47d4-af7b-dda66c96c254",
+   "name": "Lost in Memories",
+   "case": "set.TLE.lost-in-memories-sorcery",
+   "task": "A650",
+   "kit": "K15",
+   "catalog_hash": "03cf5b53b5bf67358eb00af2d28965a09f404ac43d42425b14ba59c64bcb11d8",
+   "boundary": "both",
+   "rule": "702.34a",
+   "note": "Same fault for a sorcery: after the trigger resolves on Scorching Spear in A's graveyard, the flashback cast in the postcombat main phase is refused (not_in_hand).",
+   "observed": "native: expected legal; adapter returned category 1; not_in_hand\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 7, generation: 1 } })",
+   "check_sha": "14f19a9a6dc47ce8",
+   "mtg_sha": "dfc8183ff5d84669",
+   "state": "open"
+  }
+ ]
+}

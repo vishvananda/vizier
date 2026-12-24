@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSH.vision-quest-three-haste";
+case = "With X of three the artifact creature has no haste and cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Vision Quest"];
+covers = ["302.6", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "240410a0-3288-4336-b1ad-34936e64ccf2" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $myr;
+  A attack [$myr] at B;
+}

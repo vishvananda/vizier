@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OGW.cultivator-drone-colorless-spell";
+case = "The same Forest and Drone cast a colorless spell of mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Cultivator Drone"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6e62d553-d0d0-400e-a423-f0c3c1fdc911" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6d4472ad-3fbf-4a5d-94de-dfee04fda9c3" as $b { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $b;
+}

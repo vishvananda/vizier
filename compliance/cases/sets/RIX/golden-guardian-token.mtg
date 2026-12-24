@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.RIX.golden-guardian-token";
+case = "Gold-Forge Garrison makes a colorless 4/4 Golem artifact creature token for four mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Golden Guardian // Gold-Forge Garrison"];
+covers = ["111.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "58afb897-4d57-4b53-a5c3-b532cb3d5180" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

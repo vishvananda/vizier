@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCC.the-indomitable-three-tapped";
+case = "The Indomitable is cast from the graveyard only with three tapped Pirates and Vehicles of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "The Indomitable"];
+covers = ["601.3b", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4 };
+  mana B = {};
+  card oracle "276dc5c8-c8cf-4b9c-ad75-31876e6e040a" as $card { owner = A; zone = graveyard; }
+  card oracle "6aa96a6e-9a88-4662-aa26-b4c16c0ef650" as $v1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $v2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $pirate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting B;
+  A cast $card;
+}

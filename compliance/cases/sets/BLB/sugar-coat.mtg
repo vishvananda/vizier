@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.sugar-coat";
+case = "The enchanted creature becomes a Food that its controller sacrifices for three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Sugar Coat"];
+covers = ["613.1d", "613.1f", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1caa8c8a-ff45-4eee-a834-6e5e1fb54721" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $wiz;
+  A activate $wiz ability printed 1;
+}

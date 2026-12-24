@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.DFT.cryptcaller-chariot";
+case = "One discarded card gives one tapped Zombie, two cards discarded at once give two, and the opponent's discards give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Cryptcaller Chariot"];
+covers = ["603.2", "701.9a", "111.3", "700.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "2bdd0bcb-6cfb-48e7-972e-355ff46621a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "23b7fd18-3129-448f-881f-947ba988f98d" as $p1 { owner = A; zone = hand; }
+  card oracle "23b7fd18-3129-448f-881f-947ba988f98d" as $p2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $three { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $one; };
+  A cast $p1 targeting B;
+  B choose for $p1 choice 0 = $b1;
+  B choose for $p1 choice 0 = $b2;
+  A cast $p2 targeting A;
+  A choose for $p2 choice 0 = $two;
+  A choose for $p2 choice 0 = $three;
+  A pass priority;
+  B pass priority;
+}

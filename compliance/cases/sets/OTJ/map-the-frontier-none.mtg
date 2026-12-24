@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.map-the-frontier-none";
+case = "Map the Frontier finds no nonbasic land that is no Desert and no creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Map the Frontier"];
+covers = ["701.23a", "701.24a", "205.4a", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "11a46cb6-ab01-4630-9541-782db2ef3b91" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $other;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast $card;
+}

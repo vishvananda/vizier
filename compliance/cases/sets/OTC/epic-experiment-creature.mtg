@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTC.epic-experiment-creature";
+case = "Epic Experiment cannot cast a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Epic Experiment"];
+covers = ["202.3", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "08bc10fd-8901-4836-ad4d-a867e1bcba77" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6;
+    card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $c_mists;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear;
+    card oracle "7aae0a3d-8882-4485-a126-f06ea6593dcb" as $a_big;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = $a_bear;
+}

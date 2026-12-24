@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.shang-chi-master-of-kung-fu";
+case = "Shang-Chi cast this turn taps at once for two red mana that pays two activations of a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Shang-Chi, Master of Kung Fu"];
+covers = ["302.6", "605.1a", "106.6", "609.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "700ef9c8-698b-45f7-a1fd-dec74e553224" as $card { owner = A; zone = hand; }
+  card oracle "01990628-12b4-49c9-af3d-03120891efc4" as $handler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $handler ability printed 2;
+  A activate $handler ability printed 2;
+}

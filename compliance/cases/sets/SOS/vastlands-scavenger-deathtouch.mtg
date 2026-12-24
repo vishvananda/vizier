@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOS.vastlands-scavenger-deathtouch";
+case = "The Scavenger blocks and its deathtouch destroys a creature with six toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Vastlands Scavenger // Bind to Life"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3a97bc8d-bd81-468e-9277-eba4fac11ee0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $tall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2;
+  }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$tall] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $tall];
+}

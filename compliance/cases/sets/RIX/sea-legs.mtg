@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RIX.sea-legs";
+case = "Flashed in on another turn, it gives a Pirate +0/+2 and any other creature -2/-0.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Sea Legs"];
+covers = ["702.8a", "303.4a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e66dc2f-44f3-44f1-8ed7-7f991b3718be" as $first { owner = A; zone = hand; }
+  card oracle "2e66dc2f-44f3-44f1-8ed7-7f991b3718be" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $first targeting $goblin;
+  B pass priority;
+  A cast $second targeting $giant;
+}

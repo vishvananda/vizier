@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MID.malevolent-hermit-creature-countered";
+case = "A creature spell of the Geist controller can be countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Malevolent Hermit // Benevolent Geist"];
+covers = ["701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 2 };
+  card oracle "51233ade-70cd-4539-9f41-5ffab761da54" as $card { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A cast $mem hold;
+  A pass priority;
+  B cast $cs targeting $mem;
+}

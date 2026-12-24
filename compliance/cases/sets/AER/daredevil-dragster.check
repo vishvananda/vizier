@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+$idle.zone = battlefield;
+$idle.card_types = ["Artifact", "Creature"];
+$crew2.tapped = true;
+$idle.counter["velocity"] = 1;
+$c1.zone = A.hand;
+$c2.zone = A.hand;
+A.cards_drawn = 2;
+A.library.objects = [$c3];
+B.life = 16;
+stack.objects = [];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M19.dryad-greenseeker";
+case = "A land on top may be declined or taken, and a creature card on top stays in the library.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Dryad Greenseeker"];
+covers = ["602.2b", "608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5c43c1d7-1899-45c1-992b-443873890d78" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5c43c1d7-1899-45c1-992b-443873890d78" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5c43c1d7-1899-45c1-992b-443873890d78" as $g3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A activate $g1 ability printed 1;
+  A choose for $g1 choice 0 = false;
+  A activate $g2 ability printed 1;
+  A choose for $g2 choice 0 = true;
+  A activate $g3 ability printed 1;
+}

@@ -1,0 +1,52 @@
+compliance = 5;
+id = "set.ORI.jace-vryn-s-prodigy-emblem-target-ok";
+case = "The opponent can be the target; this is the legal twin of the refused case";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Jace, Vryn's Prodigy // Jace, Telepath Unbound"];
+covers = ["102.2", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 4 };
+  mana B = {};
+  card oracle "594f6881-c059-46f8-aa4e-7151d502de73" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g2 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g3 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g4 { owner = A; zone = graveyard; }
+  card oracle "05d1e797-bda2-4411-a546-919493768650" as $r1 { owner = A; zone = hand; }
+  card oracle "05d1e797-bda2-4411-a546-919493768650" as $r2 { owner = A; zone = hand; }
+  card oracle "05d1e797-bda2-4411-a546-919493768650" as $r3 { owner = A; zone = hand; }
+  card oracle "05d1e797-bda2-4411-a546-919493768650" as $r4 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $below;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $keep;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m5;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1;
+  }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $top;
+  A cast $r1 targeting $g1;
+  A choose for $r1 choice 0 = [$card];
+  A cast $r2 targeting $g2;
+  A choose for $r2 choice 0 = [$card];
+  A cast $r3 targeting $g3;
+  A choose for $r3 choice 0 = [$card];
+  A cast $r4 targeting $g4;
+  A choose for $r4 choice 0 = [$card];
+  A activate $card ability printed 3;
+  A cast $mem;
+  A choose for $created_ability_1 choice 0 = B;
+}

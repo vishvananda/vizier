@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSC.grist-the-hunger-tide-destroy-walker";
+case = "The -2 sacrifices a creature and destroys a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Grist, the Hunger Tide"];
+covers = ["603.12", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0efb0d7e-dea0-4817-a243-15066e9ef333" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_trinket { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c_mite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [1];
+  A choose for $card choice 0 = $walker;
+  A pass priority; B pass priority;
+}

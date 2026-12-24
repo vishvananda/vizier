@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TLA.the-legend-of-roku-firebending";
+case = "Avatar Roku's attack adds four red mana that can still be spent after blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Legend of Roku // Avatar Roku"];
+covers = ["702.189a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2f26f270-26d9-46d3-957f-19f52d51eb03" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast $shock2 targeting B hold;
+  A pass priority;
+  B pass priority;
+}

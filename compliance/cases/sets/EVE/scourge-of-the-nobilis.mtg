@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EVE.scourge-of-the-nobilis";
+case = "Scourge of the Nobilis gives a red creature +1/+1 and a pump ability, a white creature +1/+1 and lifelink, and a green creature nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Scourge of the Nobilis"];
+covers = ["303.4a", "613.4c", "602.2b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 6 };
+  mana B = {};
+  card oracle "4a1126a3-f8ce-4790-aa51-1e3f4b63eb18" as $card { owner = A; zone = hand; }
+  card oracle "4a1126a3-f8ce-4790-aa51-1e3f4b63eb18" as $card2 { owner = A; zone = hand; }
+  card oracle "4a1126a3-f8ce-4790-aa51-1e3f4b63eb18" as $card3 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $red;
+  A cast $card2 targeting $white;
+  A cast $card3 targeting $green;
+  A activate $red ability printed 1;
+  A attack [$red, $white] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

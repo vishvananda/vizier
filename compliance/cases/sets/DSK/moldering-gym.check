@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$mbear.zone = battlefield;
+$mbear.power = 5;
+$mbear.toughness = 5;
+$mbear.counter["+1/+1"] = 3;
+$other.zone = A.graveyard;
+$knight.counter["+1/+1"] = absent;
+A.mana[0].amount = absent;

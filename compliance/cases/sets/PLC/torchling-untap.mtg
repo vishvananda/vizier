@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PLC.torchling-untap";
+case = "One red mana untaps the tapped Torchling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Torchling"];
+covers = ["602.2b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "769748a8-d861-46f9-8fcd-18c3f0585bd6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

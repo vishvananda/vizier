@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OGW.cultivator-drone";
+case = "The devoid Drone has no color and pays for a colorless spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Cultivator Drone"];
+covers = ["106.6", "605.1a", "702.114a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6e62d553-d0d0-400e-a423-f0c3c1fdc911" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s;
+}

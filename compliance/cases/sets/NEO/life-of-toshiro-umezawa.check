@@ -1,0 +1,12 @@
+legal;
+$card.name = "Memory of Toshiro";
+$card.card_types = ["Enchantment", "Creature"];
+$card.subtypes = ["Human", "Samurai"];
+$card.power = 2;
+$card.toughness = 3;
+$card.tapped = true;
+A.life = 21;
+$memnite.zone = B.graveyard;
+$crime.zone = A.graveyard;
+$b1.zone = B.graveyard;
+stack.objects = [];

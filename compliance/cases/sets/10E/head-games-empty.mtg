@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.10E.head-games-empty";
+case = "With an empty hand nothing is put back or searched for, and the library is still shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Head Games"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "671a8509-3b6e-499c-a744-ff8b3c2b6e6a" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; }
+}
+
+actions {
+  A cast $card targeting B;
+}

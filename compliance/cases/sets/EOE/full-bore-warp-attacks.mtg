@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.full-bore-warp-attacks";
+case = "A warped creature attacks on the turn it was cast because Full Bore gives it haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Full Bore"];
+covers = ["702.10b", "702.185a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "4b96d003-d3b4-4181-9f50-06a3e6eb1916" as $card { owner = A; zone = hand; }
+  card oracle "42fa99ab-d35f-4439-ab00-fe99bad626ac" as $angel { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+}
+
+actions {
+  A cast $angel choosing { mode_group 1 = [mode 2]; };
+  A cast $card targeting $angel;
+  A attack [$angel] at B;
+}

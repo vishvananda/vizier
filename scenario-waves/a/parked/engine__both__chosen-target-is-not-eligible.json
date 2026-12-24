@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/chosen-target-is-not-eligible",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/chosen-target-is-not-eligible",
+   "kind": "engine",
+   "card": "573151f0-00d4-4a8a-8a09-745c5f376532",
+   "name": "Hydroelectric Specimen // Hydroelectric Laboratory",
+   "case": "set.MH3.hydroelectric-specimen",
+   "task": "A658",
+   "kit": "K15",
+   "catalog_hash": "b4bb7043c0ad04a994a7edabf0a737d1c0322d00786449357868915b1dbb728f",
+   "boundary": "both",
+   "rule": "115.7a",
+   "note": "The spell's single target must be able to change to Hydroelectric Specimen, a creature that is a legal target for Shock and Scorching Spear. The retarget question refuses $card ('chosen target is not eligible'), from a creature target and from a player target, and accepts only the current target. So the enters ability can never move a spell.",
+   "observed": "native: expected legal; adapter returned category 1; chosen target is not eligible\nplayer-view: expected legal; adapter returned category 1; chosen target is not eligible",
+   "check_sha": "a9b65e272ba34e11",
+   "mtg_sha": "6233d3d80c984208",
+   "state": "open"
+  }
+ ]
+}

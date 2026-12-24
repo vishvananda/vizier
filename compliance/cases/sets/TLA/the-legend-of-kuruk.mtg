@@ -1,0 +1,63 @@
+compliance = 5;
+id = "set.TLA.the-legend-of-kuruk";
+case = "Chapters I and II scry two and draw, and chapter III returns the card as Avatar Kuruk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Legend of Kuruk // Avatar Kuruk"];
+covers = ["714.2b", "701.22a", "701.27a", "714.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "201b8936-18f4-4881-a1d4-c308cf3832bf" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $f; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $e; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $blib0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $blib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $blib2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $blib3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$b];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [$e];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

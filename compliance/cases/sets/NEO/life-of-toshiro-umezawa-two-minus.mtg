@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NEO.life-of-toshiro-umezawa-two-minus";
+case = "Chapter two can give a creature minus one minus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Life of Toshiro Umezawa // Memory of Toshiro"];
+covers = ["714.2b", "700.2b"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [A, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0a708566-2994-47b3-8d89-0547cc115e7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $memnite;
+  A pass priority; B pass priority;
+}

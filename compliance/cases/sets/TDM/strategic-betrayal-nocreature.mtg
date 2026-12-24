@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDM.strategic-betrayal-nocreature";
+case = "An opponent without a creature still exiles their graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Strategic Betrayal"];
+covers = ["608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0127c13f-7b0f-44c3-8b35-97f306c5f239" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a0 { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting B;
+}

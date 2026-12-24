@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSK.moldering-gym-weight-first";
+case = "Casting Weight Room manifests the second card without a search, and unlocking Moldering Gym afterwards searches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Moldering Gym // Weight Room"];
+covers = ["709.5", "701.62a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "34d0d070-fcaf-410e-a002-012cbe104fb7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $noncreature; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = $noncreature;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $forest;
+}

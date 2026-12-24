@@ -1,0 +1,15 @@
+legal;
+$card.tapped = true;
+$fodder.zone = A.graveyard;
+$kept.zone = A.hand;
+$created_token_1.name = "Spark Elemental";
+$created_token_1.power = 3;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Elemental"];
+$created_token_1.controller = A;
+$blocker.zone = B.graveyard;
+B.life = 19;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.GPT.goblin-flectomancer";
+case = "Each Goblin Flectomancer is sacrificed to send a damage spell, first an instant and then a sorcery, to its own caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Goblin Flectomancer"];
+covers = ["602.2b", "115.7a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "7c3171da-7a95-4f8e-ba30-c31af21c1828" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7c3171da-7a95-4f8e-ba30-c31af21c1828" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $shock hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  B cast $spear targeting A hold;
+  B pass priority;
+  A activate $second ability printed 1 targeting $spear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = B;
+  B pass priority;
+  A pass priority;
+}

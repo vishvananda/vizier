@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.2X2.bring-to-light-nothing";
+case = "With two colors a mana value 3 sorcery, a mana value 4 creature, an enchantment and a land are not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Bring to Light"];
+covers = ["701.23b", "701.24a", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, blue: 1 };
+  mana B = {};
+  card oracle "67183256-23cc-4af5-991e-d7148e942c63" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divi; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.APC.reef-shaman";
+case = "A Forest becomes an Island and pays a blue cost.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Reef Shaman"];
+covers = ["602.2b", "305.7", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4ad870b2-133c-4229-84a8-f91e4c62fcd0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ad870b2-133c-4229-84a8-f91e4c62fcd0" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $forest;
+  A choose for $card choice 0 = Island;
+  A cast $spell;
+}

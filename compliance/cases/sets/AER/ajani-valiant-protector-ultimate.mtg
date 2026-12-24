@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AER.ajani-valiant-protector-ultimate";
+case = "Minus eleven puts as many counters as the life total of its controller and gives trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Ajani, Valiant Protector"];
+covers = ["606.3", "122.1a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 7; }
+  card oracle "542423cb-fbfb-4a2f-9f6d-87b273a95e96" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 12}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $bear];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $bear = [$wall: 1, B: 8];
+}

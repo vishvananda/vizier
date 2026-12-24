@@ -1,0 +1,13 @@
+legal;
+A.life = 25;
+B.life = 20;
+$card.zone = A.library;
+$spell.zone = A.library;
+$creature.zone = A.library;
+$theirs.zone = B.graveyard;
+$held.zone = A.hand;
+$gone.zone = exile;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 0;
+A.mana[0].amount = absent;
+stack.objects = [];

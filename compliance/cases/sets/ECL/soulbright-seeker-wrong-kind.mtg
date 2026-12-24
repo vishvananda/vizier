@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.soulbright-seeker-wrong-kind";
+case = "A Bear card in hand is no Elemental, so one red mana cannot pay the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Soulbright Seeker"];
+covers = ["601.2b", "601.2f", "701.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "762679dd-4345-43c3-929b-15959443aeb0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $e;
+  };
+}

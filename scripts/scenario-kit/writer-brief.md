@@ -240,7 +240,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Turning a card face up does not tap lands by itself (`cannot_pay`): use the mana of the state, or activate the lands first.
 - A search of "partner with": `choice 0 = A;` names the player, `choice 0 = true;` accepts, and `choice 0 = $partner;` takes the card. If the partner is a card
   of the wave, put it into the library and show it in the hand. `./scn show` and
-  `./scn helper` list only this task and the helper cards: search the name in `cards.jsonl` of the kit folder (`cat ./scn` prints its path).
+  `./scn helper` list only this task and the helper cards: search the name in `cards.jsonl` and `helpers.jsonl` of the kit folder (`cat ./scn` prints its path).
 - A commander is `commander = A;` in the block of the card. Only a legendary creature can be one, or a planeswalker whose text says so (`./scn helper "can be your commander"`). "Move it to the command zone?" is answered with
   `A choose for $card choice 0 = [];` to leave it where it is.
 - The initiative: `A choose for $card choice 0 = dungeon "Undercity";`. The choices of a room name `$created_ability_1` as their source.
@@ -314,8 +314,14 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   Impulse), it is answered card by card, without a line for the last card, and the **first**
   card that you name is the **lowest** card of the library. In the general form (more cards, or a number that is computed) the first card is the **highest** of them. The
   general form wins when both fit: "look at the top **X** cards", one of them to the hand (Nessian Game Warden). Take the expected order from this rule. If the result differs from both, park the case.
-- `A.library.identity_epoch` goes up by one for each shuffle **and** for each time that cards are put into the library in a chosen or random order ("the rest on the bottom in a random order" is one more): after "shuffle and put that card on top" it is 2. A scry counts once too, also when every card stays on top. **Cascade** does not raise it: state only the zones of the exiled cards.
+- `A.library.identity_epoch` goes up by one for each shuffle **and** for each time that cards are put into the library in a chosen or random order ("the rest on the bottom in a random order" is one more): after "shuffle and put that card on top" it is 2. A scry counts once too, also when every card stays on top. **Cascade** does not raise it: state only the zones of the exiled cards. A hand that is put on **top** (Head Games) and the random bottom of Muse Vortex do not raise it either. If only the count of a placement differs, leave that part out; the count of the printed shuffles must stay.
   This counter is the only thing that shows a printed shuffle: state it. Also state where the card is, and draw it if the text lets you.
+- **"Target opponent"** of a spell or an activated ability always needs a refused case in which A names itself (`targeting A;` or `target_group 1 = [A];`), with the same state as a legal case and that case as its partner. Rule 102.2: A is not its own opponent.
+- A card that is chosen from **exile** by the same choice as a card from outside the game (Coax from the Blind Eternities) is named with `component "NAME"`, not with its variable.
+- A wish ("You **may** ... from outside the game") with only unfit cards still asks: `A choose for $card choice 0 = false;` ends that case (`cancel decision` is refused there).
+- "Any player may pay ..." (Temporal Extortion): `B choose for $card choice 0 = true;` or `false;`, in turn order. There is no `payment` line.
+- "Draw **up to** four cards" (Trade Secrets): the answer is the **place** in the list 0, 1, 2, 3, 4: `= 5;` draws four cards, `= 1;` draws none.
+- "Unless that player discards a card **or** sacrifices a permanent" (Remorseless Punishment): `= 1;` discards, `= 2;` sacrifices, `= 3;` does neither. `true` and `false` are refused.
 - "Until end of turn" has ended: `A attack [] at B;` leads to the postcombat main phase, and two pairs of `pass priority` (A, B, A, B) then reach the upkeep of B. A third
   pair is not needed and is refused with `no_priority`. B needs a card in the library if the case goes on to the draw step.
 - The land that is played before a refused or a legal action can pay for that action. Write `$land.tapped = false;` in the legal case from the start (`C6-spare`). Or play a land that enters tapped
@@ -409,6 +415,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Creatures that player controls **attack you if able**" (*Taunt*): refused cases alone leave `C2-point effect`, because the text has a target. Add a legal case with three players: you goad the creature first
   (*Red Death, Shipwrecker*), then it attacks you. That is legal only because of the card (508.1d, 701.15b).
 - "Cast the copies" (*Mnemonic Deluge*): `A choose for $card choice 0 = $created_copy_N;`, then the line for the target of that copy, once for each copy.
+- "Target creature can't attack": the refused attack alone is not enough. Add a legal case in which a creature that must attack each combat (*Red Herring*) stays at home.
 - "Target creature can't block this turn": the refused block alone is not enough (`p2:effect`). Add a legal case with Lure on another attacker: that creature need not block it,
   and another creature does.
 - An artifact or a creature that makes mana and also becomes or is an attacker: automatic payment can tap that same permanent. Activate the other mana sources by hand
@@ -484,7 +491,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Cipher: the carrier deals combat damage (after the block two more pairs of passes), then `A choose for $carrier choice 0 = 1;` casts the copy, and `A choose for $card` (the exiled card, not the carrier) names its target.
 - Casualty: `A cast $x choosing { mode_group 1 = [mode 2]; sacrifice = $y; };` pays it, `mode_group 1 = [mode 1]` declines. The copy resolves first; the spell itself needs two more passes. A spell that is cast
   during the resolution of another one needs two passes of its own, too. Craft: `choosing { exile = $x; }`. Two cascade triggers need `ordered [1, 2]` right after the cast (else `decision_pending`).
-- Ward with a discard as its price: `B choose for $x choice 0 = $h;` discards, `B cancel decision;` declines. Ward with life: `B payment auto;` or `B payment cancel;`.
+- Ward with a discard as its price: `B choose for $x choice 0 = $h;` discards, `B cancel decision;` declines. Ward with a sacrifice (*Vein Ripper*, *Ulamog's Dreadsire*): `B choose for $x choice 0 = [$y];` sacrifices (a list with the name, no number), `B payment cancel;` declines. Ward with life: `B payment auto;` or `B payment cancel;`.
 - "Shuffles ... into their library, then draws": `A.library.identity_epoch = 1;`, for each player who shuffles.
 - Ascend: a state that already has ten permanents gives no city's blessing before the first action. Start with nine and let the tenth enter in the script (play a land).
 - "Choose a creature type": `A choose for $card choice 0 = Bear;`, a bare word with a capital.
@@ -603,7 +610,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "**As you activate this ability**" and "as you cast this spell" count only at that moment: one case in which the opponent changes the number or the life total in response, and the effect stays as it was (601.2c, 602.2b and the rulings of the card).
 - "For each +1/+1 counter", "for each Aura attached", "for each Zombie": put a thing of another kind there too (a charge counter, an attached Equipment, a Bear), which
   must not count. A list of types ("a Bird, Frog, Otter, or Rat") needs a case for each type.
-- A counter as a cost ("{2}, Remove a +1/+1 counter from a creature you control"): `choosing { sacrifice = $x; }` names the creature. Without it: `cannot_pay`.
+- A counter as a cost ("{T}, Remove a counter from another permanent you control", *Xavier Sal*): no `choosing` line. The next lines name the kind and the object: `A payment remove "+1/+1" from $x; A payment commit;`, one `remove` line for each counter. If only one object fits, no line is needed. `sacrifice = $x` works on some cards and is refused on others.
 - For a payment that a cast trigger asks for (Underhanded Designs) the payment line stands directly after the `cast` without `hold`, with no passes between them. After passes it says "payment action has no pending payment".
 - A choice of the **kind** of a counter ("move a counter", "for each kind") takes one bare word: `choice 0 = charge;`. A +1/+1 or -1/-1 counter has no such word: use a counter with a name of one word.
 - **A keyword with a condition needs a case for each state**, or the reader returns the card. Evoke: a second copy that is cast for its mana cost and stays. Evolve: a creature that is not greater enters after one that
@@ -654,7 +661,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "You may attach it to the token" (*Ajani's Chosen*) takes two answers: `choice 0 = true;`, then `choice 0 = $created_token_1;`. "Copy it. You may cast the copy" (*Kaervek*, *Wildfire Devils*) also takes two: `A choose for $card choice 0 = $created_copy_1;` casts the copy, `A choose for $created_copy_1 choice 0 = $x;` names its target.
 - "You may pay {1}{W} **any number of times**" (*Intrepid Adversary*, *Tainted Adversary*), "you may pay **any amount** of {R}" (*Leyline Tyrant*) and "you may pay {X}. When you do" (*Tester of the Tangential*): the engine asks no number. The lands that you name decide it: `A payment activate $m1; A payment activate $m2; A payment commit;` right after the trigger resolves, and only then the target. Do not leave the mana floating in the pool and do not write a bare pass there: without the payment lines both boundaries pay different amounts. That is no fault to park.
 - A die roll or a coin flip depends on the id of the case too: the same seed can give another result in a second case. A case that needs exactly one result (a 4 of "4 or higher") proves it only if you test its own seed with a second script under the same id.
-- "Pay any amount of life" (*Necrodominance*): the number is the answer itself, `A choose for $card choice 0 = 4;` pays 4 life.
+- "Pay any amount of life" (*Necrodominance*, *Phyrexian Processor*): the number is the answer itself, `A choose for $card choice 0 = 4;` pays 4 life.
 - "Remove all +1/+1 counters" as a cost is `variable x = N` with the number of counters. After "you may remove a counter" the engine also asks for the kind: a bare word such as `charge`.
 - A discard of two cards with a condition (*Alpharael, Dreaming Acolyte*: "unless you discard an artifact card") asks `false` first and then one card at a time, in two lines.
 - A "may" that ends a list of instructions (*Elven Passage*: "you may behold an Elf") asks `true` first and then for the object in `choice 0`.
@@ -729,7 +736,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Discarding down to the maximum hand size in the cleanup step: `B choose for $card choice 0 = [$b1, $b2];` after the two passes of the end step.
 - An optional cost with a card, on resolution: "you may exile a card" is one line, `A choose for $card choice 0 = [$land];`, without a yes before it, also with "If you do" and for a cost that moves an exiled card of an opponent. `A cancel decision;` declines when `[]` is refused. "You may reveal a card" is two lines: `= true;`, then the card.
 - A ward payment: `B payment auto;` often gives `C3-action`, because the engine pays without the line too. Pay with named lands (`B payment activate $p2; ... B payment commit;`) and state which are tapped.
-- A tax on attackers (Propaganda, Windborn Muse): the engine pays it by itself from untapped lands when the attack is declared. Write the attack without `hold` and without payment lines, and state which lands are tapped. With one land too few the attack is illegal.
+- A tax on attackers (Propaganda, Windborn Muse): the engine pays it by itself from untapped lands when the attack is declared. Write the attack without `hold` and without payment lines, and state which lands are tapped. With one land too few the attack is illegal. If the player view stops with `UNSUPPORTED: PlayerView autotap` (*Cowed by Wisdom*), pay by hand: `B attack [$x] at A hold;` or the `block` line, then `B payment activate $m1; B payment commit;`.
 - "Remove **all** counters from this" as a cost (Torture Chamber): `choosing { variable x = N; }` with the number of the counters. A smaller number is refused, which proves "all".
 - An ability that **gives** shroud or hexproof needs a legal case too: use it in response to a Shock (`hold`), and the damage is 0. The refused Shock alone leaves `C2-point`.
 - "Play with the top card of your library revealed", "with their hands revealed": no fact shows a revealed card. When the card has nothing else, park it as `harness` at once.
@@ -863,7 +870,7 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 
 **Forms of older cards and of rare keywords** (all of them stand in accepted cases)
 
-- Clash: `choice 0 = [$top];` puts the revealed card on the bottom, `choice 0 = [];` leaves it on top. One line for each player.
+- Clash: `choice 0 = [$top];` puts the revealed card on the bottom, `choice 0 = [];` leaves it on top. One line for each player. The active player decides first (701.30c): in the turn of B the line of B comes first.
 - Exploit: `choice 0 = $x;`, or `[]` to sacrifice nothing. Show one time that the player declines and nothing happens. Fabricate and endure: `true` puts the counters, `false` makes the token. Station: `choosing { sacrifice = $crew; }`. Blight as a cost: `choosing { sacrifice = $creature; }`.
 - Freerunning: `mode_group 1 = [mode 2]` pays the freerunning cost. The refused partner is an attack by a creature that is no Assassin.
 - "You may choose not to untap": `choice 0 = tap;` keeps it tapped, `choice 0 = untap;` untaps it.
@@ -1064,7 +1071,8 @@ line, each parked case with one sentence, each skip, each changed fact, and what
 - "When this enters, you may discard a card" is asked directly after the cast: `choice 0 = true;`, then the card, no passes before it.
 - If nothing can be chosen (no card, no target, no mana at all for "unless they pay"), nothing is asked, and a `choose` or `payment cancel` line is an error of the script.
 - Several equal triggers of tokens that attack together: first `ordered [1, 2]`, then their targets.
-- "You may choose new targets for the copy" takes only the target as the answer, no `true` before it.
+- "You may have this enter as a copy of any creature" (*Machine God's Effigy*): `choice 0 = $x;` without a `true` before it; `A cancel decision;` declines.
+- "You may choose new targets for the copy" takes only the target as the answer, no `true` before it. The line names the ability that **makes** the copy, not the copied one: `$card` (*Kirol*), or `$created_ability_2` when the copied ability is `$created_ability_1` (*Weaver of Harmony*).
 - A land of the **opponent** that enters in your own turn ("a land you control enters"): kill their *Viridian Emissary* with *Spark Spray*; B answers `choice 0 = true;`, then the basic land.
 - Day and night: *Firmament Sage* makes it day. A turn without a spell of its player makes it night in the next turn, and two spells of the active player in one turn at night make it day again (731.2). "Whenever day becomes night **or** night becomes day": show both. "If it's neither day nor night": a second copy enters at night, and it stays night.
 - After `attack [...] at B hold;` and the passes a `B block [];` is needed also when B has no creature.

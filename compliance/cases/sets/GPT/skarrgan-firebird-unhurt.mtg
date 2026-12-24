@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GPT.skarrgan-firebird-unhurt";
+case = "With damage only to its controller the Firebird enters without counters, and it flies over Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Skarrgan Firebird"];
+covers = ["702.54a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 8 };
+  mana B = {};
+  card oracle "42a96276-fddc-435e-bd47-04f9c6001ec7" as $card { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spray targeting A;
+  A cast $card;
+  A cast $tremor;
+}

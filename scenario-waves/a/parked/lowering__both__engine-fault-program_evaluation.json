@@ -1,0 +1,40 @@
+{
+ "key": "lowering/both/engine-fault-program_evaluation",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "lowering/both/engine-fault-program_evaluation",
+   "kind": "lowering",
+   "card": "10b16b2b-7d7c-4f6f-932a-1f3bd30d33f1",
+   "name": "Curse of Oblivion",
+   "case": "set.ISD.curse-of-oblivion",
+   "task": "A646",
+   "kit": "K15",
+   "catalog_hash": "5676cc543a76baa8c4d79dedd4d699d5a9a466a7d7e9ca7223b9f1de002d83bc",
+   "boundary": "both",
+   "rule": "608.2",
+   "note": "At the upkeep of the cursed player the trigger must resolve: that player chooses two cards of their graveyard (B choose) and exiles them. Instead the engine stops with 'engine fault: program_evaluation' on both boundaries when the second player passes to resolve it (action 8). The AST is as printed (ChooseObjects with player EventSubject).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "ba46bf93518c5b4e",
+   "mtg_sha": "dddf27f6f541dbae",
+   "state": "open"
+  },
+  {
+   "key": "lowering/both/engine-fault-program_evaluation",
+   "kind": "lowering",
+   "card": "54400ec3-f2ab-4cdf-9731-e04281bf7e90",
+   "name": "Overencumbered",
+   "case": "set.PIP.overencumbered",
+   "task": "A646",
+   "kit": "K15",
+   "catalog_hash": "98bbb9f460ce7d2928fd7335569b89bbeaa9da0285bc472747bfffa5464b21c1",
+   "boundary": "both",
+   "rule": "608.2",
+   "note": "At the beginning of combat on the cursed opponent's turn the trigger must ask that player to pay {3} (one for each artifact). Instead the engine stops with 'engine fault: program_evaluation' on both boundaries when the trigger resolves (action 14). The enters trigger with the three tokens resolves before that. AST as printed (ControlledBy EventSubject).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "0a72682970b21118",
+   "mtg_sha": "02c0d0571fe5e441",
+   "state": "open"
+  }
+ ]
+}

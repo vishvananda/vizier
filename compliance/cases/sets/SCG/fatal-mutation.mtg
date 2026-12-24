@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SCG.fatal-mutation";
+case = "The enchanted creature is destroyed when it is turned face up, despite a regeneration shield.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Fatal Mutation"];
+covers = ["303.4a", "603.2", "708.8", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $alch { owner = A; zone = hand; }
+  card oracle "26d3077f-ad1f-47fb-a96d-8aac4bdef8a3" as $card { owner = A; zone = hand; }
+  card oracle "e3172ac0-213c-4da4-8b7a-8f84bc237cde" as $mend { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $alch ability printed 2;
+  A cast $card targeting $alch;
+  A cast $mend targeting $alch;
+  A activate $alch ability printed 2;
+  A pass priority;
+  B pass priority;
+}

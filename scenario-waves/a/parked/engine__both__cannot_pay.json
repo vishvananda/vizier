@@ -5,23 +5,6 @@
   {
    "key": "engine/both/cannot_pay",
    "kind": "engine",
-   "card": "171a3ac4-0c9c-46ac-b273-089d566cca05",
-   "name": "Altar of the Lost",
-   "case": "set.DKA.altar-of-the-lost-graveyard",
-   "task": "A195",
-   "kit": "K06",
-   "catalog_hash": "74125c82fb29dd14f3b2a643afd18bf5d53b3529c9ad14665b684a635fba2398",
-   "boundary": "both",
-   "rule": "106.6",
-   "note": "Altar mana must pay for a flashback spell cast from a graveyard (106.6, 702.34a). Altar adds blue and white, one Wastes untapped, cast Think Twice from graveyard: cannot_pay, also with hand payment spending the Altar mana. Same for Geistflame. Island-only payment works, so the mana restriction never matches.",
-   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 6, generation: 1 } })",
-   "check_sha": "e59fa14a2f26f5e2",
-   "mtg_sha": "c0fa09f3c8cd90e6",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/cannot_pay",
-   "kind": "engine",
    "card": "72101185-4336-480a-b4d7-f8ceb0007a51",
    "name": "Abomination, Terrifying Titan",
    "case": "set.MSH.abomination-terrifying-titan-one-color",
@@ -85,6 +68,23 @@
    "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 1, generation: 1 } })",
    "check_sha": "6f26b3d28a53008e",
    "mtg_sha": "89e1c3454c1681b8",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/cannot_pay",
+   "kind": "engine",
+   "card": "69143645-97b6-4c7c-9fa2-844fb3b99822",
+   "name": "Trenzalore Clocktower",
+   "case": "set.WHO.trenzalore-clocktower",
+   "task": "A635",
+   "kit": "K15",
+   "catalog_hash": "4e32399dcb127b10bcf8bbefe9379504e9f51b11250c2de4857710059b276afe",
+   "boundary": "both",
+   "rule": "602.2b",
+   "note": "With twelve time counters, a Time Lord of A and {1}{U} available, the second ability must be activated: tap, remove twelve counters, exile the card, then shuffle hand and graveyard and draw seven. The engine refuses it with cannot_pay (declared mana, lands by hand, three different Time Lords, 30 counters alike).",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(ActivateAbility { activation: AbilityActivation { source: EntityId { slot: 0, generation: 1 }, ability_ordinal: 1 } })",
+   "check_sha": "4a31e3687fc3072c",
+   "mtg_sha": "9eb74ca2c39498f6",
    "state": "open"
   }
  ]

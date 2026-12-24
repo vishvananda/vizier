@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.cult-of-skaro-jast";
+case = "The random mode Jast makes the opponent lose four life and the controller none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Cult of Skaro"];
+seed = 12;
+covers = ["508.1m", "700.2b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1cf40a30-5b42-4dce-ae4f-699bc879e180" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+}

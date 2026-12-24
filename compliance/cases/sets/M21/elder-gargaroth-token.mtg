@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M21.elder-gargaroth-token";
+case = "When it attacks a 3/3 green Beast token is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Elder Gargaroth"];
+covers = ["508.1m", "111.1", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "397b9dcf-690a-4a58-8637-bb9baab7cc2f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

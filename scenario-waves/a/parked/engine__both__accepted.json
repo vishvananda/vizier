@@ -1,6 +1,6 @@
 {
  "key": "engine/both/accepted",
- "cards": 1,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/accepted",
@@ -34,6 +34,40 @@
    "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
    "check_sha": "5ccf1eaf7169f6fb",
    "mtg_sha": "55245c37017ffdc0",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/accepted",
+   "kind": "engine",
+   "card": "54f8acb1-58f3-49d1-bff8-c1b578245936",
+   "name": "Kessig Naturalist // Lord of the Ulvenwald",
+   "case": "set.MID.kessig-naturalist-ends",
+   "task": "A659",
+   "kit": "K15",
+   "catalog_hash": "25cd77601fb8a913342510a8a8201a7f0af4c7f9a5958498f83ceab6e599bc9d",
+   "boundary": "both",
+   "rule": "500.5",
+   "note": "The mana from the attack trigger is kept only until end of turn (514.2 ends the effect in cleanup, 500.5 empties the pool). The engine still has it in the pool in B's upkeep (A.mana[0].amount is not absent), and A casts Shock with it there, with no land and no other mana.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "cfc0f217f68b43c3",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/accepted",
+   "kind": "engine",
+   "card": "7564afbb-b29e-4234-a3b2-3354c6f5c90a",
+   "name": "Special Move",
+   "case": "set.TMC.special-move-toss-self",
+   "task": "A666",
+   "kit": "K15",
+   "catalog_hash": "114f85e7030c6a72e86f012c6b8a911742b607bcd5bc6938decc264382d65203",
+   "boundary": "both",
+   "rule": "115.1",
+   "note": "'deals damage equal to its power to any other target' excludes the creature that deals the damage (601.2c), so naming it as target_group 3 must be refused. The engine accepts the cast.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "d8304cca15697b02",
    "state": "open"
   }
  ]

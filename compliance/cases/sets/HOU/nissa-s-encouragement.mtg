@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOU.nissa-s-encouragement";
+case = "Nissa's Encouragement takes a Forest from the graveyard and the two other named cards from the library into the hand and then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Nissa's Encouragement"];
+covers = ["701.23a", "701.24a", "608.2c", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "55e897e9-5c70-4e32-8f24-3e0fefa319cd" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "ac905661-37c4-495a-ac76-96032c23a144" as $nissa;
+    card oracle "f5070528-cc4c-4910-8047-1ed17efd6496" as $behemoth;
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snow;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest];
+  A choose for $card choice 0 = [$behemoth];
+  A choose for $card choice 0 = [$nissa];
+}

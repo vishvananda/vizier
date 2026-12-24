@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MID.dennick-pious-apprentice-exile";
+case = "Dennick as a Spirit is exiled instead of going to the graveyard when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Dennick, Pious Apprentice // Dennick, Pious Apparition"];
+covers = ["614.6", "702.146a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "45802eb2-6848-416c-95e0-c1c1ea0620d0" as $card { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card face back;
+  A cast $shock targeting $card;
+}

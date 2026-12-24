@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMT.technodrome-block-six";
+case = "At power six Technodrome blocks a flying creature with its reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Technodrome"];
+covers = ["509.1b", "702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "51c0b46c-c379-420a-a4a4-d18724c759aa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$sprite] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $sprite];
+}

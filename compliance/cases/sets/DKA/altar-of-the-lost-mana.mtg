@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.DKA.altar-of-the-lost-mana";
+case = "Three Altars give two mana each in chosen colors and pay for the colored costs of three flashback spells from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Altar of the Lost"];
+covers = ["605.1a", "605.3b", "106.6", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "171a3ac4-0c9c-46ac-b273-089d566cca05" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "171a3ac4-0c9c-46ac-b273-089d566cca05" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "171a3ac4-0c9c-46ac-b273-089d566cca05" as $a3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $twice { owner = A; zone = graveyard; }
+  card oracle "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3" as $flame { owner = A; zone = graveyard; }
+  card oracle "71d6aa12-4888-458d-9dc8-9954b247a246" as $reve { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib7; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib8; }
+}
+
+actions {
+  A activate $a1 ability printed 2 choosing { mode_group 1 = [mode 2]; };
+  A cast $twice;
+  A activate $a2 ability printed 2 choosing { mode_group 1 = [mode 14]; };
+  A cast $flame targeting B;
+  A activate $a3 ability printed 2 choosing { mode_group 1 = [mode 10]; };
+  A cast $reve;
+  A choose for $reve choice 0 = $alib7;
+  A choose for $reve choice 0 = $alib6;
+}

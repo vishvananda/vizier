@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.ral-and-the-implicit-maze-decline";
+case = "A may decline to discard, and then nothing is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Ral and the Implicit Maze"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3affd37a-d4f6-488a-b30f-8e824b640687" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $junk { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+}

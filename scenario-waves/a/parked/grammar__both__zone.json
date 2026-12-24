@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/zone",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/zone",
+   "kind": "grammar",
+   "card": "7950a7ff-7c2e-40fe-b64a-324f4fbcf528",
+   "name": "Innocent Traveler // Malicious Invader",
+   "case": "set.VOW.innocent-traveler-two-opponents",
+   "task": "A663",
+   "kit": "K15",
+   "catalog_hash": "ee28ef912655961f97711446773f91967648bf8e8cbdae1b3259d4950146e707",
+   "boundary": "both",
+   "rule": "101.4",
+   "note": "Three players: the program pays the cost with FirstWilling(opponents), so the creature of B is sacrificed at once and C is not asked. The ruling of 2021-11-19 says that each opponent in turn order chooses and that all chosen creatures are sacrificed at the same time.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='b_bear', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='b_bear', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); ",
+   "check_sha": "feb0e36eb31d97fb",
+   "mtg_sha": "eec090a1e9648c12",
+   "state": "open"
+  }
+ ]
+}

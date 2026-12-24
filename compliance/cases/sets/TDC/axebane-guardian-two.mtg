@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDC.axebane-guardian-two";
+case = "Two creatures with defender of A make exactly two mana of two different colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Axebane Guardian"];
+covers = ["605.1a", "106.1b", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "060e0378-e335-4b3d-82aa-ae36639339f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $steel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $scout { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $scout;
+}

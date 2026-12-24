@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ZEN.magosi-the-waterveil-extra";
+case = "Removing the eon counter, tapping and returning Magosi to hand gives its controller an extra turn after this one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Magosi, the Waterveil"];
+covers = ["602.2b", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "4bdffa67-e6b3-4588-b76e-c11db6f043ca" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"eon": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 4 choosing { return = [$card]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

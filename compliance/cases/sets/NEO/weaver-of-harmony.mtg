@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.NEO.weaver-of-harmony";
+case = "Weaver of Harmony pumps only the other enchantment creature of its controller and copies the ability of a Seal of Fire with a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Weaver of Harmony"];
+covers = ["613.4c", "602.2b", "707.10", "707.10c", "113.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "494b31b2-27ef-4ca1-ac72-c2fcfc8a23a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $mar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting B hold;
+  A activate $card ability printed 2 targeting $created_ability_1;
+  A choose for $created_ability_2 choice 0 = $tbear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

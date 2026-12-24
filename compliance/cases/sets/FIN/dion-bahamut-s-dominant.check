@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$knight.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Knight Token";
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Knight"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$bear.zone = A.graveyard;
+$foe.zone = B.graveyard;
+$card.damage = 1;
+$knight.damage = 1;
+$created_token_1.damage = 1;
+A.life = 17;
+B.life = 17;

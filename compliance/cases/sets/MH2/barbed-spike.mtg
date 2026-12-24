@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH2.barbed-spike";
+case = "Barbed Spike makes a Thopter and can then be equipped to the Bears for plus one power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Barbed Spike"];
+covers = ["603.6a", "702.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "28b22709-3e69-4eb7-8a3d-b75b6e65f30e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A activate $card ability printed 3 targeting $bear;
+}

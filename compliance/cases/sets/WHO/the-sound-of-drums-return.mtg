@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WHO.the-sound-of-drums-return";
+case = "For two and a red The Sound of Drums returns from the graveyard to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Sound of Drums"];
+covers = ["113.6m", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0afcc646-cb34-4c0e-b3f5-4115ad4faa8e" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

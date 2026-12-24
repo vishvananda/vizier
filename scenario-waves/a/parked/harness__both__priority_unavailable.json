@@ -1,0 +1,23 @@
+{
+ "key": "harness/both/priority_unavailable",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/priority_unavailable",
+   "kind": "harness",
+   "card": "0f4350ad-dc44-4942-b097-e4033e29d659",
+   "name": "Umaro, Raging Yeti",
+   "case": "set.FIC.umaro-raging-yeti",
+   "task": "A664",
+   "kit": "K15",
+   "catalog_hash": "e19f6bc787dae3d78e713c6ca2f42d0b95a698ca67d0538203e0dd00c781ecd8",
+   "boundary": "both",
+   "rule": "700.2b",
+   "note": "Mode 3 (chosen at random) targets any target, so A must name the target as the ability goes on the stack; then 5 damage to B and Umaro tramples 4 over a 2/2 (B.life 11). With a seed that picks mode 3 a decision stays open: A pass is priority_unavailable and 'A choose for $card choice 0 = B' says there is no pending object choice, so that line was taken out. I think the engine opens a decision that cannot be answered for a random modal trigger with a target.",
+   "observed": "native: expected legal; adapter returned category 1; priority_unavailable\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PassPriority)",
+   "check_sha": "0f54237b5a29ac8b",
+   "mtg_sha": "11191959f7b2814f",
+   "state": "open"
+  }
+ ]
+}

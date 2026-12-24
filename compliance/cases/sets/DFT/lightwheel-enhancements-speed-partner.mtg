@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DFT.lightwheel-enhancements-speed-partner";
+case = "The copy in the hand can be cast with speed three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Lightwheel Enhancements"];
+covers = ["702.178a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "17fae94e-558f-449a-b30c-e3c37a068b79" as $card { owner = A; zone = hand; }
+  card oracle "17fae94e-558f-449a-b30c-e3c37a068b79" as $grave { owner = A; zone = graveyard; }
+  card oracle "17fae94e-558f-449a-b30c-e3c37a068b79" as $spare { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$bear] at B;
+  A cast $spare targeting $other;
+}

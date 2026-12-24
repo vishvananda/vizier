@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.dennick-pious-apprentice-own";
+case = "A spell of A cannot target a card in a graveyard while Dennick is on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Dennick, Pious Apprentice // Dennick, Pious Apparition"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "45802eb2-6848-416c-95e0-c1c1ea0620d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "030e9e3e-ce78-4c3b-bd83-969c07c70459" as $rite { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $gob { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $rite targeting $gob;
+}

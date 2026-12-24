@@ -1,0 +1,10 @@
+legal;
+$card.zone = A.graveyard;
+$tundra.zone = A.hand;
+$swamp.zone = A.hand;
+$mountain.zone = A.hand;
+$volc.zone = A.library;
+$forest.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

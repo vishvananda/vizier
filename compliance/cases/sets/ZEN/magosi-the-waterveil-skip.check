@@ -1,0 +1,10 @@
+legal;
+$card.counter["eon"] = 1;
+$card.tapped = true;
+turn.number = 4;
+turn.active_player = B;
+B.cards_drawn = 1;
+$b1.zone = B.library;
+$b2.zone = B.hand;
+$a1.zone = A.library;
+A.mana[0].amount = absent;

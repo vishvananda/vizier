@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZNR.stonework-packbeast";
+case = "The Packbeast has all five creature types, and pays two mana twice, once for a green mana and once for a Shock without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Stonework Packbeast"];
+covers = ["604.3", "205.3m", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "782c47c5-b108-415c-9b70-a033ac52956f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "782c47c5-b108-415c-9b70-a033ac52956f" as $other { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 producing green;
+  A cast $shock targeting B;
+}

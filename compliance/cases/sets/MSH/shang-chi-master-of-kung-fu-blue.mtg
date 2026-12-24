@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.shang-chi-master-of-kung-fu-blue";
+case = "Shang-Chi adds two blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Shang-Chi, Master of Kung Fu"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "700ef9c8-698b-45f7-a1fd-dec74e553224" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 producing blue;
+}

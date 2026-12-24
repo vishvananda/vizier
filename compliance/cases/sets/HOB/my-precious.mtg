@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.HOB.my-precious";
+case = "Allure of Power sacrifices a creature and draws two cards, My Precious is then cast from exile and equipped for two mana and two life, and its controller can still target the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "My Precious // Allure of Power"];
+covers = ["715.3d", "702.6a", "118.8", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "2e728381-6db0-4c66-883d-82d718fef833" as $card { owner = A; zone = hand; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib2; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $victim; };
+  A cast $card;
+  A activate $card ability printed 2 targeting $knight;
+  A cast $shock targeting $knight;
+  A attack [$knight] at B;
+}

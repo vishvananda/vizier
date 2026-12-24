@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FIN.garland-knight-of-cornelia";
+case = "Only your own noncreature spell makes Garland surveil one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Garland, Knight of Cornelia // Chaos, the Endless"];
+covers = ["701.25a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "75e930dd-32e9-4c39-81a7-d833a3976b8d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $mid; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  
+  mana A = {red: 1};
+  mana B = {red: 1};
+}
+
+actions {
+  A cast $mem;
+  A pass priority;
+  B cast $bshock targeting A;
+  A cast $shock targeting B;
+  A choose for $card choice 0 = [$top];
+  A pass priority;
+  B pass priority;
+}

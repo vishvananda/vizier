@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.flare-of-cultivation-nofit";
+case = "Flare of Cultivation finds neither a nonbasic land nor a creature card and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Flare of Cultivation"];
+covers = ["701.23a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "1766f1f4-0924-4436-8379-94030adcccc5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; }
+}
+
+actions {
+  A cast $card;
+}

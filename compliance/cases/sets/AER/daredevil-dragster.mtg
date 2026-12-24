@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AER.daredevil-dragster";
+case = "At end of combat the attacking Dragster gets its second counter, is sacrificed and draws two, and a crewed Dragster that did not fight gets nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Daredevil Dragster"];
+covers = ["511.2", "603.4", "608.2c", "701.21a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6aa96a6e-9a88-4662-aa26-b4c16c0ef650" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"velocity": 1}; }
+  card oracle "6aa96a6e-9a88-4662-aa26-b4c16c0ef650" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"velocity": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crew2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $crew; };
+  A activate $idle ability printed 2 choosing { sacrifice = $crew2; };
+  A attack [$card] at B;
+}

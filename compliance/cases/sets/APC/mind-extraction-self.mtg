@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.APC.mind-extraction-self";
+case = "The caster may target itself and then discards only the cards of the sacrificed black creature's color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Mind Extraction"];
+covers = ["601.2c", "701.9a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0077740a-528b-4ee3-b331-fac321b95302" as $card { owner = A; zone = hand; }
+  card oracle "b338d879-189d-4b74-9d63-42920fdb9855" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $black { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirred { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $theirblack { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting A choosing { sacrifice = $victim; };
+}

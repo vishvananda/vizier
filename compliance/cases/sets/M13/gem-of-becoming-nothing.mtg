@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M13.gem-of-becoming-nothing";
+case = "The search finds nothing in a library without an Island, Swamp or Mountain card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Gem of Becoming"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "6b1e4940-11ac-4d85-98f4-3f50d1060b96" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

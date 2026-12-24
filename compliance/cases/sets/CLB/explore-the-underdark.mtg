@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CLB.explore-the-underdark";
+case = "Explore the Underdark puts a basic land card and a Gate card onto the battlefield tapped, and its controller takes the initiative and ventures into Undercity";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Explore the Underdark"];
+covers = ["701.23a", "701.24a", "614.1c", "726.2", "701.49d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "13bad22a-6ba3-4197-8658-e47049a1cf1f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest, $gate];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = dungeon "Undercity";
+  A pass priority;
+  B pass priority;
+  A choose for $created_ability_1 choice 0 = $plains;
+}

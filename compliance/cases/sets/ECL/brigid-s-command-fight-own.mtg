@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.brigid-s-command-fight-own";
+case = "The fight of Brigid's Command cannot take a second creature of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Brigid's Command"];
+covers = ["700.2d", "608.2c", "701.14a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6487fc1b-5c83-4d09-94d3-175725bcb922" as $card { owner = A; zone = hand; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $kith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e120f341-4445-4b96-9777-2290471832bf" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [$bear]; target_group 2 = [$bear]; target_group 3 = [$kith]; };
+}

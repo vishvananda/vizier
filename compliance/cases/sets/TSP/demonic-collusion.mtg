@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TSP.demonic-collusion";
+case = "Buyback discards two cards, the search fetches any card, and Demonic Collusion returns to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Demonic Collusion"];
+covers = ["702.27a", "701.9a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "53cbc12d-e182-4cde-8967-9b2664daa817" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $pick; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; discard = $d1; discard = $d2; };
+  A choose for $card choice 0 = $pick;
+}

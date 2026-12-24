@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.age-of-ultron-three";
+case = "With two opponents chapter two makes two Robot tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Age of Ultron"];
+covers = ["714.2b", "714.3c", "102.2", "111.4"];
+
+state {
+  turn { number = 4; active = A; phase = beginning; step = draw; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "51042581-4add-4487-a1b6-85446539b975" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

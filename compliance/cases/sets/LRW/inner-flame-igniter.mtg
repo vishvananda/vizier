@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LRW.inner-flame-igniter";
+case = "The third resolution pumps each creature of A three times and gives first strike so the attacking Bear kills its blocker untouched";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Inner-Flame Igniter"];
+covers = ["602.2b", "613.4c", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 6 };
+  mana B = {};
+  card oracle "059788eb-2c55-4da2-bf54-aa2fa7954169" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$giant -> $bear];
+}

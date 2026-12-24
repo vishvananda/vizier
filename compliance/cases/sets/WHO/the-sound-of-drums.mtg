@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WHO.the-sound-of-drums";
+case = "The Sound of Drums doubles the combat damage of the enchanted creature to a player and to a creature, not the damage dealt to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Sound of Drums"];
+covers = ["303.4a", "614.1a", "510.1b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "0afcc646-cb34-4c0e-b3f5-4115ad4faa8e" as $card { owner = A; zone = hand; }
+  card oracle "0afcc646-cb34-4c0e-b3f5-4115ad4faa8e" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $one;
+  A cast $card2 targeting $two;
+  A attack [$one, $two] at B hold;
+  A pass priority; B pass priority;
+  B block [$wall -> $two];
+}

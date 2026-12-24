@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TLA.the-legend-of-kuruk-tokens";
+case = "Each spell of its controller, creature or not, creates a colorless 1/1 Spirit token, and a spell of the opponent creates none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Legend of Kuruk // Avatar Kuruk"];
+covers = ["603.2", "111.3", "601.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "201b8936-18f4-4881-a1d4-c308cf3832bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs targeting A;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TLE.hook-swords";
+case = "The entering Equipment makes a white Ally token and attaches to it, so on your turn it is a 2/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Hook Swords"];
+covers = ["702.6a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, white: 1 };
+  mana B = {};
+  card oracle "610e5fda-ff6c-408d-9d58-ba2b02c5101f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+}

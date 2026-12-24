@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ZNR.turntimber-symbiosis-land";
+case = "Turntimber, Serpentine Wood enters untapped when its controller pays 3 life and then makes green mana, and a second one enters tapped when they do not pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Turntimber Symbiosis // Turntimber, Serpentine Wood"];
+covers = ["614.1c", "614.12a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "403b59f3-7ade-4bc2-a3e6-de0c3c700f18" as $paid { owner = A; zone = hand; }
+  card oracle "403b59f3-7ade-4bc2-a3e6-de0c3c700f18" as $declined { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; zone = hand; }
+}
+
+actions {
+  A play $paid face back;
+  A choose for $paid choice 0 = 2;
+  A play $declined face back;
+  A choose for $declined choice 0 = 1;
+  A cast $seal;
+}

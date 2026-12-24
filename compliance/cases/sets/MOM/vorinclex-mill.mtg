@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.vorinclex-mill";
+case = "Vorinclex returns as the Saga, whose first chapter mills ten cards and puts two of the milled creature cards onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Vorinclex // The Grand Evolution"];
+covers = ["714.2b", "701.17a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "166e5680-b8cf-47da-bcae-3591367c5fb4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p6; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $d_memnite; card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $c_knight; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [1, 2];
+}

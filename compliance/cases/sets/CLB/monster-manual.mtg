@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.monster-manual";
+case = "Monster Manual puts the creature card from the hand onto the battlefield and not the instant card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Monster Manual // Zoological Study"];
+covers = ["602.2b", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6d4e7943-1fdf-4085-8af0-658badbd0cb8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0 { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $z_wurm { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+}

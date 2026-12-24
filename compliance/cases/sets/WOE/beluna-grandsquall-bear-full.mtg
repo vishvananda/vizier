@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WOE.beluna-grandsquall-bear-full";
+case = "A creature spell without an Adventure is cast for its full cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Beluna Grandsquall // Seek Thrills"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "06374e6d-62fa-4833-81cd-b4d0a35e7365" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

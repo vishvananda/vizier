@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EMN.coax-from-the-blind-eternities-theirs";
+case = "An Eldrazi card that only the opponent owns cannot be taken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Coax from the Blind Eternities"];
+covers = ["608.2c", "400.11a", "205.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  player A { outside_game = [oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0", oracle "14693689-d087-43b6-9c3f-63ab0648fc20"]; }
+  player B { outside_game = [oracle "bc08ac66-969c-4905-a2d6-16ff565be475"]; }
+  card oracle "63488c95-c249-40d8-a579-3ca311ed57ca" as $card { owner = A; zone = hand; }
+  card oracle "bc08ac66-969c-4905-a2d6-16ff565be475" as $a0 { owner = B; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = component "Eldrazi Devastator";
+}

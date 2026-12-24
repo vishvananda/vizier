@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LCC.siren-stormtamer";
+case = "One Siren counters a spell that targets a creature of its controller and another counters an ability that targets the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Siren Stormtamer"];
+covers = ["602.2b", "701.6a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = { red: 1 };
+  card oracle "59c7496b-19a2-478b-b28f-6f153c2458ae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "59c7496b-19a2-478b-b28f-6f153c2458ae" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $bear hold;
+  B pass priority;
+  A activate $card ability printed 2 targeting $shock;
+  A pass priority;
+  B activate $seal ability printed 1 targeting A hold;
+  B pass priority;
+  A activate $two ability printed 2 targeting $created_ability_1;
+}

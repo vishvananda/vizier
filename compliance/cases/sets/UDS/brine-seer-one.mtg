@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.UDS.brine-seer-one";
+case = "With one blue card revealed the price is one mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Brine Seer"];
+covers = ["602.2b", "701.20a", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "64c88c94-3a9d-4fd4-b58c-4d2167c2b8d5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $u1 { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u2 { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [1];
+  B payment auto;
+  B pass priority;
+  A pass priority;
+}
