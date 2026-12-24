@@ -106,6 +106,42 @@ pub(in crate::game) fn collect_graveyard(
     Ok(())
 }
 
+/// The watches of emblems, which are in the command zone (rules 113.6 and
+/// 114.4). The work is linear in the emblems and their abilities.
+pub(in crate::game) fn collect_emblems(
+    query: RulesQuery<'_>,
+    (damage, excess, caused_by): (&DamageEvent, &BTreeMap<ObjectId, i64>, EventSeq),
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    for id in crate::game::triggers::step_sources::emblems(query) {
+        let object = query.object(id).ok_or(EngineFault::AbilityDefinition)?;
+        let ObjectRole::Emblem { controller } = object.role else {
+            return Err(EngineFault::AbilityDefinition);
+        };
+        let face = crate::state::emblem::object_template(query.pack, object)
+            .and_then(|definition| query.pack.default_face(definition))
+            .ok_or(EngineFault::AbilityDefinition)?;
+        for ability in &face.abilities {
+            let Some(ability) = query.pack.catalog().ability(*ability) else {
+                continue;
+            };
+            let Some(TriggerSubject::MatchingDamage(watch)) =
+                ability.trigger.as_ref().map(|trigger| trigger.subject)
+            else {
+                continue;
+            };
+            let watcher = Watcher {
+                source: ObjectReference::Live(id),
+                controller,
+                ability,
+                recorded: None,
+            };
+            observe(query, (damage, excess, caused_by), watcher, watch, output)?;
+        }
+    }
+    Ok(())
+}
+
 /// The observations of one watch for one damage event.
 pub(in crate::game) fn observe(
     query: RulesQuery<'_>,

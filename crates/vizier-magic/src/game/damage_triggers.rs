@@ -256,6 +256,7 @@ pub(super) fn collect(
         }
     }
     subject_dispatch::matching::collect_graveyard(query, (damage, excess, caused_by), output)?;
+    subject_dispatch::matching::collect_emblems(query, (damage, excess, caused_by), output)?;
     super::ring::observe_damage(query, damage, caused_by, output)?;
     delayed::collect(query, damage, excess, caused_by, output)?;
     Ok(())

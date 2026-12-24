@@ -262,7 +262,16 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         resolution_payment,
         resolution_sacrifice,
     } = spec;
-    if let Some(reason) = uncollected(*event) {
+    // The emblem collector of damage runs the watches of dealers, not those
+    // that follow an attachment or a remembered object.
+    let watched = matches!(
+        subject,
+        TriggerSubject::MatchingDamage(watch)
+            if *event == TriggerEventKind::Damage
+                && watch.dealer != vizier_content_magic::DamageDealer::AttachedHost
+                && watch.recorded == vizier_content_magic::DamageRecorded::Nothing
+    );
+    if let Some(reason) = uncollected(*event).filter(|_| !watched) {
         return Some(reason);
     }
     if !additional_events.is_empty() {
@@ -274,7 +283,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
     if resolution_payment.is_some() || resolution_sacrifice.is_some() {
         return Some("emblem trigger payment");
     }
-    if *subject != TriggerSubject::Any
+    if !(*subject == TriggerSubject::Any || watched)
         || *exclude_source
         || *source_tap_condition != SourceTapCondition::Any
         || matches!(object_filter, Some(TargetSpecPredicate::ObjectMatching { inputs, .. })
@@ -312,6 +321,9 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             step.is_none() && from_zone.is_none() && to_zone.is_none() && object_filter.is_none()
         }
         TriggerEventKind::ZoneChange | TriggerEventKind::SpellCast => step.is_none(),
+        TriggerEventKind::Damage => {
+            watched && step.is_none() && from_zone.is_none() && to_zone.is_none()
+        }
         TriggerEventKind::DayNightChanged
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
@@ -332,7 +344,6 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         | TriggerEventKind::Mutates
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::AbilityActivated
-        | TriggerEventKind::Damage
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::PermanentTapped
@@ -377,6 +388,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::QualifiedSpellCastOrdinal { .. } => {
                 *event == TriggerEventKind::SpellCast
             }
+            TriggerObservationCondition::DamagedPermanent(_) => *event == TriggerEventKind::Damage,
             TriggerObservationCondition::FromSourceControllersZone
             | TriggerObservationCondition::ToSourceControllersZone => {
                 *event == TriggerEventKind::ZoneChange
@@ -400,7 +412,6 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::CardPlayed
             | TriggerObservationCondition::CardPlayedFromExile
             | TriggerObservationCondition::CardPlayedOutsideHand
-            | TriggerObservationCondition::DamagedPermanent(_)
             | TriggerObservationCondition::ManaSpentReaches(_)
             | TriggerObservationCondition::CounterTotalReaches(_)
             | TriggerObservationCondition::LeavesWithoutDying
