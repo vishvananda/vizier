@@ -19,7 +19,7 @@ pub(super) fn encode(answers: &[Option<AnalysisHandle>]) -> proto::EffectCopyEnt
     }
 }
 
-pub(super) fn decode(encoded: proto::EffectCopyEntry) -> Wired<Vec<Option<AnalysisHandle>>> {
+fn decode(encoded: proto::EffectCopyEntry) -> Wired<Vec<Option<AnalysisHandle>>> {
     use proto::entry_copy_answer::Answer;
     const FIELD: &str = "graph.effect_copy_entry";
     if encoded.prior.len() > MAX_ENUMERATED_OBJECT_POSITIONS {
@@ -34,6 +34,12 @@ pub(super) fn decode(encoded: proto::EffectCopyEntry) -> Wired<Vec<Option<Analys
             Answer::CopyFrom(_) | Answer::Decline(false) => Err(invalid(FIELD)),
         })
         .collect()
+}
+
+pub(super) fn decode_optional(
+    encoded: Option<proto::EffectCopyEntry>,
+) -> Wired<Option<Vec<Option<AnalysisHandle>>>> {
+    encoded.map(decode).transpose()
 }
 
 #[cfg(test)]

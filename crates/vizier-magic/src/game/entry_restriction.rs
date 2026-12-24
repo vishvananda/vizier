@@ -9,6 +9,7 @@ use super::turn::LiveStaticRestriction;
 use crate::state::{CopyState, ObjectReference, ObjectState, ZoneChangeBatch};
 
 /// The permanent that is about to enter.
+#[derive(Clone, Copy)]
 pub(super) enum Entrant<'a> {
     /// A move of an object to the battlefield.
     Move {
@@ -206,14 +207,14 @@ impl RulesQuery<'_> {
         | StaticRestriction::OpponentsPermanentTypesEnterTapped { permanent_types } =
             &live.restriction
         {
-            let line = self
+            let type_line = self
                 .current_characteristics(entrant)
                 .map_err(|_| EngineFault::Characteristics)?
                 .type_line;
             return Ok(permanent_types.iter().any(|permanent_type| {
                 type_registry
                     .id_for(permanent_type.oracle_name())
-                    .is_some_and(|id| line.card_types.contains(&id))
+                    .is_some_and(|id| type_line.card_types.contains(&id))
             }));
         }
         let StaticRestriction::Prohibition {

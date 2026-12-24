@@ -111,25 +111,27 @@ impl Cause {
         None
     }
 
-    /// Whether this is an event that `event` names for a rule of `controller`:
-    /// the object that the rule's filter reads, or none for an event of a
-    /// player.
-    fn named(
+    /// Whether this is an event that `event` names for a rule of `controller`,
+    /// and `matches` accepts its object. An event of a player has no object.
+    fn is_named(
         &self,
         event: TriggerCauseEvent,
         controller: PlayerId,
-    ) -> Option<Option<&ObjectReference>> {
+        matches: impl FnOnce(Option<&ObjectReference>) -> bool,
+    ) -> bool {
         match event {
-            TriggerCauseEvent::Draws => self.drew.then_some(None),
+            TriggerCauseEvent::Draws => self.drew && matches(None),
             TriggerCauseEvent::ControllerGainsLife => {
-                (self.gained_life == Some(controller)).then_some(None)
+                self.gained_life == Some(controller) && matches(None)
             }
-            TriggerCauseEvent::CastsOrCopies => self.spell.as_ref().map(Some),
-            TriggerCauseEvent::TurnsFaceUp => self.turned_face_up.as_ref().map(Some),
-            TriggerCauseEvent::Enters
+            TriggerCauseEvent::CastsOrCopies
+            | TriggerCauseEvent::TurnsFaceUp
+            | TriggerCauseEvent::Enters
             | TriggerCauseEvent::Dies
             | TriggerCauseEvent::LeavesBattlefield
-            | TriggerCauseEvent::Attacks => self.object(event).map(Some),
+            | TriggerCauseEvent::Attacks => self
+                .object(event)
+                .is_some_and(|object| matches(Some(object))),
         }
     }
 
@@ -433,13 +435,13 @@ fn caused(
     let Some(named) = &definition.cause else {
         return true;
     };
-    cause
-        .and_then(|cause| cause.named(named.event, rule.controller))
-        .is_some_and(|object| {
+    cause.is_some_and(|cause| {
+        cause.is_named(named.event, rule.controller, |object| {
             named.object.as_ref().is_none_or(|filter| {
                 object.is_some_and(|object| matches_filter(query, rule, filter, object))
             })
         })
+    })
 }
 
 /// Whether the rule speaks of this ability: of every ability, or of an ability

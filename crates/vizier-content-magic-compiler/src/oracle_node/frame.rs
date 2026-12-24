@@ -823,12 +823,14 @@ fn entry_zones(from: Option<&ir::ZoneScope>) -> Option<u8> {
     use vizier_rules::ProhibitedAct;
     let zone = match from {
         None => return Some(ProhibitedAct::FROM_ANY_ZONE),
-        Some(ir::ZoneScope::Players {
-            zone,
-            players: ir::PlayerSet::All,
-        }) => zone,
+        Some(
+            ir::ZoneScope::Players {
+                zone,
+                players: ir::PlayerSet::All,
+            }
+            | ir::ZoneScope::Shared(zone),
+        ) => zone,
         Some(ir::ZoneScope::Players { .. }) => return None,
-        Some(ir::ZoneScope::Shared(zone)) => zone,
     };
     match zone {
         ir::EventZone::Graveyard => Some(ProhibitedAct::FROM_GRAVEYARD),
@@ -876,6 +878,28 @@ fn condition_keeps_capture(
     })
 }
 
+/// The trigger of an event that its condition or its use limit completes.
+fn joined_event(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    intervening_if: Option<&ir::Condition>,
+    limits: &ir::TriggerLimits,
+) -> Option<NodeTrigger> {
+    if let Some(trigger) = trigger::departed_subject(lowering, event, intervening_if) {
+        return Some(trigger);
+    }
+    if let Some(event) = super::event_activated::excluding_mana(event, intervening_if)
+        && let Some(trigger) = lowering.trial(|lowering| trigger::lower_event(lowering, &event))
+    {
+        return Some(trigger);
+    }
+    // A use limit of one makes a group of discards the same as one discard.
+    if limits.per_turn != Some(1) || limits.total.is_some() || intervening_if.is_some() {
+        return None;
+    }
+    trigger::once_each_turn_group(lowering, event)
+}
+
 fn lower_triggered(
     lowering: &mut Lowering,
     ability: &ir::Ability,
@@ -892,18 +916,7 @@ fn lower_triggered(
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Lowering));
     };
 
-    let joined =
-        trigger::departed_subject(lowering, event, intervening_if.as_ref()).or_else(|| {
-            let event = super::event_activated::excluding_mana(event, intervening_if.as_ref())?;
-            lowering.trial(|lowering| trigger::lower_event(lowering, &event))
-        });
-    // A use limit of one makes a group of discards the same as one discard.
-    let joined = joined.or_else(|| {
-        if limits.per_turn != Some(1) || limits.total.is_some() || intervening_if.is_some() {
-            return None;
-        }
-        trigger::once_each_turn_group(lowering, event)
-    });
+    let joined = joined_event(lowering, event, intervening_if.as_ref(), limits);
     let observed_condition = joined.is_some();
     let mut trigger = match joined {
         Some(trigger) => Ok(trigger),

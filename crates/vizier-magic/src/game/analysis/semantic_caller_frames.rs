@@ -30,8 +30,8 @@ pub struct SemanticCallerFrame {
 /// object that the viewer may not name is not exported.
 pub(super) fn export(
     waiting: Option<&CallerFrame>,
-    mut reference: impl FnMut(&ObjectReference) -> Result<SemanticObjectReference, SimulationError>,
-    mut timestamp: impl FnMut(Timestamp) -> Result<SemanticTimestamp, SimulationError>,
+    closure: &mut super::Closure<'_>,
+    history: &mut super::super::semantic_history::History,
 ) -> Result<Vec<SemanticCallerFrame>, SimulationError> {
     let mut frames = Vec::new();
     let mut next = waiting;
@@ -48,7 +48,7 @@ pub(super) fn export(
         next = frame.evaluation.caller.as_deref();
         let mut objects = Vec::new();
         evaluation.try_map_held_objects(|held| {
-            let named = reference(held)?;
+            let named = closure.reference(held)?;
             let position = objects
                 .iter()
                 .position(|candidate| *candidate == named)
@@ -61,8 +61,11 @@ pub(super) fn export(
             Ok::<_, SimulationError>(())
         })?;
         frames.push(SemanticCallerFrame {
-            object: reference(&ObjectReference::Live(frame.object))?,
-            since: frame.since.map(&mut timestamp).transpose()?,
+            object: closure.reference(&ObjectReference::Live(frame.object))?,
+            since: frame
+                .since
+                .map(|time| history.timestamp(time))
+                .transpose()?,
             draw_floor: frame.draw_floor,
             evaluation: Box::new(evaluation),
             objects,

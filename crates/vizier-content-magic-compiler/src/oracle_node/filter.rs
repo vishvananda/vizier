@@ -2072,8 +2072,12 @@ fn candidate_record(condition: &ir::Condition) -> Result<Record<'_>, &'static st
     fact.map(Record::Fact)
 }
 
-fn acted<'a>(act: PairAct, role: PairRole, partner: Option<&'a ir::ObjectFilter>) -> Record<'a> {
-    Record::Acted(vec![attacks::Act { act, role, partner }])
+fn acted(act: PairAct, role: PairRole, partner: Option<&ir::ObjectFilter>) -> Record<'_> {
+    Record::Acted(vec![attacks::Act {
+        kind: act,
+        role,
+        partner,
+    }])
 }
 
 /// One object acting on another, where the candidate is one of the two.

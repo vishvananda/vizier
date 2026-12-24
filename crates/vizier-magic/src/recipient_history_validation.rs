@@ -440,7 +440,7 @@ fn fact_kind(
             }
         }
         HistoryFactKind::FriendlyTargeted { object } | HistoryFactKind::Happened { object, .. } => {
-            present(*object)?
+            present(*object)?;
         }
         HistoryFactKind::PermanentAcquired {
             permanent,

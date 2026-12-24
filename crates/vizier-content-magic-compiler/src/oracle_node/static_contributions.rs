@@ -207,11 +207,14 @@ pub(super) fn finish(
 fn drop_implied_losses(changes: &mut Vec<Change>) {
     let banned: Vec<i64> = changes
         .iter()
-        .filter_map(|change| match change {
-            Change::Rule(Rule::Prohibit(vizier_rules::ProhibitedAct::HaveKeyword(tag))) => {
+        .filter_map(|change| {
+            if let Change::Rule(Rule::Prohibit(vizier_rules::ProhibitedAct::HaveKeyword(tag))) =
+                change
+            {
                 Some(i64::from(*tag))
+            } else {
+                None
             }
-            _ => None,
         })
         .collect();
     changes.retain(|change| {

@@ -25,9 +25,9 @@ pub(super) fn retained(
     let battlefield = query.location(ZoneKind::Battlefield, None);
     let exile = query.location(ZoneKind::Exile, None);
     filter_arrivals(objects, |id| {
-        query.object(id).map(|row| {
-            row.location == battlefield || row.location == exile && !row.is_token()
-        })
+        query
+            .object(id)
+            .map(|row| row.location == battlefield || row.location == exile && !row.is_token())
     })
 }
 

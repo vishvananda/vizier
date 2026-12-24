@@ -852,9 +852,9 @@ impl ObjectPredicate {
             Self::SameObject(input)
             | Self::DamagedThisTurnBy(input)
             | Self::BlockRelation { input, .. }
-            | Self::ChosenBySource { source: input, .. } => Some((*input, ValueType::Object)),
+            | Self::ChosenBySource { source: input, .. }
+            | Self::SharesWithExiled { input, .. } => Some((*input, ValueType::Object)),
             Self::Shares { with, input, .. } => Some((*input, with.input_type())),
-            Self::SharesWithExiled { input, .. } => Some((*input, ValueType::Object)),
             Self::HasColorInput(input) => Some((*input, ValueType::Color)),
             Self::HasCardNameInput(input) => Some((*input, ValueType::CardName)),
             Self::Subtype(input) => Some((*input, ValueType::Subtype)),

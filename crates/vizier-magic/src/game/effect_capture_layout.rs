@@ -453,10 +453,9 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
             && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
             && trigger.predicate.is_none()
             && trigger.cancellation_cost.is_none()
-            && catalog
-                .ability(trigger.ability)
-                .and_then(|child| vizier_content_magic::delayed_arrivals::producer(catalog, child))
-                == Some(program)
+            && catalog.ability(trigger.ability).and_then(|child| {
+                vizier_content_magic::delayed_arrivals::producer(catalog, child)
+            }) == Some(program)
             && super::schedule::arrivals::valid(captured);
     }
     if let Some(payload) = catalog.ability(trigger.ability)

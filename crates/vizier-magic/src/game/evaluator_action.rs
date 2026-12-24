@@ -827,12 +827,12 @@ fn evaluate_special_action(
                 let caller = (kind == ActionKind::FlipCalledCoins).then_some(player);
                 // A called flip has one call for each coin, and no other
                 // flip has one.
-                let called = if caller.is_some() {
+                let expected = if caller.is_some() {
                     usize::from(count)
                 } else {
                     0
                 };
-                if calls.len() != called {
+                if calls.len() != expected {
                     return Err(EvaluationError::InvalidActionCount(i64::from(count)));
                 }
                 let calls = calls

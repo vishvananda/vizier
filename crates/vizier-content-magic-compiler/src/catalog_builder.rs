@@ -593,6 +593,15 @@ impl CatalogBuilder {
         Ok(color_identity)
     }
 
+    /// The row of a condition, whose program follows every other one.
+    fn defer_condition_program(&mut self, condition: Program) -> Result<ProgramId, CatalogError> {
+        let id = self.catalog.reserve_program_id(
+            self.condition_program_start + self.deferred_condition_programs.len(),
+        )?;
+        self.deferred_condition_programs.push((id, condition));
+        Ok(id)
+    }
+
     fn add_abilities<'a>(
         &mut self,
         abilities: impl Iterator<Item = &'a CompiledAbility> + Clone,
@@ -635,23 +644,10 @@ impl CatalogBuilder {
                 let condition_program = ability
                     .condition_program
                     .as_ref()
-                    .map(|condition| {
-                        let id = self.catalog.reserve_program_id(
-                            self.condition_program_start + self.deferred_condition_programs.len(),
-                        )?;
-                        self.deferred_condition_programs
-                            .push((id, condition.clone()));
-                        Ok(id)
-                    })
+                    .map(|condition| self.defer_condition_program(condition.clone()))
                     .transpose()?;
                 let beside_event = crate::compiler_trigger_condition::beside_event(&ability.spec)
-                    .map(|condition| {
-                        let id = self.catalog.reserve_program_id(
-                            self.condition_program_start + self.deferred_condition_programs.len(),
-                        )?;
-                        self.deferred_condition_programs.push((id, condition));
-                        Ok::<_, CatalogError>(id)
-                    })
+                    .map(|condition| self.defer_condition_program(condition))
                     .transpose()?;
                 let activation_cost = ability
                     .spec

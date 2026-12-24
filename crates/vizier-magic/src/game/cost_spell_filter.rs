@@ -688,10 +688,7 @@ impl<'a> AsCast<'a> {
 }
 impl AsCast<'_> {
     /// The values of the spell itself (rules 105.2, 201.2a and 205).
-    fn shared_values_as_cast(
-        &self,
-        quality: vizier_rules::SharedQuality,
-    ) -> Option<Vec<QualityValue>> {
+    fn shared_values_as_cast(&self, quality: vizier_rules::SharedQuality) -> Vec<QualityValue> {
         use vizier_rules::{ObjectQuality, SharedQuality};
         let card_types = |mask: u8| {
             let admitted = RegionCardType::ALL
@@ -706,7 +703,7 @@ impl AsCast<'_> {
                 .map(|kind| QualityValue::CardType(*kind))
                 .collect()
         };
-        Some(match quality {
+        match quality {
             SharedQuality::Of(ObjectQuality::Name) => {
                 self.name.map(QualityValue::Name).into_iter().collect()
             }
@@ -731,7 +728,7 @@ impl AsCast<'_> {
             // A spell has no counters.
             SharedQuality::Of(ObjectQuality::CounterKind) => Vec::new(),
             SharedQuality::CardTypeAmong(mask) => card_types(mask),
-        })
+        }
     }
 }
 
@@ -753,7 +750,7 @@ impl RuntimeQueries for AsCast<'_> {
         _: &ObjectReference,
         quality: vizier_rules::SharedQuality,
     ) -> Option<Vec<QualityValue>> {
-        self.shared_values_as_cast(quality)
+        Some(self.shared_values_as_cast(quality))
     }
     fn cards_exiled_with(&self, source: &ObjectReference) -> Option<Vec<ObjectReference>> {
         RuntimeQueries::cards_exiled_with(self.others.as_ref()?, source)

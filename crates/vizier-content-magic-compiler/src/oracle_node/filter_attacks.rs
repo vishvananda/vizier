@@ -54,7 +54,7 @@ pub(super) fn block_any(
 /// One side of an act of this turn that the candidate took, and the test of
 /// the other side. No test accepts each partner.
 pub(super) struct Act<'a> {
-    pub(super) act: PairAct,
+    pub(super) kind: PairAct,
     pub(super) role: PairRole,
     pub(super) partner: Option<&'a ir::ObjectFilter>,
 }
@@ -70,7 +70,12 @@ pub(super) fn acted(
     acts: &[Act<'_>],
 ) -> Lowered<ObjectPredicate> {
     let mut members = Vec::with_capacity(acts.len());
-    for &Act { act, role, partner } in acts {
+    for &Act {
+        kind: act,
+        role,
+        partner,
+    } in acts
+    {
         let partner = match partner {
             None => any_creature(),
             Some(member) => recorded_member(lowering, scope, inputs, filter, member)?,

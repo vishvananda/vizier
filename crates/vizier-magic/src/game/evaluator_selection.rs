@@ -28,6 +28,32 @@ mod mana_value;
 #[path = "evaluator_selection_shared_type_tests.rs"]
 pub(super) mod shared_type_tests;
 
+/// The choice of a selector that offers the same values in every state.
+fn fixed_options(
+    selector: SelectorKind,
+    inputs: &[Register],
+) -> Option<vizier_rules::ScalarChoiceKind> {
+    use vizier_rules::ScalarChoiceKind;
+    Some(match (selector, inputs) {
+        (SelectorKind::CardNameOptions, []) => ScalarChoiceKind::CardName,
+        // The one excluded creature type that a choice prints.
+        (SelectorKind::CreatureTypeOptions, [_except_wall]) => {
+            ScalarChoiceKind::CreatureTypeExceptWall
+        }
+        (SelectorKind::PlayerChoiceOptions, []) => ScalarChoiceKind::Player,
+        (SelectorKind::PlayerChoiceOptions, [_chooser]) => ScalarChoiceKind::OtherPlayer,
+        (SelectorKind::OpponentChoiceOptions, []) => ScalarChoiceKind::Opponent,
+        (SelectorKind::EnergyAmountOptions, []) => ScalarChoiceKind::EnergyAmount,
+        (SelectorKind::LifeAmountOptions, []) => ScalarChoiceKind::LifeAmount,
+        (SelectorKind::ColorOptions, []) => ScalarChoiceKind::Color,
+        (SelectorKind::CreatureTypeOptions, []) => ScalarChoiceKind::CreatureType,
+        (SelectorKind::BasicLandTypeOptions, []) => ScalarChoiceKind::BasicLandType,
+        (SelectorKind::LandTypeOptions, []) => ScalarChoiceKind::LandType,
+        (SelectorKind::BooleanOptions, []) => ScalarChoiceKind::Boolean,
+        _ => return None,
+    })
+}
+
 pub(super) fn evaluate(
     queries: &dyn RuntimeQueries,
     selector: SelectorKind,
@@ -81,6 +107,9 @@ pub(super) fn evaluate(
 
     if let (SelectorKind::ObjectsInSetEnchantableByObject, [objects, aura]) = (selector, inputs) {
         return evaluate_enchantable_objects(queries, *objects, *aura, maximum, registers);
+    }
+    if let Some(kind) = fixed_options(selector, inputs) {
+        return Ok(RuntimeValue::DecisionOptions(kind));
     }
     match (selector, inputs) {
         (SelectorKind::ObjectsInSetByCardNames, [objects, exclude, words @ ..]) => {
@@ -154,59 +183,20 @@ pub(super) fn evaluate(
         (SelectorKind::CounterKindsToRemove, [donor, count, place]) => {
             evaluate_removable_kinds(queries, *donor, (*count, *place), maximum, registers)
         }
-        (SelectorKind::CardNameOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::CardName,
-        )),
         (SelectorKind::CardNameOptions, [restriction]) => {
             u8::try_from(super::int_value(registers, restriction.index)?)
                 .ok()
                 .and_then(|index| {
                     vizier_content_magic::NameRestriction::ALL.get(usize::from(index))
                 })
-                .filter(|restriction| {
-                    **restriction != vizier_content_magic::NameRestriction::Any
-                })
+                .filter(|restriction| **restriction != vizier_content_magic::NameRestriction::Any)
                 .map(|restriction| {
-                    RuntimeValue::DecisionOptions(
-                        vizier_rules::ScalarChoiceKind::CardNameWithin(*restriction),
-                    )
+                    RuntimeValue::DecisionOptions(vizier_rules::ScalarChoiceKind::CardNameWithin(
+                        *restriction,
+                    ))
                 })
                 .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
         }
-        // The one excluded creature type that a choice prints.
-        (SelectorKind::CreatureTypeOptions, [_except_wall]) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::CreatureTypeExceptWall,
-        )),
-        (SelectorKind::PlayerChoiceOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::Player,
-        )),
-        (SelectorKind::PlayerChoiceOptions, [_chooser]) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::OtherPlayer,
-        )),
-        (SelectorKind::OpponentChoiceOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::Opponent,
-        )),
-        (SelectorKind::EnergyAmountOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::EnergyAmount,
-        )),
-        (SelectorKind::LifeAmountOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::LifeAmount,
-        )),
-        (SelectorKind::ColorOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::Color,
-        )),
-        (SelectorKind::CreatureTypeOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::CreatureType,
-        )),
-        (SelectorKind::BasicLandTypeOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::BasicLandType,
-        )),
-        (SelectorKind::LandTypeOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::LandType,
-        )),
-        (SelectorKind::BooleanOptions, []) => Ok(RuntimeValue::DecisionOptions(
-            vizier_rules::ScalarChoiceKind::Boolean,
-        )),
         (SelectorKind::ColorSubsetOptions, [mask]) => {
             u8::try_from(super::int_value(registers, mask.index)?)
                 .ok()

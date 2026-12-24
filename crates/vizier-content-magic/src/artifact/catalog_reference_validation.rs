@@ -132,15 +132,7 @@ pub(in crate::artifact) fn validate_catalog(
                 catalog.registries.subtypes.entries().len(),
                 catalog.registries.supertypes.entries().len(),
             )?;
-            // A computed bound names a program that only reads the game.
-            if let crate::TargetPredicate::ObjectMatching { inputs, .. } = predicate
-                && inputs.iter().any(|input| {
-                    matches!(input, crate::TargetPredicateInput::Counted { program, .. }
-                        if !catalog.program(*program).is_some_and(crate::guards_declared_rule))
-                })
-            {
-                return Err(ArtifactError::InvalidReference);
-            }
+            validate_counted_inputs(catalog, predicate)?;
         }
         if let Some(sacrifice) = &ability.resolution_sacrifice {
             if sacrifice
@@ -203,15 +195,7 @@ pub(in crate::artifact) fn validate_catalog(
                 return Err(ArtifactError::InvalidReference);
             }
         }
-        if let Some(trigger) = &ability.trigger
-            && let Some(crate::TriggerConditionDefinition::Program(id)) =
-                trigger.intervening_condition
-            && !catalog
-                .program(id)
-                .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerCondition)
-        {
-            return Err(ArtifactError::InvalidReference);
-        }
+        validate_condition_program(catalog, ability)?;
         for contribution in &ability.static_contributions {
             permanent_condition::validate_static(catalog, ability, contribution)?;
             require_ids(
@@ -332,4 +316,42 @@ fn valid_once_each_turn(ability: &crate::AbilityDefinition) -> bool {
                     ) && trigger.observation_condition.is_none()
                         && trigger.captures.is_empty()))
         })
+}
+
+/// A computed bound names a program that only reads the game.
+fn validate_counted_inputs(
+    catalog: &DefinitionCatalog,
+    predicate: &crate::TargetPredicate,
+) -> Result<(), ArtifactError> {
+    let crate::TargetPredicate::ObjectMatching { inputs, .. } = predicate else {
+        return Ok(());
+    };
+    for input in inputs {
+        if let crate::TargetPredicateInput::Counted { program, .. } = input
+            && !catalog
+                .program(*program)
+                .is_some_and(crate::guards_declared_rule)
+        {
+            return Err(ArtifactError::InvalidReference);
+        }
+    }
+    Ok(())
+}
+
+fn validate_condition_program(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+) -> Result<(), ArtifactError> {
+    let condition = ability
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.intervening_condition.as_ref());
+    if let Some(crate::TriggerConditionDefinition::Program(id)) = condition
+        && catalog
+            .program(*id)
+            .is_none_or(|program| program.kind != vizier_rules::ProgramKind::TriggerCondition)
+    {
+        return Err(ArtifactError::InvalidReference);
+    }
+    Ok(())
 }

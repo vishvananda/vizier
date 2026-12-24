@@ -36,23 +36,8 @@ pub(super) fn valid_trigger_subject(
     {
         return plain_source_event(trigger) || trigger.described_subject().is_some();
     }
-    if trigger.watches_counters() {
-        return counter_placement(trigger);
-    }
-    if let crate::TriggerEventKind::ObjectAct(_) = trigger.event {
-        return object_act(ability, trigger);
-    }
-    // "This permanent's cumulative upkeep": the act names the source.
-    if trigger.subject == crate::TriggerSubject::Source
-        && matches!(
-            trigger.event,
-            crate::TriggerEventKind::PlayerAction(
-                crate::PlayerAction::PayCumulativeUpkeep
-                    | crate::PlayerAction::DeclineCumulativeUpkeep
-            )
-        )
-    {
-        return trigger.additional_events.is_empty() && trigger.object_filter.is_none();
+    if let Some(valid) = act_subject(ability, trigger) {
+        return valid;
     }
     if trigger.observes(crate::TriggerEventKind::BecomesMonstrous) {
         return becomes_monstrous(ability, trigger);
@@ -403,6 +388,25 @@ fn grouped_counters(trigger: &crate::TriggerDefinition) -> bool {
                 ..
             })
         )
+}
+
+/// The events that admit their own subjects.
+fn act_subject(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> Option<bool> {
+    if trigger.watches_counters() {
+        return Some(counter_placement(trigger));
+    }
+    if let crate::TriggerEventKind::ObjectAct(_) = trigger.event {
+        return Some(object_act(ability, trigger));
+    }
+    // "This permanent's cumulative upkeep": the act names the source.
+    let upkeep = matches!(
+        trigger.event,
+        crate::TriggerEventKind::PlayerAction(
+            crate::PlayerAction::PayCumulativeUpkeep | crate::PlayerAction::DeclineCumulativeUpkeep
+        )
+    );
+    (upkeep && trigger.subject == crate::TriggerSubject::Source)
+        .then(|| trigger.additional_events.is_empty() && trigger.object_filter.is_none())
 }
 
 /// The subjects that say how the members of one event group.

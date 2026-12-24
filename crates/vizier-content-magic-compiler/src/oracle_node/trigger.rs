@@ -723,19 +723,10 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             test,
             count,
         } => ordinal(lowering, event, nth, test, *count),
-        ir::EventSpec::FirstEachTurn(inner)
-            if matches!(inner.as_ref(), ir::EventSpec::BecomesTarget { .. }) =>
-        {
-            if super::event_becomes_target::first_friendly_target(event) {
-                super::event_becomes_target::lower(lowering, event)
-            } else {
-                ordinal::first_for_object(lowering, event, inner)
-            }
-        }
         ir::EventSpec::FirstForObjectEachTurn(inner) => {
             ordinal::first_for_object(lowering, event, inner)
         }
-        ir::EventSpec::FirstEachTurn(inner) => ordinal_value(lowering, event, inner, 1),
+        ir::EventSpec::FirstEachTurn(inner) => ordinal::first_each_turn(lowering, event, inner),
         ir::EventSpec::BecomesTarget { .. } => super::event_becomes_target::lower(lowering, event),
         ir::EventSpec::AnyOf(events) => alternatives(lowering, event, events),
         ir::EventSpec::Counters { .. } | ir::EventSpec::ClassLevel { .. } => {
@@ -2614,7 +2605,7 @@ mod damage_event;
 use damage_event::damage_event;
 
 mod ordinal;
-use ordinal::{ordinal, ordinal_value};
+use ordinal::ordinal;
 
 /// An intervening "if" clause (rule 603.4): the trigger checks it as the
 /// event happens, and the ability does nothing when it is false again as

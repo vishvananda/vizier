@@ -292,11 +292,8 @@ fn export_pause(
     let pending_voting = super::voting_choice::export(engine, context, &mut closure)?;
     let (resolution_progress, concealed_progress) =
         value_choice::export_progress(engine, &mut closure)?;
-    let caller_frames = super::caller_frames::export(
-        waiting,
-        |reference| closure.reference(reference),
-        |time| namespaces.history.timestamp(time),
-    )?;
+    let caller_frames =
+        super::caller_frames::export(waiting, &mut closure, &mut namespaces.history)?;
     // The history follows every other owner, because a move binds a departed
     // object only if one of them names it.
     let rules_history = export_stage(

@@ -488,20 +488,9 @@ impl Context<'_> {
                 }
                 found
             }
-            ObjectPredicate::ActedWith { act, role, partner } => queries
-                .object_acted_with(
-                    object,
-                    (*act, *role),
-                    self.inputs,
-                    &mut |recorded, other| {
-                        Context {
-                            queries: recorded,
-                            ..*self
-                        }
-                        .holds(other, partner)
-                    },
-                )
-                .ok_or_else(missing)??,
+            ObjectPredicate::ActedWith { act, role, partner } => {
+                self.acted_with(object, (*act, *role), partner)?
+            }
             ObjectPredicate::PairedWith(member) => {
                 match queries.object_paired_partner(object).ok_or_else(missing)? {
                     Some(partner) => self.holds(&partner, member)?,
@@ -594,17 +583,7 @@ impl Context<'_> {
                 object == other
             }
             ObjectPredicate::SharesWithExiled { quality, input } => {
-                let PredicateInput::Object(source) = self.input(*input)? else {
-                    return Err(missing());
-                };
-                let exiled = queries
-                    .exiled_shared_values(*quality, source)
-                    .ok_or_else(missing)?;
-                queries
-                    .object_shared_values(object, *quality)
-                    .ok_or_else(missing)?
-                    .iter()
-                    .any(|value| exiled.contains(value))
+                self.shares_with_exiled(object, *quality, *input)?
             }
             ObjectPredicate::Shares {
                 quality,
@@ -815,6 +794,44 @@ impl Context<'_> {
             }
             ObjectNumber::ManaValue | ObjectNumber::ColorCount => Ok(true),
         }
+    }
+
+    fn acted_with(
+        &self,
+        object: &ObjectReference,
+        side: (vizier_rules::PairAct, vizier_rules::PairRole),
+        partner: &ObjectPredicate,
+    ) -> Result<bool, EvaluationError> {
+        self.queries
+            .object_acted_with(object, side, self.inputs, &mut |recorded, other| {
+                Context {
+                    queries: recorded,
+                    ..*self
+                }
+                .holds(other, partner)
+            })
+            .ok_or(EvaluationError::MissingPredicateQuery)?
+    }
+
+    fn shares_with_exiled(
+        &self,
+        object: &ObjectReference,
+        quality: vizier_rules::SharedQuality,
+        source: u16,
+    ) -> Result<bool, EvaluationError> {
+        let missing = || EvaluationError::MissingPredicateQuery;
+        let PredicateInput::Object(source) = self.input(source)? else {
+            return Err(missing());
+        };
+        let exiled = self
+            .queries
+            .exiled_shared_values(quality, source)
+            .ok_or_else(missing)?;
+        let shared = self
+            .queries
+            .object_shared_values(object, quality)
+            .ok_or_else(missing)?;
+        Ok(shared.iter().any(|value| exiled.contains(value)))
     }
 
     fn input(&self, input: u16) -> Result<PredicateInput<'_>, EvaluationError> {

@@ -420,21 +420,9 @@ pub fn lower_player(
         // spell does. Its controller is then its last known one (rule
         // 608.2h), which a target query does not give.
         ir::PlayerRef::ControllerOf(object)
-            if lowering.replaced_source
-                && matches!(
-                    object.as_ref(),
-                    ir::ObjectRef::Damage(ir::DamageSubject::Source)
-                ) =>
+            if lowering.replaced_source && is_damage_source(object) =>
         {
-            let source = *scope
-                .dealer
-                .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
-            Ok(query_player(
-                scope,
-                QueryKind::Controller,
-                Capability::ControllerQuery,
-                source,
-            ))
+            Ok(dealer_controller(scope))
         }
         ir::PlayerRef::ControllerOf(object) => {
             if let Some(subject) = super::references::object(lowering, scope, object) {
@@ -515,16 +503,7 @@ pub fn lower_player(
             )
         }),
         // The announcement of a spell records the player who chose its mode.
-        ir::PlayerRef::ModeChooser if scope.spell_mode => {
-            let out = scope.emitter.register(ValueType::Player);
-            scope.emitter.require(Capability::StateQuery);
-            scope.emitter.push_prelude(Operation::Query {
-                out,
-                kind: QueryKind::ModeChooser,
-                inputs: vec![],
-            });
-            Ok(out)
-        }
+        ir::PlayerRef::ModeChooser if scope.spell_mode => Ok(mode_chooser(scope)),
         ir::PlayerRef::ModeChooser => Err(lowering.refuse(
             "PlayerRef",
             player,
@@ -1497,6 +1476,34 @@ fn acting_player_is_local_to_the_current_life_change() {
 
 /// The controller and the owner of the visited object of a loop, if `object`
 /// names it.
+fn is_damage_source(object: &ir::ObjectRef) -> bool {
+    matches!(object, ir::ObjectRef::Damage(ir::DamageSubject::Source))
+}
+
+/// The controller of the source of prevented damage, as the body receives it.
+fn dealer_controller(scope: &mut Scope) -> Register {
+    let source = *scope
+        .dealer
+        .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
+    query_player(
+        scope,
+        QueryKind::Controller,
+        Capability::ControllerQuery,
+        source,
+    )
+}
+
+fn mode_chooser(scope: &mut Scope) -> Register {
+    let out = scope.emitter.register(ValueType::Player);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push_prelude(Operation::Query {
+        out,
+        kind: QueryKind::ModeChooser,
+        inputs: vec![],
+    });
+    out
+}
+
 fn visited_player(scope: &Scope, object: &ir::ObjectRef) -> Option<(Register, Register)> {
     let ir::ObjectRef::Bound(id) = object else {
         return None;

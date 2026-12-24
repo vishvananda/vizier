@@ -36,7 +36,7 @@ use crate::state::{
 /// One act that the committed event completes.
 #[derive(Clone)]
 struct Act<'a> {
-    act: ObjectAct,
+    kind: ObjectAct,
     first: ObjectId,
     second: ObjectId,
     /// The first object as it was, if it left the battlefield with this act.
@@ -48,7 +48,7 @@ struct Act<'a> {
 impl Act<'_> {
     fn new(act: ObjectAct, first: ObjectId, second: ObjectId) -> Self {
         Self {
-            act,
+            kind: act,
             first,
             second,
             departed: None,
@@ -97,7 +97,7 @@ pub(super) fn collect(
             for ability in super::combat_trigger_definitions::current_instances(
                 query,
                 *source,
-                TriggerEventKind::ObjectAct(act.act),
+                TriggerEventKind::ObjectAct(act.kind),
                 &current.abilities,
             )? {
                 if !ability
@@ -122,7 +122,7 @@ pub(super) fn collect(
         let Some(controller) = characteristics.controller else {
             continue;
         };
-        let kind = TriggerEventKind::ObjectAct(act.act);
+        let kind = TriggerEventKind::ObjectAct(act.kind);
         for ability in characteristics
             .abilities
             .iter()

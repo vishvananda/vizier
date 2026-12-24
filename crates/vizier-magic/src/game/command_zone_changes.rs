@@ -105,20 +105,9 @@ pub(super) fn stage_zone_changes_with_attachment(
     // A cast under a grant with a count of uses takes one of them. The grant
     // is changed before the move, which replaces the card that it names (rule
     // 400.7) and so changes the effect itself.
-    let mut mutations = Vec::with_capacity(1 + removals.len());
-    if !transaction.state().effects().is_empty() {
-        for request in requests.iter().filter(|request| request.completed_cast) {
-            mutations.extend(super::super::play_grant::spend_staged_cast(
-                context.queries.query(transaction.state()),
-                request,
-            ));
-        }
-    }
-    super::super::event_body::exiles(
-        context.queries.query(transaction.state()),
-        &mut mutations,
-        &requests,
-    )?;
+    let query = context.queries.query(transaction.state());
+    let mut mutations = super::super::play_grant::spend_staged_casts(query, &requests);
+    super::super::event_body::exiles(query, &mut mutations, &requests)?;
     mutations.push(MagicEventKind::ZoneChanged(batch.clone()));
     mutations.extend(super::super::aura_entry::requested_attachments(
         transaction.state(),

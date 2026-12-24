@@ -346,6 +346,24 @@ pub(super) fn exiles(
     record(query, mutations, rules, &[])
 }
 
+/// As [`exiles`], for a batch that already holds its moves. A record names
+/// objects as they are before the batch, so the queue changes first.
+pub(super) fn exiles_first(
+    query: RulesQuery<'_>,
+    mut mutations: Vec<MagicEventKind>,
+    requests: &[ZoneChangeRequest],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    exiles(query, &mut mutations, requests)?;
+    if let Some(index) = mutations
+        .iter()
+        .position(|mutation| matches!(mutation, MagicEventKind::PendingTriggersChanged { .. }))
+    {
+        let queue = mutations.remove(index);
+        mutations.insert(0, queue);
+    }
+    Ok(mutations)
+}
+
 /// The rules that already changed the event in whose place the resolving body
 /// happens. A draw of the body is not changed by them again (rule 614.5).
 pub(super) fn applied_rules(query: RulesQuery<'_>) -> Vec<ObjectId> {

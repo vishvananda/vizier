@@ -67,9 +67,10 @@ pub(super) fn several(
             NodeCapability::Engine("no batch of this many coins"),
         ));
     }
-    let fixed = match count {
-        ir::Expr::Constant(value) => u16::try_from(*value).ok(),
-        _ => None,
+    let fixed = if let ir::Expr::Constant(value) = count {
+        u16::try_from(*value).ok()
+    } else {
+        None
     };
     if matches!(protocol, ir::CoinProtocol::Called) && fixed.is_none() {
         return Err(lowering.refuse(

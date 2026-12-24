@@ -142,13 +142,15 @@ fn every_order(
 const fn rank(change: CountChange) -> u8 {
     match change {
         CountChange::Each => 0,
-        CountChange::Plus(_) | CountChange::AlsoFixed(_) => 1,
+        // An entry rule adds its counters before any rule changes a number.
+        CountChange::Plus(_)
+        | CountChange::AlsoFixed(_)
+        | CountChange::SourcePower
+        | CountChange::SourceToughness => 1,
         CountChange::Also => 2,
         CountChange::Instead => 3,
         CountChange::Times(_) => 4,
         CountChange::Half => 5,
-        // An entry rule adds its counters before any rule changes a number.
-        CountChange::SourcePower | CountChange::SourceToughness => 1,
     }
 }
 

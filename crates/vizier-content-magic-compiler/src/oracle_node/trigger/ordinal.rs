@@ -35,6 +35,22 @@ fn first_attack(
     Ok(trigger)
 }
 
+/// "For the first time each turn": the first event of a turn, or the first
+/// targeting of each object.
+pub(super) fn first_each_turn(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    counted: &ir::EventSpec,
+) -> Lowered<NodeTrigger> {
+    if !matches!(counted, ir::EventSpec::BecomesTarget { .. }) {
+        return ordinal_value(lowering, event, counted, 1);
+    }
+    if super::super::event_becomes_target::first_friendly_target(event) {
+        return super::super::event_becomes_target::lower(lowering, event);
+    }
+    first_for_object(lowering, event, counted)
+}
+
 /// "For the first time each turn" of the events of one object: a placement of
 /// counters or a targeting, which the engine records for each object.
 pub(super) fn first_for_object(

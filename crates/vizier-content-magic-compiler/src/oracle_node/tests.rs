@@ -1089,28 +1089,24 @@ fn mana_choices_the_catalog_cannot_hold_are_refused() {
 /// are refused when their binding is not represented.
 #[test]
 fn triggers_the_frame_cannot_bind_are_refused() {
-    for (text, form, capability) in [
-        // A departure as a permanent phases out has no read of that moment
-        // (rule 603.10b).
-        (
-            "Whenever this creature phases out, if you control another non-Human creature, draw a card.",
-            "Condition::Compare",
-            NodeCapability::Engine("observer cannot test an intervening condition"),
-        ),
-    ] {
-        let audits = audit("Creature — Bird", text);
-        let refusals = audits
-            .iter()
-            .flat_map(|audit| &audit.refusals)
-            .gather::<Vec<_>>();
-        assert!(
-            refusals
-                .iter()
-                .any(|refusal| refusal.capability == capability
-                    && (form.is_empty() || refusal.form == form)),
-            "{text}: {refusals:?}"
-        );
-    }
+    // A departure as a permanent phases out has no read of that moment (rule
+    // 603.10b).
+    let audits = audit(
+        "Creature — Bird",
+        "Whenever this creature phases out, if you control another non-Human creature, draw a card.",
+    );
+    let refusals = audits
+        .iter()
+        .flat_map(|audit| &audit.refusals)
+        .gather::<Vec<_>>();
+    assert!(
+        refusals.iter().any(|refusal| {
+            refusal.form == "Condition::Compare"
+                && refusal.capability
+                    == NodeCapability::Engine("observer cannot test an intervening condition")
+        }),
+        "{refusals:?}"
+    );
 }
 
 /// An attack and a block each test the clause as they happen, and the ability

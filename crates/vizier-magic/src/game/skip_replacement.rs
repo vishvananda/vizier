@@ -370,8 +370,7 @@ pub(super) fn plan_draw_replacements(
             drew: turn_draw_step_player.is_none() && drew_in_draw_step(engine, instruction.player),
         };
         let mut kept = 0_i64;
-        let mut done = 0_i64;
-        for _ in 0..instruction.count {
+        for done in 1..=instruction.count {
             // The game has ended, so no later draw happens.
             if !win.is_empty() {
                 break;
@@ -513,7 +512,6 @@ pub(super) fn plan_draw_replacements(
             original_index = original_index
                 .checked_add(1)
                 .ok_or(EngineFault::DrawCountOverflow)?;
-            done += 1;
             // A body in place of the controller's own draw leaves the later
             // draws of the instruction to itself.
             if draw_body::defer(engine, &mut draw_steps[planned..], instruction.count - done) {
@@ -539,30 +537,7 @@ pub(super) fn plan_draw_replacements(
             plan.after.push(event);
         }
     }
-    if let Some(source) = selected_sources
-        .iter()
-        .find(|selection| is_attack_restriction_skip(engine, selection))
-        .copied()
-        && !attack_restriction_active(
-            engine,
-            engine.active_player().ok_or(EngineFault::DrawPlayer)?,
-        )
-    {
-        let effect = engine
-            .state
-            .effects()
-            .next_id_after_events(
-                plan.before
-                    .iter()
-                    .chain(&plan.middle)
-                    .chain(&plan.post_middle)
-                    .chain(&plan.after),
-                super::MAXIMUM_LIVE_ARENA_ENTRIES,
-            )
-            .map_err(|_| EngineFault::EffectIdentity)?;
-        plan.after
-            .push(attack_restriction_event(engine, source, effect)?);
-    }
+    restrict_skipping_attackers(engine, &selected_sources, &mut plan)?;
     Ok(DrawReplacementPlan::Complete(Box::new(plan)))
 }
 
@@ -1026,6 +1001,40 @@ fn pending_turn_draw_step(engine: &MagicEngine) -> bool {
         .in_flight
         .as_ref()
         .is_some_and(|in_flight| in_flight.subject == InFlightSubject::TurnBoundary)
+}
+
+/// An optional skip that restricts attacks creates its rule once each turn.
+fn restrict_skipping_attackers(
+    engine: &MagicEngine,
+    selected: &[&RuleReplacementSelection],
+    plan: &mut BoundaryPlan,
+) -> Result<(), EngineFault> {
+    let Some(source) = selected
+        .iter()
+        .find(|selection| is_attack_restriction_skip(engine, selection))
+        .copied()
+    else {
+        return Ok(());
+    };
+    let player = engine.active_player().ok_or(EngineFault::DrawPlayer)?;
+    if attack_restriction_active(engine, player) {
+        return Ok(());
+    }
+    let effect = engine
+        .state
+        .effects()
+        .next_id_after_events(
+            plan.before
+                .iter()
+                .chain(&plan.middle)
+                .chain(&plan.post_middle)
+                .chain(&plan.after),
+            super::MAXIMUM_LIVE_ARENA_ENTRIES,
+        )
+        .map_err(|_| EngineFault::EffectIdentity)?;
+    plan.after
+        .push(attack_restriction_event(engine, source, effect)?);
+    Ok(())
 }
 
 fn attack_restriction_event(

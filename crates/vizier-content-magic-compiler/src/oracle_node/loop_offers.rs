@@ -370,7 +370,7 @@ fn offered(
                 },
             ),
             Step::ShuffleAll(_) => {
-                super::player_loop::shuffle_hands_and_graveyards(scope, accepted)
+                super::player_loop::shuffle_hands_and_graveyards(scope, accepted);
             }
             Step::Own(instruction) | Step::Create(instruction) => {
                 let creates = matches!(step, Step::Create(_));

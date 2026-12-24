@@ -1829,7 +1829,8 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::EntersUntapped
         | crate::ProhibitedAct::EntersUntappedUnderOpponent
         | crate::ProhibitedAct::EntersUntappedUnderController
-        | crate::ProhibitedAct::EnterBattlefieldFrom(_) => predicate.is_some() || inputs.is_empty(),
+        | crate::ProhibitedAct::EnterBattlefieldFrom(_)
+        | crate::ProhibitedAct::BeTargeted(_) => predicate.is_some() || inputs.is_empty(),
         crate::ProhibitedAct::GainLife(_)
         | crate::ProhibitedAct::LoseGame(_)
         | crate::ProhibitedAct::WinGame(_)
@@ -1857,7 +1858,6 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
             predicate.is_some() == rule.reads_permanents()
                 && (predicate.is_some() || inputs.len() == usize::from(rule.reads_number()))
         }
-        crate::ProhibitedAct::BeTargeted(_) => predicate.is_some() || inputs.is_empty(),
         crate::ProhibitedAct::ReplaceCount => inputs.len() >= crate::CountRule::OPERANDS,
     };
     if !shape {

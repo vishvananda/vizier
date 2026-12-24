@@ -2329,18 +2329,26 @@ pub(super) fn described_entry(
     lowering: &mut Lowering,
     filter: &ir::ObjectFilter,
 ) -> Lowered<Program> {
-    let controlled = |part: &ir::ObjectFilter| match part {
-        ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
-            ir::PlayerRef::AbilityController,
-        )) => Some(vizier_rules::ProhibitedAct::EntersUntappedUnderOpponent),
-        ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)) => {
-            Some(vizier_rules::ProhibitedAct::EntersUntappedUnderController)
+    let controlled = |part: &ir::ObjectFilter| {
+        let ir::ObjectFilter::ControlledBy(players) = part else {
+            return None;
+        };
+        if matches!(
+            players,
+            ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+        ) {
+            return Some(vizier_rules::ProhibitedAct::EntersUntappedUnderOpponent);
         }
-        _ => None,
+        matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+        .then_some(vizier_rules::ProhibitedAct::EntersUntappedUnderController)
     };
-    let parts = match filter {
-        ir::ObjectFilter::AllOf(parts) => parts.as_slice(),
-        _ => std::slice::from_ref(filter),
+    let parts = if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(filter)
     };
     let mut act = vizier_rules::ProhibitedAct::EntersUntapped;
     let mut described = filter.clone();

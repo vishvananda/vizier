@@ -585,10 +585,7 @@ pub fn decode_reference_graph(
             .resolution_progress
             .map(value_choice::decode_progress)
             .transpose()?,
-        effect_copy_entry: message
-            .effect_copy_entry
-            .map(effect_copy_entry::decode)
-            .transpose()?,
+        effect_copy_entry: effect_copy_entry::decode_optional(message.effect_copy_entry)?,
         entry_selection: entry_selection::decode(message.entry_selection)?,
         caller_frames: caller_frames::decode(message.caller_frames)?,
         pending_object_choice: message

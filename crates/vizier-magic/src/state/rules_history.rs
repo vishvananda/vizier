@@ -52,7 +52,7 @@ impl Happening {
         match self {
             Self::Targeted => 1,
             Self::Tapped => 2,
-            Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0 as u32,
+            Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0,
         }
     }
 
@@ -64,7 +64,6 @@ impl Happening {
             2 => Some(Self::Tapped),
             _ => code
                 .checked_sub(FIRST_COUNTER_CODE)
-                .and_then(|kind| kind.try_into().ok())
                 .map(|kind| Self::CountersPut(super::CounterKindId(kind))),
         }
     }

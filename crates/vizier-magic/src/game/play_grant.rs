@@ -365,11 +365,23 @@ pub(super) fn spend(
         .collect()
 }
 
+/// The grants that the committed casts of `requests` use.
+pub(super) fn spend_staged_casts(
+    query: RulesQuery<'_>,
+    requests: &[crate::state::ZoneChangeRequest],
+) -> Vec<MagicEventKind> {
+    requests
+        .iter()
+        .filter(|request| request.completed_cast)
+        .flat_map(|request| spend_staged_cast(query, request))
+        .collect()
+}
+
 /// `spend` for a committed cast. A card in exile under a grant is cast by
 /// that grant at any cost. A card in a graveyard can have its own permission
 /// for another cost, so only a cast at the printed cost uses the grant. A
 /// copy uses none.
-pub(super) fn spend_staged_cast(
+fn spend_staged_cast(
     engine: RulesQuery<'_>,
     request: &crate::state::ZoneChangeRequest,
 ) -> Vec<MagicEventKind> {

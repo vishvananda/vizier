@@ -977,10 +977,9 @@ impl DecisionValue {
                 vizier_rules::ScalarChoiceKind::CreatureType
                     | vizier_rules::ScalarChoiceKind::CreatureTypeExceptWall
             ),
-            Self::Bool(_)
-            | Self::BasicLandType(_)
-            | Self::LandType(_)
-            | Self::CounterKind(_) => self.domain() == domain,
+            Self::Bool(_) | Self::BasicLandType(_) | Self::LandType(_) | Self::CounterKind(_) => {
+                self.domain() == domain
+            }
         }
     }
     /// The answer that an evaluation holds for a decision of this kind.

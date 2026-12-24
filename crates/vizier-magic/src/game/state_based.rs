@@ -361,13 +361,11 @@ pub(super) fn mutations_with_choices(
     } else {
         let batch = propose_zone_changes(state, &context, &requests)
             .map_err(|_| EngineFault::ZoneChange)?;
-        seen.clear();
-        seen.extend(
-            batch
-                .transitions
-                .iter()
-                .map(|transition| transition.old_object),
-        );
+        seen = batch
+            .transitions
+            .iter()
+            .map(|transition| transition.old_object)
+            .collect();
         Some(batch)
     };
     // The departure record retains both counts for rule 704.8. Only
@@ -380,26 +378,26 @@ pub(super) fn mutations_with_choices(
     }
     mutations.extend(departures.map(MagicEventKind::ZoneChanged));
     // Departures already remove attachments that touch their old occurrences.
-    mutations.extend(invalid_equipment.into_iter().filter(|event| {
-        let MagicEventKind::RelationRemoved { before, .. } = event else {
-            return true;
-        };
-        ![before.from, before.to].iter().any(|endpoint| {
-            matches!(endpoint, RelationEndpoint::Object(object) if seen.contains(object))
-        })
-    }));
+    mutations.extend(
+        invalid_equipment
+            .into_iter()
+            .filter(|event| !joined_departed(event, &seen)),
+    );
     mutations.extend(terminal);
-    super::event_body::exiles(queries.query(state), &mut mutations, &requests)?;
-    // A record names objects as they are before this batch, so the queue
-    // changes before the moves, which rebind it.
-    if let Some(index) = mutations
-        .iter()
-        .position(|mutation| matches!(mutation, MagicEventKind::PendingTriggersChanged { .. }))
-    {
-        let queue = mutations.remove(index);
-        mutations.insert(0, queue);
-    }
-    Ok(mutations)
+    Ok(super::event_body::exiles_first(
+        queries.query(state),
+        mutations,
+        &requests,
+    )?)
+}
+
+fn joined_departed(event: &MagicEventKind, departed: &BTreeSet<vizier_core::ObjectId>) -> bool {
+    let MagicEventKind::RelationRemoved { before, .. } = event else {
+        return false;
+    };
+    [before.from, before.to].iter().any(|endpoint| {
+        matches!(endpoint, RelationEndpoint::Object(object) if departed.contains(object))
+    })
 }
 
 /// Continue after preparatory actions found a stable state. The choice pass

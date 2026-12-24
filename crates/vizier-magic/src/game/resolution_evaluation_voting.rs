@@ -234,7 +234,6 @@ pub(super) fn step(
                 VoteChoice::Object(ObjectReference::Live(object)) => {
                     objects.push(ObjectReference::Live(*object));
                 }
-                VoteChoice::Object(ObjectReference::LastKnown(_)) => {}
                 VoteChoice::Color(color) => {
                     mask |= 1
                         << Color::ALL
@@ -243,7 +242,7 @@ pub(super) fn step(
                             .ok_or(EngineFault::InvalidInFlightChoices)?;
                 }
                 VoteChoice::Option(index) => mask |= 1 << index,
-                VoteChoice::Abstain => {}
+                VoteChoice::Object(ObjectReference::LastKnown(_)) | VoteChoice::Abstain => {}
             }
         }
         if retained.domain == VoteDomain::Objects {

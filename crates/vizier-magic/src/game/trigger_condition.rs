@@ -197,8 +197,6 @@ fn intervening_holds(
         return Ok(true);
     };
     match condition {
-        // A program condition is tested with the values of its event.
-        TriggerConditionDefinition::Program(_) => Ok(true),
         TriggerConditionDefinition::SourceHasNoCounter { counter } => Ok(
             super::source_counter_condition::holds(query, source, *counter),
         ),
@@ -252,7 +250,9 @@ fn intervening_holds(
                     .any(|d| d.kind == crate::state::RENOWNED_DESIGNATION)
             }))
         }
-        TriggerConditionDefinition::SourceChosenXAtLeast { .. }
+        // A program condition is tested with the values of its event.
+        TriggerConditionDefinition::Program(_)
+        | TriggerConditionDefinition::SourceChosenXAtLeast { .. }
         | TriggerConditionDefinition::SourceManaSpentAtLeast { .. }
         | TriggerConditionDefinition::SourceWasCast
         // Fixed when the spell was cast; checked at observation (603.4).
