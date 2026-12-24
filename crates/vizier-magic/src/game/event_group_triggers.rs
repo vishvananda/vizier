@@ -15,7 +15,7 @@ use vizier_core::EventSeq;
 
 use super::EngineFault;
 use super::triggers::ObservedTrigger;
-use crate::state::{GameInt, TypedValue};
+use crate::state::{GameInt, ObjectReference, TypedValue};
 
 /// One ability of one source in the change.
 struct Group {
@@ -40,7 +40,11 @@ pub(super) fn merge(triggers: &mut Vec<ObservedTrigger>, from: usize) -> Result<
             triggers.push(observed);
             continue;
         }
-        match groups.entry((observed.source.clone(), observed.ability.id)) {
+        match groups.entry((
+            observed.source.clone(),
+            observed.ability.id,
+            counted_permanent(&observed),
+        )) {
             Entry::Vacant(slot) => {
                 slot.insert(Group {
                     first: observed.caused_by,
@@ -66,26 +70,71 @@ pub(super) fn merge(triggers: &mut Vec<ObservedTrigger>, from: usize) -> Result<
     Ok(())
 }
 
-fn spans_events(observed: &ObservedTrigger) -> bool {
+/// The described permanent of a trigger on the counters of every kind, which
+/// has one trigger for each permanent (rule 603.2c).
+fn counted_permanent(observed: &ObservedTrigger) -> Option<ObjectReference> {
+    let grouped = observed
+        .ability
+        .trigger
+        .as_ref()
+        .is_some_and(|trigger| trigger.subject == TriggerSubject::SimultaneousMatching);
+    (any_counters(observed) && !grouped)
+        .then(|| {
+            observed.captured.iter().find_map(|value| {
+                if let TypedValue::Object(object) = value {
+                    Some(object.clone())
+                } else {
+                    None
+                }
+            })
+        })
+        .flatten()
+}
+
+fn any_counters(observed: &ObservedTrigger) -> bool {
     observed.ability.trigger.as_ref().is_some_and(|trigger| {
-        // A trigger on a result has one trigger for each die (rule 706).
-        trigger.event == TriggerEventKind::PlayerAction(PlayerAction::RollDie)
-            && !observed
-                .captured
-                .iter()
-                .any(|value| matches!(value, TypedValue::Integer(_)))
-            || trigger.subject == TriggerSubject::SimultaneousMatching
-                && (trigger.watches_counters()
-                    || trigger.event == TriggerEventKind::ZoneChange
-                        && trigger.to_zone == Some(AbilityZone::Battlefield)
-                    || trigger.event == TriggerEventKind::PlayerAction(PlayerAction::CreateToken))
+        trigger.event == TriggerEventKind::AnyCountersPlaced
+            || trigger.event == TriggerEventKind::AnyCountersRemoved
     })
+}
+
+fn spans_events(observed: &ObservedTrigger) -> bool {
+    // Counters of several kinds are several events of one change.
+    any_counters(observed)
+        || observed.ability.trigger.as_ref().is_some_and(|trigger| {
+            // A trigger on a result has one trigger for each die (rule 706).
+            trigger.event == TriggerEventKind::PlayerAction(PlayerAction::RollDie)
+                && !observed
+                    .captured
+                    .iter()
+                    .any(|value| matches!(value, TypedValue::Integer(_)))
+                || trigger.subject == TriggerSubject::SimultaneousMatching
+                    && (trigger.watches_counters()
+                        || trigger.event == TriggerEventKind::ZoneChange
+                            && trigger.to_zone == Some(AbilityZone::Battlefield)
+                        || trigger.event
+                            == TriggerEventKind::PlayerAction(PlayerAction::CreateToken))
+        })
 }
 
 /// Sum the amounts, or join the members.
 fn add(kept: &mut Vec<TypedValue>, values: &[TypedValue]) -> Result<(), EngineFault> {
     if let ([TypedValue::Integer(total)], [TypedValue::Integer(more)]) =
         (kept.as_mut_slice(), values)
+    {
+        *total = GameInt::new(total.get().saturating_add(more.get()));
+        return Ok(());
+    }
+    // The one permanent of a trigger is not a second member.
+    if kept.as_slice() == values && matches!(values, [TypedValue::Object(_)]) {
+        return Ok(());
+    }
+    // One permanent beside the count of its counters.
+    if let (
+        [TypedValue::Object(first), TypedValue::Integer(total)],
+        [TypedValue::Object(second), TypedValue::Integer(more)],
+    ) = (kept.as_mut_slice(), values)
+        && first == second
     {
         *total = GameInt::new(total.get().saturating_add(more.get()));
         return Ok(());

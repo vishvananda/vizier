@@ -674,6 +674,18 @@ impl Emitter {
         self.blocks.push(Vec::new());
     }
 
+    /// Take what the innermost block got after its first `held` operations.
+    pub(super) fn take_since(&mut self, held: usize) -> Vec<Operation> {
+        let block = self.blocks.last_mut().unwrap_or(&mut self.operations);
+        block.split_off(held)
+    }
+
+    /// Put back taken operations as they are.
+    pub(super) fn put_back(&mut self, operations: Vec<Operation>) {
+        let block = self.blocks.last_mut().unwrap_or(&mut self.operations);
+        block.extend(operations);
+    }
+
     /// What the innermost block holds so far.
     pub(super) fn current_block(&self) -> &[Operation] {
         self.blocks.last().unwrap_or(&self.operations)

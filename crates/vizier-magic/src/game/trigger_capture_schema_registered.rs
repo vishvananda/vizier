@@ -102,7 +102,9 @@ pub(super) fn valid(
         | TriggerEventKind::LastCounterRemoved(_)
         | TriggerEventKind::CounterRemoved(_)
         | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::DayNightChanged

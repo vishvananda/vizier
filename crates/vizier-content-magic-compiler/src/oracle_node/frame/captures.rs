@@ -1930,7 +1930,9 @@ fn bind_stack_capture(
 fn counts_a_counter_change(spec: &crate::TriggerSpec) -> bool {
     matches!(
         spec.event,
-        crate::TriggerEventKind::CountersPlaced(_) | crate::TriggerEventKind::CountersRemoved(_)
+        crate::TriggerEventKind::CountersPlaced(_)
+            | crate::TriggerEventKind::AnyCountersPlaced
+            | crate::TriggerEventKind::CountersRemoved(_)
     ) && spec.subject != crate::TriggerSubject::SimultaneousMatching
         && spec.additional_events.is_empty()
 }
@@ -2054,8 +2056,10 @@ fn unstored_amount(event: crate::TriggerEventKind) -> &'static str {
     if matches!(
         event,
         Event::CountersPlaced(_)
+            | Event::AnyCountersPlaced
             | Event::CounterPlaced(_)
             | Event::CountersRemoved(_)
+            | Event::AnyCountersRemoved
             | Event::CounterRemoved(_)
     ) {
         "number of counters of this change at its observer"

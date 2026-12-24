@@ -27,6 +27,12 @@ pub enum TriggerEventKind {
     /// One or more counters of this kind are removed: one trigger for each
     /// event (rule 603.2c).
     CountersRemoved(super::CounterKind),
+    /// One or more counters of any kinds are put on one permanent at once:
+    /// one trigger, whose count is all of them (rule 603.2c).
+    AnyCountersPlaced,
+    /// One or more counters of any kinds are removed from one permanent at
+    /// once.
+    AnyCountersRemoved,
     /// The card was revealed using its first-draw miracle permission.
     MiracleRevealed,
     /// One or more doors unlock and the Room becomes fully unlocked (CR 700.11).
@@ -345,6 +351,7 @@ impl TriggerEventKind {
                 self,
                 Self::PlayerAction(_)
                     | Self::CountersPlaced(_)
+                    | Self::AnyCountersPlaced
                     | Self::CounterPlaced(_)
                     | Self::PermanentTapped
             )
@@ -421,6 +428,8 @@ impl TriggerEventKind {
             Self::CountersPlaced(_) => 41,
             Self::CounterPlaced(_) => 42,
             Self::CounterRemoved(_) => 60,
+            Self::AnyCountersPlaced => 63,
+            Self::AnyCountersRemoved => 64,
             Self::CountersRemoved(_) => 61,
             Self::MiracleRevealed => 29,
             Self::RoomFullyUnlocked => 30,
@@ -1091,8 +1100,10 @@ impl TriggerDefinition {
         matches!(
             self.event,
             TriggerEventKind::CountersPlaced(_)
+                | TriggerEventKind::AnyCountersPlaced
                 | TriggerEventKind::CounterPlaced(_)
                 | TriggerEventKind::CountersRemoved(_)
+                | TriggerEventKind::AnyCountersRemoved
                 | TriggerEventKind::CounterRemoved(_)
         )
     }

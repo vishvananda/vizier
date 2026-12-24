@@ -175,3 +175,20 @@ fn a_search_of_this_turn_is_history() {
         "If an opponent searched their library this turn, you may pay {0} rather than pay this spell's mana cost.\nDraw a card.",
     );
 }
+
+/// Rule 603.2c: "one or more counters" counts every kind in one trigger.
+#[test]
+fn counters_of_every_kind_have_one_observer() {
+    for (type_line, text) in [
+        (
+            "Creature — Goblin",
+            "Whenever you put one or more counters on this creature, you gain 1 life.",
+        ),
+        (
+            "Enchantment",
+            "Whenever one or more counters are removed from a creature you control, draw a card.",
+        ),
+    ] {
+        admitted(type_line, text);
+    }
+}

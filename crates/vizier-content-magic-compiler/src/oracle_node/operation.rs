@@ -560,11 +560,16 @@ fn dispatch_operation(
             players,
             until,
         } => give_control(lowering, scope, operation, objects, players, until.as_ref()),
-        ir::Operation::PutCounters { placements } => lowering
-            .each("placements", placements, |lowering, placement| {
+        ir::Operation::PutCounters { placements } => {
+            let held = scope.emitter.current_block().len();
+            lowering.each("placements", placements, |lowering, placement| {
                 put_counters(lowering, scope, placement)
-            })
-            .map(drop),
+            })?;
+            if placements.len() > 1 {
+                super::together::join_placements(scope, held);
+            }
+            Ok(())
+        }
         ir::Operation::PutCountersCapped { .. } => put_counters_capped(lowering, scope, operation),
         ir::Operation::DoubleCounters { .. } => double_counters(lowering, scope, operation),
         ir::Operation::RemoveCounters { removals } => {

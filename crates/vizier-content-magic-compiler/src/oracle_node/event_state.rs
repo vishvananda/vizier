@@ -215,20 +215,25 @@ pub(super) fn counters_changed(
             )),
         },
     })?;
-    // Each kind is a change of its own.
-    let Some(kind) = kind else {
+    let watched = if let Some(kind) = kind {
+        let counter = super::super::vocabulary::counter_kind(lowering, kind)?;
+        match (removed, each) {
+            (false, false) => TriggerEventKind::CountersPlaced(counter),
+            (false, true) => TriggerEventKind::CounterPlaced(counter),
+            (true, false) => TriggerEventKind::CountersRemoved(counter),
+            (true, true) => TriggerEventKind::CounterRemoved(counter),
+        }
+    } else if each {
+        // One trigger for each counter has no one record of their kinds.
         return Err(lowering.refuse(
             TYPE,
             event,
-            NodeCapability::Engine("one record of the counters of every kind put at once"),
+            NodeCapability::Engine("one trigger for each counter of any kind"),
         ));
-    };
-    let counter = super::super::vocabulary::counter_kind(lowering, kind)?;
-    let watched = match (removed, each) {
-        (false, false) => TriggerEventKind::CountersPlaced(counter),
-        (false, true) => TriggerEventKind::CounterPlaced(counter),
-        (true, false) => TriggerEventKind::CountersRemoved(counter),
-        (true, true) => TriggerEventKind::CounterRemoved(counter),
+    } else if removed {
+        TriggerEventKind::AnyCountersRemoved
+    } else {
+        TriggerEventKind::AnyCountersPlaced
     };
     let source = matches!(objects, ir::ObjectFilter::SameObject(ir::ObjectRef::Source));
     // An exiled card observes the counters that leave it.

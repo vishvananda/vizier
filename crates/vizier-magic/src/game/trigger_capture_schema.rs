@@ -589,7 +589,9 @@ fn matches_event(
         }
         // One change of one permanent also keeps how many counters it was,
         // for a body that reads it.
-        TriggerEventKind::CountersPlaced(_) | TriggerEventKind::CountersRemoved(_)
+        TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
+        | TriggerEventKind::CountersRemoved(_)
             if trigger.subject != TriggerSubject::SimultaneousMatching
                 && matches!(values, [.., Integer(amount)] if amount.get() > 0) =>
         {
@@ -600,8 +602,10 @@ fn matches_event(
         | TriggerEventKind::Transforms
         | TriggerEventKind::Mutates
         | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::CounterRemoved(_)
             if trigger.described_subject().is_some() =>
         {
@@ -610,7 +614,9 @@ fn matches_event(
         TriggerEventKind::LastCounterRemoved(_)
         | TriggerEventKind::CounterRemoved(_)
         | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::ClassLevel(_)
         | TriggerEventKind::BecomesMonstrous

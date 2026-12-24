@@ -156,9 +156,11 @@ fn counter_placement_keeps_its_multiplicity() {
             crate::TriggerControllerScope::SourceController
         ))
     );
-    // Counters of two kinds are two changes.
+    // Counters of any kind have one event for each group of a change.
     let text = "Whenever one or more counters are put on this creature, draw a card.";
-    assert!(compile("Creature — Elf", text).is_err(), "{text}");
+    let card = compile("Creature — Elf", text).unwrap_or_else(|error| panic!("{error}"));
+    let trigger = card.abilities[0].spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.subject, TriggerSubject::Source, "{trigger:?}");
 }
 
 /// A group of other permanents is not the source, so it lowers through the

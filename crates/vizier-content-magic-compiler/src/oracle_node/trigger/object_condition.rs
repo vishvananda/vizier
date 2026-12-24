@@ -133,6 +133,7 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::PlayerAction(_)
         | TriggerEventKind::ObjectAct(_)
         | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::DayNightChanged
         | TriggerEventKind::TurnsFaceUp
@@ -146,6 +147,7 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::LastCounterRemoved(_)
         | TriggerEventKind::CounterRemoved(_)
         | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::AbilityActivated

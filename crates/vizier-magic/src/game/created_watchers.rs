@@ -191,7 +191,9 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         | TriggerEventKind::LastCounterRemoved(_)
         | TriggerEventKind::CounterRemoved(_)
         | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::RoomFullyUnlocked

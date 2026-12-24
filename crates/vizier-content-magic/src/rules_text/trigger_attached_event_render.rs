@@ -69,10 +69,12 @@ pub(super) fn render_attached_destroy(
                 && trigger.object_filter.is_none()
         }
         TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::LastCounterRemoved(_)
         | TriggerEventKind::CounterRemoved(_)
         | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::ZoneChange
         | TriggerEventKind::SpellCast
         | TriggerEventKind::AbilityActivated

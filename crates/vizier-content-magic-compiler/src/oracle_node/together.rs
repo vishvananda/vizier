@@ -42,6 +42,27 @@ pub(super) fn lower(
     Ok(())
 }
 
+/// "Put a +1/+1 counter and a lifelink counter on it" puts them all at once,
+/// which is one event to a trigger (rule 603.2c). The proposals that the
+/// instruction emitted after `held` form one batch. Work: those operations.
+pub(super) fn join_placements(scope: &mut Scope, held: usize) {
+    let block = flatten(scope.emitter.take_since(held));
+    let mut kind = None;
+    let several = block
+        .iter()
+        .filter(|operation| matches!(operation, Operation::ProposeEvent { .. }))
+        .count()
+        > 1;
+    if several && batches(&block, &mut kind) {
+        scope.emitter.put_back(vec![Operation::Simultaneous {
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+            operations: block,
+        }]);
+    } else {
+        scope.emitter.put_back(block);
+    }
+}
+
 /// The operations of the block, with those of each batch inside it in their
 /// place: one batch holds them all.
 fn flatten(block: Vec<Operation>) -> Vec<Operation> {

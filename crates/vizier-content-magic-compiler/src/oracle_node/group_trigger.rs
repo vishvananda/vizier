@@ -98,8 +98,10 @@ pub(super) fn is_described(spec: &TriggerSpec) -> bool {
                 | TriggerEventKind::Mutates
                 | TriggerEventKind::BecomesTarget
                 | TriggerEventKind::CountersPlaced(_)
+                | TriggerEventKind::AnyCountersPlaced
                 | TriggerEventKind::CounterPlaced(_)
                 | TriggerEventKind::CountersRemoved(_)
+                | TriggerEventKind::AnyCountersRemoved
                 | TriggerEventKind::CounterRemoved(_),
             TriggerSubject::Any
         ) | (

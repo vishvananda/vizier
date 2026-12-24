@@ -314,7 +314,9 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         | TriggerEventKind::LastCounterRemoved(_)
         | TriggerEventKind::CounterRemoved(_)
         | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::RoomFullyUnlocked
@@ -443,7 +445,9 @@ fn uncollected(event: TriggerEventKind) -> Option<&'static str> {
         | TriggerEventKind::LastCounterRemoved(_)
         | TriggerEventKind::CounterRemoved(_)
         | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::RoomFullyUnlocked

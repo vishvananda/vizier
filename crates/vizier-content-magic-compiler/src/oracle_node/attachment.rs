@@ -547,7 +547,9 @@ fn each_instance_collected(triggered: &super::frame::NodeTriggered) -> bool {
         | Event::LastCounterRemoved(_)
         | Event::CounterRemoved(_)
         | Event::CountersRemoved(_)
+        | Event::AnyCountersRemoved
         | Event::CountersPlaced(_)
+        | Event::AnyCountersPlaced
         | Event::CounterPlaced(_)
         | Event::RoomFullyUnlocked
         | Event::TurnsFaceUp

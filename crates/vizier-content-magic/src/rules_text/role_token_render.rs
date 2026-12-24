@@ -227,7 +227,9 @@ fn trigger_prefix(trigger: &crate::TriggerDefinition) -> Result<&'static str, Ru
         | Event::LastCounterRemoved(_)
         | Event::CounterRemoved(_)
         | Event::CountersRemoved(_)
+        | Event::AnyCountersRemoved
         | Event::CountersPlaced(_)
+        | Event::AnyCountersPlaced
         | Event::CounterPlaced(_)
         | Event::MiracleRevealed
         | Event::RoomFullyUnlocked

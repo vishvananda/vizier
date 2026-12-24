@@ -27,6 +27,7 @@ use crate::state::{
 };
 
 /// Counters of one kind that one object got or lost.
+#[derive(Clone, Copy)]
 pub(super) struct Placement {
     pub(super) object: ObjectId,
     pub(super) kind: CounterKindId,
@@ -127,7 +128,13 @@ pub(super) fn amount_input(
 
 /// The counter of a watched change, whether the ability triggers for each
 /// counter, and whether the change removes them.
-fn watched_change(event: TriggerEventKind) -> Option<(CounterKindId, bool, bool)> {
+fn watched_change(event: TriggerEventKind) -> Option<(Option<CounterKindId>, bool, bool)> {
+    if event == TriggerEventKind::AnyCountersPlaced {
+        return Some((None, false, false));
+    }
+    if event == TriggerEventKind::AnyCountersRemoved {
+        return Some((None, false, true));
+    }
     let (counter, each, removed) = if let TriggerEventKind::CountersPlaced(counter) = event {
         (counter, false, false)
     } else if let TriggerEventKind::CounterPlaced(counter) = event {
@@ -139,7 +146,24 @@ fn watched_change(event: TriggerEventKind) -> Option<(CounterKindId, bool, bool)
     } else {
         return None;
     };
-    Some((super::source_counter::kind_id(counter), each, removed))
+    Some((Some(super::source_counter::kind_id(counter)), each, removed))
+}
+
+/// The placements of one event as one for each object and direction, with the
+/// counters of every kind summed. Work: the placements squared, and one
+/// permanent gets few kinds.
+fn every_kind(placements: &[Placement]) -> Vec<Placement> {
+    let mut merged: Vec<Placement> = Vec::new();
+    for placement in placements {
+        match merged
+            .iter_mut()
+            .find(|kept| kept.object == placement.object && kept.removed == placement.removed)
+        {
+            Some(kept) => kept.count = kept.count.saturating_add(placement.count),
+            None => merged.push(*placement),
+        }
+    }
+    merged
 }
 
 /// Appends the observed triggers. `writes` receives the once-each-turn marks.
@@ -227,8 +251,17 @@ pub(super) fn collect(
             } else {
                 None
             };
-            for placement in placements.iter().filter(|placement| {
-                placement.kind == watched
+            // "One or more counters" counts every kind of one object as
+            // one placement.
+            let merged;
+            let candidates = if watched.is_some() {
+                &placements
+            } else {
+                merged = every_kind(&placements);
+                &merged
+            };
+            for placement in candidates.iter().filter(|placement| {
+                watched.is_none_or(|watched| placement.kind == watched)
                     && placement.removed == removed
                     && putter.is_none_or(|scope| put_by(query, scope, controller, placement))
                     && threshold.is_none_or(|total| {
