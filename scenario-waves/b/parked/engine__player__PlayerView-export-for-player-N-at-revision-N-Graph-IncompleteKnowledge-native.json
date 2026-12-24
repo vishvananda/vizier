@@ -1,41 +1,7 @@
 {
  "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
- "cards": 20,
+ "cards": 16,
  "rows": [
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "905889fb-a123-4f7a-afc6-b4c6ccac9105",
-   "name": "Feast of Worms",
-   "case": "set.CHK.feast-of-worms",
-   "task": "B125",
-   "kit": "B06",
-   "catalog_hash": "5d041fd8be95855377d0d0cbab2d38e6c8776981c52cabed6d7cc2ce06f2fdd4",
-   "boundary": "player",
-   "rule": "701.21a",
-   "note": "A legendary land of B is destroyed by Feast of Worms and B must choose which other land to sacrifice (two candidates). Native passes; player-view faults at that choice: PlayerView export for player 2 Graph(IncompleteKnowledge), ObjectGroupChoice kind LibrarySelection.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 2 at revision 6: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 4, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 4, generation: 2 }), kind: LibrarySelection, minimum: 1, maximum: 1, ordered: false, candidates: [En",
-   "check_sha": "971f1a514eba51e3",
-   "mtg_sha": "dfca6a1660e6e1d9",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "f42fa525-dd17-448a-b0c3-29b90db2e30e",
-   "name": "Secret Salvage",
-   "case": "set.AER.secret-salvage",
-   "task": "B162",
-   "kit": "B07",
-   "catalog_hash": "2e837402f79fa697e383ab49db71131b6b8bc751de35f6e472c803dc6c85dd47",
-   "boundary": "player",
-   "rule": "701.23a",
-   "note": "By 701.23a the caster searches the own library, takes both cards with the name of the exiled card, and the library is shuffled. The native boundary does this; the player-view boundary stops at the search choice with ENGINE FAULT: PlayerView export for player 1, Graph(IncompleteKnowledge).",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 3, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 3, generation: 2 }), kind: LibrarySelection, minimum: 0, maximum: 2, ordered: false, candidates: [En",
-   "check_sha": "a7c5e2ff92f2d9ca",
-   "mtg_sha": "60c5115b06765b45",
-   "state": "open"
-  },
   {
    "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
    "kind": "engine",
@@ -90,23 +56,6 @@
   {
    "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
    "kind": "engine",
-   "card": "810f2b50-59c7-490a-8e6a-00f982cd16a0",
-   "name": "Rise of Extus",
-   "case": "set.STX.rise-of-extus",
-   "task": "B469",
-   "kit": "B12",
-   "catalog_hash": "3c86ef2220bf42e8556733c769dc7a3957c661456ccd001ffa8a8a78c6b2023c",
-   "boundary": "player",
-   "rule": "701.48a",
-   "note": "Learn during resolution must ask the caster whether to reveal a Lesson or discard to draw. Native passes all facts; the player-view boundary stops at revision 3 with PlayerView export for player 1: Graph(IncompleteKnowledge), recipient graph missing continuation for a visible decision (ResolutionAbility ValueChoice true/false).",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 2, generation: 2 }), ValueChoice { candidates: [Bool(false), Bool(true)] }, [])); context: Some(\"recipient graph missing continuation for a visible decision\")",
-   "check_sha": "f2ebc8b6d99ae204",
-   "mtg_sha": "4bd74470f3bb5b24",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
    "card": "b3f3d55c-a3f6-441b-a380-60c0734dc514",
    "name": "Larval Scoutlander",
    "case": "set.EOE.larval-scoutlander-lander",
@@ -119,57 +68,6 @@
    "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 11: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 10, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 10, generation: 2 }), kind: LibrarySelection, minimum: 0, maximum: 2, ordered: false, candidates: ",
    "check_sha": "a5cdc6b58dd8ff83",
    "mtg_sha": "f3ef0d60e0abb7a0",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "da4cab2d-0068-440f-ba7c-f2d4e5fa976e",
-   "name": "Aleatory",
-   "case": "set.MIR.aleatory",
-   "task": "B585",
-   "kit": "B17",
-   "catalog_hash": "b100610ba022a42ae652fa3fd12a366bd08968cbadcd0ee87b70b38f4312a9a8",
-   "boundary": "player",
-   "rule": "705.2",
-   "note": "By 705.2 and 608.2c the flip is made on resolution and the game goes on for both players. Native play passes, but the player view export for player 1 stops with Graph(IncompleteKnowledge), recipient graph effects, when Aleatory resolves, after a won and after a lost flip.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 11: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph effects: IncompleteKnowledge\")",
-   "check_sha": "42d4a2fc1212560c",
-   "mtg_sha": "f325c0fb8fd10a95",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "da4cab2d-0068-440f-ba7c-f2d4e5fa976e",
-   "name": "Aleatory",
-   "case": "set.MIR.aleatory-lost",
-   "task": "B585",
-   "kit": "B17",
-   "catalog_hash": "b100610ba022a42ae652fa3fd12a366bd08968cbadcd0ee87b70b38f4312a9a8",
-   "boundary": "player",
-   "rule": "705.2",
-   "note": "By 705.2 and 608.2c the flip is made on resolution and the game goes on for both players. Native play passes, but the player view export for player 1 stops with Graph(IncompleteKnowledge), recipient graph effects, when Aleatory resolves, after a won and after a lost flip.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 11: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph effects: IncompleteKnowledge\")",
-   "check_sha": "73f3a24863c5655f",
-   "mtg_sha": "ce7bbac31d2ec208",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "da4cab2d-0068-440f-ba7c-f2d4e5fa976e",
-   "name": "Aleatory",
-   "case": "set.MIR.aleatory-draw",
-   "task": "B585",
-   "kit": "B17",
-   "catalog_hash": "b100610ba022a42ae652fa3fd12a366bd08968cbadcd0ee87b70b38f4312a9a8",
-   "boundary": "player",
-   "rule": "705.2",
-   "note": "By 705.2 and 608.2c the flip is made on resolution and the game goes on for both players. Native play passes, but the player view export for player 1 stops with Graph(IncompleteKnowledge), recipient graph effects, when Aleatory resolves, after a won and after a lost flip.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 11: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph effects: IncompleteKnowledge\")",
-   "check_sha": "372b74c88a982df0",
-   "mtg_sha": "9a40ceda3c7f4d94",
    "state": "open"
   },
   {
@@ -480,8 +378,8 @@
   }
  ],
  "smallest": {
-  "case": "set.CHK.feast-of-worms",
-  "mtg": "compliance = 5;\nid = \"set.CHK.feast-of-worms\";\ncase = \"Feast of Worms makes the controller sacrifice another land only when the destroyed land was legendary\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CHK\", \"Feast of Worms\"];\ncovers = [\"701.8a\", \"701.21a\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {green: 4, colorless: 6};\n  mana B = {};\n  card oracle \"905889fb-a123-4f7a-afc6-b4c6ccac9105\" as $first { owner = A; zone = hand; }\n  card oracle \"905889fb-a123-4f7a-afc6-b4c6ccac9105\" as $second { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a4580a1d-141e-449b-9018-e0258130634b\" as $legend { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $island { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $first targeting $plain;\n  A cast $second targeting $legend;\n  B choose for $second choice 0 = [$island];\n}\n",
-  "check": "legal;\n$plain.zone = B.graveyard;\n$legend.zone = B.graveyard;\n$island.zone = B.graveyard;\n$mountain.zone = battlefield;\n$mine.zone = battlefield;\n$first.zone = A.graveyard;\n$second.zone = A.graveyard;\n"
+  "case": "set.CMM.dwarven-hammer-paid",
+  "mtg": "compliance = 5;\nid = \"set.CMM.dwarven-hammer-paid\";\ncase = \"Paying 2 gives one Dwarf Berserker token that carries the Hammer\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CMM\", \"Dwarven Hammer\"];\ncovers = [\"603.6a\", \"118.12\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 4 };\n  mana B = {};\n  card oracle \"a6365f98-f652-492b-81de-5f8cd6fe0a1c\" as $h2 { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $h2;\n  A choose for $h2 choice 0 = 1;\n}\n",
+  "check": "legal;\n$h2.zone = battlefield;\n$created_token_1.power = 5;\n"
  }
 }

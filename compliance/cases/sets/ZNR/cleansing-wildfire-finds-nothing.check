@@ -1,0 +1,14 @@
+legal;
+$land.zone = B.graveyard;
+$kept.zone = battlefield;
+$nonbasic.zone = B.library;
+A.library.identity_epoch = 0;
+$drawn.zone = A.hand;
+$below.zone = A.library;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+$card.zone = A.graveyard;
+stack.objects = [];
+$lx.zone = B.library;
+$ly.zone = B.library;
+B.library.identity_epoch = 1;

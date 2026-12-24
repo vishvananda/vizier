@@ -1,0 +1,14 @@
+legal;
+$card.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$mine.zone = battlefield;
+$b_basic.zone = battlefield;
+$b_basic.controller = B;
+$a_non.zone = A.library;
+$b_other.zone = B.library;
+B.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];
+$lx.zone = A.library;
+$ly.zone = A.library;
+A.library.identity_epoch = 1;

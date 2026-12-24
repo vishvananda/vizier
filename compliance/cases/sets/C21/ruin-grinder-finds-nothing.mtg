@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C21.ruin-grinder-finds-nothing";
+case = "The search of Ruin Grinder finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Ruin Grinder"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "8d0445ef-370b-4f4f-8975-a40cb02c031e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lx; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_other; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

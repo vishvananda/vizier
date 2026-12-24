@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.GRN.invert-finds-nothing";
+case = "The search of Invert // Invent finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Invert // Invent"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "9a378964-2c04-4d60-a905-c819d37ed4c3" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

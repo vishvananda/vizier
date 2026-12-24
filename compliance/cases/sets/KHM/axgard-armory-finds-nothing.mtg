@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KHM.axgard-armory-finds-nothing";
+case = "The search of Axgard Armory finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Axgard Armory"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "bce30fd0-ed1e-495d-9149-6a4c81c45c7b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $lx; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

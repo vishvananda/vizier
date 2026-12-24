@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C20.karametra-god-of-harvests-other-devotion";
+case = "Red mana symbols do not count for the devotion of Karametra to green and white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Karametra, God of Harvests"];
+covers = ["700.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "984e763c-5a83-4231-8ec4-1be76846479a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ee14128-3bec-4b65-8ee4-619337d4ed45" as $leather { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8ad4f2fe-6d98-4279-a331-3817d40ae46d" as $assault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $assault;
+}

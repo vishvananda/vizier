@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J22.rampaging-growth-finds-nothing";
+case = "The search of Rampaging Growth finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Rampaging Growth"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "acd81d2c-e438-44db-86eb-32fc9cb3fd8f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ly; }
+}
+
+actions {
+  A cast $card;
+}

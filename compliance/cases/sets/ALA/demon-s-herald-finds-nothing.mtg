@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ALA.demon-s-herald-finds-nothing";
+case = "The search of Demon's Herald finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Demon's Herald"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9f4e4d6e-bb1d-41d6-9184-3cac45197285" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $blue { owner = A; controller = A; zone = battlefield; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $black { owner = A; controller = A; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $red { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $theirs { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lx; card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $blue; sacrifice = $black; sacrifice = $red; };
+}

@@ -1,24 +1,7 @@
 {
  "key": "engine/both/chosen-X-is-not-payable-for-this-spell",
- "cards": 2,
+ "cards": 1,
  "rows": [
-  {
-   "key": "engine/both/chosen-X-is-not-payable-for-this-spell",
-   "kind": "engine",
-   "card": "b6d61d96-a56a-4f4c-a196-05e03fe16ed2",
-   "name": "Torch Breath",
-   "case": "set.SNC.torch-breath-blue",
-   "task": "B261",
-   "kit": "B08",
-   "catalog_hash": "3615ab0f6cf95f08edd06a36dd2ef761aac8555695c5443a2382b79b93523e19",
-   "boundary": "both",
-   "rule": "601.2f",
-   "note": "X=3 on a blue creature costs {1}{R} (601.2b announce X, 601.2c targets, 601.2f reduction by 2), and the cast must be legal with that mana; the engine refuses with 'chosen X is not payable for this spell', so it checks X without the target discount.",
-   "observed": "native: expected legal; adapter returned category 1; chosen X is not payable for this spell\nplayer-view: expected legal; adapter returned category 1; chosen X is not payable for this spell",
-   "check_sha": "3ad904ab0a55ad6b",
-   "mtg_sha": "dbc27ac1cfbf00be",
-   "state": "open"
-  },
   {
    "key": "engine/both/chosen-X-is-not-payable-for-this-spell",
    "kind": "engine",
@@ -38,8 +21,8 @@
   }
  ],
  "smallest": {
-  "case": "set.SNC.torch-breath-blue",
-  "mtg": "compliance = 5;\nid = \"set.SNC.torch-breath-blue\";\ncase = \"Torch Breath with X three and two mana is castable only on a blue permanent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SNC\", \"Torch Breath\"];\ncovers = [\"601.2f\", \"601.2h\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"b6d61d96-a56a-4f4c-a196-05e03fe16ed2\" as $t1 { owner = A; zone = hand; }\n  card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $thop { owner = A; zone = hand; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"2764741c-1f3e-459a-a487-54cbac2c84a6\" as $anc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $thop;\n  A cast $t1 choosing { target_group 1 = [$crab]; variable x = 3; };\n}\n",
-  "check": "legal;\n$crab.damage = 3;\n$t1.zone = A.graveyard;\nA.mana[0].amount = absent;\n"
+  "case": "set.MSH.the-scarlet-witch-x",
+  "mtg": "compliance = 5;\nid = \"set.MSH.the-scarlet-witch-x\";\ncase = \"A sorcery with X of mana value 4 on the stack costs three less\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MSH\", \"The Scarlet Witch\"];\ncovers = [\"601.2f\", \"202.3e\", \"107.3a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1 };\n  mana B = {};\n  card oracle \"d8ae8c38-501e-44ea-9faf-cf9d11ba6616\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 1}; }\n  card oracle \"9a40614b-50a3-422c-849e-53c8b7d3d204\" as $quake { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $quake choosing { variable x = 3; };\n}\n",
+  "check": "legal;\nB.life = 17;\n$card.damage = 3;\nA.mana[0].amount = absent;\n"
  }
 }

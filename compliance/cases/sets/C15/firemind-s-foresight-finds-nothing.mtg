@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C15.firemind-s-foresight-finds-nothing";
+case = "The search of Firemind's Foresight finds nothing in a library without a card that fits its text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Firemind's Foresight"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "bf5765e0-def0-4ddf-9cd7-083feae71660" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $lx; card oracle "e9db79fd-a5b6-4d59-9176-e713e2e9c708" as $ly;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast $card;
+}
