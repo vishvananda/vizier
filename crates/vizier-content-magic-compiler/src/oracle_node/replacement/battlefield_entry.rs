@@ -42,6 +42,9 @@ pub(super) fn lower(
     objects: &ir::ObjectFilter,
     body: &ir::Program,
 ) -> Lowered<NodeAbility> {
+    if let Some(rule) = super::count::entry(lowering, objects, body) {
+        return rule;
+    }
     // A filter that the closed restrictions do not hold is a prohibition
     // over the shared predicate.
     let taps = matches!(

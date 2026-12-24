@@ -34,3 +34,18 @@ fn a_banned_keyword_holds_its_loss() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+/// Rules 614.1c and 614.12: an entry rule adds counters to the permanents
+/// that it describes. A counted number stays refused.
+#[test]
+fn an_entry_rule_adds_counters_to_described_permanents() {
+    for text in [
+        "Each other creature you control enters with an additional +1/+1 counter on it.",
+        "Each other non-Human creature you control enters with an additional +1/+1 counter on it.",
+        "Each other creature you control enters with a number of additional +1/+1 counters on it equal to this creature's toughness.",
+    ] {
+        assert_eq!(refusals("Creature — Elf", text), Vec::<String>::new(), "{text}");
+    }
+    let counted = "Each other creature you control enters with an additional +1/+1 counter on it for each opponent who lost life this turn.";
+    assert!(!refusals("Creature — Elf", counted).is_empty());
+}

@@ -12,6 +12,9 @@
 pub enum CountEvent {
     Counters,
     Tokens,
+    /// The entry of a described permanent, which then enters with more
+    /// counters of one kind (rules 122.6a and 614.1c).
+    Entry,
 }
 
 /// What the event becomes. A token of the rule is one that the ability of the
@@ -33,6 +36,10 @@ pub enum CountChange {
     Instead,
     /// In place of each token, one of each of the rule's tokens.
     Each,
+    /// Entry: as many counters as the power of the rule's source.
+    SourcePower,
+    /// Entry: as many counters as the toughness of the rule's source.
+    SourceToughness,
 }
 
 /// The players of a rule, seen from its controller.
@@ -99,10 +106,13 @@ impl CountRule {
             CountChange::AlsoFixed(amount) => (5, amount),
             CountChange::Instead => (6, 0),
             CountChange::Each => (7, 0),
+            CountChange::SourcePower => (8, 0),
+            CountChange::SourceToughness => (9, 0),
         };
         let event = match self.event {
             CountEvent::Counters => 1,
             CountEvent::Tokens => 2,
+            CountEvent::Entry => 3,
         };
         [
             event * 16 + change,
@@ -125,6 +135,7 @@ impl CountRule {
         let event = match head / 16 {
             1 => CountEvent::Counters,
             2 => CountEvent::Tokens,
+            3 => CountEvent::Entry,
             _ => return None,
         };
         let amount = u32::try_from(amount)
@@ -138,6 +149,8 @@ impl CountRule {
             (5, 1..) => CountChange::AlsoFixed(amount),
             (6, 0) => CountChange::Instead,
             (7, 0) => CountChange::Each,
+            (8, 0) => CountChange::SourcePower,
+            (9, 0) => CountChange::SourceToughness,
             _ => return None,
         };
         let rule = Self {
@@ -173,10 +186,23 @@ impl CountRule {
                 ) && (self.permanents || self.players.is_some())
             }
             CountEvent::Tokens => {
-                self.change != CountChange::Half
-                    && self.players.is_none()
+                !matches!(
+                    self.change,
+                    CountChange::Half | CountChange::SourcePower | CountChange::SourceToughness
+                ) && self.players.is_none()
                     && !self.permanents
                     && self.counter.is_none()
+            }
+            CountEvent::Entry => {
+                matches!(
+                    self.change,
+                    CountChange::Plus(_)
+                        | CountChange::SourcePower
+                        | CountChange::SourceToughness
+                ) && self.permanents
+                    && self.players.is_none()
+                    && self.counter.is_some()
+                    && !self.effect_only
             }
         }
     }
@@ -189,7 +215,11 @@ impl CountRule {
             | CountChange::AlsoFixed(_)
             | CountChange::Instead
             | CountChange::Each => true,
-            CountChange::Times(_) | CountChange::Plus(_) | CountChange::Half => false,
+            CountChange::Times(_)
+            | CountChange::Plus(_)
+            | CountChange::Half
+            | CountChange::SourcePower
+            | CountChange::SourceToughness => false,
         }
     }
 }

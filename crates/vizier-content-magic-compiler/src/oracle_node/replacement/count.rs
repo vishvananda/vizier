@@ -14,6 +14,7 @@ use vizier_rules::{
 
 use super::{Lowered, Lowering, NodeAbility, NodeCapability, modification};
 use crate::TokenSpec;
+use crate::gather::Gather as _;
 use crate::oracle_node::bindings::{Scope, SourceBinding};
 use crate::oracle_node::filter::{self, Input, Reads};
 use crate::oracle_node::{NodeStatic, frame::NodeBody, tokens, vocabulary};
@@ -34,6 +35,119 @@ pub(super) fn lower(
     };
     let rule = lowering.field("event", |lowering| stated(lowering, event, change))?;
     Ok(program(rule))
+}
+
+/// "Each other creature you control enters with an additional +1/+1 counter
+/// on it" (rules 614.1c and 614.12). `None` is another body.
+///
+/// The source is on the battlefield before the rule applies (rule 614.12),
+/// so no entering permanent is the source and "other" leaves out nothing.
+pub(super) fn entry(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+    body: &ir::Program,
+) -> Option<Lowered<NodeAbility>> {
+    let [instruction] = body.instructions.as_slice() else {
+        return None;
+    };
+    let ir::EventChange::AddCounters { kind, amount } = modification(instruction)? else {
+        return None;
+    };
+    Some(entry_rule(lowering, objects, kind, amount))
+}
+
+fn entry_rule(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+    kind: &oracle_ir::counter::CounterKind,
+    amount: &ir::Expr,
+) -> Lowered<NodeAbility> {
+    let change = lowering.field("body", |lowering| {
+        entry_number(amount).ok_or_else(|| {
+            lowering.refuse(
+                "Expr",
+                amount,
+                NodeCapability::Engine("this number of counters of an entry rule"),
+            )
+        })
+    });
+    let counter = lowering.field("body", |lowering| {
+        vocabulary::counter_kind(lowering, kind).map(vizier_rules::CounterKind::runtime_tag)
+    });
+    let mut scope = Scope::default();
+    let described = lowering.field("event", |lowering| {
+        let others = others(objects);
+        described(lowering, &mut scope, &others)
+    });
+    let (change, counter, (predicate, inputs)) = (change?, counter?, described?);
+    Ok(program(Stated {
+        rule: CountRule {
+            event: CountEvent::Entry,
+            change,
+            effect_only: false,
+            by: CountPlayers::Any,
+            players: None,
+            permanents: true,
+            counter: Some(counter),
+        },
+        scope,
+        predicate,
+        inputs,
+        tokens: Vec::new(),
+    }))
+}
+
+/// The filter without "other than the source".
+fn others(filter: &ir::ObjectFilter) -> ir::ObjectFilter {
+    let not_source = |part: &ir::ObjectFilter| {
+        matches!(part, ir::ObjectFilter::Not(inner)
+            if matches!(
+                inner.as_ref(),
+                ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
+            ))
+    };
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        let mut rest: Vec<ir::ObjectFilter> = parts
+            .iter()
+            .filter(|part| !not_source(part))
+            .cloned()
+            .gather();
+        return match (rest.len(), rest.pop()) {
+            (0, Some(only)) => only,
+            (_, Some(last)) => {
+                rest.push(last);
+                ir::ObjectFilter::AllOf(rest)
+            }
+            (_, None) => ir::ObjectFilter::Any,
+        };
+    }
+    if not_source(filter) {
+        return ir::ObjectFilter::Any;
+    }
+    filter.clone()
+}
+
+fn entry_number(amount: &ir::Expr) -> Option<CountChange> {
+    if let ir::Expr::Constant(value) = amount {
+        return u32::try_from(*value)
+            .ok()
+            .filter(|value| (1..=MAXIMUM_COUNT_RULE_AMOUNT).contains(value))
+            .map(CountChange::Plus);
+    }
+    if let ir::Expr::ObjectProperty {
+        object: ir::ObjectRef::Source,
+        property,
+        information: ir::Information::CurrentOrLastKnown,
+    } = amount
+    {
+        if matches!(property, ir::Property::Power) {
+            return Some(CountChange::SourcePower);
+        }
+        if matches!(property, ir::Property::Toughness) {
+            return Some(CountChange::SourceToughness);
+        }
+    }
+    None
 }
 
 /// A rule with the parts that its program states.

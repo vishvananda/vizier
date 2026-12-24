@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.filters34.entry_counter_tokens";
+case = "Each token that is created enters with its own counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["614.12", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 3, white: 2 };
+  card oracle "6761b077-7a89-42c9-93ab-675fe4231564" as $renata { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $alarm;
+}

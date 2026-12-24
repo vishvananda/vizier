@@ -146,6 +146,8 @@ const fn rank(change: CountChange) -> u8 {
         CountChange::Instead => 3,
         CountChange::Times(_) => 4,
         CountChange::Half => 5,
+        // An entry rule adds its counters before any rule changes a number.
+        CountChange::SourcePower | CountChange::SourceToughness => 1,
     }
 }
 
@@ -161,6 +163,8 @@ fn changed(amount: i64, change: CountChange) -> Result<i64, EngineFault> {
         | CountChange::AlsoFixed(_)
         | CountChange::Instead
         | CountChange::Each => Some(amount),
+        // Gathering replaces these by the number that they read.
+        CountChange::SourcePower | CountChange::SourceToughness => None,
     }
     .ok_or(EngineFault::ProgramEvaluation)
 }
@@ -180,6 +184,90 @@ fn stands(
         }
         (CountPlayers::You | CountPlayers::Opponents | CountPlayers::Team, None) => false,
     }
+}
+
+/// The change with the number of the source that it reads. A negative number
+/// adds nothing (rule 107.1b).
+fn stated_change(
+    query: RulesQuery<'_>,
+    source: ObjectId,
+    change: CountChange,
+) -> Result<CountChange, EngineFault> {
+    let toughness = match change {
+        CountChange::SourcePower => false,
+        CountChange::SourceToughness => true,
+        CountChange::Times(_)
+        | CountChange::Plus(_)
+        | CountChange::Half
+        | CountChange::Also
+        | CountChange::AlsoFixed(_)
+        | CountChange::Instead
+        | CountChange::Each => return Ok(change),
+    };
+    let current = query
+        .current_characteristics(source)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let number = if toughness {
+        current.toughness
+    } else {
+        current.power
+    };
+    let number = number.map_or(0, |number| number.get().max(0));
+    Ok(CountChange::Plus(
+        u32::try_from(number).map_err(|_| EngineFault::ProgramEvaluation)?,
+    ))
+}
+
+/// The counters that entry rules add to a permanent that enters. Each rule
+/// previews the permanent once.
+fn entry_additions(
+    rules: &CountRules,
+    query: RulesQuery<'_>,
+    object: &mut ObjectState,
+    controller: PlayerId,
+) -> Result<(), EngineFault> {
+    let mut added = Vec::new();
+    for rule in &rules.rules {
+        let (CountEvent::Entry, Some(kind), CountChange::Plus(number)) =
+            (rule.event, rule.counter, rule.change)
+        else {
+            continue;
+        };
+        if number == 0 || !stands(query, rule.by, rule.controller, Some(controller)) {
+            continue;
+        }
+        let gets = query.with_prospective_created_permanent(object, |preview, id| {
+            Ok(satisfies(preview, rule, id)?
+                && super::forbidden_change::can_receive(preview, id, kind))
+        })?;
+        if gets {
+            added.push((kind, number));
+        }
+    }
+    for (kind, number) in added {
+        let held = object.counters.get(&kind).map_or(0, |held| held.get());
+        let held = held
+            .checked_add(i64::from(number))
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        object.counters.insert(kind, GameInt::from(held));
+    }
+    Ok(())
+}
+
+/// Whether the event brings a permanent to the battlefield.
+fn enters(event: &MagicEventKind) -> bool {
+    let permanent = |object: &ObjectState| matches!(object.role, ObjectRole::Permanent(_));
+    if let MagicEventKind::ObjectCreated { object, .. } = event {
+        return permanent(object);
+    }
+    if let MagicEventKind::ZoneChanged(batch) = event {
+        return batch
+            .transitions
+            .iter()
+            .flat_map(|transition| &transition.successors)
+            .any(|successor| permanent(&successor.object));
+    }
+    false
 }
 
 /// Whether the permanent that `object` names satisfies the predicate of a rule.
@@ -250,11 +338,12 @@ impl CountRules {
                         .ok_or(EngineFault::AbilityDefinition)
                 })
                 .transpose()?;
+            let change = stated_change(query, restriction.source, body.rule.change)?;
             rules.push(Applicable {
                 source: restriction.source,
                 controller,
                 event: body.rule.event,
-                change: body.rule.change,
+                change,
                 effect_only: body.rule.effect_only,
                 by: body.rule.by,
                 players: body.rule.players,
@@ -447,6 +536,10 @@ fn apply_token_rule(
             extend(batches);
             batches.extend(added(total));
         }
+        // A token rule reads no number of its source.
+        CountChange::SourcePower | CountChange::SourceToughness => {
+            return Err(EngineFault::AbilityDefinition);
+        }
     }
     Ok(())
 }
@@ -463,6 +556,7 @@ pub(in crate::game) fn entry_counters(
         return Ok(());
     };
     let controller = permanent.base_controller;
+    entry_additions(rules, query, object, controller)?;
     let mut changes = Vec::new();
     for (kind, amount) in &object.counters {
         let placement = Placement {
@@ -540,7 +634,7 @@ impl Staging {
             event,
             MagicEventKind::ZoneChanged(_) | MagicEventKind::ObjectCreated { .. }
         );
-        if !counts(event) {
+        if !counts(event) && !enters(event) {
             if brings {
                 self.rules = None;
             }
@@ -886,7 +980,10 @@ struct Question {
 const fn choice_of(change: CountChange) -> ReplacementChoiceKind {
     match change {
         CountChange::Times(_) => ReplacementChoiceKind::CountMultiplied,
-        CountChange::Plus(_) | CountChange::AlsoFixed(_) => ReplacementChoiceKind::CountIncreased,
+        CountChange::Plus(_)
+        | CountChange::AlsoFixed(_)
+        | CountChange::SourcePower
+        | CountChange::SourceToughness => ReplacementChoiceKind::CountIncreased,
         CountChange::Half => ReplacementChoiceKind::CountHalved,
         CountChange::Also | CountChange::Instead | CountChange::Each => {
             ReplacementChoiceKind::CountOfTokens
