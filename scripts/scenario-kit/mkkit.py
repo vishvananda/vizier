@@ -37,7 +37,7 @@ if HOST.get("tmp"):
 SOURCES = Path(os.path.expanduser(HOST["sources"])) if HOST.get("sources") else MAIN / "target/oracle-batches/grammar-0250/ordinary-sources.jsonl"
 GIVES = {r"\bsuspected\b": r"\b[Ss]uspect\b", r"\bfreerunning\b": r"(?m)^Freerunning", r"\bgoaded\b": r"\b[Gg]oad\b", r"\bmonstrous\b": r"\b[Mm]onstrosity",
          r"\brenowned\b": r"(?m)^Renown", r"\bexerted\b": r"\bexert this", r"turned face up": r"(?m)^(?:Morph|Megamorph|Disguise)\b", r"\bforetold\b": r"(?m)^Foretell",
-         r"\bplotted\b": r"(?m)^Plot\b", r"\bsaddled\b": r"(?m)^Saddle\b", r"\bexplores\b": r"\bexplores\b"}    # a word that a card asks for: what a card that gives it prints
+         r"\bplotted\b": r"(?m)^Plot\b", r"\bsaddled\b": r"(?m)^Saddle\b", r"\bexplores\b": r"\bexplores\b", r"\bspell was warped\b": r"(?m)^Warp\b"}    # a word that a card asks for: what a card that gives it prints
 CANTRIP = Path(os.path.expanduser(HOST.get("cantrip") or "/nonexistent"))
 TOOL = ("scn", "twin.py", "engine.py", "lint.py", "test_scn.py")
 HELPERS = 400

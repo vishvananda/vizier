@@ -114,7 +114,7 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
   the resolution does not need them.
 - An `attack` that stands after passes that ended in an earlier step (upkeep, draw step) first moves the game on to the declare attackers step of that turn; triggers of the steps in between happen.
 - An `attack` without `hold` runs on through the damage to the postcombat main phase, also if more actions follow.
-- `battlefield.objects` and `A.library.objects` are lists of all objects there. For the battlefield the order does not matter. For `library.objects` (from the bottom to the top) and `stack.objects` the **order is part of the fact**: derive it.
+- `battlefield.objects` and `A.library.objects` are lists of all objects there. For the battlefield the order does not matter. For `library.objects` and `stack.objects` (both from the bottom to the top) the **order is part of the fact**: derive it.
 - A mana ability does not use the stack: `activate` of a land in combat changes nothing but the mana, and the script stays in the same step.
 - Automatic payment also uses **convoke**: untapped creatures are tapped when the mana does not suffice, without a line in the script.
 - Automatic payment takes declared colorless mana for a generic cost first. It may also use a mana ability that removes counters or sacrifices something.
@@ -160,7 +160,7 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - Equal triggers in `ordered [1, 2]`: the script does not say which number belongs to which object. Do not guess: write in your verdict that both ways are right.
 - Because `choice 0 = 1` takes the first one in the alphabet of the names **with the dollar sign** (`$a_drake` before `$b_small`, whatever the cards are called), an unfit card proves a limit of a search or a choice only when its name comes before the name of the found card; if none does, the limit has no proof.
 - "Its owner puts it on their choice of the top or bottom of their library": `choice 0 = true` is the top, `= false` the bottom.
-- Two piles: the first line lists one pile. `false` takes the listed pile, `true` takes the other one.
+- Two piles: the first line lists one pile. `false` takes the listed pile, `true` takes the other one. On some cards the answer is a number instead: `1` is the listed pile, `2` the other one.
 - "The rest on the bottom in any order" is one line `ordered [...]`, or it is answered card by card, without a line for the last card. If exactly one card goes to the hand (Anticipate), the first card named is
   the lowest card of the library. In the general form (several cards, or a computed number) the first card named is the highest of them. A computed number ("the top X cards") is always the general form, also when
   only one card goes to the hand. So is every look that can end in more than one way: with "instead", with "you may reveal", or when no card goes to the hand. There one single card left for the bottom can have
@@ -181,7 +181,8 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - `payment activate_special $x` takes the mana ability that the last spell gave to the player (Channel: pay 1 life, add {C}).
 - `activate $x ability printed 1` on a manifested card turns it face up. An activation in combat without `hold` runs on to the postcombat main phase.
 - Another defending player without a `block` line blocks nothing.
-- Learn asks first about the discard, then about the Lesson: `false`, `true`, then the card.
+- Learn asks first about the Lesson card outside the game, then about the discard. `true` and a `component "Name"` take the Lesson; `false`, `true` and a card of the hand discard that card.
+- `$x.supertypes` is a list: `["Legendary"]`, `["Basic", "Snow"]`, `[]` for none. "Add three mana in any combination of colors", all of one color, is one entry with 3.
 - Surveil: `ordered [$x]`, or one `choose` line for each card, names the cards that go to the **graveyard**; the others stay on top.
 - "Venture into the dungeon" with a new dungeon enters its first room: Tomb of Annihilation: each player loses 1 life; Lost Mine of Phandelver: scry 1; Dungeon of the Mad Mage: you gain 1 life; Undercity (the initiative): search for a basic land card.
 - Riot and "you may": `choice 0 = 1` is the counter, `choice 0 = 0` is haste; for "you may draw a card" 1 is yes and 0 is no. `true` and `false` mean yes and no.
@@ -218,6 +219,10 @@ output of the tool.
 - A `cast` without `hold` whose cast trigger asks for a choice stops there. The passes after that `choose` resolve what still waits on the stack (the trigger or the spell); they do not
   leave the step.
 - `choice 0 = division [$a: 1, $b: 1];` divides counters or damage: one for `$a`, one for `$b`.
+- "Pay any amount of {E}", "pay any amount of life", "remove up to N counters": the number is a place in the list of amounts, which starts with zero: `choice 0 = 1` is none, `choice 0 = 3` is two. Only an amount of life without a list (*Necrodominance*) is the number itself: `choice 0 = 4` pays 4 life.
+- Lifelink counts for all damage of its source, also for damage by a triggered or activated ability (702.15b).
+- `mode_group 1 = [mode 701600]` casts the spell for the first cost that **another permanent** offers ("you may pay {0} rather than pay the mana cost for a spell you cast ..."), `[mode 701591]` pays the mana cost.
+- `choose ... = B` right after a cast names the opponent who then chooses.
 - `for the lead` in `scn status` means that a fact was removed or changed after a run. Give your verdict as for every other card; the lead checks the reason. The tool does not name the removed facts, and you need not look for them.
 - A card with morph or disguise in the hand: `activate $x ability printed N` with the number of the morph paragraph casts it face down for {3}, and the same line once more, on the battlefield, turns it face up for its morph cost.
 - "You may cast this spell as though it had flash if you pay {2} more": a cast at such a time pays the {2} by itself, without a line of its own.

@@ -99,6 +99,11 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
      | "greater **power or toughness**" (evolve) | one creature with only the greater power, one with only the greater toughness, one with neither |
      | `nontoken` ("Whenever a **nontoken** creature you control dies", "for each **nontoken** creature") | the same event with a token, or a token in the counted group (Raise the Alarm makes two). Nothing happens for it |
      | `token-scope` ("Creature **tokens** you control have flying") | a nontoken creature of the same player that does **not** get it, with a fact that would differ (for evolve: a nontoken creature smaller than the entering one) |
+     | a relation between targets ("from a **single graveyard**", "target player ... target cards from **their** graveyard", "controlled by the same player") | a refused choice that mixes the two players, with a legal partner that has the same number of targets |
+     | "spells you cast **from your hand** have cascade" | the first cascade casts a card that would have cascade too if the zone did not matter, and the next card stays in the library |
+     | "Spells **your opponents** cast that target this creature cost {1} more" | the controller targets the creature with a spell of its own at the normal cost, in a case where the opponent pays more |
+     | "The same is true for flying, haste, hexproof, menace ..." | **every** keyword of the list: one case takes many at once (*Zetalpa, Primal Dawn* gives flying, double strike, trample, vigilance and indestructible; with *Raging Goblin*, *Hullcarver* and *Insatiable Harpy* also haste, deathtouch and lifelink), hexproof, menace, skulk and reach take a pair each |
+     | "choose a **nonland** card name" | the name of a land card (`"Forest"`) is refused, with a legal partner that names a nonland card |
      | `cond-kind` ("if you control another **Knight**", "unless you control two or more **basic** lands") | A controls a permanent of another kind when the condition must be false: a Grizzly Bears beside the first Knight, a nonbasic land for the second one |
      | `own-choice` ("return **a creature you control** to its owner's hand", no target) | nothing may be chosen: A controls nothing of the kind and B does, or the creature dies in response to its own trigger (cast it with `hold`, both pass, Murder with `hold`, both pass, both pass). No `choose` line, and the permanent of B stays. Let a second copy do its work afterwards, else `C1-blank` refuses the case |
      | `step-later` (any later sentence: "It can't be regenerated.", "You have no maximum hand size.") | a fact that is wrong without this one sentence. For the hand size the script must go on past the cleanup step into the next turn, with a fact from there (`turn.number`) |
@@ -230,7 +235,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   An Equipment that gives quoted abilities (*Swashbuckler's Whip*) counts them too: its Equip is `printed 3` and not 2.
 - "Whenever an enchantment you control enters, this gains flying until end of turn": to show "you control", let an enchantment of the opponent enter on the opponent's turn and then
   resolve *Tremor*. The creature without flying takes the damage, so no refused case and no partner are necessary.
-- Delve: no line names the cards that it exiles, and `native` and the player view can choose different ones. Give the graveyard exactly the cards that must pay. A card that a later trigger
+- Delve: no line names the cards that it exiles, and `native` and the player view can choose different ones. Give the graveyard exactly the cards that must pay. Leave A no untapped land either: the automatic payment taps lands before it exiles cards. A card that a later trigger
   needs in the graveyard must come there after the cast (cast with `hold`, then a *Seal of Fire* on the creature).
 - "Instant **or sorcery**" and every other "A or B": a case for each half, and one thing that is neither (Memnite, a creature spell). *Shock* is the instant, *Scorching Spear* the sorcery.
 - "Whenever this creature becomes blocked **by a creature**" triggers once for each blocker (509.3d): a case with two blockers (two Ornithopters). After the `block`: `A choose for $card choice 0 = ordered [1, 2];`,
@@ -323,6 +328,12 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - An additional combat phase: one case that only passes priority after the spell and states `turn.phase = combat;` proves it best (Overpowering Attack).
 - "At the beginning of the **next end step**" (return, sacrifice): one more case that stops before it, in the postcombat main phase, with the old zone.
 - **Learn** without a Lesson card outside the game takes three answers: `choice 0 = false;` (no Lesson), `choice 0 = true;` (discard), then the card `choice 0 = $junk;`.
+- A card outside the game: `player A { outside_game = [oracle "ID"]; }` in the state block, and the answer names it `component "Sol Ring"` (Learn, wishes). In a fact it is `$materialized_component_1`.
+- A cost that **another permanent offers** ("you may pay {0} rather than pay the mana cost for a spell you cast …", *Rooftop Storm*, *Fist of Suns*): `A cast $x choosing { mode_group 1 = [mode 701600]; };` takes the first offered cost, `[mode 701601]` the next one, `[mode 701591]` pays the mana cost. If no offer applies (used up this turn, wrong zone), the cast has no `mode_group` line.
+- "Pay any amount of {E}", "pay any amount of life", "remove up to N counters": the answer is a place in the list of amounts, which starts with zero: `choice 0 = 1;` is none, `choice 0 = 3;` is two.
+- Optional **collect evidence** is answered with `variable x = 0;` (no) or `variable x = 1;` (yes) in the cast line. A payment that the player cannot make is not offered at all, so give the mana if declining is the point.
+- "Choose a card name": `choice 0 = "Shock";`. "Sacrifices all lands except three": the answer lists the lands to **keep**. An optional "you may pay ... and sacrifice a permanent" at resolution takes only the permanent (`choice 0 = $x;`), and `A payment cancel;` declines.
+- "An opponent chooses …", "a pile of an opponent's choice" while a spell resolves: the caster first names the opponent, `A choose for $card choice 0 = B;`, also if there is only one, then `B choose …`. Without that line the run says "choice actor is not the decision authority". A pile of cards from a graveyard is answered with `1` or `2`.
 - **Myriad** needs three players; the answer comes when the trigger resolves and names the player that the token attacks (`A choose for $x choice 0 = C;`), not `true`.
 - **Fear**, intimidate, "can't be blocked except by ...": besides the refused block one legal block by a creature that may (an artifact creature, a black one).
 - A partner that must show an equip or a cast: pay with lands and state them `tapped = true`, else `C3-action` says that the equip can be removed.
@@ -478,7 +489,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "You may sacrifice ...", "you may exile eight cards ..." on resolution, declined: `A cancel decision;`. If the question comes from an enters trigger, cast with `hold` and give two pairs of passes first; without `hold` the run stops with "suspended for a rules choice". The line `choice 0 = [];` is refused there (`illegal_object_decision`), and a case
   that stops at it proves nothing (Promise of Aclazotz, Emeritus of Ideation).
 - "You may attach an Equipment you control to it" (Vow to Erebor): `A choose $card = [$axe];`, a list, without `true` before it.
-- If the refused choice below gives "object-group answer is outside the pending choice" (Black Sun's Twilight), this is a setup error and no proof. Make a legal case in which the not
+- `PASS refused: object-group answer is outside the pending choice` is a good refusal if the legal partner answers in the same form. If the run calls it a **setup error** (Black Sun's Twilight), it is no proof. Make a legal case in which the not
   eligible object is the only one, and state that it stays where it is.
 - A choice of **one** object on resolution that is not eligible (`choice 0 = $six;` for "a spell with mana value 5 or less") is refused as `illegal;` on both boundaries, so
   an illegal case and its legal partner can show the limit.
@@ -564,6 +575,9 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "An opponent or a planeswalker they control", "you or a planeswalker you control": both halves are needed.
 - "That player creates", "its controller draws": one case in which that player is **not** the player who cast the spell.
 - Reconfigure: attaching is `ability printed N targeting $x`, unattaching is the next number, `ability printed N+1` (*Lion Sash*).
+- "Greater than the damage", "if the result is higher": a die roll **equal** to the number needs its own case. Take the smallest number: with 1 damage an effect that does not happen can only be a roll of 1.
+- "A card exiled **with this** creature/artifact" (607.2a): one more card of the right kind in exile from the start. A refused case chooses it, and its partner chooses the card that the permanent exiled itself.
+- "**As you activate this ability**" and "as you cast this spell" count only at that moment: one case in which the opponent changes the number or the life total in response, and the effect stays as it was (601.2c, 602.2b and the rulings of the card).
 - "For each +1/+1 counter", "for each Aura attached", "for each Zombie": put a thing of another kind there too (a charge counter, an attached Equipment, a Bear), which
   must not count. A list of types ("a Bird, Frog, Otter, or Rat") needs a case for each type.
 - A counter as a cost ("{2}, Remove a +1/+1 counter from a creature you control"): `choosing { sacrifice = $x; }` names the creature. Without it: `cannot_pay`.
@@ -612,8 +626,21 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   of passes lead to A's next upkeep, three to the draw step. A then draws, so A needs a library.
   The turn after A's second turn is B's: B passes first there, and B draws.
 - One more pair of passes in a round: the draw of the monarch in the end step, each trigger that waits on the stack, first strike damage in combat.
-- "Create a token, then attach this Equipment to it": the engine asks for the token although there is only one: `A choose for $card choice 0 = $created_token_1;` directly after the cast. Without the line the run stops with
+- "Create a token, then attach this Equipment to it": the engine often asks for the token although there is only one (*Dragoon's Lance* does not ask): `A choose for $card choice 0 = $created_token_1;` directly after the cast. Without the line the run stops with
   "committed command opened an object group with no following choice action".
+- "You may attach it to the token" (*Ajani's Chosen*) takes two answers: `choice 0 = true;`, then `choice 0 = $created_token_1;`. "Copy it. You may cast the copy" (*Kaervek*, *Wildfire Devils*) also takes two: `A choose for $card choice 0 = $created_copy_1;` casts the copy, `A choose for $created_copy_1 choice 0 = $x;` names its target.
+- "You may pay {1}{W} **any number of times**" (*Intrepid Adversary*, *Tainted Adversary*), "you may pay **any amount** of {R}" (*Leyline Tyrant*) and "you may pay {X}. When you do" (*Tester of the Tangential*): the engine asks no number. The lands that you name decide it: `A payment activate $m1; A payment activate $m2; A payment commit;` right after the trigger resolves, and only then the target. Do not leave the mana floating in the pool and do not write a bare pass there: without the payment lines both boundaries pay different amounts. That is no fault to park.
+- A die roll or a coin flip depends on the id of the case too: the same seed can give another result in a second case. A case that needs exactly one result (a 4 of "4 or higher") proves it only if you test its own seed with a second script under the same id.
+- "Pay any amount of life" (*Necrodominance*): the number is the answer itself, `A choose for $card choice 0 = 4;` pays 4 life.
+- "Remove all +1/+1 counters" as a cost is `variable x = N` with the number of counters. After "you may remove a counter" the engine also asks for the kind: a bare word such as `charge`.
+- A discard of two cards with a condition (*Alpharael, Dreaming Acolyte*: "unless you discard an artifact card") asks `false` first and then one card at a time, in two lines.
+- Web-slinging is `mode_group 1 = [mode 7021882]`; the normal cost of such a card is `mode 7021881`. A "may" that ends a list of instructions (*Elven Passage*: "you may behold an Elf") asks `true` first and then for the object in `choice 0`.
+- "That player's graveyard", "an opponent's graveyard", "creature that player controls": add a refused case with an own card or permanent, and a legal partner. "Up to one target" and "up to N target": add a refused case with one target too many.
+- Flying needs a refused block by a creature without flying and a legal partner. "Add two mana of any one color": a spell with two different colors is refused.
+- A kicker with "and/or" is `choosing { choice 0 = true; choice 1 = false; }`. A new target for a copy is `A choose for $created_ability_1 choice 0 = $two;`. Turning a morph creature up with a "when turned face up" target needs a `choose` line after it.
+- `./scn trace` freezes the facts of a case like a run does. Write the facts from the rules before the first trace, never a placeholder.
+- "One or more" in a trigger ("whenever one or more creatures you control deal combat damage to a player") needs a case with two of them at once that gives one trigger only.
+- "All creatures you control untap", "enters tapped and attacking": state the tapped fact of one more creature that did not take part, and of the creature that entered.
 - "Whenever enchanted land is tapped for mana, its controller adds one mana of any color": the color is chosen for the **land**, `A choose for $land choice 0 = 2;` (1 = white, 2 = blue, 3 = black, 4 = red, 5 = green).
 - Crew N, saddle N: one case in which a creature with power N - 1 is refused (`sacrifice = $weak;`), with a partner in which power N is enough.
 - One object that fits: the engine still asks for "return a creature you control", "sacrifice a creature", "discards a card" (`B choose for $card choice 0 = $theirs;`) and "choose one of them" at a tie
