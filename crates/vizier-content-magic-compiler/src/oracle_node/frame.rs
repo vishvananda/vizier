@@ -301,6 +301,9 @@ pub struct NodeBody {
     pub(super) named_conjure: Option<String>,
     /// The abilities of the emblem that this ability creates, in printed order.
     pub(crate) emblem: Vec<NodeAbility>,
+    /// The event body of the ability, which a created effect of its program
+    /// runs after it prevents damage (rule 615.5).
+    pub(super) effect_body: Option<Box<NodeBody>>,
     /// Mandatory additional costs of casting this spell.
     pub additional_costs: Vec<crate::AdditionalCostSpec>,
     pub target_count_cost_increase: Option<crate::TargetCountCostIncreaseSpec>,
@@ -392,6 +395,7 @@ impl NodeBody {
             combined_pair_read: false,
             pair_members_read: false,
             emblem: Vec::new(),
+            effect_body: None,
             additional_costs: Vec::new(),
             target_count_cost_increase: None,
             reads_announced_x: false,
@@ -523,6 +527,7 @@ pub(super) fn lower_room(
         || body.controller_sacrifice.is_some()
         || body.scheduled.is_some()
         || !body.emblem.is_empty()
+        || body.effect_body.is_some()
     {
         return Err(lowering.refuse(TYPE, ability, unsupported));
     }
@@ -2594,6 +2599,7 @@ fn lower_frame_once(
         keyword_actions: scope.keyword_actions,
         tokens: scope.tokens,
         emblem: scope.emblem,
+        effect_body: scope.effect_body,
         continuous: scope.continuous,
         keywords: scope.keywords,
         named_conjure: scope.conjured,

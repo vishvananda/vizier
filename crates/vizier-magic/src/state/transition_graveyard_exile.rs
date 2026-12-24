@@ -13,6 +13,7 @@ use std::{
     borrow::Cow,
     collections::{BTreeMap, BTreeSet, btree_map::Entry},
 };
+use vizier_content_magic::AbilityDefId;
 use vizier_core::{ObjectId, PlayerId};
 
 pub(super) fn replace_requests<'a>(
@@ -59,6 +60,7 @@ pub(super) fn replace_requests<'a>(
             exiled = !owners.is_empty() && owners.contains(&super::effective_owner(state, object)?);
         }
         let mut by = None;
+        let mut body = None;
         if !exiled {
             let rules = match battlefield.entry(*game) {
                 Entry::Occupied(found) => found.into_mut(),
@@ -73,8 +75,11 @@ pub(super) fn replace_requests<'a>(
                 on_battlefield,
                 is_card: is_card(object),
             };
-            by = exiling_source(&moving, rules)?;
-            exiled = by.is_some();
+            if let Some(rule) = exiling_rule(&moving, rules)? {
+                by = Some(rule.source());
+                body = rule.body().map(|ability| (rule.source(), ability));
+                exiled = true;
+            }
         }
         // Where an exile and the object's own rule both apply, the exile is
         // taken: a transition offers no choice of order. A caller that can
@@ -96,6 +101,7 @@ pub(super) fn replace_requests<'a>(
             .ok_or(ZoneChangeError::UnknownRegion)?;
         let request = &mut replaced.to_mut()[index];
         request.exiled_with = by.and_then(|source| reading_card(state, context.catalog, source));
+        request.exile_body = body;
         let ZoneDestination::Move {
             location,
             placement,
@@ -158,17 +164,17 @@ fn is_card(object: &crate::state::ObjectState) -> bool {
         })
 }
 
-/// The source of the first of `rules` that exiles the moving object.
-fn exiling_source(
+/// The first of `rules` that exiles the moving object.
+fn exiling_rule<'a>(
     moving: &Moving<'_>,
-    rules: &[GraveyardExileRule],
-) -> Result<Option<ObjectId>, ZoneChangeError> {
+    rules: &'a [GraveyardExileRule],
+) -> Result<Option<&'a GraveyardExileRule>, ZoneChangeError> {
     for rule in rules {
         if moving
             .exiled_by(rule)
             .ok_or(ZoneChangeError::TransitionMismatch)?
         {
-            return Ok(Some(rule.source()));
+            return Ok(Some(rule));
         }
     }
     Ok(None)
@@ -184,19 +190,20 @@ pub(crate) struct DyingExiles {
 }
 
 impl DyingExiles {
-    /// The source of a rule that would exile the permanent `id` as it dies.
+    /// The source of a rule that would exile the permanent `id` as it dies,
+    /// with its ability when that ability has an event body.
     pub(crate) fn source(
         &mut self,
         state: &MagicState,
         context: &ZoneChangeContext<'_>,
         id: ObjectId,
-    ) -> Result<Option<ObjectId>, ZoneChangeError> {
+    ) -> Result<Option<(ObjectId, Option<AbilityDefId>)>, ZoneChangeError> {
         if !context.catalog.programs.replaces_graveyard_moves() {
             return Ok(None);
         }
         let current = derive(state, context, id)?;
         if rules_of(context.catalog, id, &current).any(|rule| rule.of_source_anywhere()) {
-            return Ok(Some(id));
+            return Ok(Some((id, None)));
         }
         let instance = state
             .instances
@@ -219,7 +226,7 @@ impl DyingExiles {
             on_battlefield: true,
             is_card: is_card(object),
         };
-        exiling_source(&moving, rules)
+        Ok(exiling_rule(&moving, rules)?.map(|rule| (rule.source(), rule.body())))
     }
 }
 

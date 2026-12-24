@@ -347,18 +347,20 @@ pub(super) fn mutations_with_choices(
             }
         };
     }
+    let context = ZoneChangeContext {
+        catalog: pack.catalog(),
+        characteristic_rules: rules,
+    };
+    // The exiles are applied here so that the bodies of their rules are read
+    // from the state before the move.
+    let requests = crate::state::replace_graveyard_requests(state, &context, &requests)
+        .map_err(|_| EngineFault::ZoneChange)?
+        .into_owned();
     let departures = if requests.is_empty() {
         None
     } else {
-        let batch = propose_zone_changes(
-            state,
-            &ZoneChangeContext {
-                catalog: pack.catalog(),
-                characteristic_rules: rules,
-            },
-            &requests,
-        )
-        .map_err(|_| EngineFault::ZoneChange)?;
+        let batch = propose_zone_changes(state, &context, &requests)
+            .map_err(|_| EngineFault::ZoneChange)?;
         seen.clear();
         seen.extend(
             batch
@@ -387,6 +389,16 @@ pub(super) fn mutations_with_choices(
         })
     }));
     mutations.extend(terminal);
+    super::event_body::exiles(queries.query(state), &mut mutations, &requests)?;
+    // A record names objects as they are before this batch, so the queue
+    // changes before the moves, which rebind it.
+    if let Some(index) = mutations
+        .iter()
+        .position(|mutation| matches!(mutation, MagicEventKind::PendingTriggersChanged { .. }))
+    {
+        let queue = mutations.remove(index);
+        mutations.insert(0, queue);
+    }
     Ok(mutations)
 }
 

@@ -64,7 +64,7 @@ pub(in crate::game::analysis) fn bind_option(
         DeathReplacement::FinalityCounter(permanent) => {
             SemanticDeathOption::FinalityCounter(bind(permanent)?)
         }
-        DeathReplacement::GraveyardExile(source) => {
+        DeathReplacement::GraveyardExile(source, _) => {
             SemanticDeathOption::GraveyardExile(bind(source)?)
         }
         DeathReplacement::Library { source, bottom } => SemanticDeathOption::Library {

@@ -114,6 +114,11 @@ pub(super) fn stage_zone_changes_with_attachment(
             ));
         }
     }
+    super::super::event_body::exiles(
+        context.queries.query(transaction.state()),
+        &mut mutations,
+        &requests,
+    )?;
     mutations.push(MagicEventKind::ZoneChanged(batch.clone()));
     mutations.extend(super::super::aura_entry::requested_attachments(
         transaction.state(),

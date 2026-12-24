@@ -27,7 +27,7 @@ pub(super) fn options(choice: &DeathChoice) -> Result<Vec<PendingReplacementOpti
                     (ReplacementChoiceKind::DeathReturnToHand, Some(source))
                 }
                 DeathReplacement::FinalityCounter(source)
-                | DeathReplacement::GraveyardExile(source) => {
+                | DeathReplacement::GraveyardExile(source, _) => {
                     (ReplacementChoiceKind::DeathExile, Some(source))
                 }
                 DeathReplacement::Library { source, .. } => {

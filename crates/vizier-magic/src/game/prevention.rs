@@ -242,7 +242,11 @@ impl RulesQuery<'_> {
                     &mut plan.effect_ids,
                     &ObjectReference::Live(spell_object),
                     spell.controller,
-                    spell.program,
+                    (
+                        spell.program,
+                        self.resolving_spell_ability(spell_object)
+                            .map(|ability| ability.id),
+                    ),
                     &request,
                 )? {
                     plan.mutations.push(event);

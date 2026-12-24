@@ -149,6 +149,7 @@ pub(in crate::game) fn initial(engine: &MagicEngine) -> Result<ProgramEvaluation
         clash_replenished_work: 0,
         completed_vote: None,
         awaits_discard_placement: false,
+        caller: None,
         entry_copy_answers: Vec::new(),
         continuation: EvaluationContinuation {
             registers: EvaluationRegisterFile { values: Vec::new() },

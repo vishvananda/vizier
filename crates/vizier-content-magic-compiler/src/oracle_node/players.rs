@@ -416,6 +416,26 @@ pub fn lower_player(
                 controller
             })
         }
+        // The one source of prevented damage can have left its zone, as a
+        // spell does. Its controller is then its last known one (rule
+        // 608.2h), which a target query does not give.
+        ir::PlayerRef::ControllerOf(object)
+            if lowering.replaced_source
+                && matches!(
+                    object.as_ref(),
+                    ir::ObjectRef::Damage(ir::DamageSubject::Source)
+                ) =>
+        {
+            let source = *scope
+                .dealer
+                .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
+            Ok(query_player(
+                scope,
+                QueryKind::Controller,
+                Capability::ControllerQuery,
+                source,
+            ))
+        }
         ir::PlayerRef::ControllerOf(object) => {
             if let Some(subject) = super::references::object(lowering, scope, object) {
                 return Ok(query_player(

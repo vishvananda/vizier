@@ -11,19 +11,37 @@ use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::{NodeAbility, group};
 
 /// Whether each instruction of both branches only taps the entering permanent
-/// or gives it counters.
+/// or gives it counters, with a keyword beside them.
 pub(super) fn only_changes(then: &ir::Program, otherwise: &ir::Program) -> bool {
     !then.instructions.is_empty()
-        && then
-            .instructions
-            .iter()
-            .chain(&otherwise.instructions)
-            .all(|instruction| {
-                matches!(
+        && [then, otherwise].into_iter().all(|branch| {
+            let mut counters = false;
+            branch.instructions.iter().all(|instruction| {
+                let beside = counters && keyword_beside(instruction).is_some();
+                counters = matches!(
                     super::modification(instruction),
-                    Some(ir::EventChange::SetTapped(true) | ir::EventChange::AddCounters { .. })
-                )
+                    Some(ir::EventChange::AddCounters { .. })
+                );
+                beside
+                    || counters
+                    || matches!(
+                        super::modification(instruction),
+                        Some(ir::EventChange::SetTapped(true))
+                    )
             })
+        })
+}
+
+/// The keyword of "and with [keyword]" after entry counters.
+fn keyword_beside(instruction: &ir::Instruction) -> Option<&ir::Keyword> {
+    if let Some(ir::EventChange::Entry(ir::BattlefieldState::Changes(changes))) =
+        super::modification(instruction)
+        && let [ir::Change::GrantKeyword(keyword)] = changes.as_slice()
+    {
+        Some(keyword)
+    } else {
+        None
+    }
 }
 
 /// The changes of `then` apply while `condition` holds, and the changes of
@@ -55,7 +73,8 @@ pub(super) fn lower(
             continue;
         };
         let program = program(lowering, condition, taps)?;
-        for instruction in &branch.instructions {
+        let mut instructions = branch.instructions.iter().peekable();
+        while let Some(instruction) = instructions.next() {
             let Some(change) = super::modification(instruction) else {
                 return Err(lowering.refuse(
                     "Instruction",
@@ -63,9 +82,24 @@ pub(super) fn lower(
                     NodeCapability::Engine("no conditional entry change but counters or tapping"),
                 ));
             };
-            let change = lowering.field("operation", |lowering| {
+            let mut change = lowering.field("operation", |lowering| {
                 super::entry_change(lowering, change)
             })?;
+            // The entry program that places the counters grants the keyword,
+            // as a kicked entry does.
+            if let Some(keyword) = instructions.peek().and_then(|next| keyword_beside(next)) {
+                if change.counter_keyword.is_some() {
+                    return Err(lowering.refuse(
+                        "Instruction",
+                        instruction,
+                        NodeCapability::Engine("no entry keyword beside a keyword counter"),
+                    ));
+                }
+                let rider = super::super::keyword::marker(lowering, keyword)?;
+                change.counter_keyword = Some(rider);
+                change.program = crate::compiler_kicked_entry::grant(change.program, rider);
+                instructions.next();
+            }
             parts.push(group::NodePart {
                 condition: Some(program.clone()),
                 ..group::part(NodeAbility::Replacement(change), group::PartRole::Printed)

@@ -145,6 +145,7 @@ pub(super) fn has_shared_procedure(body: &NodeBody) -> bool {
         || !body.additional_costs.is_empty()
         || !body.resolution_objects.is_empty()
         || !body.emblem.is_empty()
+        || body.effect_body.is_some()
 }
 
 /// The body of a spell, or nothing for another ability.

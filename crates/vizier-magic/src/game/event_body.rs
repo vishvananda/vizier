@@ -11,20 +11,49 @@
 
 use vizier_content_magic::{AbilityDefId, DefinitionCatalog, ProgramId, StaticRestriction};
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::{Operation, Program};
 
 use super::EngineFault;
 use super::query::RulesQuery;
 use crate::state::{
-    MagicEventKind, MagicState, ObjectReference, ObjectRole, PendingTrigger, PendingTriggerOrigin,
-    RegionPlacement, StackAbilityKind, TriggerId, TriggerPlacement, TypedValue, ZoneKind,
+    EffectKind, EffectState, MagicEventKind, MagicState, NEXT_DRAW_BODY_CLASS, ObjectReference,
+    ObjectRole, PendingTrigger, PendingTriggerOrigin, RegionPlacement, StackAbilityKind, TriggerId,
+    TriggerPlacement, TypedValue, ZoneChangeRequest, ZoneKind,
 };
 
 /// A rule of one permanent that replaces an event of its controller.
 pub(super) struct BodyRule {
     ability: AbilityDefId,
     program: ProgramId,
-    source: ObjectId,
+    source: ObjectReference,
     controller: PlayerId,
+}
+
+impl BodyRule {
+    /// The body of an effect that `ability` created. The source may have left
+    /// its zone, as a spell that has resolved has.
+    pub(super) fn created(
+        query: RulesQuery<'_>,
+        ability: AbilityDefId,
+        mut source: ObjectReference,
+        controller: PlayerId,
+    ) -> Result<Self, EngineFault> {
+        let program = query
+            .pack
+            .catalog()
+            .ability(ability)
+            .and_then(|definition| definition.programs.event_body)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        query
+            .resume_information_reference(&mut source)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        Ok(Self {
+            ability,
+            program,
+            source,
+            controller,
+        })
+    }
 }
 
 pub(super) fn is_body(
@@ -46,6 +75,69 @@ pub(super) fn is_body_trigger(catalog: &DefinitionCatalog, trigger: &PendingTrig
     }
 }
 
+/// The number of instructions of `operations` that make events. An
+/// instruction in a block counts twice, because a loop repeats it.
+fn effects(operations: &[Operation]) -> usize {
+    operations
+        .iter()
+        .map(|operation| {
+            let own = usize::from(matches!(
+                operation,
+                Operation::ProposeEvent { .. }
+                    | Operation::ProposeEventWithResult { .. }
+                    | Operation::ProposeZoneMoveThen { .. }
+                    | Operation::ApplyAction { .. }
+            ));
+            let within = vizier_rules::register_flow::blocks(operation)
+                .into_iter()
+                .map(effects)
+                .sum::<usize>();
+            own + within * 2
+        })
+        .sum()
+}
+
+/// Whether the instruction cursor has to run `program`: a permanent or a
+/// created effect has an event body, and an instruction can follow the event
+/// that the body replaces. Linear in the permanents, the effects and the
+/// program.
+pub(super) fn needs_cursor(query: RulesQuery<'_>, program: &Program) -> bool {
+    if effects(&program.operations) < 2 {
+        return false;
+    }
+    if query
+        .effects()
+        .any(|(_, effect)| super::prevention::described::has_body(effect) || draws_a_body(effect))
+    {
+        return true;
+    }
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    query
+        .battlefield_ability_sources(battlefield)
+        .iter()
+        .any(|source| {
+            query
+                .current_characteristics_shared(*source)
+                .is_ok_and(|characteristics| {
+                    characteristics.abilities.iter().any(|ability| {
+                        query
+                            .pack
+                            .catalog()
+                            .ability(*ability)
+                            .is_some_and(|ability| ability.programs.event_body.is_some())
+                    })
+                })
+        })
+}
+
+/// Whether the effect replaces a draw with a body.
+fn draws_a_body(effect: &EffectState) -> bool {
+    matches!(
+        &effect.kind,
+        EffectKind::Replacement(replacement) if replacement.priority == NEXT_DRAW_BODY_CLASS
+    )
+}
+
 /// The body ability on the top of the stack. It resolves before anything else
 /// happens.
 pub(super) fn on_stack(query: RulesQuery<'_>) -> Option<ObjectId> {
@@ -64,8 +156,8 @@ pub(super) fn on_stack(query: RulesQuery<'_>) -> Option<ObjectId> {
     (triggered && is_body(query.pack.catalog(), ability.definition, ability.program)).then_some(top)
 }
 
-/// Whether a record still waits or resolves.
-pub(super) fn pending(query: RulesQuery<'_>) -> bool {
+/// Whether a record waits to take the stack.
+pub(super) fn waiting(query: RulesQuery<'_>) -> bool {
     if !query.pack.has_event_bodies() {
         return false;
     }
@@ -74,7 +166,11 @@ pub(super) fn pending(query: RulesQuery<'_>) -> bool {
         .pending_triggers
         .front()
         .is_some_and(|trigger| is_body_trigger(query.pack.catalog(), trigger))
-        || on_stack(query).is_some()
+}
+
+/// Whether a record still waits or resolves.
+pub(super) fn pending(query: RulesQuery<'_>) -> bool {
+    waiting(query) || on_stack(query).is_some()
 }
 
 /// The rules of permanents of `player` that replace the event that
@@ -120,7 +216,7 @@ pub(super) fn rules(
                 found.push(BodyRule {
                     ability: ability.id,
                     program,
-                    source: *source,
+                    source: ObjectReference::Live(*source),
                     controller: player,
                 });
             }
@@ -150,7 +246,7 @@ pub(super) fn rule_of(
             Some(BodyRule {
                 ability: ability.id,
                 program: ability.programs.event_body?,
-                source,
+                source: ObjectReference::Live(source),
                 controller,
             })
         }))
@@ -213,7 +309,7 @@ pub(super) fn record(
                 origin: PendingTriggerOrigin::Card {
                     ability: rule.ability,
                     program: rule.program,
-                    source: ObjectReference::Live(rule.source),
+                    source: rule.source,
                 },
                 id,
                 placement: TriggerPlacement::Waiting,
@@ -226,8 +322,63 @@ pub(super) fn record(
     Ok(())
 }
 
+/// Queue the body of each static exile that rewrote a move of `requests`.
+/// The record joins the batch before the move, so the move rebinds its source
+/// (rule 400.7). Linear in the requests.
+pub(super) fn exiles(
+    query: RulesQuery<'_>,
+    mutations: &mut Vec<MagicEventKind>,
+    requests: &[ZoneChangeRequest],
+) -> Result<(), EngineFault> {
+    let mut rules = Vec::new();
+    for (source, ability) in requests.iter().filter_map(|request| request.exile_body) {
+        let controller = query
+            .current_controller(source)
+            .map_err(|_| EngineFault::Characteristics)?
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        rules.push(BodyRule::created(
+            query,
+            ability,
+            ObjectReference::Live(source),
+            controller,
+        )?);
+    }
+    record(query, mutations, rules, &[])
+}
+
+/// The rules that already changed the event in whose place the resolving body
+/// happens. A draw of the body is not changed by them again (rule 614.5).
+pub(super) fn applied_rules(query: RulesQuery<'_>) -> Vec<ObjectId> {
+    let Some(ability) = query
+        .active_flow()
+        .stack
+        .live_resolving()
+        .and_then(|object| query.object(object))
+    else {
+        return Vec::new();
+    };
+    let ObjectRole::StackAbility(ability) = &ability.role else {
+        return Vec::new();
+    };
+    if !is_body(query.pack.catalog(), ability.definition, ability.program) {
+        return Vec::new();
+    }
+    ability
+        .captured
+        .iter()
+        .filter_map(|value| {
+            if let TypedValue::Object(ObjectReference::Live(source)) = value {
+                Some(*source)
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
 /// Ready the records of the first player in turn order. Their controller
-/// orders them, and the records of the next player follow after them.
+/// orders them, and the records of the next player follow after them. Equal
+/// records can happen in only one way, so they are readied one at a time.
 pub(super) fn begin_pass(query: RulesQuery<'_>) -> Option<MagicEventKind> {
     let catalog = query.pack.catalog();
     let ring = &query.active_game().player_ring;
@@ -253,10 +404,22 @@ pub(super) fn begin_pass(query: RulesQuery<'_>) -> Option<MagicEventKind> {
         .iter()
         .cloned()
         .partition(|trigger| trigger.controller == first && is_body_trigger(catalog, trigger));
+    let ready = if chosen.windows(2).all(|pair| equal(&pair[0], &pair[1]))
+        && chosen
+            .first()
+            .is_some_and(|trigger| !replaces_loss(query, trigger))
+    {
+        1
+    } else {
+        chosen.len()
+    };
     let after = chosen
         .into_iter()
-        .map(|mut trigger| {
-            trigger.placement = TriggerPlacement::Ready;
+        .enumerate()
+        .map(|(index, mut trigger)| {
+            if index < ready {
+                trigger.placement = TriggerPlacement::Ready;
+            }
             trigger
         })
         .chain(others)
@@ -269,10 +432,8 @@ pub(super) fn begin_pass(query: RulesQuery<'_>) -> Option<MagicEventKind> {
     })
 }
 
-/// Whether two records replace the same event, so that only the one that
-/// resolves first applies (rule 616.1).
-fn same_event(query: RulesQuery<'_>, left: &PendingTrigger, right: &PendingTrigger) -> bool {
-    let replaces_loss = |trigger: &PendingTrigger| match &trigger.origin {
+fn replaces_loss(query: RulesQuery<'_>, trigger: &PendingTrigger) -> bool {
+    match &trigger.origin {
         PendingTriggerOrigin::Card { ability, .. } => query
             .pack
             .catalog()
@@ -284,8 +445,18 @@ fn same_event(query: RulesQuery<'_>, left: &PendingTrigger, right: &PendingTrigg
                     .any(|(_, rule)| *rule == StaticRestriction::ReplaceGameLossWithBody)
             }),
         PendingTriggerOrigin::Inherent(_) => false,
-    };
-    left.captured == right.captured && replaces_loss(left) && replaces_loss(right)
+    }
+}
+
+/// Whether two records run the same body with the same values.
+fn equal(left: &PendingTrigger, right: &PendingTrigger) -> bool {
+    left.origin == right.origin && left.captured == right.captured
+}
+
+/// Whether two records replace the same event, so that only the one that
+/// resolves first applies (rule 616.1).
+fn same_event(query: RulesQuery<'_>, left: &PendingTrigger, right: &PendingTrigger) -> bool {
+    left.captured == right.captured && replaces_loss(query, left) && replaces_loss(query, right)
 }
 
 /// Put the ordered records of one player on the stack.
@@ -336,7 +507,68 @@ pub(super) fn place(
     Ok(events)
 }
 
+/// The mutations that put the next waiting record on the stack while the
+/// resolution that caused it waits, with the object that they create. The
+/// first player in turn order goes first.
+///
+/// `None` if no record waits. Also `None` if that player has to order two or
+/// more records: the order is then asked after the resolution ends.
+pub(super) fn take_next(
+    state: &MagicState,
+    query: RulesQuery<'_>,
+) -> Result<Option<(ObjectId, Vec<MagicEventKind>)>, EngineFault> {
+    let catalog = query.pack.catalog();
+    let queue = &query.active_flow().pending_triggers;
+    if !queue
+        .front()
+        .is_some_and(|trigger| is_body_trigger(catalog, trigger))
+    {
+        return Ok(None);
+    }
+    let Some(MagicEventKind::PendingTriggersChanged { after, .. }) = begin_pass(query) else {
+        return Ok(None);
+    };
+    let Some(player) = after.front().map(|trigger| trigger.controller) else {
+        return Ok(None);
+    };
+    let belongs = |trigger: &PendingTrigger| {
+        trigger.controller == player && is_body_trigger(catalog, trigger)
+    };
+    let group = after
+        .iter()
+        .take_while(|trigger| belongs(trigger) && trigger.placement == TriggerPlacement::Ready)
+        .collect::<Vec<_>>();
+    let mut applied = group.iter().enumerate().filter(|(index, trigger)| {
+        !group[index + 1..]
+            .iter()
+            .any(|later| same_event(query, trigger, later))
+    });
+    let (Some((_, record)), None) = (applied.next(), applied.next()) else {
+        return Ok(None);
+    };
+    let id = state
+        .objects()
+        .next_ids_with_limit(1, super::MAXIMUM_LIVE_ARENA_ENTRIES)
+        .map_err(|_| EngineFault::Arena)?
+        .into_iter()
+        .next()
+        .ok_or(EngineFault::Arena)?;
+    let events = vec![
+        MagicEventKind::PendingTriggersChanged {
+            game: query.address().game,
+            flow: query.address().flow,
+            before: queue.clone(),
+            after: after.iter().skip(group.len()).cloned().collect(),
+        },
+        MagicEventKind::ObjectCreated {
+            object: super::triggers::trigger_object(state, query, id, record),
+            placement: RegionPlacement::Top,
+        },
+    ];
+    Ok(Some((id, events)))
+}
+
 /// The most batches that one command commits while records resolve. A body
 /// that does not end its own condition would run again and again (rule
 /// 104.4b).
-pub(super) const MAXIMUM_BATCHES_PER_COMMAND: usize = 64;
+pub(super) const MAXIMUM_BATCHES_PER_COMMAND: usize = 512;

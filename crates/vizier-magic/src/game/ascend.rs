@@ -147,6 +147,8 @@ pub(super) fn after_event(
         flow,
         before: None,
         after: Some(object),
+        // A restored start is no new resolution.
+        observed_start: None,
         ..
     } = event
     else {

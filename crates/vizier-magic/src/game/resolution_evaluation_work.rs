@@ -98,6 +98,7 @@ pub(in crate::game) fn resume(engine: &mut MagicEngine, mut work: BoundaryWork) 
         return faulted(EngineFault::ProgramEvaluation);
     };
     let preparation = Preparation {
+        baseline: retained.initial_remaining_work,
         state: work.working_state.clone(),
         cause: work
             .parent
@@ -110,6 +111,8 @@ pub(in crate::game) fn resume(engine: &mut MagicEngine, mut work: BoundaryWork) 
         decision,
         yielded,
         remaining_credit,
+        object,
+        baseline,
         ..
     } = match prepare(
         engine,
@@ -121,6 +124,8 @@ pub(in crate::game) fn resume(engine: &mut MagicEngine, mut work: BoundaryWork) 
         Ok(value) => value,
         Err(error) => return faulted(error),
     };
+    retained.object = object;
+    retained.initial_remaining_work = baseline;
     if let Err(error) = engine.append_evaluation_initial(
         &mut work,
         RulesSource::Object(ObjectReference::Live(retained.object)),
@@ -257,7 +262,7 @@ pub(in crate::game) fn validate(
     if !super::clash_work::valid(evaluation, program, report.worst_case_work)
         || required <= retained.credit
         || retained.initial_remaining_work
-            > super::modal::maximum_work(query, &subject, evaluation)?
+            > frames_maximum_work(query, &subject, evaluation)?
                 .checked_add(evaluation.clash_replenished_work)
                 .ok_or(InvalidInFlightCursor)?
         || super::clash_work::charged(
@@ -275,4 +280,26 @@ pub(in crate::game) fn validate(
         return Err(InvalidInFlightCursor);
     }
     Ok(())
+}
+
+/// The work bound of an evaluation and of each resolution that waits for it.
+fn frames_maximum_work(
+    query: RulesQuery<'_>,
+    subject: &super::context::Context<'_>,
+    evaluation: &ProgramEvaluation,
+) -> Result<u64, EngineFault> {
+    let mut total = super::modal::maximum_work(query, subject, evaluation)?;
+    let mut caller = evaluation.caller.as_deref();
+    while let Some(frame) = caller {
+        let waiting = super::context::Context::load(query, frame.object)?;
+        total = total
+            .checked_add(super::modal::maximum_work(
+                query,
+                &waiting,
+                &frame.evaluation,
+            )?)
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        caller = frame.evaluation.caller.as_deref();
+    }
+    Ok(total)
 }

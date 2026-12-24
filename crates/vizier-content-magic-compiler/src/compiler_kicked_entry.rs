@@ -39,6 +39,32 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {
     Some(guard(program, rider))
 }
 
+/// The entry program `program` also gives the entering object `keyword`.
+pub(crate) fn grant(
+    mut program: vizier_rules::Program,
+    keyword: crate::GrantedKeyword,
+) -> vizier_rules::Program {
+    program.operations.pop();
+    let keyword_value = Register::new(4, ValueType::Int);
+    program
+        .required_capabilities
+        .insert(Capability::CoreAction(ActionKind::GrantEntryKeyword));
+    program.operations.extend([
+        Operation::ConstInt {
+            out: keyword_value,
+            value: keyword.runtime_tag(),
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::GrantEntryKeyword,
+            inputs: vec![program.parameters[0], keyword_value],
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ]);
+    program
+}
+
 /// The payment guards every change to the entering object, including
 /// a keyword granted alongside the counters.
 pub(crate) fn guard(

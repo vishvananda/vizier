@@ -147,6 +147,9 @@ use visible_private::{
 #[path = "semantic_proliferate_choice.rs"]
 mod proliferate_choice;
 pub use proliferate_choice::SemanticPendingProliferate;
+#[path = "semantic_caller_frames.rs"]
+mod caller_frames;
+pub use caller_frames::SemanticCallerFrame;
 #[path = "semantic_value_choice.rs"]
 mod value_choice;
 pub use turn_replacement_choice::SemanticPendingTurnReplacement;
@@ -961,6 +964,8 @@ pub struct SemanticReferenceGraph {
     pub bounded_draw_progress: Option<crate::state::BoundedDrawProgress>,
     /// Where a resolution with several choices waits.
     pub resolution_progress: Option<SemanticResolutionProgress>,
+    /// The resolutions that wait while an event body runs inside them.
+    pub caller_frames: Vec<SemanticCallerFrame>,
     pub pending_voting: Option<SemanticPendingVoting>,
     pub voting_payoff: Option<SemanticVotingPayoff>,
     pub pending_text_word: Option<SemanticPendingTextWord>,

@@ -57,6 +57,8 @@ pub(super) fn record(
         flow,
         before: None,
         after: Some(object),
+        // A restored start is no new resolution.
+        observed_start: None,
         ..
     } = event
     else {

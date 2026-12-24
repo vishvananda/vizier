@@ -129,27 +129,95 @@ fn counters_for_the_prevented_damage_have_a_body() {
     }));
 }
 
-/// A token body takes the place of a draw as an event body. A body that moves
-/// a card of the library has none, because it would run after the later draws
-/// of the same instruction (rule 121.2).
+/// A program takes the place of a draw as an event body. A body that names the
+/// drawing opponent has none, because no body binds that player.
 #[test]
-fn a_token_body_takes_the_place_of_a_draw() {
-    let ability = lowered_body(
-        "Creature",
+fn a_program_takes_the_place_of_a_draw() {
+    for text in [
         "If an opponent would draw a card except the first one they draw in each of their draw steps, instead you create a Treasure token.",
-    );
-    assert!(matches!(
-        crate::decode_static_restriction(&ability.program),
-        Ok(vizier_content_magic::StaticRestriction::DrawRule(rule))
-            if rule.steps == [vizier_rules::DrawRuleStep::EventBody]
-    ));
+        "If you would draw a card, exile the top card of your library face down instead.",
+        "If you would draw a card, look at the top three cards of your library instead. Put one of those cards into your hand and the rest on the bottom of your library in any order.",
+        "If an opponent would draw a card except the first one they draw in each of their draw steps, instead that player skips that draw and you draw a card.",
+    ] {
+        let ability = lowered_body("Creature", text);
+        assert!(
+            matches!(
+                crate::decode_static_restriction(&ability.program),
+                Ok(vizier_content_magic::StaticRestriction::DrawRule(rule))
+                    if rule.steps == [vizier_rules::DrawRuleStep::EventBody]
+            ),
+            "{text}"
+        );
+    }
     let rules = crate::default_ruleset().unwrap();
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
-    let text = "If you would draw a card, exile the top card of your library face down instead.";
+    let text = "If an opponent would draw a card, instead that player exiles the top card of their library.";
     let result = compiler.compile(&probe_source("Creature", text), &rules);
     assert!(!result.is_ok_and(|card| {
         card.abilities
             .iter()
             .any(|ability| ability.event_body.is_some())
     }));
+}
+
+/// The next draw of a resolution runs the rest of its text as the event body
+/// of the ability that created the replacement. A body with a target has none.
+#[test]
+fn the_next_draw_of_a_resolution_runs_a_body() {
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    for text in [
+        "{1}: The next time you would draw a card this turn, you gain 5 life instead.",
+        "{1}: The next time you would draw a card this turn, create a 2/2 green Bear creature token instead.",
+    ] {
+        let ability = lowered_body("Enchantment", text);
+        assert!(
+            vizier_content_magic::is_outside_game_card_draw_replacement(&ability.program),
+            "{text}"
+        );
+    }
+    let text = "{1}: The next time you would draw a card this turn, this enchantment deals 2 damage to any target instead.";
+    let result = compiler.compile(&probe_source("Enchantment", text), &rules);
+    assert!(!result.is_ok_and(|card| {
+        card.abilities
+            .iter()
+            .any(|ability| ability.event_body.is_some())
+    }));
+}
+
+/// The instructions beside an exile in place of a death are the event body of
+/// the rule. A body that reads the dead creature, a reflexive trigger and a
+/// move from anywhere have no owner.
+#[test]
+fn a_body_runs_as_a_death_becomes_an_exile() {
+    lowered_body(
+        "Creature",
+        "If a nontoken creature an opponent controls would die, instead exile that card and create a 2/2 black Zombie creature token.",
+    );
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    for text in [
+        "If a creature an opponent controls would die, exile it instead. When you do, create a 1/1 green Saproling creature token.",
+        "If a creature an opponent controls would die, instead exile it and put a number of +1/+1 counters equal to that creature's power on this creature.",
+    ] {
+        let result = compiler.compile(&probe_source("Creature", text), &rules);
+        assert!(
+            !result.is_ok_and(|card| card
+                .abilities
+                .iter()
+                .any(|ability| ability.event_body.is_some())),
+            "{text}"
+        );
+    }
+}
+
+/// A body has no ability that could choose before its program, so a look in it
+/// chooses inside the program.
+#[test]
+fn a_look_in_place_of_a_draw_chooses_inside_the_body() {
+    let ability = lowered_body(
+        "Creature",
+        "If you would draw a card, look at the top three cards of your library instead. Put one of those cards into your hand and the rest on the bottom of your library in any order.",
+    );
+    assert!(ability.spec.resolution_object_choice.is_none());
 }

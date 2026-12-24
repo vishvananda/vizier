@@ -134,6 +134,8 @@ pub enum PreventionRider {
     /// The protected permanent gets a +1/+1 counter for each damage that would
     /// be dealt to it, also for damage that can't be prevented (rule 615.12).
     PlusOneCountersForDamage,
+    /// The event body of the ability that created the effect runs.
+    Body,
 }
 
 impl PreventionRider {
@@ -141,7 +143,7 @@ impl PreventionRider {
     #[must_use]
     pub const fn counts_unpreventable(self) -> bool {
         match self {
-            Self::None | Self::ControllerGainsLife | Self::PlusOneCounters => false,
+            Self::None | Self::ControllerGainsLife | Self::PlusOneCounters | Self::Body => false,
             Self::PlusOneCountersForDamage => true,
         }
     }
@@ -153,6 +155,7 @@ impl PreventionRider {
             Self::ControllerGainsLife => 1,
             Self::PlusOneCounters => 2,
             Self::PlusOneCountersForDamage => 3,
+            Self::Body => 4,
         }
     }
 
@@ -163,6 +166,7 @@ impl PreventionRider {
             1 => Some(Self::ControllerGainsLife),
             2 => Some(Self::PlusOneCounters),
             3 => Some(Self::PlusOneCountersForDamage),
+            4 => Some(Self::Body),
             _ => None,
         }
     }

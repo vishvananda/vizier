@@ -104,6 +104,8 @@ mod commander_draw_life_tests;
 mod commander_foundation_tests;
 mod content;
 #[cfg(test)]
+mod event_body_packet_tests;
+#[cfg(test)]
 mod rally_retained_tests;
 #[cfg(test)]
 mod training_retained_tests;

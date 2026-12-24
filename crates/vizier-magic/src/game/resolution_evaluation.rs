@@ -1300,6 +1300,7 @@ pub(in crate::game) fn run(
     };
     let initial_clash_replenished_work = evaluation.clash_replenished_work;
     let preparation = Preparation {
+        baseline: initial_remaining,
         state: engine.state.clone(),
         cause: CauseRef::Command(meta.command_id),
         available: u64::from(engine.work_budget),
@@ -1316,6 +1317,8 @@ pub(in crate::game) fn run(
         retain_answers,
         yielded,
         remaining_credit,
+        object,
+        baseline: initial_remaining,
     } = match prepared {
         Ok(result) => result,
         Err(error) => return faulted(error),
@@ -1410,9 +1413,14 @@ struct Prepared {
     retain_answers: bool,
     yielded: bool,
     remaining_credit: u64,
+    /// The object that resolves when the preparation stops: an event body
+    /// replaces the resolution that waits for it.
+    object: ObjectId,
+    baseline: u64,
 }
 
 struct Preparation {
+    baseline: u64,
     state: MagicState,
     cause: CauseRef,
     available: u64,
@@ -1421,12 +1429,13 @@ struct Preparation {
 
 fn prepare(
     engine: &mut MagicEngine,
-    object: ObjectId,
+    mut object: ObjectId,
     evaluation: &mut ProgramEvaluation,
     mut pending: Option<Prefix>,
     preparation: Preparation,
 ) -> Result<Prepared, EngineFault> {
     let Preparation {
+        mut baseline,
         mut state,
         mut cause,
         mut available,
@@ -1534,7 +1543,8 @@ fn prepare(
                 &engine.characteristic_rules,
             );
             let context = context::Context::load(query, object)?;
-            if let Some(next) = modal::next(query, &context, evaluation)? {
+            if let Some(mut next) = modal::next(query, &context, evaluation)? {
+                next.caller = evaluation.caller.take();
                 *evaluation = next;
             }
         }
@@ -1575,9 +1585,42 @@ fn prepare(
             cursor = held;
             continue;
         }
-        if step.complete || step.decision.is_some() || step.work_required.is_some() {
+        let mut next_state = step.state;
+        let stopped = step.decision.is_some() || step.work_required.is_some();
+        // A resolution that ends a body goes on with the resolution that
+        // waits for it.
+        let returned = step.complete && !stopped && evaluation.caller.is_some();
+        if returned {
+            let switched = body::leave(engine, next_state, evaluation, cause, &mut baseline)?;
+            next_state = switched.state;
+            object = switched.object;
+            if let Some(event) = switched.events.last() {
+                cause = CauseRef::Event(event.sequence);
+            }
+            initial.mutations.extend(switched.initial.mutations);
+        }
+        // An event body runs directly after its event. The last instruction
+        // leaves its body to the resolution's end.
+        let goes_on = !stopped
+            && step.pending.is_none()
+            && evaluation.requests.is_empty()
+            && !evaluation.continuation.cursor.complete;
+        if goes_on {
+            let (kept, switched) =
+                body::enter(engine, next_state, object, evaluation, cause, &mut baseline)?;
+            next_state = kept;
+            if let Some(switched) = switched {
+                next_state = switched.state;
+                object = switched.object;
+                if let Some(event) = switched.events.last() {
+                    cause = CauseRef::Event(event.sequence);
+                }
+                initial.mutations.extend(switched.initial.mutations);
+            }
+        }
+        if (step.complete && !returned) || stopped {
             if step.decision.is_some() {
-                resource_payment::refresh_departed_players(engine, step.state, object, evaluation);
+                resource_payment::refresh_departed_players(engine, next_state, object, evaluation);
             }
             return Ok(Prepared {
                 initial,
@@ -1585,6 +1628,8 @@ fn prepare(
                 retain_answers,
                 yielded: step.work_required.is_some(),
                 remaining_credit: available,
+                object,
+                baseline,
             });
         }
         // Finishing a request consumes its choices even if replacement removed
@@ -1593,7 +1638,7 @@ fn prepare(
             retain_answers = false;
         }
         cursor = refreshed_cursor;
-        state = step.state;
+        state = next_state;
         pending = step.pending.map(Prefix::FinishRequest);
     }
 }
@@ -1973,6 +2018,9 @@ fn evaluate_step(
     }
     Ok(step)
 }
+
+#[path = "resolution_evaluation_body.rs"]
+mod body;
 
 #[path = "resolution_evaluation_counter_receipt.rs"]
 mod counter_receipt;

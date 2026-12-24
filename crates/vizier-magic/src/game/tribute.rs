@@ -109,6 +109,7 @@ pub(in crate::game) fn initial(
         super::actions::permanent(spell.controller, engine.state.next_timestamp, false),
     );
     Ok(ProgramEvaluation {
+        caller: None,
         program: program_id,
         splice_ordinal: None,
         mode_ordinal: None,

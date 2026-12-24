@@ -373,7 +373,11 @@ impl DenialProgress {
         context: DrawStepContext,
     ) -> Result<Candidates, EngineFault> {
         let mut candidates = Candidates::default();
+        let applied = crate::game::event_body::applied_rules(engine.rules_query());
         for rule in draw_replacement_rules::live(self.query(engine), drawing)? {
+            if applied.contains(&rule.source) {
+                continue;
+            }
             match rule.kind {
                 DrawRuleKind::RevealWithLifePayment(life) => {
                     if !self.applied.contains(&rule.source) {

@@ -999,6 +999,15 @@ message ProgramEvaluation {
   repeated EntryCopyAnswer entry_copy_answers = 10;
   // A placement question holds a discard of the next instructions.
   bool awaits_discard_placement = 11;
+  // The resolution that waits while this event body runs inside it.
+  CallerFrame caller = 12;
+}
+
+message CallerFrame {
+  vizier.core.v1.ObjectId object = 1;
+  optional uint64 since = 2;
+  optional uint32 draw_floor = 3;
+  ProgramEvaluation evaluation = 4;
 }
 
 message EntryCopyAnswer {

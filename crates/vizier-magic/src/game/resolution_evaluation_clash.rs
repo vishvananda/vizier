@@ -564,6 +564,7 @@ pub(crate) mod tests {
             },
         ];
         let mut evaluation = ProgramEvaluation {
+            caller: None,
             splice_ordinal: None,
             program: vizier_content_magic::ProgramId::from_index(0),
             mode_ordinal: None,

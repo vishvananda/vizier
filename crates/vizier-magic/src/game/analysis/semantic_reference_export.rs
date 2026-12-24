@@ -150,6 +150,37 @@ pub(super) fn export_bound(
     context: &Context,
     history_bindings: Option<(&RecipientHistoryBindings, HistoryPosition)>,
 ) -> Result<BoundExport, SimulationError> {
+    // A resolution that waits for an event body is no part of the pause that
+    // the other owners read. Export them without it, and it by itself.
+    let waiting = engine
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
+        .and_then(|evaluation| evaluation.caller.as_deref());
+    let Some(waiting) = waiting else {
+        return export_pause(engine, context, history_bindings, None);
+    };
+    let mut bare = engine.clone();
+    if let Some(cursor) = bare.in_flight.as_mut() {
+        // The fence covers the waiting resolution. A fence that held holds
+        // for the cursor without it.
+        let fenced = cursor.fence_holds();
+        if let Some(evaluation) = cursor.evaluation.as_mut() {
+            evaluation.caller = None;
+        }
+        if fenced {
+            cursor.refresh_hash();
+        }
+    }
+    export_pause(&bare, context, history_bindings, Some(waiting))
+}
+
+fn export_pause(
+    engine: &MagicEngine,
+    context: &Context,
+    history_bindings: Option<(&RecipientHistoryBindings, HistoryPosition)>,
+    waiting: Option<&crate::state::CallerFrame>,
+) -> Result<BoundExport, SimulationError> {
     if context.view.stack.len() > super::super::MAX_SIMULATION_STACK_ENTRIES {
         return Err(SimulationError::WorkBudget);
     }
@@ -261,6 +292,11 @@ pub(super) fn export_bound(
     let pending_voting = super::voting_choice::export(engine, context, &mut closure)?;
     let (resolution_progress, concealed_progress) =
         value_choice::export_progress(engine, &mut closure)?;
+    let caller_frames = super::caller_frames::export(
+        waiting,
+        |reference| closure.reference(reference),
+        |time| namespaces.history.timestamp(time),
+    )?;
     // The history follows every other owner, because a move binds a departed
     // object only if one of them names it.
     let rules_history = export_stage(
@@ -356,6 +392,7 @@ pub(super) fn export_bound(
         pending_value_choice: value_choice::export(engine, context)?,
         pending_discard_placement,
         resolution_progress: None,
+        caller_frames,
         players,
         zones,
         relations,

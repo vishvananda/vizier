@@ -138,6 +138,20 @@ message ReferenceGraph {
   optional EffectCopyEntry effect_copy_entry = 80;
   optional ResolutionProgress resolution_progress = 81;
   optional EntrySelection entry_selection = 82;
+  // The resolutions that wait while an event body runs inside them, the
+  // nearest first.
+  repeated CallerFrame caller_frames = 83;
+}
+
+// One waiting resolution. `evaluation` is a
+// vizier.mtg.private.v2.ProgramEvaluation whose objects are positions in
+// `objects`.
+message CallerFrame {
+  RecordedObject object = 1;
+  optional uint64 since = 2;
+  optional uint32 draw_floor = 3;
+  bytes evaluation = 4;
+  repeated RecordedObject objects = 5;
 }
 
 // The cards that a resolution chose to put onto the battlefield, while a

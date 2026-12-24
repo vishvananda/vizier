@@ -204,7 +204,10 @@ pub(in crate::game) fn creation_event(
     effect_ids: &mut std::vec::IntoIter<EffectId>,
     source: &ObjectReference,
     controller: PlayerId,
-    program: vizier_content_magic::ProgramId,
+    (program, definition): (
+        vizier_content_magic::ProgramId,
+        Option<vizier_content_magic::AbilityDefId>,
+    ),
     request: &DamageEffectRequest,
 ) -> Result<Option<MagicEventKind>, EngineFault> {
     if request.budget < 0 {
@@ -274,6 +277,12 @@ pub(in crate::game) fn creation_event(
         let (kind, mask) = filter.operands();
         captured.extend([integer(kind), integer(mask)]);
     }
+    if request.rider == PreventionRider::Body {
+        // The ability owns the body, so it is stored with the effect.
+        captured.push(TypedValue::AbilityDefinition(
+            definition.ok_or(EngineFault::ProgramEvaluation)?,
+        ));
+    }
     let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
     let duration = crate::game::effect_creation::effect_duration(
         query,
@@ -299,6 +308,10 @@ pub(in crate::game) fn creation_event(
         captured,
     })))
 }
+
+/// The positions of the source and the rider among the captured operands.
+const SOURCE_CAPTURE: usize = 4;
+const RIDER_CAPTURE: usize = 8;
 
 pub(super) fn is_general(effect: &EffectState) -> bool {
     matches!(
@@ -399,6 +412,8 @@ struct Coverage<'a> {
     recipient: Side<'a>,
     next_time: bool,
     rider: PreventionRider,
+    /// The ability whose event body the rider runs.
+    body: Option<vizier_content_magic::AbilityDefId>,
     substitutions: Vec<TextWordSubstitution>,
 }
 
@@ -456,6 +471,10 @@ fn decode<'a, 'q: 'a>(
     query: &RulesQuery<'q>,
     effect: &'a EffectState,
 ) -> Result<Coverage<'a>, EngineFault> {
+    let (captured, body) = match effect.captured.as_slice() {
+        [captured @ .., TypedValue::AbilityDefinition(body)] => (captured, Some(*body)),
+        captured => (captured, None),
+    };
     let [
         damage,
         change,
@@ -468,7 +487,7 @@ fn decode<'a, 'q: 'a>(
         rider,
         substitutions,
         source_filter @ ..,
-    ] = effect.captured.as_slice()
+    ] = captured
     else {
         return Err(EngineFault::ProgramEvaluation);
     };
@@ -499,7 +518,11 @@ fn decode<'a, 'q: 'a>(
         source_filter,
         recipient: side(query, effect, controller, recipient)?,
         next_time: *next_time,
-        rider: PreventionRider::from_tag(tag(rider)?).ok_or(EngineFault::ProgramEvaluation)?,
+        rider: match PreventionRider::from_tag(tag(rider)?) {
+            Some(rider) if (rider == PreventionRider::Body) == body.is_some() => rider,
+            Some(_) | None => return Err(EngineFault::ProgramEvaluation),
+        },
+        body,
         substitutions: unpack_substitutions(tag(substitutions)?)?,
     })
 }
@@ -985,7 +1008,8 @@ pub(super) fn life_rider(
         }
         PreventionRider::None
         | PreventionRider::PlusOneCounters
-        | PreventionRider::PlusOneCountersForDamage => None,
+        | PreventionRider::PlusOneCountersForDamage
+        | PreventionRider::Body => None,
     })
 }
 
@@ -1004,8 +1028,34 @@ pub(super) fn counter_rider(
         (PreventionRider::PlusOneCounters | PreventionRider::PlusOneCountersForDamage, _) => {
             return Err(EngineFault::ProgramEvaluation);
         }
-        (PreventionRider::None | PreventionRider::ControllerGainsLife, _) => None,
+        (
+            PreventionRider::None | PreventionRider::ControllerGainsLife | PreventionRider::Body,
+            _,
+        ) => None,
     })
+}
+
+/// The ability whose body follows the prevention of a created effect, with
+/// the one source that the effect names, when it names one.
+pub(super) fn body_rider(
+    query: &RulesQuery<'_>,
+    effect: &EffectState,
+) -> Result<Option<(vizier_content_magic::AbilityDefId, Option<ObjectReference>)>, EngineFault> {
+    let coverage = decode(query, effect)?;
+    let source = match effect.captured.get(SOURCE_CAPTURE) {
+        Some(TypedValue::Object(source)) => Some(source.clone()),
+        _ => None,
+    };
+    Ok(coverage.body.map(|body| (body, source)))
+}
+
+/// Whether the effect runs a body. It reads only the rider operand.
+pub(in crate::game) fn has_body(effect: &EffectState) -> bool {
+    is_general(effect)
+        && matches!(
+            effect.captured.get(RIDER_CAPTURE),
+            Some(TypedValue::Integer(rider)) if rider.get() == PreventionRider::Body.tag()
+        )
 }
 
 #[cfg(test)]

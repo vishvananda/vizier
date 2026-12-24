@@ -53,6 +53,9 @@ pub const OUTSIDE_GAME_DRAW_REPLACEMENT_CLASS: ReplacementClassId = ReplacementC
 /// Replaces any zone move of the captured permanent away from the battlefield.
 pub const LEAVES_BATTLEFIELD_EXILE_PREDICATE: PredicateId = PredicateId(14);
 pub const LEAVES_BATTLEFIELD_EXILE_CLASS: ReplacementClassId = ReplacementClassId(8);
+/// A resolution replaces the next draw of one player with the event body of
+/// its ability.
+pub const NEXT_DRAW_BODY_CLASS: ReplacementClassId = ReplacementClassId(9);
 /// Prevents only the combat damage the captured object would deal. Unlike
 /// [`OBJECT_COMBAT_DAMAGE_PREVENTION_PREDICATE`] it never matches combat damage
 /// dealt *to* that object, so a shielded attacker still takes blocker damage.

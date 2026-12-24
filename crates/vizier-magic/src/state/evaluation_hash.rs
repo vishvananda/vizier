@@ -61,6 +61,19 @@ impl CanonicalEncode for super::ProgramEvaluation {
         for request in &self.requests {
             hash.value(request);
         }
+        if let Some(caller) = &self.caller {
+            hash.bytes(b"event-body-caller-v1");
+            hash.value(&caller.object);
+            hash.bool(caller.since.is_some());
+            if let Some(since) = caller.since {
+                hash.u64(since.0);
+            }
+            hash.bool(caller.draw_floor.is_some());
+            if let Some(floor) = caller.draw_floor {
+                hash.u32(floor);
+            }
+            hash.value(&caller.evaluation);
+        }
     }
 }
 

@@ -230,9 +230,125 @@ pub struct ProgramEvaluation {
     /// Ordered requests emitted by the current instruction. The IR cursor is
     /// already past that instruction; choices must not reevaluate its operands.
     pub requests: std::collections::VecDeque<EvaluationRequest>,
+    /// The resolution that waits while this event body runs inside it.
+    pub caller: Option<Box<CallerFrame>>,
+}
+
+/// The most resolutions that can wait for event bodies, one inside another.
+pub const MAXIMUM_CALLER_FRAMES: usize = 4;
+
+/// A resolution that stopped after an instruction whose event has a body. It
+/// goes on at its next instruction when the body has resolved (rule 615.5).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallerFrame {
+    /// The stack object of the waiting resolution.
+    pub object: vizier_core::ObjectId,
+    /// When that object began to resolve.
+    pub since: Option<super::Timestamp>,
+    /// Its controller's draws of the turn at that time.
+    pub draw_floor: Option<u32>,
+    pub evaluation: ProgramEvaluation,
 }
 
 impl ProgramEvaluation {
+    /// The number of resolutions that wait for this one.
+    #[must_use]
+    pub fn caller_depth(&self) -> usize {
+        std::iter::successors(self.caller.as_deref(), |frame| {
+            frame.evaluation.caller.as_deref()
+        })
+        .count()
+    }
+
+    /// Map each object that this evaluation holds in a register or a capture,
+    /// with the targets and the damage results that name one. A viewer's graph
+    /// uses it to name the objects of a waiting resolution.
+    pub(crate) fn try_map_held_objects<E>(
+        &mut self,
+        mut map: impl FnMut(&mut ObjectReference) -> Result<(), E>,
+    ) -> Result<(), E> {
+        let continuation = &mut self.continuation;
+        let values = continuation
+            .registers
+            .values
+            .iter_mut()
+            .flatten()
+            .chain(continuation.state.captures.values_mut())
+            .chain(
+                continuation
+                    .cursor
+                    .frames
+                    .iter_mut()
+                    .filter_map(|frame| frame.iteration.as_mut())
+                    .flat_map(|iteration| &mut iteration.values),
+            );
+        let current = |object: &mut vizier_core::ObjectId,
+                       map: &mut dyn FnMut(&mut ObjectReference) -> Result<(), E>|
+         -> Result<(), E> {
+            let mut reference = ObjectReference::Live(*object);
+            map(&mut reference)?;
+            if let ObjectReference::Live(mapped) = reference {
+                *object = mapped;
+            }
+            Ok(())
+        };
+        for value in values {
+            match value {
+                EvaluationValue::Object(reference) => map(reference)?,
+                EvaluationValue::ObjectSet(references) => {
+                    for reference in references {
+                        map(reference)?;
+                    }
+                }
+                EvaluationValue::Target(super::TargetRef::Object(object)) => {
+                    current(object, &mut map)?;
+                }
+                EvaluationValue::TargetSet(targets) => {
+                    for target in targets {
+                        if let super::TargetRef::Object(object) = target {
+                            current(object, &mut map)?;
+                        }
+                    }
+                }
+                EvaluationValue::ResolvedDamage(outcome) => {
+                    for recipient in &mut outcome.recipients {
+                        if let super::TargetRef::Object(object) = &mut recipient.target {
+                            current(object, &mut map)?;
+                        }
+                    }
+                }
+                EvaluationValue::CounterKindOptions(Some(object)) => current(object, &mut map)?,
+                EvaluationValue::CardName(_)
+                | EvaluationValue::Color(_)
+                | EvaluationValue::BasicLandType(_)
+                | EvaluationValue::CounterKindOptions(None)
+                | EvaluationValue::CounterKind(_)
+                | EvaluationValue::DecisionOptions(_)
+                | EvaluationValue::PendingChoice(_)
+                | EvaluationValue::Bool(_)
+                | EvaluationValue::Int(_)
+                | EvaluationValue::Player(_)
+                | EvaluationValue::Ability(_)
+                | EvaluationValue::Region(_)
+                | EvaluationValue::TokenDefinition(_)
+                | EvaluationValue::Duration(_)
+                | EvaluationValue::ScheduleBoundary(_)
+                | EvaluationValue::VoteDomain(_)
+                | EvaluationValue::EntryValueDomain(_)
+                | EvaluationValue::CapturedRule(_)
+                | EvaluationValue::CombatMembership(_)
+                | EvaluationValue::Target(
+                    super::TargetRef::Player(_) | super::TargetRef::Team(_),
+                )
+                | EvaluationValue::PlayerSet(_)
+                | EvaluationValue::Subtype(_)
+                | EvaluationValue::CreatureType(_)
+                | EvaluationValue::DamageResult(_) => {}
+            }
+        }
+        Ok(())
+    }
+
     #[must_use]
     pub fn pending_draw(&self) -> Option<DrawInstruction> {
         match self.requests.front() {

@@ -34,7 +34,7 @@ use crate::game::source_counter::{kind_id_from_runtime_tag, object_counter_chang
 use crate::state::{
     DAMAGE_PREVENTION_REPLACEMENT_CLASS, DamageEvent, DamageInterception, DamagePrevention,
     DamagePreventionProgress, DamageRecipient, DamageSourceAssignment, GameInt, MagicEventKind,
-    ObjectReference, ObjectRole, TextWordSubstitution, TypedValue,
+    ObjectReference, ObjectRole, RulesSource, TextWordSubstitution, TypedValue,
 };
 
 /// A rule with what it reads from its source.
@@ -210,13 +210,75 @@ pub(super) fn candidates(
     Ok(())
 }
 
+/// Queue the records of the bodies that follow this prevention, of static
+/// rules and of created effects.
+pub(super) fn record_bodies(
+    query: RulesQuery<'_>,
+    progress: &DamagePreventionProgress,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    record_effect_bodies(query, progress, mutations)?;
+    record_rule_bodies(query, progress, mutations)
+}
+
+/// The body of each created effect that prevented damage (rule 615.5). It
+/// takes the prevented amount and the one source that its effect names.
+///
+/// The work is linear in the receipts.
+fn record_effect_bodies(
+    query: RulesQuery<'_>,
+    progress: &DamagePreventionProgress,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let mut prevented = BTreeMap::new();
+    for result in progress
+        .damage
+        .prevention
+        .iter()
+        .filter_map(DamagePrevention::shield)
+    {
+        let total = prevented.entry(result.effect).or_insert(0_i64);
+        *total = total
+            .checked_add(result.prevented.get())
+            .ok_or(EngineFault::ProgramEvaluation)?;
+    }
+    for (effect, amount) in prevented {
+        if amount <= 0 {
+            continue;
+        }
+        let Some(effect) = query.effect(effect) else {
+            continue;
+        };
+        if !super::described::has_body(effect) {
+            continue;
+        }
+        let Some((ability, named)) = super::described::body_rider(&query, effect)? else {
+            continue;
+        };
+        let RulesSource::Object(source) = &effect.source else {
+            return Err(EngineFault::ProgramEvaluation);
+        };
+        let controller = effect.controller.ok_or(EngineFault::ProgramEvaluation)?;
+        let body = event_body::BodyRule::created(query, ability, source.clone(), controller)?;
+        let mut values = vec![TypedValue::Integer(GameInt::new(amount))];
+        if let Some(mut named) = named {
+            query
+                .resume_information_reference(&mut named)
+                .ok_or(EngineFault::ProgramEvaluation)?;
+            values.push(TypedValue::Object(named));
+        }
+        event_body::record(query, mutations, vec![body], &values)?;
+    }
+    Ok(())
+}
+
 /// Queue the records of the rules with an event body that applied to this
 /// damage (rule 615.5). Each takes what its rule prevented, which is nothing
 /// for damage that can't be prevented (rule 615.12). A body for "that many"
 /// takes the damage that the rule saw, prevented or not.
 ///
 /// The work is linear in the applied interceptions, receipts and damage.
-pub(super) fn record_bodies(
+fn record_rule_bodies(
     query: RulesQuery<'_>,
     progress: &DamagePreventionProgress,
     mutations: &mut Vec<MagicEventKind>,

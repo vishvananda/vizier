@@ -679,16 +679,20 @@ fn validate_event_cursor(
     if event.sequence != state.next_event || event.provenance.transaction != state.next_transaction
     {
         Err(EventApplyError::StaleEvent)
-    } else if matches!(
-        event.kind,
-        MagicEventKind::StackResolvingChanged {
-            observed_start: Some(_),
-            ..
-        } | MagicEventKind::StackResolvingChanged {
-            observed_draw_floor: Some(_),
-            ..
-        }
-    ) && event.provenance.source != super::RulesSource::Rule(super::SEMANTIC_SETUP_RULE)
+    } else if let MagicEventKind::StackResolvingChanged {
+        after,
+        observed_start,
+        observed_draw_floor,
+        ..
+    } = &event.kind
+        && (observed_start.is_some() || observed_draw_floor.is_some())
+        && event.provenance.source != super::RulesSource::Rule(super::SEMANTIC_SETUP_RULE)
+        // A resolution that waited for an event body goes on from its start.
+        && !after.is_some_and(|object| {
+            state.objects().get(object).is_some_and(|row| {
+                matches!(row.role, ObjectRole::Spell(_) | ObjectRole::StackAbility(_))
+            })
+        })
     {
         Err(EventApplyError::Precondition)
     } else if let MagicEventKind::ObjectKnowledgeGranted { viewer, .. } = &event.kind

@@ -2,10 +2,14 @@
 
 use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
-use vizier_rules::{DamageChange, DrawRule, DrawRuleStep, ProtectedPlayers, RestrictionKind};
+use vizier_rules::{
+    ActionKind, Capability, DamageChange, DrawRule, DrawRuleStep, DurationKind, Operation,
+    ProtectedPlayers, RestrictionKind, ValueType,
+};
 
-use super::{Lowered, Lowering, NodeAbility, NodeCapability};
-use crate::oracle_node::bindings::EventAmount;
+use super::{Lowered, Lowering, NodeAbility, NodeCapability, draw_rule};
+use crate::gather::Gather as _;
+use crate::oracle_node::bindings::{EventAmount, Extent, Scope};
 use crate::oracle_node::context::Refused;
 use crate::oracle_node::{NodeBody, NodeStatic, mechanic_cast, players};
 
@@ -109,11 +113,110 @@ impl Visitor for ReadsDamage {
     }
 }
 
-/// "If ... would draw a card, instead you create ...": the draw rule runs the
-/// rest of the text as an event body. The body resolves after the whole draw
-/// instruction, so it may only create tokens or gain life, which no later
-/// draw or discard of that instruction can tell from an immediate step. Every
-/// other body keeps the refusal of the short draw bodies.
+/// "If damage is prevented this way, ...": the instructions after a
+/// prevention that a resolution creates are the event body of its ability
+/// (rule 615.5). `one_source` says that the effect names one source, which
+/// "that source" then reads. Returns whether the body lowers; an ability has
+/// one.
+pub(super) fn after_created_prevention(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    prevented: u32,
+    rest: &[ir::Instruction],
+    one_source: bool,
+) -> bool {
+    if scope.effect_body.is_some() {
+        return false;
+    }
+    lowering.replaced_source = one_source;
+    let amount = EventAmount::Prevented {
+        result: prevented,
+        read: None,
+    };
+    let lowered = lowering.trial(|lowering| lower(lowering, rest, amount));
+    lowering.replaced_source = false;
+    scope.effect_body = lowered.map(Box::new);
+    scope.effect_body.is_some()
+}
+
+/// "The next time you would draw a card this turn, ... instead.": the
+/// resolution creates the replacement, and the rest of its text is the event
+/// body of its ability. It ends with the later draws of the instruction that
+/// it took the first draw of.
+pub(super) fn next_draw(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    event: &ir::ReplacementEvent,
+    limit: &ir::ReplacementLimit,
+    duration: &ir::Duration,
+    body: &ir::Program,
+) -> bool {
+    let ir::ReplacementEvent::Player {
+        event: ir::ReplacedPlayerEvent::Draw,
+        players,
+    } = event
+    else {
+        return false;
+    };
+    if !players::is_controller(players)
+        || !matches!(limit, ir::ReplacementLimit::NextOccurrence)
+        || !matches!(duration, ir::Duration::EndOfTurn)
+        || scope.created_replacement_frame != Some(true)
+        || !scope.final_step
+        || scope.extent != Extent::Whole
+        || scope.bindings.announces()
+        || !scope.emitter.body_is_empty()
+        || !scope.emitter.has_no_captures()
+        || scope.effect_body.is_some()
+    {
+        return false;
+    }
+    let Some((false, rest)) = replacing(ProtectedPlayers::Controller, body) else {
+        return false;
+    };
+    let Some(lowered) = lowering.trial(|lowering| own_draw(lowering, rest)) else {
+        return false;
+    };
+    scope.effect_body = Some(Box::new(lowered));
+    let _player = scope.controller();
+    let ability = scope.ability();
+    let duration = scope.emitter.register(ValueType::Duration);
+    scope.emitter.push(Operation::ConstDuration {
+        out: duration,
+        value: DurationKind::UntilEndOfTurn,
+    });
+    scope
+        .emitter
+        .require(Capability::CoreAction(ActionKind::CreateReplacementEffect));
+    scope.emitter.push(Operation::ApplyAction {
+        kind: ActionKind::CreateReplacementEffect,
+        inputs: vec![ability, duration],
+        continuation_slot: None,
+        item_bound: 1,
+    });
+    true
+}
+
+/// The body in place of the controller's own draw. It may not draw itself,
+/// and it ends with the later draws of the instruction, as their number.
+fn own_draw(lowering: &mut Lowering, mut rest: Vec<ir::Instruction>) -> Lowered<NodeBody> {
+    let alone = lower(lowering, &rest, EventAmount::Unavailable)?;
+    if draws(&alone) {
+        let program = ir::Program { instructions: rest };
+        return Err(lowering.refuse(
+            "Program",
+            &program,
+            NodeCapability::Engine("no draw inside a body in place of its own draw"),
+        ));
+    }
+    rest.push(later_draws());
+    lower(lowering, &rest, EventAmount::Counted)
+}
+
+/// "If ... would draw a card, instead ...": the draw rule runs the rest of
+/// the text as an event body. A body in place of the controller's own draw
+/// ends with the later draws of the instruction, so it may not draw itself:
+/// its rule would apply to that draw again (rule 614.5).
 pub(super) fn in_place_of_draw(
     lowering: &mut Lowering,
     players: ProtectedPlayers,
@@ -121,28 +224,23 @@ pub(super) fn in_place_of_draw(
     body: &ir::Program,
     refusal: Refused,
 ) -> Lowered<NodeAbility> {
-    let Some((first, rest)) = body.instructions.split_first() else {
+    let Some((optional, rest)) = replacing(players, body) else {
         return Err(refusal);
     };
-    let unseen = |instruction: &ir::Instruction| {
-        matches!(
-            instruction,
-            ir::Instruction::Effect {
-                operation: ir::Operation::CreateTokens { .. } | ir::Operation::GainLife { .. },
-                ..
+    let lowered = match players {
+        ProtectedPlayers::Controller | ProtectedPlayers::Each => {
+            match lowering.trial(|lowering| own_draw(lowering, rest.clone())) {
+                Some(lowered) => lowered,
+                None => return Err(refusal),
             }
-        )
+        }
+        ProtectedPlayers::Opponents | ProtectedPlayers::None => {
+            lower(lowering, &rest, EventAmount::Unavailable)?
+        }
     };
-    if !matches!(super::modification(first), Some(ir::EventChange::Cancel))
-        || rest.is_empty()
-        || !rest.iter().all(unseen)
-    {
-        return Err(refusal);
-    }
-    let lowered = lower(lowering, rest, EventAmount::Unavailable)?;
     let rule = DrawRule {
         players,
-        optional: false,
+        optional,
         except_first_in_draw_step: except_first,
         steps: vec![DrawRuleStep::EventBody],
     };
@@ -157,10 +255,85 @@ pub(super) fn in_place_of_draw(
     }))
 }
 
+/// The instructions that happen in place of the draw, and whether the drawing
+/// player may keep the draw instead.
+fn replacing(
+    players: ProtectedPlayers,
+    body: &ir::Program,
+) -> Option<(bool, Vec<ir::Instruction>)> {
+    let flat = draw_rule::instructions(body);
+    let owned = |others: &[&ir::Instruction]| {
+        others
+            .iter()
+            .map(|instruction| (*instruction).clone())
+            .gather::<Vec<_>>()
+    };
+    let (optional, cancels, others) = match flat.others.as_slice() {
+        [
+            ir::Instruction::Optional {
+                decider,
+                body: inner,
+            },
+        ] => {
+            let inner = draw_rule::instructions(inner);
+            let decider = ir::PlayerSet::One(decider.clone());
+            if !draw_rule::is_drawing(&decider, players) {
+                return None;
+            }
+            (true, flat.cancels + inner.cancels, owned(&inner.others))
+        }
+        [
+            ir::Instruction::Effect {
+                operation:
+                    ir::Operation::ChooseAction {
+                        actor,
+                        options,
+                        villainous: false,
+                    },
+                ..
+            },
+        ] if draw_rule::is_drawing(actor, players) => {
+            let (cancels, others) = draw_rule::replacing_option(players, options)?;
+            (true, flat.cancels + cancels, owned(&others))
+        }
+        others => (false, flat.cancels, owned(others)),
+    };
+    // Only the drawing player's own rule may be declined here.
+    (cancels == 1 && !others.is_empty() && (!optional || players == ProtectedPlayers::Controller))
+        .then_some((optional, others))
+}
+
+/// Whether the body draws a card.
+fn draws(body: &NodeBody) -> bool {
+    vizier_content_magic::any_operation(&body.program.operations, &|operation| {
+        matches!(
+            operation,
+            vizier_rules::Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::Draw,
+                ..
+            } | vizier_rules::Operation::ProposeEventWithResult {
+                kind: vizier_rules::ProposalKind::Draw,
+                ..
+            }
+        )
+    })
+}
+
+/// "Draw the later cards": the number of them is the amount of the record.
+fn later_draws() -> ir::Instruction {
+    ir::Instruction::Effect {
+        result: ir::ResultId(u32::MAX),
+        operation: ir::Operation::Draw {
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            amount: ir::Expr::EventAmount,
+        },
+    }
+}
+
 /// The body after the replaced event. A body that asks for a target, a
 /// payment or a mode, or that leaves anything behind for the catalog, has no
 /// owner.
-fn lower(
+pub(super) fn lower(
     lowering: &mut Lowering,
     instructions: &[ir::Instruction],
     amount: EventAmount,

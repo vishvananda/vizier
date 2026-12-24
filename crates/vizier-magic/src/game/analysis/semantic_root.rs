@@ -738,6 +738,17 @@ fn finish_recipient_root(
     ids: &[PlayerId],
     hypothesis: &SemanticRootHypothesis,
 ) -> Result<(MagicEngine, BTreeMap<AnalysisHandle, ObjectId>), SimulationError> {
+    let mut binder = binder;
+    let waiting_since = graph
+        .caller_frames
+        .iter()
+        .map(|frame| {
+            frame
+                .since
+                .map(|time| SemanticEffectBinder::timestamp(&mut binder, time))
+                .transpose()
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     let (mut bindings, snapshots) = (binder.objects, binder.snapshots);
     let mut setup = setup;
     if matches!(completion, cost_root::RootCompletion::Complete) {
@@ -821,6 +832,17 @@ fn finish_recipient_root(
         && crate::game::analysis::semantic_references::resolution_progress(&engine) != recorded
     {
         return Err(SimulationError::InvalidObservation);
+    }
+    let waiting = super::caller_frames::import(&graph.caller_frames, waiting_since, |named| {
+        resolved_reference(&bindings, &snapshots, named)
+    })?;
+    if waiting.is_some() {
+        engine
+            .in_flight
+            .as_mut()
+            .and_then(|cursor| cursor.evaluation.as_mut())
+            .ok_or(SimulationError::InvalidObservation)?
+            .caller = waiting;
     }
     validate_visible_library_positions(&engine, graph, hypothesis, completion, &bindings)?;
     library_cast_sources::validate(&engine, graph, completion, &bindings)?;

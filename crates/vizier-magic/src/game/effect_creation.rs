@@ -6,8 +6,9 @@ use super::{
 use crate::state::{
     AffectedSetPolicy, Color, ContinuousEffect, ContinuousLayer, Duration, EffectId, EffectKind,
     EffectState, LIBRARY_SELECTION_DRAW_REPLACEMENT_CLASS, LayerPart, MagicEventKind,
-    OUTSIDE_GAME_DRAW_REPLACEMENT_CLASS, ObjectReference, ObjectRole, ReplacementEffect,
-    RuleQueryEffect, RuleQueryKind, RulesSource, StackAbilityState, TargetRef, TypedValue,
+    NEXT_DRAW_BODY_CLASS, OUTSIDE_GAME_DRAW_REPLACEMENT_CLASS, ObjectReference, ObjectRole,
+    ReplacementEffect, RuleQueryEffect, RuleQueryKind, RulesSource, StackAbilityState, TargetRef,
+    TypedValue,
 };
 use vizier_content_magic::{LandType, StaticOperation};
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
@@ -1626,7 +1627,7 @@ fn push_ordinary_created_effect(
                 effect_ids,
                 &ability.source,
                 ability.controller,
-                ability.program,
+                (ability.program, Some(ability.definition)),
                 &request,
             )?);
         }

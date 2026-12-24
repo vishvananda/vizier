@@ -24,8 +24,30 @@ fn replacement_effect_event<'a>(
         .catalog()
         .program(program_id)
         .ok_or(EngineFault::AbilityProgram)?;
-    if engine.pack.catalog().ability(definition).is_none() {
+    let Some(owner) = engine.pack.catalog().ability(definition) else {
         return Err(EngineFault::InvalidResolutionEffect);
+    };
+    // A next draw of an ability with an event body runs that body.
+    if owner.programs.event_body.is_some()
+        && vizier_content_magic::is_outside_game_card_draw_replacement(program)
+    {
+        return Ok(MagicEventKind::EffectCreated(EffectState {
+            id: effect_id,
+            game: engine.address().game,
+            flow: Some(engine.active_flow_id()),
+            source: RulesSource::Object(source.clone()),
+            controller: Some(controller),
+            created_at: engine.next_timestamp(),
+            duration: effect_duration(engine, duration.clone(), source, controller),
+            program: program_id,
+            kind: EffectKind::Replacement(ReplacementEffect {
+                proposal_kind: ProposalKind::Draw,
+                predicate: None,
+                priority: NEXT_DRAW_BODY_CLASS,
+                remaining: Some(CheckedI64::new(1)),
+            }),
+            captured: vec![TypedValue::AbilityDefinition(definition)],
+        }));
     }
     match vizier_content_magic::decode_created_replacement(program)
         .ok_or(EngineFault::InvalidResolutionEffect)?
@@ -75,7 +97,9 @@ fn replacement_effect_event<'a>(
                 captured: vec![TypedValue::Integer(CheckedI64::new(count))],
             }))
         }
-        vizier_content_magic::CreatedReplacement::UntapDuringControllersUntapStep { target_capture } => {
+        vizier_content_magic::CreatedReplacement::UntapDuringControllersUntapStep {
+            target_capture,
+        } => {
             use super::untap_step_restriction::UntapDeadline;
             let target = captured_object(engine, captures, target_capture)?
                 .ok_or(EngineFault::InvalidResolutionEffect)?;

@@ -1429,6 +1429,11 @@ impl InFlightAction {
         self.resume_hash = self.calculate_hash();
     }
 
+    /// Whether the resume fence covers the cursor as it stands.
+    pub(in crate::game) fn fence_holds(&self) -> bool {
+        self.resume_hash == self.calculate_hash()
+    }
+
     fn calculate_hash(&self) -> Hash256 {
         hash::calculate_hash(self)
     }

@@ -374,6 +374,11 @@ pub(super) fn lower(
     };
     // A spell mode owns its own program and the continuation for its
     // inspected set. Triggers restore that set only on source entry.
+    // The one-card procedure chooses before the program runs, which no event
+    // body can.
+    if lowering.event_body {
+        plan.hand = None;
+    }
     if plan.hand.is_none() && scope.resolution == Resolution::Triggered && !scope.source_entry {
         return None;
     }

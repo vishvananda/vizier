@@ -713,6 +713,7 @@ fn spell_evaluation(
         .verified_program(program_id)
         .ok_or(EngineFault::AbilityProgram)?;
     Ok(ProgramEvaluation {
+        caller: None,
         program: program_id,
         splice_ordinal: None,
         mode_ordinal: None,

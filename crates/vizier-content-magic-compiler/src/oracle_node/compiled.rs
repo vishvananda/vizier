@@ -136,11 +136,7 @@ fn static_abilities(
             ability.static_value = contribution.value;
         }
         if let Some(body) = event_body {
-            let mut program = body.program;
-            declare_used(&mut program, ruleset)?;
-            crate::compiler::cardpack_ruleset(ruleset, &program)?.verify(&program)?;
-            ability.event_body = Some(program);
-            ability.tokens.extend(body.tokens);
+            attach_event_body(&mut ability, *body, ruleset)?;
         }
         if let Some(guard) = guard_program(&ability) {
             ruleset.verify(&guard)?;
@@ -1142,6 +1138,21 @@ fn spell(
     Ok(ability)
 }
 
+/// The program that happens in place of an event that a rule of this ability,
+/// or an effect of its resolution, replaces.
+fn attach_event_body(
+    ability: &mut CompiledAbility,
+    body: NodeBody,
+    ruleset: &Ruleset,
+) -> Result<(), RulesetError> {
+    let mut program = body.program;
+    declare_used(&mut program, ruleset)?;
+    crate::compiler::cardpack_ruleset(ruleset, &program)?.verify(&program)?;
+    ability.event_body = Some(program);
+    ability.tokens.extend(body.tokens);
+    Ok(())
+}
+
 /// A body's compiled ability: its program, contributions, keywords and
 /// modes, in the frame `ast` builds.
 fn compiled_body(
@@ -1181,6 +1192,9 @@ fn compiled_body(
     ability.named_conjure = body.named_conjure;
     ability.resolution_number_choice = body.number_choice;
     ability.resolution_subgame = body.subgame;
+    if let Some(effect_body) = body.effect_body {
+        attach_event_body(&mut ability, *effect_body, ruleset)?;
+    }
     if ability.resolution_subgame.is_some() {
         ruleset.require_capabilities(&std::collections::BTreeSet::from([
             vizier_rules::Capability::Subgames,

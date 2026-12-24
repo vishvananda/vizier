@@ -91,7 +91,7 @@ impl CaptureLayout {
 pub fn interception_layout<O, T, I, E>(
     kind: &EffectKind<O, T, I, E>,
 ) -> Option<&'static [CaptureSlot]> {
-    use CaptureSlot::{Bool, Integer, Object, Operand, Player, Recipient};
+    use CaptureSlot::{AbilityDefinition, Bool, Integer, Object, Operand, Player, Recipient};
     match kind {
         EffectKind::Prevention(value) if value.priority == DAMAGE_PREVENTION_REPLACEMENT_CLASS => {
             match value.predicate? {
@@ -169,6 +169,7 @@ pub fn interception_layout<O, T, I, E>(
             ) => Some(&[Object, Integer]),
             (OUTSIDE_GAME_DRAW_REPLACEMENT_CLASS, None) => Some(&[]),
             (LIBRARY_SELECTION_DRAW_REPLACEMENT_CLASS, None) => Some(&[Integer]),
+            (super::NEXT_DRAW_BODY_CLASS, None) => Some(&[AbilityDefinition]),
             _ => None,
         },
         _ => None,
@@ -215,7 +216,8 @@ pub(in crate::state) fn interception_shape_valid<O, T, I, E, V, C>(
 }
 
 /// A created damage effect on a chosen source also holds the kind and the
-/// mask of the properties that the source must have.
+/// mask of the properties that the source must have. An effect with a body
+/// rider ends with the ability that owns the body.
 fn chosen_source_damage_effect<O, T, I, E, V, C>(
     kind: &EffectKind<O, T, I, E>,
     captured: &[TypedValue<V, C>],
@@ -228,6 +230,25 @@ fn chosen_source_damage_effect<O, T, I, E, V, C>(
     {
         return false;
     }
+    let Some(layout) = interception_layout(kind) else {
+        return false;
+    };
+    let body = matches!(
+        captured.get(8),
+        Some(TypedValue::Integer(rider))
+            if rider.get() == vizier_rules::PreventionRider::Body.tag()
+    );
+    let captured = if body {
+        let [rest @ .., TypedValue::AbilityDefinition(_)] = captured else {
+            return false;
+        };
+        rest
+    } else {
+        captured
+    };
+    if body && layout_matches(layout, captured) {
+        return true;
+    }
     let [
         created @ ..,
         TypedValue::Integer(filter_kind),
@@ -236,7 +257,7 @@ fn chosen_source_damage_effect<O, T, I, E, V, C>(
     else {
         return false;
     };
-    interception_layout(kind).is_some_and(|layout| layout_matches(layout, created))
+    layout_matches(layout, created)
         && matches!(created.get(4), Some(TypedValue::Object(_)))
         && super::ChosenSourceFilter::from_operands(filter_kind.get(), mask.get())
             .is_some_and(|filter| filter != super::ChosenSourceFilter::Any)

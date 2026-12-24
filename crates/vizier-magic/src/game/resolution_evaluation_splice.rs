@@ -78,6 +78,7 @@ pub(super) fn new(
     )
     .ok_or(EngineFault::ProgramEvaluation)?;
     Ok(ProgramEvaluation {
+        caller: None,
         splice_ordinal: Some(ordinal),
         mode_ordinal: None,
         clash_replenished_work: 0,

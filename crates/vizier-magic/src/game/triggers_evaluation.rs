@@ -68,6 +68,7 @@ pub(in crate::game) fn new_stack_evaluation_with_choices(
     let parameters = stack_parameters(engine, program, definition, ability, choices, None)
         .ok_or(EngineFault::ProgramEvaluation)?;
     Ok(crate::state::ProgramEvaluation {
+        caller: None,
         splice_ordinal: None,
         mode_ordinal: None,
         completed_mode_credit: 0,

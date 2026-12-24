@@ -105,6 +105,10 @@ pub struct ZoneChangeRequest {
     /// cost or a replacement of that object exiles (rule 607.2a). A resolving
     /// instruction needs no mark: its commit names the source.
     pub exiled_with: Option<ObjectId>,
+    /// The source and ability of the static exile that rewrote this move,
+    /// when that ability has an event body. The step that commits the move
+    /// queues the body.
+    pub exile_body: Option<(ObjectId, vizier_content_magic::AbilityDefId)>,
 }
 
 impl ZoneChangeRequest {
@@ -139,6 +143,7 @@ impl ZoneChangeRequest {
             graveyard_cast_grant: None,
             entry_host: None,
             exiled_with: None,
+            exile_body: None,
         }
     }
 
@@ -238,6 +243,7 @@ impl ZoneChangeRequest {
     pub const fn retire(object: ObjectId) -> Self {
         Self {
             exiled_with: None,
+            exile_body: None,
             entering_designations: Vec::new(),
             object,
             destination: ZoneDestination::Retire,

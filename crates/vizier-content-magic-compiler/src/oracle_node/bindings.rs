@@ -269,6 +269,10 @@ pub(super) struct Prepared {
 pub struct Scope {
     /// The abilities of the emblem that this program creates.
     pub(super) emblem: Vec<super::frame::NodeAbility>,
+    /// The body that follows the prevention of a created effect.
+    pub(super) effect_body: Option<Box<super::NodeBody>>,
+    /// The one source of the prevented damage, as such a body reads it.
+    pub(super) dealer: Option<Register>,
     /// The cards that the next offer casts copies of.
     pub(super) offered_copies: Option<super::offered_copies::OfferedCopies>,
     /// Independently lowered operands for the labeled combat partition action.

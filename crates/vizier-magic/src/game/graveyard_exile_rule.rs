@@ -6,8 +6,9 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{
-    BasicLandType, ColorSet, DamageRuleInput, DefinitionCatalog, GrantedKeyword, RegionCardType,
-    StaticGraveyardExile, StaticRestriction, SubtypeId, Supertype, decode_static_restriction,
+    AbilityDefId, BasicLandType, ColorSet, DamageRuleInput, DefinitionCatalog, GrantedKeyword,
+    RegionCardType, StaticGraveyardExile, StaticRestriction, SubtypeId, Supertype,
+    decode_static_restriction,
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{Operation, RegionKind};
@@ -21,6 +22,8 @@ use crate::state::{
 /// One graveyard replacement of one source, with the facts of the source.
 pub(crate) struct GraveyardExileRule {
     source: ObjectId,
+    /// The ability of the rule, when it has an event body.
+    body: Option<AbilityDefId>,
     controller: Option<PlayerId>,
     current: std::sync::Arc<CurrentCharacteristics>,
     rule: Box<StaticGraveyardExile>,
@@ -29,6 +32,10 @@ pub(crate) struct GraveyardExileRule {
 impl GraveyardExileRule {
     pub(crate) const fn source(&self) -> ObjectId {
         self.source
+    }
+
+    pub(crate) const fn body(&self) -> Option<AbilityDefId> {
+        self.body
     }
 
     /// The rule of the object itself, which applies wherever the object is.
@@ -47,21 +54,29 @@ pub(crate) fn rules_of<'a>(
         .abilities
         .iter()
         .filter_map(move |id| catalog.ability(*id))
-        .flat_map(|ability| ability.programs.continuous.iter().copied())
-        .filter_map(move |id| catalog.program(id))
-        .filter(|program| {
+        .flat_map(|ability| {
+            let body = ability.programs.event_body.map(|_| ability.id);
+            ability
+                .programs
+                .continuous
+                .iter()
+                .map(move |program| (body, *program))
+        })
+        .filter_map(move |(body, id)| Some((body, catalog.program(id)?)))
+        .filter(|(_, program)| {
             program
                 .operations
                 .iter()
                 .any(|operation| matches!(operation, Operation::EmitGraveyardExile { .. }))
         })
-        .filter_map(move |program| {
+        .filter_map(move |(body, program)| {
             let Ok(StaticRestriction::GraveyardExile(rule)) = decode_static_restriction(program)
             else {
                 return None;
             };
             Some(GraveyardExileRule {
                 source,
+                body,
                 controller: current.controller,
                 current: current.clone(),
                 rule,

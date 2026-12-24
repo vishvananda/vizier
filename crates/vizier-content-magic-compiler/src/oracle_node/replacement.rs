@@ -2020,7 +2020,9 @@ pub fn create(
     if destruction_replacement(scope, event, limit, duration, body) {
         return Ok(());
     }
-    if create_next_draw_replacement(scope, event, limit, duration, body) {
+    if create_next_draw_replacement(scope, event, limit, duration, body)
+        || event_body::next_draw(lowering, scope, event, limit, duration, body)
+    {
         return Ok(());
     }
     if let ir::ReplacementEvent::Enter { objects } = event {

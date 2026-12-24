@@ -31,6 +31,8 @@ pub(super) struct Bound {
     /// as the event's object.
     targeting_stack: Option<Register>,
     amount: Option<Register>,
+    /// The one source of prevented damage, if the body reads it.
+    dealer: Option<Register>,
     source_object: Option<Register>,
     source_information: Option<Register>,
     controller: Option<Register>,
@@ -58,6 +60,7 @@ impl Bound {
             }),
             card: scope.event_card.parameter(),
             targeting_stack: scope.targeting_stack,
+            dealer: scope.dealer,
             amount: match scope.damage_amount {
                 EventAmount::Read(amount) => Some(amount),
                 EventAmount::Prevented { read, .. } => read,
@@ -103,6 +106,24 @@ pub(super) fn finish(
     bound: Bound,
     body: &mut NodeBody,
 ) -> Lowered<()> {
+    // The body runs for the ability, which the engine resolves without its
+    // targets.
+    if body.effect_body.is_some() && !body.targets.is_empty() {
+        return Err(lowering.refuse(
+            "Program",
+            program,
+            NodeCapability::Engine("no prevention body of an ability with targets"),
+        ));
+    }
+    // The values of a prevention are its amount and the source. Every other
+    // object input is the ability's source.
+    if let Some(dealer) = bound.dealer {
+        tag_event_parameter(&mut body.program, EventRole::Dealer, dealer);
+        if let Some(amount) = bound.amount {
+            tag_event_parameter(&mut body.program, EventRole::Amount, amount);
+        }
+        return Ok(());
+    }
     let observed = bound.object.is_some();
     // The creator of a reflexive trigger reads this to capture the object.
     if observed && bound.observed == Some(ObservedPermanent::Inherited) {

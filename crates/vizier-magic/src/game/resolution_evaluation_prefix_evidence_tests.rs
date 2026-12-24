@@ -42,6 +42,7 @@ fn fixture(kind: QueryKind) -> (Program, ProgramEvaluation) {
     (
         program,
         ProgramEvaluation {
+            caller: None,
             program: vizier_content_magic::ProgramId::from_index(0),
             continuation,
             requests: VecDeque::new(),

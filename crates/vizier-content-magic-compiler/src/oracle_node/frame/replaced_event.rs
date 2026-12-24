@@ -28,7 +28,10 @@ pub(in crate::oracle_node) fn lower(
         targets: Vec::new(),
         modes: None,
     };
-    let mut body = lower_spell(lowering, frame, &nothing, program)?;
+    let enclosing = std::mem::replace(&mut lowering.event_body, true);
+    let lowered = lower_spell(lowering, frame, &nothing, program);
+    lowering.event_body = enclosing;
+    let mut body = lowered?;
     body.program.kind = ProgramKind::TriggerResolution;
     Ok(body)
 }

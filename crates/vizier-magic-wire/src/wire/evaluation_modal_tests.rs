@@ -11,6 +11,7 @@ pub(super) fn modal_search_cursor_round_trips() {
         (Some(0), None, true),
     ] {
         let value = ProgramEvaluation {
+            caller: None,
             program: vizier_content_magic::ProgramId::from_index(0),
             splice_ordinal,
             mode_ordinal,

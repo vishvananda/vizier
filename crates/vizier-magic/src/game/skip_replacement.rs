@@ -50,6 +50,10 @@ enum DrawStep {
     EventBody {
         source: ObjectId,
         program: vizier_content_magic::ProgramId,
+        drawing: vizier_core::PlayerId,
+        /// The later draws of the instruction, which the body makes after
+        /// its text.
+        deferred: i64,
     },
 }
 
@@ -366,12 +370,14 @@ pub(super) fn plan_draw_replacements(
             drew: turn_draw_step_player.is_none() && drew_in_draw_step(engine, instruction.player),
         };
         let mut kept = 0_i64;
+        let mut done = 0_i64;
         for _ in 0..instruction.count {
             // The game has ended, so no later draw happens.
             if !win.is_empty() {
                 break;
             }
             progress.start_original();
+            let planned = draw_steps.len();
             let mut sub = 0_u32;
             while let Some(item) = progress.next_item() {
                 let original = match item {
@@ -507,6 +513,12 @@ pub(super) fn plan_draw_replacements(
             original_index = original_index
                 .checked_add(1)
                 .ok_or(EngineFault::DrawCountOverflow)?;
+            done += 1;
+            // A body in place of the controller's own draw leaves the later
+            // draws of the instruction to itself.
+            if draw_body::defer(engine, &mut draw_steps[planned..], instruction.count - done) {
+                break;
+            }
         }
         instruction.count = kept;
     }

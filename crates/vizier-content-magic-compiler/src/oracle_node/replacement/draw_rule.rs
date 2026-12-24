@@ -59,12 +59,12 @@ pub(super) fn lower(
 
 /// The instructions of a body, with each group in place of its wrapper, and
 /// the number of times the body cancels the draw.
-struct Instructions<'a> {
-    cancels: usize,
-    others: Vec<&'a ir::Instruction>,
+pub(super) struct Instructions<'a> {
+    pub(super) cancels: usize,
+    pub(super) others: Vec<&'a ir::Instruction>,
 }
 
-fn instructions(body: &ir::Program) -> Instructions<'_> {
+pub(super) fn instructions(body: &ir::Program) -> Instructions<'_> {
     let mut flat = Instructions {
         cancels: 0,
         others: Vec::new(),
@@ -90,7 +90,7 @@ fn instructions(body: &ir::Program) -> Instructions<'_> {
 }
 
 /// The player who may keep the draw: the drawing player.
-fn is_drawing(player: &ir::PlayerSet, watched: ProtectedPlayers) -> bool {
+pub(super) fn is_drawing(player: &ir::PlayerSet, watched: ProtectedPlayers) -> bool {
     matches!(player, ir::PlayerSet::One(ir::PlayerRef::EventSubject))
         || (watched == ProtectedPlayers::Controller && players::is_controller(player))
 }
@@ -156,7 +156,7 @@ fn rule(
 
 /// Of two options, the one that does not merely draw the card, with the times
 /// it cancels the draw.
-fn replacing_option(
+pub(super) fn replacing_option(
     watched: ProtectedPlayers,
     options: &[ir::Operand],
 ) -> Option<(usize, Vec<&ir::Instruction>)> {

@@ -33,8 +33,11 @@ pub(in crate::game) fn begin_spell(
     {
         return None;
     }
+    let body_follows = super::supports_actions(program)
+        && crate::game::event_body::needs_cursor(engine.rules_query(), program);
     if spell.choices.splices.is_empty()
         && definition.mode_choice.is_none()
+        && !body_follows
         && !super::handles(program)
         && !super::destruction_program(program)
         // Miracle and dredge stage draws only in programs the evaluator owns.
@@ -215,13 +218,20 @@ pub(in crate::game) fn begin(
     if definition.resolution_object_choice.is_some() && ability.choices.ordered_objects.is_empty() {
         return None;
     }
+    // An event body can ask, and an instruction can follow the event that a
+    // body replaces. Both run on the cursor.
+    let body_cursor = super::supports_actions(program)
+        && (definition.programs.event_body == Some(program_id)
+            || crate::game::event_body::needs_cursor(engine.rules_query(), program));
     if definition.mode_choice.is_none()
+        && !body_cursor
         && !super::handles_ability(program)
         && !crate::game::miracle::draw::needed(engine)
     {
         return None;
     }
     if definition.mode_choice.is_none()
+        && !body_cursor
         && !super::supports_invocation(definition, program)
         && (!super::requirements::admits_draw(program)
             || !crate::game::dredge::requires_evaluator(engine, program))

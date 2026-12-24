@@ -400,6 +400,7 @@ mod discard_replacement;
 mod disguise;
 mod disturb;
 mod draw;
+mod draw_body_replacement;
 mod draw_choose_cards_pay_life;
 mod draw_ordinal;
 mod draw_replacement_rules;

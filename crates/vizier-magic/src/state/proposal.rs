@@ -395,6 +395,7 @@ fn replacement_applies(
             replacement.priority,
             super::OUTSIDE_GAME_DRAW_REPLACEMENT_CLASS
                 | super::LIBRARY_SELECTION_DRAW_REPLACEMENT_CLASS
+                | super::NEXT_DRAW_BODY_CLASS
         )
     {
         return matches!(event, MagicEventKind::CardsDrawn { player, .. }

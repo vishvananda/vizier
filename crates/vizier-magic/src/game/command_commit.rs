@@ -3,8 +3,8 @@ use super::{
     RulesSource, faulted, initial_mutations, run_state_based_transaction,
 };
 use crate::game::{
-    discard_replacement, draw_selection_replacement, life_replacement, outside_game_replacement,
-    skip_replacement,
+    discard_replacement, draw_body_replacement, draw_selection_replacement, life_replacement,
+    outside_game_replacement, skip_replacement,
 };
 
 pub(in crate::game) enum BoundaryPreparation {
@@ -167,6 +167,7 @@ impl MagicEngine {
                 });
             }
         };
+        let plan = draw_body_replacement::plan(self, plan)?;
         let plan = match outside_game_replacement::plan(self, plan)? {
             outside_game_replacement::Plan::Complete(plan) => *plan,
             outside_game_replacement::Plan::Choice {

@@ -133,15 +133,19 @@ fn life_rider_reads_only_this_prevention_for_the_controller() {
         lowered(base.clone(), false),
         Some(vec![ActionKind::CreateDamageEffect])
     );
-    for (field, value) in [
-        ("players", json!({"kind":"All"})),
-        ("amount", json!({"kind":"Performed","args":9})),
-        ("amount", json!({"kind":"Constant","args":3})),
-    ] {
+    // A rider that no operand states runs as the body of the event.
+    let mut everyone = base.clone();
+    everyone["args"]["body"]["instructions"][1]["args"]["operation"]["args"]["players"] =
+        json!({"kind":"All"});
+    assert!(lowered(everyone, false).is_some());
+    let amount = |value: Value| {
         let mut changed = base.clone();
-        changed["args"]["body"]["instructions"][1]["args"]["operation"]["args"][field] = value;
-        assert_eq!(lowered(changed, false), None, "{field}");
-    }
+        changed["args"]["body"]["instructions"][1]["args"]["operation"]["args"]["amount"] = value;
+        lowered(changed, false)
+    };
+    assert!(amount(json!({"kind":"Constant","args":3})).is_some());
+    // The result of an instruction that has not run yet has no value.
+    assert_eq!(amount(json!({"kind":"Performed","args":9})), None);
 }
 
 #[test]
@@ -163,18 +167,21 @@ fn counter_rider_names_the_protected_creature() {
         lowered(base.clone(), false),
         Some(vec![ActionKind::CreateDamageEffect])
     );
-    for (field, value) in [
-        ("kind", json!({"PowerToughness":[0,1]})),
-        (
-            "recipients",
-            json!({"kind":"Objects","args":{"kind":"One","args":{"kind":"Source"}}}),
-        ),
-    ] {
+    let placed = |field: &str, value: Value| {
         let mut changed = base.clone();
         changed["args"]["body"]["instructions"][1]["args"]["operation"]["args"]["placements"][0]
             [field] = value;
-        assert_eq!(lowered(changed, false), None, "{field}");
-    }
+        lowered(changed, false)
+    };
+    assert_eq!(placed("kind", json!({"PowerToughness":[0,1]})), None);
+    // Counters on another object are the body of the event, not its rider.
+    assert!(
+        placed(
+            "recipients",
+            json!({"kind":"Objects","args":{"kind":"One","args":{"kind":"Source"}}}),
+        )
+        .is_some()
+    );
     // "That many" of the damage itself goes with prevention of all of it.
     base["args"]["body"]["instructions"][1]["args"]["operation"]["args"]["placements"][0]["amount"] =
         json!({"kind":"EventAmount"});

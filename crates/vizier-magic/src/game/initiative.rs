@@ -276,6 +276,7 @@ pub(super) fn new_evaluation(
         .verified_program(id)
         .ok_or(EngineFault::AbilityProgram)?;
     Ok(crate::state::ProgramEvaluation {
+        caller: None,
         program: id,
         splice_ordinal: None,
         mode_ordinal: None,

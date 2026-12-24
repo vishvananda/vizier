@@ -4,7 +4,8 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::{Operation, Program, ProgramKind, RestrictionKind};
 
 use super::{Lowered, Lowering, NodeAbility, NodeCapability, modification};
-use crate::oracle_node::{bindings::Scope, bindings::SourceBinding, filter, mechanic_cast};
+use crate::oracle_node::bindings::{EventAmount, Scope, SourceBinding};
+use crate::oracle_node::{NodeBody, filter, mechanic_cast};
 
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -25,7 +26,7 @@ pub(super) fn lower(
             NodeCapability::Engine("no zone change replacement of this event"),
         ));
     };
-    let [instruction] = body.instructions.as_slice() else {
+    let Some((instruction, rest)) = body.instructions.split_first() else {
         return Err(lowering.refuse(
             "Program",
             body,
@@ -78,6 +79,20 @@ pub(super) fn lower(
             NodeCapability::Engine("no stored zone change replacement for this move"),
         ));
     }
+    let event_body = if rest.is_empty() {
+        None
+    } else {
+        // Only a move to exile from the battlefield is committed by a step
+        // that queues the body.
+        if !from_battlefield || !matches!(destination, ir::Destination::Exile) {
+            return Err(lowering.refuse(
+                "Program",
+                body,
+                NodeCapability::Engine("no body run as a zone change is replaced"),
+            ));
+        }
+        Some(Box::new(exile_body(lowering, rest)?))
+    };
     Ok(NodeAbility::Static(super::super::NodeStatic {
         contribution: None,
         effects: Vec::new(),
@@ -85,8 +100,29 @@ pub(super) fn lower(
         program,
         grant: None,
         additional_costs: Vec::new(),
-        event_body: None,
+        event_body,
     }))
+}
+
+/// The instructions that happen with the exile. They name no value of the
+/// move, and a reflexive trigger would take the stack, which a body does not.
+fn exile_body(lowering: &mut Lowering, rest: &[ir::Instruction]) -> Lowered<NodeBody> {
+    if let Some(reflexive) = rest.iter().find(|instruction| {
+        matches!(
+            instruction,
+            ir::Instruction::Effect {
+                operation: ir::Operation::ReflexiveTrigger { .. },
+                ..
+            }
+        )
+    }) {
+        return Err(lowering.refuse(
+            "Instruction",
+            reflexive,
+            NodeCapability::Engine("no reflexive trigger of a static replacement"),
+        ));
+    }
+    super::event_body::lower(lowering, rest, EventAmount::Unavailable)
 }
 
 /// Whether the destination is the bottom of the owner's library. `None` is a

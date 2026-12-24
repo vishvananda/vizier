@@ -186,6 +186,7 @@ fn waits_outside_its_program(body: &NodeBody) -> bool {
         || !body.additional_costs.is_empty()
         || !body.resolution_objects.is_empty()
         || !body.emblem.is_empty()
+        || body.effect_body.is_some()
 }
 
 /// Admit the joined program by the rules that the frame applies to a program

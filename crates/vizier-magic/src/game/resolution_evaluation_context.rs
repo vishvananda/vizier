@@ -159,6 +159,7 @@ impl<'a> Context<'a> {
         )
         .ok_or(EngineFault::ProgramEvaluation)?;
         Ok(ProgramEvaluation {
+            caller: None,
             splice_ordinal: None,
             mode_ordinal: None,
             completed_mode_credit: 0,

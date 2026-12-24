@@ -44,6 +44,8 @@ use super::{
 
 #[path = "recipient_graph_batch_optional_payments.rs"]
 mod batch_optional_payments;
+#[path = "recipient_graph_caller_frames.rs"]
+mod caller_frames;
 #[path = "recipient_graph_commander.rs"]
 mod commander;
 #[path = "recipient_graph_library_permissions.rs"]
@@ -252,6 +254,11 @@ pub fn encode_reference_graph(value: &SemanticReferenceGraph) -> Result<Vec<u8>,
             .as_deref()
             .map(effect_copy_entry::encode),
         entry_selection: entry_selection::encode(value.entry_selection.as_deref()),
+        caller_frames: value
+            .caller_frames
+            .iter()
+            .map(caller_frames::encode)
+            .collect::<Result<_, _>>()?,
         pending_object_choice: value
             .pending_object_choice
             .as_ref()
@@ -583,6 +590,7 @@ pub fn decode_reference_graph(
             .map(effect_copy_entry::decode)
             .transpose()?,
         entry_selection: entry_selection::decode(message.entry_selection)?,
+        caller_frames: caller_frames::decode(message.caller_frames)?,
         pending_object_choice: message
             .pending_object_choice
             .map(|choice| semantic_pending_object_choice(choice, pack))

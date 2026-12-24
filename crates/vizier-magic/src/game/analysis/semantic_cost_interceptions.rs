@@ -22,7 +22,8 @@ pub(super) fn admits(effect: &SemanticEffectState) -> bool {
                 | crate::state::LEAVES_BATTLEFIELD_EXILE_CLASS => ProposalKind::ZoneMove,
                 crate::state::UNTAP_STEP_RESTRICTION_CLASS => ProposalKind::TapState,
                 crate::state::OUTSIDE_GAME_DRAW_REPLACEMENT_CLASS
-                | crate::state::LIBRARY_SELECTION_DRAW_REPLACEMENT_CLASS => ProposalKind::Draw,
+                | crate::state::LIBRARY_SELECTION_DRAW_REPLACEMENT_CLASS
+                | crate::state::NEXT_DRAW_BODY_CLASS => ProposalKind::Draw,
                 _ => return false,
             };
             replacement.proposal_kind == proposal

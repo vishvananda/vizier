@@ -142,6 +142,11 @@ impl CanonicalEncode for ZoneChangeRequest {
             hash.bytes(b"vizier.zone-mutation.exiled-with.v1");
             hash.value(&host);
         }
+        if let Some((source, ability)) = self.exile_body {
+            hash.bytes(b"vizier.zone-mutation.exile-body.v1");
+            hash.value(&source);
+            hash.u32(ability.index());
+        }
     }
 }
 impl CanonicalEncode for ResolutionMutation {

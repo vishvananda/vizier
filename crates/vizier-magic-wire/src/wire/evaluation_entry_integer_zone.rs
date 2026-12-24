@@ -159,6 +159,7 @@ pub(super) fn decode(value: private::PendingZoneChange) -> Result<ZoneChangeRequ
             .transpose()?,
         // A pending request is an entry. Only an exile carries a record mark.
         exiled_with: None,
+        exile_body: None,
     };
     if request.completed_cast
         && !matches!(&request.destination, ZoneDestination::Move { role, .. }

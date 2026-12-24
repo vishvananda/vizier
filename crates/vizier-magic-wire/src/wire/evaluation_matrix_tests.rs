@@ -843,6 +843,7 @@ fn program_evaluation() -> ProgramEvaluation {
         }),
     ]);
     ProgramEvaluation {
+        caller: None,
         splice_ordinal: None,
         mode_ordinal: Some(2),
         completed_mode_credit: 7,

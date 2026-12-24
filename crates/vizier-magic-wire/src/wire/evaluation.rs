@@ -124,8 +124,23 @@ pub(super) fn encode_bound(input: &crate::state::ProgramEvaluation) -> private::
         awaits_discard_placement,
         continuation,
         requests,
+        caller,
     } = input;
     private::ProgramEvaluation {
+        caller: caller.as_deref().map(|frame| {
+            let crate::state::CallerFrame {
+                object,
+                since,
+                draw_floor,
+                evaluation,
+            } = frame;
+            Box::new(private::CallerFrame {
+                object: Some(super::encode_object_id(*object)),
+                since: since.map(|time| time.0),
+                draw_floor: *draw_floor,
+                evaluation: Some(Box::new(encode_bound(evaluation))),
+            })
+        }),
         program: program.index(),
         splice_ordinal: *splice_ordinal,
         mode_ordinal: *mode_ordinal,
@@ -152,6 +167,33 @@ pub(super) fn encode_bound(input: &crate::state::ProgramEvaluation) -> private::
 pub(super) fn decode_bound(
     input: private::ProgramEvaluation,
 ) -> Result<crate::state::ProgramEvaluation, WireError> {
+    decode_frames(input, 0)
+}
+
+fn decode_frames(
+    input: private::ProgramEvaluation,
+    depth: usize,
+) -> Result<crate::state::ProgramEvaluation, WireError> {
+    let caller = match input.caller {
+        None => None,
+        Some(frame) => {
+            if depth >= vizier_magic::state::MAXIMUM_CALLER_FRAMES {
+                return Err(invalid());
+            }
+            Some(Box::new(crate::state::CallerFrame {
+                object: super::decode_object_id(required(
+                    frame.object,
+                    "evaluation.caller.object",
+                )?)?,
+                since: frame.since.map(crate::state::Timestamp),
+                draw_floor: frame.draw_floor,
+                evaluation: decode_frames(
+                    *required(frame.evaluation, "evaluation.caller.evaluation")?,
+                    depth + 1,
+                )?,
+            }))
+        }
+    };
     bounded_items(input.requests.len())?;
     if input.entry_copy_answers.len() > vizier_magic::MAX_ENUMERATED_OBJECT_POSITIONS {
         return Err(invalid());
@@ -170,6 +212,7 @@ pub(super) fn decode_bound(
         )
         .collect::<Result<_, _>>()?;
     Ok(crate::state::ProgramEvaluation {
+        caller,
         program: vizier_content_magic::ProgramId::from_index(input.program),
         splice_ordinal: input.splice_ordinal,
         mode_ordinal: input.mode_ordinal,

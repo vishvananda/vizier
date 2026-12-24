@@ -211,6 +211,7 @@ pub(super) fn new(
     }
     .ok_or(EngineFault::ProgramEvaluation)?;
     Ok(ProgramEvaluation {
+        caller: None,
         program: mode.program,
         splice_ordinal: None,
         mode_ordinal: Some(ordinal),
@@ -288,7 +289,11 @@ fn remaining_work_base(
         .remaining_work
         .checked_add(evaluation.completed_mode_credit)
         .ok_or(EngineFault::ProgramEvaluation)?;
-    if evaluation.continuation.cursor.complete && evaluation.requests.is_empty() {
+    // An event body has no modes, and its object can be newer than the
+    // committed state.
+    if evaluation.caller.is_some()
+        || evaluation.continuation.cursor.complete && evaluation.requests.is_empty()
+    {
         return Ok(remaining);
     }
     let context = Context::load(query, object)?;
@@ -472,6 +477,9 @@ pub(super) fn remaining_work(
     evaluation: &ProgramEvaluation,
 ) -> Result<u64, EngineFault> {
     let remaining = remaining_work_base(query, object, evaluation)?;
+    if evaluation.caller.is_some() {
+        return Ok(remaining);
+    }
     if !query.resolution_object(object).is_some_and(|value| matches!(&value.role, crate::state::ObjectRole::Spell(spell) if !spell.choices.splices.is_empty())) {
         return Ok(remaining);
     }

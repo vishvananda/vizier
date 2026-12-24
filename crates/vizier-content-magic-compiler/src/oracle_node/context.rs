@@ -229,6 +229,12 @@ pub struct Lowering<'a> {
     pub(super) payment_in_program: bool,
     /// An instruction of an enclosing list follows the current one.
     pub(super) follows: bool,
+    /// The body being lowered follows the prevention of damage from one
+    /// source, so "that source" is a value of the prevention.
+    pub(super) replaced_source: bool,
+    /// The body being lowered runs in place of an event. It has no ability of
+    /// its own that could choose objects before the program.
+    pub(super) event_body: bool,
     /// The type of permanent the card enchants, for the text of an Aura's
     /// static ability.
     pub host: Option<Host>,

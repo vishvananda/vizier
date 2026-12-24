@@ -155,7 +155,7 @@ pub(super) enum DeathReplacement {
     FinalityCounter(ObjectId),
     /// A static ability of this source that exiles what would go to a
     /// graveyard.
-    GraveyardExile(ObjectId),
+    GraveyardExile(ObjectId, Option<vizier_content_magic::AbilityDefId>),
     /// The permanent's own move to its owner's library instead of dying.
     Library {
         source: ObjectId,
@@ -252,7 +252,7 @@ fn apply(
     *location = match option {
         DeathReplacement::Exile { .. }
         | DeathReplacement::FinalityCounter(_)
-        | DeathReplacement::GraveyardExile(_) => query.location(ZoneKind::Exile, None),
+        | DeathReplacement::GraveyardExile(..) => query.location(ZoneKind::Exile, None),
         DeathReplacement::ReturnToHand(_) => query.location(ZoneKind::Hand, Some(owner()?)),
         DeathReplacement::Library { bottom, .. } => {
             *placement = if bottom {
@@ -263,6 +263,9 @@ fn apply(
             query.location(ZoneKind::Library, Some(owner()?))
         }
     };
+    if let DeathReplacement::GraveyardExile(source, body) = option {
+        request.exile_body = body.map(|ability| (source, ability));
+    }
     Ok(())
 }
 
@@ -380,11 +383,11 @@ fn replacements(
             catalog: query.pack.catalog(),
             characteristic_rules: query.characteristic_rules,
         };
-        if let Some(source) = exiles
+        if let Some((source, body)) = exiles
             .source(state, &context, target)
             .map_err(|_| EngineFault::ZoneChange)?
         {
-            candidates.push(DeathReplacement::GraveyardExile(source));
+            candidates.push(DeathReplacement::GraveyardExile(source, body));
         }
     }
     candidates.extend(library.map(|bottom| DeathReplacement::Library {

@@ -61,8 +61,10 @@ pub(super) fn lower(
     let Some(recipients) = recipients(&damage.recipients) else {
         return Ok(false);
     };
-    let Some(rider) = rider_operand(rider, &recipients) else {
-        return Ok(false);
+    // A rider that no operand states is an event body.
+    let (rider, body_rider) = match rider_operand(rider.as_ref(), &recipients) {
+        Some(operand) => (operand, None),
+        None => (PreventionRider::Body, rider),
     };
     // Only prevention has an instruction that follows it (rule 615.5).
     let prevents = matches!(outcome, Outcome::Change(change) if change.prevents());
@@ -76,6 +78,18 @@ pub(super) fn lower(
             && matches!(limit, ir::ReplacementLimit::UntilExpired))
     {
         return Ok(false);
+    }
+    if let Some(body) = body_rider {
+        let one_source = matches!(sources, Sources::Chosen { .. });
+        if !super::event_body::after_created_prevention(
+            lowering,
+            scope,
+            body.prevented,
+            body.rest,
+            one_source,
+        ) {
+            return Ok(false);
+        }
     }
     // A shared amount is spent by whole points: by prevention of all of each
     // part, or by moving each part.
@@ -363,8 +377,10 @@ fn readable_amount(amount: &ir::Expr) -> bool {
 }
 
 struct Rider<'a> {
+    /// The result of the prevention, which "that much" names.
     prevented: u32,
-    operation: &'a ir::Operation,
+    /// The instructions that follow it, at least one.
+    rest: &'a [ir::Instruction],
 }
 
 /// What happens instead, and at most one instruction that follows it.
@@ -388,16 +404,10 @@ fn body_parts(body: &ir::Program) -> Option<(Outcome<'_>, Option<Rider<'_>>)> {
     } else {
         Outcome::Change(super::damage_rule::change(change)?)
     };
-    let rider = if rest.is_empty() {
-        None
-    } else if let [ir::Instruction::Effect { operation, .. }] = rest {
-        Some(Rider {
-            prevented: result.0,
-            operation,
-        })
-    } else {
-        return None;
-    };
+    let rider = (!rest.is_empty()).then_some(Rider {
+        prevented: result.0,
+        rest,
+    });
     Some((outcome, rider))
 }
 
@@ -424,11 +434,17 @@ fn prevented_amount(amount: &ir::Expr, result: u32) -> bool {
     )
 }
 
-fn rider_operand(rider: Option<Rider<'_>>, recipients: &Recipients<'_>) -> Option<PreventionRider> {
+fn rider_operand(
+    rider: Option<&Rider<'_>>,
+    recipients: &Recipients<'_>,
+) -> Option<PreventionRider> {
     let Some(rider) = rider else {
         return Some(PreventionRider::None);
     };
-    if let ir::Operation::GainLife { players, amount } = rider.operation {
+    let [ir::Instruction::Effect { operation, .. }] = rider.rest else {
+        return None;
+    };
+    if let ir::Operation::GainLife { players, amount } = operation {
         return (matches!(
             players,
             ir::PlayerSet::One(ir::PlayerRef::AbilityController)
@@ -436,7 +452,7 @@ fn rider_operand(rider: Option<Rider<'_>>, recipients: &Recipients<'_>) -> Optio
         .then_some(PreventionRider::ControllerGainsLife);
     }
     // "Put a +1/+1 counter on that creature" names the one recipient.
-    let ir::Operation::PutCounters { placements } = rider.operation else {
+    let ir::Operation::PutCounters { placements } = operation else {
         return None;
     };
     let [placement] = placements.as_slice() else {
