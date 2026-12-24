@@ -422,6 +422,52 @@ pub(super) fn draw_and_library_movement(program: &Program) -> bool {
         })
 }
 
+/// Rules 121.1 and 608.2c. A draw takes the top card. A later instruction
+/// that reads the top of a library sees what the draw left, also in a branch.
+pub(super) fn reads_library_top_after_draw(program: &Program) -> bool {
+    use vizier_rules::{Capability, Operation, ProposalKind, SelectorKind};
+
+    fn walk(operations: &[Operation], drawn: &mut bool) -> bool {
+        operations.iter().any(|operation| match operation {
+            Operation::Select {
+                selector:
+                    SelectorKind::TopObjectsInRegion
+                    | SelectorKind::TopLibraryCardsOfPlayers
+                    | SelectorKind::TopObjectsThroughMatch
+                    | SelectorKind::TopObjectsThroughManaValue,
+                ..
+            } => *drawn,
+            Operation::ProposeEvent {
+                kind: ProposalKind::Draw,
+                ..
+            } => {
+                *drawn = true;
+                false
+            }
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => {
+                let mut taken = *drawn;
+                let mut other = *drawn;
+                let read = walk(then_operations, &mut taken) || walk(else_operations, &mut other);
+                *drawn = taken || other;
+                read
+            }
+            Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } => {
+                walk(operations, drawn)
+            }
+            _ => false,
+        })
+    }
+
+    program
+        .required_capabilities
+        .contains(&Capability::DrawProposal)
+        && walk(&program.operations, &mut false)
+}
+
 /// Rule 608.2h. A later graveyard selection must read the state after
 /// earlier movement and replacements. The evaluator stages each batch
 /// before evaluating the next instruction.

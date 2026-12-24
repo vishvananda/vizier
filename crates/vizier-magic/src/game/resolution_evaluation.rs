@@ -582,6 +582,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     }
     if ordered_object_effects(program)
         || requirements::draw_and_library_movement(program)
+        || requirements::reads_library_top_after_draw(program)
         || requirements::reads_graveyard_after_move(program)
         || requirements::selects_after_token_creation(program)
         || requirements::selects_after_counter_change(program)

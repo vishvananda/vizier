@@ -44,6 +44,10 @@ pub(super) struct CardSets {
     branch: Option<usize>,
     /// The result and the bound of the found cards of an open library search.
     searched: Option<(u32, u16)>,
+    /// The cards of other choices that earlier instructions moved.
+    moved_choices: Vec<Register>,
+    /// The block depth of the deepest branch that moved the cards of a choice.
+    choice_branch: Option<usize>,
     /// The result of a search of several zones, and whether it went through
     /// the library.
     looked_in_library: Option<(u32, Register)>,
@@ -169,6 +173,7 @@ pub(super) struct Entry {
     spent: BTreeSet<u32>,
     shown: BTreeSet<u32>,
     moved: usize,
+    moved_choices: usize,
 }
 
 impl CardSets {
@@ -180,6 +185,7 @@ impl CardSets {
             spent: self.spent.clone(),
             shown: self.shown.clone(),
             moved: self.moved.len(),
+            moved_choices: self.moved_choices.len(),
         }
     }
 
@@ -196,6 +202,10 @@ impl CardSets {
         if self.moved.len() > entry.moved {
             self.moved.truncate(entry.moved);
             self.branch = self.branch.max(Some(depth));
+        }
+        if self.moved_choices.len() > entry.moved_choices {
+            self.moved_choices.truncate(entry.moved_choices);
+            self.choice_branch = self.choice_branch.max(Some(depth));
         }
     }
 }
@@ -1282,6 +1292,38 @@ fn found_cards(scope: &Scope, objects: &ir::ObjectSet) -> Option<(Register, u16)
     scope.selections.get(&result.0).copied()
 }
 
+/// "Put one onto the battlefield and the other into your hand": the found
+/// cards without those that an earlier instruction moved. They are new
+/// objects (rule 400.7), and a move of them finds no owner. A count of the
+/// found cards does not read this set. `None` is another set, or no such move.
+pub(super) fn found_rest(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<(Register, u16)>> {
+    let (mut found, maximum) = found_cards(scope, objects)?;
+    let depth = scope.emitter.depth();
+    if scope
+        .card_sets
+        .choice_branch
+        .is_some_and(|branch| depth < branch)
+    {
+        return Some(Err(lowering.refuse(
+            "ObjectSet",
+            objects,
+            NodeCapability::Engine("cards that one branch moved"),
+        )));
+    }
+    if scope.card_sets.moved_choices.is_empty() {
+        return None;
+    }
+    for index in 0..scope.card_sets.moved_choices.len() {
+        let moved = scope.card_sets.moved_choices[index];
+        found = choose_domain::without(scope, found, moved);
+    }
+    Some(Ok((found, maximum)))
+}
+
 /// The shuffle that leaves the found cards of the controller's own search out,
 /// so that a later instruction can put them on top (rule 701.24c).
 pub(super) fn shuffle_around(
@@ -1524,6 +1566,12 @@ pub(super) fn begin_move(scope: &mut Scope) {
 
 /// Record what a lowered move took from a set.
 pub(super) fn moved(scope: &mut Scope, objects: &ir::ObjectSet) {
+    if let ir::ObjectSet::Selected(result) = objects
+        && searched_result(scope).is_some_and(|found| found != result.0)
+        && let Some(&(cards, _)) = scope.selections.get(&result.0)
+    {
+        scope.card_sets.moved_choices.push(cards);
+    }
     let chosen = if let ir::ObjectSet::Selected(result) = objects
         && scope.card_sets.choices.contains(&result.0)
     {

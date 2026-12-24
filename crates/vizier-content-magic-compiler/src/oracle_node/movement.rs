@@ -921,6 +921,9 @@ pub(super) fn lower_set_or_object(
                 vizier_rules::MAXIMUM_BOUNDED_ITEMS,
             ));
         }
+        if let Some(rest) = super::card_sets::found_rest(lowering, scope, objects) {
+            return rest.map(|(set, maximum)| super::objects::Objects::Set(set, maximum));
+        }
         super::library_top::moved(lowering, scope, objects, destination)
             .unwrap_or_else(|| super::zone_groups::lower_objects(lowering, scope, objects))
     })?;
