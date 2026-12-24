@@ -27,9 +27,12 @@ fn exit(
     let Some(program) = query.pack.catalog().program(spell.program) else {
         return Ok(None);
     };
-    Ok(resolving_spell_exit(program)
-        .map_err(|_| EngineFault::ProgramEvaluation)?
-        .map(|exit| (exit, spell)))
+    let printed = resolving_spell_exit(program).map_err(|_| EngineFault::ProgramEvaluation)?;
+    // CR 720.3d: an Omen spell that resolves is shuffled in, as a spell that
+    // says so in its own text.
+    let omen = super::adventure_layout::is_omen_spell(query, object)
+        .then_some(ResolvingSpellExit::LibraryShuffle);
+    Ok(printed.or(omen).map(|exit| (exit, spell)))
 }
 
 /// The move that replaces the graveyard move of a resolved spell, if its own

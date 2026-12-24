@@ -1,4 +1,4 @@
-//! Admission for the two typed faces of an adventurer card.
+//! Admission for the two typed faces of an adventurer or omen card.
 
 use crate::source::NormalizedCard;
 
@@ -25,28 +25,18 @@ pub(super) fn validate(card: &NormalizedCard) -> Result<(), &'static str> {
     {
         return Err("adventure main face must be a permanent spell");
     }
-    if adventure
-        .type_line
-        .subtypes
-        .iter()
-        .any(|kind| kind == "Omen")
-    {
-        return Err(
-            "the engine does not shuffle a resolved Omen spell into its owner's library (rule 720.3d)",
-        );
-    }
     if !adventure
         .type_line
         .subtypes
         .iter()
-        .any(|kind| kind == "Adventure")
+        .any(|kind| kind == "Adventure" || kind == "Omen")
         || adventure.type_line.card_types.len() != 1
         || !matches!(
             adventure.type_line.card_types[0].as_str(),
             "Instant" | "Sorcery"
         )
     {
-        return Err("adventure face must be an instant or sorcery with Adventure subtype");
+        return Err("adventure face must be an instant or sorcery with Adventure or Omen subtype");
     }
     if adventure.oracle_text.trim().is_empty() {
         return Err("adventure face needs spell text");

@@ -200,7 +200,7 @@ pub(super) fn holds(
                 return None;
             }
             Some(card.card_definition().is_some_and(|definition| {
-                crate::game::adventure_layout::spell_face(query.pack, definition).is_some()
+                crate::game::adventure_layout::shows_adventure(query.pack, definition)
             }))
         }
     }

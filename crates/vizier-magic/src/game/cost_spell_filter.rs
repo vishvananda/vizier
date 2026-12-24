@@ -157,7 +157,7 @@ fn describes_from(
 }
 
 fn has_adventure(pack: &crate::CardPack, definition: Option<CardDefId>) -> bool {
-    definition.is_some_and(|card| super::adventure_layout::spell_face(pack, card).is_some())
+    definition.is_some_and(|card| super::adventure_layout::shows_adventure(pack, card))
 }
 
 /// Whether an announced spell satisfies the predicate of an effect that has

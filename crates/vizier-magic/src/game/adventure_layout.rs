@@ -1,4 +1,5 @@
-//! The alternate spell face and immediate exile permission of adventure cards.
+//! The alternate spell face of adventurer and omen cards, and the exile
+//! permission that only an Adventure gives.
 
 use vizier_content_magic::{CardDefId, FaceDefId, Layout};
 use vizier_core::{ObjectId, PlayerId};
@@ -21,6 +22,21 @@ pub(super) fn spell_face(pack: &CardPack, card: CardDefId) -> Option<FaceDefId> 
     (definition.layout == Layout::Adventure)
         .then(|| definition.faces.get(1).copied())
         .flatten()
+}
+
+/// Whether the alternate face is an Omen. The source data gives an omen card
+/// the layout of an adventurer card (rule 720.2).
+pub(super) fn is_omen(pack: &CardPack, card: CardDefId) -> bool {
+    let omen = pack.catalog().registries.subtypes.id_for("Omen");
+    spell_face(pack, card)
+        .and_then(|face| pack.catalog().face(face))
+        .zip(omen)
+        .is_some_and(|(face, omen)| face.type_line.subtypes.contains(&omen))
+}
+
+/// Whether the card shows an Adventure, which an omen card does not.
+pub(super) fn shows_adventure(pack: &CardPack, card: CardDefId) -> bool {
+    spell_face(pack, card).is_some() && !is_omen(pack, card)
 }
 
 pub(super) fn is_hand_cast_choice(
@@ -184,6 +200,15 @@ pub(super) fn is_adventure_spell(query: RulesQuery<'_>, object: ObjectId) -> boo
             Representation::CardLike(card) if card.face.face == adventure
         )
     })
+}
+
+/// Whether the object is a spell that was cast as an Omen, or a copy of one
+/// (rule 720.3c).
+pub(super) fn is_omen_spell(query: RulesQuery<'_>, object: ObjectId) -> bool {
+    is_adventure_spell(query, object)
+        && query
+            .card_definition(object)
+            .is_some_and(|card| is_omen(query.pack, card))
 }
 
 pub(super) fn exiled_main_face_is_castable(query: RulesQuery<'_>, object: ObjectId) -> bool {

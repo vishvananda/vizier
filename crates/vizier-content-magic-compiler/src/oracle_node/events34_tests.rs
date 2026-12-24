@@ -337,3 +337,17 @@ fn a_rule_above_an_additional_cost_keeps_the_cost_on_the_spell() {
         admitted("Sorcery", text);
     }
 }
+
+/// Rules 720.2 and 720.3d: an omen card has the two faces of an adventurer
+/// card. Its alternate face must be an instant or a sorcery.
+#[test]
+fn an_omen_card_is_admitted_with_its_two_faces() {
+    let card = |alternate: &str| {
+        format!(
+            r#"{{"oracle_id":"00000000-0000-0000-0000-000000000720","name":"Wyrm // Gust","layout":"adventure","card_faces":[{{"name":"Wyrm","mana_cost":"{{4}}{{U}}","type_line":"Creature — Dragon","oracle_text":"Flying","power":"4","toughness":"4"}},{{"name":"Gust","mana_cost":"{{1}}{{U}}","type_line":"{alternate}","oracle_text":"Draw a card."}}]}}"#
+        )
+    };
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    assert!(crate::compile_oracle_fixture(&card("Sorcery — Omen"), &ruleset).is_ok());
+    assert!(crate::compile_oracle_fixture(&card("Creature — Omen"), &ruleset).is_err());
+}

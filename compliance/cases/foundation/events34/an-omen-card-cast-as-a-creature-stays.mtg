@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.events34.an_omen_card_cast_as_a_creature_stays";
+case = "An omen card cast normally enters the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "omen"];
+covers = ["720.3d"];
+
+state {
+  mana A = { white: 1, colorless: 6 };
+  card oracle "1fc31651-70fe-4a58-9b7e-7359510bba51" as $omen { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $omen choosing { mode_group 1 = [mode 1]; };
+}
