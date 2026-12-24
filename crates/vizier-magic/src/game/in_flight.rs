@@ -80,6 +80,8 @@ pub use player_choice::PlayerChoicePurpose;
 
 thread_local! {
     static FENCE_HASHED: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+    static CACHED_FENCE_HASH: std::cell::Cell<Option<(StateRevision, Hash256, u64, Hash256)>> =
+        const { std::cell::Cell::new(None) };
 }
 
 /// Whether a cursor created or updated now records the state and resume
@@ -87,6 +89,42 @@ thread_local! {
 /// hashes, so it skips computing SHA-256 on every decision and payment step.
 fn fence_hashed() -> bool {
     FENCE_HASHED.with(std::cell::Cell::get)
+}
+
+fn cached_fence_hash(state: &MagicState) -> Option<Hash256> {
+    CACHED_FENCE_HASH.with(|cached| {
+        let (revision, event_chain_hash, memo_epoch, state_hash) = cached.get()?;
+        (revision == state.revision
+            && event_chain_hash == state.event_chain_hash
+            && memo_epoch == state.memo_epoch_value())
+        .then_some(state_hash)
+    })
+}
+
+/// Reuses a verified committed state hash for `InFlightAction::new` while the
+/// state's revision, event chain, and memo epoch remain unchanged.
+pub(crate) struct CachedFenceHash {
+    previous: Option<(StateRevision, Hash256, u64, Hash256)>,
+}
+
+impl CachedFenceHash {
+    #[must_use]
+    pub(crate) fn enter(state: &MagicState, state_hash: Hash256) -> Self {
+        let entry = Some((
+            state.revision,
+            state.event_chain_hash,
+            state.memo_epoch_value(),
+            state_hash,
+        ));
+        let previous = CACHED_FENCE_HASH.with(|cached| cached.replace(entry));
+        Self { previous }
+    }
+}
+
+impl Drop for CachedFenceHash {
+    fn drop(&mut self) {
+        CACHED_FENCE_HASH.with(|cached| cached.set(self.previous));
+    }
 }
 
 /// Creates and updates cursors without computing state or resume SHA-256
@@ -1100,7 +1138,7 @@ impl InFlightAction {
             base_transaction: state.next_transaction,
             base_event_chain_hash: state.event_chain_hash,
             base_state_hash: if fence_hashed() {
-                state.canonical_hash()
+                cached_fence_hash(state).unwrap_or_else(|| state.canonical_hash())
             } else {
                 Hash256::ZERO
             },

@@ -1,6 +1,8 @@
 //! The fence a suspended command checks before it resumes: the state it was
 //! suspended in must be the state it resumes in.
 
+use vizier_core::Hash256;
+
 use super::{InFlightAction, InFlightStage, decision_id};
 use crate::game::EngineFault;
 use crate::state::MagicState;
@@ -10,13 +12,22 @@ impl InFlightAction {
     /// the canonical state hash is skipped: the revision, event sequence,
     /// transaction, event chain and RNG checks remain.
     pub(crate) fn validate_fence_in(&self, engine: &crate::MagicEngine) -> Result<(), EngineFault> {
-        self.validate_fence_hashed(
-            &engine.state,
-            engine.execution_mode != crate::ExecutionMode::Search,
-        )
+        let expected_hash = match engine.execution_mode {
+            crate::ExecutionMode::Search => None,
+            crate::ExecutionMode::Production | crate::ExecutionMode::Checked => Some(
+                engine
+                    .cached_state_hash()
+                    .unwrap_or_else(|| engine.state.canonical_hash()),
+            ),
+        };
+        self.validate_fence_with_hash(&engine.state, expected_hash)
     }
 
-    fn validate_fence_hashed(&self, state: &MagicState, hashed: bool) -> Result<(), EngineFault> {
+    fn validate_fence_with_hash(
+        &self,
+        state: &MagicState,
+        expected_hash: Option<Hash256>,
+    ) -> Result<(), EngineFault> {
         if self.meta.match_id != state.header.match_id
             || self.address != state.active_flow_address()
             || state.flow_context(self.address).is_err()
@@ -24,7 +35,7 @@ impl InFlightAction {
             || self.base_event != state.next_event
             || self.base_transaction != state.next_transaction
             || self.base_event_chain_hash != state.event_chain_hash
-            || (hashed && self.base_state_hash != state.canonical_hash())
+            || expected_hash.is_some_and(|hash| self.base_state_hash != hash)
             || self.rng_checkpoint != state.rng
         {
             return Err(EngineFault::InFlightFenceMismatch);
@@ -76,7 +87,7 @@ impl InFlightAction {
             return Err(EngineFault::InvalidInFlightCursor);
         }
         self.validate_replacement_history_stage()?;
-        if hashed && self.resume_hash != self.calculate_hash() {
+        if expected_hash.is_some() && self.resume_hash != self.calculate_hash() {
             return Err(EngineFault::InFlightResumeHashMismatch);
         }
         Ok(())

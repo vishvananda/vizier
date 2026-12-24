@@ -437,6 +437,9 @@ impl MagicEngine {
         });
         let _fences = (self.execution_mode == crate::ExecutionMode::Search)
             .then(super::in_flight::UnhashedFences::enter);
+        let _cached_fence = self
+            .cached_state_hash()
+            .map(|hash| super::in_flight::CachedFenceHash::enter(&self.state, hash));
         let _verification = (self.execution_mode == crate::ExecutionMode::Checked)
             .then(crate::state::MemoVerification::enter);
         let _span = crate::state::profile::span("submit_once");

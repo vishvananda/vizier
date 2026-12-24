@@ -32,6 +32,26 @@ impl MagicEngine {
         }
     }
 
+    /// Returns the cached canonical state hash when the incremental hash matches
+    /// the current state's revision, memo epoch, and initial setup root.
+    pub(super) fn cached_state_hash(&self) -> Option<Hash256> {
+        if self.execution_mode == ExecutionMode::Search {
+            return None;
+        }
+        let cached = self.committed_hash.as_ref()?;
+        if cached.revision != self.state.revision()
+            || cached.epoch != self.state.memo_epoch_value()
+            || !Arc::ptr_eq(&cached.initial_state, &self.initial_state)
+        {
+            return None;
+        }
+        let root = cached.hash.root();
+        if self.execution_mode == ExecutionMode::Checked && root != self.state.canonical_hash() {
+            return None;
+        }
+        Some(root)
+    }
+
     pub(super) fn accepted_state_hash(
         &mut self,
         base_revision: StateRevision,
