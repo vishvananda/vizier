@@ -8,8 +8,8 @@
   },
   "card_count": 266,
   "status_counts": {
-    "parsed": 234,
-    "unsupported": 32
+    "parsed": 235,
+    "unsupported": 31
   },
   "cards": [
     {
@@ -568,22 +568,9 @@
     {
       "name": "Endless Detour",
       "oracle_id": "d65728cf-e9ce-46d8-a890-e1295b18cfbe",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Errant, Street Artist",
@@ -876,21 +863,16 @@
       "name": "Grisly Sigil",
       "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:combat, noncombat or excess damage record]",
+          "ability_clause": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.left [engine:record of this event]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -2501,6 +2483,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.left [engine:record of this event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Grisly Sigil",
+          "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Grisly Sigil",
+          "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:mana spent to activate an ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -2523,37 +2533,6 @@
         {
           "name": "Paragon of Modernity",
           "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Endless Detour",
-          "oracle_id": "d65728cf-e9ce-46d8-a890-e1295b18cfbe"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Endless Detour",
-          "oracle_id": "d65728cf-e9ce-46d8-a890-e1295b18cfbe"
         }
       ]
     },
@@ -2626,39 +2605,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:combat, noncombat or excess damage record]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Grisly Sigil",
-          "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Grisly Sigil",
-          "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:record of an earlier object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2685,7 +2631,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.players.controllerof [engine:one object of a group of targets]",
       "semantic_fragments": [
@@ -2716,7 +2662,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -2749,7 +2695,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
       "semantic_fragments": [
@@ -2777,7 +2723,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:distributing copied counters of each kind]",
       "semantic_fragments": [
@@ -2805,7 +2751,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:a permanent rule for a counted window]",
       "semantic_fragments": [
@@ -2833,7 +2779,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a choice between these payments]",
       "semantic_fragments": [
@@ -2861,7 +2807,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
       "semantic_fragments": [
@@ -2889,7 +2835,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -2922,7 +2868,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -2950,7 +2896,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -2978,7 +2924,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
       "semantic_fragments": [
@@ -3017,7 +2963,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3056,7 +3002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:conditional attached blocking restriction]",
       "semantic_fragments": [
@@ -3079,7 +3025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
       "semantic_fragments": [
@@ -3102,7 +3048,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -3128,7 +3074,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
       "semantic_fragments": [
@@ -3151,7 +3097,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:counters on a moved set in exile]",
       "semantic_fragments": [
@@ -3183,7 +3129,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:connive of a permanent without a last known controller here]",
       "semantic_fragments": [
@@ -3206,7 +3152,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3229,7 +3175,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
@@ -3252,7 +3198,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3278,7 +3224,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -3306,7 +3252,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -3329,7 +3275,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3352,7 +3298,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:one target of each class]",
       "semantic_fragments": [
@@ -3393,6 +3339,7 @@
         "costpart::removecounters at abilities[{number}].changes[{number}] [engine:this component in an added cost of a permission]",
         "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
         "expr::countobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed connive count]",
+        "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.left [engine:record of this event]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:mana spent to activate an ability]",
         "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:record of an earlier object]",
@@ -3412,9 +3359,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 24,
-      "complete_unlock_count": 21,
-      "score": 23424,
+      "blocked_count": 25,
+      "complete_unlock_count": 22,
+      "score": 24525,
       "blocked_cards": [
         {
           "name": "Arcane Bombardment",
@@ -3449,6 +3396,11 @@
         {
           "name": "Glamorous Outlaw",
           "oracle_id": "cd4f7912-81c0-44dd-87c2-a98e955fe5a8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Grisly Sigil",
+          "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895",
           "remaining_blocker_count": 0
         },
         {
@@ -3559,6 +3511,10 @@
           "oracle_id": "cd4f7912-81c0-44dd-87c2-a98e955fe5a8"
         },
         {
+          "name": "Grisly Sigil",
+          "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895"
+        },
+        {
           "name": "Jinnie Fay, Jetmir's Second",
           "oracle_id": "61fbaaf2-4286-4e9a-b9cb-aa31262b596a"
         },
@@ -3628,63 +3584,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
-        "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.players.controllerof [engine:one object of a group of targets]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:one target of each class]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 4,
-      "complete_unlock_count": 3,
-      "score": 3405,
-      "blocked_cards": [
-        {
-          "name": "Endless Detour",
-          "oracle_id": "d65728cf-e9ce-46d8-a890-e1295b18cfbe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Incriminate",
-          "oracle_id": "d8b59cc3-766f-4350-971f-edf721fcc5be",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Riveteers Ascendancy",
-          "oracle_id": "71f3168d-9eeb-4570-8437-a3ffc39667e9",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Rogues' Gallery",
-          "oracle_id": "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Endless Detour",
-          "oracle_id": "d65728cf-e9ce-46d8-a890-e1295b18cfbe"
-        },
-        {
-          "name": "Incriminate",
-          "oracle_id": "d8b59cc3-766f-4350-971f-edf721fcc5be"
-        },
-        {
-          "name": "Rogues' Gallery",
-          "oracle_id": "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:exile"
       ],
       "ability_clauses": [
@@ -3739,38 +3638,54 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
+        "selection:target"
       ],
       "ability_clauses": [
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:combat, noncombat or excess damage record]"
+        "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.players.controllerof [engine:one object of a group of targets]",
+        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:one target of each class]"
       ],
       "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
+        "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
+      "blocked_count": 3,
+      "complete_unlock_count": 2,
+      "score": 2304,
       "blocked_cards": [
         {
-          "name": "Grisly Sigil",
-          "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895",
+          "name": "Incriminate",
+          "oracle_id": "d8b59cc3-766f-4350-971f-edf721fcc5be",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Riveteers Ascendancy",
+          "oracle_id": "71f3168d-9eeb-4570-8437-a3ffc39667e9",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Rogues' Gallery",
+          "oracle_id": "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0",
           "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Grisly Sigil",
-          "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895"
+          "name": "Incriminate",
+          "oracle_id": "d8b59cc3-766f-4350-971f-edf721fcc5be"
+        },
+        {
+          "name": "Rogues' Gallery",
+          "oracle_id": "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0"
         }
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -3801,7 +3716,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile",

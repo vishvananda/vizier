@@ -7,7 +7,23 @@
     "392"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.TLA.secret-tunnel-animated",
+    "set.TLA.secret-tunnel-animated-blocked",
+    "set.TLA.secret-tunnel-colored-partner",
+    "set.TLA.secret-tunnel-colorless",
+    "set.TLA.secret-tunnel-goblins",
+    "set.TLA.secret-tunnel-goblins-first",
+    "set.TLA.secret-tunnel-goblins-lure",
+    "set.TLA.secret-tunnel-goblins-second",
+    "set.TLA.secret-tunnel-no-share",
+    "set.TLA.secret-tunnel-not-colored",
+    "set.TLA.secret-tunnel-share",
+    "set.TLA.secret-tunnel-theirs"
+  ]
 }

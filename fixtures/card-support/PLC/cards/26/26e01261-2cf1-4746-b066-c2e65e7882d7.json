@@ -6,7 +6,13 @@
     "41"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.PLC.erratic-mutation",
+    "set.PLC.erratic-mutation-one"
+  ]
 }

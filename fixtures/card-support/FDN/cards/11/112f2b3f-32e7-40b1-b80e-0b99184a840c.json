@@ -9,7 +9,16 @@
     "465"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.tapped-creature-tokens.spell-batches"
+  ],
+  "set_cases": [
+    "set.FDN.electroduplicate",
+    "set.FDN.electroduplicate-flashback",
+    "set.FDN.electroduplicate-noncreature",
+    "set.FDN.electroduplicate-partner",
+    "set.FDN.electroduplicate-theirs"
+  ]
 }

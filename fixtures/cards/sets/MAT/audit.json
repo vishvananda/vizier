@@ -8,8 +8,8 @@
   },
   "card_count": 50,
   "status_counts": {
-    "parsed": 37,
-    "unsupported": 13
+    "parsed": 38,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -556,31 +556,9 @@
     {
       "name": "Undercity Upheaval",
       "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Urborg Scavengers",
@@ -774,32 +752,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Undercity Upheaval",
-          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::resolves at abilities[{number}].changes[{number}].grantability.event [engine:resolution event observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -821,30 +773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Undercity Upheaval",
-          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -867,7 +796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -890,7 +819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -913,7 +842,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
@@ -936,7 +865,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:chosen value of this kind]",
       "semantic_fragments": [
@@ -959,7 +888,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].changes[{number}].grantability.limits.condition.filter [engine:composed test of the abilities of an object]",
       "semantic_fragments": [
@@ -982,7 +911,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].body.cards [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -1005,7 +934,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1028,7 +957,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1051,7 +980,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1074,7 +1003,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -1100,7 +1029,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -1123,7 +1052,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -1146,7 +1075,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -1169,7 +1098,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -1192,7 +1121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].then[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -1226,7 +1155,6 @@
         "eventspec::filtered at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
         "eventspec::resolves at abilities[{number}].changes[{number}].grantability.event [engine:resolution event observer]",
         "expr::announcedx at abilities[{number}].condition.left [engine:an x that this program does not hold]",
-        "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
         "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
         "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
@@ -1248,9 +1176,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
+      "blocked_count": 12,
       "complete_unlock_count": 11,
-      "score": 12323,
+      "score": 12222,
       "blocked_cards": [
         {
           "name": "Arni Metalbrow",
@@ -1306,11 +1234,6 @@
           "name": "Tyvar the Bellicose",
           "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Undercity Upheaval",
-          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Vesuvan Drifter",
@@ -1386,31 +1309,6 @@
           "name": "Deification",
           "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3",
           "remaining_blocker_count": 3
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Undercity Upheaval",
-          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

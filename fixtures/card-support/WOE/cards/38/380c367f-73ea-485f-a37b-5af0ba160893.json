@@ -6,7 +6,15 @@
     "101"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.WOE.not-dead-after-all",
+    "set.WOE.not-dead-after-all-again",
+    "set.WOE.not-dead-after-all-foe",
+    "set.WOE.not-dead-after-all-own"
+  ]
 }

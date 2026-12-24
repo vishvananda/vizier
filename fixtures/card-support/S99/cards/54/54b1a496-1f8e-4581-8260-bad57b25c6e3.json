@@ -6,7 +6,13 @@
     "20"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.10E.loyal-sentry",
+    "set.10E.loyal-sentry-gone"
+  ]
 }

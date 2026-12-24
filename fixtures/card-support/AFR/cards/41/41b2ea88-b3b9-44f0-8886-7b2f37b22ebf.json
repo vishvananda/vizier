@@ -6,7 +6,16 @@
     "92"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.AFR.check-for-traps",
+    "set.AFR.check-for-traps-flash",
+    "set.AFR.check-for-traps-lands",
+    "set.AFR.check-for-traps-other",
+    "set.AFR.check-for-traps-self"
+  ]
 }

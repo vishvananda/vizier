@@ -6,7 +6,16 @@
     "168"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage.entry_excludes_its_own_source",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.MH3.signature-slam",
+    "set.MH3.signature-slam-aura",
+    "set.MH3.signature-slam-legal",
+    "set.MH3.signature-slam-own",
+    "set.MH3.signature-slam-theirs"
+  ]
 }

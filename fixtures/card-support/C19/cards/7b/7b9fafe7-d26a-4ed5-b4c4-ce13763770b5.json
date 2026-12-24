@@ -6,7 +6,13 @@
     "246"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.each_player_shuffles_hand_graveyard_then_draws",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.LCC.geier-reach-sanitarium",
+    "set.LCC.geier-reach-sanitarium-mana"
+  ]
 }

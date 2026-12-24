@@ -6,7 +6,15 @@
     "203"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.TDM.lie-in-wait",
+    "set.TDM.lie-in-wait-noncreature",
+    "set.TDM.lie-in-wait-own",
+    "set.TDM.lie-in-wait-theirs"
+  ]
 }

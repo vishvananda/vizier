@@ -54,15 +54,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1821,6 +1812,34 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Angrath, Minotaur Pirate",
+          "oracle_id": "2737a78c-77ed-4bd0-ac0d-39ca2d816e83"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Angrath, Minotaur Pirate",
+          "oracle_id": "2737a78c-77ed-4bd0-ac0d-39ca2d816e83"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
         "ability:activated",
@@ -1852,7 +1871,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
       "semantic_fragments": [
@@ -1880,7 +1899,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:this effect on an object]",
       "semantic_fragments": [
@@ -1908,7 +1927,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].announcement.modes.options[{number}].body [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1936,7 +1955,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -1962,29 +1981,6 @@
           "oracle_id": "2ef53e18-0baf-4eee-b671-4c19b464cbfb"
         }
       ]
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Angrath, Minotaur Pirate",
-          "oracle_id": "2737a78c-77ed-4bd0-ac0d-39ca2d816e83"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 13,
@@ -2082,29 +2078,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Angrath, Minotaur Pirate",
-          "oracle_id": "2737a78c-77ed-4bd0-ac0d-39ca2d816e83"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2125,14 +2098,13 @@
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:this effect on an object]",
         "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
         "program at abilities[{number}].announcement.modes.options[{number}].body [engine:decision within a sequence]",
-        "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
         "replacementevent::tokens at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of token creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 11,
       "complete_unlock_count": 10,
-      "score": 11113,
+      "score": 11112,
       "blocked_cards": [
         {
           "name": "Angrath, Minotaur Pirate",

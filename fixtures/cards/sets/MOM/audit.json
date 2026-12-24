@@ -8,8 +8,8 @@
   },
   "card_count": 296,
   "status_counts": {
-    "parsed": 220,
-    "unsupported": 76
+    "parsed": 250,
+    "unsupported": 46
   },
   "cards": [
     {
@@ -737,24 +737,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "counterkind::named at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "counterkind::named at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].then.instructions[{number}].operation.kind [engine:counter kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1125,9 +1107,27 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
+          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects [engine:second object choice in one resolution]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution among a bounded number of objects]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1137,121 +1137,88 @@
     {
       "name": "Invasion of Amonkhet // Lazotep Convert",
       "oracle_id": "fd9b8889-a78a-4cda-9a6b-39f5536c3a0b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Arcavios // Invocation of the Founders",
       "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "E",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
+          "ability_clause": "condition::searched at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "E"
         }
       ]
     },
     {
       "name": "Invasion of Azgol // Ashen Reaper",
       "oracle_id": "1abcdddd-0022-4dfe-8c15-eb1fa86de614",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Belenon // Belenon War Anthem",
       "oracle_id": "e462e78d-2d26-4a2d-8d8f-5f31abe5c924",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Dominaria // Serra Faithkeeper",
       "oracle_id": "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Eldraine // Prickle Faeries",
       "oracle_id": "329fcb1e-7066-46c5-ba27-20ed2b18c1ba",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Ergamon // Truga Cliffcharger",
       "oracle_id": "fe84933e-d98f-4cbc-b272-387a80894e31",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
@@ -1261,9 +1228,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
+          "ability_clause": "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1278,9 +1245,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1290,223 +1257,93 @@
     {
       "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
       "oracle_id": "21d90735-5e04-4a8c-a546-ff26d4d5998d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Innistrad // Deluge of the Dead",
       "oracle_id": "a3c1af66-63c8-41ec-a401-a3da1131dc67",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Ixalan // Belligerent Regisaur",
       "oracle_id": "1e5a5a7d-2c34-4e56-96e9-ebcf7745a03c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Kaladesh // Aetherwing, Golden-Scale Flagship",
       "oracle_id": "bc6f4f73-e10c-44ae-926d-9e5f6ddc14be",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Kaldheim // Pyre of the World Tree",
       "oracle_id": "66914a34-59b3-48a0-9305-ebd956d34f02",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Kamigawa // Rooftop Saboteurs",
       "oracle_id": "462fa2a4-651b-4fc1-b73b-1bd4508c8f75",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Karsus // Refraction Elemental",
       "oracle_id": "2d125ef5-074c-44eb-a1d0-c308d48bfbc2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Kylem // Valor's Reach Tag Team",
       "oracle_id": "fee0aa18-5103-4814-94e3-87ad3eaf5a6f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Lorwyn // Winnowing Forces",
       "oracle_id": "c877a430-75bc-45ac-b11d-2365d11ed341",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Mercadia // Kyren Flamewright",
       "oracle_id": "dd5a9ea5-0f27-4492-97d1-1a9970094c19",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Moag // Bloomwielder Dryads",
       "oracle_id": "a9855326-8958-4b03-b81b-1f9e4d1335b1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Muraganda // Primordial Plasm",
       "oracle_id": "2e0d12dc-55fa-4363-b28f-612e7cfa12c6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of New Capenna // Holy Frazzle-Cannon",
       "oracle_id": "530dc119-e266-4525-abe9-7fab599e9de2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
@@ -1516,99 +1353,73 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
+          "ability_clause": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::countobjects at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Invasion of Pyrulea // Gargantuan Slabhorn",
       "oracle_id": "323437f5-cc6c-4579-b591-499476dffb3c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Ravnica // Guildpact Paragon",
       "oracle_id": "78da7a38-0f08-4371-bda3-38f079f7724d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Regatha // Disciples of the Inferno",
       "oracle_id": "4f0bcfe5-7e52-4249-a26a-482619716f18",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
       "oracle_id": "7b3c0d89-55ed-43d7-a00a-7b060857ec4e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Shandalar // Leyline Surge",
       "oracle_id": "b5fe62f0-d914-4789-afd3-3831dcdbed7b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Tarkir // Defiant Thundermaw",
@@ -1618,9 +1429,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
+          "ability_clause": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:selection that no choice of this program records]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1630,104 +1441,44 @@
     {
       "name": "Invasion of Theros // Ephara, Ever-Sheltering",
       "oracle_id": "ba5f7f37-352a-4b9c-b648-0ba5c8d842fc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Tolvada // The Broken Sky",
       "oracle_id": "7f8dad7f-a573-469f-9095-4ba3886b4f0b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Ulgrotha // Grandmother Ravi Sengir",
       "oracle_id": "f1acb469-9d02-44e6-8c09-8b4157551b2c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Vryn // Overloaded Mage-Ring",
       "oracle_id": "73c7fdb3-4742-4d08-8658-daa4435c49b1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Xerex // Vertex Paladin",
       "oracle_id": "8b5add91-2e82-4430-bfc5-f4a6366dbbdb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Zendikar // Awakened Skyclave",
       "oracle_id": "4b1874af-4ea5-4e22-a4d4-e718d75fe95e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "the engine has no defense counters, protector or siege defeat for a battle",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Iridescent Blademaster",
@@ -2186,24 +1937,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "condition::existsplayer at abilities[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "counterkind::named at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "counterkind::named at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.kind [engine:counter kind]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3153,314 +2886,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "the engine has no defense counters, protector or siege defeat for a battle",
-      "semantic_fragments": [
-        "ability:unsupported_syntax"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 36,
-      "complete_unlock_count": 36,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 39595,
-      "blocked_cards": [
-        {
-          "name": "Invasion of Alara // Awaken the Maelstrom",
-          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42"
-        },
-        {
-          "name": "Invasion of Amonkhet // Lazotep Convert",
-          "oracle_id": "fd9b8889-a78a-4cda-9a6b-39f5536c3a0b"
-        },
-        {
-          "name": "Invasion of Arcavios // Invocation of the Founders",
-          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
-        },
-        {
-          "name": "Invasion of Azgol // Ashen Reaper",
-          "oracle_id": "1abcdddd-0022-4dfe-8c15-eb1fa86de614"
-        },
-        {
-          "name": "Invasion of Belenon // Belenon War Anthem",
-          "oracle_id": "e462e78d-2d26-4a2d-8d8f-5f31abe5c924"
-        },
-        {
-          "name": "Invasion of Dominaria // Serra Faithkeeper",
-          "oracle_id": "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3"
-        },
-        {
-          "name": "Invasion of Eldraine // Prickle Faeries",
-          "oracle_id": "329fcb1e-7066-46c5-ba27-20ed2b18c1ba"
-        },
-        {
-          "name": "Invasion of Ergamon // Truga Cliffcharger",
-          "oracle_id": "fe84933e-d98f-4cbc-b272-387a80894e31"
-        },
-        {
-          "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
-          "oracle_id": "7209f2b6-8851-42ab-bac6-5cf06e211e46"
-        },
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
-        },
-        {
-          "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
-          "oracle_id": "21d90735-5e04-4a8c-a546-ff26d4d5998d"
-        },
-        {
-          "name": "Invasion of Innistrad // Deluge of the Dead",
-          "oracle_id": "a3c1af66-63c8-41ec-a401-a3da1131dc67"
-        },
-        {
-          "name": "Invasion of Ixalan // Belligerent Regisaur",
-          "oracle_id": "1e5a5a7d-2c34-4e56-96e9-ebcf7745a03c"
-        },
-        {
-          "name": "Invasion of Kaladesh // Aetherwing, Golden-Scale Flagship",
-          "oracle_id": "bc6f4f73-e10c-44ae-926d-9e5f6ddc14be"
-        },
-        {
-          "name": "Invasion of Kaldheim // Pyre of the World Tree",
-          "oracle_id": "66914a34-59b3-48a0-9305-ebd956d34f02"
-        },
-        {
-          "name": "Invasion of Kamigawa // Rooftop Saboteurs",
-          "oracle_id": "462fa2a4-651b-4fc1-b73b-1bd4508c8f75"
-        },
-        {
-          "name": "Invasion of Karsus // Refraction Elemental",
-          "oracle_id": "2d125ef5-074c-44eb-a1d0-c308d48bfbc2"
-        },
-        {
-          "name": "Invasion of Kylem // Valor's Reach Tag Team",
-          "oracle_id": "fee0aa18-5103-4814-94e3-87ad3eaf5a6f"
-        },
-        {
-          "name": "Invasion of Lorwyn // Winnowing Forces",
-          "oracle_id": "c877a430-75bc-45ac-b11d-2365d11ed341"
-        },
-        {
-          "name": "Invasion of Mercadia // Kyren Flamewright",
-          "oracle_id": "dd5a9ea5-0f27-4492-97d1-1a9970094c19"
-        },
-        {
-          "name": "Invasion of Moag // Bloomwielder Dryads",
-          "oracle_id": "a9855326-8958-4b03-b81b-1f9e4d1335b1"
-        },
-        {
-          "name": "Invasion of Muraganda // Primordial Plasm",
-          "oracle_id": "2e0d12dc-55fa-4363-b28f-612e7cfa12c6"
-        },
-        {
-          "name": "Invasion of New Capenna // Holy Frazzle-Cannon",
-          "oracle_id": "530dc119-e266-4525-abe9-7fab599e9de2"
-        },
-        {
-          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
-          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863"
-        },
-        {
-          "name": "Invasion of Pyrulea // Gargantuan Slabhorn",
-          "oracle_id": "323437f5-cc6c-4579-b591-499476dffb3c"
-        },
-        {
-          "name": "Invasion of Ravnica // Guildpact Paragon",
-          "oracle_id": "78da7a38-0f08-4371-bda3-38f079f7724d"
-        },
-        {
-          "name": "Invasion of Regatha // Disciples of the Inferno",
-          "oracle_id": "4f0bcfe5-7e52-4249-a26a-482619716f18"
-        },
-        {
-          "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
-          "oracle_id": "7b3c0d89-55ed-43d7-a00a-7b060857ec4e"
-        },
-        {
-          "name": "Invasion of Shandalar // Leyline Surge",
-          "oracle_id": "b5fe62f0-d914-4789-afd3-3831dcdbed7b"
-        },
-        {
-          "name": "Invasion of Tarkir // Defiant Thundermaw",
-          "oracle_id": "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e"
-        },
-        {
-          "name": "Invasion of Theros // Ephara, Ever-Sheltering",
-          "oracle_id": "ba5f7f37-352a-4b9c-b648-0ba5c8d842fc"
-        },
-        {
-          "name": "Invasion of Tolvada // The Broken Sky",
-          "oracle_id": "7f8dad7f-a573-469f-9095-4ba3886b4f0b"
-        },
-        {
-          "name": "Invasion of Ulgrotha // Grandmother Ravi Sengir",
-          "oracle_id": "f1acb469-9d02-44e6-8c09-8b4157551b2c"
-        },
-        {
-          "name": "Invasion of Vryn // Overloaded Mage-Ring",
-          "oracle_id": "73c7fdb3-4742-4d08-8658-daa4435c49b1"
-        },
-        {
-          "name": "Invasion of Xerex // Vertex Paladin",
-          "oracle_id": "8b5add91-2e82-4430-bfc5-f4a6366dbbdb"
-        },
-        {
-          "name": "Invasion of Zendikar // Awakened Skyclave",
-          "oracle_id": "4b1874af-4ea5-4e22-a4d4-e718d75fe95e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Invasion of Alara // Awaken the Maelstrom",
-          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42"
-        },
-        {
-          "name": "Invasion of Amonkhet // Lazotep Convert",
-          "oracle_id": "fd9b8889-a78a-4cda-9a6b-39f5536c3a0b"
-        },
-        {
-          "name": "Invasion of Arcavios // Invocation of the Founders",
-          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
-        },
-        {
-          "name": "Invasion of Azgol // Ashen Reaper",
-          "oracle_id": "1abcdddd-0022-4dfe-8c15-eb1fa86de614"
-        },
-        {
-          "name": "Invasion of Belenon // Belenon War Anthem",
-          "oracle_id": "e462e78d-2d26-4a2d-8d8f-5f31abe5c924"
-        },
-        {
-          "name": "Invasion of Dominaria // Serra Faithkeeper",
-          "oracle_id": "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3"
-        },
-        {
-          "name": "Invasion of Eldraine // Prickle Faeries",
-          "oracle_id": "329fcb1e-7066-46c5-ba27-20ed2b18c1ba"
-        },
-        {
-          "name": "Invasion of Ergamon // Truga Cliffcharger",
-          "oracle_id": "fe84933e-d98f-4cbc-b272-387a80894e31"
-        },
-        {
-          "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
-          "oracle_id": "7209f2b6-8851-42ab-bac6-5cf06e211e46"
-        },
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
-        },
-        {
-          "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
-          "oracle_id": "21d90735-5e04-4a8c-a546-ff26d4d5998d"
-        },
-        {
-          "name": "Invasion of Innistrad // Deluge of the Dead",
-          "oracle_id": "a3c1af66-63c8-41ec-a401-a3da1131dc67"
-        },
-        {
-          "name": "Invasion of Ixalan // Belligerent Regisaur",
-          "oracle_id": "1e5a5a7d-2c34-4e56-96e9-ebcf7745a03c"
-        },
-        {
-          "name": "Invasion of Kaladesh // Aetherwing, Golden-Scale Flagship",
-          "oracle_id": "bc6f4f73-e10c-44ae-926d-9e5f6ddc14be"
-        },
-        {
-          "name": "Invasion of Kaldheim // Pyre of the World Tree",
-          "oracle_id": "66914a34-59b3-48a0-9305-ebd956d34f02"
-        },
-        {
-          "name": "Invasion of Kamigawa // Rooftop Saboteurs",
-          "oracle_id": "462fa2a4-651b-4fc1-b73b-1bd4508c8f75"
-        },
-        {
-          "name": "Invasion of Karsus // Refraction Elemental",
-          "oracle_id": "2d125ef5-074c-44eb-a1d0-c308d48bfbc2"
-        },
-        {
-          "name": "Invasion of Kylem // Valor's Reach Tag Team",
-          "oracle_id": "fee0aa18-5103-4814-94e3-87ad3eaf5a6f"
-        },
-        {
-          "name": "Invasion of Lorwyn // Winnowing Forces",
-          "oracle_id": "c877a430-75bc-45ac-b11d-2365d11ed341"
-        },
-        {
-          "name": "Invasion of Mercadia // Kyren Flamewright",
-          "oracle_id": "dd5a9ea5-0f27-4492-97d1-1a9970094c19"
-        },
-        {
-          "name": "Invasion of Moag // Bloomwielder Dryads",
-          "oracle_id": "a9855326-8958-4b03-b81b-1f9e4d1335b1"
-        },
-        {
-          "name": "Invasion of Muraganda // Primordial Plasm",
-          "oracle_id": "2e0d12dc-55fa-4363-b28f-612e7cfa12c6"
-        },
-        {
-          "name": "Invasion of New Capenna // Holy Frazzle-Cannon",
-          "oracle_id": "530dc119-e266-4525-abe9-7fab599e9de2"
-        },
-        {
-          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
-          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863"
-        },
-        {
-          "name": "Invasion of Pyrulea // Gargantuan Slabhorn",
-          "oracle_id": "323437f5-cc6c-4579-b591-499476dffb3c"
-        },
-        {
-          "name": "Invasion of Ravnica // Guildpact Paragon",
-          "oracle_id": "78da7a38-0f08-4371-bda3-38f079f7724d"
-        },
-        {
-          "name": "Invasion of Regatha // Disciples of the Inferno",
-          "oracle_id": "4f0bcfe5-7e52-4249-a26a-482619716f18"
-        },
-        {
-          "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
-          "oracle_id": "7b3c0d89-55ed-43d7-a00a-7b060857ec4e"
-        },
-        {
-          "name": "Invasion of Shandalar // Leyline Surge",
-          "oracle_id": "b5fe62f0-d914-4789-afd3-3831dcdbed7b"
-        },
-        {
-          "name": "Invasion of Tarkir // Defiant Thundermaw",
-          "oracle_id": "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e"
-        },
-        {
-          "name": "Invasion of Theros // Ephara, Ever-Sheltering",
-          "oracle_id": "ba5f7f37-352a-4b9c-b648-0ba5c8d842fc"
-        },
-        {
-          "name": "Invasion of Tolvada // The Broken Sky",
-          "oracle_id": "7f8dad7f-a573-469f-9095-4ba3886b4f0b"
-        },
-        {
-          "name": "Invasion of Ulgrotha // Grandmother Ravi Sengir",
-          "oracle_id": "f1acb469-9d02-44e6-8c09-8b4157551b2c"
-        },
-        {
-          "name": "Invasion of Vryn // Overloaded Mage-Ring",
-          "oracle_id": "73c7fdb3-4742-4d08-8658-daa4435c49b1"
-        },
-        {
-          "name": "Invasion of Xerex // Vertex Paladin",
-          "oracle_id": "8b5add91-2e82-4430-bfc5-f4a6366dbbdb"
-        },
-        {
-          "name": "Invasion of Zendikar // Awakened Skyclave",
-          "oracle_id": "4b1874af-4ea5-4e22-a4d4-e718d75fe95e"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "attackdefenders::objects at abilities[{number}].event [engine:observer of attacks on a described permanent]",
       "semantic_fragments": [
         "ability:activated"
@@ -3495,7 +2920,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::replacement at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -3523,7 +2948,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
       "semantic_fragments": [
@@ -3551,7 +2976,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].ability.abilities[{number}] [engine:backup grant of an ability with a companion]",
       "semantic_fragments": [
@@ -3579,7 +3004,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "announcement at abilities[{number}].announcement [engine:modal trigger with a payment or a captured event value]",
       "semantic_fragments": [
@@ -3607,7 +3032,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "attackdefenders::objects at abilities[{number}].body.instructions[{number}].condition.filter [engine:atom for an attacker of a described permanent]",
       "semantic_fragments": [
@@ -3635,7 +3060,91 @@
       ]
     },
     {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::existsplayer at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Etched Host Doombringer",
+          "oracle_id": "85c799e9-74d5-459e-b168-b95ed78cd4e9"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Etched Host Doombringer",
+          "oracle_id": "85c799e9-74d5-459e-b168-b95ed78cd4e9"
+        }
+      ]
+    },
+    {
       "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::existsplayer at abilities[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Portent Tracker",
+          "oracle_id": "ca49d6ad-97b1-4fd4-b1cf-fecd9cafee6d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Portent Tracker",
+          "oracle_id": "ca49d6ad-97b1-4fd4-b1cf-fecd9cafee6d"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
+          "oracle_id": "7209f2b6-8851-42ab-bac6-5cf06e211e46"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
+          "oracle_id": "7209f2b6-8851-42ab-bac6-5cf06e211e46"
+        }
+      ]
+    },
+    {
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].ability.event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -3666,7 +3175,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::convokecount at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:creatures that convoked a spell]",
       "semantic_fragments": [
@@ -3694,7 +3203,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -3722,7 +3231,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
       "semantic_fragments": [
@@ -3750,7 +3259,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].condition.filter [engine:defender of a past attack]",
       "semantic_fragments": [
@@ -3778,7 +3287,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::manaspent at abilities[{number}].intervening_if.filter [engine:record of the mana spent on an object]",
       "semantic_fragments": [
@@ -3806,7 +3315,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].changes[{number}].power.countobjects.scope.one.controllerof [engine:attached permanent of the source in a mode or a static value]",
       "semantic_fragments": [
@@ -3834,7 +3343,63 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Invasion of Gobakhan // Lightshield Array",
+          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Invasion of Gobakhan // Lightshield Array",
+          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
+        }
+      ]
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Invasion of Tarkir // Defiant Thundermaw",
+          "oracle_id": "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Invasion of Tarkir // Defiant Thundermaw",
+          "oracle_id": "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e"
+        }
+      ]
+    },
+    {
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3865,7 +3430,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3893,7 +3458,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::repeat at abilities[{number}].ability.body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
       "semantic_fragments": [
@@ -3921,7 +3486,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
       "semantic_fragments": [
@@ -3949,7 +3514,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -3977,7 +3542,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -4005,7 +3570,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission that a resolution makes]",
       "semantic_fragments": [
@@ -4033,7 +3598,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::colorsymbolcount at abilities[{number}].body.instructions[{number}].operation.cost.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -4061,7 +3626,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
@@ -4089,7 +3654,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionchoice at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].selection [engine:a chosen counter recipient outside the battlefield]",
       "semantic_fragments": [
@@ -4117,7 +3682,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -4145,7 +3710,69 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 30,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 3,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 295,
+      "blocked_cards": [
+        {
+          "name": "Doomskar Warrior",
+          "oracle_id": "7ac00312-8963-4fee-8561-1a54e533adbb"
+        },
+        {
+          "name": "Invasion of Arcavios // Invocation of the Founders",
+          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
+        },
+        {
+          "name": "Knight-Errant of Eos",
+          "oracle_id": "4bd20d79-0861-494a-a8f2-f6ddb5088004"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 31,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 3,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 295,
+      "blocked_cards": [
+        {
+          "name": "Doomskar Warrior",
+          "oracle_id": "7ac00312-8963-4fee-8561-1a54e533adbb"
+        },
+        {
+          "name": "Invasion of Arcavios // Invocation of the Founders",
+          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
+        },
+        {
+          "name": "Knight-Errant of Eos",
+          "oracle_id": "4bd20d79-0861-494a-a8f2-f6ddb5088004"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -4172,61 +3799,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Doomskar Warrior",
-          "oracle_id": "7ac00312-8963-4fee-8561-1a54e533adbb"
-        },
-        {
-          "name": "Knight-Errant of Eos",
-          "oracle_id": "4bd20d79-0861-494a-a8f2-f6ddb5088004"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Doomskar Warrior",
-          "oracle_id": "7ac00312-8963-4fee-8561-1a54e533adbb"
-        },
-        {
-          "name": "Knight-Errant of Eos",
-          "oracle_id": "4bd20d79-0861-494a-a8f2-f6ddb5088004"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to a target that can be a player]",
       "semantic_fragments": [
@@ -4256,101 +3829,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::existsplayer at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Etched Host Doombringer",
-          "oracle_id": "85c799e9-74d5-459e-b168-b95ed78cd4e9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::existsplayer at abilities[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Portent Tracker",
-          "oracle_id": "ca49d6ad-97b1-4fd4-b1cf-fecd9cafee6d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "counterkind::named at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Etched Host Doombringer",
-          "oracle_id": "85c799e9-74d5-459e-b168-b95ed78cd4e9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "counterkind::named at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].then.instructions[{number}].operation.kind [engine:counter kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Etched Host Doombringer",
-          "oracle_id": "85c799e9-74d5-459e-b168-b95ed78cd4e9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 34,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "counterkind::named at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
+      "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4364,8 +3845,8 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Portent Tracker",
-          "oracle_id": "ca49d6ad-97b1-4fd4-b1cf-fecd9cafee6d"
+          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
+          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863"
         }
       ],
       "unlocked_cards": []
@@ -4373,7 +3854,7 @@
     {
       "rank": 35,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "counterkind::named at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.kind [engine:counter kind]",
+      "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4387,8 +3868,8 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Portent Tracker",
-          "oracle_id": "ca49d6ad-97b1-4fd4-b1cf-fecd9cafee6d"
+          "name": "Invasion of Arcavios // Invocation of the Founders",
+          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
         }
       ],
       "unlocked_cards": []
@@ -4755,6 +4236,32 @@
     {
       "rank": 50,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
+          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 51,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
         "ability:activated",
@@ -4779,7 +4286,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4805,7 +4312,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].body.cards.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4831,7 +4338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
       "semantic_fragments": [
@@ -4859,7 +4366,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -4882,7 +4389,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -4905,7 +4412,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4928,7 +4435,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4951,7 +4458,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 59,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects [engine:second object choice in one resolution]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Invasion of Alara // Awaken the Maelstrom",
+          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:choice of a color or colorless]",
       "semantic_fragments": [
@@ -4977,7 +4507,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -5003,7 +4533,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 62,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution among a bounded number of objects]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Invasion of Alara // Awaken the Maelstrom",
+          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -5026,7 +4579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -5049,7 +4602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 65,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -5072,7 +4625,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 66,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "E",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Invasion of Arcavios // Invocation of the Founders",
+          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 67,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
       "semantic_fragments": [
@@ -5093,359 +4669,67 @@
         }
       ],
       "unlocked_cards": []
+    },
+    {
+      "rank": 68,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Invasion of Alara // Awaken the Maelstrom",
+          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 69,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::countobjects at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 80,
+      "blocked_cards": [
+        {
+          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
+          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
     {
       "rank": 1,
       "semantic_fragments": [
-        "ability:unsupported_syntax"
-      ],
-      "ability_clauses": [
-        "the engine has no defense counters, protector or siege defeat for a battle"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 36,
-      "complete_unlock_count": 36,
-      "score": 39601,
-      "blocked_cards": [
-        {
-          "name": "Invasion of Alara // Awaken the Maelstrom",
-          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Amonkhet // Lazotep Convert",
-          "oracle_id": "fd9b8889-a78a-4cda-9a6b-39f5536c3a0b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Arcavios // Invocation of the Founders",
-          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Azgol // Ashen Reaper",
-          "oracle_id": "1abcdddd-0022-4dfe-8c15-eb1fa86de614",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Belenon // Belenon War Anthem",
-          "oracle_id": "e462e78d-2d26-4a2d-8d8f-5f31abe5c924",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Dominaria // Serra Faithkeeper",
-          "oracle_id": "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Eldraine // Prickle Faeries",
-          "oracle_id": "329fcb1e-7066-46c5-ba27-20ed2b18c1ba",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Ergamon // Truga Cliffcharger",
-          "oracle_id": "fe84933e-d98f-4cbc-b272-387a80894e31",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
-          "oracle_id": "7209f2b6-8851-42ab-bac6-5cf06e211e46",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
-          "oracle_id": "21d90735-5e04-4a8c-a546-ff26d4d5998d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Innistrad // Deluge of the Dead",
-          "oracle_id": "a3c1af66-63c8-41ec-a401-a3da1131dc67",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Ixalan // Belligerent Regisaur",
-          "oracle_id": "1e5a5a7d-2c34-4e56-96e9-ebcf7745a03c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Kaladesh // Aetherwing, Golden-Scale Flagship",
-          "oracle_id": "bc6f4f73-e10c-44ae-926d-9e5f6ddc14be",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Kaldheim // Pyre of the World Tree",
-          "oracle_id": "66914a34-59b3-48a0-9305-ebd956d34f02",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Kamigawa // Rooftop Saboteurs",
-          "oracle_id": "462fa2a4-651b-4fc1-b73b-1bd4508c8f75",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Karsus // Refraction Elemental",
-          "oracle_id": "2d125ef5-074c-44eb-a1d0-c308d48bfbc2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Kylem // Valor's Reach Tag Team",
-          "oracle_id": "fee0aa18-5103-4814-94e3-87ad3eaf5a6f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Lorwyn // Winnowing Forces",
-          "oracle_id": "c877a430-75bc-45ac-b11d-2365d11ed341",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Mercadia // Kyren Flamewright",
-          "oracle_id": "dd5a9ea5-0f27-4492-97d1-1a9970094c19",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Moag // Bloomwielder Dryads",
-          "oracle_id": "a9855326-8958-4b03-b81b-1f9e4d1335b1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Muraganda // Primordial Plasm",
-          "oracle_id": "2e0d12dc-55fa-4363-b28f-612e7cfa12c6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of New Capenna // Holy Frazzle-Cannon",
-          "oracle_id": "530dc119-e266-4525-abe9-7fab599e9de2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
-          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Pyrulea // Gargantuan Slabhorn",
-          "oracle_id": "323437f5-cc6c-4579-b591-499476dffb3c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Ravnica // Guildpact Paragon",
-          "oracle_id": "78da7a38-0f08-4371-bda3-38f079f7724d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Regatha // Disciples of the Inferno",
-          "oracle_id": "4f0bcfe5-7e52-4249-a26a-482619716f18",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
-          "oracle_id": "7b3c0d89-55ed-43d7-a00a-7b060857ec4e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Shandalar // Leyline Surge",
-          "oracle_id": "b5fe62f0-d914-4789-afd3-3831dcdbed7b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Tarkir // Defiant Thundermaw",
-          "oracle_id": "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Theros // Ephara, Ever-Sheltering",
-          "oracle_id": "ba5f7f37-352a-4b9c-b648-0ba5c8d842fc",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Tolvada // The Broken Sky",
-          "oracle_id": "7f8dad7f-a573-469f-9095-4ba3886b4f0b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Ulgrotha // Grandmother Ravi Sengir",
-          "oracle_id": "f1acb469-9d02-44e6-8c09-8b4157551b2c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Vryn // Overloaded Mage-Ring",
-          "oracle_id": "73c7fdb3-4742-4d08-8658-daa4435c49b1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Xerex // Vertex Paladin",
-          "oracle_id": "8b5add91-2e82-4430-bfc5-f4a6366dbbdb",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Zendikar // Awakened Skyclave",
-          "oracle_id": "4b1874af-4ea5-4e22-a4d4-e718d75fe95e",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Invasion of Alara // Awaken the Maelstrom",
-          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42"
-        },
-        {
-          "name": "Invasion of Amonkhet // Lazotep Convert",
-          "oracle_id": "fd9b8889-a78a-4cda-9a6b-39f5536c3a0b"
-        },
-        {
-          "name": "Invasion of Arcavios // Invocation of the Founders",
-          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
-        },
-        {
-          "name": "Invasion of Azgol // Ashen Reaper",
-          "oracle_id": "1abcdddd-0022-4dfe-8c15-eb1fa86de614"
-        },
-        {
-          "name": "Invasion of Belenon // Belenon War Anthem",
-          "oracle_id": "e462e78d-2d26-4a2d-8d8f-5f31abe5c924"
-        },
-        {
-          "name": "Invasion of Dominaria // Serra Faithkeeper",
-          "oracle_id": "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3"
-        },
-        {
-          "name": "Invasion of Eldraine // Prickle Faeries",
-          "oracle_id": "329fcb1e-7066-46c5-ba27-20ed2b18c1ba"
-        },
-        {
-          "name": "Invasion of Ergamon // Truga Cliffcharger",
-          "oracle_id": "fe84933e-d98f-4cbc-b272-387a80894e31"
-        },
-        {
-          "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
-          "oracle_id": "7209f2b6-8851-42ab-bac6-5cf06e211e46"
-        },
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
-        },
-        {
-          "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
-          "oracle_id": "21d90735-5e04-4a8c-a546-ff26d4d5998d"
-        },
-        {
-          "name": "Invasion of Innistrad // Deluge of the Dead",
-          "oracle_id": "a3c1af66-63c8-41ec-a401-a3da1131dc67"
-        },
-        {
-          "name": "Invasion of Ixalan // Belligerent Regisaur",
-          "oracle_id": "1e5a5a7d-2c34-4e56-96e9-ebcf7745a03c"
-        },
-        {
-          "name": "Invasion of Kaladesh // Aetherwing, Golden-Scale Flagship",
-          "oracle_id": "bc6f4f73-e10c-44ae-926d-9e5f6ddc14be"
-        },
-        {
-          "name": "Invasion of Kaldheim // Pyre of the World Tree",
-          "oracle_id": "66914a34-59b3-48a0-9305-ebd956d34f02"
-        },
-        {
-          "name": "Invasion of Kamigawa // Rooftop Saboteurs",
-          "oracle_id": "462fa2a4-651b-4fc1-b73b-1bd4508c8f75"
-        },
-        {
-          "name": "Invasion of Karsus // Refraction Elemental",
-          "oracle_id": "2d125ef5-074c-44eb-a1d0-c308d48bfbc2"
-        },
-        {
-          "name": "Invasion of Kylem // Valor's Reach Tag Team",
-          "oracle_id": "fee0aa18-5103-4814-94e3-87ad3eaf5a6f"
-        },
-        {
-          "name": "Invasion of Lorwyn // Winnowing Forces",
-          "oracle_id": "c877a430-75bc-45ac-b11d-2365d11ed341"
-        },
-        {
-          "name": "Invasion of Mercadia // Kyren Flamewright",
-          "oracle_id": "dd5a9ea5-0f27-4492-97d1-1a9970094c19"
-        },
-        {
-          "name": "Invasion of Moag // Bloomwielder Dryads",
-          "oracle_id": "a9855326-8958-4b03-b81b-1f9e4d1335b1"
-        },
-        {
-          "name": "Invasion of Muraganda // Primordial Plasm",
-          "oracle_id": "2e0d12dc-55fa-4363-b28f-612e7cfa12c6"
-        },
-        {
-          "name": "Invasion of New Capenna // Holy Frazzle-Cannon",
-          "oracle_id": "530dc119-e266-4525-abe9-7fab599e9de2"
-        },
-        {
-          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
-          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863"
-        },
-        {
-          "name": "Invasion of Pyrulea // Gargantuan Slabhorn",
-          "oracle_id": "323437f5-cc6c-4579-b591-499476dffb3c"
-        },
-        {
-          "name": "Invasion of Ravnica // Guildpact Paragon",
-          "oracle_id": "78da7a38-0f08-4371-bda3-38f079f7724d"
-        },
-        {
-          "name": "Invasion of Regatha // Disciples of the Inferno",
-          "oracle_id": "4f0bcfe5-7e52-4249-a26a-482619716f18"
-        },
-        {
-          "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
-          "oracle_id": "7b3c0d89-55ed-43d7-a00a-7b060857ec4e"
-        },
-        {
-          "name": "Invasion of Shandalar // Leyline Surge",
-          "oracle_id": "b5fe62f0-d914-4789-afd3-3831dcdbed7b"
-        },
-        {
-          "name": "Invasion of Tarkir // Defiant Thundermaw",
-          "oracle_id": "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e"
-        },
-        {
-          "name": "Invasion of Theros // Ephara, Ever-Sheltering",
-          "oracle_id": "ba5f7f37-352a-4b9c-b648-0ba5c8d842fc"
-        },
-        {
-          "name": "Invasion of Tolvada // The Broken Sky",
-          "oracle_id": "7f8dad7f-a573-469f-9095-4ba3886b4f0b"
-        },
-        {
-          "name": "Invasion of Ulgrotha // Grandmother Ravi Sengir",
-          "oracle_id": "f1acb469-9d02-44e6-8c09-8b4157551b2c"
-        },
-        {
-          "name": "Invasion of Vryn // Overloaded Mage-Ring",
-          "oracle_id": "73c7fdb3-4742-4d08-8658-daa4435c49b1"
-        },
-        {
-          "name": "Invasion of Xerex // Vertex Paladin",
-          "oracle_id": "8b5add91-2e82-4430-bfc5-f4a6366dbbdb"
-        },
-        {
-          "name": "Invasion of Zendikar // Awakened Skyclave",
-          "oracle_id": "4b1874af-4ea5-4e22-a4d4-e718d75fe95e"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
         "ability:activated"
       ],
       "ability_clauses": [
         "ability::replacement at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
         "ability::static at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
+        "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability]",
         "ability::triggered at abilities[{number}].ability.abilities[{number}] [engine:backup grant of an ability with a companion]",
         "announcement at abilities[{number}].announcement [engine:modal trigger with a payment or a captured event value]",
         "attackdefenders::objects at abilities[{number}].body.instructions[{number}].condition.filter [engine:atom for an attacker of a described permanent]",
@@ -5453,10 +4737,8 @@
         "condition::existsplayer at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
         "condition::existsplayer at abilities[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
         "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
-        "counterkind::named at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
-        "counterkind::named at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].then.instructions[{number}].operation.kind [engine:counter kind]",
-        "counterkind::named at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
-        "counterkind::named at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.kind [engine:counter kind]",
+        "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
+        "condition::searched at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
         "expr::convokecount at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:creatures that convoked a spell]",
         "expr::convokecount at abilities[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:creatures that convoked a spell]",
         "keywordfamily::convoke at abilities[{number}].event.spells [engine:keyword that a rule gives to a spell]",
@@ -5469,31 +4751,37 @@
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:new object that a cost payment made]",
         "objectset::matching at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
+        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects [engine:second object choice in one resolution]",
+        "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution among a bounded number of objects]",
         "operation::reorderlibrary at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::repeat at abilities[{number}].ability.body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
         "operation::reveal at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
         "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
         "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission that a resolution makes]",
         "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
+        "program at abilities[{number}].body [engine:value that an earlier choice writes]",
         "property::colorsymbolcount at abilities[{number}].body.instructions[{number}].operation.cost.property [engine:a predicate that reads this number of an object]",
         "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
         "selectionchoice at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].selection [engine:a chosen counter recipient outside the battlefield]",
         "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]"
       ],
       "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 33,
-      "complete_unlock_count": 28,
-      "score": 31344,
+      "provisional_route": "E",
+      "blocked_count": 39,
+      "complete_unlock_count": 33,
+      "score": 36949,
       "blocked_cards": [
         {
           "name": "Ancient Imperiosaur",
@@ -5558,6 +4846,36 @@
         {
           "name": "Inga and Esika",
           "oracle_id": "3431ee42-c34a-4972-9488-41b83ba5f943",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Invasion of Alara // Awaken the Maelstrom",
+          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Invasion of Arcavios // Invocation of the Founders",
+          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
+          "oracle_id": "7209f2b6-8851-42ab-bac6-5cf06e211e46",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Invasion of Gobakhan // Lightshield Array",
+          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
+          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863",
+          "remaining_blocker_count": 2
+        },
+        {
+          "name": "Invasion of Tarkir // Defiant Thundermaw",
+          "oracle_id": "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e",
           "remaining_blocker_count": 0
         },
         {
@@ -5711,6 +5029,26 @@
           "oracle_id": "3431ee42-c34a-4972-9488-41b83ba5f943"
         },
         {
+          "name": "Invasion of Alara // Awaken the Maelstrom",
+          "oracle_id": "8faa4330-07bb-4b65-810a-bbce29d3cd42"
+        },
+        {
+          "name": "Invasion of Arcavios // Invocation of the Founders",
+          "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
+        },
+        {
+          "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
+          "oracle_id": "7209f2b6-8851-42ab-bac6-5cf06e211e46"
+        },
+        {
+          "name": "Invasion of Gobakhan // Lightshield Array",
+          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
+        },
+        {
+          "name": "Invasion of Tarkir // Defiant Thundermaw",
+          "oracle_id": "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e"
+        },
+        {
           "name": "Joyful Stormsculptor",
           "oracle_id": "39867856-c1f3-442a-abe9-53f8f73777d0"
         },
@@ -5777,7 +5115,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -5786,9 +5124,11 @@
         "eventspec::becomestarget at abilities[{number}].event.by [engine:kind or source of the targeting ability]",
         "eventspec::spelltargeting at abilities[{number}].ability.event [engine:announced targets of a spell at the cast observer]",
         "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
+        "expr::countobjects at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
         "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:activation record of an object]",
         "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::protectedby at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:battle protector]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].body.cards.one [engine:a target that this frame does not hold]",
@@ -5798,9 +5138,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 7,
+      "blocked_count": 8,
       "complete_unlock_count": 5,
-      "score": 5710,
+      "score": 5812,
       "blocked_cards": [
         {
           "name": "Cut Short",
@@ -5811,6 +5151,11 @@
           "name": "Halo Forager",
           "oracle_id": "210d1077-6e60-4f06-a8a4-10b842979ac5",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
+          "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863",
+          "remaining_blocker_count": 1
         },
         {
           "name": "Mirror-Shield Hoplite",
@@ -5862,7 +5207,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -5908,7 +5253,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -5933,7 +5278,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -5960,7 +5305,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

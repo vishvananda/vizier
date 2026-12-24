@@ -7,7 +7,13 @@
     "390"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.effects.investigate_rider_survive_the_night_expires"
+  ],
+  "set_cases": [
+    "set.MKM.no-witnesses",
+    "set.MKM.no-witnesses-tie"
+  ]
 }

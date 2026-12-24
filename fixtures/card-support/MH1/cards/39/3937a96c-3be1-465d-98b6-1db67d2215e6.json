@@ -6,7 +6,16 @@
     "104"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.MH1.return-from-extinction",
+    "set.MH1.return-from-extinction-land",
+    "set.MH1.return-from-extinction-noshare",
+    "set.MH1.return-from-extinction-theirs",
+    "set.MH1.return-from-extinction-three",
+    "set.MH1.return-from-extinction-two"
+  ]
 }

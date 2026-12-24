@@ -7,7 +7,17 @@
     "413"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.SNC.reservoir-kraken",
+    "set.SNC.reservoir-kraken-each-combat",
+    "set.SNC.reservoir-kraken-fish-block",
+    "set.SNC.reservoir-kraken-fish-unblocked",
+    "set.SNC.reservoir-kraken-ward-declined",
+    "set.SNC.reservoir-kraken-ward-lands"
+  ]
 }

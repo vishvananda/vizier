@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 264,
-    "unsupported": 22
+    "parsed": 265,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -322,19 +322,9 @@
     {
       "name": "Chandra Nalaar",
       "oracle_id": "f4da7a43-e9d5-47ea-b2f0-3cf55a156f4a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Changeling Berserker",
@@ -2782,34 +2772,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Chandra Nalaar",
-          "oracle_id": "f4da7a43-e9d5-47ea-b2f0-3cf55a156f4a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Chandra Nalaar",
-          "oracle_id": "f4da7a43-e9d5-47ea-b2f0-3cf55a156f4a"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::differentparity at abilities[{number}].event.objects.allof[{number}].test [engine:object predicate for odd or even]",
       "semantic_fragments": [
         "ability:activated"
@@ -2831,7 +2793,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].affected.objects.zone.filter.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -2854,7 +2816,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keyword::protection at abilities[{number}].changes[{number}].grantkeyword [engine:keyword with no runtime marker]",
       "semantic_fragments": [
@@ -2877,7 +2839,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::extreme at abilities[{number}].affected.objects.zone.filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2900,7 +2862,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -2928,7 +2890,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2954,7 +2916,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -2982,7 +2944,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3008,7 +2970,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -3031,7 +2993,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -3054,7 +3016,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -3104,15 +3066,14 @@
         "oracle face assembly refused: printedline",
         "playerref::clashopponent at abilities[{number}].ability.body.instructions[{number}].operation.lost.instructions[{number}].operation.changes[{number}].setcontroller [engine:opponent of a clash]",
         "playerref::clashopponent at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:opponent of a clash]",
-        "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
         "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 16,
-      "score": 17720,
+      "blocked_count": 16,
+      "complete_unlock_count": 15,
+      "score": 16619,
       "blocked_cards": [
         {
           "name": "Ashling's Prerogative",
@@ -3122,11 +3083,6 @@
         {
           "name": "Captivating Glance",
           "oracle_id": "11a372c7-3c7c-431c-9532-f2bae93f1c33",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chandra Nalaar",
-          "oracle_id": "f4da7a43-e9d5-47ea-b2f0-3cf55a156f4a",
           "remaining_blocker_count": 0
         },
         {
@@ -3204,10 +3160,6 @@
         {
           "name": "Captivating Glance",
           "oracle_id": "11a372c7-3c7c-431c-9532-f2bae93f1c33"
-        },
-        {
-          "name": "Chandra Nalaar",
-          "oracle_id": "f4da7a43-e9d5-47ea-b2f0-3cf55a156f4a"
         },
         {
           "name": "Colfenor's Plans",

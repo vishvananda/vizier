@@ -8,8 +8,8 @@
   },
   "card_count": 266,
   "status_counts": {
-    "parsed": 239,
-    "unsupported": 27
+    "parsed": 241,
+    "unsupported": 25
   },
   "cards": [
     {
@@ -173,34 +173,9 @@
     {
       "name": "Blade of the Swarm",
       "oracle_id": "33042d12-f08b-4b3e-b106-c424ef868c13",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}] [engine:target predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Blooming Stinger",
@@ -1955,19 +1930,9 @@
     {
       "name": "Territorial Bruntar",
       "oracle_id": "03f04c2c-1036-497e-8b13-06c61b0b0ba6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tezzeret, Cruel Captain",
@@ -2080,7 +2045,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:candidate condition other than an event of this turn]",
+          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.filter.left [binding:spell payment of another object]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2481,6 +2446,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.filter.left [binding:spell payment of another object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Unravel",
+          "oracle_id": "1525cbc1-0d95-4f58-99fb-136e54c4d486"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Unravel",
+          "oracle_id": "1525cbc1-0d95-4f58-99fb-136e54c4d486"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].then.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -2503,34 +2496,6 @@
         {
           "name": "Systems Override",
           "oracle_id": "4c9d9d47-1eb6-4981-ba83-d5ec04906e71"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Unravel",
-          "oracle_id": "1525cbc1-0d95-4f58-99fb-136e54c4d486"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Unravel",
-          "oracle_id": "1525cbc1-0d95-4f58-99fb-136e54c4d486"
         }
       ]
     },
@@ -2655,34 +2620,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Territorial Bruntar",
-          "oracle_id": "03f04c2c-1036-497e-8b13-06c61b0b0ba6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Territorial Bruntar",
-          "oracle_id": "03f04c2c-1036-497e-8b13-06c61b0b0ba6"
-        }
-      ]
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
       "semantic_fragments": [
         "ability:activated"
@@ -2709,7 +2646,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
       "semantic_fragments": [
@@ -2737,7 +2674,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].then[{number}] [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -2770,7 +2707,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::tapcostusestoughness at abilities[{number}].changes[{number}].rule [engine:tap cost paid with another value than power plus a bonus]",
       "semantic_fragments": [
@@ -2802,7 +2739,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]",
       "semantic_fragments": [
@@ -2830,7 +2767,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}] [engine:a damage trigger on the attached object]",
       "semantic_fragments": [
@@ -2858,7 +2795,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -2881,7 +2818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
       "semantic_fragments": [
@@ -2904,7 +2841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}].operation [engine:record of the attachment as the source entered]",
       "semantic_fragments": [
@@ -2927,33 +2864,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blade of the Swarm",
-          "oracle_id": "33042d12-f08b-4b3e-b106-c424ef868c13"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2979,7 +2890,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3002,7 +2913,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3025,7 +2936,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3048,7 +2959,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -3076,7 +2987,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:parity choice during a resolution]",
       "semantic_fragments": [
@@ -3102,7 +3013,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -3125,7 +3036,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -3148,7 +3059,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::firsteachturn at abilities[{number}].event [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -3171,33 +3082,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}] [engine:target predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blade of the Swarm",
-          "oracle_id": "33042d12-f08b-4b3e-b106-c424ef868c13"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3237,8 +3122,8 @@
         "condition::existsplayer at abilities[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
         "costpart::move at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
         "expr::eventhistory at abilities[{number}].ability.condition.anyof[{number}].left [engine:characteristic that a move does not record]",
+        "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.filter.left [binding:spell payment of another object]",
         "expr::performed at abilities[{number}].body.instructions[{number}].then.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:candidate condition other than an event of this turn]",
         "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}].operation [engine:record of the attachment as the source entered]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -3246,7 +3131,6 @@
         "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:action on move arrivals that no receipt holds]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a counter chosen from a permanent as a payment]",
         "operation::towardplayer at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-        "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of the first event each turn]",
@@ -3255,9 +3139,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 19,
-      "complete_unlock_count": 16,
-      "score": 17922,
+      "blocked_count": 18,
+      "complete_unlock_count": 15,
+      "score": 16821,
       "blocked_cards": [
         {
           "name": "Broodguard Elite",
@@ -3322,11 +3206,6 @@
         {
           "name": "Temporal Intervention",
           "oracle_id": "5e8a2416-e311-41ac-a3cd-be1c2441d542",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Territorial Bruntar",
-          "oracle_id": "03f04c2c-1036-497e-8b13-06c61b0b0ba6",
           "remaining_blocker_count": 0
         },
         {
@@ -3397,10 +3276,6 @@
           "oracle_id": "5e8a2416-e311-41ac-a3cd-be1c2441d542"
         },
         {
-          "name": "Territorial Bruntar",
-          "oracle_id": "03f04c2c-1036-497e-8b13-06c61b0b0ba6"
-        },
-        {
           "name": "The Dominion Bracelet",
           "oracle_id": "c017f8ae-9103-4965-a07a-f259f44a157d"
         },
@@ -3424,48 +3299,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::manaspent at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
-        "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "targetspec at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}] [engine:target predicate]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2204,
-      "blocked_cards": [
-        {
-          "name": "Astelli Reclaimer",
-          "oracle_id": "bb956492-e3ed-483a-9169-5b795a8e619e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Blade of the Swarm",
-          "oracle_id": "33042d12-f08b-4b3e-b106-c424ef868c13",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Astelli Reclaimer",
-          "oracle_id": "bb956492-e3ed-483a-9169-5b795a8e619e"
-        },
-        {
-          "name": "Blade of the Swarm",
-          "oracle_id": "33042d12-f08b-4b3e-b106-c424ef868c13"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3501,6 +3334,37 @@
         {
           "name": "Terminal Velocity",
           "oracle_id": "cdda2f04-d59e-4ef8-a26d-964d80750940"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::manaspent at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1102,
+      "blocked_cards": [
+        {
+          "name": "Astelli Reclaimer",
+          "oracle_id": "bb956492-e3ed-483a-9169-5b795a8e619e",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Astelli Reclaimer",
+          "oracle_id": "bb956492-e3ed-483a-9169-5b795a8e619e"
         }
       ]
     },

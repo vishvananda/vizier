@@ -6,7 +6,14 @@
     "76"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_too_little",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.KLD.die-young",
+    "set.KLD.die-young-none",
+    "set.KLD.die-young-one"
+  ]
 }

@@ -6,7 +6,13 @@
     "86"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.M10.polymorph",
+    "set.M10.polymorph-none"
+  ]
 }

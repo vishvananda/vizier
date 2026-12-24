@@ -7,7 +7,19 @@
     "300"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.MOM.polukranos-reborn",
+    "set.MOM.polukranos-reborn-life",
+    "set.MOM.polukranos-reborn-lifelink",
+    "set.MOM.polukranos-reborn-reach",
+    "set.MOM.polukranos-reborn-reach-other",
+    "set.MOM.polukranos-reborn-together",
+    "set.MOM.polukranos-reborn-token-dies",
+    "set.MOM.polukranos-reborn-white"
+  ]
 }

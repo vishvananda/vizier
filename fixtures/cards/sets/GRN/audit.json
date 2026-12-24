@@ -8,8 +8,8 @@
   },
   "card_count": 268,
   "status_counts": {
-    "parsed": 251,
-    "unsupported": 17
+    "parsed": 253,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -265,19 +265,9 @@
     {
       "name": "Charnel Troll",
       "oracle_id": "c7c35dd9-8c3b-4be5-b310-61db5e73ed6c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chemister's Insight",
@@ -2029,24 +2019,9 @@
     {
       "name": "Vraska, Golgari Queen",
       "oracle_id": "131096a3-2d53-4ec2-96d3-fcb58e698a13",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem damage trigger]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Vraska, Regal Gorgon",
@@ -2183,39 +2158,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem damage trigger]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vraska, Golgari Queen",
-          "oracle_id": "131096a3-2d53-4ec2-96d3-fcb58e698a13"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vraska, Golgari Queen",
-          "oracle_id": "131096a3-2d53-4ec2-96d3-fcb58e698a13"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
       "semantic_fragments": [
         "ability:activated"
@@ -2242,7 +2184,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
       "semantic_fragments": [
@@ -2270,7 +2212,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
       "semantic_fragments": [
@@ -2298,7 +2240,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
       "semantic_fragments": [
@@ -2326,7 +2268,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
       "semantic_fragments": [
@@ -2354,7 +2296,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
@@ -2382,7 +2324,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::surveilbonus at abilities[{number}].changes[{number}] [engine:no larger surveil]",
       "semantic_fragments": [
@@ -2410,7 +2352,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2438,35 +2380,7 @@
       ]
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Charnel Troll",
-          "oracle_id": "c7c35dd9-8c3b-4be5-b310-61db5e73ed6c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Charnel Troll",
-          "oracle_id": "c7c35dd9-8c3b-4be5-b310-61db5e73ed6c"
-        }
-      ]
-    },
-    {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
       "semantic_fragments": [
@@ -2493,7 +2407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetableby at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:legal targets of a spell]",
       "semantic_fragments": [
@@ -2519,7 +2433,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetableby at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}] [engine:legal targets of a spell]",
       "semantic_fragments": [
@@ -2545,7 +2459,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2568,7 +2482,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2591,7 +2505,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a union of sets]",
       "semantic_fragments": [
@@ -2614,7 +2528,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2637,7 +2551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -2660,7 +2574,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2688,7 +2602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2736,24 +2650,18 @@
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "oracle face assembly refused: printedline",
         "playerrule::surveilbonus at abilities[{number}].changes[{number}] [engine:no larger surveil]",
-        "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 12,
-      "score": 13315,
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12214,
       "blocked_cards": [
         {
           "name": "Beamsplitter Mage",
           "oracle_id": "fa09e18c-e7cf-4f08-9cc4-324e36594063",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Charnel Troll",
-          "oracle_id": "c7c35dd9-8c3b-4be5-b310-61db5e73ed6c",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Creeping Chill",
@@ -2812,10 +2720,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Charnel Troll",
-          "oracle_id": "c7c35dd9-8c3b-4be5-b310-61db5e73ed6c"
-        },
         {
           "name": "Creeping Chill",
           "oracle_id": "dc0d4e58-db39-4a05-b27c-452180c86d47"
@@ -2935,37 +2839,6 @@
     },
     {
       "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem damage trigger]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Vraska, Golgari Queen",
-          "oracle_id": "131096a3-2d53-4ec2-96d3-fcb58e698a13",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vraska, Golgari Queen",
-          "oracle_id": "131096a3-2d53-4ec2-96d3-fcb58e698a13"
-        }
-      ]
-    },
-    {
-      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

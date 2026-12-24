@@ -352,16 +352,19 @@
       "name": "Elkin Lair",
       "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:zone filter on a set of one object]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger after an event value]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1810,34 +1813,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:zone filter on a set of one object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Elkin Lair",
-          "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Elkin Lair",
-          "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
       "semantic_fragments": [
         "ability:activated"
@@ -1860,6 +1835,37 @@
         {
           "name": "Desertion",
           "oracle_id": "ee3d1f44-e0ca-4ce9-be76-4b675a115156"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger after an event value]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Elkin Lair",
+          "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Elkin Lair",
+          "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9"
         }
       ]
     },
@@ -2694,7 +2700,6 @@
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
         "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:earlier objects that nothing keeps]",
-        "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:zone filter on a set of one object]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.recipients.players.matching.left.countobjects [engine:share of one player in this action]",
@@ -2709,9 +2714,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 22,
-      "complete_unlock_count": 17,
-      "score": 19227,
+      "blocked_count": 21,
+      "complete_unlock_count": 16,
+      "score": 18126,
       "blocked_cards": [
         {
           "name": "Bogardan Phoenix",
@@ -2747,11 +2752,6 @@
           "name": "Dream Tides",
           "oracle_id": "d9583aab-3eff-4d88-84d5-7219ab982636",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Elkin Lair",
-          "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Guiding Spirit",
@@ -2850,10 +2850,6 @@
           "oracle_id": "a80c3af8-470e-4e95-9579-cfdf18fbdbfa"
         },
         {
-          "name": "Elkin Lair",
-          "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9"
-        },
-        {
           "name": "Guiding Spirit",
           "oracle_id": "c474b52f-2f50-416e-b6c2-07043c7b339d"
         },
@@ -2899,6 +2895,46 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger after an event value]",
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Elkin Lair",
+          "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Three Wishes",
+          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Elkin Lair",
+          "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9"
+        },
+        {
+          "name": "Three Wishes",
+          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -2933,7 +2969,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -2966,36 +3002,6 @@
         {
           "name": "Breathstealer's Crypt",
           "oracle_id": "c9a9550c-e6bb-4fe3-930f-6266024dbead"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
         }
       ]
     },

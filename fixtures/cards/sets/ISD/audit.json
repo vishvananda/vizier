@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 241,
-    "unsupported": 13
+    "parsed": 242,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -1461,34 +1461,9 @@
     {
       "name": "Runic Repetition",
       "oracle_id": "8ab99b5e-c9e0-45c2-8df2-864ab0ad1caf",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Scourge of Geier Reach",
@@ -2318,32 +2293,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Runic Repetition",
-          "oracle_id": "8ab99b5e-c9e0-45c2-8df2-864ab0ad1caf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
         "ability:activated",
@@ -2368,7 +2317,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -2394,7 +2343,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -2412,32 +2361,6 @@
         {
           "name": "Curse of the Pierced Heart",
           "oracle_id": "f22c3624-6bd5-4761-b8ad-ac301ad9351c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Runic Repetition",
-          "oracle_id": "8ab99b5e-c9e0-45c2-8df2-864ab0ad1caf"
         }
       ],
       "unlocked_cards": []
@@ -2548,37 +2471,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Runic Repetition",
-          "oracle_id": "8ab99b5e-c9e0-45c2-8df2-864ab0ad1caf",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Runic Repetition",
-          "oracle_id": "8ab99b5e-c9e0-45c2-8df2-864ab0ad1caf"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -2607,7 +2499,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "proposal:life-change"
@@ -2637,7 +2529,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
@@ -2668,7 +2560,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

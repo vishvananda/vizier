@@ -6,7 +6,15 @@
     "50"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.joined_drain_self",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.FRA.break-under-pressure",
+    "set.FRA.break-under-pressure-self",
+    "set.FRA.break-under-pressure-tie",
+    "set.FRA.break-under-pressure-walker"
+  ]
 }

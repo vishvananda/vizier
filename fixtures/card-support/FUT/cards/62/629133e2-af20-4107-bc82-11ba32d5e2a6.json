@@ -6,7 +6,15 @@
     "4"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.persist.exile"
+  ],
+  "set_cases": [
+    "set.FUT.chronomantic-escape",
+    "set.FUT.chronomantic-escape-attack",
+    "set.FUT.chronomantic-escape-attack-partner",
+    "set.FUT.chronomantic-escape-suspend"
+  ]
 }

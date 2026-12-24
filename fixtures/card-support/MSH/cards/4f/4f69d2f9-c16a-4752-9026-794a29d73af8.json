@@ -6,7 +6,13 @@
     "111"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_acts.duelist_draws_for_two_counters",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MSH.robot-domination",
+    "set.MSH.robot-domination-count"
+  ]
 }

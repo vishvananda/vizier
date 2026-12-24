@@ -8,8 +8,8 @@
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 244,
-    "unsupported": 43
+    "parsed": 248,
+    "unsupported": 39
   },
   "cards": [
     {
@@ -360,19 +360,9 @@
     {
       "name": "Containment Construct",
       "oracle_id": "54d48e54-be4a-4a78-a778-b28e74ef7134",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Covert Technician",
@@ -610,24 +600,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "mode at abilities[{number}].ability.announcement.modes.options[{number}] [engine:a condition on one mode]",
+          "ability_clause": "mode at abilities[{number}].ability [engine:a condition on one mode]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -788,19 +766,9 @@
     {
       "name": "Hidetsugu Consumes All // Vessel of the All-Consuming",
       "oracle_id": "5b8be856-c08d-4356-925d-fce843565189",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hidetsugu, Devouring Chaos",
@@ -911,15 +879,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "distinctproperty::manavalues at abilities[{number}].body.instructions[{number}].operation.castspell [engine:shared number]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1107,24 +1066,9 @@
     {
       "name": "Kaito Shizuki",
       "oracle_id": "ba48e067-f4d9-45b2-ade1-71cf8cda418c",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem damage trigger]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Kaito's Pursuit",
@@ -1289,28 +1233,9 @@
     {
       "name": "Light-Paws, Emperor's Voice",
       "oracle_id": "1718a442-b878-4690-b608-a013de3d79fc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lion Sash",
@@ -2788,39 +2713,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem damage trigger]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kaito Shizuki",
-          "oracle_id": "ba48e067-f4d9-45b2-ade1-71cf8cda418c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kaito Shizuki",
-          "oracle_id": "ba48e067-f4d9-45b2-ade1-71cf8cda418c"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:host of the source in this condition]",
       "semantic_fragments": [
         "ability:activated"
@@ -2847,7 +2739,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]",
       "semantic_fragments": [
@@ -2876,6 +2768,34 @@
         {
           "name": "Ogre-Head Helm",
           "oracle_id": "b73c297a-1c39-450f-99c3-c8daa31c5f3f"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "distinctproperty::manavalues at abilities[{number}].body.instructions[{number}].operation.castspell [engine:shared number]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Inventive Iteration // Living Breakthrough",
+          "oracle_id": "e711a213-2a6b-4b34-a788-95b6c0b7ba48"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Inventive Iteration // Living Breakthrough",
+          "oracle_id": "e711a213-2a6b-4b34-a788-95b6c0b7ba48"
         }
       ]
     },
@@ -2913,6 +2833,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "mode at abilities[{number}].ability [engine:a condition on one mode]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Flame Discharge",
+          "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Flame Discharge",
+          "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}] [engine:modes that each create a trigger]",
       "semantic_fragments": [
         "ability:activated",
@@ -2942,7 +2890,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::crewed at abilities[{number}].event.object [engine:crewed event observer]",
       "semantic_fragments": [
@@ -2966,34 +2914,6 @@
         {
           "name": "Mobilizer Mech",
           "oracle_id": "3c1a2a2d-656f-4021-b046-59e14383a8c8"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hidetsugu Consumes All // Vessel of the All-Consuming",
-          "oracle_id": "5b8be856-c08d-4356-925d-fce843565189"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hidetsugu Consumes All // Vessel of the All-Consuming",
-          "oracle_id": "5b8be856-c08d-4356-925d-fce843565189"
         }
       ]
     },
@@ -3232,34 +3152,6 @@
     {
       "rank": 19,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Containment Construct",
-          "oracle_id": "54d48e54-be4a-4a78-a778-b28e74ef7134"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Containment Construct",
-          "oracle_id": "54d48e54-be4a-4a78-a778-b28e74ef7134"
-        }
-      ]
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
         "ability:activated"
@@ -3286,7 +3178,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: grantedtext",
       "semantic_fragments": [
@@ -3314,7 +3206,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3342,7 +3234,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3370,7 +3262,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:the permanent of the event beside the other inputs of a program]",
       "semantic_fragments": [
@@ -3398,7 +3290,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:the permanent of the event beside the other inputs of a program]",
       "semantic_fragments": [
@@ -3426,7 +3318,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
       "semantic_fragments": [
@@ -3454,7 +3346,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unpayable_cost",
       "normalized_template": "phyrexian cost {mana}",
       "semantic_fragments": [
@@ -3485,7 +3377,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].objects.allof[{number}] [engine:damage between an object and a named source or recipient]",
       "semantic_fragments": [
@@ -3518,7 +3410,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem tap trigger]",
       "semantic_fragments": [
@@ -3546,7 +3438,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -3574,30 +3466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "distinctproperty::manavalues at abilities[{number}].body.instructions[{number}].operation.castspell [engine:shared number]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Inventive Iteration // Living Breakthrough",
-          "oracle_id": "e711a213-2a6b-4b34-a788-95b6c0b7ba48"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:turn history of object events]",
       "semantic_fragments": [
@@ -3620,7 +3489,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -3646,7 +3515,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -3669,7 +3538,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -3692,79 +3561,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Light-Paws, Emperor's Voice",
-          "oracle_id": "1718a442-b878-4690-b608-a013de3d79fc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 37,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "mode at abilities[{number}].ability.announcement.modes.options[{number}] [engine:a condition on one mode]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Flame Discharge",
-          "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Flame Discharge",
-          "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 39,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -3792,7 +3589,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3815,7 +3612,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -3838,7 +3635,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3861,7 +3658,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3884,7 +3681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3907,7 +3704,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3930,7 +3727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3953,7 +3750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3976,7 +3773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4002,7 +3799,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4025,30 +3822,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Light-Paws, Emperor's Voice",
-          "oracle_id": "1718a442-b878-4690-b608-a013de3d79fc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 51,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -4071,7 +3845,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -4094,7 +3868,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:condition on a private choice of cards]",
       "semantic_fragments": [
@@ -4120,7 +3894,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::vehicle at abilities[{number}].body.instructions[{number}].operation.exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
       "semantic_fragments": [
@@ -4141,29 +3915,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 55,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Inventive Iteration // Living Breakthrough",
-          "oracle_id": "e711a213-2a6b-4b34-a788-95b6c0b7ba48"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -4181,12 +3932,10 @@
         "eventspec::firsteachturn at abilities[{number}].event [engine:turn history of object events]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
-        "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
-        "mode at abilities[{number}].ability.announcement.modes.options[{number}] [engine:a condition on one mode]",
+        "mode at abilities[{number}].ability [engine:a condition on one mode]",
         "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectevent::crewed at abilities[{number}].event.object [engine:crewed event observer]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-        "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:candidate condition other than an event of this turn]",
         "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::not at abilities[{number}].body.instructions[{number}].operation.filter [engine:this test of a card outside the battlefield]",
         "objectfilter::onstack at abilities[{number}].event.abilities [engine:keyword of an observed activated ability]",
@@ -4198,12 +3947,10 @@
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::transition at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
         "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
         "oracle face assembly refused: grantedtext",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
@@ -4211,14 +3958,13 @@
         "program at abilities[{number}] [engine:the permanent of the event beside the other inputs of a program]",
         "program at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:the permanent of the event beside the other inputs of a program]",
         "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
-        "subtype::vehicle at abilities[{number}].body.instructions[{number}].operation.exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
-        "zonescope::players at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "subtype::vehicle at abilities[{number}].body.instructions[{number}].operation.exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 35,
-      "complete_unlock_count": 29,
-      "score": 32540,
+      "blocked_count": 32,
+      "complete_unlock_count": 27,
+      "score": 30235,
       "blocked_cards": [
         {
           "name": "Ancestral Katana",
@@ -4236,11 +3982,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Containment Construct",
-          "oracle_id": "54d48e54-be4a-4a78-a778-b28e74ef7134",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Eater of Virtue",
           "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80",
           "remaining_blocker_count": 0
@@ -4248,11 +3989,6 @@
         {
           "name": "Flame Discharge",
           "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Hidetsugu Consumes All // Vessel of the All-Consuming",
-          "oracle_id": "5b8be856-c08d-4356-925d-fce843565189",
           "remaining_blocker_count": 0
         },
         {
@@ -4303,11 +4039,6 @@
         {
           "name": "Lethal Exploit",
           "oracle_id": "61dfb656-1cdd-4ab3-b533-93718cc66b15",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Light-Paws, Emperor's Voice",
-          "oracle_id": "1718a442-b878-4690-b608-a013de3d79fc",
           "remaining_blocker_count": 0
         },
         {
@@ -4406,16 +4137,12 @@
           "oracle_id": "a34a71eb-26a4-4e37-8d3c-a0352bea491b"
         },
         {
-          "name": "Containment Construct",
-          "oracle_id": "54d48e54-be4a-4a78-a778-b28e74ef7134"
-        },
-        {
           "name": "Eater of Virtue",
           "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80"
         },
         {
-          "name": "Hidetsugu Consumes All // Vessel of the All-Consuming",
-          "oracle_id": "5b8be856-c08d-4356-925d-fce843565189"
+          "name": "Flame Discharge",
+          "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24"
         },
         {
           "name": "Hidetsugu, Devouring Chaos",
@@ -4456,10 +4183,6 @@
         {
           "name": "Lethal Exploit",
           "oracle_id": "61dfb656-1cdd-4ab3-b533-93718cc66b15"
-        },
-        {
-          "name": "Light-Paws, Emperor's Voice",
-          "oracle_id": "1718a442-b878-4690-b608-a013de3d79fc"
         },
         {
           "name": "March of Burgeoning Life",
@@ -4559,47 +4282,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem damage trigger]",
-        "objectfilter::condition at abilities[{number}].objects.allof[{number}] [engine:damage between an object and a named source or recipient]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Kaito Shizuki",
-          "oracle_id": "ba48e067-f4d9-45b2-ade1-71cf8cda418c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kumano Faces Kakkazan // Etching of Kumano",
-          "oracle_id": "535916f8-b51a-4414-8ab0-fdccdefd9433",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kaito Shizuki",
-          "oracle_id": "ba48e067-f4d9-45b2-ade1-71cf8cda418c"
-        },
-        {
-          "name": "Kumano Faces Kakkazan // Etching of Kumano",
-          "oracle_id": "535916f8-b51a-4414-8ab0-fdccdefd9433"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:exile"
       ],
       "ability_clauses": [
@@ -4636,6 +4318,37 @@
         {
           "name": "Discover the Impossible",
           "oracle_id": "1c2a3f13-6bcb-42ad-98f6-642151ad54f1"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "objectfilter::condition at abilities[{number}].objects.allof[{number}] [engine:damage between an object and a named source or recipient]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Kumano Faces Kakkazan // Etching of Kumano",
+          "oracle_id": "535916f8-b51a-4414-8ab0-fdccdefd9433",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Kumano Faces Kakkazan // Etching of Kumano",
+          "oracle_id": "535916f8-b51a-4414-8ab0-fdccdefd9433"
         }
       ]
     },
@@ -4738,22 +4451,16 @@
       ],
       "ability_clauses": [
         "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
-        "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 203,
+      "score": 102,
       "blocked_cards": [
-        {
-          "name": "Flame Discharge",
-          "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Scrap Welder",
           "oracle_id": "4ebce651-ef95-4a96-b720-a23757d641c8",

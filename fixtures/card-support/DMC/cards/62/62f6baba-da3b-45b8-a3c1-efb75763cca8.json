@@ -7,7 +7,16 @@
     "96"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.DMC.tiller-engine",
+    "set.DMC.tiller-engine-creature",
+    "set.DMC.tiller-engine-land",
+    "set.DMC.tiller-engine-tap",
+    "set.DMC.tiller-engine-untapped"
+  ]
 }

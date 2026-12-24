@@ -6,7 +6,16 @@
     "225"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.SOC.priest-of-forgotten-gods",
+    "set.SOC.priest-of-forgotten-gods-itself",
+    "set.SOC.priest-of-forgotten-gods-no-target",
+    "set.SOC.priest-of-forgotten-gods-others",
+    "set.SOC.priest-of-forgotten-gods-ring"
+  ]
 }

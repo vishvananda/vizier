@@ -6,7 +6,16 @@
     "107"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.subtype_change.animation_ends_at_cleanup",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.USG.veiled-apparition",
+    "set.USG.veiled-apparition-block",
+    "set.USG.veiled-apparition-decline",
+    "set.USG.veiled-apparition-noblock",
+    "set.USG.veiled-apparition-own-spell"
+  ]
 }

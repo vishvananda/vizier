@@ -6,7 +6,20 @@
     "58"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.combat.attack_restriction_rejects_missing_defender_land"
+  ],
+  "set_cases": [
+    "set.CMM.spectral-grasp",
+    "set.CMM.spectral-grasp-block",
+    "set.CMM.spectral-grasp-block-other",
+    "set.CMM.spectral-grasp-own",
+    "set.CMM.spectral-grasp-own-attack",
+    "set.CMM.spectral-grasp-own-attack-refused",
+    "set.CMM.spectral-grasp-own-refused",
+    "set.CMM.spectral-grasp-walker",
+    "set.CMM.spectral-grasp-walker-other"
+  ]
 }

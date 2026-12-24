@@ -1787,7 +1787,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
+          "ability_clause": "condition::not at abilities[{number}].ability.condition.filter [slot:negated condition]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2709,6 +2709,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::not at abilities[{number}].ability.condition.filter [slot:negated condition]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ruric Thar, Magecrusher",
+          "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ruric Thar, Magecrusher",
+          "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].limits.modifiers.amount [engine:counters of a target that is no permanent]",
       "semantic_fragments": [
         "ability:activated",
@@ -2738,7 +2766,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed repetition of a decision]",
       "semantic_fragments": [
@@ -2766,7 +2794,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
       "semantic_fragments": [
@@ -2794,7 +2822,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
       "semantic_fragments": [
@@ -2822,7 +2850,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2846,34 +2874,6 @@
         {
           "name": "Omnipresence",
           "oracle_id": "8dad1fa8-3533-4e3c-b9b3-fcd57b20a33d"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ruric Thar, Magecrusher",
-          "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ruric Thar, Magecrusher",
-          "oracle_id": "453b2b3c-7df5-4515-9565-82f603cf451b"
         }
       ]
     },
@@ -4036,6 +4036,7 @@
         "activationlimits at abilities[{number}].ability.ability.limits [engine:activation condition of this form]",
         "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "condition::movedtoownerslibrary at abilities[{number}].body.instructions[{number}].condition [engine:record of the cards put into a library]",
+        "condition::not at abilities[{number}].ability.condition.filter [slot:negated condition]",
         "condition::objectmatches at abilities[{number}].event.defenders [engine:operand that a condition program does not take]",
         "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
         "eventspec::anyof at abilities[{number}].event [engine:the activating player beside other events]",
@@ -4044,7 +4045,6 @@
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
         "movementdestination::library at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
         "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
-        "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
         "objectfilter::state at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",

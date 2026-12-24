@@ -6,7 +6,18 @@
     "1417"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.planeswalker.last_counter_held_control",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.DSC.grist-the-hunger-tide",
+    "set.DSC.grist-the-hunger-tide-decline",
+    "set.DSC.grist-the-hunger-tide-destroy-creature",
+    "set.DSC.grist-the-hunger-tide-destroy-walker",
+    "set.DSC.grist-the-hunger-tide-no-insect",
+    "set.DSC.grist-the-hunger-tide-ultimate",
+    "set.DSC.grist-the-hunger-tide-ultimate-one"
+  ]
 }

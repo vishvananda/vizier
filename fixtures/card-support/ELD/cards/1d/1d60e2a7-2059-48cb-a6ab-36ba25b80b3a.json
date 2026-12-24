@@ -6,7 +6,15 @@
     "96"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.ELD.memory-theft",
+    "set.ELD.memory-theft-decline",
+    "set.ELD.memory-theft-no-nonland",
+    "set.ELD.memory-theft-self"
+  ]
 }

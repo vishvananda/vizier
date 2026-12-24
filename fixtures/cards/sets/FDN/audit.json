@@ -8,8 +8,8 @@
   },
   "card_count": 517,
   "status_counts": {
-    "parsed": 494,
-    "unsupported": 23
+    "parsed": 496,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -735,31 +735,9 @@
     {
       "name": "Curator of Destinies",
       "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Darksteel Colossus",
@@ -2182,33 +2160,9 @@
     {
       "name": "Liliana, Dreadhorde General",
       "oracle_id": "5e958212-6a5b-4288-8d31-f1572619d7dc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Linden, the Steadfast Queen",
@@ -3614,15 +3568,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
           "semantic_fragments": [
             "ability:activated"
@@ -4285,6 +4230,34 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tinybones, Bauble Burglar",
+          "oracle_id": "fd335b2f-e6a2-45ac-949e-a67278b21cb6"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tinybones, Bauble Burglar",
+          "oracle_id": "fd335b2f-e6a2-45ac-949e-a67278b21cb6"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
         "ability:activated"
@@ -4311,7 +4284,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -4339,7 +4312,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -4366,7 +4339,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -4393,7 +4366,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
       "semantic_fragments": [
@@ -4416,7 +4389,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
       "semantic_fragments": [
@@ -4443,7 +4416,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -4461,29 +4434,6 @@
         {
           "name": "Fishing Pole",
           "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tinybones, Bauble Burglar",
-          "oracle_id": "fd335b2f-e6a2-45ac-949e-a67278b21cb6"
         }
       ],
       "unlocked_cards": []
@@ -4543,29 +4493,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Liliana, Dreadhorde General",
-          "oracle_id": "5e958212-6a5b-4288-8d31-f1572619d7dc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -4587,7 +4514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
@@ -4616,107 +4543,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Liliana, Dreadhorde General",
-          "oracle_id": "5e958212-6a5b-4288-8d31-f1572619d7dc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curator of Destinies",
-          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curator of Destinies",
-          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tinybones, Bauble Burglar",
-          "oracle_id": "fd335b2f-e6a2-45ac-949e-a67278b21cb6"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
       "semantic_fragments": [
@@ -4739,7 +4566,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -4765,7 +4592,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -4793,7 +4620,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -4821,7 +4648,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -4862,12 +4689,9 @@
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
-        "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
-        "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-        "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
         "oracle face assembly refused: printedline",
         "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:choice of one player from a set on resolution]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
@@ -4879,9 +4703,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
+      "blocked_count": 18,
       "complete_unlock_count": 16,
-      "score": 18022,
+      "score": 17819,
       "blocked_cards": [
         {
           "name": "Cat Collector",
@@ -4892,11 +4716,6 @@
           "name": "Consuming Aberration",
           "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Curator of Destinies",
-          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Darksteel Colossus",
@@ -4921,11 +4740,6 @@
         {
           "name": "Fishing Pole",
           "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Liliana, Dreadhorde General",
-          "oracle_id": "5e958212-6a5b-4288-8d31-f1572619d7dc",
           "remaining_blocker_count": 1
         },
         {
@@ -5153,58 +4967,6 @@
     },
     {
       "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Curator of Destinies",
-          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Liliana, Dreadhorde General",
-          "oracle_id": "5e958212-6a5b-4288-8d31-f1572619d7dc",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"

@@ -8,8 +8,8 @@
   },
   "card_count": 155,
   "status_counts": {
-    "parsed": 123,
-    "unsupported": 32
+    "parsed": 125,
+    "unsupported": 30
   },
   "cards": [
     {
@@ -652,19 +652,9 @@
     {
       "name": "Jokulmorder",
       "oracle_id": "fbf074b2-d650-43b2-b8b8-d7a778dfd27e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Juniper Order Ranger",
@@ -711,32 +701,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -863,36 +827,9 @@
     {
       "name": "Magmatic Core",
       "oracle_id": "b9526bd5-ed83-466f-8819-e9a8487bbe77",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Martyr of Ashes",
@@ -1638,11 +1575,11 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 3,
-      "complete_unlock_count": 2,
+      "complete_unlock_count": 3,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 2295,
+      "score": 3295,
       "blocked_cards": [
         {
           "name": "Braid of Fire",
@@ -1661,6 +1598,10 @@
         {
           "name": "Braid of Fire",
           "oracle_id": "796009b3-73b5-42c0-a490-66f12be5a42e"
+        },
+        {
+          "name": "Karplusan Minotaur",
+          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59"
         },
         {
           "name": "Wall of Shards",
@@ -2008,34 +1949,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Jokulmorder",
-          "oracle_id": "fbf074b2-d650-43b2-b8b8-d7a778dfd27e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Jokulmorder",
-          "oracle_id": "fbf074b2-d650-43b2-b8b8-d7a778dfd27e"
-        }
-      ]
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.amount [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
         "ability:activated"
@@ -2062,7 +1975,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2090,7 +2003,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::takespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:no control change of a spell on the stack]",
       "semantic_fragments": [
@@ -2118,7 +2031,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -2146,7 +2059,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation [engine:creature that another creature attacks or blocks]",
       "semantic_fragments": [
@@ -2172,33 +2085,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Magmatic Core",
-          "oracle_id": "b9526bd5-ed83-466f-8819-e9a8487bbe77"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.amount.add[{number}] [engine:counters of a source that no reference holds]",
       "semantic_fragments": [
@@ -2221,35 +2108,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Magmatic Core",
-          "oracle_id": "b9526bd5-ed83-466f-8819-e9a8487bbe77"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:number of mana symbols that mana has]",
       "semantic_fragments": [
@@ -2272,7 +2131,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number of mana symbols that mana has]",
       "semantic_fragments": [
@@ -2295,7 +2154,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::cumulativeupkeeppaid at abilities[{number}].event.object [engine:cumulative upkeep payment observer]",
       "semantic_fragments": [
@@ -2319,7 +2178,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].condition.filter [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -2347,7 +2206,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2370,7 +2229,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2393,7 +2252,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block assigned by a resolving ability]",
       "semantic_fragments": [
@@ -2416,7 +2275,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].ability.body.instructions[{number}] [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2442,7 +2301,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.player [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2465,7 +2324,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2488,33 +2347,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Karplusan Minotaur",
-          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:casting a card while its library is searched]",
       "semantic_fragments": [
@@ -2535,34 +2368,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Karplusan Minotaur",
-          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2580,7 +2385,6 @@
         "costpart::playeraction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that a player performs]",
         "costpart::singleplayerscards at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
         "distinctproperty::manavalues at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects.filter [engine:shared number]",
-        "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.amount.add[{number}] [engine:counters of a source that no reference holds]",
         "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:number of mana symbols that mana has]",
         "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number of mana symbols that mana has]",
@@ -2597,9 +2401,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 21,
+      "blocked_count": 20,
       "complete_unlock_count": 17,
-      "score": 19122,
+      "score": 19021,
       "blocked_cards": [
         {
           "name": "Balduvian Fallen",
@@ -2657,11 +2461,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Jokulmorder",
-          "oracle_id": "fbf074b2-d650-43b2-b8b8-d7a778dfd27e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Jötun Grunt",
           "oracle_id": "43fbfeec-bcaf-48b8-befe-b7346fec5a3a",
           "remaining_blocker_count": 0
@@ -2669,7 +2468,7 @@
         {
           "name": "Karplusan Minotaur",
           "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 0
         },
         {
           "name": "Lightning Storm",
@@ -2745,12 +2544,12 @@
           "oracle_id": "ed9e39ad-996c-4a68-8d11-e1c7d35f556c"
         },
         {
-          "name": "Jokulmorder",
-          "oracle_id": "fbf074b2-d650-43b2-b8b8-d7a778dfd27e"
-        },
-        {
           "name": "Jötun Grunt",
           "oracle_id": "43fbfeec-bcaf-48b8-befe-b7346fec5a3a"
+        },
+        {
+          "name": "Karplusan Minotaur",
+          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59"
         },
         {
           "name": "Panglacial Wurm",
@@ -2886,43 +2685,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "damagerecipients::objectsandplayers at abilities[{number}] [engine:no static damage change for this recipient]",
-        "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Cover of Winter",
-          "oracle_id": "f85a157f-d7ec-4e61-97df-2ca851b6c666",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Magmatic Core",
-          "oracle_id": "b9526bd5-ed83-466f-8819-e9a8487bbe77",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cover of Winter",
-          "oracle_id": "f85a157f-d7ec-4e61-97df-2ca851b6c666"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "timing:upkeep"
       ],
       "ability_clauses": [
@@ -2950,6 +2712,37 @@
         {
           "name": "Sheltering Ancient",
           "oracle_id": "4554ce06-4992-4689-8a40-558a1545b968"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "damagerecipients::objectsandplayers at abilities[{number}] [engine:no static damage change for this recipient]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Cover of Winter",
+          "oracle_id": "f85a157f-d7ec-4e61-97df-2ca851b6c666",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Cover of Winter",
+          "oracle_id": "f85a157f-d7ec-4e61-97df-2ca851b6c666"
         }
       ]
     },
@@ -2992,18 +2785,16 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation [engine:creature that another creature attacks or blocks]",
-        "operation::retarget at abilities[{number}].ability.body.instructions[{number}] [engine:new targets for this stack object]",
-        "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
+        "operation::retarget at abilities[{number}].ability.body.instructions[{number}] [engine:new targets for this stack object]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 404,
+      "score": 202,
       "blocked_cards": [
         {
           "name": "Balduvian Warlord",
@@ -3011,46 +2802,9 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Karplusan Minotaur",
-          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59",
-          "remaining_blocker_count": 2
-        },
-        {
           "name": "Lightning Storm",
           "oracle_id": "2c0fceb6-d92d-4f4a-85a2-0af5be5bba81",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Magmatic Core",
-          "oracle_id": "b9526bd5-ed83-466f-8819-e9a8487bbe77",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Karplusan Minotaur",
-          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59",
-          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

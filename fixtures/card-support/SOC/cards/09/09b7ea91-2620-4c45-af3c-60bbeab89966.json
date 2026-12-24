@@ -7,7 +7,18 @@
     "63"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.SOC.eiganjo-dynastorian",
+    "set.SOC.eiganjo-dynastorian-alone",
+    "set.SOC.eiganjo-dynastorian-mine",
+    "set.SOC.eiganjo-dynastorian-others",
+    "set.SOC.eiganjo-dynastorian-pair",
+    "set.SOC.eiganjo-dynastorian-theirs",
+    "set.SOC.eiganjo-dynastorian-twice"
+  ]
 }

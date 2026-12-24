@@ -7,7 +7,17 @@
     "384"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.BLB.wear-down",
+    "set.BLB.wear-down-creature",
+    "set.BLB.wear-down-gift",
+    "set.BLB.wear-down-one",
+    "set.BLB.wear-down-three",
+    "set.BLB.wear-down-two-unpromised"
+  ]
 }

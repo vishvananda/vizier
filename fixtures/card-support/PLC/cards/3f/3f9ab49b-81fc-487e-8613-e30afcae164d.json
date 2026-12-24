@@ -6,7 +6,13 @@
     "97"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.PLC.dust-corona",
+    "set.PLC.dust-corona-flier"
+  ]
 }

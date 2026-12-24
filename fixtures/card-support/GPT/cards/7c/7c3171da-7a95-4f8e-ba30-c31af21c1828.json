@@ -6,7 +6,15 @@
     "116"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.stack_copies.retarget_spell_to_chosen"
+  ],
+  "set_cases": [
+    "set.GPT.goblin-flectomancer",
+    "set.GPT.goblin-flectomancer-creature",
+    "set.GPT.goblin-flectomancer-creature-partner",
+    "set.GPT.goblin-flectomancer-decline"
+  ]
 }

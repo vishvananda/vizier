@@ -543,7 +543,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
+          "ability_clause": "program at abilities[{number}] [binding:event player]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1190,7 +1190,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
+      "normalized_template": "program at abilities[{number}] [binding:event player]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1372,7 +1372,7 @@
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:an x that this program does not hold]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "manasymbol::x at abilities[{number}].ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
-        "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]"
+        "program at abilities[{number}] [binding:event player]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",

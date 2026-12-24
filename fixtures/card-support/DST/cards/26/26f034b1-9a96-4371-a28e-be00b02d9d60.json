@@ -6,7 +6,14 @@
     "80"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.DST.pulse-of-the-tangle",
+    "set.DST.pulse-of-the-tangle-equal",
+    "set.DST.pulse-of-the-tangle-permanents"
+  ]
 }

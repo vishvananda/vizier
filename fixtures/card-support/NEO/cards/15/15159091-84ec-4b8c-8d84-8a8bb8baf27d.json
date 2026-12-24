@@ -6,7 +6,16 @@
     "119"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.reveal_short_library",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.NEO.reckoner-shakedown",
+    "set.NEO.reckoner-shakedown-creature",
+    "set.NEO.reckoner-shakedown-nothing-own",
+    "set.NEO.reckoner-shakedown-self",
+    "set.NEO.reckoner-shakedown-vehicle"
+  ]
 }

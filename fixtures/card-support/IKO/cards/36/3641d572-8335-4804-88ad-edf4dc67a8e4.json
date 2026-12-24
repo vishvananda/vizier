@@ -7,7 +7,15 @@
     "366"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_removal.named_kind_only",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.TLA.heartless-act",
+    "set.TLA.heartless-act-countered",
+    "set.TLA.heartless-act-remove",
+    "set.TLA.heartless-act-remove-one"
+  ]
 }

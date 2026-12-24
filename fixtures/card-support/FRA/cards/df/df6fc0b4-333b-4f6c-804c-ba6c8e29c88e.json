@@ -6,7 +6,17 @@
     "202"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.FRA.rescue-girl-first-responder",
+    "set.FRA.rescue-girl-first-responder-ground",
+    "set.FRA.rescue-girl-first-responder-off-turn",
+    "set.FRA.rescue-girl-first-responder-self",
+    "set.FRA.rescue-girl-first-responder-theirs",
+    "set.FRA.rescue-girl-first-responder-unblocked"
+  ]
 }

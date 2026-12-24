@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 310,
-    "unsupported": 25
+    "parsed": 312,
+    "unsupported": 23
   },
   "cards": [
     {
@@ -718,36 +718,9 @@
     {
       "name": "Death Match",
       "oracle_id": "68d11f97-da97-4738-bb3e-e6730bd014e8",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Death Pulse",
@@ -941,19 +914,9 @@
     {
       "name": "Entrails Feaster",
       "oracle_id": "a1ef35fe-46a7-4456-b194-24779b8fde68",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Erratic Explosion",
@@ -3150,34 +3113,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Entrails Feaster",
-          "oracle_id": "a1ef35fe-46a7-4456-b194-24779b8fde68"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Entrails Feaster",
-          "oracle_id": "a1ef35fe-46a7-4456-b194-24779b8fde68"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
         "ability:activated",
@@ -3211,7 +3146,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3241,7 +3176,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosentype at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
       "semantic_fragments": [
@@ -3264,7 +3199,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
@@ -3287,7 +3222,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].condition [engine:no record of an extreme choice]",
       "semantic_fragments": [
@@ -3310,7 +3245,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
@@ -3333,7 +3268,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
       "semantic_fragments": [
@@ -3356,7 +3291,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -3379,7 +3314,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -3405,7 +3340,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -3428,7 +3363,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -3451,7 +3386,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswitheach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}] [engine:a quality shared with each object of a set]",
       "semantic_fragments": [
@@ -3474,33 +3409,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Death Match",
-          "oracle_id": "68d11f97-da97-4738-bb3e-e6730bd014e8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3526,7 +3435,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3549,7 +3458,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3575,7 +3484,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3601,7 +3510,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
@@ -3627,7 +3536,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -3653,7 +3562,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -3679,7 +3588,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::lookat at abilities[{number}].announcement.modes.options[{number}].body [engine:private library look after the initial state]",
       "semantic_fragments": [
@@ -3702,7 +3611,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3725,7 +3634,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -3748,7 +3657,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3774,35 +3683,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Death Match",
-          "oracle_id": "68d11f97-da97-4738-bb3e-e6730bd014e8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
       "semantic_fragments": [
@@ -3851,14 +3732,13 @@
         "playerref::extreme at abilities[{number}].body.instructions[{number}].operation.changes [engine:selector of the one player with the most of a number]",
         "program at abilities[{number}].body [engine:controller read before a control change]",
         "rulechange::blockedbydefender at abilities[{number}].changes[{number}].rule [engine:block restriction by a fact of a player]",
-        "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
-      "complete_unlock_count": 11,
-      "score": 12621,
+      "blocked_count": 15,
+      "complete_unlock_count": 10,
+      "score": 11520,
       "blocked_cards": [
         {
           "name": "Artificial Evolution",
@@ -3878,11 +3758,6 @@
         {
           "name": "Cryptic Gateway",
           "oracle_id": "abdc1c92-1434-47d3-abaa-debe047903b9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Entrails Feaster",
-          "oracle_id": "a1ef35fe-46a7-4456-b194-24779b8fde68",
           "remaining_blocker_count": 0
         },
         {
@@ -3955,10 +3830,6 @@
           "oracle_id": "abdc1c92-1434-47d3-abaa-debe047903b9"
         },
         {
-          "name": "Entrails Feaster",
-          "oracle_id": "a1ef35fe-46a7-4456-b194-24779b8fde68"
-        },
-        {
           "name": "Graxiplon",
           "oracle_id": "b81ed78a-1bcc-4a98-8d06-6c9fdff0a8d3"
         },
@@ -3996,7 +3867,6 @@
       ],
       "ability_clauses": [
         "objectfilter::chosen at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].objects [engine:this action on a group of targets]",
         "program at abilities[{number}].changes[{number}].grantability [engine:a payment during resolution beside these targets]",
@@ -4006,9 +3876,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
+      "blocked_count": 3,
       "complete_unlock_count": 2,
-      "score": 2406,
+      "score": 2305,
       "blocked_cards": [
         {
           "name": "Callous Oppressor",
@@ -4019,11 +3889,6 @@
           "name": "Custody Battle",
           "oracle_id": "9a9664d7-2299-43dc-89b6-d74fe69e0e4a",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Death Match",
-          "oracle_id": "68d11f97-da97-4738-bb3e-e6730bd014e8",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Kaboom!",
@@ -4248,33 +4113,6 @@
           "name": "Trickery Charm",
           "oracle_id": "bb97f7c6-6a75-4f4e-b74e-c57ce98a08fc",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Death Match",
-          "oracle_id": "68d11f97-da97-4738-bb3e-e6730bd014e8",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

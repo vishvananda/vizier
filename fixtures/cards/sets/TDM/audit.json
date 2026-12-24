@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 240,
-    "unsupported": 36
+    "parsed": 256,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -199,19 +199,9 @@
     {
       "name": "Bloomvine Regent // Claim Territory",
       "oracle_id": "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blossoming Sands",
@@ -423,19 +413,9 @@
     {
       "name": "Dirgur Island Dragon // Skimming Strike",
       "oracle_id": "23cda76b-6e47-4922-a38d-93f7aae1eb00",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dismal Backwater",
@@ -454,19 +434,9 @@
     {
       "name": "Disruptive Stormbrood // Petty Revenge",
       "oracle_id": "ec74ae5d-1284-443c-9842-18954f8cf5a8",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dracogenesis",
@@ -655,19 +625,9 @@
     {
       "name": "Feral Deathgorger // Dusk Sight",
       "oracle_id": "1722f814-2d4e-4d59-9b74-10ef8e89def9",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fire-Rim Form",
@@ -956,19 +916,9 @@
     {
       "name": "Karakyk Guardian",
       "oracle_id": "41129dc1-be88-4198-94f9-032817a79bc7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kheru Goldkeeper",
@@ -1109,19 +1059,9 @@
     {
       "name": "Marang River Regent // Coil and Catch",
       "oracle_id": "099b8d2c-b482-48dd-b6bc-dedf546d66c5",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mardu Devotee",
@@ -1371,19 +1311,9 @@
     {
       "name": "Purging Stormbrood // Absorb Essence",
       "oracle_id": "5e8086d5-ea48-4555-b65a-a33d08ba4afd",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Qarsi Revenant",
@@ -1465,19 +1395,9 @@
     {
       "name": "Riling Dawnbreaker // Signaling Roar",
       "oracle_id": "1fc31651-70fe-4a58-9b7e-7359510bba51",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ringing Strike Mastery",
@@ -1555,19 +1475,9 @@
     {
       "name": "Runescale Stormbrood // Chilling Screech",
       "oracle_id": "af7db15c-93af-4c7e-a028-42181d91a923",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sage of the Fang",
@@ -1603,19 +1513,9 @@
     {
       "name": "Sagu Wildling // Roost Seek",
       "oracle_id": "7cee6d43-5dec-4989-85ec-c635ec783ec7",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Salt Road Packbeast",
@@ -1662,19 +1562,9 @@
     {
       "name": "Scavenger Regent // Exude Toxin",
       "oracle_id": "7e97a242-0bac-4f18-9228-e98ecca36254",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Scoured Barrens",
@@ -1896,19 +1786,9 @@
     {
       "name": "Stormshriek Feral // Flush Out",
       "oracle_id": "e24916ff-7566-4f27-8e31-732311a4a88c",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Strategic Betrayal",
@@ -2088,19 +1968,9 @@
     {
       "name": "The Sibsig Ceremony",
       "oracle_id": "bbdb731d-c533-48ef-b82a-cf1a8ba36208",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Thornwood Falls",
@@ -2147,19 +2017,9 @@
     {
       "name": "Twinmaw Stormbrood // Charring Bite",
       "oracle_id": "ff812a78-3fe7-47bc-9984-1c2380cff5b1",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ugin, Eye of the Storms",
@@ -2227,36 +2087,9 @@
     {
       "name": "Ureni, the Song Unending",
       "oracle_id": "1c995c80-3301-409b-822b-9297aa260823",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Venerated Stormsinger",
@@ -2327,19 +2160,9 @@
     {
       "name": "Whirlwing Stormbrood // Dynamic Soar",
       "oracle_id": "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "invalid_source",
-          "ability_clause": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-          "semantic_fragments": [
-            "ability:invalid_source"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wild Ride",
@@ -2422,130 +2245,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "invalid_source",
-      "normalized_template": "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)",
-      "semantic_fragments": [
-        "ability:invalid_source"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "E",
-      "blocked_count": 13,
-      "complete_unlock_count": 13,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 14280,
-      "blocked_cards": [
-        {
-          "name": "Bloomvine Regent // Claim Territory",
-          "oracle_id": "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b"
-        },
-        {
-          "name": "Dirgur Island Dragon // Skimming Strike",
-          "oracle_id": "23cda76b-6e47-4922-a38d-93f7aae1eb00"
-        },
-        {
-          "name": "Disruptive Stormbrood // Petty Revenge",
-          "oracle_id": "ec74ae5d-1284-443c-9842-18954f8cf5a8"
-        },
-        {
-          "name": "Feral Deathgorger // Dusk Sight",
-          "oracle_id": "1722f814-2d4e-4d59-9b74-10ef8e89def9"
-        },
-        {
-          "name": "Marang River Regent // Coil and Catch",
-          "oracle_id": "099b8d2c-b482-48dd-b6bc-dedf546d66c5"
-        },
-        {
-          "name": "Purging Stormbrood // Absorb Essence",
-          "oracle_id": "5e8086d5-ea48-4555-b65a-a33d08ba4afd"
-        },
-        {
-          "name": "Riling Dawnbreaker // Signaling Roar",
-          "oracle_id": "1fc31651-70fe-4a58-9b7e-7359510bba51"
-        },
-        {
-          "name": "Runescale Stormbrood // Chilling Screech",
-          "oracle_id": "af7db15c-93af-4c7e-a028-42181d91a923"
-        },
-        {
-          "name": "Sagu Wildling // Roost Seek",
-          "oracle_id": "7cee6d43-5dec-4989-85ec-c635ec783ec7"
-        },
-        {
-          "name": "Scavenger Regent // Exude Toxin",
-          "oracle_id": "7e97a242-0bac-4f18-9228-e98ecca36254"
-        },
-        {
-          "name": "Stormshriek Feral // Flush Out",
-          "oracle_id": "e24916ff-7566-4f27-8e31-732311a4a88c"
-        },
-        {
-          "name": "Twinmaw Stormbrood // Charring Bite",
-          "oracle_id": "ff812a78-3fe7-47bc-9984-1c2380cff5b1"
-        },
-        {
-          "name": "Whirlwing Stormbrood // Dynamic Soar",
-          "oracle_id": "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bloomvine Regent // Claim Territory",
-          "oracle_id": "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b"
-        },
-        {
-          "name": "Dirgur Island Dragon // Skimming Strike",
-          "oracle_id": "23cda76b-6e47-4922-a38d-93f7aae1eb00"
-        },
-        {
-          "name": "Disruptive Stormbrood // Petty Revenge",
-          "oracle_id": "ec74ae5d-1284-443c-9842-18954f8cf5a8"
-        },
-        {
-          "name": "Feral Deathgorger // Dusk Sight",
-          "oracle_id": "1722f814-2d4e-4d59-9b74-10ef8e89def9"
-        },
-        {
-          "name": "Marang River Regent // Coil and Catch",
-          "oracle_id": "099b8d2c-b482-48dd-b6bc-dedf546d66c5"
-        },
-        {
-          "name": "Purging Stormbrood // Absorb Essence",
-          "oracle_id": "5e8086d5-ea48-4555-b65a-a33d08ba4afd"
-        },
-        {
-          "name": "Riling Dawnbreaker // Signaling Roar",
-          "oracle_id": "1fc31651-70fe-4a58-9b7e-7359510bba51"
-        },
-        {
-          "name": "Runescale Stormbrood // Chilling Screech",
-          "oracle_id": "af7db15c-93af-4c7e-a028-42181d91a923"
-        },
-        {
-          "name": "Sagu Wildling // Roost Seek",
-          "oracle_id": "7cee6d43-5dec-4989-85ec-c635ec783ec7"
-        },
-        {
-          "name": "Scavenger Regent // Exude Toxin",
-          "oracle_id": "7e97a242-0bac-4f18-9228-e98ecca36254"
-        },
-        {
-          "name": "Stormshriek Feral // Flush Out",
-          "oracle_id": "e24916ff-7566-4f27-8e31-732311a4a88c"
-        },
-        {
-          "name": "Twinmaw Stormbrood // Charring Bite",
-          "oracle_id": "ff812a78-3fe7-47bc-9984-1c2380cff5b1"
-        },
-        {
-          "name": "Whirlwing Stormbrood // Dynamic Soar",
-          "oracle_id": "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no endure amount computed on resolution]",
       "semantic_fragments": [
@@ -2581,7 +2280,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
       "semantic_fragments": [
@@ -2609,7 +2308,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:condition around an ability that is not a static change]",
       "semantic_fragments": [
@@ -2637,7 +2336,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:guarded graveyard land permission]",
       "semantic_fragments": [
@@ -2665,7 +2364,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.event [engine:state condition at a look-back, cast or tap event]",
       "semantic_fragments": [
@@ -2698,7 +2397,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "counterkind::named at abilities[{number}].ability.ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
       "semantic_fragments": [
@@ -2726,7 +2425,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:several counter kinds on one entry]",
       "semantic_fragments": [
@@ -2754,7 +2453,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:targeting observer for this description of its targets]",
       "semantic_fragments": [
@@ -2785,35 +2484,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Karakyk Guardian",
-          "oracle_id": "41129dc1-be88-4198-94f9-032817a79bc7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Karakyk Guardian",
-          "oracle_id": "41129dc1-be88-4198-94f9-032817a79bc7"
-        }
-      ]
-    },
-    {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.ability.intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2841,35 +2512,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Sibsig Ceremony",
-          "oracle_id": "bbdb731d-c533-48ef-b82a-cf1a8ba36208"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Sibsig Ceremony",
-          "oracle_id": "bbdb731d-c533-48ef-b82a-cf1a8ba36208"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].limits.modifiers.amount [engine:a property of a target that is no permanent or card]",
       "semantic_fragments": [
@@ -2900,7 +2543,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -2928,7 +2571,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
@@ -2959,7 +2602,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -2990,7 +2633,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -3023,7 +2666,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
       "semantic_fragments": [
@@ -3046,33 +2689,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ureni, the Song Unending",
-          "oracle_id": "1c995c80-3301-409b-822b-9297aa260823"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::add at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:arithmetic on the announced x in a target bound]",
       "semantic_fragments": [
@@ -3098,35 +2715,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ureni, the Song Unending",
-          "oracle_id": "1c995c80-3301-409b-822b-9297aa260823"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -3149,7 +2738,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3172,7 +2761,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
       "semantic_fragments": [
@@ -3195,7 +2784,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3221,7 +2810,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3244,7 +2833,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3272,7 +2861,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
       "semantic_fragments": [
@@ -3300,7 +2889,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
@@ -3323,7 +2912,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -3366,9 +2955,7 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:several counter kinds on one entry]",
         "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-        "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate condition other than an event of this turn]",
         "objectref::eventsubject at abilities[{number}].ability.ability.intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event in this frame]",
         "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
@@ -3377,9 +2964,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 13,
-      "score": 14516,
+      "blocked_count": 13,
+      "complete_unlock_count": 11,
+      "score": 12314,
       "blocked_cards": [
         {
           "name": "Betor, Kin to All",
@@ -3399,11 +2986,6 @@
         {
           "name": "Glacierwood Siege",
           "oracle_id": "295a831c-490e-42ba-afc1-dab3524a4f0c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Karakyk Guardian",
-          "oracle_id": "41129dc1-be88-4198-94f9-032817a79bc7",
           "remaining_blocker_count": 0
         },
         {
@@ -3447,11 +3029,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "The Sibsig Ceremony",
-          "oracle_id": "bbdb731d-c533-48ef-b82a-cf1a8ba36208",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Warden of the Grove",
           "oracle_id": "13bf8103-3db3-4ee6-a6bb-441aabfd9e41",
           "remaining_blocker_count": 0
@@ -3473,10 +3050,6 @@
         {
           "name": "Glacierwood Siege",
           "oracle_id": "295a831c-490e-42ba-afc1-dab3524a4f0c"
-        },
-        {
-          "name": "Karakyk Guardian",
-          "oracle_id": "41129dc1-be88-4198-94f9-032817a79bc7"
         },
         {
           "name": "Krumar Initiate",
@@ -3503,10 +3076,6 @@
           "oracle_id": "fadf984c-c224-432a-87b9-b34f929b8409"
         },
         {
-          "name": "The Sibsig Ceremony",
-          "oracle_id": "bbdb731d-c533-48ef-b82a-cf1a8ba36208"
-        },
-        {
           "name": "Warden of the Grove",
           "oracle_id": "13bf8103-3db3-4ee6-a6bb-441aabfd9e41"
         }
@@ -3515,146 +3084,10 @@
     {
       "rank": 2,
       "semantic_fragments": [
-        "ability:invalid_source"
-      ],
-      "ability_clauses": [
-        "the engine does not shuffle a resolved omen spell into its owner's library (rule {number}.{number}d)"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "E",
-      "blocked_count": 13,
-      "complete_unlock_count": 13,
-      "score": 14301,
-      "blocked_cards": [
-        {
-          "name": "Bloomvine Regent // Claim Territory",
-          "oracle_id": "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dirgur Island Dragon // Skimming Strike",
-          "oracle_id": "23cda76b-6e47-4922-a38d-93f7aae1eb00",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Disruptive Stormbrood // Petty Revenge",
-          "oracle_id": "ec74ae5d-1284-443c-9842-18954f8cf5a8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Feral Deathgorger // Dusk Sight",
-          "oracle_id": "1722f814-2d4e-4d59-9b74-10ef8e89def9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Marang River Regent // Coil and Catch",
-          "oracle_id": "099b8d2c-b482-48dd-b6bc-dedf546d66c5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Purging Stormbrood // Absorb Essence",
-          "oracle_id": "5e8086d5-ea48-4555-b65a-a33d08ba4afd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Riling Dawnbreaker // Signaling Roar",
-          "oracle_id": "1fc31651-70fe-4a58-9b7e-7359510bba51",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Runescale Stormbrood // Chilling Screech",
-          "oracle_id": "af7db15c-93af-4c7e-a028-42181d91a923",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sagu Wildling // Roost Seek",
-          "oracle_id": "7cee6d43-5dec-4989-85ec-c635ec783ec7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Scavenger Regent // Exude Toxin",
-          "oracle_id": "7e97a242-0bac-4f18-9228-e98ecca36254",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stormshriek Feral // Flush Out",
-          "oracle_id": "e24916ff-7566-4f27-8e31-732311a4a88c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Twinmaw Stormbrood // Charring Bite",
-          "oracle_id": "ff812a78-3fe7-47bc-9984-1c2380cff5b1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Whirlwing Stormbrood // Dynamic Soar",
-          "oracle_id": "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bloomvine Regent // Claim Territory",
-          "oracle_id": "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b"
-        },
-        {
-          "name": "Dirgur Island Dragon // Skimming Strike",
-          "oracle_id": "23cda76b-6e47-4922-a38d-93f7aae1eb00"
-        },
-        {
-          "name": "Disruptive Stormbrood // Petty Revenge",
-          "oracle_id": "ec74ae5d-1284-443c-9842-18954f8cf5a8"
-        },
-        {
-          "name": "Feral Deathgorger // Dusk Sight",
-          "oracle_id": "1722f814-2d4e-4d59-9b74-10ef8e89def9"
-        },
-        {
-          "name": "Marang River Regent // Coil and Catch",
-          "oracle_id": "099b8d2c-b482-48dd-b6bc-dedf546d66c5"
-        },
-        {
-          "name": "Purging Stormbrood // Absorb Essence",
-          "oracle_id": "5e8086d5-ea48-4555-b65a-a33d08ba4afd"
-        },
-        {
-          "name": "Riling Dawnbreaker // Signaling Roar",
-          "oracle_id": "1fc31651-70fe-4a58-9b7e-7359510bba51"
-        },
-        {
-          "name": "Runescale Stormbrood // Chilling Screech",
-          "oracle_id": "af7db15c-93af-4c7e-a028-42181d91a923"
-        },
-        {
-          "name": "Sagu Wildling // Roost Seek",
-          "oracle_id": "7cee6d43-5dec-4989-85ec-c635ec783ec7"
-        },
-        {
-          "name": "Scavenger Regent // Exude Toxin",
-          "oracle_id": "7e97a242-0bac-4f18-9228-e98ecca36254"
-        },
-        {
-          "name": "Stormshriek Feral // Flush Out",
-          "oracle_id": "e24916ff-7566-4f27-8e31-732311a4a88c"
-        },
-        {
-          "name": "Twinmaw Stormbrood // Charring Bite",
-          "oracle_id": "ff812a78-3fe7-47bc-9984-1c2380cff5b1"
-        },
-        {
-          "name": "Whirlwing Stormbrood // Dynamic Soar",
-          "oracle_id": "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
         "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
-        "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
         "expr::add at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:arithmetic on the announced x in a target bound]",
         "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:targeting observer for this description of its targets]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
@@ -3664,9 +3097,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
+      "blocked_count": 3,
       "complete_unlock_count": 2,
-      "score": 2405,
+      "score": 2304,
       "blocked_cards": [
         {
           "name": "Dragonfire Blade",
@@ -3682,11 +3115,6 @@
           "name": "Surrak, Elusive Hunter",
           "oracle_id": "7a0fe73f-6e08-4c9a-80e1-c2ead6cebe06",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ureni, the Song Unending",
-          "oracle_id": "1c995c80-3301-409b-822b-9297aa260823",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -3701,7 +3129,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3748,13 +3176,12 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
-        "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
         "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]",
         "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]"
       ],
@@ -3763,9 +3190,9 @@
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1303,
+      "score": 1202,
       "blocked_cards": [
         {
           "name": "New Way Forward",
@@ -3776,11 +3203,6 @@
           "name": "Sonic Shrieker",
           "oracle_id": "d317e3f1-553f-44f6-8543-d6d4c42534ad",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ureni, the Song Unending",
-          "oracle_id": "1c995c80-3301-409b-822b-9297aa260823",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -3791,7 +3213,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"
@@ -3822,7 +3244,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",

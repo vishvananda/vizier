@@ -6,7 +6,14 @@
     "104"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.destroy_equipment_after_lethal_damage",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.PTK.burning-of-xinye",
+    "set.PTK.burning-of-xinye-opponent",
+    "set.PTK.burning-of-xinye-self"
+  ]
 }

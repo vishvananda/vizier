@@ -6,7 +6,16 @@
     "64"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.M15.jalira-master-polymorphist",
+    "set.M15.jalira-master-polymorphist-nofit",
+    "set.M15.jalira-master-polymorphist-noncreature",
+    "set.M15.jalira-master-polymorphist-partner",
+    "set.M15.jalira-master-polymorphist-self"
+  ]
 }

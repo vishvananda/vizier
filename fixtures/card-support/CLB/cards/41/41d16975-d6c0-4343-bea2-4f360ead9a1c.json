@@ -6,7 +6,15 @@
     "206"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.CLB.wild-magic-surge",
+    "set.CLB.wild-magic-surge-creature",
+    "set.CLB.wild-magic-surge-nomatch",
+    "set.CLB.wild-magic-surge-own"
+  ]
 }

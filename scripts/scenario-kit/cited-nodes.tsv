@@ -129,6 +129,8 @@ foundation.combat.turn_first_strike_changeling	changes:FirstStrike	yes	$subject.
 foundation.combat.turn_first_strike_controller	condition:PlayerIsActive	yes	Without first strike on own turn, $attacker dies too.
 foundation.combat.turn_first_strike_inactive	condition:PlayerIsActive	yes	First strike off-turn would leave $subject on the battlefield.
 foundation.combat3.artifact_land_evasion	changes:BlockedByDefender	yes	The block would be legal.
+foundation.combat3.attack_ban_untapped_giant	changes:CantAttackDefenderIf	yes	Only the untapped giant refuses the attack; a tapped one allows it.
+foundation.combat3.attack_cap_exceeded	abilities:AttackCap	yes	Only the cap refuses the third attacker.
 foundation.combat3.attacks_controller_of_blue	changes:DefendingPlayers	weak	Attack is merely declared; B.life 20 holds regardless.
 foundation.combat3.attacks_controller_of_blue	changes:Matching	weak	No block, damage or refusal shows the matching change.
 foundation.combat3.green_spell_can_target	changes:BeTargeted	weak	Green targeting is allowed; no targeting is refused.
@@ -388,6 +390,7 @@ foundation.group_discard.answer	operation:Counter	yes	$spell would resolve and $
 foundation.group_discard.raker	operation:Discard	yes	$a.zone and $b.zone in graveyards need the discard
 foundation.group_trigger.alone_two_attackers	event:AttacksAlone	weak	Two attackers; no trigger, only absence shown.
 foundation.group_trigger.blocks_gained_keyword	changes:Defender	yes	Life gain requires the granted defender.
+foundation.hand_restock.retrace	keyword:Retrace	yes	Casting $spell from the graveyard with $cost discarded needs retrace.
 foundation.haunt.spell	abilities:Scoped	yes	$second.zone = B.graveyard needs the haunt trigger from exile.
 foundation.history3.activation_of_a_permanent_observed	abilities:OnStack	yes	Draw and choice require observing the activated ability.
 foundation.increment.source_reentered	changes:Pump	weak	Piety resolves with no blockers; no fact depends on it.
@@ -410,6 +413,7 @@ foundation.land-subtype-lowering.snow-forestwalk	keyword:Landwalk	yes	Without sn
 foundation.land-subtype-lowering.snow-forestwalk-separate-lands	keyword:Landwalk	weak	Block is legal because no snow Forest; ignoring landwalk passes.
 foundation.land_entry_return.self_desert	operation:AddMana	no	The mana ability is never activated.
 foundation.layers.a_granted_flashback_casts_from_the_graveyard	changes:Permission	yes	$shock could not be cast from the graveyard.
+foundation.layers.a_granted_flying_reaches_a_keyword_borrower	changes:GainAbilitiesOf	yes	Without the gained flying the block of a flying creature is illegal.
 foundation.layers.group_needs_three_blockers	abilities:Menace	weak	Two blockers satisfy menace; facts do not show its part.
 foundation.layers.group_takes_three_blockers	abilities:Menace	weak	Three blockers satisfy menace anyway; no block is refused.
 foundation.library_bottom.natural_obsolescence_replaced	keyword:Unearth	yes	$target.zone = exile, not library, needs unearth
@@ -507,6 +511,7 @@ foundation.pilot.current_with_helper	changes:SwitchPowerToughness	yes	$pilot.pow
 foundation.pilot.dual_crew	changes:TapPowerBonus	yes	Crewing with one 2-power creature needs the bonus.
 foundation.pilot.ordinary_attack	changes:TapPowerBonus	weak	No crewing; attacking with power 2 ignores the bonus.
 foundation.planeswalker.last_counter_held_control	parts:Loyalty	yes	Loyalty cost removes the last counter.
+foundation.planeswalkers.empower_adds_to_the_same_jace	action:EmpowerJace	yes	The Jace token with six loyalty needs both empowers.
 foundation.play_cards.mana_value_bound_two_attackers	action:CastSpell	yes	Free cast during the attack deals the checked damage.
 foundation.play_cards.mana_value_bound_two_attackers	operation:PlayCards	yes	Permitted card is cast and its damage checked.
 foundation.play_permission.graveyard_land_other_type	changes:PlayerRule	weak	Mountain from graveyard is illegal even without Titania's permission.
@@ -661,6 +666,7 @@ foundation.timed_sets.attack_requirement_later_creature_attacks	action:Attack	we
 foundation.timed_sets.blocking_strips_first_strike	changes:LosesAbility	yes	$champion.damage = 0 needs the Knight losing first strike.
 foundation.timed_sets.hunted_creature_blocks_the_named_attacker	action:Block	weak	Bears block Giant by choice; no other block refused.
 foundation.timed_sets.hunted_creature_blocks_the_named_attacker	action:SameObject	weak	Named-attacker requirement is met voluntarily; nothing is forced.
+foundation.timed_sets.next_sorcery_flash_casts_in_upkeep	operation:EffectOn	yes	B.life = 17 needs the sorcery cast in the upkeep.
 foundation.token_block_only_flying.air	changes:Flying	yes	Token without flying could not block Drake; $attacker.damage = 1
 foundation.token_block_only_flying.air	changes:HasKeyword	weak	Attacker flies, so the block is legal if restriction is ignored
 foundation.tribute.new-incarnation	event:ZoneChange	yes	A.life = 24 would stay 20.

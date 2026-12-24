@@ -7,7 +7,12 @@
     "278"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.effects.inspected_library_hand_decline"
+  ],
+  "set_cases": [
+    "set.EOC.experimental-augury"
+  ]
 }

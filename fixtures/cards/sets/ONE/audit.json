@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 236,
-    "unsupported": 35
+    "parsed": 237,
+    "unsupported": 34
   },
   "cards": [
     {
@@ -98,16 +98,31 @@
       "name": "Argentum Masticore",
       "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1891,19 +1906,9 @@
     {
       "name": "Sword of Forge and Frontier",
       "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sylvok Battle-Chair",
@@ -2925,62 +2930,6 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Argentum Masticore",
-          "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Argentum Masticore",
-          "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc"
-        }
-      ]
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sword of Forge and Frontier",
-          "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sword of Forge and Frontier",
-          "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46"
-        }
-      ]
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no prevention body of an ability with targets]",
       "semantic_fragments": [
         "ability:activated",
@@ -3012,7 +2961,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -3040,7 +2989,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::counters at abilities[{number}].event [engine:no replacement of counter placement]",
       "semantic_fragments": [
@@ -3068,7 +3017,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of proliferating]",
       "semantic_fragments": [
@@ -3096,7 +3045,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:cost reduction counted before the spell leaves its zone]",
       "semantic_fragments": [
@@ -3119,7 +3068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -3142,7 +3091,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
       "semantic_fragments": [
@@ -3165,7 +3114,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::countersonplayer at abilities[{number}].event.events[{number}] [engine:player counter event observer]",
       "semantic_fragments": [
@@ -3188,7 +3137,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3211,7 +3160,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:characteristic that a move does not record]",
       "semantic_fragments": [
@@ -3234,7 +3183,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:total of this recorded event]",
       "semantic_fragments": [
@@ -3257,7 +3206,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::subtract at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:computed repetition of a decision]",
       "semantic_fragments": [
@@ -3280,7 +3229,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
       "semantic_fragments": [
@@ -3306,7 +3255,33 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Argentum Masticore",
+          "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3329,7 +3304,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3357,7 +3332,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3385,7 +3360,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -3408,7 +3383,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -3431,7 +3406,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3454,7 +3429,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3477,7 +3452,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -3500,7 +3475,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
       "semantic_fragments": [
@@ -3523,7 +3498,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -3549,7 +3524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.othersthan [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3572,7 +3547,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].event.players [engine:ordinal of qualified casts for these players]",
       "semantic_fragments": [
@@ -3591,6 +3566,32 @@
         {
           "name": "Zenith Chronicler",
           "oracle_id": "9fed6494-3bdd-4bc6-901f-da5fb623b152"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 44,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 80,
+      "blocked_cards": [
+        {
+          "name": "Argentum Masticore",
+          "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc"
         }
       ],
       "unlocked_cards": []
@@ -3630,27 +3631,20 @@
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
         "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
-        "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.othersthan [engine:the player of this event at its observer]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
         "replacementevent::counters at abilities[{number}].event [engine:no replacement of counter placement]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of proliferating]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 26,
-      "complete_unlock_count": 22,
-      "score": 24633,
+      "blocked_count": 24,
+      "complete_unlock_count": 20,
+      "score": 22431,
       "blocked_cards": [
         {
           "name": "All Will Be One",
           "oracle_id": "477374dc-042c-48f7-9ebe-99c15d8ae04f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Argentum Masticore",
-          "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc",
           "remaining_blocker_count": 0
         },
         {
@@ -3734,11 +3728,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Sword of Forge and Frontier",
-          "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Tekuthal, Inquiry Dominus",
           "oracle_id": "4716ab91-30e6-4c63-8389-a9db8f9414d8",
           "remaining_blocker_count": 0
@@ -3778,10 +3767,6 @@
         {
           "name": "All Will Be One",
           "oracle_id": "477374dc-042c-48f7-9ebe-99c15d8ae04f"
-        },
-        {
-          "name": "Argentum Masticore",
-          "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc"
         },
         {
           "name": "Atraxa, Grand Unifier",
@@ -3838,10 +3823,6 @@
         {
           "name": "Skrelv's Hive",
           "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e"
-        },
-        {
-          "name": "Sword of Forge and Frontier",
-          "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46"
         },
         {
           "name": "Tekuthal, Inquiry Dominus",
@@ -3913,6 +3894,53 @@
     {
       "rank": 3,
       "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
+        "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:attachments of an object after it moved]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 2,
+      "score": 2304,
+      "blocked_cards": [
+        {
+          "name": "Argentum Masticore",
+          "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Awaken the Sleeper",
+          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Blade of Shared Souls",
+          "oracle_id": "bfecd486-8326-426b-ac2b-54946f6ae707",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Argentum Masticore",
+          "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc"
+        },
+        {
+          "name": "Awaken the Sleeper",
+          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
         "cost:phyrexian"
       ],
       "ability_clauses": [
@@ -3950,7 +3978,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3990,42 +4018,6 @@
         {
           "name": "Skrelv, Defector Mite",
           "oracle_id": "20053847-6623-493c-8cdb-a69cda3b1577"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:attachments of an object after it moved]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Awaken the Sleeper",
-          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Blade of Shared Souls",
-          "oracle_id": "bfecd486-8326-426b-ac2b-54946f6ae707",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Awaken the Sleeper",
-          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe"
         }
       ]
     },

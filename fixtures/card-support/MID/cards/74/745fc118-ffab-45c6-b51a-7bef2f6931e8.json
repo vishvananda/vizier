@@ -6,7 +6,16 @@
     "65"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.MID.ominous-roost",
+    "set.MID.ominous-roost-block",
+    "set.MID.ominous-roost-flying",
+    "set.MID.ominous-roost-ground",
+    "set.MID.ominous-roost-reach"
+  ]
 }

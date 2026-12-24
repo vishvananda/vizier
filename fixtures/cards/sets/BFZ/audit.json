@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 8
+    "parsed": 247,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -1218,19 +1218,9 @@
     {
       "name": "Processor Assault",
       "oracle_id": "e773258a-e59b-4e5f-b4e1-4f95cb11a39f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Quarantine Field",
@@ -1953,34 +1943,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "oracle face assembly refused: declaration",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Processor Assault",
-          "oracle_id": "e773258a-e59b-4e5f-b4e1-4f95cb11a39f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Processor Assault",
-          "oracle_id": "e773258a-e59b-4e5f-b4e1-4f95cb11a39f"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:group discard beside another instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -2012,7 +1974,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:damaged recipients of one of several damage instructions]",
       "semantic_fragments": [
@@ -2045,7 +2007,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -2080,7 +2042,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].ability.changes[{number}].castspell.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -2103,7 +2065,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::awaken at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
       "semantic_fragments": [
@@ -2129,7 +2091,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].ability.event.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2152,7 +2114,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2175,7 +2137,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2201,7 +2163,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no block prohibition of a player]",
       "semantic_fragments": [
@@ -2235,23 +2197,17 @@
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
         "objectfilter::sameobject at abilities[{number}].ability.event.objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
-        "oracle face assembly refused: declaration",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no block prohibition of a player]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4406,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3305,
       "blocked_cards": [
         {
           "name": "Hedron Blade",
           "oracle_id": "cf7ca005-410d-40c8-aae4-89f41f81848b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Processor Assault",
-          "oracle_id": "e773258a-e59b-4e5f-b4e1-4f95cb11a39f",
           "remaining_blocker_count": 0
         },
         {
@@ -2269,10 +2225,6 @@
         {
           "name": "Hedron Blade",
           "oracle_id": "cf7ca005-410d-40c8-aae4-89f41f81848b"
-        },
-        {
-          "name": "Processor Assault",
-          "oracle_id": "e773258a-e59b-4e5f-b4e1-4f95cb11a39f"
         },
         {
           "name": "Ulamog's Despoiler",

@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 315,
-    "unsupported": 20
+    "parsed": 318,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -1087,16 +1087,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
+          "ability_clause": "condition::objectmatches at abilities[{number}].intervening_if [engine:land play after the first one]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1174,19 +1165,9 @@
     {
       "name": "Ill-Gotten Gains",
       "oracle_id": "c88eff74-def5-42ea-873c-b3b479f6fe18",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::one at abilities[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Imaginary Pet",
@@ -1912,36 +1893,9 @@
     {
       "name": "Serra's Hymn",
       "oracle_id": "66a3ffde-4c81-4798-b99b-a6cc3a93c3e3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no stored prevention of this shape]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "replacement:prevention"
-          ],
-          "likely_primitives": [
-            "ActionKind::CreatePreventionShield",
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Serra's Liturgy",
@@ -2199,7 +2153,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "duration::either at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a library change also ends]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2232,19 +2186,9 @@
     {
       "name": "Time Spiral",
       "oracle_id": "cac55e46-b730-4569-b92c-a4b5922fc20c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::one at abilities[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Titania's Boon",
@@ -2638,7 +2582,7 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
+      "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:land play after the first one]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2652,83 +2596,27 @@
       "score": 2195,
       "blocked_cards": [
         {
-          "name": "Ill-Gotten Gains",
-          "oracle_id": "c88eff74-def5-42ea-873c-b3b479f6fe18"
+          "name": "Hidden Herd",
+          "oracle_id": "8e7c5649-41c2-4a0c-b873-e6f6c5908567"
         },
         {
-          "name": "Time Spiral",
-          "oracle_id": "cac55e46-b730-4569-b92c-a4b5922fc20c"
+          "name": "Hidden Stag",
+          "oracle_id": "70c32155-dc07-45cb-bceb-e19d3ebc915d"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Ill-Gotten Gains",
-          "oracle_id": "c88eff74-def5-42ea-873c-b3b479f6fe18"
+          "name": "Hidden Herd",
+          "oracle_id": "8e7c5649-41c2-4a0c-b873-e6f6c5908567"
         },
         {
-          "name": "Time Spiral",
-          "oracle_id": "cac55e46-b730-4569-b92c-a4b5922fc20c"
+          "name": "Hidden Stag",
+          "oracle_id": "70c32155-dc07-45cb-bceb-e19d3ebc915d"
         }
       ]
     },
     {
       "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:land play after the first one]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hidden Stag",
-          "oracle_id": "70c32155-dc07-45cb-bceb-e19d3ebc915d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hidden Stag",
-          "oracle_id": "70c32155-dc07-45cb-bceb-e19d3ebc915d"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "duration::either at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a library change also ends]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Temporal Aperture",
-          "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Temporal Aperture",
-          "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
-        }
-      ]
-    },
-    {
-      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilevent at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
       "semantic_fragments": [
@@ -2756,7 +2644,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
       "semantic_fragments": [
@@ -2784,7 +2672,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -2817,7 +2705,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:greatest number that one player discarded]",
       "semantic_fragments": [
@@ -2850,7 +2738,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].intervening_if.left [engine:resolutions outside a frame of one ability]",
       "semantic_fragments": [
@@ -2878,7 +2766,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation[{number}].objects.objects.zone.filter [engine:filter that an earlier choice made]",
       "semantic_fragments": [
@@ -2906,7 +2794,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharescolorwith at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2934,7 +2822,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
       "semantic_fragments": [
@@ -2962,7 +2850,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -2990,7 +2878,35 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Temporal Aperture",
+          "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Temporal Aperture",
+          "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
+        }
+      ]
+    },
+    {
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
       "semantic_fragments": [
@@ -3023,7 +2939,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]",
       "semantic_fragments": [
@@ -3051,7 +2967,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3084,79 +3000,7 @@
       ]
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hidden Herd",
-          "oracle_id": "8e7c5649-41c2-4a0c-b873-e6f6c5908567"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra's Hymn",
-          "oracle_id": "66a3ffde-4c81-4798-b99b-a6cc3a93c3e3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hidden Herd",
-          "oracle_id": "8e7c5649-41c2-4a0c-b873-e6f6c5908567"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -3179,7 +3023,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::madeby at abilities[{number}].event.zonechange.objects [engine:record of the permanents that an ability made]",
       "semantic_fragments": [
@@ -3202,7 +3046,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::madehere at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object that a linked ability made]",
       "semantic_fragments": [
@@ -3225,7 +3069,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -3248,7 +3092,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -3272,34 +3116,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no stored prevention of this shape]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "replacement:prevention"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra's Hymn",
-          "oracle_id": "66a3ffde-4c81-4798-b99b-a6cc3a93c3e3"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3309,12 +3125,9 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:land play after the first one]",
-        "duration::either at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a library change also ends]",
         "duration::untilevent at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
         "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
-        "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
         "expr::game at abilities[{number}].intervening_if.left [engine:resolutions outside a frame of one ability]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:card type chosen by a resolution]",
         "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation[{number}].objects.objects.zone.filter [engine:filter that an earlier choice made]",
@@ -3322,16 +3135,16 @@
         "objectfilter::sharescolorwith at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
         "objectref::madehere at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object that a linked ability made]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
-        "objectset::one at abilities[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
         "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
+        "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
         "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 14,
-      "score": 15517,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13314,
       "blocked_cards": [
         {
           "name": "Carpet of Flowers",
@@ -3374,11 +3187,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Ill-Gotten Gains",
-          "oracle_id": "c88eff74-def5-42ea-873c-b3b479f6fe18",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Okk",
           "oracle_id": "f835a8d3-e117-4669-9952-6e9ce13b35fa",
           "remaining_blocker_count": 0
@@ -3396,11 +3204,6 @@
         {
           "name": "Temporal Aperture",
           "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Time Spiral",
-          "oracle_id": "cac55e46-b730-4569-b92c-a4b5922fc20c",
           "remaining_blocker_count": 0
         },
         {
@@ -3443,10 +3246,6 @@
           "oracle_id": "70c32155-dc07-45cb-bceb-e19d3ebc915d"
         },
         {
-          "name": "Ill-Gotten Gains",
-          "oracle_id": "c88eff74-def5-42ea-873c-b3b479f6fe18"
-        },
-        {
           "name": "Okk",
           "oracle_id": "f835a8d3-e117-4669-9952-6e9ce13b35fa"
         },
@@ -3461,10 +3260,6 @@
         {
           "name": "Temporal Aperture",
           "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
-        },
-        {
-          "name": "Time Spiral",
-          "oracle_id": "cac55e46-b730-4569-b92c-a4b5922fc20c"
         }
       ]
     },
@@ -3575,33 +3370,6 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token",
-        "replacement:prevention"
-      ],
-      "ability_clauses": [
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no stored prevention of this shape]"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Serra's Hymn",
-          "oracle_id": "66a3ffde-4c81-4798-b99b-a6cc3a93c3e3",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
         "choice:choose"
       ],
       "ability_clauses": [
@@ -3618,31 +3386,6 @@
         {
           "name": "Turnabout",
           "oracle_id": "715d0777-4d36-463b-9102-6bb6bb00b7e9",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Serra's Hymn",
-          "oracle_id": "66a3ffde-4c81-4798-b99b-a6cc3a93c3e3",
           "remaining_blocker_count": 1
         }
       ],

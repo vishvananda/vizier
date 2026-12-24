@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 40
+    "parsed": 247,
+    "unsupported": 39
   },
   "cards": [
     {
@@ -44,19 +44,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:group of permanent targets for a keyword action]",
+          "ability_clause": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation [engine:group of permanent targets for a keyword action]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -2574,19 +2562,9 @@
     {
       "name": "White Lotus Tile",
       "oracle_id": "f8a5e009-45b7-4e62-a494-1579f5fc0ba6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::largestsharedgroup at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:size of the largest group with a shared value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wolfbat",
@@ -2928,34 +2906,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::largestsharedgroup at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:size of the largest group with a shared value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "White Lotus Tile",
-          "oracle_id": "f8a5e009-45b7-4e62-a494-1579f5fc0ba6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "White Lotus Tile",
-          "oracle_id": "f8a5e009-45b7-4e62-a494-1579f5fc0ba6"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
       "semantic_fragments": [
         "ability:activated"
@@ -2982,7 +2932,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].intervening_if.allof.filter [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -3010,7 +2960,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}] [engine:no static damage change for this source]",
       "semantic_fragments": [
@@ -3043,7 +2993,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -3071,7 +3021,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -3099,7 +3049,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:card that an exile-until instruction stops at]",
       "semantic_fragments": [
@@ -3128,6 +3078,37 @@
         {
           "name": "Solstice Revelations",
           "oracle_id": "310c1280-dee8-426f-8440-6132a634a1e0"
+        }
+      ]
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation [engine:group of permanent targets for a keyword action]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Aang, Swift Savior // Aang and La, Ocean's Fury",
+          "oracle_id": "cbf09050-39d0-463b-96db-9e22011ae0d8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aang, Swift Savior // Aang and La, Ocean's Fury",
+          "oracle_id": "cbf09050-39d0-463b-96db-9e22011ae0d8"
         }
       ]
     },
@@ -3727,32 +3708,6 @@
     {
       "rank": 39,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aang, Swift Savior // Aang and La, Ocean's Fury",
-          "oracle_id": "cbf09050-39d0-463b-96db-9e22011ae0d8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 40,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::dealtexcessby at abilities[{number}].body.instructions[{number}].condition.filter [engine:excess damage of an earlier instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -3779,7 +3734,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.minimum[{number}].objects.one [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3802,7 +3757,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.minimum[{number}].objects.one [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3825,7 +3780,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3848,7 +3803,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3871,7 +3826,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3899,7 +3854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -3925,7 +3880,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3948,33 +3903,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:group of permanent targets for a keyword action]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aang, Swift Savior // Aang and La, Ocean's Fury",
-          "oracle_id": "cbf09050-39d0-463b-96db-9e22011ae0d8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 49,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -4000,7 +3929,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -4026,7 +3955,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -4054,7 +3983,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::distributecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
       "semantic_fragments": [
@@ -4077,7 +4006,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -4100,7 +4029,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
       "semantic_fragments": [
@@ -4126,7 +4055,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4149,7 +4078,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::lesson at abilities[{number}].ability.body.instructions[{number}].condition.filter.subtype [engine:a subtype of another card type in this place]",
       "semantic_fragments": [
@@ -4172,7 +4101,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::lesson at abilities[{number}].ability.then[{number}].affected.objects.allof[{number}].not.subtype [engine:a subtype of another card type in this place]",
       "semantic_fragments": [
@@ -4195,7 +4124,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::lesson at abilities[{number}].then[{number}].affected.objects.allof[{number}].subtype [engine:a subtype of another card type in this place]",
       "semantic_fragments": [
@@ -4218,7 +4147,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -4261,7 +4190,6 @@
         "costpart::waterbend at abilities[{number}].ability [engine:a waterbend amount that x fixes]",
         "eventspec::causestrigger at abilities[{number}].event [engine:observer of the abilities that an event makes trigger]",
         "eventspec::player at abilities[{number}].event [engine:bending mechanic]",
-        "expr::largestsharedgroup at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:size of the largest group with a shared value]",
         "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
         "objectfilter::cast at abilities[{number}].intervening_if.allof.filter [engine:cast record of a permanent or a card]",
         "objectref::affected at abilities[{number}].changes[{number}].power.minimum[{number}].objects.one [engine:each affected object as an operand]",
@@ -4293,9 +4221,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 34,
-      "complete_unlock_count": 28,
-      "score": 31442,
+      "blocked_count": 33,
+      "complete_unlock_count": 27,
+      "score": 30341,
       "blocked_cards": [
         {
           "name": "Aang's Journey",
@@ -4458,11 +4386,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "White Lotus Tile",
-          "oracle_id": "f8a5e009-45b7-4e62-a494-1579f5fc0ba6",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Zuko, Conflicted",
           "oracle_id": "b5fd82b9-77de-4358-9ce7-915cc809a889",
           "remaining_blocker_count": 0
@@ -4574,10 +4497,6 @@
           "oracle_id": "d8f7d4c8-bc50-4bcf-b930-797dcb3c2a21"
         },
         {
-          "name": "White Lotus Tile",
-          "oracle_id": "f8a5e009-45b7-4e62-a494-1579f5fc0ba6"
-        },
-        {
           "name": "Zuko, Conflicted",
           "oracle_id": "b5fd82b9-77de-4358-9ce7-915cc809a889"
         }
@@ -4593,8 +4512,7 @@
         "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:x targets beside other targets or costs]",
         "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [engine:at most x targets]",
         "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].value [engine:target bound read from an earlier instruction]",
-        "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
-        "objectset::targets at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:group of permanent targets for a keyword action]",
+        "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation [engine:group of permanent targets for a keyword action]",
         "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
         "program at abilities[{number}] [engine:a payment during resolution beside these targets]"
@@ -4605,7 +4523,7 @@
       "provisional_route": "A",
       "blocked_count": 5,
       "complete_unlock_count": 2,
-      "score": 2508,
+      "score": 2507,
       "blocked_cards": [
         {
           "name": "Aang, Swift Savior // Aang and La, Ocean's Fury",

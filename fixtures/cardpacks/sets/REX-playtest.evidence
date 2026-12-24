@@ -25,6 +25,13 @@
       "ruleset_hash": "b5e18fe14758f9d6cf5e5c18e293a9e325315d1aed2ce5f38234fad9544afc7f"
     },
     {
+      "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f",
+      "structured_import_hash": "c638a8514fe6fabaf774a336ae0ffc478672eea56180ab5d1b5a6ee607ec03fa",
+      "catalog_hash": "a5f0b0f127404869871d4ece6130390debf2d4a59296e566ec560a205c93e07c",
+      "semantic_catalog_hash": "06d7dfef09a03da51e8ea1034e91e92ec80bb4fe0e3a9cfbdd5ff7ee1e82d2e3",
+      "ruleset_hash": "b4c3a13cd2729ab47e1721b03b00a536852fa4f905d644765fe871f61880a911"
+    },
+    {
       "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
       "structured_import_hash": "198358f6cab43ed1b00c88a6510bfde246e4f6d17a08b9d64ad5533709e22236",
       "catalog_hash": "1dfb266b7ada2dd05457c505ae09895c0b63c53d820731e231c02cbe399827b2",
@@ -336,6 +343,28 @@
         ]
       }
     ],
-    "uses": []
+    "uses": [
+      {
+        "subject": {
+          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "a5f0b0f127404869871d4ece6130390debf2d4a59296e566ec560a205c93e07c",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 31,
+          "text": "Partner with Blue, Loyal Raptor"
+        }
+      }
+    ]
   }
 }

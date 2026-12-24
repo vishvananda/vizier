@@ -6,7 +6,17 @@
     "231"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.RAV.sisters-of-stone-death",
+    "set.RAV.sisters-of-stone-death-blocked",
+    "set.RAV.sisters-of-stone-death-exiled",
+    "set.RAV.sisters-of-stone-death-idle",
+    "set.RAV.sisters-of-stone-death-land",
+    "set.RAV.sisters-of-stone-death-noblock"
+  ]
 }

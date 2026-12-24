@@ -1757,7 +1757,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::not at abilities[{number}].body.instructions[{number}].condition [engine:an entry condition cannot read the entering permanent]",
+          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:casting payment outside a frame of one ability]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2300,34 +2300,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::not at abilities[{number}].body.instructions[{number}].condition [engine:an entry condition cannot read the entering permanent]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Steel Exemplar",
-          "oracle_id": "ab3b72e3-9a49-4c95-8016-22fa02ad7663"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Steel Exemplar",
-          "oracle_id": "ab3b72e3-9a49-4c95-8016-22fa02ad7663"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].ability.intervening_if [engine:no record of this act of a player]",
       "semantic_fragments": [
         "ability:activated"
@@ -2354,7 +2326,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "copyexception::keeppowertoughness at abilities[{number}].body.instructions[{number}].exceptions [engine:copy that keeps a value of the object that becomes the copy]",
       "semantic_fragments": [
@@ -2382,7 +2354,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].keyword.ward [engine:a cost amount that reads the source's power]",
       "semantic_fragments": [
@@ -2406,6 +2378,34 @@
         {
           "name": "Phyrexian Fleshgorger",
           "oracle_id": "d3a5a830-cd14-49da-9412-c50049c74c92"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:casting payment outside a frame of one ability]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Steel Exemplar",
+          "oracle_id": "ab3b72e3-9a49-4c95-8016-22fa02ad7663"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Steel Exemplar",
+          "oracle_id": "ab3b72e3-9a49-4c95-8016-22fa02ad7663"
         }
       ]
     },
@@ -3099,11 +3099,11 @@
       ],
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
-        "condition::not at abilities[{number}].body.instructions[{number}].condition [engine:an entry condition cannot read the entering permanent]",
         "condition::playerdid at abilities[{number}].ability.intervening_if [engine:no record of this act of a player]",
         "copyexception::keeppowertoughness at abilities[{number}].body.instructions[{number}].exceptions [engine:copy that keeps a value of the object that becomes the copy]",
         "cost at abilities[{number}].keyword.ward [engine:a cost amount that reads the source's power]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
+        "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:casting payment outside a frame of one ability]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
         "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
         "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",

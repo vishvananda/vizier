@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 121,
-    "unsupported": 22
+    "parsed": 125,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -78,33 +78,9 @@
     {
       "name": "Cataclysm",
       "oracle_id": "b0479ca4-e925-4aa7-a4fa-f7e01f899ac5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Charging Paladin",
@@ -123,19 +99,9 @@
     {
       "name": "City of Traitors",
       "oracle_id": "f161111d-9747-47b3-bb10-3c8bded32e21",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Coat of Arms",
@@ -679,19 +645,9 @@
     {
       "name": "Necrologia",
       "oracle_id": "925f11c3-fd32-4aa7-a130-6554b81ad3eb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Null Brooch",
@@ -708,14 +664,24 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.countobjects.zone.filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
           "semantic_fragments": [
             "ability:activated",
-            "choice:choose",
             "selection:target"
           ],
           "likely_primitives": [
-            "Operation::Choose",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
             "TargetSpec"
           ],
           "provisional_route": "A"
@@ -730,14 +696,24 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.countobjects.scope.one [engine:the player of this event at its observer]",
           "semantic_fragments": [
             "ability:activated",
-            "choice:choose",
             "selection:target"
           ],
           "likely_primitives": [
-            "Operation::Choose",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
             "TargetSpec"
           ],
           "provisional_route": "A"
@@ -752,14 +728,24 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.countobjects.zone.filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
           "semantic_fragments": [
             "ability:activated",
-            "choice:choose",
             "selection:target"
           ],
           "likely_primitives": [
-            "Operation::Choose",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
             "TargetSpec"
           ],
           "provisional_route": "A"
@@ -774,7 +760,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.player [engine:the player of this event at its observer]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -786,14 +772,24 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
           "semantic_fragments": [
             "ability:activated",
-            "choice:choose",
             "selection:target"
           ],
           "likely_primitives": [
-            "Operation::Choose",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
             "TargetSpec"
           ],
           "provisional_route": "A"
@@ -808,14 +804,24 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.countobjects.scope.one [engine:the player of this event at its observer]",
           "semantic_fragments": [
             "ability:activated",
-            "choice:choose",
             "selection:target"
           ],
           "likely_primitives": [
-            "Operation::Choose",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
             "TargetSpec"
           ],
           "provisional_route": "A"
@@ -846,36 +852,9 @@
     {
       "name": "Pandemonium",
       "oracle_id": "073551ca-2e84-4d49-8484-9890718cc483",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Paroxysm",
@@ -1367,75 +1346,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 7,
-      "complete_unlock_count": 4,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 4695,
-      "blocked_cards": [
-        {
-          "name": "Mogg Assassin",
-          "oracle_id": "36a6925a-621e-47d6-8cb3-1b2886e1986e"
-        },
-        {
-          "name": "Oath of Druids",
-          "oracle_id": "cf0dcb27-f02e-4065-81dc-75fbbb09ea3f"
-        },
-        {
-          "name": "Oath of Ghouls",
-          "oracle_id": "b9490b52-6c3f-437b-b2c2-9e81c4b43b61"
-        },
-        {
-          "name": "Oath of Lieges",
-          "oracle_id": "87038354-6762-4069-be34-7d40ae308a8d"
-        },
-        {
-          "name": "Oath of Mages",
-          "oracle_id": "2b749918-f425-4243-aabb-7350bb74403c"
-        },
-        {
-          "name": "Oath of Scholars",
-          "oracle_id": "da4a5129-b005-4fc6-b175-0416627881db"
-        },
-        {
-          "name": "Pandemonium",
-          "oracle_id": "073551ca-2e84-4d49-8484-9890718cc483"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Oath of Druids",
-          "oracle_id": "cf0dcb27-f02e-4065-81dc-75fbbb09ea3f"
-        },
-        {
-          "name": "Oath of Ghouls",
-          "oracle_id": "b9490b52-6c3f-437b-b2c2-9e81c4b43b61"
-        },
-        {
-          "name": "Oath of Lieges",
-          "oracle_id": "87038354-6762-4069-be34-7d40ae308a8d"
-        },
-        {
-          "name": "Oath of Scholars",
-          "oracle_id": "da4a5129-b005-4fc6-b175-0416627881db"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:guarded land prohibition]",
       "semantic_fragments": [
         "ability:activated"
@@ -1462,7 +1372,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "combatcost at abilities[{number}].ability [engine:sacrifice cost of an attack over these operands]",
       "semantic_fragments": [
@@ -1495,7 +1405,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
       "semantic_fragments": [
@@ -1523,7 +1433,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilpaid at abilities[{number}].body.instructions[{number}].operation [engine:end payment other than one colored mana]",
       "semantic_fragments": [
@@ -1551,35 +1461,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "City of Traitors",
-          "oracle_id": "f161111d-9747-47b3-bb10-3c8bded32e21"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "City of Traitors",
-          "oracle_id": "f161111d-9747-47b3-bb10-3c8bded32e21"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes.characteristic [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -1607,7 +1489,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -1635,7 +1517,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
       "semantic_fragments": [
@@ -1666,7 +1548,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1694,7 +1576,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
       "semantic_fragments": [
@@ -1722,35 +1604,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "oracle face assembly refused: declaration",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Necrologia",
-          "oracle_id": "925f11c3-fd32-4aa7-a130-6554b81ad3eb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Necrologia",
-          "oracle_id": "925f11c3-fd32-4aa7-a130-6554b81ad3eb"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
       "semantic_fragments": [
@@ -1776,6 +1630,108 @@
           "oracle_id": "f5fd3141-6fd9-4491-9f29-7fd81209bd57"
         }
       ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 5,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 495,
+      "blocked_cards": [
+        {
+          "name": "Oath of Druids",
+          "oracle_id": "cf0dcb27-f02e-4065-81dc-75fbbb09ea3f"
+        },
+        {
+          "name": "Oath of Ghouls",
+          "oracle_id": "b9490b52-6c3f-437b-b2c2-9e81c4b43b61"
+        },
+        {
+          "name": "Oath of Lieges",
+          "oracle_id": "87038354-6762-4069-be34-7d40ae308a8d"
+        },
+        {
+          "name": "Oath of Mages",
+          "oracle_id": "2b749918-f425-4243-aabb-7350bb74403c"
+        },
+        {
+          "name": "Oath of Scholars",
+          "oracle_id": "da4a5129-b005-4fc6-b175-0416627881db"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.countobjects.scope.one [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 195,
+      "blocked_cards": [
+        {
+          "name": "Oath of Ghouls",
+          "oracle_id": "b9490b52-6c3f-437b-b2c2-9e81c4b43b61"
+        },
+        {
+          "name": "Oath of Scholars",
+          "oracle_id": "da4a5129-b005-4fc6-b175-0416627881db"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.countobjects.zone.filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 195,
+      "blocked_cards": [
+        {
+          "name": "Oath of Druids",
+          "oracle_id": "cf0dcb27-f02e-4065-81dc-75fbbb09ea3f"
+        },
+        {
+          "name": "Oath of Lieges",
+          "oracle_id": "87038354-6762-4069-be34-7d40ae308a8d"
+        }
+      ],
+      "unlocked_cards": []
     },
     {
       "rank": 14,
@@ -1921,57 +1877,6 @@
     {
       "rank": 20,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cataclysm",
-          "oracle_id": "b0479ca4-e925-4aa7-a4fa-f7e01f899ac5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cataclysm",
-          "oracle_id": "b0479ca4-e925-4aa7-a4fa-f7e01f899ac5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -1993,7 +1898,33 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.player [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Oath of Mages",
+          "oracle_id": "2b749918-f425-4243-aabb-7350bb74403c"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -2019,14 +1950,16 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
+      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
         "ability:activated",
+        "choice:choose",
         "selection:target"
       ],
       "likely_primitives": [
+        "Operation::Choose",
         "TargetSpec"
       ],
       "provisional_route": "A",
@@ -2038,8 +1971,8 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Pandemonium",
-          "oracle_id": "073551ca-2e84-4d49-8484-9890718cc483"
+          "name": "Mogg Assassin",
+          "oracle_id": "36a6925a-621e-47d6-8cb3-1b2886e1986e"
         }
       ],
       "unlocked_cards": []
@@ -2055,7 +1988,6 @@
         "ability::conditional at abilities[{number}] [engine:guarded land prohibition]",
         "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
         "duration::untilpaid at abilities[{number}].body.instructions[{number}].operation [engine:end payment other than one colored mana]",
-        "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
         "expr::countobjects at abilities[{number}].changes.characteristic [engine:a static value cannot read this while layers apply]",
         "expr::repeatedcostsunpaid at abilities[{number}].body.instructions[{number}].amount [engine:unpaid repetitions of a cost]",
         "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:identity of the source in a predicate of this reader]",
@@ -2063,29 +1995,17 @@
         "objectref::affected at abilities[{number}].ability.changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].ability.changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].ability.changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
-        "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
         "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
-        "oracle face assembly refused: declaration",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 12,
-      "score": 13317,
+      "blocked_count": 10,
+      "complete_unlock_count": 10,
+      "score": 11014,
       "blocked_cards": [
-        {
-          "name": "Cataclysm",
-          "oracle_id": "b0479ca4-e925-4aa7-a4fa-f7e01f899ac5",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "City of Traitors",
-          "oracle_id": "f161111d-9747-47b3-bb10-3c8bded32e21",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Coat of Arms",
           "oracle_id": "5f7f133e-58ea-41ab-b1be-be4b400fac4c",
@@ -2122,11 +2042,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Necrologia",
-          "oracle_id": "925f11c3-fd32-4aa7-a130-6554b81ad3eb",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Penance",
           "oracle_id": "7818d6e0-74d8-46ae-94f6-d2a349c9507b",
           "remaining_blocker_count": 0
@@ -2143,10 +2058,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "City of Traitors",
-          "oracle_id": "f161111d-9747-47b3-bb10-3c8bded32e21"
-        },
         {
           "name": "Coat of Arms",
           "oracle_id": "5f7f133e-58ea-41ab-b1be-be4b400fac4c"
@@ -2176,10 +2087,6 @@
           "oracle_id": "f5fd3141-6fd9-4491-9f29-7fd81209bd57"
         },
         {
-          "name": "Necrologia",
-          "oracle_id": "925f11c3-fd32-4aa7-a130-6554b81ad3eb"
-        },
-        {
           "name": "Penance",
           "oracle_id": "7818d6e0-74d8-46ae-94f6-d2a349c9507b"
         },
@@ -2197,20 +2104,23 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose",
         "selection:target"
       ],
       "ability_clauses": [
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+        "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.countobjects.scope.one [engine:the player of this event at its observer]",
+        "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.countobjects.zone.filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
+        "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.test.value.player [engine:the player of this event at its observer]",
+        "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
+        "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]"
       ],
       "likely_primitives": [
-        "Operation::Choose",
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 7,
-      "complete_unlock_count": 4,
-      "score": 4701,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5606,
       "blocked_cards": [
         {
           "name": "Mogg Assassin",
@@ -2235,17 +2145,12 @@
         {
           "name": "Oath of Mages",
           "oracle_id": "2b749918-f425-4243-aabb-7350bb74403c",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Oath of Scholars",
           "oracle_id": "da4a5129-b005-4fc6-b175-0416627881db",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Pandemonium",
-          "oracle_id": "073551ca-2e84-4d49-8484-9890718cc483",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -2260,6 +2165,10 @@
         {
           "name": "Oath of Lieges",
           "oracle_id": "87038354-6762-4069-be34-7d40ae308a8d"
+        },
+        {
+          "name": "Oath of Mages",
+          "oracle_id": "2b749918-f425-4243-aabb-7350bb74403c"
         },
         {
           "name": "Oath of Scholars",
@@ -2332,52 +2241,15 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
+        "choice:choose",
         "selection:target"
       ],
       "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
-        "recipients::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "score": 303,
-      "blocked_cards": [
-        {
-          "name": "Mogg Assassin",
-          "oracle_id": "36a6925a-621e-47d6-8cb3-1b2886e1986e",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Oath of Mages",
-          "oracle_id": "2b749918-f425-4243-aabb-7350bb74403c",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Pandemonium",
-          "oracle_id": "073551ca-2e84-4d49-8484-9890718cc483",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]"
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]"
       ],
       "likely_primitives": [
         "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
+        "TargetSpec"
       ],
       "provisional_route": "A",
       "blocked_count": 1,
@@ -2385,8 +2257,8 @@
       "score": 101,
       "blocked_cards": [
         {
-          "name": "Cataclysm",
-          "oracle_id": "b0479ca4-e925-4aa7-a4fa-f7e01f899ac5",
+          "name": "Mogg Assassin",
+          "oracle_id": "36a6925a-621e-47d6-8cb3-1b2886e1986e",
           "remaining_blocker_count": 1
         }
       ],

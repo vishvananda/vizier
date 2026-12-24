@@ -8,8 +8,8 @@
   },
   "card_count": 299,
   "status_counts": {
-    "parsed": 285,
-    "unsupported": 14
+    "parsed": 286,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -1447,19 +1447,9 @@
     {
       "name": "Palladia-Mors, the Ruiner",
       "oracle_id": "4c2b10ba-1930-4da8-9570-c89b2e239e3e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].condition.filter.not [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Patient Rebuilding",
@@ -2425,34 +2415,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].condition.filter.not [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Palladia-Mors, the Ruiner",
-          "oracle_id": "4c2b10ba-1930-4da8-9570-c89b2e239e3e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Palladia-Mors, the Ruiner",
-          "oracle_id": "4c2b10ba-1930-4da8-9570-c89b2e239e3e"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::untapstep at abilities[{number}].body.instructions[{number}].operation.changes [engine:untap during another player's untap step]",
       "semantic_fragments": [
         "ability:activated",
@@ -2485,7 +2447,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
       "semantic_fragments": [
@@ -2513,7 +2475,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
@@ -2547,7 +2509,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::copyof at abilities[{number}].changes[{number}] [engine:copy that this static effect makes]",
       "semantic_fragments": [
@@ -2570,7 +2532,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whileonbattlefield at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.duration [engine:duration that another object's departure ends]",
       "semantic_fragments": [
@@ -2593,7 +2555,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:player targeting event observer]",
       "semantic_fragments": [
@@ -2619,7 +2581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
       "semantic_fragments": [
@@ -2645,7 +2607,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -2668,7 +2630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.controllerof [engine:stack object of a targeting event]",
       "semantic_fragments": [
@@ -2694,7 +2656,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2717,7 +2679,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2743,7 +2705,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
       "semantic_fragments": [
@@ -2766,7 +2728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:removing all counters from a player]",
       "semantic_fragments": [
@@ -2790,7 +2752,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::targetabledespite at abilities[{number}].body.instructions[{number}].operation [engine:targeting despite a keyword]",
       "semantic_fragments": [
@@ -2816,7 +2778,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2843,7 +2805,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
       "semantic_fragments": [
@@ -2866,7 +2828,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -2892,7 +2854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2918,7 +2880,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -2941,7 +2903,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -2976,7 +2938,6 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.action.destination [engine:face down entry by a resolving move]",
         "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
-        "objectfilter::condition at abilities[{number}].condition.filter.not [engine:candidate condition other than an event of this turn]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:object of an instruction that records no receipt]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
         "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
@@ -2986,9 +2947,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 10,
-      "complete_unlock_count": 6,
-      "score": 7012,
+      "blocked_count": 9,
+      "complete_unlock_count": 5,
+      "score": 5911,
       "blocked_cards": [
         {
           "name": "Alpine Moon",
@@ -3013,11 +2974,6 @@
         {
           "name": "Nexus of Fate",
           "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Palladia-Mors, the Ruiner",
-          "oracle_id": "4c2b10ba-1930-4da8-9570-c89b2e239e3e",
           "remaining_blocker_count": 0
         },
         {
@@ -3049,10 +3005,6 @@
         {
           "name": "Nexus of Fate",
           "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61"
-        },
-        {
-          "name": "Palladia-Mors, the Ruiner",
-          "oracle_id": "4c2b10ba-1930-4da8-9570-c89b2e239e3e"
         },
         {
           "name": "Tezzeret, Cruel Machinist",

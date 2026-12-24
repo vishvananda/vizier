@@ -6,7 +6,16 @@
     "1622"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.CON.nicol-bolas-planeswalker-control",
+    "set.CON.nicol-bolas-planeswalker-creature",
+    "set.CON.nicol-bolas-planeswalker-destroy",
+    "set.CON.nicol-bolas-planeswalker-player",
+    "set.CON.nicol-bolas-planeswalker-walker"
+  ]
 }

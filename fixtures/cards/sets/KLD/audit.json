@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 248,
-    "unsupported": 16
+    "parsed": 251,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -95,19 +95,9 @@
     {
       "name": "Aetherstorm Roc",
       "oracle_id": "06f09e5a-5cfb-437f-9dd1-1682d71f4e7f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Aethertorch Renegade",
@@ -331,33 +321,9 @@
     {
       "name": "Cataclysmic Gearhulk",
       "oracle_id": "2e4865c5-a590-4820-81ec-926014ddb8c4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cathartic Reunion",
@@ -383,19 +349,9 @@
     {
       "name": "Chandra, Pyrogenius",
       "oracle_id": "ae2c89c2-66d6-484a-a176-9ea19e00f445",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chandra, Torch of Defiance",
@@ -2359,62 +2315,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Aetherstorm Roc",
-          "oracle_id": "06f09e5a-5cfb-437f-9dd1-1682d71f4e7f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Aetherstorm Roc",
-          "oracle_id": "06f09e5a-5cfb-437f-9dd1-1682d71f4e7f"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Chandra, Pyrogenius",
-          "oracle_id": "ae2c89c2-66d6-484a-a176-9ea19e00f445"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Chandra, Pyrogenius",
-          "oracle_id": "ae2c89c2-66d6-484a-a176-9ea19e00f445"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
         "ability:activated",
@@ -2439,7 +2339,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
@@ -2462,7 +2362,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2485,7 +2385,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2508,7 +2408,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2534,58 +2434,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cataclysmic Gearhulk",
-          "oracle_id": "2e4865c5-a590-4820-81ec-926014ddb8c4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cataclysmic Gearhulk",
-          "oracle_id": "2e4865c5-a590-4820-81ec-926014ddb8c4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
       "semantic_fragments": [
@@ -2608,7 +2457,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2634,7 +2483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2657,7 +2506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2680,7 +2529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2703,7 +2552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -2743,29 +2592,21 @@
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
         "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
         "playerrule::handsize at abilities[{number}].changes[{number}] [engine:no maximum hand size for this player or value]",
-        "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
-        "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
         "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 8,
-      "score": 9315,
+      "blocked_count": 10,
+      "complete_unlock_count": 6,
+      "score": 7012,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
           "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Aetherstorm Roc",
-          "oracle_id": "06f09e5a-5cfb-437f-9dd1-1682d71f4e7f",
           "remaining_blocker_count": 0
         },
         {
@@ -2777,16 +2618,6 @@
           "name": "Captured by the Consulate",
           "oracle_id": "da164485-c985-42fa-819e-42f0d33237c5",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Cataclysmic Gearhulk",
-          "oracle_id": "2e4865c5-a590-4820-81ec-926014ddb8c4",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Chandra, Pyrogenius",
-          "oracle_id": "ae2c89c2-66d6-484a-a176-9ea19e00f445",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Combustible Gearhulk",
@@ -2828,14 +2659,6 @@
         {
           "name": "Aetherborn Marauder",
           "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c"
-        },
-        {
-          "name": "Aetherstorm Roc",
-          "oracle_id": "06f09e5a-5cfb-437f-9dd1-1682d71f4e7f"
-        },
-        {
-          "name": "Chandra, Pyrogenius",
-          "oracle_id": "ae2c89c2-66d6-484a-a176-9ea19e00f445"
         },
         {
           "name": "Combustible Gearhulk",
@@ -3009,33 +2832,6 @@
         {
           "name": "Captured by the Consulate",
           "oracle_id": "da164485-c985-42fa-819e-42f0d33237c5",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Cataclysmic Gearhulk",
-          "oracle_id": "2e4865c5-a590-4820-81ec-926014ddb8c4",
           "remaining_blocker_count": 1
         }
       ],

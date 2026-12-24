@@ -342,17 +342,8 @@
       "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
       "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
@@ -2659,29 +2650,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
-          "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].intervening_if.allof.filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -2703,7 +2671,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2726,7 +2694,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.event.zonechange.objects.allof[{number}] [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -2752,7 +2720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
       "semantic_fragments": [
@@ -2782,7 +2750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
       "semantic_fragments": [
@@ -2812,7 +2780,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}] [engine:temporary exile of objects that may not be permanents]",
       "semantic_fragments": [
@@ -2840,7 +2808,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2863,7 +2831,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::union at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle of cards outside a graveyard or a hand]",
       "semantic_fragments": [
@@ -2886,7 +2854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2912,7 +2880,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -2942,7 +2910,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2965,7 +2933,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2988,7 +2956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagedby at abilities[{number}].body.instructions[{number}].players [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -3016,7 +2984,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -3043,7 +3011,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
       "semantic_fragments": [
@@ -3066,7 +3034,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3105,7 +3073,6 @@
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:renowned event observer]",
         "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
         "objectfilter::chosen at abilities[{number}].ability.changes[{number}].castspell [engine:card name chosen for a filter]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter [engine:candidate condition other than an event of this turn]",
         "objectfilter::condition at abilities[{number}].intervening_if.allof.filter [engine:candidate condition other than an event of this turn]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.anyof[{number}].left.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
@@ -3120,19 +3087,14 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
+      "blocked_count": 15,
       "complete_unlock_count": 11,
-      "score": 12621,
+      "score": 12520,
       "blocked_cards": [
         {
           "name": "Alhammarret, High Arbiter",
           "oracle_id": "c2531360-61f8-4edc-886b-408811a0639d",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
-          "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
-          "remaining_blocker_count": 2
         },
         {
           "name": "Day's Undoing",
@@ -3339,7 +3301,7 @@
         {
           "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
           "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Hixus, Prison Warden",
@@ -3375,7 +3337,7 @@
         {
           "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
           "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

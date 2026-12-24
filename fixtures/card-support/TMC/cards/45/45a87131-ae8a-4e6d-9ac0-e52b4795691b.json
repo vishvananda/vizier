@@ -6,7 +6,16 @@
     "104"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.fixed_token_owners.source_departs"
+  ],
+  "set_cases": [
+    "set.TMC.splinter-aging-champion",
+    "set.TMC.splinter-aging-champion-tapped-target",
+    "set.TMC.splinter-aging-champion-target-opponent",
+    "set.TMC.splinter-aging-champion-target-self",
+    "set.TMC.splinter-aging-champion-untapped-target"
+  ]
 }

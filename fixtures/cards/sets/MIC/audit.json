@@ -8,8 +8,8 @@
   },
   "card_count": 149,
   "status_counts": {
-    "parsed": 129,
-    "unsupported": 20
+    "parsed": 135,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -1045,19 +1045,9 @@
     {
       "name": "Stitcher Geralf",
       "oracle_id": "da394a25-79c9-4b75-9ce6-741f64ae6913",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness.objects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sungrass Prairie",
@@ -1210,87 +1200,37 @@
     {
       "name": "Visions of Dominance",
       "oracle_id": "14290772-ca17-4a55-86b2-7a638929b12d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Visions of Dread",
       "oracle_id": "0b12fee3-1ad1-4dc3-bd19-e9ccce5cb829",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Visions of Duplicity",
       "oracle_id": "ba85f0b0-b08c-4e62-a56e-b3ab7d699175",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Visions of Glory",
       "oracle_id": "ef47c447-bd7f-43c6-b4db-4a848c39820c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Visions of Ruin",
       "oracle_id": "3570001c-844f-4319-9850-ab997d62a83b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wall of Mourning",
@@ -1332,66 +1272,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "oracle face assembly refused: declaration",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 5495,
-      "blocked_cards": [
-        {
-          "name": "Visions of Dominance",
-          "oracle_id": "14290772-ca17-4a55-86b2-7a638929b12d"
-        },
-        {
-          "name": "Visions of Dread",
-          "oracle_id": "0b12fee3-1ad1-4dc3-bd19-e9ccce5cb829"
-        },
-        {
-          "name": "Visions of Duplicity",
-          "oracle_id": "ba85f0b0-b08c-4e62-a56e-b3ab7d699175"
-        },
-        {
-          "name": "Visions of Glory",
-          "oracle_id": "ef47c447-bd7f-43c6-b4db-4a848c39820c"
-        },
-        {
-          "name": "Visions of Ruin",
-          "oracle_id": "3570001c-844f-4319-9850-ab997d62a83b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Visions of Dominance",
-          "oracle_id": "14290772-ca17-4a55-86b2-7a638929b12d"
-        },
-        {
-          "name": "Visions of Dread",
-          "oracle_id": "0b12fee3-1ad1-4dc3-bd19-e9ccce5cb829"
-        },
-        {
-          "name": "Visions of Duplicity",
-          "oracle_id": "ba85f0b0-b08c-4e62-a56e-b3ab7d699175"
-        },
-        {
-          "name": "Visions of Glory",
-          "oracle_id": "ef47c447-bd7f-43c6-b4db-4a848c39820c"
-        },
-        {
-          "name": "Visions of Ruin",
-          "oracle_id": "3570001c-844f-4319-9850-ab997d62a83b"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::sacrifice at abilities[{number}].body.instructions[{number}][{number}].operation.cost [engine:a resolution sacrifice of up to a number of permanents]",
       "semantic_fragments": [
         "ability:activated",
@@ -1424,7 +1304,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:instruction after an uncommitted move]",
       "semantic_fragments": [
@@ -1452,7 +1332,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
       "semantic_fragments": [
@@ -1480,7 +1360,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}] [engine:no static damage change for this source]",
       "semantic_fragments": [
@@ -1513,7 +1393,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
       "semantic_fragments": [
@@ -1541,7 +1421,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].affected.objects.zone.filter [engine:static selector that reads a fact which its own layer changes]",
       "semantic_fragments": [
@@ -1569,7 +1449,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventdestination at abilities[{number}].body.instructions[{number}].operation.one [engine:the card of an event that is not a move into a graveyard or into exile]",
       "semantic_fragments": [
@@ -1602,35 +1482,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness.objects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Stitcher Geralf",
-          "oracle_id": "da394a25-79c9-4b75-9ce6-741f64ae6913"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Stitcher Geralf",
-          "oracle_id": "da394a25-79c9-4b75-9ce6-741f64ae6913"
-        }
-      ]
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -1658,7 +1510,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagerecipients at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.amount.countplayers [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -1691,7 +1543,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -1714,7 +1566,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination [engine:attached entry to this host]",
       "semantic_fragments": [
@@ -1737,7 +1589,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1760,7 +1612,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -1783,7 +1635,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1809,7 +1661,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1832,7 +1684,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -1855,7 +1707,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1878,7 +1730,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1901,7 +1753,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -1942,19 +1794,17 @@
         "objectfilter::not at abilities[{number}].affected.objects.zone.filter [engine:static selector that reads a fact which its own layer changes]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness.objects [engine:action on move arrivals that no receipt holds]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
-        "oracle face assembly refused: declaration",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 15,
-      "score": 16515,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9913,
       "blocked_cards": [
         {
           "name": "Aetherspouts",
@@ -2000,36 +1850,6 @@
           "name": "Riders of Gavony",
           "oracle_id": "60dabe9e-4872-4aec-9e8e-35358b3b7dd5",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stitcher Geralf",
-          "oracle_id": "da394a25-79c9-4b75-9ce6-741f64ae6913",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Visions of Dominance",
-          "oracle_id": "14290772-ca17-4a55-86b2-7a638929b12d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Visions of Dread",
-          "oracle_id": "0b12fee3-1ad1-4dc3-bd19-e9ccce5cb829",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Visions of Duplicity",
-          "oracle_id": "ba85f0b0-b08c-4e62-a56e-b3ab7d699175",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Visions of Glory",
-          "oracle_id": "ef47c447-bd7f-43c6-b4db-4a848c39820c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Visions of Ruin",
-          "oracle_id": "3570001c-844f-4319-9850-ab997d62a83b",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2068,30 +1888,6 @@
         {
           "name": "Riders of Gavony",
           "oracle_id": "60dabe9e-4872-4aec-9e8e-35358b3b7dd5"
-        },
-        {
-          "name": "Stitcher Geralf",
-          "oracle_id": "da394a25-79c9-4b75-9ce6-741f64ae6913"
-        },
-        {
-          "name": "Visions of Dominance",
-          "oracle_id": "14290772-ca17-4a55-86b2-7a638929b12d"
-        },
-        {
-          "name": "Visions of Dread",
-          "oracle_id": "0b12fee3-1ad1-4dc3-bd19-e9ccce5cb829"
-        },
-        {
-          "name": "Visions of Duplicity",
-          "oracle_id": "ba85f0b0-b08c-4e62-a56e-b3ab7d699175"
-        },
-        {
-          "name": "Visions of Glory",
-          "oracle_id": "ef47c447-bd7f-43c6-b4db-4a848c39820c"
-        },
-        {
-          "name": "Visions of Ruin",
-          "oracle_id": "3570001c-844f-4319-9850-ab997d62a83b"
         }
       ]
     },

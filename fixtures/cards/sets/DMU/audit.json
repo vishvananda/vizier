@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 232,
-    "unsupported": 39
+    "parsed": 233,
+    "unsupported": 38
   },
   "cards": [
     {
@@ -1409,31 +1409,9 @@
     {
       "name": "Quirion Beastcaller",
       "oracle_id": "d777e428-cc50-40b1-a241-41576d2575d1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Radha's Firebrand",
@@ -3303,55 +3281,6 @@
     {
       "rank": 30,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Quirion Beastcaller",
-          "oracle_id": "d777e428-cc50-40b1-a241-41576d2575d1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Quirion Beastcaller",
-          "oracle_id": "d777e428-cc50-40b1-a241-41576d2575d1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
         "ability:activated"
@@ -3373,7 +3302,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].spells.allof[{number}] [engine:set of casting players]",
       "semantic_fragments": [
@@ -3396,7 +3325,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -3419,7 +3348,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -3442,7 +3371,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -3465,7 +3394,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -3488,7 +3417,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
@@ -3511,7 +3440,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -3537,7 +3466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -3560,7 +3489,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -3586,7 +3515,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3609,7 +3538,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
       "semantic_fragments": [
@@ -3632,7 +3561,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -3655,7 +3584,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3678,7 +3607,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3701,7 +3630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -3741,7 +3670,6 @@
         "ability::spell at abilities[{number}].ability [engine:casting branch program verification]",
         "activationcostchange::additional at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-        "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
         "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:no record of a moved card as it was before the move]",
         "expr::objectproperty at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
@@ -3775,9 +3703,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 34,
+      "blocked_count": 33,
       "complete_unlock_count": 30,
-      "score": 33438,
+      "score": 33337,
       "blocked_cards": [
         {
           "name": "Anointed Peacekeeper",
@@ -3873,11 +3801,6 @@
           "name": "Protect the Negotiators",
           "oracle_id": "7ccd666a-0d56-4fe3-b16b-d035bf2ad420",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Quirion Beastcaller",
-          "oracle_id": "d777e428-cc50-40b1-a241-41576d2575d1",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Rith, Liberated Primeval",
@@ -4080,7 +4003,6 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
         "objectref::soletargetof at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:sole target of another spell]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]"
       ],
@@ -4088,19 +4010,14 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2303,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Jaya, Fiery Negotiator",
           "oracle_id": "2458aa66-5b20-4811-a4a4-8375ad0a6498",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Quirion Beastcaller",
-          "oracle_id": "d777e428-cc50-40b1-a241-41576d2575d1",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Vesuvan Duplimancy",

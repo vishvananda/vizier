@@ -7,7 +7,17 @@
     "332"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.ECL.brigid-s-command",
+    "set.ECL.brigid-s-command-copy-bear",
+    "set.ECL.brigid-s-command-copy-theirs",
+    "set.ECL.brigid-s-command-fight-own",
+    "set.ECL.brigid-s-command-pump-fight",
+    "set.ECL.brigid-s-command-pump-theirs"
+  ]
 }

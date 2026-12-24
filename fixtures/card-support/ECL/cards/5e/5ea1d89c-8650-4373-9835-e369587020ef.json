@@ -6,7 +6,18 @@
     "30"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cleave.cleaved_controller",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.ECL.pyrrhic-strike",
+    "set.ECL.pyrrhic-strike-both",
+    "set.ECL.pyrrhic-strike-creature",
+    "set.ECL.pyrrhic-strike-enchantment",
+    "set.ECL.pyrrhic-strike-one",
+    "set.ECL.pyrrhic-strike-small",
+    "set.ECL.pyrrhic-strike-three"
+  ]
 }

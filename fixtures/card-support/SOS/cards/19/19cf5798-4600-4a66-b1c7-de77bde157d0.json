@@ -6,7 +6,20 @@
     "132"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana_restriction.myr_union_keeps_unspent",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.SOS.tablet-of-discovery",
+    "set.SOS.tablet-of-discovery-creature",
+    "set.SOS.tablet-of-discovery-expired",
+    "set.SOS.tablet-of-discovery-expiredpartner",
+    "set.SOS.tablet-of-discovery-instant",
+    "set.SOS.tablet-of-discovery-land",
+    "set.SOS.tablet-of-discovery-mana",
+    "set.SOS.tablet-of-discovery-one",
+    "set.SOS.tablet-of-discovery-sorcery"
+  ]
 }

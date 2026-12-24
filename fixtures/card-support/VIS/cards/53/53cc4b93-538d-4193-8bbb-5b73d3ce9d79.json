@@ -6,7 +6,18 @@
     "104"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_cost_rejects_unpayable_attack",
+    "foundation.turn.cumulative_upkeep_generic_mana"
+  ],
+  "set_cases": [
+    "set.VIS.elephant-grass",
+    "set.VIS.elephant-grass-black",
+    "set.VIS.elephant-grass-nonblack",
+    "set.VIS.elephant-grass-one",
+    "set.VIS.elephant-grass-short",
+    "set.VIS.elephant-grass-unpaid",
+    "set.VIS.elephant-grass-walker"
+  ]
 }

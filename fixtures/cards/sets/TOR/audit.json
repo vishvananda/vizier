@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 129,
-    "unsupported": 14
+    "parsed": 131,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -148,36 +148,16 @@
     {
       "name": "Carrion Rats",
       "oracle_id": "1aa6b31b-cd30-4741-abc6-2ef72e445630",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Carrion Wurm",
       "oracle_id": "ed0cf504-c365-4486-92bc-c329b83b99d0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Centaur Chieftain",
@@ -524,7 +504,7 @@
       "name": "Gurzigost",
       "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -539,15 +519,6 @@
             "ProposalKind::Damage"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1241,46 +1212,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2295,
-      "blocked_cards": [
-        {
-          "name": "Carrion Rats",
-          "oracle_id": "1aa6b31b-cd30-4741-abc6-2ef72e445630"
-        },
-        {
-          "name": "Carrion Wurm",
-          "oracle_id": "ed0cf504-c365-4486-92bc-c329b83b99d0"
-        },
-        {
-          "name": "Gurzigost",
-          "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Carrion Rats",
-          "oracle_id": "1aa6b31b-cd30-4741-abc6-2ef72e445630"
-        },
-        {
-          "name": "Carrion Wurm",
-          "oracle_id": "ed0cf504-c365-4486-92bc-c329b83b99d0"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::ownershand at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
       "semantic_fragments": [
         "ability:activated",
@@ -1312,7 +1243,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1340,7 +1271,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of one quality or of a chosen ability]",
       "semantic_fragments": [
@@ -1368,7 +1299,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1399,7 +1330,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -1427,7 +1358,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -1455,7 +1386,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -1484,6 +1415,39 @@
         {
           "name": "Plagiarize",
           "oracle_id": "ba4f9450-d468-4686-9f48-00fa08c6ac52"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Gurzigost",
+          "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Gurzigost",
+          "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4"
         }
       ]
     },
@@ -1666,34 +1630,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gurzigost",
-          "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1710,25 +1646,14 @@
         "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
         "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
-        "replacementevent::measured at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement that reads the pending amount]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "replacementevent::measured at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement that reads the pending amount]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 8,
-      "score": 9109,
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6808,
       "blocked_cards": [
-        {
-          "name": "Carrion Rats",
-          "oracle_id": "1aa6b31b-cd30-4741-abc6-2ef72e445630",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Carrion Wurm",
-          "oracle_id": "ed0cf504-c365-4486-92bc-c329b83b99d0",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Cephalid Snitch",
           "oracle_id": "15093579-8258-41d2-9738-aaa7e3824c40",
@@ -1755,11 +1680,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Gurzigost",
-          "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Laquatus's Champion",
           "oracle_id": "693ddb18-00d2-4784-90a0-701a64195034",
           "remaining_blocker_count": 0
@@ -1776,14 +1696,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Carrion Rats",
-          "oracle_id": "1aa6b31b-cd30-4741-abc6-2ef72e445630"
-        },
-        {
-          "name": "Carrion Wurm",
-          "oracle_id": "ed0cf504-c365-4486-92bc-c329b83b99d0"
-        },
         {
           "name": "Cephalid Snitch",
           "oracle_id": "15093579-8258-41d2-9738-aaa7e3824c40"
@@ -1887,6 +1799,37 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Gurzigost",
+          "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Gurzigost",
+          "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
         "action:draw"
       ],
       "ability_clauses": [
@@ -1913,32 +1856,6 @@
           "oracle_id": "ba4f9450-d468-4686-9f48-00fa08c6ac52"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Gurzigost",
-          "oracle_id": "835733a2-3738-4fc0-97d5-33156b711ba4",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 6,

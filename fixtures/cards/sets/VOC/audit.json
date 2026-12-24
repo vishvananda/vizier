@@ -857,21 +857,16 @@
       "name": "Predators' Hour",
       "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "D",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "duration::whileexiled at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "D"
         }
       ]
     },
@@ -1371,39 +1366,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "duration::whileexiled at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Predators' Hour",
-          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Predators' Hour",
-          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
         "ability:activated"
@@ -1430,7 +1392,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -1458,7 +1420,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.left.countobjects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1486,7 +1448,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -1514,7 +1476,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -1542,7 +1504,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -1570,7 +1532,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -1601,7 +1563,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].then[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:delayed trigger of an event card with this body]",
       "semantic_fragments": [
@@ -1632,7 +1594,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
       "semantic_fragments": [
@@ -1665,7 +1627,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -1689,6 +1651,34 @@
         {
           "name": "Strefan, Maurer Progenitor",
           "oracle_id": "3cc745d2-5021-43ff-ace8-35011011e62a"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "D",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Predators' Hour",
+          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Predators' Hour",
+          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
         }
       ]
     },
@@ -2058,6 +2048,7 @@
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::changespell at abilities[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:a payment that moves these objects]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
         "playerset::intersection at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
         "program at abilities[{number}].ability [engine:nested decision]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
@@ -2065,10 +2056,10 @@
         "zonescope::players at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 15,
-      "score": 16520,
+      "provisional_route": "D",
+      "blocked_count": 16,
+      "complete_unlock_count": 16,
+      "score": 17621,
       "blocked_cards": [
         {
           "name": "Arcane Denial",
@@ -2118,6 +2109,11 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Predators' Hour",
+          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a",
           "remaining_blocker_count": 0
         },
         {
@@ -2186,6 +2182,10 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        },
+        {
+          "name": "Predators' Hour",
+          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
         },
         {
           "name": "Shadowgrange Archfiend",
@@ -2303,37 +2303,6 @@
     },
     {
       "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "duration::whileexiled at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Predators' Hour",
-          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Predators' Hour",
-          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
-        }
-      ]
-    },
-    {
-      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

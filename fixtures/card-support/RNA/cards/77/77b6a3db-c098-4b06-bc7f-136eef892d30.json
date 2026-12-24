@@ -6,7 +6,17 @@
     "68"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.RNA.clear-the-stage",
+    "set.RNA.clear-the-stage-decline",
+    "set.RNA.clear-the-stage-kind",
+    "set.RNA.clear-the-stage-many",
+    "set.RNA.clear-the-stage-their",
+    "set.RNA.clear-the-stage-three"
+  ]
 }

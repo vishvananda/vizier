@@ -7,7 +7,18 @@
     "90"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.MOC.elenda-and-azor",
+    "set.MOC.elenda-and-azor-attack-declined",
+    "set.MOC.elenda-and-azor-blocked",
+    "set.MOC.elenda-and-azor-life-declined",
+    "set.MOC.elenda-and-azor-unblocked",
+    "set.MOC.elenda-and-azor-ward-declined",
+    "set.MOC.elenda-and-azor-ward-paid"
+  ]
 }

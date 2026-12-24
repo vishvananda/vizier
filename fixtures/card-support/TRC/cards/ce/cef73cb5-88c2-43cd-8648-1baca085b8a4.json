@@ -7,7 +7,15 @@
     "207"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.TRC.commander-william-riker",
+    "set.TRC.commander-william-riker-opponent",
+    "set.TRC.commander-william-riker-self-target",
+    "set.TRC.commander-william-riker-vigilance"
+  ]
 }

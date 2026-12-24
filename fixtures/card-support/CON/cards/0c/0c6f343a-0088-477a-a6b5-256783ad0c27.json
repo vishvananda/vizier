@@ -6,7 +6,15 @@
     "41"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.created.tapped_trigger_once_each_turn"
+  ],
+  "set_cases": [
+    "set.CON.corrupted-roots",
+    "set.CON.corrupted-roots-forest",
+    "set.CON.corrupted-roots-mountain",
+    "set.CON.corrupted-roots-other"
+  ]
 }

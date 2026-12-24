@@ -6,7 +6,22 @@
     "42"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.ALL.viscerid-drone",
+    "set.ALL.viscerid-drone-artifact",
+    "set.ALL.viscerid-drone-artifact-ok",
+    "set.ALL.viscerid-drone-creature",
+    "set.ALL.viscerid-drone-creature-ok",
+    "set.ALL.viscerid-drone-land",
+    "set.ALL.viscerid-drone-land-ok",
+    "set.ALL.viscerid-drone-nonsnow",
+    "set.ALL.viscerid-drone-nonsnow-ok",
+    "set.ALL.viscerid-drone-snow-other",
+    "set.ALL.viscerid-drone-snow-other-ok"
+  ]
 }

@@ -7,7 +7,18 @@
     "363"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.land_remains",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.MID.primal-adversary",
+    "set.MID.primal-adversary-none",
+    "set.MID.primal-adversary-once",
+    "set.MID.primal-adversary-own-land",
+    "set.MID.primal-adversary-theirs",
+    "set.MID.primal-adversary-trample",
+    "set.MID.primal-adversary-two-targets"
+  ]
 }

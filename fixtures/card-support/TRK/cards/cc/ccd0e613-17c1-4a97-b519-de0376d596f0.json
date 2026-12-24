@@ -6,7 +6,16 @@
     "260"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.targeted-spell-copy.twincast-opponents-spell"
+  ],
+  "set_cases": [
+    "set.TRK.combadge",
+    "set.TRK.combadge-lure",
+    "set.TRK.combadge-same-creature",
+    "set.TRK.combadge-theirs",
+    "set.TRK.combadge-unblockable"
+  ]
 }

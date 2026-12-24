@@ -8,8 +8,8 @@
   },
   "card_count": 167,
   "status_counts": {
-    "parsed": 145,
-    "unsupported": 22
+    "parsed": 146,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -702,19 +702,9 @@
     {
       "name": "Heart of Bogardan",
       "oracle_id": "1e1d8c64-4cea-4c2c-8933-be19d13bf07c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Heat Stroke",
@@ -1993,34 +1983,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Heart of Bogardan",
-          "oracle_id": "1e1d8c64-4cea-4c2c-8933-be19d13bf07c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Heart of Bogardan",
-          "oracle_id": "1e1d8c64-4cea-4c2c-8933-be19d13bf07c"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -2042,7 +2004,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
       "semantic_fragments": [
@@ -2070,7 +2032,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldproducemanaof at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:mana that an object could produce]",
       "semantic_fragments": [
@@ -2093,7 +2055,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2116,7 +2078,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -2146,7 +2108,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no created replacement of damage with this change]",
       "semantic_fragments": [
@@ -2176,7 +2138,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payanyamount at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no amount of mana chosen by this payer during a resolution]",
       "semantic_fragments": [
@@ -2199,7 +2161,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -2249,14 +2211,13 @@
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
         "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-        "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
-        "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]"
+        "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 12,
-      "score": 13315,
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12214,
       "blocked_cards": [
         {
           "name": "Agonizing Memories",
@@ -2286,11 +2247,6 @@
         {
           "name": "Gaea's Blessing",
           "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Heart of Bogardan",
-          "oracle_id": "1e1d8c64-4cea-4c2c-8933-be19d13bf07c",
           "remaining_blocker_count": 0
         },
         {
@@ -2348,10 +2304,6 @@
         {
           "name": "Gaea's Blessing",
           "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
-        },
-        {
-          "name": "Heart of Bogardan",
-          "oracle_id": "1e1d8c64-4cea-4c2c-8933-be19d13bf07c"
         },
         {
           "name": "Heat Stroke",

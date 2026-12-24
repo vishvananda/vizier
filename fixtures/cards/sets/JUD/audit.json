@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 127,
-    "unsupported": 16
+    "parsed": 128,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1156,19 +1156,9 @@
     {
       "name": "Web of Inertia",
       "oracle_id": "a96d24f1-7670-4cb2-9971-5dd1b4c67957",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wonder",
@@ -1535,34 +1525,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Web of Inertia",
-          "oracle_id": "a96d24f1-7670-4cb2-9971-5dd1b4c67957"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Web of Inertia",
-          "oracle_id": "a96d24f1-7670-4cb2-9971-5dd1b4c67957"
-        }
-      ]
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
         "ability:activated"
@@ -1589,7 +1551,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldbeenchantedby at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:which auras could enchant an object]",
       "semantic_fragments": [
@@ -1612,7 +1574,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -1635,7 +1597,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -1665,7 +1627,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -1688,7 +1650,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
       "semantic_fragments": [
@@ -1730,14 +1692,13 @@
         "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
-        "program at abilities[{number}].body.instructions[{number}].operation.then [engine:decision within a sequence]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "program at abilities[{number}].body.instructions[{number}].operation.then [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 13,
-      "score": 14314,
+      "blocked_count": 12,
+      "complete_unlock_count": 12,
+      "score": 13213,
       "blocked_cards": [
         {
           "name": "Battlefield Scrounger",
@@ -1798,11 +1759,6 @@
           "name": "Telekinetic Bonds",
           "oracle_id": "708a76cc-d4ab-4dfd-98dd-815f5bc99364",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Web of Inertia",
-          "oracle_id": "a96d24f1-7670-4cb2-9971-5dd1b4c67957",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1853,10 +1809,6 @@
         {
           "name": "Telekinetic Bonds",
           "oracle_id": "708a76cc-d4ab-4dfd-98dd-815f5bc99364"
-        },
-        {
-          "name": "Web of Inertia",
-          "oracle_id": "a96d24f1-7670-4cb2-9971-5dd1b4c67957"
         }
       ]
     },

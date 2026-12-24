@@ -6,7 +6,16 @@
     "83"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.convoke_buyback",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.EXO.flowstone-flood",
+    "set.EXO.flowstone-flood-creature",
+    "set.EXO.flowstone-flood-creature-partner",
+    "set.EXO.flowstone-flood-empty-hand",
+    "set.EXO.flowstone-flood-empty-hand-partner"
+  ]
 }

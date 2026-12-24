@@ -6,7 +6,14 @@
     "218"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.LRW.hunt-down",
+    "set.LRW.hunt-down-lure",
+    "set.LRW.hunt-down-none",
+    "set.LRW.hunt-down-other"
+  ]
 }

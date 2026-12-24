@@ -6,7 +6,15 @@
     "77"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.GPT.skarrgan-firebird",
+    "set.GPT.skarrgan-firebird-return",
+    "set.GPT.skarrgan-firebird-selfdamage",
+    "set.GPT.skarrgan-firebird-unhurt"
+  ]
 }

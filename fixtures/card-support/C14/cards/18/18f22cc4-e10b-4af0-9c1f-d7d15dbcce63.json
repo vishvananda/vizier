@@ -6,7 +6,15 @@
     "25"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.targeted-spell-copy.twincast-opponents-spell"
+  ],
+  "set_cases": [
+    "set.EMA.malicious-affliction",
+    "set.EMA.malicious-affliction-black",
+    "set.EMA.malicious-affliction-declined",
+    "set.EMA.malicious-affliction-no-death"
+  ]
 }

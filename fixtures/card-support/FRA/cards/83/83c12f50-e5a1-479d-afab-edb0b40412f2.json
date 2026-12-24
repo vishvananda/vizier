@@ -6,7 +6,17 @@
     "129"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_event.scry_from_ability",
+    "foundation.turn_history.surveilled"
+  ],
+  "set_cases": [
+    "set.FRA.desperate-futurescribe",
+    "set.FRA.desperate-futurescribe-legal",
+    "set.FRA.desperate-futurescribe-scried",
+    "set.FRA.desperate-futurescribe-self",
+    "set.FRA.desperate-futurescribe-surveilled",
+    "set.FRA.desperate-futurescribe-theirs"
+  ]
 }

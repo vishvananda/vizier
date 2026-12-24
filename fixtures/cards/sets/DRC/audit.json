@@ -8,8 +8,8 @@
   },
   "card_count": 163,
   "status_counts": {
-    "parsed": 150,
-    "unsupported": 13
+    "parsed": 152,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -576,19 +576,9 @@
     {
       "name": "God-Pharaoh's Gift",
       "oracle_id": "9f2d2fda-f098-4375-8fe9-63f929e3928c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Grave Titan",
@@ -702,19 +692,9 @@
     {
       "name": "Lost Monarch of Ifnir",
       "oracle_id": "626a979f-bed7-4cb1-9ab7-c3f2bbe37781",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].intervening_if.condition.left [engine:record of this event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Loyal Apprentice",
@@ -1353,34 +1333,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.condition.left [engine:record of this event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Lost Monarch of Ifnir",
-          "oracle_id": "626a979f-bed7-4cb1-9ab7-c3f2bbe37781"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lost Monarch of Ifnir",
-          "oracle_id": "626a979f-bed7-4cb1-9ab7-c3f2bbe37781"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}].condition [engine:no conditional entry change but counters or tapping]",
       "semantic_fragments": [
         "ability:activated",
@@ -1411,7 +1363,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::discarded at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}] [engine:receipt of a discarded card]",
       "semantic_fragments": [
@@ -1444,7 +1396,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -1472,7 +1424,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:copying the counters of other than one object]",
       "semantic_fragments": [
@@ -1500,7 +1452,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1528,7 +1480,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment inside another payment decision]",
       "semantic_fragments": [
@@ -1556,7 +1508,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:staged reflexive trigger]",
       "semantic_fragments": [
@@ -1584,7 +1536,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -1612,7 +1564,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
       "semantic_fragments": [
@@ -1638,34 +1590,6 @@
           "oracle_id": "00037840-6089-42ec-8c5c-281f9f474504"
         }
       ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "God-Pharaoh's Gift",
-          "oracle_id": "9f2d2fda-f098-4375-8fe9-63f929e3928c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "God-Pharaoh's Gift",
-          "oracle_id": "9f2d2fda-f098-4375-8fe9-63f929e3928c"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -1677,21 +1601,19 @@
       "ability_clauses": [
         "expr::countobjects at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed amass count after another instruction]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
-        "expr::eventhistory at abilities[{number}].intervening_if.condition.left [engine:record of this event]",
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:copying the counters of other than one object]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment inside another payment decision]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:staged reflexive trigger]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
-        "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 11,
-      "score": 12111,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9909,
       "blocked_cards": [
         {
           "name": "Aetheric Amplifier",
@@ -1719,18 +1641,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "God-Pharaoh's Gift",
-          "oracle_id": "9f2d2fda-f098-4375-8fe9-63f929e3928c",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Lazotep Chancellor",
           "oracle_id": "c3e67b8f-1c91-4a2f-b924-35bbaff4bab9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lost Monarch of Ifnir",
-          "oracle_id": "626a979f-bed7-4cb1-9ab7-c3f2bbe37781",
           "remaining_blocker_count": 0
         },
         {
@@ -1771,16 +1683,8 @@
           "oracle_id": "fedb1947-9fa5-4655-8d02-b370fa63dd16"
         },
         {
-          "name": "God-Pharaoh's Gift",
-          "oracle_id": "9f2d2fda-f098-4375-8fe9-63f929e3928c"
-        },
-        {
           "name": "Lazotep Chancellor",
           "oracle_id": "c3e67b8f-1c91-4a2f-b924-35bbaff4bab9"
-        },
-        {
-          "name": "Lost Monarch of Ifnir",
-          "oracle_id": "626a979f-bed7-4cb1-9ab7-c3f2bbe37781"
         },
         {
           "name": "Nissa, Worldsoul Speaker",

@@ -8,8 +8,8 @@
   },
   "card_count": 265,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 19
+    "parsed": 247,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -320,15 +320,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.events[{number}].others [engine:trigger subscription that tests its subject with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
@@ -1969,19 +1960,9 @@
     {
       "name": "Urza's Tome",
       "oracle_id": "4734b73e-104c-4b25-ab52-0145f361c9d1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Valduk, Keeper of the Flame",
@@ -2312,6 +2293,34 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Corrosive Ooze",
+          "oracle_id": "416cca4a-b1b2-49d5-9cac-ec347056bdb0"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Corrosive Ooze",
+          "oracle_id": "416cca4a-b1b2-49d5-9cac-ec347056bdb0"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
       "semantic_fragments": [
         "ability:activated"
@@ -2338,7 +2347,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card after other effects]",
       "semantic_fragments": [
@@ -2369,7 +2378,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
       "semantic_fragments": [
@@ -2402,7 +2411,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -2433,7 +2442,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
       "semantic_fragments": [
@@ -2461,7 +2470,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -2489,7 +2498,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -2522,7 +2531,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -2550,81 +2559,7 @@
       ]
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Urza's Tome",
-          "oracle_id": "4734b73e-104c-4b25-ab52-0145f361c9d1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Urza's Tome",
-          "oracle_id": "4734b73e-104c-4b25-ab52-0145f361c9d1"
-        }
-      ]
-    },
-    {
       "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}].others [engine:trigger subscription that tests its subject with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Corrosive Ooze",
-          "oracle_id": "416cca4a-b1b2-49d5-9cac-ec347056bdb0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Corrosive Ooze",
-          "oracle_id": "416cca4a-b1b2-49d5-9cac-ec347056bdb0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::chosen at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object chosen by a linked ability]",
       "semantic_fragments": [
@@ -2647,7 +2582,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
       "semantic_fragments": [
@@ -2670,7 +2605,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2693,7 +2628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2716,7 +2651,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2739,7 +2674,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
       "semantic_fragments": [
@@ -2762,7 +2697,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2800,7 +2735,6 @@
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
         "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of a computed amount]",
         "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-        "objectfilter::allof at abilities[{number}].event.events[{number}].others [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
         "objectref::chosen at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object chosen by a linked ability]",
         "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
@@ -2811,14 +2745,13 @@
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
         "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
-        "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
-        "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 13,
-      "score": 14418,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13316,
       "blocked_cards": [
         {
           "name": "Corrosive Ooze",
@@ -2884,11 +2817,6 @@
           "name": "Teferi, Hero of Dominaria",
           "oracle_id": "f2f165b6-ef0a-42ad-9352-ba68be8248b0",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Urza's Tome",
-          "oracle_id": "4734b73e-104c-4b25-ab52-0145f361c9d1",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2939,10 +2867,6 @@
         {
           "name": "Teferi, Hero of Dominaria",
           "oracle_id": "f2f165b6-ef0a-42ad-9352-ba68be8248b0"
-        },
-        {
-          "name": "Urza's Tome",
-          "oracle_id": "4734b73e-104c-4b25-ab52-0145f361c9d1"
         }
       ]
     },

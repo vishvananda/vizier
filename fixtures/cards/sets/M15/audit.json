@@ -8,8 +8,8 @@
   },
   "card_count": 269,
   "status_counts": {
-    "parsed": 256,
-    "unsupported": 13
+    "parsed": 258,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1442,22 +1442,9 @@
     {
       "name": "Rotfeaster Maggot",
       "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Rummaging Goblin",
@@ -1603,19 +1590,9 @@
     {
       "name": "Siege Dragon",
       "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::not at abilities[{number}].intervening_if [engine:negated test that can have no object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Siege Wurm",
@@ -2162,34 +2139,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::not at abilities[{number}].intervening_if [engine:negated test that can have no object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Siege Dragon",
-          "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Siege Dragon",
-          "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]",
       "semantic_fragments": [
         "ability:activated",
@@ -2221,7 +2170,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
       "semantic_fragments": [
@@ -2249,38 +2198,7 @@
       ]
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rotfeaster Maggot",
-          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rotfeaster Maggot",
-          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]",
       "semantic_fragments": [
@@ -2311,7 +2229,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2342,7 +2260,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -2377,7 +2295,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
       "semantic_fragments": [
@@ -2400,7 +2318,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
       "semantic_fragments": [
@@ -2423,7 +2341,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -2446,7 +2364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
       "semantic_fragments": [
@@ -2469,7 +2387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
       "semantic_fragments": [
@@ -2492,7 +2410,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]",
       "semantic_fragments": [
@@ -2525,7 +2443,6 @@
         "ability::protectionexcept at abilities[{number}].ability.changes[{number}].grantability [engine:protection that keeps attachments]",
         "ability::replacement at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem combat trigger]",
-        "condition::not at abilities[{number}].intervening_if [engine:negated test that can have no object]",
         "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
         "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
@@ -2536,9 +2453,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8811,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7710,
       "blocked_cards": [
         {
           "name": "Aetherspouts",
@@ -2563,11 +2480,6 @@
         {
           "name": "Master of Predicaments",
           "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Siege Dragon",
-          "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2",
           "remaining_blocker_count": 0
         },
         {
@@ -2603,10 +2515,6 @@
           "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8"
         },
         {
-          "name": "Siege Dragon",
-          "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2"
-        },
-        {
           "name": "Spectra Ward",
           "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7"
         },
@@ -2618,46 +2526,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
-        "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Cone of Flame",
-          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rotfeaster Maggot",
-          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cone of Flame",
-          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695"
-        },
-        {
-          "name": "Rotfeaster Maggot",
-          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -2687,7 +2555,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -2718,7 +2586,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -2747,6 +2615,36 @@
         {
           "name": "Avacyn, Guardian Angel",
           "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Cone of Flame",
+          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Cone of Flame",
+          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695"
         }
       ]
     }

@@ -6,7 +6,15 @@
     "31"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.rule_changes.timed_block_capacity_admits_two"
+  ],
+  "set_cases": [
+    "set.ODY.luminous-guardian",
+    "set.ODY.luminous-guardian-none",
+    "set.ODY.luminous-guardian-three",
+    "set.ODY.luminous-guardian-two"
+  ]
 }

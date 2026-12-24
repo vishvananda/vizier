@@ -6,7 +6,15 @@
     "1048"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.CMM.matter-reshaper",
+    "set.CMM.matter-reshaper-decline",
+    "set.CMM.matter-reshaper-four",
+    "set.CMM.matter-reshaper-instant"
+  ]
 }

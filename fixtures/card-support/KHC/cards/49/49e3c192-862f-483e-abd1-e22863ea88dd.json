@@ -6,7 +6,13 @@
     "8"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.each_player_shuffles_hand_graveyard_then_draws",
+    "foundation.sequences.hand_size_before_draw"
+  ],
+  "set_cases": [
+    "set.KHC.tales-of-the-ancestors",
+    "set.KHC.tales-of-the-ancestors-foretold"
+  ]
 }

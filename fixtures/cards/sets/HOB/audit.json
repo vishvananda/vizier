@@ -8,8 +8,8 @@
   },
   "card_count": 193,
   "status_counts": {
-    "parsed": 170,
-    "unsupported": 23
+    "parsed": 171,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -527,21 +527,16 @@
       "name": "Gandalf, Goblins' Bane // Flameshape",
       "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "duration::whileanyexiled at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -1206,28 +1201,9 @@
     {
       "name": "Riddles in the Dark",
       "oracle_id": "78bed291-0ec7-466f-bc7a-9dae7d0b56ae",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation[{number}].objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::separatepiles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Roads Go Ever, Ever On",
@@ -1744,39 +1720,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "duration::whileanyexiled at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Gandalf, Goblins' Bane // Flameshape",
-          "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Gandalf, Goblins' Bane // Flameshape",
-          "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
       "semantic_fragments": [
         "ability:activated"
@@ -1803,7 +1746,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::excessdamage at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.amount [engine:computed amass count after another instruction]",
       "semantic_fragments": [
@@ -1836,7 +1779,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed amass count after another instruction]",
       "semantic_fragments": [
@@ -1864,7 +1807,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].amount [engine:no operand for the one matching card of an earlier instruction]",
       "semantic_fragments": [
@@ -1892,7 +1835,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
       "semantic_fragments": [
@@ -1920,7 +1863,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
       "semantic_fragments": [
@@ -1948,7 +1891,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].cost.parts[{number}].allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1976,7 +1919,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2004,7 +1947,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.attachments [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2037,7 +1980,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -2068,7 +2011,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger beside several targets]",
       "semantic_fragments": [
@@ -2099,7 +2042,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
@@ -2127,7 +2070,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -2151,6 +2094,34 @@
         {
           "name": "Inside Information",
           "oracle_id": "66961bcb-f588-47a7-b3f3-12f4ac674477"
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Gandalf, Goblins' Bane // Flameshape",
+          "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Gandalf, Goblins' Bane // Flameshape",
+          "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65"
         }
       ]
     },
@@ -2415,29 +2386,6 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation[{number}].objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Riddles in the Dark",
-          "oracle_id": "78bed291-0ec7-466f-bc7a-9dae7d0b56ae"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
         "ability:activated",
@@ -2462,7 +2410,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
       "semantic_fragments": [
@@ -2485,30 +2433,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::separatepiles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Riddles in the Dark",
-          "oracle_id": "78bed291-0ec7-466f-bc7a-9dae7d0b56ae"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2561,18 +2486,17 @@
         "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation [engine:set read after an instruction of the same resolution]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation[{number}].objects [engine:selection that no choice of this program records]",
         "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
-        "operation::separatepiles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
         "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
         "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 18,
       "complete_unlock_count": 16,
-      "score": 17824,
+      "score": 17823,
       "blocked_cards": [
         {
           "name": "Azog, Moria's Ruin",
@@ -2592,6 +2516,11 @@
         {
           "name": "Dwalin, Weaponmaster",
           "oracle_id": "cee583b7-7cc3-40ea-a227-b760839ec291",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Gandalf, Goblins' Bane // Flameshape",
+          "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65",
           "remaining_blocker_count": 0
         },
         {
@@ -2640,11 +2569,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Riddles in the Dark",
-          "oracle_id": "78bed291-0ec7-466f-bc7a-9dae7d0b56ae",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Sting, Bilbo's Sword",
           "oracle_id": "9779f32c-b1a2-42a3-8e78-14c28c3ad254",
           "remaining_blocker_count": 0
@@ -2683,6 +2607,10 @@
           "oracle_id": "cee583b7-7cc3-40ea-a227-b760839ec291"
         },
         {
+          "name": "Gandalf, Goblins' Bane // Flameshape",
+          "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65"
+        },
+        {
           "name": "Glamdring, Foe-hammer // Gleam of Death",
           "oracle_id": "2802069f-201e-43a7-b5d3-43a95951a2ec"
         },
@@ -2713,10 +2641,6 @@
         {
           "name": "Part in Friendship",
           "oracle_id": "e1a9c467-2d64-4e11-adf3-7333c923b187"
-        },
-        {
-          "name": "Riddles in the Dark",
-          "oracle_id": "78bed291-0ec7-466f-bc7a-9dae7d0b56ae"
         },
         {
           "name": "Sting, Bilbo's Sword",
@@ -2777,43 +2701,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "duration::whileanyexiled at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Gandalf, Goblins' Bane // Flameshape",
-          "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Thranduil's Decree",
-          "oracle_id": "d7cba934-02ad-4677-bb4d-50808b01b4f9",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Gandalf, Goblins' Bane // Flameshape",
-          "oracle_id": "f48f2a9b-4ba5-4984-8180-3950889bba65"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -2842,7 +2729,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -2870,6 +2757,32 @@
           "oracle_id": "94917b80-ac32-45ab-b4ee-157ade024bcd"
         }
       ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Thranduil's Decree",
+          "oracle_id": "d7cba934-02ad-4677-bb4d-50808b01b4f9",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     },
     {
       "rank": 6,

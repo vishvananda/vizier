@@ -6,7 +6,21 @@
     "21"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.PLC.voidstone-gargoyle",
+    "set.PLC.voidstone-gargoyle-ability",
+    "set.PLC.voidstone-gargoyle-ability-locked",
+    "set.PLC.voidstone-gargoyle-cast-locked",
+    "set.PLC.voidstone-gargoyle-flying",
+    "set.PLC.voidstone-gargoyle-land",
+    "set.PLC.voidstone-gargoyle-noblock",
+    "set.PLC.voidstone-gargoyle-nonland",
+    "set.PLC.voidstone-gargoyle-own-free",
+    "set.PLC.voidstone-gargoyle-own-locked"
+  ]
 }

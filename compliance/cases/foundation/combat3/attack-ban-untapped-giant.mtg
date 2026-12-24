@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.combat3.attack_ban_untapped_giant";
+case = "An untapped creature of the named power keeps Goblin Mutant from attacking its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "540e1371-baa9-412f-a17a-22ea833ea3e8" as $mutant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$mutant] at B;
+}

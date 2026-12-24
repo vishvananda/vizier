@@ -6,7 +6,16 @@
     "111"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.ability_kinds.conditional_flash_on_opponent_turn",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.TLE.scarring-memories",
+    "set.TLE.scarring-memories-first",
+    "set.TLE.scarring-memories-flash",
+    "set.TLE.scarring-memories-nonlegend",
+    "set.TLE.scarring-memories-self"
+  ]
 }

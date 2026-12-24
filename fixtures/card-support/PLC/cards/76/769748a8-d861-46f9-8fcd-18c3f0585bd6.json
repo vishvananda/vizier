@@ -6,7 +6,21 @@
     "110"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.PLC.torchling",
+    "set.PLC.torchling-down",
+    "set.PLC.torchling-noblock",
+    "set.PLC.torchling-other",
+    "set.PLC.torchling-retarget",
+    "set.PLC.torchling-self",
+    "set.PLC.torchling-two",
+    "set.PLC.torchling-two-one",
+    "set.PLC.torchling-untap",
+    "set.PLC.torchling-up"
+  ]
 }

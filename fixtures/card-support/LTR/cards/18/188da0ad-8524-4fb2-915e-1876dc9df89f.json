@@ -9,7 +9,16 @@
     "807"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.scenario_faults2.counted_tokens_doubled"
+  ],
+  "set_cases": [
+    "set.LTR.peregrin-took",
+    "set.LTR.peregrin-took-other",
+    "set.LTR.peregrin-took-three",
+    "set.LTR.peregrin-took-tokens",
+    "set.LTR.peregrin-took-two"
+  ]
 }

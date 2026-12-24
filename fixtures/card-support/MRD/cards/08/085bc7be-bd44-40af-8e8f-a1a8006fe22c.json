@@ -6,7 +6,14 @@
     "30"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.next_spell.granted_affinity"
+  ],
+  "set_cases": [
+    "set.MRD.assert-authority",
+    "set.MRD.assert-authority-short",
+    "set.MRD.assert-authority-uncounterable"
+  ]
 }

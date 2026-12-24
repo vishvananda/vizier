@@ -8,8 +8,8 @@
   },
   "card_count": 531,
   "status_counts": {
-    "parsed": 448,
-    "unsupported": 83
+    "parsed": 451,
+    "unsupported": 80
   },
   "cards": [
     {
@@ -500,36 +500,9 @@
     {
       "name": "Bladegriff Prototype",
       "oracle_id": "9fff90b6-98ef-4f78-b08d-7e46dfc03403",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Blasphemous Act",
@@ -2305,31 +2278,9 @@
     {
       "name": "Lathiel, the Bounteous Dawn",
       "oracle_id": "d3c56fc4-3611-41b1-952e-4c5311b1510b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Liesa, Shroud of Dusk",
@@ -2695,36 +2646,9 @@
     {
       "name": "Monstrous Onslaught",
       "oracle_id": "52be3da7-1e55-44c4-88bc-fb578a635ec0",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Moss Diamond",
@@ -6551,36 +6475,6 @@
     {
       "rank": 52,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Lathiel, the Bounteous Dawn",
-          "oracle_id": "d3c56fc4-3611-41b1-952e-4c5311b1510b"
-        },
-        {
-          "name": "Monstrous Onslaught",
-          "oracle_id": "52be3da7-1e55-44c4-88bc-fb578a635ec0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 53,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
         "ability:activated"
@@ -6606,7 +6500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -6636,7 +6530,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::commanderdeckrule at abilities[{number}] [engine:color chosen before the game begins]",
       "semantic_fragments": [
@@ -6659,7 +6553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::exilessearchedcards at abilities[{number}] [engine:searched cards exiled for another player]",
       "semantic_fragments": [
@@ -6687,7 +6581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:a bound on the x of an activation]",
       "semantic_fragments": [
@@ -6710,7 +6604,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosencolor at abilities[{number}].changes[{number}] [engine:chosen color that no choice of this face records]",
       "semantic_fragments": [
@@ -6733,7 +6627,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]",
       "semantic_fragments": [
@@ -6760,7 +6654,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.recipients.players.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
@@ -6783,7 +6677,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -6806,7 +6700,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].body.instructions[{number}].condition.anyof[{number}] [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -6829,7 +6723,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerin at abilities[{number}].body.instructions[{number}].operation.players.matching.not [engine:test that a player is in a set]",
       "semantic_fragments": [
@@ -6852,7 +6746,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:a movement count that x or the payer fixes]",
       "semantic_fragments": [
@@ -6875,7 +6769,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
       "semantic_fragments": [
@@ -6898,7 +6792,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 65,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::unattach at abilities[{number}].cost.parts[{number}] [engine:an unattach cost part]",
       "semantic_fragments": [
@@ -6921,7 +6815,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 66,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -6947,7 +6841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 67,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
       "semantic_fragments": [
@@ -6970,7 +6864,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
+      "rank": 68,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::zonechange at abilities[{number}].event.events[{number}].zonechange [engine:a move between these zones at observation]",
       "semantic_fragments": [
@@ -6993,7 +6887,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 70,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -7016,7 +6910,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -7039,7 +6933,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 71,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -7062,7 +6956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 73,
+      "rank": 72,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -7085,7 +6979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 74,
+      "rank": 73,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].body.instructions[{number}].operation.amount [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -7108,7 +7002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 75,
+      "rank": 74,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:counters of the event's object as it was]",
       "semantic_fragments": [
@@ -7131,58 +7025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 76,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Monstrous Onslaught",
-          "oracle_id": "52be3da7-1e55-44c4-88bc-fb578a635ec0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 77,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lathiel, the Bounteous Dawn",
-          "oracle_id": "d3c56fc4-3611-41b1-952e-4c5311b1510b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 78,
+      "rank": 75,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -7205,7 +7048,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 79,
+      "rank": 76,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::noted at abilities[{number}].changes.characteristic [engine:number that an instruction noted]",
       "semantic_fragments": [
@@ -7228,7 +7071,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 80,
+      "rank": 77,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:discard of the hands of a selected set of players]",
       "semantic_fragments": [
@@ -7256,7 +7099,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 81,
+      "rank": 78,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::partner at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
       "semantic_fragments": [
@@ -7279,7 +7122,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 82,
+      "rank": 79,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::protection at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:ward or protection of every quality]",
       "semantic_fragments": [
@@ -7302,7 +7145,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 83,
+      "rank": 80,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -7325,7 +7168,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 84,
+      "rank": 81,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:attacking entry with a player that the effect names]",
       "semantic_fragments": [
@@ -7348,7 +7191,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 85,
+      "rank": 82,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.destination [engine:attacking entry with a player that the effect names]",
       "semantic_fragments": [
@@ -7371,7 +7214,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 86,
+      "rank": 83,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::arrivedthisturn at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}] [engine:origin zone of a graveyard arrival]",
       "semantic_fragments": [
@@ -7397,7 +7240,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 87,
+      "rank": 84,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attackingsame at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:defender that a departed attacker had]",
       "semantic_fragments": [
@@ -7423,7 +7266,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 88,
+      "rank": 85,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].left.event.allof[{number}] [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -7446,7 +7289,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 89,
+      "rank": 86,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}] [engine:discard or cycling record of a card]",
       "semantic_fragments": [
@@ -7476,7 +7319,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 90,
+      "rank": 87,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -7506,7 +7349,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 91,
+      "rank": 88,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -7529,7 +7372,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 92,
+      "rank": 89,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.first [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -7552,7 +7395,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 93,
+      "rank": 90,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -7578,7 +7421,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 94,
+      "rank": 91,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -7604,33 +7447,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 95,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bladegriff Prototype",
-          "oracle_id": "9fff90b6-98ef-4f78-b08d-7e46dfc03403"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 96,
+      "rank": 92,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.count.countobjects [engine:action on objects as they last existed]",
       "semantic_fragments": [
@@ -7653,7 +7470,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 97,
+      "rank": 93,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::librarytops at abilities[{number}].body.instructions[{number}].operation.objects [engine:library tops of all players here]",
       "semantic_fragments": [
@@ -7677,7 +7494,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 98,
+      "rank": 94,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -7700,7 +7517,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 99,
+      "rank": 95,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -7723,7 +7540,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 100,
+      "rank": 96,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -7746,7 +7563,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 101,
+      "rank": 97,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -7774,7 +7591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 102,
+      "rank": 98,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -7800,7 +7617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 103,
+      "rank": 99,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -7826,7 +7643,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 104,
+      "rank": 100,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -7852,7 +7669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 105,
+      "rank": 101,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -7875,7 +7692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 106,
+      "rank": 102,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -7901,7 +7718,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 107,
+      "rank": 103,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -7927,7 +7744,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 108,
+      "rank": 104,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::asmanaempties at abilities[{number}].changes[{number}] [engine:no effect as mana empties]",
       "semantic_fragments": [
@@ -7950,7 +7767,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 109,
+      "rank": 105,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -7973,7 +7790,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 110,
+      "rank": 106,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -7996,7 +7813,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 111,
+      "rank": 107,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -8024,7 +7841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 112,
+      "rank": 108,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
       "semantic_fragments": [
@@ -8047,7 +7864,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 113,
+      "rank": 109,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -8071,7 +7888,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 114,
+      "rank": 110,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -8094,7 +7911,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 115,
+      "rank": 111,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].operation.event.turn.players [engine:step trigger on the turns of this set of players]",
       "semantic_fragments": [
@@ -8117,7 +7934,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 116,
+      "rank": 112,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::othersthan at abilities[{number}].event.players [engine:this player relation at the observer of an act]",
       "semantic_fragments": [
@@ -8140,7 +7957,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 117,
+      "rank": 113,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -8163,7 +7980,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 118,
+      "rank": 114,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -8189,7 +8006,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 119,
+      "rank": 115,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -8212,35 +8029,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 120,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bladegriff Prototype",
-          "oracle_id": "9fff90b6-98ef-4f78-b08d-7e46dfc03403"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 121,
+      "rank": 116,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].body.instructions[{number}].operation.announcement.targets[{number}] [engine:random target choice]",
       "semantic_fragments": [
@@ -8298,7 +8087,6 @@
         "expr::asof at abilities[{number}].body.instructions[{number}].operation.amount [engine:number at an earlier moment]",
         "expr::countcounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:counters of the event's object as it was]",
         "expr::countplayers at abilities[{number}].body.instructions[{number}].operation [engine:search limit the pending search cannot replay]",
-        "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
         "expr::noted at abilities[{number}].changes.characteristic [engine:number that an instruction noted]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
@@ -8360,9 +8148,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 65,
+      "blocked_count": 64,
       "complete_unlock_count": 54,
-      "score": 60584,
+      "score": 60483,
       "blocked_cards": [
         {
           "name": "Akroma, Vision of Ixidor",
@@ -8508,11 +8296,6 @@
           "name": "Laboratory Drudge",
           "oracle_id": "1c6a0d19-c7dd-4353-95ad-dfdef2d5d2d9",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lathiel, the Bounteous Dawn",
-          "oracle_id": "d3c56fc4-3611-41b1-952e-4c5311b1510b",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Liesa, Shroud of Dusk",
@@ -8918,13 +8701,11 @@
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:flash that depends on targets]",
         "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-        "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
         "objectfilter::arrivedthisturn at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}] [engine:origin zone of a graveyard arrival]",
         "objectfilter::attackingsame at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:defender that a departed attacker had]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.mana.amount [engine:a property of a target that is no permanent or card]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
         "playerref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]",
         "playerref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
@@ -8936,15 +8717,10 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 13,
+      "blocked_count": 10,
       "complete_unlock_count": 5,
-      "score": 6315,
+      "score": 6013,
       "blocked_cards": [
-        {
-          "name": "Bladegriff Prototype",
-          "oracle_id": "9fff90b6-98ef-4f78-b08d-7e46dfc03403",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Colfenor, the Last Yew",
           "oracle_id": "90dd050d-f58d-4590-9fc7-af624ee4a13f",
@@ -8976,19 +8752,9 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Lathiel, the Bounteous Dawn",
-          "oracle_id": "d3c56fc4-3611-41b1-952e-4c5311b1510b",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Mana Drain",
           "oracle_id": "74d3277a-38e5-4732-afed-084a56148f20",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Monstrous Onslaught",
-          "oracle_id": "52be3da7-1e55-44c4-88bc-fb578a635ec0",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Plague Reaver",
@@ -9036,7 +8802,6 @@
         "action:damage"
       ],
       "ability_clauses": [
-        "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
         "playerrule::damagedoesnotcauselifeloss at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no damage result without life loss]",
         "playerset::damagerecipients at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countplayers [engine:players that an object damaged, for this instruction]"
       ],
@@ -9045,9 +8810,9 @@
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2303,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Archon of Coronation",
@@ -9058,11 +8823,6 @@
           "name": "Malcolm, Keen-Eyed Navigator",
           "oracle_id": "a66f8b44-0163-4456-b152-4acefab896a4",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Monstrous Onslaught",
-          "oracle_id": "52be3da7-1e55-44c4-88bc-fb578a635ec0",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -9382,33 +9142,6 @@
     },
     {
       "rank": 13,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Bladegriff Prototype",
-          "oracle_id": "9fff90b6-98ef-4f78-b08d-7e46dfc03403",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
       "semantic_fragments": [
         "ability:activated",
         "duration:end-of-combat",

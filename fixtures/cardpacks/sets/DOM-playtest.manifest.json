@@ -1,38 +1,44 @@
 {
-  "-10": {
+  "-11": {
     "name": "Zombie Knight Token",
     "cost": "",
     "type": "Token Creature — Zombie Knight",
     "rules_text": ""
   },
-  "-9": {
+  "-10": {
     "name": "Soldier Token",
     "cost": "",
     "type": "Token Creature — Soldier",
     "rules_text": ""
   },
-  "-8": {
+  "-9": {
     "name": "Saproling Token",
     "cost": "",
     "type": "Token Creature — Saproling",
     "rules_text": ""
   },
-  "-7": {
+  "-8": {
     "name": "Knight Token",
     "cost": "",
     "type": "Token Creature — Knight",
     "rules_text": ""
   },
-  "-6": {
+  "-7": {
     "name": "Karox Bladewing",
     "cost": "",
     "type": "Token Legendary Creature — Dragon",
     "rules_text": ""
   },
-  "-5": {
+  "-6": {
     "name": "Goblin Token",
     "cost": "",
     "type": "Token Creature — Goblin",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Elemental Token",
+    "cost": "",
+    "type": "Token Creature — Elemental",
     "rules_text": ""
   },
   "-4": {
@@ -66,1386 +72,1452 @@
     "rules_text": "When this creature enters, you may discard a card. If you do, draw a card."
   },
   "1": {
+    "name": "Goblin Barrage",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Kicker—Sacrifice an artifact or Goblin.\nGoblin Barrage deals 4 damage to target creature. If this spell was kicked, it also deals 4 damage to target player or planeswalker."
+  },
+  "2": {
     "name": "Timber Gorge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {G}."
   },
-  "2": {
+  "3": {
     "name": "Demonic Vigor",
     "cost": "B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +1/+1.\nWhen enchanted creature dies, return that card to its owner's hand."
   },
-  "3": {
+  "4": {
     "name": "Goblin Chainwhirler",
     "cost": "RRR",
     "type": "Creature — Goblin Warrior",
     "rules_text": "First strike\nWhen this creature enters, it deals 1 damage to each opponent and each creature and planeswalker they control."
   },
-  "4": {
+  "5": {
+    "name": "Hallar, the Firefletcher",
+    "cost": "1RG",
+    "type": "Legendary Creature — Elf Archer",
+    "rules_text": "Trample\nWhenever you cast a spell, if that spell was kicked, put a +1/+1 counter on Hallar, then Hallar deals damage equal to the number of +1/+1 counters on it to each opponent."
+  },
+  "6": {
     "name": "Fungal Infection",
     "cost": "B",
     "type": "Instant",
     "rules_text": "Target creature gets -1/-1 until end of turn. Create a 1/1 green Saproling creature token."
   },
-  "5": {
+  "7": {
     "name": "Benalish Honor Guard",
     "cost": "1W",
     "type": "Creature — Human Knight",
     "rules_text": "This creature gets +1/+0 for each legendary creature you control."
   },
-  "6": {
+  "8": {
     "name": "Cabal Stronghold",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{3}, {T}: Add {B} for each basic Swamp you control."
   },
-  "7": {
+  "9": {
     "name": "Tatyova, Benthic Druid",
     "cost": "3GU",
     "type": "Legendary Creature — Merfolk Druid",
     "rules_text": "Landfall — Whenever a land you control enters, you gain 1 life and draw a card."
   },
-  "8": {
+  "10": {
     "name": "Fungal Plots",
     "cost": "1G",
     "type": "Enchantment",
     "rules_text": "{1}{G}, Exile a creature card from your graveyard: Create a 1/1 green Saproling creature token.\nSacrifice two Saprolings: You gain 2 life and draw a card."
   },
-  "9": {
+  "11": {
+    "name": "Niambi, Faithful Healer",
+    "cost": "1WU",
+    "type": "Legendary Creature — Human Cleric",
+    "rules_text": "When Niambi enters, you may search your library and/or graveyard for a card named Teferi, Timebender, reveal it, and put it into your hand. If you search your library this way, shuffle."
+  },
+  "12": {
     "name": "Sorcerer's Wand",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has \"{T}: This creature deals 1 damage to target player or planeswalker. If this creature is a Wizard, it deals 2 damage instead.\"\nEquip {3}"
   },
-  "10": {
+  "13": {
     "name": "Serra Disciple",
     "cost": "1W",
     "type": "Creature — Bird Cleric",
     "rules_text": "Flying, First strike\nWhenever you cast a historic spell, this creature gets +1/+1 until end of turn."
   },
-  "11": {
+  "14": {
     "name": "Firefist Adept",
     "cost": "4R",
     "type": "Creature — Human Wizard",
     "rules_text": "When this creature enters, it deals X damage to target creature an opponent controls, where X is the number of Wizards you control."
   },
-  "12": {
+  "15": {
+    "name": "Valduk, Keeper of the Flame",
+    "cost": "2R",
+    "type": "Legendary Creature — Human Shaman",
+    "rules_text": "At the beginning of combat on your turn, for each Aura and Equipment attached to Valduk, create a 3/1 red Elemental creature token with trample and haste. Exile those tokens at the beginning of the next end step."
+  },
+  "16": {
     "name": "Cabal Paladin",
     "cost": "3B",
     "type": "Creature — Human Knight",
     "rules_text": "Whenever you cast a historic spell, this creature deals 2 damage to each opponent."
   },
-  "13": {
+  "17": {
     "name": "Phyrexian Scriptures",
     "cost": "2BB",
     "type": "Enchantment — Saga",
     "rules_text": "I — Put a +1/+1 counter on up to one target creature. That creature becomes an artifact in addition to its other types.\nII — Destroy all nonartifact creatures.\nIII — Exile all opponents' graveyards."
   },
-  "14": {
+  "18": {
     "name": "Raff Capashen, Ship's Mage",
     "cost": "2WU",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "Flash, Flying\nYou may cast historic spells as though they had flash."
   },
-  "15": {
+  "19": {
     "name": "Zhalfirin Void",
     "cost": "",
     "type": "Land",
     "rules_text": "When this land enters, scry 1.\n{T}: Add {C}."
   },
-  "16": {
+  "20": {
     "name": "Frenzied Rage",
     "cost": "1R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+1 and has menace."
   },
-  "17": {
+  "21": {
     "name": "Keldon Overseer",
     "cost": "2R",
     "type": "Creature — Human Warrior",
     "rules_text": "Kicker {3}{R}\nHaste\nWhen this creature enters, if it was kicked, gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn."
   },
-  "18": {
+  "22": {
     "name": "Feral Abomination",
     "cost": "5B",
     "type": "Creature — Thrull",
     "rules_text": "Deathtouch"
   },
-  "19": {
+  "23": {
     "name": "Chandra, Bold Pyromancer",
     "cost": "4RR",
     "type": "Legendary Planeswalker — Chandra",
     "rules_text": "+1: Add {R}{R}. Chandra deals 2 damage to target player.\n−3: Chandra deals 3 damage to target creature or planeswalker.\n−7: Chandra deals 10 damage to target player and each creature and planeswalker they control."
   },
-  "20": {
+  "24": {
     "name": "Vodalian Arcanist",
     "cost": "1U",
     "type": "Creature — Merfolk Wizard",
     "rules_text": "{T}: Add {C}. Spend this mana only to cast an instant or sorcery spell."
   },
-  "21": {
+  "25": {
     "name": "Sanctum Spirit",
     "cost": "3W",
     "type": "Creature — Spirit",
     "rules_text": "Lifelink\nDiscard a historic card: This creature gains indestructible until end of turn."
   },
-  "22": {
+  "26": {
     "name": "Krosan Druid",
     "cost": "2G",
     "type": "Creature — Centaur Druid",
     "rules_text": "Kicker {4}{G}\nWhen this creature enters, if it was kicked, you gain 10 life."
   },
-  "23": {
+  "27": {
+    "name": "In Bolas's Clutches",
+    "cost": "4UU",
+    "type": "Legendary Enchantment — Aura",
+    "rules_text": "Enchant permanent\nYou control enchanted permanent.\nEnchanted permanent is legendary."
+  },
+  "28": {
     "name": "Pyromantic Pilgrim",
     "cost": "2R",
     "type": "Creature — Human Wizard",
     "rules_text": "Haste"
   },
-  "24": {
+  "29": {
     "name": "Pegasus Courser",
     "cost": "2W",
     "type": "Creature — Pegasus",
     "rules_text": "Flying\nWhenever this creature attacks, another target attacking creature gains flying until end of turn."
   },
-  "25": {
+  "30": {
     "name": "The Flame of Keld",
     "cost": "1R",
     "type": "Enchantment — Saga",
     "rules_text": "I — Discard your hand.\nII — Draw two cards.\nIII — If a red source you control would deal damage to a permanent or player this turn, it deals that much damage plus 2 to that permanent or player instead."
   },
-  "26": {
+  "31": {
     "name": "Divination",
     "cost": "2U",
     "type": "Sorcery",
     "rules_text": "Draw two cards."
   },
-  "27": {
+  "32": {
     "name": "Memorial to Folly",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B}.\n{2}{B}, {T}, Sacrifice this land: Return target creature card from your graveyard to your hand."
   },
-  "28": {
+  "33": {
     "name": "Wizard's Lightning",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "This spell costs {2} less to cast if you control a Wizard.\nWizard's Lightning deals 3 damage to any target."
   },
-  "29": {
+  "34": {
     "name": "Sentinel of the Pearl Trident",
     "cost": "4U",
     "type": "Creature — Merfolk Soldier",
     "rules_text": "Flash\nWhen this creature enters, you may exile target historic permanent you control. If you do, return that card to the battlefield under its owner's control at the beginning of the next end step."
   },
-  "30": {
+  "35": {
     "name": "Benalish Marshal",
     "cost": "WWW",
     "type": "Creature — Human Knight",
     "rules_text": "Other creatures you control get +1/+1."
   },
-  "31": {
+  "36": {
     "name": "Meandering River",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {U}."
   },
-  "32": {
+  "37": {
     "name": "Sergeant-at-Arms",
     "cost": "2W",
     "type": "Creature — Human Soldier",
     "rules_text": "Kicker {2}{W}\nWhen this creature enters, if it was kicked, create two 1/1 white Soldier creature tokens."
   },
-  "33": {
+  "38": {
     "name": "Settle the Score",
     "cost": "2BB",
     "type": "Sorcery",
     "rules_text": "Exile target creature. Put two loyalty counters on a planeswalker you control."
   },
-  "34": {
+  "39": {
     "name": "Dark Bargain",
     "cost": "3B",
     "type": "Instant",
     "rules_text": "Look at the top three cards of your library. Put two of them into your hand and the other into your graveyard. Dark Bargain deals 2 damage to you."
   },
-  "35": {
+  "40": {
     "name": "Kazarov, Sengir Pureblood",
     "cost": "5BB",
     "type": "Legendary Creature — Vampire",
     "rules_text": "Flying\nWhenever a creature an opponent controls is dealt damage, put a +1/+1 counter on Kazarov.\n{3}{R}: Kazarov deals 2 damage to target creature."
   },
-  "36": {
+  "41": {
     "name": "Syncopate",
     "cost": "XU",
     "type": "Instant",
     "rules_text": "Counter target spell unless its controller pays {X}. If that spell is countered this way, exile it instead of putting it into its owner's graveyard."
   },
-  "37": {
+  "42": {
     "name": "Windgrace Acolyte",
     "cost": "4B",
     "type": "Creature — Cat Warrior",
     "rules_text": "Flying\nWhen this creature enters, mill three cards and you gain 3 life."
   },
-  "38": {
+  "43": {
     "name": "Fall of the Thran",
     "cost": "5W",
     "type": "Enchantment — Saga",
     "rules_text": "I — Destroy all lands.\nII, III — Each player returns two land cards from their graveyard to the battlefield."
   },
-  "39": {
+  "44": {
     "name": "Fervent Strike",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+0 and gains first strike and haste until end of turn."
   },
-  "40": {
+  "45": {
     "name": "Icy Manipulator",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Tap target artifact, creature, or land."
   },
-  "41": {
+  "46": {
+    "name": "Thran Temporal Gateway",
+    "cost": "4",
+    "type": "Legendary Artifact",
+    "rules_text": "{4}, {T}: You may put a historic permanent card from your hand onto the battlefield."
+  },
+  "47": {
     "name": "Aven Sentry",
     "cost": "3W",
     "type": "Creature — Bird Soldier",
     "rules_text": "Flying"
   },
-  "42": {
+  "48": {
     "name": "Charge",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Creatures you control get +1/+1 until end of turn."
   },
-  "43": {
+  "49": {
     "name": "Fire Elemental",
     "cost": "3RR",
     "type": "Creature — Elemental",
     "rules_text": ""
   },
-  "44": {
+  "50": {
     "name": "Goblin Warchief",
     "cost": "1RR",
     "type": "Creature — Goblin Warrior",
     "rules_text": "Goblin spells you cast cost {1} less to cast.\nGoblins you control have haste."
   },
-  "45": {
+  "51": {
+    "name": "Kwende, Pride of Femeref",
+    "cost": "3W",
+    "type": "Legendary Creature — Human Knight",
+    "rules_text": "Double strike\nCreatures you control with first strike have double strike."
+  },
+  "52": {
     "name": "Llanowar Scout",
     "cost": "1G",
     "type": "Creature — Elf Scout",
     "rules_text": "{T}: You may put a land card from your hand onto the battlefield."
   },
-  "46": {
+  "53": {
     "name": "Amaranthine Wall",
     "cost": "4",
     "type": "Artifact Creature — Wall",
     "rules_text": "Defender\n{2}: This creature gains indestructible until end of turn."
   },
-  "47": {
+  "54": {
     "name": "Arcane Flight",
     "cost": "U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +1/+1 and has flying."
   },
-  "48": {
+  "55": {
     "name": "Triumph of Gerrard",
     "cost": "1W",
     "type": "Enchantment — Saga",
     "rules_text": "I, II — Put a +1/+1 counter on target creature you control with the greatest power.\nIII — Target creature you control with the greatest power gains flying, first strike, and lifelink until end of turn."
   },
-  "49": {
+  "56": {
     "name": "Yavimaya Sapherd",
     "cost": "2G",
     "type": "Creature — Fungus",
     "rules_text": "When this creature enters, create a 1/1 green Saproling creature token."
   },
-  "50": {
+  "57": {
     "name": "Urgoros, the Empty One",
     "cost": "4BB",
     "type": "Legendary Creature — Specter",
     "rules_text": "Flying\nWhenever Urgoros deals combat damage to a player, that player discards a card at random. If the player can't, you draw a card."
   },
-  "51": {
+  "58": {
     "name": "The Eldest Reborn",
     "cost": "4B",
     "type": "Enchantment — Saga",
     "rules_text": "I — Each opponent sacrifices a creature or planeswalker of their choice.\nII — Each opponent discards a card.\nIII — Put target creature or planeswalker card from a graveyard onto the battlefield under your control."
   },
-  "52": {
+  "59": {
     "name": "Cold-Water Snapper",
     "cost": "5U",
     "type": "Creature — Turtle",
     "rules_text": "Hexproof"
   },
-  "53": {
+  "60": {
     "name": "Excavation Elephant",
     "cost": "4W",
     "type": "Creature — Elephant",
     "rules_text": "Kicker {1}{W}\nWhen this creature enters, if it was kicked, return target artifact card from your graveyard to your hand."
   },
-  "54": {
+  "61": {
     "name": "Adamant Will",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+2 and gains indestructible until end of turn."
   },
-  "55": {
+  "62": {
     "name": "Squee, the Immortal",
     "cost": "1RR",
     "type": "Legendary Creature — Goblin",
     "rules_text": "You may cast this card from your graveyard or from exile."
   },
-  "56": {
+  "63": {
     "name": "Whisper, Blood Liturgist",
     "cost": "3B",
     "type": "Legendary Creature — Human Cleric",
     "rules_text": "{T}, Sacrifice two creatures: Return target creature card from your graveyard to the battlefield."
   },
-  "57": {
+  "64": {
     "name": "Juggernaut",
     "cost": "4",
     "type": "Artifact Creature — Juggernaut",
     "rules_text": "This creature attacks each combat if able.\nThis creature can't be blocked by Walls."
   },
-  "58": {
+  "65": {
     "name": "Danitha Capashen, Paragon",
     "cost": "2W",
     "type": "Legendary Creature — Human Knight",
     "rules_text": "First strike, Vigilance, lifelink\nAura and Equipment spells you cast cost {1} less to cast."
   },
-  "59": {
+  "66": {
     "name": "Serra Angel",
     "cost": "3WW",
     "type": "Creature — Angel",
     "rules_text": "Flying, Vigilance"
   },
-  "60": {
+  "67": {
     "name": "Multani, Yavimaya's Avatar",
     "cost": "4GG",
     "type": "Legendary Creature — Elemental Avatar",
     "rules_text": "Reach, Trample\nMultani gets +1/+1 for each land you control and each land card in your graveyard.\n{1}{G}, Return two lands you control to their owner's hand: Return this card from your graveyard to your hand."
   },
-  "61": {
+  "68": {
     "name": "Ancient Animus",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Put a +1/+1 counter on target creature you control if it's legendary. Then it fights target creature an opponent controls."
   },
-  "62": {
+  "69": {
     "name": "Arbor Armament",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Put a +1/+1 counter on target creature. That creature gains reach until end of turn."
   },
-  "63": {
+  "70": {
     "name": "Mesa Unicorn",
     "cost": "1W",
     "type": "Creature — Unicorn",
     "rules_text": "Lifelink"
   },
-  "64": {
+  "71": {
+    "name": "Elfhame Druid",
+    "cost": "1G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "{T}: Add {G}.\n{T}: Add {G}{G}. Spend this mana only to cast kicked spells."
+  },
+  "72": {
     "name": "Blink of an Eye",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Kicker {1}{U}\nReturn target nonland permanent to its owner's hand. If this spell was kicked, draw a card."
   },
-  "65": {
+  "73": {
     "name": "Ghitu Journeymage",
     "cost": "2R",
     "type": "Creature — Human Wizard",
     "rules_text": "When this creature enters, if you control another Wizard, this creature deals 2 damage to each opponent."
   },
-  "66": {
+  "74": {
     "name": "Warcry Phoenix",
     "cost": "3R",
     "type": "Creature — Phoenix",
     "rules_text": "Flying, Haste\nWhenever you attack with three or more creatures, you may pay {2}{R}. If you do, return this card from your graveyard to the battlefield tapped and attacking."
   },
-  "67": {
+  "75": {
+    "name": "Shanna, Sisay's Legacy",
+    "cost": "GW",
+    "type": "Legendary Creature — Human Warrior",
+    "rules_text": "Shanna can't be the target of abilities your opponents control.\nShanna gets +1/+1 for each creature you control."
+  },
+  "76": {
     "name": "Mishra's Self-Replicator",
     "cost": "5",
     "type": "Artifact Creature — Assembly-Worker",
     "rules_text": "Whenever you cast a historic spell, you may pay {1}. If you do, create a token that's a copy of this creature."
   },
-  "68": {
+  "77": {
     "name": "Naru Meha, Master Wizard",
     "cost": "2UU",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "Flash\nWhen Naru Meha enters, copy target instant or sorcery spell you control. You may choose new targets for the copy.\nOther Wizards you control get +1/+1."
   },
-  "69": {
+  "78": {
     "name": "The Mirari Conjecture",
     "cost": "4U",
     "type": "Enchantment — Saga",
     "rules_text": "I — Return target instant card from your graveyard to your hand.\nII — Return target sorcery card from your graveyard to your hand.\nIII — Until end of turn, whenever you cast an instant or sorcery spell, copy it. You may choose new targets for the copy."
   },
-  "70": {
+  "79": {
     "name": "Nature's Spiral",
     "cost": "1G",
     "type": "Sorcery",
     "rules_text": "Return target permanent card from your graveyard to your hand."
   },
-  "71": {
+  "80": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "72": {
+  "81": {
     "name": "Lyra Dawnbringer",
     "cost": "3WW",
     "type": "Legendary Creature — Angel",
     "rules_text": "Flying, First strike, lifelink\nOther Angels you control get +1/+1 and have lifelink."
   },
-  "73": {
+  "82": {
     "name": "Karn's Temporal Sundering",
     "cost": "4UU",
     "type": "Legendary Sorcery",
     "rules_text": "Target player takes an extra turn after this one. Return up to one target nonland permanent to its owner's hand. Exile Karn's Temporal Sundering."
   },
-  "74": {
+  "83": {
     "name": "Adventurous Impulse",
     "cost": "G",
     "type": "Sorcery",
     "rules_text": "Look at the top three cards of your library. You may reveal a creature or land card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
   },
-  "75": {
+  "84": {
     "name": "Soul Salvage",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Return up to two target creature cards from your graveyard to your hand."
   },
-  "76": {
+  "85": {
     "name": "Artificer's Assistant",
     "cost": "U",
     "type": "Creature — Bird",
     "rules_text": "Flying\nWhenever you cast a historic spell, scry 1."
   },
-  "77": {
+  "86": {
+    "name": "Grow from the Ashes",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Kicker {2}\nSearch your library for a basic land card, put it onto the battlefield, then shuffle. If this spell was kicked, instead search your library for two basic land cards, put them onto the battlefield, then shuffle."
+  },
+  "87": {
     "name": "Deep Freeze",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has base power and toughness 0/4, has defender, loses all other abilities, and is a blue Wall in addition to its other colors and types."
   },
-  "78": {
+  "88": {
     "name": "Academy Drake",
     "cost": "2U",
     "type": "Creature — Drake",
     "rules_text": "Kicker {4}\nFlying\nIf this creature was kicked, it enters with two +1/+1 counters on it."
   },
-  "79": {
+  "89": {
     "name": "Befuddle",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Target creature gets -4/-0 until end of turn.\nDraw a card."
   },
-  "80": {
+  "90": {
     "name": "Steel Leaf Champion",
     "cost": "GGG",
     "type": "Creature — Elf Knight",
     "rules_text": "This creature can't be blocked by creatures with power 2 or less."
   },
-  "81": {
+  "91": {
     "name": "Sylvan Awakening",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Until your next turn, all lands you control become 2/2 Elemental creatures with reach, indestructible, and haste. They're still lands."
   },
-  "82": {
+  "92": {
     "name": "Llanowar Elves",
     "cost": "G",
     "type": "Creature — Elf Druid",
     "rules_text": "{T}: Add {G}."
   },
-  "83": {
+  "93": {
     "name": "Baird, Steward of Argive",
     "cost": "2WW",
     "type": "Legendary Creature — Human Soldier",
     "rules_text": "Vigilance\nCreatures can't attack you or planeswalkers you control unless their controller pays {1} for each of those creatures."
   },
-  "84": {
+  "94": {
     "name": "Relic Runner",
     "cost": "1U",
     "type": "Creature — Human Rogue",
     "rules_text": "This creature can't be blocked if you've cast a historic spell this turn."
   },
-  "85": {
+  "95": {
     "name": "Sulfur Falls",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control an Island or a Mountain.\n{T}: Add {U} or {R}."
   },
-  "86": {
+  "96": {
     "name": "Llanowar Envoy",
     "cost": "2G",
     "type": "Creature — Elf Scout",
     "rules_text": "{1}{G}: Add one mana of any color."
   },
-  "87": {
+  "97": {
     "name": "Opt",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Scry 1.\nDraw a card."
   },
-  "88": {
+  "98": {
     "name": "Drudge Sentinel",
     "cost": "2B",
     "type": "Creature — Skeleton Warrior",
     "rules_text": "{3}: Tap this creature. It gains indestructible until end of turn."
   },
-  "89": {
+  "99": {
     "name": "Warlord's Fury",
     "cost": "R",
     "type": "Sorcery",
     "rules_text": "Creatures you control gain first strike until end of turn.\nDraw a card."
   },
-  "90": {
+  "100": {
     "name": "Weatherlight",
     "cost": "4",
     "type": "Legendary Artifact — Vehicle",
     "rules_text": "Flying\nWhenever Weatherlight deals combat damage to a player, look at the top five cards of your library. You may reveal a historic card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.\nCrew 3"
   },
-  "91": {
+  "101": {
     "name": "Yawgmoth's Vile Offering",
     "cost": "4B",
     "type": "Legendary Sorcery",
     "rules_text": "Put up to one target creature or planeswalker card from a graveyard onto the battlefield under your control. Destroy up to one target creature or planeswalker. Exile Yawgmoth's Vile Offering."
   },
-  "92": {
+  "102": {
     "name": "D'Avenant Trapper",
     "cost": "2W",
     "type": "Creature — Human Archer",
     "rules_text": "Whenever you cast a historic spell, tap target creature an opponent controls."
   },
-  "93": {
+  "103": {
     "name": "Howling Golem",
     "cost": "3",
     "type": "Artifact Creature — Golem",
     "rules_text": "Whenever this creature attacks or blocks, each player draws a card."
   },
-  "94": {
+  "104": {
     "name": "Slinn Voda, the Rising Deep",
     "cost": "6UU",
     "type": "Legendary Creature — Leviathan",
     "rules_text": "Kicker {1}{U}\nWhen Slinn Voda enters, if it was kicked, return all creatures to their owners' hands except for Merfolk, Krakens, Leviathans, Octopuses, and Serpents."
   },
-  "95": {
+  "105": {
     "name": "Knight of New Benalia",
     "cost": "1W",
     "type": "Creature — Human Knight",
     "rules_text": ""
   },
-  "96": {
+  "106": {
     "name": "Lingering Phantom",
     "cost": "5B",
     "type": "Creature — Spirit",
     "rules_text": "Whenever you cast a historic spell, you may pay {B}. If you do, return this card from your graveyard to your hand."
   },
-  "97": {
+  "107": {
     "name": "Teferi, Timebender",
     "cost": "4WU",
     "type": "Legendary Planeswalker — Teferi",
     "rules_text": "+2: Untap up to one target artifact or creature.\n−3: You gain 2 life and draw two cards.\n−9: Take an extra turn after this one."
   },
-  "98": {
+  "108": {
     "name": "Powerstone Shard",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add {C} for each artifact you control named Powerstone Shard."
   },
-  "99": {
+  "109": {
     "name": "Verdant Force",
     "cost": "5GGG",
     "type": "Creature — Elemental",
     "rules_text": "At the beginning of each upkeep, create a 1/1 green Saproling creature token."
   },
-  "100": {
+  "110": {
+    "name": "Mox Amber",
+    "cost": "0",
+    "type": "Legendary Artifact",
+    "rules_text": "{T}: Add one mana of any color among legendary creatures and planeswalkers you control."
+  },
+  "111": {
     "name": "Karplusan Hound",
     "cost": "3R",
     "type": "Creature — Dog",
     "rules_text": "Whenever this creature attacks, if you control a Chandra planeswalker, this creature deals 2 damage to any target."
   },
-  "101": {
+  "112": {
     "name": "Knight of Grace",
     "cost": "1W",
     "type": "Creature — Human Knight",
     "rules_text": "First strike\nHexproof from black\nThis creature gets +1/+0 as long as any player controls a black permanent."
   },
-  "102": {
+  "113": {
     "name": "Wild Onslaught",
     "cost": "3G",
     "type": "Instant",
     "rules_text": "Kicker {4}\nPut a +1/+1 counter on each creature you control. If this spell was kicked, put two +1/+1 counters on each creature you control instead."
   },
-  "103": {
+  "114": {
     "name": "Kamahl's Druidic Vow",
     "cost": "XGG",
     "type": "Legendary Sorcery",
     "rules_text": "Look at the top X cards of your library. You may put any number of land and/or legendary permanent cards with mana value X or less from among them onto the battlefield. Put the rest into your graveyard."
   },
-  "104": {
+  "115": {
     "name": "Pierce the Sky",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Pierce the Sky deals 7 damage to target creature with flying."
   },
-  "105": {
+  "116": {
     "name": "Isolated Chapel",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Plains or a Swamp.\n{T}: Add {W} or {B}."
   },
-  "106": {
+  "117": {
     "name": "Baloth Gorger",
     "cost": "2GG",
     "type": "Creature — Beast",
     "rules_text": "Kicker {4}\nIf this creature was kicked, it enters with three +1/+1 counters on it."
   },
-  "107": {
+  "118": {
     "name": "Territorial Allosaurus",
     "cost": "2GG",
     "type": "Creature — Dinosaur",
     "rules_text": "Kicker {2}{G}\nWhen this creature enters, if it was kicked, it fights another target creature."
   },
-  "108": {
+  "119": {
     "name": "Memorial to Genius",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U}.\n{4}{U}, {T}, Sacrifice this land: Draw two cards."
   },
-  "109": {
+  "120": {
     "name": "Weight of Memory",
     "cost": "3UU",
     "type": "Sorcery",
     "rules_text": "Draw three cards. Target player mills three cards."
   },
-  "110": {
+  "121": {
     "name": "Pardic Wanderer",
     "cost": "6",
     "type": "Artifact Creature — Golem",
     "rules_text": "Trample"
   },
-  "111": {
+  "122": {
     "name": "Helm of the Host",
     "cost": "4",
     "type": "Legendary Artifact — Equipment",
     "rules_text": "At the beginning of combat on your turn, create a token that's a copy of equipped creature, except the token isn't legendary. That token gains haste.\nEquip {5}"
   },
-  "112": {
+  "123": {
     "name": "Adeliz, the Cinder Wind",
     "cost": "1UR",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "Flying, Haste\nWhenever you cast an instant or sorcery spell, Wizards you control get +1/+1 until end of turn."
   },
-  "113": {
+  "124": {
     "name": "Skittering Surveyor",
     "cost": "3",
     "type": "Artifact Creature — Construct",
     "rules_text": "When this creature enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."
   },
-  "114": {
+  "125": {
     "name": "Shivan Fire",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Kicker {4}\nShivan Fire deals 2 damage to target creature. If this spell was kicked, it deals 4 damage instead."
   },
-  "115": {
+  "126": {
     "name": "Call the Cavalry",
     "cost": "3W",
     "type": "Sorcery",
     "rules_text": "Create two 2/2 white Knight creature tokens with vigilance."
   },
-  "116": {
+  "127": {
     "name": "Broken Bond",
     "cost": "1G",
     "type": "Sorcery",
     "rules_text": "Destroy target artifact or enchantment. You may put a land card from your hand onto the battlefield."
   },
-  "117": {
+  "128": {
     "name": "Invoke the Divine",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Destroy target artifact or enchantment. You gain 4 life."
   },
-  "118": {
+  "129": {
     "name": "Chandra's Outburst",
     "cost": "3RR",
     "type": "Sorcery",
     "rules_text": "Chandra's Outburst deals 4 damage to target player or planeswalker.\nSearch your library and/or graveyard for a card named Chandra, Bold Pyromancer, reveal it, and put it into your hand. If you search your library this way, shuffle."
   },
-  "119": {
+  "130": {
     "name": "Zahid, Djinn of the Lamp",
     "cost": "4UU",
     "type": "Legendary Creature — Djinn",
     "rules_text": "You may pay {3}{U} and tap an untapped artifact you control rather than pay this spell's mana cost.\nFlying"
   },
-  "120": {
+  "131": {
     "name": "Tolarian Scholar",
     "cost": "2U",
     "type": "Creature — Human Wizard",
     "rules_text": ""
   },
-  "121": {
+  "132": {
     "name": "Jodah, Archmage Eternal",
     "cost": "1URW",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "Flying\nYou may pay {W}{U}{B}{R}{G} rather than pay the mana cost for spells you cast."
   },
-  "122": {
+  "133": {
     "name": "Primevals' Glorious Rebirth",
     "cost": "5WB",
     "type": "Legendary Sorcery",
     "rules_text": "Return all legendary permanent cards from your graveyard to the battlefield."
   },
-  "123": {
+  "134": {
     "name": "Ghitu Lavarunner",
     "cost": "R",
     "type": "Creature — Human Wizard",
     "rules_text": "As long as there are two or more instant and/or sorcery cards in your graveyard, this creature gets +1/+0 and has haste."
   },
-  "124": {
+  "135": {
     "name": "Guardians of Koilos",
     "cost": "5",
     "type": "Artifact Creature — Construct",
     "rules_text": "When this creature enters, you may return another target historic permanent you control to its owner's hand."
   },
-  "125": {
+  "136": {
     "name": "Spore Swarm",
     "cost": "3G",
     "type": "Instant",
     "rules_text": "Create three 1/1 green Saproling creature tokens."
   },
-  "126": {
+  "137": {
     "name": "Blessed Light",
     "cost": "4W",
     "type": "Instant",
     "rules_text": "Exile target creature or enchantment."
   },
-  "127": {
+  "138": {
     "name": "Orcish Vandal",
     "cost": "1R",
     "type": "Creature — Orc Warrior",
     "rules_text": "{T}, Sacrifice an artifact: This creature deals 2 damage to any target."
   },
-  "128": {
+  "139": {
     "name": "Time of Ice",
     "cost": "3U",
     "type": "Enchantment — Saga",
     "rules_text": "I, II — Tap target creature an opponent controls. It doesn't untap during its controller's untap step for as long as you control this Saga.\nIII — Return all tapped creatures to their owners' hands."
   },
-  "129": {
+  "140": {
     "name": "Josu Vess, Lich Knight",
     "cost": "2BB",
     "type": "Legendary Creature — Zombie Knight",
     "rules_text": "Kicker {5}{B}\nMenace\nWhen Josu Vess enters, if he was kicked, create eight 2/2 black Zombie Knight creature tokens with menace."
   },
-  "130": {
+  "141": {
     "name": "Urza's Ruinous Blast",
     "cost": "4W",
     "type": "Legendary Sorcery",
     "rules_text": "Exile all nonland permanents that aren't legendary."
   },
-  "131": {
+  "142": {
     "name": "Radiating Lightning",
     "cost": "3R",
     "type": "Instant",
     "rules_text": "Radiating Lightning deals 3 damage to target player and 1 damage to each creature that player controls."
   },
-  "132": {
+  "143": {
     "name": "Tragic Poet",
     "cost": "W",
     "type": "Creature — Human",
     "rules_text": "{T}, Sacrifice this creature: Return target enchantment card from your graveyard to your hand."
   },
-  "133": {
+  "144": {
     "name": "Garna, the Bloodflame",
     "cost": "3BR",
     "type": "Legendary Creature — Human Warrior",
     "rules_text": "Flash\nWhen Garna enters, return to your hand all creature cards in your graveyard that were put there from anywhere this turn.\nOther creatures you control have haste."
   },
-  "134": {
+  "145": {
     "name": "Aryel, Knight of Windgrace",
     "cost": "2WB",
     "type": "Legendary Creature — Human Knight",
     "rules_text": "Vigilance\n{2}{W}, {T}: Create a 2/2 white Knight creature token with vigilance.\n{B}, {T}, Tap X untapped Knights you control: Destroy target creature with power X or less."
   },
-  "135": {
+  "146": {
     "name": "Aesthir Glider",
     "cost": "3",
     "type": "Artifact Creature — Bird Construct",
     "rules_text": "Flying\nThis creature can't block."
   },
-  "136": {
+  "147": {
     "name": "Gilded Lotus",
     "cost": "5",
     "type": "Artifact",
     "rules_text": "{T}: Add three mana of any one color."
   },
-  "137": {
+  "148": {
     "name": "The Mending of Dominaria",
     "cost": "3GG",
     "type": "Enchantment — Saga",
     "rules_text": "I, II — Mill two cards, then you may return a creature card from your graveyard to your hand.\nIII — Return all land cards from your graveyard to the battlefield, then shuffle your graveyard into your library."
   },
-  "138": {
+  "149": {
     "name": "Dread Shade",
     "cost": "BBB",
     "type": "Creature — Shade",
     "rules_text": "{B}: This creature gets +1/+1 until end of turn."
   },
-  "139": {
+  "150": {
     "name": "Precognition Field",
     "cost": "3U",
     "type": "Enchantment",
     "rules_text": "You may look at the top card of your library any time.\nYou may cast instant and sorcery spells from the top of your library.\n{3}: Exile the top card of your library."
   },
-  "140": {
+  "151": {
     "name": "Thorn Elemental",
     "cost": "5GG",
     "type": "Creature — Elemental",
     "rules_text": "You may have this creature assign its combat damage as though it weren't blocked."
   },
-  "141": {
+  "152": {
     "name": "Divest",
     "cost": "B",
     "type": "Sorcery",
     "rules_text": "Target player reveals their hand. You choose an artifact or creature card from it. That player discards that card."
   },
-  "142": {
+  "153": {
     "name": "Shalai, Voice of Plenty",
     "cost": "3W",
     "type": "Legendary Creature — Angel",
     "rules_text": "Flying\nYou, planeswalkers you control, and other creatures you control have hexproof.\n{4}{G}{G}: Put a +1/+1 counter on each creature you control."
   },
-  "143": {
+  "154": {
     "name": "Diligent Excavator",
     "cost": "1U",
     "type": "Creature — Human Artificer",
     "rules_text": "Whenever you cast a historic spell, target player mills two cards."
   },
-  "144": {
+  "155": {
     "name": "Rite of Belzenlok",
     "cost": "2BB",
     "type": "Enchantment — Saga",
     "rules_text": "I, II — Create two 0/1 black Cleric creature tokens.\nIII — Create a 6/6 black Demon creature token with flying, trample, and \"At the beginning of your upkeep, sacrifice another creature. If you can't, this token deals 6 damage to you.\""
   },
-  "145": {
+  "156": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "146": {
+  "157": {
     "name": "Cabal Evangel",
     "cost": "1B",
     "type": "Creature — Human Cleric",
     "rules_text": ""
   },
-  "147": {
+  "158": {
     "name": "Jaya Ballard",
     "cost": "2RRR",
     "type": "Legendary Planeswalker — Jaya",
     "rules_text": "+1: Add {R}{R}{R}. Spend this mana only to cast instant or sorcery spells.\n+1: Discard up to three cards, then draw that many cards.\n−8: You get an emblem with \"You may cast instant and sorcery spells from your graveyard. If a spell cast this way would be put into your graveyard, exile it instead.\""
   },
-  "148": {
+  "159": {
     "name": "Memorial to Unity",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G}.\n{2}{G}, {T}, Sacrifice this land: Look at the top five cards of your library. You may reveal a creature card from among them and put it into your hand. Then put the rest on the bottom of your library in a random order."
   },
-  "149": {
+  "160": {
     "name": "Curator's Ward",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant permanent\nEnchanted permanent has hexproof.\nWhen enchanted permanent leaves the battlefield, if it was historic, draw two cards."
   },
-  "150": {
+  "161": {
     "name": "Fiery Intervention",
     "cost": "4R",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Fiery Intervention deals 5 damage to target creature.\n• Destroy target artifact."
   },
-  "151": {
+  "162": {
     "name": "The Antiquities War",
     "cost": "3U",
     "type": "Enchantment — Saga",
     "rules_text": "I, II — Look at the top five cards of your library. You may reveal an artifact card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.\nIII — Artifacts you control become artifact creatures with base power and toughness 5/5 until end of turn."
   },
-  "152": {
+  "163": {
     "name": "Jousting Lance",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+0.\nDuring your turn, equipped creature has first strike.\nEquip {3}"
   },
-  "153": {
+  "164": {
     "name": "Ghitu Chronicler",
     "cost": "1R",
     "type": "Creature — Human Wizard",
     "rules_text": "Kicker {3}{R}\nWhen this creature enters, if it was kicked, return target instant or sorcery card from your graveyard to your hand."
   },
-  "154": {
+  "165": {
     "name": "Primordial Wurm",
     "cost": "4GG",
     "type": "Creature — Wurm",
     "rules_text": ""
   },
-  "155": {
+  "166": {
     "name": "Homarid Explorer",
     "cost": "3U",
     "type": "Creature — Homarid Scout",
     "rules_text": "When this creature enters, target player mills four cards."
   },
-  "156": {
+  "167": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "157": {
+  "168": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "158": {
+  "169": {
     "name": "Academy Journeymage",
     "cost": "4U",
     "type": "Creature — Human Wizard",
     "rules_text": "This spell costs {1} less to cast if you control a Wizard.\nWhen this creature enters, return target creature an opponent controls to its owner's hand."
   },
-  "159": {
+  "170": {
     "name": "Keldon Warcaller",
     "cost": "1R",
     "type": "Creature — Human Warrior",
     "rules_text": "Whenever this creature attacks, put a lore counter on target Saga you control."
   },
-  "160": {
+  "171": {
     "name": "Cloudreader Sphinx",
     "cost": "4U",
     "type": "Creature — Sphinx",
     "rules_text": "Flying\nWhen this creature enters, scry 2."
   },
-  "161": {
+  "172": {
     "name": "Seismic Shift",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Destroy target land. Up to two target creatures can't block this turn."
   },
-  "162": {
+  "173": {
     "name": "Wizard's Retort",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "This spell costs {1} less to cast if you control a Wizard.\nCounter target spell."
   },
-  "163": {
+  "174": {
     "name": "Knight of Malice",
     "cost": "1B",
     "type": "Creature — Human Knight",
     "rules_text": "First strike\nHexproof from white\nThis creature gets +1/+0 as long as any player controls a white permanent."
   },
-  "164": {
+  "175": {
     "name": "Tempest Djinn",
     "cost": "UUU",
     "type": "Creature — Djinn",
     "rules_text": "Flying\nThis creature gets +1/+0 for each basic Island you control."
   },
-  "165": {
+  "176": {
     "name": "Thallid Omnivore",
     "cost": "3B",
     "type": "Creature — Fungus",
     "rules_text": "{1}, Sacrifice another creature: This creature gets +2/+2 until end of turn. If a Saproling was sacrificed this way, you gain 2 life."
   },
-  "166": {
+  "177": {
     "name": "Daring Archaeologist",
     "cost": "3W",
     "type": "Creature — Human Artificer",
     "rules_text": "When this creature enters, you may return target artifact card from your graveyard to your hand.\nWhenever you cast a historic spell, put a +1/+1 counter on this creature."
   },
-  "167": {
+  "178": {
     "name": "Saproling Migration",
     "cost": "1G",
     "type": "Sorcery",
     "rules_text": "Kicker {4}\nCreate two 1/1 green Saproling creature tokens. If this spell was kicked, create four of those tokens instead."
   },
-  "168": {
+  "179": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "169": {
+  "180": {
     "name": "Sparring Construct",
     "cost": "1",
     "type": "Artifact Creature — Construct",
     "rules_text": "When this creature dies, put a +1/+1 counter on target creature you control."
   },
-  "170": {
+  "181": {
     "name": "Teferi's Sentinel",
     "cost": "5",
     "type": "Artifact Creature — Golem",
     "rules_text": "As long as you control a Teferi planeswalker, this creature gets +4/+0."
   },
-  "171": {
+  "182": {
     "name": "History of Benalia",
     "cost": "1WW",
     "type": "Enchantment — Saga",
     "rules_text": "I, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn."
   },
-  "172": {
+  "183": {
     "name": "Skirk Prospector",
     "cost": "R",
     "type": "Creature — Goblin",
     "rules_text": "Sacrifice a Goblin: Add {R}."
   },
-  "173": {
+  "184": {
     "name": "Traxos, Scourge of Kroog",
     "cost": "4",
     "type": "Legendary Artifact Creature — Dragon Construct",
     "rules_text": "Trample\nTraxos enters tapped and doesn't untap during your untap step.\nWhenever you cast a historic spell, untap Traxos."
   },
-  "174": {
+  "185": {
     "name": "Eviscerate",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Destroy target creature."
   },
-  "175": {
+  "186": {
     "name": "Blessing of Belzenlok",
     "cost": "B",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+1 until end of turn. If it's legendary, it also gains lifelink until end of turn."
   },
-  "176": {
+  "187": {
     "name": "Board the Weatherlight",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Look at the top five cards of your library. You may reveal a historic card from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
   },
-  "177": {
+  "188": {
     "name": "Vicious Offering",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Kicker—Sacrifice a creature.\nTarget creature gets -2/-2 until end of turn. If this spell was kicked, that creature gets -5/-5 until end of turn instead."
   },
-  "178": {
+  "189": {
     "name": "Jhoira, Weatherlight Captain",
     "cost": "2UR",
     "type": "Legendary Creature — Human Artificer",
     "rules_text": "Whenever you cast a historic spell, draw a card."
   },
-  "179": {
+  "190": {
     "name": "Seal Away",
     "cost": "1W",
     "type": "Enchantment",
     "rules_text": "Flash\nWhen this enchantment enters, exile target tapped creature an opponent controls until this enchantment leaves the battlefield."
   },
-  "180": {
+  "191": {
     "name": "Woodland Cemetery",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Swamp or a Forest.\n{T}: Add {B} or {G}."
   },
-  "181": {
+  "192": {
     "name": "Cast Down",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Destroy target nonlegendary creature."
   },
-  "182": {
+  "193": {
     "name": "Untamed Kavu",
     "cost": "1G",
     "type": "Creature — Kavu",
     "rules_text": "Kicker {3}\nVigilance, Trample\nIf this creature was kicked, it enters with three +1/+1 counters on it."
   },
-  "183": {
+  "194": {
     "name": "Deathbloom Thallid",
     "cost": "2B",
     "type": "Creature — Fungus",
     "rules_text": "When this creature dies, create a 1/1 green Saproling creature token."
   },
-  "184": {
+  "195": {
     "name": "Rampaging Cyclops",
     "cost": "3R",
     "type": "Creature — Cyclops",
     "rules_text": "This creature gets -2/-0 as long as two or more creatures are blocking it."
   },
-  "185": {
+  "196": {
     "name": "Tetsuko Umezawa, Fugitive",
     "cost": "1U",
     "type": "Legendary Creature — Human Rogue",
     "rules_text": "Creatures you control with power or toughness 1 or less can't be blocked."
   },
-  "186": {
+  "197": {
     "name": "Naban, Dean of Iteration",
     "cost": "1U",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "If a Wizard you control entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."
   },
-  "187": {
+  "198": {
     "name": "Voltaic Servant",
     "cost": "2",
     "type": "Artifact Creature — Construct",
     "rules_text": "At the beginning of your end step, untap target artifact."
   },
-  "188": {
+  "199": {
     "name": "Sporecrown Thallid",
     "cost": "1G",
     "type": "Creature — Fungus",
     "rules_text": "Each other creature you control that's a Fungus or Saproling gets +1/+1."
   },
-  "189": {
+  "200": {
     "name": "Teshar, Ancestor's Apostle",
     "cost": "3W",
     "type": "Legendary Creature — Bird Cleric",
     "rules_text": "Flying\nWhenever you cast a historic spell, return target creature card with mana value 3 or less from your graveyard to the battlefield."
   },
-  "190": {
+  "201": {
     "name": "Run Amok",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Target attacking creature gets +3/+3 and gains trample until end of turn."
   },
-  "191": {
+  "202": {
     "name": "Arvad the Cursed",
     "cost": "3WB",
     "type": "Legendary Creature — Vampire Knight",
     "rules_text": "Deathtouch, lifelink\nOther legendary creatures you control get +2/+2."
   },
-  "192": {
+  "203": {
     "name": "Shield of the Realm",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "If a source would deal damage to equipped creature, prevent 2 of that damage.\nEquip {1}"
   },
-  "193": {
+  "204": {
     "name": "Verix Bladewing",
     "cost": "2RR",
     "type": "Legendary Creature — Dragon",
     "rules_text": "Kicker {3}\nFlying\nWhen Verix Bladewing enters, if it was kicked, create Karox Bladewing, a legendary 4/4 red Dragon creature token with flying."
   },
-  "194": {
+  "205": {
     "name": "Clifftop Retreat",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Mountain or a Plains.\n{T}: Add {R} or {W}."
   },
-  "195": {
+  "206": {
     "name": "Gaea's Protector",
     "cost": "3G",
     "type": "Creature — Elemental Warrior",
     "rules_text": "This creature must be blocked if able."
   },
-  "196": {
+  "207": {
     "name": "Champion of the Flame",
     "cost": "1R",
     "type": "Creature — Human Warrior",
     "rules_text": "Trample\nThis creature gets +2/+2 for each Aura and Equipment attached to it."
   },
-  "197": {
+  "208": {
     "name": "Bloodtallow Candle",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{6}, {T}, Sacrifice this artifact: Target creature gets -5/-5 until end of turn."
   },
-  "198": {
+  "209": {
     "name": "Blackblade Reforged",
     "cost": "2",
     "type": "Legendary Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+1 for each land you control.\nEquip legendary creature {3}\nEquip {7}"
   },
-  "199": {
+  "210": {
     "name": "Siege-Gang Commander",
     "cost": "3RR",
     "type": "Creature — Goblin",
     "rules_text": "When this creature enters, create three 1/1 red Goblin creature tokens.\n{1}{R}, Sacrifice a Goblin: This creature deals 2 damage to any target."
   },
-  "200": {
+  "211": {
     "name": "Jhoira's Familiar",
     "cost": "4",
     "type": "Artifact Creature — Bird",
     "rules_text": "Flying\nHistoric spells you cast cost {1} less to cast."
   },
-  "201": {
+  "212": {
     "name": "Mammoth Spider",
     "cost": "4G",
     "type": "Creature — Spider",
     "rules_text": "Reach"
   },
-  "202": {
+  "213": {
     "name": "The First Eruption",
     "cost": "2R",
     "type": "Enchantment — Saga",
     "rules_text": "I — This Saga deals 1 damage to each creature without flying.\nII — Add {R}{R}.\nIII — Sacrifice a Mountain. If you do, this Saga deals 3 damage to each creature."
   },
-  "203": {
+  "214": {
     "name": "Two-Headed Giant",
     "cost": "2RR",
     "type": "Creature — Giant Warrior",
     "rules_text": "Whenever this creature attacks, flip two coins. If both coins come up heads, this creature gains double strike until end of turn. If both coins come up tails, this creature gains menace until end of turn."
   },
-  "204": {
+  "215": {
     "name": "Unwind",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Counter target noncreature spell. Untap up to three lands."
   },
-  "205": {
+  "216": {
     "name": "Healing Grace",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Prevent the next 3 damage that would be dealt to any target this turn by a source of your choice. You gain 3 life."
   },
-  "206": {
+  "217": {
     "name": "Dub",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2, has first strike, and is a Knight in addition to its other types."
   },
-  "207": {
+  "218": {
     "name": "Grunn, the Lonely King",
     "cost": "4GG",
     "type": "Legendary Creature — Ape Warrior",
     "rules_text": "Kicker {3}\nIf Grunn was kicked, it enters with five +1/+1 counters on it.\nWhenever Grunn attacks alone, double its power and toughness until end of turn."
   },
-  "208": {
+  "219": {
     "name": "Caligo Skin-Witch",
     "cost": "1B",
     "type": "Creature — Human Wizard",
     "rules_text": "Kicker {3}{B}\nWhen this creature enters, if it was kicked, each opponent discards two cards."
   },
-  "209": {
+  "220": {
     "name": "Stronghold Confessor",
     "cost": "B",
     "type": "Creature — Human Cleric",
     "rules_text": "Kicker {3}\nMenace\nIf this creature was kicked, it enters with two +1/+1 counters on it."
   },
-  "210": {
+  "221": {
     "name": "Short Sword",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+1.\nEquip {1}"
   },
-  "211": {
+  "222": {
     "name": "Memorial to Glory",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W}.\n{3}{W}, {T}, Sacrifice this land: Create two 1/1 white Soldier creature tokens."
   },
-  "212": {
+  "223": {
     "name": "Bloodstone Goblin",
     "cost": "1R",
     "type": "Creature — Goblin Warrior",
     "rules_text": "Whenever you cast a spell, if that spell was kicked, this creature gets +1/+1 and gains menace until end of turn."
   },
-  "213": {
+  "224": {
     "name": "Gideon's Reproach",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Gideon's Reproach deals 4 damage to target attacking or blocking creature."
   },
-  "214": {
+  "225": {
     "name": "Rat Colony",
     "cost": "1B",
     "type": "Creature — Rat",
     "rules_text": "This creature gets +1/+0 for each other Rat you control.\nA deck can have any number of cards named Rat Colony."
   },
-  "215": {
+  "226": {
     "name": "Yargle, Glutton of Urborg",
     "cost": "4B",
     "type": "Legendary Creature — Frog Spirit",
     "rules_text": ""
   },
-  "216": {
+  "227": {
     "name": "Gift of Growth",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Kicker {2}\nUntap target creature. It gets +2/+2 until end of turn. If this spell was kicked, that creature gets +4/+4 until end of turn instead."
   },
-  "217": {
+  "228": {
     "name": "Oath of Teferi",
     "cost": "3WU",
     "type": "Legendary Enchantment",
     "rules_text": "When Oath of Teferi enters, exile another target permanent you control. Return it to the battlefield under its owner's control at the beginning of the next end step.\nYou may activate the loyalty abilities of planeswalkers you control twice each turn rather than only once."
   },
-  "218": {
+  "229": {
     "name": "Marwyn, the Nurturer",
     "cost": "2G",
     "type": "Legendary Creature — Elf Druid",
     "rules_text": "Whenever another Elf you control enters, put a +1/+1 counter on Marwyn.\n{T}: Add an amount of {G} equal to Marwyn's power."
   },
-  "219": {
+  "230": {
     "name": "Thallid Soothsayer",
     "cost": "3B",
     "type": "Creature — Fungus",
     "rules_text": "{2}, Sacrifice a creature: Draw a card."
   },
-  "220": {
+  "231": {
     "name": "Temporal Machinations",
     "cost": "2U",
     "type": "Sorcery",
     "rules_text": "Return target creature to its owner's hand. If you control an artifact, draw a card."
   },
-  "221": {
+  "232": {
     "name": "Rescue",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Return target permanent you control to its owner's hand."
   },
-  "222": {
+  "233": {
     "name": "Sage of Lat-Nam",
     "cost": "1U",
     "type": "Creature — Human Artificer",
     "rules_text": "{T}, Sacrifice an artifact: Draw a card."
   },
-  "223": {
+  "234": {
     "name": "On Serra's Wings",
     "cost": "3W",
     "type": "Legendary Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature is legendary, gets +1/+1, and has flying, vigilance, and lifelink."
   },
-  "224": {
+  "235": {
     "name": "Jaya's Immolating Inferno",
     "cost": "XRR",
     "type": "Legendary Sorcery",
     "rules_text": "Jaya's Immolating Inferno deals X damage to each of up to three targets."
   },
-  "225": {
+  "236": {
     "name": "Merfolk Trickster",
     "cost": "UU",
     "type": "Creature — Merfolk Wizard",
     "rules_text": "Flash\nWhen this creature enters, tap target creature an opponent controls. It loses all abilities until end of turn."
   },
-  "226": {
+  "237": {
     "name": "Memorial to War",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R}.\n{4}{R}, {T}, Sacrifice this land: Destroy target land."
   },
-  "227": {
+  "238": {
     "name": "Forebear's Blade",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +3/+0 and has vigilance and trample.\nWhenever equipped creature dies, attach this Equipment to target creature you control.\nEquip {3}"
   },
-  "228": {
+  "239": {
     "name": "Hinterland Harbor",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Forest or an Island.\n{T}: Add {G} or {U}."
   },
-  "229": {
+  "240": {
     "name": "Haphazard Bombardment",
     "cost": "5R",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, choose four nonenchantment permanents you don't control and put an aim counter on each of them.\nAt the beginning of your end step, if two or more permanents you don't control have an aim counter on them, destroy one of those permanents at random."
   },
-  "230": {
+  "241": {
     "name": "Slimefoot, the Stowaway",
     "cost": "1BG",
     "type": "Legendary Creature — Fungus",
     "rules_text": "Whenever a Saproling you control dies, Slimefoot deals 1 damage to each opponent and you gain 1 life.\n{4}: Create a 1/1 green Saproling creature token."
   },
-  "231": {
+  "242": {
     "name": "Jaya Ballard Emblem",
     "cost": "",
     "type": "",

@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 134,
-    "unsupported": 9
+    "parsed": 135,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -721,33 +721,9 @@
     {
       "name": "Planar Overlay",
       "oracle_id": "a7be1624-04cc-4ed5-8b05-63b633893dee",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Planeswalker's Favor",
@@ -1314,38 +1290,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Noxious Vapors",
-          "oracle_id": "cd16634e-b894-4cff-9d5b-408932863c1f"
-        },
-        {
-          "name": "Planar Overlay",
-          "oracle_id": "a7be1624-04cc-4ed5-8b05-63b633893dee"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
         "ability:activated"
@@ -1367,7 +1311,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:a kicker cost that takes a card from a hidden zone]",
       "semantic_fragments": [
@@ -1390,7 +1334,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1413,30 +1357,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Planar Overlay",
-          "oracle_id": "a7be1624-04cc-4ed5-8b05-63b633893dee"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -1459,7 +1380,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
       "semantic_fragments": [
@@ -1482,7 +1403,35 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose",
+        "scope:each-player"
+      ],
+      "likely_primitives": [
+        "Operation::Choose",
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Noxious Vapors",
+          "oracle_id": "cd16634e-b894-4cff-9d5b-408932863c1f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -1508,7 +1457,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:schedule at that step or turn]",
       "semantic_fragments": [
@@ -1534,7 +1483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -1557,7 +1506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this duration of a permission]",
       "semantic_fragments": [
@@ -1580,7 +1529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -1615,7 +1564,6 @@
         "expr::playernumber at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
         "objectfilter::sharescolorwith at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
         "objectfilter::shareswithany at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:unchosen objects of this choice]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
@@ -1625,9 +1573,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
+      "blocked_count": 7,
       "complete_unlock_count": 4,
-      "score": 4812,
+      "score": 4711,
       "blocked_cards": [
         {
           "name": "Draco",
@@ -1652,11 +1600,6 @@
         {
           "name": "Noxious Vapors",
           "oracle_id": "cd16634e-b894-4cff-9d5b-408932863c1f",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Planar Overlay",
-          "oracle_id": "a7be1624-04cc-4ed5-8b05-63b633893dee",
           "remaining_blocker_count": 1
         },
         {
@@ -1723,38 +1666,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 201,
-      "blocked_cards": [
-        {
-          "name": "Noxious Vapors",
-          "oracle_id": "cd16634e-b894-4cff-9d5b-408932863c1f",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Planar Overlay",
-          "oracle_id": "a7be1624-04cc-4ed5-8b05-63b633893dee",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -1777,7 +1688,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -1797,6 +1708,33 @@
           "name": "Goblin Game",
           "oracle_id": "4a10c945-ad8b-47b6-8cbd-7b4e2612a9b0",
           "remaining_blocker_count": 3
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose",
+        "scope:each-player"
+      ],
+      "ability_clauses": [
+        "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose",
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Noxious Vapors",
+          "oracle_id": "cd16634e-b894-4cff-9d5b-408932863c1f",
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

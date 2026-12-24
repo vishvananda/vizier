@@ -7,7 +7,18 @@
     "340"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cleave.cleaved_controller",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.ZNR.inscription-of-ruin",
+    "set.ZNR.inscription-of-ruin-destroy-four",
+    "set.ZNR.inscription-of-ruin-destroy-three",
+    "set.ZNR.inscription-of-ruin-return-three",
+    "set.ZNR.inscription-of-ruin-return-two",
+    "set.ZNR.inscription-of-ruin-self",
+    "set.ZNR.inscription-of-ruin-unkicked-two-modes"
+  ]
 }

@@ -6,7 +6,23 @@
     "7"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.combat.attack_restriction_rejects_missing_defender_land"
+  ],
+  "set_cases": [
+    "set.SOI.bound-by-moonsilver",
+    "set.SOI.bound-by-moonsilver-attack",
+    "set.SOI.bound-by-moonsilver-attack-partner",
+    "set.SOI.bound-by-moonsilver-land",
+    "set.SOI.bound-by-moonsilver-moved",
+    "set.SOI.bound-by-moonsilver-moved-partner",
+    "set.SOI.bound-by-moonsilver-self",
+    "set.SOI.bound-by-moonsilver-self-partner",
+    "set.SOI.bound-by-moonsilver-timing",
+    "set.SOI.bound-by-moonsilver-transform",
+    "set.SOI.bound-by-moonsilver-twice",
+    "set.SOI.bound-by-moonsilver-twice-partner"
+  ]
 }

@@ -7,7 +7,14 @@
     "653"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.CMR.profane-transfusion",
+    "set.CMR.profane-transfusion-lose",
+    "set.CMR.profane-transfusion-others",
+    "set.CMR.profane-transfusion-same"
+  ]
 }

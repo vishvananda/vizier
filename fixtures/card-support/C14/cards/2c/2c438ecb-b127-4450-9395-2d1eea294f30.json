@@ -6,7 +6,16 @@
     "13"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.CLB.domineering-will",
+    "set.CLB.domineering-will-attacker",
+    "set.CLB.domineering-will-four",
+    "set.CLB.domineering-will-three",
+    "set.CLB.domineering-will-unblocked"
+  ]
 }

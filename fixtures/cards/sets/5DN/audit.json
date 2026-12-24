@@ -1135,17 +1135,26 @@
       "name": "Spectral Shift",
       "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].ability.announcement.modes.options[{number}].announcement.modes [engine:one target slot over two kinds of object]",
+          "ability_clause": "change::replaceword at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
           "semantic_fragments": [
             "ability:activated",
-            "selection:target"
+            "choice:choose"
           ],
           "likely_primitives": [
-            "TargetSpec"
+            "Operation::Choose"
           ],
           "provisional_route": "A"
         }
@@ -1439,37 +1448,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].ability.announcement.modes.options[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Spectral Shift",
-          "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Spectral Shift",
-          "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::sourceof at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:source of an ability on the stack]",
       "semantic_fragments": [
         "ability:activated"
@@ -1496,7 +1474,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.action [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -1524,7 +1502,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1552,7 +1530,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that doubles unspent mana]",
       "semantic_fragments": [
@@ -1580,7 +1558,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -1611,7 +1589,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::skip at abilities[{number}].changes[{number}] [engine:skipped turn section of this player set]",
       "semantic_fragments": [
@@ -1637,6 +1615,29 @@
           "oracle_id": "84342991-b925-4064-a88f-b6d60fd931e7"
         }
       ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "change::replaceword at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Spectral Shift",
+          "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758"
+        }
+      ],
+      "unlocked_cards": []
     },
     {
       "rank": 11,
@@ -1759,6 +1760,32 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Spectral Shift",
+          "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payanyamount at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:any amount of life paid inside a mode]",
       "semantic_fragments": [
         "ability:activated"
@@ -1780,7 +1807,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:one target of each class]",
       "semantic_fragments": [
@@ -1813,6 +1840,7 @@
         "ability:activated"
       ],
       "ability_clauses": [
+        "change::replaceword at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
         "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a cost alternative that no alternative kind states]",
         "expr::performed at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no record of the performed amount of this instruction]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation [engine:several color choices in one mana trigger]",
@@ -1828,9 +1856,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
+      "blocked_count": 9,
       "complete_unlock_count": 8,
-      "score": 8812,
+      "score": 8913,
       "blocked_cards": [
         {
           "name": "Dawn's Reflection",
@@ -1871,6 +1899,11 @@
           "name": "Plunge into Darkness",
           "oracle_id": "07a39452-f9d5-41ba-acbc-fc5e7f698f64",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Spectral Shift",
+          "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758",
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -1915,7 +1948,6 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "modeselection at abilities[{number}].ability.announcement.modes.options[{number}].announcement.modes [engine:one target slot over two kinds of object]",
         "objectref::attachedto at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:mana cost of a target]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
         "playerref::target at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]",
@@ -1925,9 +1957,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4405,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3304,
       "blocked_cards": [
         {
           "name": "All Suns' Dawn",
@@ -1943,11 +1975,6 @@
           "name": "Endless Whispers",
           "oracle_id": "47630b28-c0bc-4911-8d76-33c6fcabf2d7",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spectral Shift",
-          "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1962,12 +1989,33 @@
         {
           "name": "Endless Whispers",
           "oracle_id": "47630b28-c0bc-4911-8d76-33c6fcabf2d7"
-        },
-        {
-          "name": "Spectral Shift",
-          "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758"
         }
       ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Spectral Shift",
+          "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     }
   ]
 }

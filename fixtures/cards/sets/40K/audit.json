@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 250,
-    "unsupported": 36
+    "parsed": 253,
+    "unsupported": 33
   },
   "cards": [
     {
@@ -310,31 +310,9 @@
     {
       "name": "Broodlord",
       "oracle_id": "e3a73311-25f7-4bd7-af1d-ab7b83ad01f2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Caged Sun",
@@ -740,28 +718,9 @@
     {
       "name": "Endless Atlas",
       "oracle_id": "cb923c4d-1d2e-4039-90bb-72d1981b9738",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::largestsharedgroup at abilities[{number}].limits.condition.left [engine:size of the largest group with a shared value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Entrapment Maneuver",
@@ -1866,28 +1825,9 @@
     {
       "name": "Sceptre of Eternal Glory",
       "oracle_id": "ce08aff3-efe6-4186-9557-274e00a7ca38",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::largestsharedgroup at abilities[{number}].limits.condition.left [engine:size of the largest group with a shared value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Scoured Barrens",
@@ -3185,86 +3125,6 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Endless Atlas",
-          "oracle_id": "cb923c4d-1d2e-4039-90bb-72d1981b9738"
-        },
-        {
-          "name": "Sceptre of Eternal Glory",
-          "oracle_id": "ce08aff3-efe6-4186-9557-274e00a7ca38"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::largestsharedgroup at abilities[{number}].limits.condition.left [engine:size of the largest group with a shared value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Endless Atlas",
-          "oracle_id": "cb923c4d-1d2e-4039-90bb-72d1981b9738"
-        },
-        {
-          "name": "Sceptre of Eternal Glory",
-          "oracle_id": "ce08aff3-efe6-4186-9557-274e00a7ca38"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Broodlord",
-          "oracle_id": "e3a73311-25f7-4bd7-af1d-ab7b83ad01f2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -3286,7 +3146,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].ability.event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -3309,7 +3169,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -3332,7 +3192,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].ability.changes[{number}].power [engine:counter count of each affected object]",
       "semantic_fragments": [
@@ -3355,7 +3215,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].ability.changes[{number}].toughness [engine:counter count of each affected object]",
       "semantic_fragments": [
@@ -3378,30 +3238,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Broodlord",
-          "oracle_id": "e3a73311-25f7-4bd7-af1d-ab7b83ad01f2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
       "semantic_fragments": [
@@ -3424,7 +3261,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::crewed at abilities[{number}].ability.event.object [engine:crewed event observer]",
       "semantic_fragments": [
@@ -3447,7 +3284,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange.objects [engine:identity of a departed permanent]",
       "semantic_fragments": [
@@ -3470,7 +3307,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].then.instructions[{number}].operation.source [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -3493,7 +3330,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].affected.objects.zone.filter [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -3516,7 +3353,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -3539,7 +3376,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -3562,7 +3399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3585,7 +3422,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -3611,7 +3448,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -3634,7 +3471,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -3657,7 +3494,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
       "semantic_fragments": [
@@ -3680,7 +3517,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -3706,7 +3543,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
@@ -3734,7 +3571,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:no event body of this shape]",
       "semantic_fragments": [
@@ -3757,7 +3594,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -3780,7 +3617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3803,7 +3640,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:random target choice]",
       "semantic_fragments": [
@@ -3837,7 +3674,6 @@
       ],
       "ability_clauses": [
         "ability::static at abilities[{number}].ability [engine:group that loses its abilities and gains one]",
-        "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
         "attackdefenders::players at abilities[{number}].changes[{number}].rule.attack [engine:attack ban that protects these players]",
         "condition::compare at abilities[{number}].ability.intervening_if [engine:read of a departed source in this condition]",
         "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
@@ -3846,8 +3682,6 @@
         "eventspec::zonechangefromelsewhere at abilities[{number}].event.events[{number}] [engine:zone change observer with excluded origin zones]",
         "expr::countcounters at abilities[{number}].ability.changes[{number}].power [engine:counter count of each affected object]",
         "expr::countcounters at abilities[{number}].ability.changes[{number}].toughness [engine:counter count of each affected object]",
-        "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-        "expr::largestsharedgroup at abilities[{number}].limits.condition.left [engine:size of the largest group with a shared value]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
         "manaproduction::repeat at abilities[{number}].ability.body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
@@ -3878,9 +3712,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 30,
-      "complete_unlock_count": 27,
-      "score": 30039,
+      "blocked_count": 27,
+      "complete_unlock_count": 25,
+      "score": 27736,
       "blocked_cards": [
         {
           "name": "Abaddon the Despoiler",
@@ -3901,11 +3735,6 @@
           "name": "Bloodthirster",
           "oracle_id": "e971249a-64a3-4a9b-9a0c-e9d858ca8a55",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Broodlord",
-          "oracle_id": "e3a73311-25f7-4bd7-af1d-ab7b83ad01f2",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Caged Sun",
@@ -3930,11 +3759,6 @@
         {
           "name": "Convergence of Dominion",
           "oracle_id": "655aece2-f33a-46e0-8f80-112ae8a457fe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Endless Atlas",
-          "oracle_id": "cb923c4d-1d2e-4039-90bb-72d1981b9738",
           "remaining_blocker_count": 0
         },
         {
@@ -4003,11 +3827,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Sceptre of Eternal Glory",
-          "oracle_id": "ce08aff3-efe6-4186-9557-274e00a7ca38",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "The Lost and the Damned",
           "oracle_id": "22e70ad0-1a9c-4d9e-8cc1-ebea485282ca",
           "remaining_blocker_count": 0
@@ -4071,10 +3890,6 @@
           "oracle_id": "655aece2-f33a-46e0-8f80-112ae8a457fe"
         },
         {
-          "name": "Endless Atlas",
-          "oracle_id": "cb923c4d-1d2e-4039-90bb-72d1981b9738"
-        },
-        {
           "name": "Haruspex",
           "oracle_id": "2309436e-3442-46d7-8ffc-9dc4a2314ae9"
         },
@@ -4117,10 +3932,6 @@
         {
           "name": "Redemptor Dreadnought",
           "oracle_id": "bcd48403-7c4b-4b57-8a28-4007b36fe4d7"
-        },
-        {
-          "name": "Sceptre of Eternal Glory",
-          "oracle_id": "ce08aff3-efe6-4186-9557-274e00a7ca38"
         },
         {
           "name": "The Lost and the Damned",
@@ -4195,43 +4006,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]",
-        "playerref::target at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:random target choice]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1203,
-      "blocked_cards": [
-        {
-          "name": "Broodlord",
-          "oracle_id": "e3a73311-25f7-4bd7-af1d-ab7b83ad01f2",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Knight Rampager",
-          "oracle_id": "2fa681b2-ca94-4f0c-83a4-98f00b8e1af8",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Knight Rampager",
-          "oracle_id": "2fa681b2-ca94-4f0c-83a4-98f00b8e1af8"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -4261,6 +4035,37 @@
         {
           "name": "Magus Lucea Kane",
           "oracle_id": "ae9f5c80-bc96-4ab3-bb5b-e8bd470e9eab"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "playerref::target at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:random target choice]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1102,
+      "blocked_cards": [
+        {
+          "name": "Knight Rampager",
+          "oracle_id": "2fa681b2-ca94-4f0c-83a4-98f00b8e1af8",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Knight Rampager",
+          "oracle_id": "2fa681b2-ca94-4f0c-83a4-98f00b8e1af8"
         }
       ]
     },

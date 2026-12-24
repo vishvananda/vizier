@@ -6,7 +6,15 @@
     "128"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.TSP.sengir-nosferatu",
+    "set.TSP.sengir-nosferatu-bat",
+    "set.TSP.sengir-nosferatu-blocked",
+    "set.TSP.sengir-nosferatu-unblocked"
+  ]
 }

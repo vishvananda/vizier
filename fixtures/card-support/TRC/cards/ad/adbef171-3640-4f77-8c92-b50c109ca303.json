@@ -7,7 +7,14 @@
     "256"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.TRC.geordi-la-forge-innovator",
+    "set.TRC.geordi-la-forge-innovator-block",
+    "set.TRC.geordi-la-forge-innovator-noship"
+  ]
 }

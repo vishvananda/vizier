@@ -7,7 +7,21 @@
     "354"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.TLA.the-legend-of-yangchen",
+    "set.TLA.the-legend-of-yangchen-avatar",
+    "set.TLA.the-legend-of-yangchen-avatar-land",
+    "set.TLA.the-legend-of-yangchen-avatar-partner",
+    "set.TLA.the-legend-of-yangchen-avatar-self",
+    "set.TLA.the-legend-of-yangchen-draw",
+    "set.TLA.the-legend-of-yangchen-draw-self",
+    "set.TLA.the-legend-of-yangchen-draw-target-ok",
+    "set.TLA.the-legend-of-yangchen-nodraw",
+    "set.TLA.the-legend-of-yangchen-own"
+  ]
 }

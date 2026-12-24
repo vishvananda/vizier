@@ -549,22 +549,8 @@
       "name": "Ixhel, Scion of Atraxa",
       "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "D",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "duration::whileanyexiled at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
@@ -573,6 +559,15 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "D"
         }
       ]
     },
@@ -1701,34 +1696,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "duration::whileanyexiled at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ixhel, Scion of Atraxa",
-          "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
         "ability:activated"
@@ -1750,7 +1717,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
       "semantic_fragments": [
@@ -1773,7 +1740,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1796,7 +1763,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1819,7 +1786,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1842,7 +1809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].changes[{number}].power.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -1865,7 +1832,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].changes[{number}].toughness.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -1888,7 +1855,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1911,7 +1878,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1934,7 +1901,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1955,6 +1922,29 @@
         {
           "name": "Geth's Summons",
           "oracle_id": "c345be5e-243d-44c8-a7c7-280bdb235223"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "D",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Ixhel, Scion of Atraxa",
+          "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec"
         }
       ],
       "unlocked_cards": []
@@ -2033,6 +2023,7 @@
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:a choice for each attachment host]",
         "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+        "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
         "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission that a resolution makes]",
         "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:a filter atom for an attack on one of several players]",
@@ -2040,10 +2031,10 @@
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
-      "provisional_route": "B",
+      "provisional_route": "D",
       "blocked_count": 16,
-      "complete_unlock_count": 15,
-      "score": 16622,
+      "complete_unlock_count": 16,
+      "score": 17623,
       "blocked_cards": [
         {
           "name": "Chiss-Goria, Forge Tyrant",
@@ -2068,7 +2059,7 @@
         {
           "name": "Ixhel, Scion of Atraxa",
           "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Lux Artillery",
@@ -2142,6 +2133,10 @@
         {
           "name": "Goldwardens' Gambit",
           "oracle_id": "cf113674-f809-4b97-9e8d-e22385446ddb"
+        },
+        {
+          "name": "Ixhel, Scion of Atraxa",
+          "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec"
         },
         {
           "name": "Lux Artillery",
@@ -2237,7 +2232,6 @@
         "action:exile"
       ],
       "ability_clauses": [
-        "duration::whileanyexiled at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
         "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]"
       ],
       "likely_primitives": [
@@ -2245,15 +2239,10 @@
         "RegionKind::Exile"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1202,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Ixhel, Scion of Atraxa",
-          "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Windbrisk Heights",
           "oracle_id": "3589bcfc-42b0-414a-adce-bc690dc631c8",

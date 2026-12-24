@@ -6,7 +6,17 @@
     "771"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.WWK.hammer-of-ruin",
+    "set.WWK.hammer-of-ruin-decline",
+    "set.WWK.hammer-of-ruin-notequipment",
+    "set.WWK.hammer-of-ruin-notequipment-partner",
+    "set.WWK.hammer-of-ruin-own",
+    "set.WWK.hammer-of-ruin-own-partner"
+  ]
 }

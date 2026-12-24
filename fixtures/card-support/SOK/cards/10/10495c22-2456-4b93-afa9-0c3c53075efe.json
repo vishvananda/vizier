@@ -6,7 +6,17 @@
     "5"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_cost_rejects_unpayable_attack",
+    "foundation.offered_mana.graveyard_grows"
+  ],
+  "set_cases": [
+    "set.SOK.cowed-by-wisdom",
+    "set.SOK.cowed-by-wisdom-block",
+    "set.SOK.cowed-by-wisdom-block-paid",
+    "set.SOK.cowed-by-wisdom-block-short",
+    "set.SOK.cowed-by-wisdom-paid",
+    "set.SOK.cowed-by-wisdom-short"
+  ]
 }

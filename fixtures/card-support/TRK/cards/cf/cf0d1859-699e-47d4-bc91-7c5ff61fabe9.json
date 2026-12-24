@@ -6,7 +6,17 @@
     "302"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.TRK.temporal-anomaly",
+    "set.TRK.temporal-anomaly-colorless",
+    "set.TRK.temporal-anomaly-instant",
+    "set.TRK.temporal-anomaly-none",
+    "set.TRK.temporal-anomaly-old",
+    "set.TRK.temporal-anomaly-planet"
+  ]
 }

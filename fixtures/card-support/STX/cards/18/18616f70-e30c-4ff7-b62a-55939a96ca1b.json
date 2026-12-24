@@ -7,7 +7,15 @@
     "318"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.STX.exponential-growth",
+    "set.STX.exponential-growth-end",
+    "set.STX.exponential-growth-noncreature",
+    "set.STX.exponential-growth-short",
+    "set.STX.exponential-growth-short-partner"
+  ]
 }

@@ -8,8 +8,8 @@
   },
   "card_count": 273,
   "status_counts": {
-    "parsed": 237,
-    "unsupported": 36
+    "parsed": 241,
+    "unsupported": 32
   },
   "cards": [
     {
@@ -267,19 +267,16 @@
       "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
       "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
+          "ability_clause": "ability::activated at abilities[{number}] [engine:mana ability body]",
           "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -339,19 +336,9 @@
     {
       "name": "Champion of the Clachan",
       "oracle_id": "4a220e0c-e463-4264-9a96-658cf842b82e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Champion of the Path",
@@ -1631,19 +1618,9 @@
     {
       "name": "Pummeler for Hire",
       "oracle_id": "ffa23c3a-76a8-414f-aa3b-fc09aabd78c5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:power or toughness aggregate over objects that need not be creatures]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Pyrrhic Strike",
@@ -2156,19 +2133,9 @@
     {
       "name": "Taster of Wares",
       "oracle_id": "020aae46-cdba-4c37-9c54-283727c09994",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Temple Garden",
@@ -2243,19 +2210,9 @@
     {
       "name": "Trystan, Callous Cultivator // Trystan, Penitent Culler",
       "oracle_id": "961d1128-a022-480c-918e-16ba0abf844b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tweeze",
@@ -2470,36 +2427,28 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "oracle face assembly refused: declaration",
+      "normalized_template": "ability::activated at abilities[{number}] [engine:mana ability body]",
       "semantic_fragments": [
         "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 2195,
+      "score": 1095,
       "blocked_cards": [
         {
-          "name": "Champion of the Clachan",
-          "oracle_id": "4a220e0c-e463-4264-9a96-658cf842b82e"
-        },
-        {
-          "name": "Soul Immolation",
-          "oracle_id": "338747e8-bed8-4e60-8b19-5c2b80799477"
+          "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
+          "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Champion of the Clachan",
-          "oracle_id": "4a220e0c-e463-4264-9a96-658cf842b82e"
-        },
-        {
-          "name": "Soul Immolation",
-          "oracle_id": "338747e8-bed8-4e60-8b19-5c2b80799477"
+          "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
+          "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df"
         }
       ]
     },
@@ -2622,65 +2571,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
-          "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
-          "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:power or toughness aggregate over objects that need not be creatures]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Pummeler for Hire",
-          "oracle_id": "ffa23c3a-76a8-414f-aa3b-fc09aabd78c5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Pummeler for Hire",
-          "oracle_id": "ffa23c3a-76a8-414f-aa3b-fc09aabd78c5"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.cost [engine:fact that a graveyard card does not hold]",
       "semantic_fragments": [
         "ability:activated"
@@ -2707,7 +2597,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -2735,7 +2625,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].condition.filter.test.value [engine:attached permanent of the source in a mode or a static value]",
       "semantic_fragments": [
@@ -2763,7 +2653,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -2791,35 +2681,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Taster of Wares",
-          "oracle_id": "020aae46-cdba-4c37-9c54-283727c09994"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Taster of Wares",
-          "oracle_id": "020aae46-cdba-4c37-9c54-283727c09994"
-        }
-      ]
-    },
-    {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].intervening_if.left.countobjects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -2847,7 +2709,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger with several events]",
       "semantic_fragments": [
@@ -2878,7 +2740,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -2906,7 +2768,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:a keyword action that this player cannot perform here]",
       "semantic_fragments": [
@@ -2934,7 +2796,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:blight continuation]",
       "semantic_fragments": [
@@ -2962,7 +2824,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:blight continuation]",
       "semantic_fragments": [
@@ -2990,7 +2852,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -3018,7 +2880,35 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "oracle face assembly refused: declaration",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Soul Immolation",
+          "oracle_id": "338747e8-bed8-4e60-8b19-5c2b80799477"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Soul Immolation",
+          "oracle_id": "338747e8-bed8-4e60-8b19-5c2b80799477"
+        }
+      ]
+    },
+    {
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3051,7 +2941,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:no play permission reads this filter]",
       "semantic_fragments": [
@@ -3079,7 +2969,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of an optional or replaced draw]",
       "semantic_fragments": [
@@ -3112,7 +3002,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -3140,7 +3030,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::players at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from a player]",
       "semantic_fragments": [
@@ -3168,7 +3058,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -3196,35 +3086,7 @@
       ]
     },
     {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Trystan, Callous Cultivator // Trystan, Penitent Culler",
-          "oracle_id": "961d1128-a022-480c-918e-16ba0abf844b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Trystan, Callous Cultivator // Trystan, Penitent Culler",
-          "oracle_id": "961d1128-a022-480c-918e-16ba0abf844b"
-        }
-      ]
-    },
-    {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -3247,7 +3109,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -3270,7 +3132,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -3293,7 +3155,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -3316,7 +3178,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.value.maximum[{number}].subtract[{number}] [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3339,7 +3201,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].filter.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3362,7 +3224,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -3385,7 +3247,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].ability.body.instructions[{number}].operation.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3408,7 +3270,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:exile arrival of a card]",
       "semantic_fragments": [
@@ -3436,7 +3298,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:card that an exile-until instruction stops at]",
       "semantic_fragments": [
@@ -3464,7 +3326,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3487,7 +3349,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3510,7 +3372,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -3533,7 +3395,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -3556,7 +3418,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3584,7 +3446,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -3607,7 +3469,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -3637,6 +3499,7 @@
         "ability:activated"
       ],
       "ability_clauses": [
+        "ability::activated at abilities[{number}] [engine:mana ability body]",
         "change::colorofmana at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color of the mana that an ability produced]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
         "cost at abilities[{number}].ability [engine:a behold cost of more than one object]",
@@ -3646,13 +3509,11 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.value.maximum[{number}].subtract[{number}] [engine:object of an instruction that records no receipt]",
         "numbertest::compare at abilities[{number}].changes[{number}].filter.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:power or toughness aggregate over objects that need not be creatures]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.cost [engine:fact that a graveyard card does not hold]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
         "objectfilter::condition at abilities[{number}].ability.body.instructions[{number}].operation.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectref::attachedto at abilities[{number}].condition.filter.test.value [engine:attached permanent of the source in a mode or a static value]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:record of an earlier object]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::matching at abilities[{number}].intervening_if.left.countobjects [engine:objects of a grouped event]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -3669,14 +3530,13 @@
         "protection::players at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from a player]",
         "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
         "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
-        "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 28,
-      "complete_unlock_count": 25,
-      "score": 27834,
+      "blocked_count": 25,
+      "complete_unlock_count": 22,
+      "score": 24532,
       "blocked_cards": [
         {
           "name": "Bark of Doran",
@@ -3689,8 +3549,8 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Champion of the Clachan",
-          "oracle_id": "4a220e0c-e463-4264-9a96-658cf842b82e",
+          "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
+          "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df",
           "remaining_blocker_count": 0
         },
         {
@@ -3764,11 +3624,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Pummeler for Hire",
-          "oracle_id": "ffa23c3a-76a8-414f-aa3b-fc09aabd78c5",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Rhys, the Evermore",
           "oracle_id": "9f013b5d-fff0-4c50-8621-158b6dc34834",
           "remaining_blocker_count": 0
@@ -3799,16 +3654,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Taster of Wares",
-          "oracle_id": "020aae46-cdba-4c37-9c54-283727c09994",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Trystan, Callous Cultivator // Trystan, Penitent Culler",
-          "oracle_id": "961d1128-a022-480c-918e-16ba0abf844b",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Twilight Diviner",
           "oracle_id": "05d7222b-cc08-4f1f-8e35-6058599572ba",
           "remaining_blocker_count": 0
@@ -3825,8 +3670,8 @@
           "oracle_id": "db3ba239-2239-4e9d-ad70-cff32ed24578"
         },
         {
-          "name": "Champion of the Clachan",
-          "oracle_id": "4a220e0c-e463-4264-9a96-658cf842b82e"
+          "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
+          "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df"
         },
         {
           "name": "Champion of the Weird",
@@ -3881,10 +3726,6 @@
           "oracle_id": "a0c956dc-d7de-4f11-b76f-7537fbee1731"
         },
         {
-          "name": "Pummeler for Hire",
-          "oracle_id": "ffa23c3a-76a8-414f-aa3b-fc09aabd78c5"
-        },
-        {
           "name": "Rhys, the Evermore",
           "oracle_id": "9f013b5d-fff0-4c50-8621-158b6dc34834"
         },
@@ -3905,14 +3746,6 @@
           "oracle_id": "096a878e-cff0-430a-90b5-031ecb9bfe1b"
         },
         {
-          "name": "Taster of Wares",
-          "oracle_id": "020aae46-cdba-4c37-9c54-283727c09994"
-        },
-        {
-          "name": "Trystan, Callous Cultivator // Trystan, Penitent Culler",
-          "oracle_id": "961d1128-a022-480c-918e-16ba0abf844b"
-        },
-        {
           "name": "Twilight Diviner",
           "oracle_id": "05d7222b-cc08-4f1f-8e35-6058599572ba"
         },
@@ -3924,46 +3757,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "costpart::removecounters at abilities[{number}].body.instructions[{number}][{number}].operation [engine:a counter removal of a kind the payer chooses]",
-        "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
-          "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Slumbering Walker",
-          "oracle_id": "6d972501-4174-4bf0-a26b-2edef31b3a0c",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
-          "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df"
-        },
-        {
-          "name": "Slumbering Walker",
-          "oracle_id": "6d972501-4174-4bf0-a26b-2edef31b3a0c"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"
@@ -4003,7 +3796,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -4052,7 +3845,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -4082,7 +3875,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -4109,6 +3902,36 @@
         {
           "name": "Mornsong Aria",
           "oracle_id": "8ca2f668-2a4d-4a1e-abcc-093ccbc29295"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "costpart::removecounters at abilities[{number}].body.instructions[{number}][{number}].operation [engine:a counter removal of a kind the payer chooses]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Slumbering Walker",
+          "oracle_id": "6d972501-4174-4bf0-a26b-2edef31b3a0c",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Slumbering Walker",
+          "oracle_id": "6d972501-4174-4bf0-a26b-2edef31b3a0c"
         }
       ]
     },

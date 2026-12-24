@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 249,
-    "unsupported": 22
+    "parsed": 251,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -783,19 +783,9 @@
     {
       "name": "Heated Argument",
       "oracle_id": "329f6434-8f1b-4a10-8feb-2a9dc5f2712b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Homesickness",
@@ -1669,19 +1659,9 @@
     {
       "name": "Slumbering Trudge",
       "oracle_id": "d04bce9a-822b-4a52-8826-b503ef5f5b2e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::compare at abilities[{number}].body.instructions[{number}].condition [engine:read of a departed source in this condition]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Snarl Song",
@@ -2302,34 +2282,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::compare at abilities[{number}].body.instructions[{number}].condition [engine:read of a departed source in this condition]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Slumbering Trudge",
-          "oracle_id": "d04bce9a-822b-4a52-8826-b503ef5f5b2e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Slumbering Trudge",
-          "oracle_id": "d04bce9a-822b-4a52-8826-b503ef5f5b2e"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}] [engine:a cost alternative that no alternative kind states]",
       "semantic_fragments": [
         "ability:activated"
@@ -2356,7 +2308,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:total of this recorded event]",
       "semantic_fragments": [
@@ -2384,7 +2336,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
       "semantic_fragments": [
@@ -2412,7 +2364,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
       "semantic_fragments": [
@@ -2440,7 +2392,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:conditional created trigger]",
       "semantic_fragments": [
@@ -2471,7 +2423,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger in a mana ability]",
       "semantic_fragments": [
@@ -2499,7 +2451,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2527,7 +2479,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -2555,7 +2507,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
       "semantic_fragments": [
@@ -2583,35 +2535,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Heated Argument",
-          "oracle_id": "329f6434-8f1b-4a10-8feb-2a9dc5f2712b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Heated Argument",
-          "oracle_id": "329f6434-8f1b-4a10-8feb-2a9dc5f2712b"
-        }
-      ]
-    },
-    {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::compare at abilities[{number}].ability.event [engine:state condition at a look-back, cast or tap event]",
       "semantic_fragments": [
@@ -2639,7 +2563,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:colored mana spent on the spell of an event]",
       "semantic_fragments": [
@@ -2662,7 +2586,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:colored mana spent on the spell of an event]",
       "semantic_fragments": [
@@ -2685,7 +2609,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2708,7 +2632,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2731,7 +2655,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2754,7 +2678,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2780,7 +2704,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2803,7 +2727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2826,7 +2750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2849,7 +2773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2872,7 +2796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2895,7 +2819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -2918,7 +2842,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2944,7 +2868,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::repeat at abilities[{number}].body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
       "semantic_fragments": [
@@ -2967,7 +2891,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -2990,7 +2914,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -3018,7 +2942,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
@@ -3041,7 +2965,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3076,7 +3000,6 @@
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem life trigger]",
-        "condition::compare at abilities[{number}].body.instructions[{number}].condition [engine:read of a departed source in this condition]",
         "costpart::move at abilities[{number}] [engine:a cost alternative that no alternative kind states]",
         "expr::eventhistory at abilities[{number}].intervening_if.left [engine:total of this recorded event]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
@@ -3098,14 +3021,13 @@
         "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
         "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
         "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
-        "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 20,
-      "complete_unlock_count": 17,
-      "score": 19026,
+      "blocked_count": 18,
+      "complete_unlock_count": 15,
+      "score": 16824,
       "blocked_cards": [
         {
           "name": "Aziza, Mage Tower Captain",
@@ -3130,11 +3052,6 @@
         {
           "name": "Fractal Tender",
           "oracle_id": "cb45860a-1937-4803-b6d8-331a35be39fd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Heated Argument",
-          "oracle_id": "329f6434-8f1b-4a10-8feb-2a9dc5f2712b",
           "remaining_blocker_count": 0
         },
         {
@@ -3170,11 +3087,6 @@
         {
           "name": "Silverquill, the Disputant",
           "oracle_id": "66deb3f3-0314-427e-9cb8-6befa365ae94",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Slumbering Trudge",
-          "oracle_id": "d04bce9a-822b-4a52-8826-b503ef5f5b2e",
           "remaining_blocker_count": 0
         },
         {
@@ -3230,10 +3142,6 @@
           "oracle_id": "cb45860a-1937-4803-b6d8-331a35be39fd"
         },
         {
-          "name": "Heated Argument",
-          "oracle_id": "329f6434-8f1b-4a10-8feb-2a9dc5f2712b"
-        },
-        {
           "name": "Lorehold, the Historian",
           "oracle_id": "61a41cf1-60cc-45ba-aa98-493c14e87d9d"
         },
@@ -3252,10 +3160,6 @@
         {
           "name": "Silverquill, the Disputant",
           "oracle_id": "66deb3f3-0314-427e-9cb8-6befa365ae94"
-        },
-        {
-          "name": "Slumbering Trudge",
-          "oracle_id": "d04bce9a-822b-4a52-8826-b503ef5f5b2e"
         },
         {
           "name": "Soaring Stoneglider",

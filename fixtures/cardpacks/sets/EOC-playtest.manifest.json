@@ -1,26 +1,32 @@
 {
-  "-17": {
+  "-18": {
     "name": "Incubator Token",
     "cost": "",
     "type": "Token Artifact — Incubator",
     "rules_text": ""
   },
-  "-16": {
+  "-17": {
     "name": "Thopter Token",
     "cost": "",
     "type": "Token Artifact Creature — Thopter",
     "rules_text": ""
   },
-  "-15": {
+  "-16": {
     "name": "Shapeshifter Token",
     "cost": "",
     "type": "Token Creature — Shapeshifter",
     "rules_text": ""
   },
-  "-14": {
+  "-15": {
     "name": "Phyrexian Token",
     "cost": "",
     "type": "Token Artifact Creature — Phyrexian",
+    "rules_text": ""
+  },
+  "-14": {
+    "name": "Pest Token",
+    "cost": "",
+    "type": "Token Creature — Pest",
     "rules_text": ""
   },
   "-13": {
@@ -108,804 +114,876 @@
     "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\n{T}, Sacrifice this land: Target creature with power 2 or less can't be blocked this turn."
   },
   "1": {
+    "name": "Uurg, Spawn of Turg",
+    "cost": "BBG",
+    "type": "Legendary Creature — Frog Beast",
+    "rules_text": "Uurg's power is equal to the number of land cards in your graveyard.\nAt the beginning of your upkeep, surveil 1.\n{B}{G}, Sacrifice a land: You gain 2 life."
+  },
+  "2": {
     "name": "Glacial Fortress",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}."
   },
-  "2": {
+  "3": {
     "name": "Ancient Den",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {W}."
   },
-  "3": {
+  "4": {
+    "name": "The Mycosynth Gardens",
+    "cost": "",
+    "type": "Land — Sphere",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}: Add one mana of any color.\n{X}, {T}: This land becomes a copy of target nontoken artifact you control with mana value X."
+  },
+  "5": {
     "name": "Bojuka Bog",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, exile target player's graveyard.\n{T}: Add {B}."
   },
-  "4": {
+  "6": {
     "name": "Wastes",
     "cost": "",
     "type": "Basic Land",
     "rules_text": "{T}: Add {C}."
   },
-  "5": {
+  "7": {
     "name": "Silverbluff Bridge",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "This land enters tapped.\nIndestructible\n{T}: Add {U} or {R}."
   },
-  "6": {
+  "8": {
     "name": "Chain Reaction",
     "cost": "2RR",
     "type": "Sorcery",
     "rules_text": "Chain Reaction deals X damage to each creature, where X is the number of creatures on the battlefield."
   },
-  "7": {
+  "9": {
     "name": "Command Tower",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color in your commander's color identity."
   },
-  "8": {
+  "10": {
+    "name": "Everflowing Chalice",
+    "cost": "0",
+    "type": "Artifact",
+    "rules_text": "Multikicker {2}\nThis artifact enters with a charge counter on it for each time it was kicked.\n{T}: Add {C} for each charge counter on this artifact."
+  },
+  "11": {
     "name": "Mountain Valley",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}, Sacrifice this land: Search your library for a Mountain or Forest card, put it onto the battlefield, then shuffle."
   },
-  "9": {
+  "12": {
     "name": "Arcane Signet",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add one mana of any color in your commander's color identity."
   },
-  "10": {
+  "13": {
+    "name": "Fabled Passage",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Then if you control four or more lands, untap that land."
+  },
+  "14": {
     "name": "Shivan Reef",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This land deals 1 damage to you."
   },
-  "11": {
+  "15": {
     "name": "Gaze of Granite",
     "cost": "XBBG",
     "type": "Sorcery",
     "rules_text": "Destroy each nonland permanent with mana value X or less."
   },
-  "12": {
+  "16": {
     "name": "Cyberdrive Awakener",
     "cost": "5U",
     "type": "Artifact Creature — Construct",
     "rules_text": "Flying\nOther artifact creatures you control have flying.\nWhen this creature enters, each noncreature artifact you control becomes a 4/4 artifact creature until end of turn."
   },
-  "13": {
+  "17": {
     "name": "Dispatch",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Tap target creature.\nMetalcraft — If you control three or more artifacts, exile that creature."
   },
-  "14": {
+  "18": {
     "name": "Splendid Reclamation",
     "cost": "3G",
     "type": "Sorcery",
     "rules_text": "Return all land cards from your graveyard to the battlefield tapped."
   },
-  "15": {
+  "19": {
     "name": "Angel of the Ruins",
     "cost": "5WW",
     "type": "Artifact Creature — Angel",
     "rules_text": "Flying\nWhen this creature enters, exile up to two target artifacts and/or enchantments.\nPlainscycling {2}"
   },
-  "16": {
+  "20": {
     "name": "Omnath, Locus of Rage",
     "cost": "3RRGG",
     "type": "Legendary Creature — Elemental",
     "rules_text": "Landfall — Whenever a land you control enters, create a 5/5 red and green Elemental creature token.\nWhenever Omnath or another Elemental you control dies, Omnath deals 3 damage to any target."
   },
-  "17": {
+  "21": {
+    "name": "Pest Infestation",
+    "cost": "XXG",
+    "type": "Sorcery",
+    "rules_text": "Destroy up to X target artifacts and/or enchantments. Create twice X 1/1 black and green Pest creature tokens with \"When this token dies, you gain 1 life.\""
+  },
+  "22": {
+    "name": "Astral Cornucopia",
+    "cost": "XXX",
+    "type": "Artifact",
+    "rules_text": "This artifact enters with X charge counters on it.\n{T}: Choose a color. Add one mana of that color for each charge counter on this artifact."
+  },
+  "23": {
     "name": "Terramorphic Expanse",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
   },
-  "18": {
+  "24": {
     "name": "Planetary Annihilation",
     "cost": "3RR",
     "type": "Sorcery",
     "rules_text": "Each player chooses six lands they control, then sacrifices the rest. Planetary Annihilation deals 6 damage to each creature."
   },
-  "19": {
+  "25": {
     "name": "Szarel, Genesis Shepherd",
     "cost": "2BRG",
     "type": "Legendary Creature — Insect Druid",
     "rules_text": "Flying\nYou may play lands from your graveyard.\nWhenever you sacrifice another nontoken permanent during your turn, put a number of +1/+1 counters equal to Szarel's power on up to one other target creature."
   },
-  "20": {
+  "26": {
     "name": "Canyon Slough",
     "cost": "",
     "type": "Land — Swamp Mountain",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {B} or {R}.)"
   },
-  "21": {
+  "27": {
     "name": "Hammer of Purphoros",
     "cost": "1RR",
     "type": "Legendary Enchantment Artifact",
     "rules_text": "Creatures you control have haste.\n{2}{R}, {T}, Sacrifice a land: Create a 3/3 colorless Golem enchantment artifact creature token."
   },
-  "22": {
+  "28": {
     "name": "Glittering Massif",
     "cost": "",
     "type": "Land — Mountain Plains",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {W} or {R}.)"
   },
-  "23": {
+  "29": {
     "name": "Exotic Orchard",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "24": {
+  "30": {
+    "name": "Cloud Key",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "As this artifact enters, choose artifact, creature, enchantment, instant, or sorcery.\nSpells you cast of the chosen type cost {1} less to cast."
+  },
+  "31": {
     "name": "Rampaging Baloths",
     "cost": "4GG",
     "type": "Creature — Beast",
     "rules_text": "Trample\nLandfall — Whenever a land you control enters, create a 4/4 green Beast creature token."
   },
-  "25": {
+  "32": {
     "name": "Soul of Windgrace",
     "cost": "1BRG",
     "type": "Legendary Creature — Cat Avatar",
     "rules_text": "Whenever Soul of Windgrace enters or attacks, you may put a land card from a graveyard onto the battlefield tapped under your control.\n{G}, Discard a land card: You gain 3 life.\n{1}{R}, Discard a land card: Draw a card.\n{2}{B}, Discard a land card: Soul of Windgrace gains indestructible until end of turn. Tap it."
   },
-  "26": {
+  "33": {
+    "name": "Experimental Augury",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order. Proliferate."
+  },
+  "34": {
+    "name": "Loamcrafter Faun",
+    "cost": "2G",
+    "type": "Creature — Satyr Druid",
+    "rules_text": "When this creature enters, you may discard one or more land cards. When you do, return up to that many target nonland permanent cards from your graveyard to your hand."
+  },
+  "35": {
     "name": "Llanowar Wastes",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {B} or {G}. This land deals 1 damage to you."
   },
-  "27": {
+  "36": {
     "name": "Juri, Master of the Revue",
     "cost": "BR",
     "type": "Legendary Creature — Human Shaman",
     "rules_text": "Whenever you sacrifice a permanent, put a +1/+1 counter on Juri.\nWhen Juri dies, it deals damage equal to its power to any target."
   },
-  "28": {
+  "37": {
     "name": "Phyrexian Metamorph",
     "cost": "3U/P",
     "type": "Artifact Creature — Phyrexian Shapeshifter",
     "rules_text": "You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types."
   },
-  "29": {
+  "38": {
     "name": "Wake the Past",
     "cost": "5RW",
     "type": "Sorcery",
     "rules_text": "Return all artifact cards from your graveyard to the battlefield. They gain haste until end of turn."
   },
-  "30": {
+  "39": {
     "name": "Buried Ruin",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Return target artifact card from your graveyard to your hand."
   },
-  "31": {
+  "40": {
     "name": "Aftermath Analyst",
     "cost": "1G",
     "type": "Creature — Elf Detective",
     "rules_text": "When this creature enters, mill three cards.\n{3}{G}, Sacrifice this creature: Return all land cards from your graveyard to the battlefield tapped."
   },
-  "32": {
+  "41": {
     "name": "Skyshroud Claim",
     "cost": "3G",
     "type": "Sorcery",
     "rules_text": "Search your library for up to two Forest cards, put them onto the battlefield, then shuffle."
   },
-  "33": {
+  "42": {
     "name": "Smoldering Marsh",
     "cost": "",
     "type": "Land — Swamp Mountain",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {B} or {R}.)"
   },
-  "34": {
+  "43": {
     "name": "Seat of the Synod",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {U}."
   },
-  "35": {
+  "44": {
     "name": "Titan Forge",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{3}, {T}: Put a charge counter on this artifact.\n{T}, Remove three charge counters from this artifact: Create a 9/9 colorless Golem artifact creature token."
   },
-  "36": {
+  "45": {
+    "name": "Worldsoul's Rage",
+    "cost": "XRG",
+    "type": "Sorcery",
+    "rules_text": "Worldsoul's Rage deals X damage to any target. Put up to X land cards from your hand and/or graveyard onto the battlefield tapped."
+  },
+  "46": {
     "name": "Binding the Old Gods",
     "cost": "2BG",
     "type": "Enchantment — Saga",
     "rules_text": "I — Destroy target nonland permanent an opponent controls.\nII — Search your library for a Forest card, put it onto the battlefield tapped, then shuffle.\nIII — Creatures you control gain deathtouch until end of turn."
   },
-  "37": {
+  "47": {
     "name": "Vernal Fen",
     "cost": "",
     "type": "Land — Swamp Forest",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {B} or {G}.)"
   },
-  "38": {
+  "48": {
     "name": "Irrigated Farmland",
     "cost": "",
     "type": "Land — Plains Island",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {W} or {U}.)"
   },
-  "39": {
+  "49": {
     "name": "Escape to the Wilds",
     "cost": "3RG",
     "type": "Sorcery",
     "rules_text": "Exile the top five cards of your library. You may play cards exiled this way until the end of your next turn.\nYou may play an additional land this turn."
   },
-  "40": {
+  "50": {
     "name": "Mayhem Devil",
     "cost": "1BR",
     "type": "Creature — Devil",
     "rules_text": "Whenever a player sacrifices a permanent, this creature deals 1 damage to any target."
   },
-  "41": {
+  "51": {
     "name": "Farseek",
     "cost": "1G",
     "type": "Sorcery",
     "rules_text": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle."
   },
-  "42": {
+  "52": {
     "name": "Multani, Yavimaya's Avatar",
     "cost": "4GG",
     "type": "Legendary Creature — Elemental Avatar",
     "rules_text": "Reach, Trample\nMultani gets +1/+1 for each land you control and each land card in your graveyard.\n{1}{G}, Return two lands you control to their owner's hand: Return this card from your graveyard to your hand."
   },
-  "43": {
+  "53": {
     "name": "Riveteers Overlook",
     "cost": "",
     "type": "Land",
     "rules_text": "When this land enters, sacrifice it. When you do, search your library for a basic Swamp, Mountain, or Forest card, put it onto the battlefield tapped, then shuffle and you gain 1 life."
   },
-  "44": {
+  "54": {
     "name": "Inspirit, Flagship Vessel",
     "cost": "URW",
     "type": "Legendary Artifact — Spacecraft",
     "rules_text": "Station\n1+ | At the beginning of combat on your turn, put your choice of a +1/+1 counter or two charge counters on up to one other target artifact.\n8+ | Flying\nOther artifacts you control have hexproof and indestructible."
   },
-  "45": {
+  "55": {
     "name": "Spire of Industry",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}, Pay 1 life: Add one mana of any color. Activate only if you control an artifact."
   },
-  "46": {
+  "56": {
+    "name": "Eumidian Hatchery",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {B}. Put a hatchling counter on this land.\nWhen this land is put into a graveyard from the battlefield, for each hatchling counter on it, create a 1/1 black Insect creature token with flying."
+  },
+  "57": {
     "name": "Radiant Summit",
     "cost": "",
     "type": "Land — Mountain Plains",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {W} or {R}.)"
   },
-  "47": {
+  "58": {
     "name": "Crystalline Crawler",
     "cost": "4",
     "type": "Artifact Creature — Construct",
     "rules_text": "Converge — This creature enters with a +1/+1 counter on it for each color of mana spent to cast it.\nRemove a +1/+1 counter from this creature: Add one mana of any color.\n{T}: Put a +1/+1 counter on this creature."
   },
-  "48": {
+  "59": {
+    "name": "Tear Asunder",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Kicker {1}{B}\nExile target artifact or enchantment. If this spell was kicked, exile target nonland permanent instead."
+  },
+  "60": {
     "name": "Cabaretti Courtyard",
     "cost": "",
     "type": "Land",
     "rules_text": "When this land enters, sacrifice it. When you do, search your library for a basic Mountain, Forest, or Plains card, put it onto the battlefield tapped, then shuffle and you gain 1 life."
   },
-  "49": {
+  "61": {
     "name": "Roiling Regrowth",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Sacrifice a land. Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle."
   },
-  "50": {
+  "62": {
     "name": "Coretapper",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Put a charge counter on target artifact.\nSacrifice this creature: Put two charge counters on target artifact."
   },
-  "51": {
+  "63": {
     "name": "Sulfur Falls",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control an Island or a Mountain.\n{T}: Add {U} or {R}."
   },
-  "52": {
+  "64": {
     "name": "Sol Ring",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "53": {
+  "65": {
     "name": "Battlefield Forge",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {R} or {W}. This land deals 1 damage to you."
   },
-  "54": {
+  "66": {
     "name": "Viridescent Bog",
     "cost": "",
     "type": "Land",
     "rules_text": "{1}, {T}: Add {B}{G}."
   },
-  "55": {
+  "67": {
     "name": "Oracle of Mul Daya",
     "cost": "3G",
     "type": "Creature — Elf Shaman",
     "rules_text": "You may play an additional land on each of your turns.\nPlay with the top card of your library revealed.\nYou may play lands from the top of your library."
   },
-  "56": {
+  "68": {
     "name": "Razortide Bridge",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "This land enters tapped.\nIndestructible\n{T}: Add {W} or {U}."
   },
-  "57": {
+  "69": {
     "name": "Temple of Triumph",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {R} or {W}."
   },
-  "58": {
+  "70": {
     "name": "Harrow",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "As an additional cost to cast this spell, sacrifice a land.\nSearch your library for up to two basic land cards, put them onto the battlefield, then shuffle."
   },
-  "59": {
+  "71": {
     "name": "Pentad Prism",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "Sunburst\nRemove a charge counter from this artifact: Add one mana of any color."
   },
-  "60": {
+  "72": {
     "name": "Lonely Sandbar",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U}.\nCycling {U}"
   },
-  "61": {
+  "73": {
     "name": "Skycloud Expanse",
     "cost": "",
     "type": "Land",
     "rules_text": "{1}, {T}: Add {W}{U}."
   },
-  "62": {
+  "74": {
     "name": "Beast Within",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Destroy target permanent. Its controller creates a 3/3 green Beast creature token."
   },
-  "63": {
+  "75": {
     "name": "Nature's Lore",
     "cost": "1G",
     "type": "Sorcery",
     "rules_text": "Search your library for a Forest card, put that card onto the battlefield, then shuffle."
   },
-  "64": {
+  "76": {
     "name": "Springbloom Druid",
     "cost": "2G",
     "type": "Creature — Elf Druid",
     "rules_text": "When this creature enters, you may sacrifice a land. If you do, search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle."
   },
-  "65": {
+  "77": {
     "name": "Temple of Epiphany",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {U} or {R}."
   },
-  "66": {
+  "78": {
     "name": "Blasphemous Act",
     "cost": "8R",
     "type": "Sorcery",
     "rules_text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature."
   },
-  "67": {
+  "79": {
     "name": "Kilo, Apogee Mind",
     "cost": "URW",
     "type": "Legendary Artifact Creature — Robot Artificer",
     "rules_text": "Haste\nWhenever Kilo becomes tapped, proliferate."
   },
-  "68": {
+  "80": {
     "name": "Etched Oracle",
     "cost": "4",
     "type": "Artifact Creature — Wizard",
     "rules_text": "Sunburst\n{1}, Remove four +1/+1 counters from this creature: Target player draws three cards."
   },
-  "69": {
+  "81": {
     "name": "Night's Whisper",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "You draw two cards and lose 2 life."
   },
-  "70": {
+  "82": {
     "name": "Kappa Cannoneer",
     "cost": "5U",
     "type": "Artifact Creature — Turtle Warrior",
     "rules_text": "Improvise\nWard {4}\nWhenever this creature or another artifact you control enters, put a +1/+1 counter on this creature. It can't be blocked this turn."
   },
-  "71": {
+  "83": {
     "name": "Insight Engine",
     "cost": "2U",
     "type": "Artifact",
     "rules_text": "{2}, {T}: Put a charge counter on this artifact, then draw a card for each charge counter on it."
   },
-  "72": {
+  "84": {
     "name": "Mystic Monastery",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U}, {R}, or {W}."
   },
-  "73": {
+  "85": {
     "name": "Chrome Host Seedshark",
     "cost": "2U",
     "type": "Creature — Phyrexian Shark",
     "rules_text": "Flying\nWhenever you cast a noncreature spell, incubate X, where X is that spell's mana value."
   },
-  "74": {
+  "86": {
     "name": "Rocky Tar Pit",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}, Sacrifice this land: Search your library for a Swamp or Mountain card, put it onto the battlefield, then shuffle."
   },
-  "75": {
+  "87": {
     "name": "Temple of Enlightenment",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {W} or {U}."
   },
-  "76": {
+  "88": {
     "name": "Cultivate",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle."
   },
-  "77": {
+  "89": {
     "name": "Hearthhull, the Worldseed",
     "cost": "1BRG",
     "type": "Legendary Artifact — Spacecraft",
     "rules_text": "Station\n2+ | {1}, {T}, Sacrifice a land: Draw two cards. You may play an additional land this turn.\n8+ | Flying, vigilance, haste\nWhenever you sacrifice a land, each opponent loses 2 life."
   },
-  "78": {
+  "90": {
     "name": "Swan Song",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Counter target enchantment, instant, or sorcery spell. Its controller creates a 2/2 blue Bird creature token with flying."
   },
-  "79": {
+  "91": {
     "name": "Secluded Steppe",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W}.\nCycling {W}"
   },
-  "80": {
+  "92": {
     "name": "Rugged Prairie",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{R/W}, {T}: Add {R}{R}, {R}{W}, or {W}{W}."
   },
-  "81": {
+  "93": {
     "name": "Golem Foundry",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "Whenever you cast an artifact spell, you may put a charge counter on this artifact.\nRemove three charge counters from this artifact: Create a 3/3 colorless Golem artifact creature token."
   },
-  "82": {
+  "94": {
     "name": "Centaur Vinecrasher",
     "cost": "3G",
     "type": "Creature — Plant Centaur",
     "rules_text": "Trample\nThis creature enters with a number of +1/+1 counters on it equal to the number of land cards in all graveyards.\nWhenever a land card is put into a graveyard from anywhere, you may pay {G}{G}. If you do, return this card from your graveyard to your hand."
   },
-  "83": {
+  "95": {
     "name": "Thirst for Knowledge",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Draw three cards. Then discard two cards unless you discard an artifact card."
   },
-  "84": {
+  "96": {
     "name": "Maestros Theater",
     "cost": "",
     "type": "Land",
     "rules_text": "When this land enters, sacrifice it. When you do, search your library for a basic Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle and you gain 1 life."
   },
-  "85": {
+  "97": {
     "name": "Infernal Grasp",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Destroy target creature. You lose 2 life."
   },
-  "86": {
+  "98": {
     "name": "Etherium Sculptor",
     "cost": "1U",
     "type": "Artifact Creature — Vedalken Artificer",
     "rules_text": "Artifact spells you cast cost {1} less to cast."
   },
-  "87": {
+  "99": {
     "name": "Steel Overseer",
     "cost": "2",
     "type": "Artifact Creature — Construct",
     "rules_text": "{T}: Put a +1/+1 counter on each artifact creature you control."
   },
-  "88": {
+  "100": {
     "name": "Korvold, Fae-Cursed King",
     "cost": "2BRG",
     "type": "Legendary Creature — Dragon Noble",
     "rules_text": "Flying\nWhenever Korvold enters or attacks, sacrifice another permanent.\nWhenever you sacrifice a permanent, put a +1/+1 counter on Korvold and draw a card."
   },
-  "89": {
+  "101": {
     "name": "Putrefy",
     "cost": "1BG",
     "type": "Instant",
     "rules_text": "Destroy target artifact or creature. It can't be regenerated."
   },
-  "90": {
+  "102": {
     "name": "Thought Monitor",
     "cost": "6U",
     "type": "Artifact Creature — Construct",
     "rules_text": "Affinity for artifacts\nFlying\nWhen this creature enters, draw two cards."
   },
-  "91": {
+  "103": {
     "name": "Karn's Bastion",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{4}, {T}: Proliferate."
   },
-  "92": {
+  "104": {
     "name": "Rustvale Bridge",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "This land enters tapped.\nIndestructible\n{T}: Add {R} or {W}."
   },
-  "93": {
+  "105": {
     "name": "The Gitrog Monster",
     "cost": "3BG",
     "type": "Legendary Creature — Frog Horror",
     "rules_text": "Deathtouch\nAt the beginning of your upkeep, sacrifice The Gitrog Monster unless you sacrifice a land.\nYou may play an additional land on each of your turns.\nWhenever one or more land cards are put into your graveyard from anywhere, draw a card."
   },
-  "94": {
+  "106": {
     "name": "Evolving Wilds",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
   },
-  "95": {
+  "107": {
     "name": "Patrolling Peacemaker",
     "cost": "2W",
     "type": "Artifact Creature — Robot Soldier",
     "rules_text": "This creature enters with two +1/+1 counters on it.\nWhenever an opponent commits a crime, proliferate."
   },
-  "96": {
+  "108": {
     "name": "Scouring Swarm",
     "cost": "1BG",
     "type": "Creature — Insect",
     "rules_text": "Flying\nWhenever you sacrifice a land, create a tapped token that's a copy of this creature if seven or more land cards are in your graveyard. Otherwise, create a tapped 1/1 black Insect creature token with flying."
   },
-  "97": {
+  "109": {
     "name": "Sprouting Goblin",
     "cost": "1R",
     "type": "Creature — Goblin Druid",
     "rules_text": "Kicker {G}\nWhen this creature enters, if it was kicked, search your library for a land card with a basic land type, reveal it, put it into your hand, then shuffle.\n{R}, {T}, Sacrifice a land: Draw a card."
   },
-  "98": {
+  "110": {
     "name": "Swords to Plowshares",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Exile target creature. Its controller gains life equal to its power."
   },
-  "99": {
+  "111": {
     "name": "Fumigate",
     "cost": "3WW",
     "type": "Sorcery",
     "rules_text": "Destroy all creatures. You gain 1 life for each creature destroyed this way."
   },
-  "100": {
+  "112": {
     "name": "Pull from Tomorrow",
     "cost": "XUU",
     "type": "Instant",
     "rules_text": "Draw X cards, then discard a card."
   },
-  "101": {
+  "113": {
     "name": "Tezzeret's Gambit",
     "cost": "3U/P",
     "type": "Sorcery",
     "rules_text": "Draw two cards, then proliferate."
   },
-  "102": {
+  "114": {
     "name": "Threefold Thunderhulk",
     "cost": "7",
     "type": "Artifact Creature — Gnome",
     "rules_text": "This creature enters with three +1/+1 counters on it.\nWhenever this creature enters or attacks, create a number of 1/1 colorless Gnome artifact creature tokens equal to its power.\n{2}, Sacrifice another artifact: Put a +1/+1 counter on this creature."
   },
-  "103": {
+  "115": {
     "name": "Formless Genesis",
     "cost": "2G",
     "type": "Kindred Sorcery — Shapeshifter",
     "rules_text": "Changeling\nCreate an X/X colorless Shapeshifter creature token with changeling and deathtouch, where X is the number of land cards in your graveyard.\nRetrace"
   },
-  "104": {
+  "116": {
     "name": "Darksteel Reactor",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "Indestructible\nAt the beginning of your upkeep, you may put a charge counter on this artifact.\nWhen this artifact has twenty or more charge counters on it, you win the game."
   },
-  "105": {
+  "117": {
     "name": "Karplusan Forest",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This land deals 1 damage to you."
   },
-  "106": {
+  "118": {
     "name": "Festering Thicket",
     "cost": "",
     "type": "Land — Swamp Forest",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {B} or {G}.)"
   },
-  "107": {
+  "119": {
     "name": "Universal Surveillance",
     "cost": "XUUU",
     "type": "Sorcery",
     "rules_text": "Improvise\nDraw X cards."
   },
-  "108": {
+  "120": {
     "name": "Jhoira, Weatherlight Captain",
     "cost": "2UR",
     "type": "Legendary Creature — Human Artificer",
     "rules_text": "Whenever you cast a historic spell, draw a card."
   },
-  "109": {
+  "121": {
     "name": "Enthusiastic Mechanaut",
     "cost": "UR",
     "type": "Artifact Creature — Goblin Artificer",
     "rules_text": "Flying\nArtifact spells you cast cost {1} less to cast."
   },
-  "110": {
+  "122": {
     "name": "Dakmor Salvage",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B}.\nDredge 2"
   },
-  "111": {
+  "123": {
     "name": "Titania, Protector of Argoth",
     "cost": "3GG",
     "type": "Legendary Creature — Elemental",
     "rules_text": "When Titania enters, return target land card from your graveyard to the battlefield.\nWhenever a land you control is put into a graveyard from the battlefield, create a 5/3 green Elemental creature token."
   },
-  "112": {
+  "124": {
     "name": "Adarkar Wastes",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This land deals 1 damage to you."
   },
-  "113": {
+  "125": {
     "name": "Clifftop Retreat",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control a Mountain or a Plains.\n{T}: Add {R} or {W}."
   },
-  "114": {
+  "126": {
     "name": "Organic Extinction",
     "cost": "8WW",
     "type": "Sorcery",
     "rules_text": "Improvise\nDestroy all nonartifact creatures."
   },
-  "115": {
+  "127": {
     "name": "Emry, Lurker of the Loch",
     "cost": "2U",
     "type": "Legendary Creature — Merfolk Wizard",
     "rules_text": "Affinity for artifacts\nWhen Emry enters, mill four cards.\n{T}: Choose target artifact card in your graveyard. You may cast that card this turn."
   },
-  "116": {
+  "128": {
     "name": "Twilight Mire",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{B/G}, {T}: Add {B}{B}, {B}{G}, or {G}{G}."
   },
-  "117": {
+  "129": {
     "name": "Sheltered Thicket",
     "cost": "",
     "type": "Land — Mountain Forest",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {R} or {G}.)"
   },
-  "118": {
+  "130": {
     "name": "Baloth Prime",
     "cost": "3G",
     "type": "Creature — Beast",
     "rules_text": "This creature enters tapped with six stun counters on it.\nWhenever you sacrifice a land, create a tapped 4/4 green Beast creature token and untap this creature.\n{4}, Sacrifice a land: You gain 2 life."
   },
-  "119": {
+  "131": {
     "name": "Surge Conductor",
     "cost": "3",
     "type": "Artifact Creature — Robot",
     "rules_text": "Whenever another nontoken artifact you control enters, proliferate."
   },
-  "120": {
+  "132": {
     "name": "Hangarback Walker",
     "cost": "XX",
     "type": "Artifact Creature — Construct",
     "rules_text": "This creature enters with X +1/+1 counters on it.\nWhen this creature dies, create a 1/1 colorless Thopter artifact creature token with flying for each +1/+1 counter on this creature.\n{1}, {T}: Put a +1/+1 counter on this creature."
   },
-  "121": {
+  "133": {
     "name": "Deepglow Skate",
     "cost": "4U",
     "type": "Creature — Fish",
     "rules_text": "When this creature enters, double the number of each kind of counter on any number of target permanents."
   },
-  "122": {
+  "134": {
     "name": "World Breaker",
     "cost": "6G",
     "type": "Creature — Eldrazi",
     "rules_text": "Devoid\nWhen you cast this spell, exile target artifact, enchantment, or land.\nReach\n{2}{C}, Sacrifice a land: Return this card from your graveyard to your hand."
   },
-  "123": {
+  "135": {
     "name": "Cinder Glade",
     "cost": "",
     "type": "Land — Mountain Forest",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {R} or {G}.)"
   },
-  "124": {
+  "136": {
     "name": "Mazirek, Kraul Death Priest",
     "cost": "3BG",
     "type": "Legendary Creature — Insect Shaman",
     "rules_text": "Flying\nWhenever a player sacrifices another permanent, put a +1/+1 counter on each creature you control."
   },
-  "125": {
+  "137": {
     "name": "Alibou, Ancient Witness",
     "cost": "3RW",
     "type": "Legendary Artifact Creature — Golem",
     "rules_text": "Other artifact creatures you control have haste.\nWhenever one or more artifact creatures you control attack, Alibou deals X damage to any target and you scry X, where X is the number of tapped artifacts you control."
   },
-  "126": {
+  "138": {
     "name": "Tireless Tracker",
     "cost": "2G",
     "type": "Creature — Human Scout",
     "rules_text": "Landfall — Whenever a land you control enters, investigate.\nWhenever you sacrifice a Clue, put a +1/+1 counter on this creature."
   },
-  "127": {
+  "139": {
     "name": "Mindless Automaton",
     "cost": "4",
     "type": "Artifact Creature — Construct",
     "rules_text": "This creature enters with two +1/+1 counters on it.\n{1}, Discard a card: Put a +1/+1 counter on this creature.\nRemove two +1/+1 counters from this creature: Draw a card."
   },
-  "128": {
+  "140": {
     "name": "Thrummingbird",
     "cost": "1U",
     "type": "Creature — Phyrexian Bird Horror",
     "rules_text": "Flying\nWhenever this creature deals combat damage to a player, proliferate."
   },
-  "129": {
+  "141": {
     "name": "Satyr Wayfinder",
     "cost": "1G",
     "type": "Creature — Satyr",
     "rules_text": "When this creature enters, reveal the top four cards of your library. You may put a land card from among them into your hand. Put the rest into your graveyard."
   },
-  "130": {
+  "142": {
     "name": "Lux Cannon",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{T}: Put a charge counter on this artifact.\n{T}, Remove three charge counters from this artifact: Destroy target permanent."
   },
-  "131": {
+  "143": {
     "name": "Cascade Bluffs",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{U/R}, {T}: Add {U}{U}, {U}{R}, or {R}{R}."
   },
-  "132": {
+  "144": {
     "name": "Groundskeeper",
     "cost": "G",
     "type": "Creature — Human Druid",
     "rules_text": "{1}{G}: Return target basic land card from your graveyard to your hand."
   },
-  "133": {
+  "145": {
     "name": "Great Furnace",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {R}."
   },
-  "134": {
+  "146": {
     "name": "Sulfurous Springs",
     "cost": "",
     "type": "Land",

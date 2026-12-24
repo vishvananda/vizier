@@ -7,7 +7,18 @@
     "345"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.DSK.silent-hallcreeper",
+    "set.DSK.silent-hallcreeper-again",
+    "set.DSK.silent-hallcreeper-blocked",
+    "set.DSK.silent-hallcreeper-copy",
+    "set.DSK.silent-hallcreeper-self",
+    "set.DSK.silent-hallcreeper-theirs",
+    "set.DSK.silent-hallcreeper-unblocked"
+  ]
 }

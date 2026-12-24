@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 272,
-    "unsupported": 13
+    "parsed": 273,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -335,19 +335,9 @@
     {
       "name": "Chrome Replicator",
       "oracle_id": "f379fa0b-e9fc-4307-a574-a0c95e5e7f72",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::largestsharedgroup at abilities[{number}].intervening_if.left [engine:size of the largest group with a shared value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Colossal Dreadmaw",
@@ -2227,34 +2217,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::largestsharedgroup at abilities[{number}].intervening_if.left [engine:size of the largest group with a shared value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Chrome Replicator",
-          "oracle_id": "f379fa0b-e9fc-4307-a574-a0c95e5e7f72"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Chrome Replicator",
-          "oracle_id": "f379fa0b-e9fc-4307-a574-a0c95e5e7f72"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:optional resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -2281,7 +2243,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2309,7 +2271,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:action on objects as they last existed]",
       "semantic_fragments": [
@@ -2337,7 +2299,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2365,7 +2327,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event value]",
       "semantic_fragments": [
@@ -2396,7 +2358,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]",
       "semantic_fragments": [
@@ -2424,7 +2386,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
       "semantic_fragments": [
@@ -2452,7 +2414,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2480,7 +2442,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]",
       "semantic_fragments": [
@@ -2508,7 +2470,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -2536,7 +2498,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -2559,7 +2521,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2582,7 +2544,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2605,7 +2567,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -2628,7 +2590,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2651,7 +2613,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2686,7 +2648,6 @@
       ],
       "ability_clauses": [
         "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-        "expr::largestsharedgroup at abilities[{number}].intervening_if.left [engine:size of the largest group with a shared value]",
         "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:optional resolution]",
         "objectfilter::cast at abilities[{number}].event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
         "objectset::affected at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
@@ -2703,9 +2664,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 10,
-      "score": 11215,
+      "blocked_count": 11,
+      "complete_unlock_count": 9,
+      "score": 10114,
       "blocked_cards": [
         {
           "name": "Carrion Grub",
@@ -2715,11 +2676,6 @@
         {
           "name": "Chandra, Flame's Catalyst",
           "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chrome Replicator",
-          "oracle_id": "f379fa0b-e9fc-4307-a574-a0c95e5e7f72",
           "remaining_blocker_count": 0
         },
         {
@@ -2776,10 +2732,6 @@
         {
           "name": "Chandra, Flame's Catalyst",
           "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b"
-        },
-        {
-          "name": "Chrome Replicator",
-          "oracle_id": "f379fa0b-e9fc-4307-a574-a0c95e5e7f72"
         },
         {
           "name": "Garruk, Unleashed",

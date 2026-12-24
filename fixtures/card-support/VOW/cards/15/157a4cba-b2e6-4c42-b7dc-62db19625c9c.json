@@ -6,7 +6,18 @@
     "215"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.VOW.retrieve",
+    "set.VOW.retrieve-artifact-creature",
+    "set.VOW.retrieve-creature-only",
+    "set.VOW.retrieve-instant",
+    "set.VOW.retrieve-land-only",
+    "set.VOW.retrieve-noncreature-first",
+    "set.VOW.retrieve-theirs"
+  ]
 }

@@ -8,7 +8,15 @@
     "427"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.FRA.bloodline-recollector",
+    "set.FRA.bloodline-recollector-other-turn",
+    "set.FRA.bloodline-recollector-three-dead",
+    "set.FRA.bloodline-recollector-two-dead"
+  ]
 }

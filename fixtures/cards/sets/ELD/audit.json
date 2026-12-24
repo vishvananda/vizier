@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 263,
-    "unsupported": 22
+    "parsed": 267,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -256,19 +256,9 @@
     {
       "name": "Cauldron's Gift",
       "oracle_id": "152bbb62-195b-4de1-90c6-10dd953f8c4b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Charmed Sleep",
@@ -436,19 +426,9 @@
     {
       "name": "Deathless Knight",
       "oracle_id": "f96f1a94-6226-4e1f-a7fb-a43a276b3c3a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].ability.event [engine:player event observer zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Didn't Say Please",
@@ -1347,19 +1327,9 @@
     {
       "name": "Once Upon a Time",
       "oracle_id": "d00ade82-caab-43c6-9756-6e9e6edfc519",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].condition.left [engine:history of a window other than this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Once and Future",
@@ -1544,19 +1514,9 @@
     {
       "name": "Reaper of Night // Harvest Fear",
       "oracle_id": "d40e5a76-6c9a-47eb-b412-d3056cf36b3f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::compare at abilities[{number}].intervening_if [engine:read of a departed source in this condition]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Reave Soul",
@@ -1627,15 +1587,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::compare at abilities[{number}].intervening_if [engine:read of a departed source in this condition]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
@@ -2335,38 +2286,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::compare at abilities[{number}].intervening_if [engine:read of a departed source in this condition]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1195,
-      "blocked_cards": [
-        {
-          "name": "Reaper of Night // Harvest Fear",
-          "oracle_id": "d40e5a76-6c9a-47eb-b412-d3056cf36b3f"
-        },
-        {
-          "name": "Robber of the Rich",
-          "oracle_id": "4df0d381-fc05-4d30-9307-48963aa2ecfd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Reaper of Night // Harvest Fear",
-          "oracle_id": "d40e5a76-6c9a-47eb-b412-d3056cf36b3f"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::damagecantbeprevented at abilities[{number}] [engine:damage that cannot be prevented]",
       "semantic_fragments": [
         "ability:activated",
@@ -2400,7 +2319,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
       "semantic_fragments": [
@@ -2428,63 +2347,7 @@
       ]
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].ability.event [engine:player event observer zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Deathless Knight",
-          "oracle_id": "f96f1a94-6226-4e1f-a7fb-a43a276b3c3a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Deathless Knight",
-          "oracle_id": "f96f1a94-6226-4e1f-a7fb-a43a276b3c3a"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].condition.left [engine:history of a window other than this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Once Upon a Time",
-          "oracle_id": "d00ade82-caab-43c6-9756-6e9e6edfc519"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Once Upon a Time",
-          "oracle_id": "d00ade82-caab-43c6-9756-6e9e6edfc519"
-        }
-      ]
-    },
-    {
-      "rank": 6,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
       "semantic_fragments": [
@@ -2512,7 +2375,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].ability.event.allof[{number}] [engine:adventure of a permanent that can be a copy]",
       "semantic_fragments": [
@@ -2540,7 +2403,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].condition.left.countobjects.scope.one.controllerof [engine:attached permanent of the source in a mode or a static value]",
       "semantic_fragments": [
@@ -2568,7 +2431,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2596,7 +2459,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
       "semantic_fragments": [
@@ -2624,7 +2487,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
@@ -2652,7 +2515,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:choice of one player from a set on resolution]",
       "semantic_fragments": [
@@ -2680,7 +2543,35 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Robber of the Rich",
+          "oracle_id": "4df0d381-fc05-4d30-9307-48963aa2ecfd"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Robber of the Rich",
+          "oracle_id": "4df0d381-fc05-4d30-9307-48963aa2ecfd"
+        }
+      ]
+    },
+    {
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2709,7 +2600,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2740,35 +2631,7 @@
       ]
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Cauldron's Gift",
-          "oracle_id": "152bbb62-195b-4de1-90c6-10dd953f8c4b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cauldron's Gift",
-          "oracle_id": "152bbb62-195b-4de1-90c6-10dd953f8c4b"
-        }
-      ]
-    },
-    {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2796,7 +2659,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
       "semantic_fragments": [
@@ -2819,7 +2682,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2845,7 +2708,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2871,7 +2734,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2894,7 +2757,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2920,7 +2783,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a union of sets]",
       "semantic_fragments": [
@@ -2943,7 +2806,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2966,7 +2829,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2989,7 +2852,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3012,7 +2875,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
@@ -3041,7 +2904,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
       "semantic_fragments": [
@@ -3064,30 +2927,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Robber of the Rich",
-          "oracle_id": "4df0d381-fc05-4d30-9307-48963aa2ecfd"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3122,11 +2962,8 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "condition::compare at abilities[{number}].intervening_if [engine:read of a departed source in this condition]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
         "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
-        "eventspec::player at abilities[{number}].ability.event [engine:player event observer zone]",
-        "expr::eventhistory at abilities[{number}].condition.left [engine:history of a window other than this turn]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
         "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
@@ -3141,23 +2978,17 @@
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
         "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:choice of one player from a set on resolution]",
         "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
-        "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
-      "complete_unlock_count": 16,
-      "score": 17821,
+      "blocked_count": 14,
+      "complete_unlock_count": 12,
+      "score": 13417,
       "blocked_cards": [
         {
           "name": "Banish into Fable",
           "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cauldron's Gift",
-          "oracle_id": "152bbb62-195b-4de1-90c6-10dd953f8c4b",
           "remaining_blocker_count": 0
         },
         {
@@ -3169,11 +3000,6 @@
           "name": "Covetous Urge",
           "oracle_id": "6f52008f-3365-4cf9-9cae-8e761d657902",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Deathless Knight",
-          "oracle_id": "f96f1a94-6226-4e1f-a7fb-a43a276b3c3a",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Fires of Invention",
@@ -3201,18 +3027,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Once Upon a Time",
-          "oracle_id": "d00ade82-caab-43c6-9756-6e9e6edfc519",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Once and Future",
           "oracle_id": "f666c38d-e601-4aa9-b140-4b6607bb12dd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Reaper of Night // Harvest Fear",
-          "oracle_id": "d40e5a76-6c9a-47eb-b412-d3056cf36b3f",
           "remaining_blocker_count": 0
         },
         {
@@ -3247,14 +3063,6 @@
           "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca"
         },
         {
-          "name": "Cauldron's Gift",
-          "oracle_id": "152bbb62-195b-4de1-90c6-10dd953f8c4b"
-        },
-        {
-          "name": "Deathless Knight",
-          "oracle_id": "f96f1a94-6226-4e1f-a7fb-a43a276b3c3a"
-        },
-        {
           "name": "Fires of Invention",
           "oracle_id": "27e27681-9221-4e64-8c78-e153a86bc6e0"
         },
@@ -3275,16 +3083,8 @@
           "oracle_id": "48390b8d-db41-48a5-9bac-316660ab7252"
         },
         {
-          "name": "Once Upon a Time",
-          "oracle_id": "d00ade82-caab-43c6-9756-6e9e6edfc519"
-        },
-        {
           "name": "Once and Future",
           "oracle_id": "f666c38d-e601-4aa9-b140-4b6607bb12dd"
-        },
-        {
-          "name": "Reaper of Night // Harvest Fear",
-          "oracle_id": "d40e5a76-6c9a-47eb-b412-d3056cf36b3f"
         },
         {
           "name": "Robber of the Rich",

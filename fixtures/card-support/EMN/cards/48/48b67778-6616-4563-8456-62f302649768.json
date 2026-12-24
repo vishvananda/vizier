@@ -6,7 +6,18 @@
     "13"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.modifier_and_tap.untap_replaced",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.EMN.blessed-alliance",
+    "set.EMN.blessed-alliance-gain",
+    "set.EMN.blessed-alliance-one-untap",
+    "set.EMN.blessed-alliance-opponent",
+    "set.EMN.blessed-alliance-self",
+    "set.EMN.blessed-alliance-three-untap",
+    "set.EMN.blessed-alliance-two-untap"
+  ]
 }

@@ -1,74 +1,80 @@
 {
-  "-18": {
+  "-19": {
     "name": "Young Hero",
     "cost": "",
     "type": "Token Enchantment — Aura Role",
     "rules_text": ""
   },
-  "-17": {
+  "-18": {
     "name": "Wicked",
     "cost": "",
     "type": "Token Enchantment — Aura Role",
     "rules_text": ""
   },
-  "-16": {
+  "-17": {
     "name": "Treasure Token",
     "cost": "",
     "type": "Token Artifact — Treasure",
     "rules_text": ""
   },
-  "-15": {
+  "-16": {
     "name": "Sorcerer",
     "cost": "",
     "type": "Token Enchantment — Aura Role",
     "rules_text": ""
   },
-  "-14": {
+  "-15": {
     "name": "Royal",
     "cost": "",
     "type": "Token Enchantment — Aura Role",
     "rules_text": ""
   },
-  "-13": {
+  "-14": {
     "name": "Rat Token",
     "cost": "",
     "type": "Token Creature — Rat",
     "rules_text": ""
   },
-  "-12": {
+  "-13": {
     "name": "Mouse Token",
     "cost": "",
     "type": "Token Creature — Mouse",
     "rules_text": ""
   },
-  "-11": {
+  "-12": {
     "name": "Monster",
     "cost": "",
     "type": "Token Enchantment — Aura Role",
     "rules_text": ""
   },
-  "-10": {
+  "-11": {
     "name": "Knight Token",
     "cost": "",
     "type": "Token Creature — Knight",
     "rules_text": ""
   },
-  "-9": {
+  "-10": {
     "name": "Human Token",
     "cost": "",
     "type": "Token Creature — Human",
     "rules_text": ""
   },
-  "-8": {
+  "-9": {
     "name": "Food Token",
     "cost": "",
     "type": "Token Artifact — Food",
     "rules_text": ""
   },
-  "-7": {
+  "-8": {
     "name": "Faerie Token",
     "cost": "",
     "type": "Token Creature — Faerie",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Elemental Token",
+    "cost": "",
+    "type": "Token Creature — Elemental",
     "rules_text": ""
   },
   "-6": {
@@ -120,1380 +126,1470 @@
     "rules_text": "Artifacts you control have \"{2}, Sacrifice this artifact: It deals damage to any target equal to 1 plus the number of permanents named Food Fight you control.\""
   },
   "2": {
+    "name": "Witch's Mark",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "You may discard a card. If you do, draw two cards.\nCreate a Wicked Role token attached to up to one target creature you control."
+  },
+  "3": {
     "name": "Mocking Sprite",
     "cost": "2U",
     "type": "Creature — Faerie Rogue",
     "rules_text": "Flying\nInstant and sorcery spells you cast cost {1} less to cast."
   },
-  "3": {
+  "4": {
     "name": "Gnawing Crescendo",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Creatures you control get +2/+0 until end of turn. Whenever a nontoken creature you control dies this turn, create a 1/1 black Rat creature token with \"This token can't block.\""
   },
-  "4": {
+  "5": {
     "name": "Up the Beanstalk",
     "cost": "1G",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters and whenever you cast a spell with mana value 5 or greater, draw a card."
   },
-  "5": {
+  "6": {
     "name": "Sleight of Hand",
     "cost": "U",
     "type": "Sorcery",
     "rules_text": "Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library."
   },
-  "6": {
+  "7": {
     "name": "Merfolk Coralsmith",
     "cost": "2U",
     "type": "Creature — Merfolk",
     "rules_text": "{1}: This creature gets +1/-1 until end of turn.\nWhen this creature dies, scry 2."
   },
-  "7": {
+  "8": {
     "name": "Living Lectern",
     "cost": "1U",
     "type": "Artifact Creature — Construct",
     "rules_text": "{1}, Sacrifice this creature: Draw a card. Create a Sorcerer Role token attached to up to one other target creature you control. Activate only as a sorcery."
   },
-  "8": {
+  "9": {
+    "name": "Beluna Grandsquall",
+    "cost": "GUR",
+    "type": "Legendary Creature — Giant Noble",
+    "rules_text": "Trample\nPermanent spells you cast that have an Adventure cost {1} less to cast.\nMill seven cards. Then put all cards that have an Adventure from among the milled cards into your hand."
+  },
+  "10": {
     "name": "Thunderous Debut",
     "cost": "6GG",
     "type": "Sorcery",
     "rules_text": "Bargain\nLook at the top twenty cards of your library. You may reveal up to two creature cards from among them. If this spell was bargained, put the revealed cards onto the battlefield. Otherwise, put the revealed cards into your hand. Then shuffle."
   },
-  "9": {
+  "11": {
     "name": "Dream Spoilers",
     "cost": "3B",
     "type": "Creature — Faerie Warlock",
     "rules_text": "Flying\nWhenever you cast a spell during an opponent's turn, up to one target creature an opponent controls gets -1/-1 until end of turn."
   },
-  "10": {
+  "12": {
     "name": "Icewrought Sentry",
     "cost": "2U",
     "type": "Creature — Elemental Soldier",
     "rules_text": "Vigilance\nWhenever this creature attacks, you may pay {1}{U}. When you do, tap target creature an opponent controls.\nWhenever you tap an untapped creature an opponent controls, this creature gets +2/+1 until end of turn."
   },
-  "11": {
+  "13": {
     "name": "Restless Vinestalk",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}.\n{3}{G}{U}: Until end of turn, this land becomes a 5/5 green and blue Plant creature with trample. It's still a land.\nWhenever this land attacks, up to one other target creature has base power and toughness 3/3 until end of turn."
   },
-  "12": {
+  "14": {
     "name": "Misleading Motes",
     "cost": "3U",
     "type": "Instant",
     "rules_text": "Target creature's owner puts it on their choice of the top or bottom of their library."
   },
-  "13": {
+  "15": {
+    "name": "Asinine Antics",
+    "cost": "2UU",
+    "type": "Sorcery",
+    "rules_text": "You may cast this spell as though it had flash if you pay {2} more to cast it.\nFor each creature your opponents control, create a Cursed Role token attached to that creature."
+  },
+  "16": {
     "name": "Grand Ball Guest",
     "cost": "1R",
     "type": "Creature — Human Peasant",
     "rules_text": "Celebration — This creature gets +1/+1 and has trample as long as two or more nonland permanents entered the battlefield under your control this turn."
   },
-  "14": {
+  "17": {
+    "name": "Callous Sell-Sword",
+    "cost": "1B",
+    "type": "Creature — Human Soldier",
+    "rules_text": "This creature enters with a +1/+1 counter on it for each creature that died under your control this turn.\nTarget creature you control deals damage equal to its power to any other target. Then sacrifice it."
+  },
+  "18": {
     "name": "Two-Headed Hunter",
     "cost": "4R",
     "type": "Creature — Giant",
     "rules_text": "Menace\nTarget creature gains double strike until end of turn."
   },
-  "15": {
+  "19": {
     "name": "Wicked Visitor",
     "cost": "1B",
     "type": "Creature — Nightmare",
     "rules_text": "Whenever an enchantment you control is put into a graveyard from the battlefield, each opponent loses 1 life."
   },
-  "16": {
+  "20": {
     "name": "Twining Twins",
     "cost": "2UU",
     "type": "Creature — Faerie Wizard",
     "rules_text": "Flying, vigilance, ward {1}\nExile target nontoken creature. Return it to the battlefield under its owner's control at the beginning of the next end step."
   },
-  "17": {
+  "21": {
     "name": "Gingerbrute",
     "cost": "1",
     "type": "Artifact Creature — Food Golem",
     "rules_text": "Haste\n{1}: This creature can't be blocked this turn except by creatures with haste.\n{2}, {T}, Sacrifice this creature: You gain 3 life."
   },
-  "18": {
+  "22": {
     "name": "Kellan, the Fae-Blooded",
     "cost": "2R",
     "type": "Legendary Creature — Human Faerie",
     "rules_text": "Double strike\nOther creatures you control get +1/+0 for each Aura and Equipment attached to Kellan.\nSearch your library for an Aura or Equipment card, reveal it, put it into your hand, then shuffle."
   },
-  "19": {
+  "23": {
     "name": "Troyan, Gutsy Explorer",
     "cost": "1GU",
     "type": "Legendary Creature — Vedalken Scout",
     "rules_text": "{T}: Add {G}{U}. Spend this mana only to cast spells with mana value 5 or greater or spells with {X} in their mana costs.\n{U}, {T}: Draw a card, then discard a card."
   },
-  "20": {
+  "24": {
     "name": "Boundary Lands Ranger",
     "cost": "1R",
     "type": "Creature — Human Ranger",
     "rules_text": "At the beginning of combat on your turn, if you control a creature with power 4 or greater, you may discard a card. If you do, draw a card."
   },
-  "21": {
+  "25": {
     "name": "Disdainful Stroke",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Counter target spell with mana value 4 or greater."
   },
-  "22": {
+  "26": {
     "name": "Scalding Viper",
     "cost": "1R",
     "type": "Creature — Elemental Snake",
     "rules_text": "Whenever an opponent casts a spell with mana value 3 or less, this creature deals 1 damage to that player.\nReturn target nonland permanent to its owner's hand."
   },
-  "23": {
+  "27": {
     "name": "Stonesplitter Bolt",
     "cost": "XR",
     "type": "Instant",
     "rules_text": "Bargain\nStonesplitter Bolt deals X damage to target creature or planeswalker. If this spell was bargained, it deals twice X damage to that permanent instead."
   },
-  "24": {
+  "28": {
     "name": "Prophetic Prism",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters, draw a card.\n{1}, {T}: Add one mana of any color."
   },
-  "25": {
+  "29": {
     "name": "Intrepid Trufflesnout",
     "cost": "1G",
     "type": "Creature — Boar",
     "rules_text": "Whenever this creature attacks alone, create a Food token.\nTarget creature gets +2/+2 until end of turn."
   },
-  "26": {
+  "30": {
     "name": "Troublemaker Ouphe",
     "cost": "1G",
     "type": "Creature — Ouphe",
     "rules_text": "Bargain\nWhen this creature enters, if it was bargained, exile target artifact or enchantment an opponent controls."
   },
-  "27": {
+  "31": {
     "name": "Stockpiling Celebrant",
     "cost": "2W",
     "type": "Creature — Dwarf Knight",
     "rules_text": "When this creature enters, you may return another target nonland permanent you control to its owner's hand. If you do, scry 2."
   },
-  "28": {
+  "32": {
+    "name": "Hylda of the Icy Crown",
+    "cost": "2WU",
+    "type": "Legendary Creature — Human Warlock",
+    "rules_text": "Whenever you tap an untapped creature an opponent controls, you may pay {1}. When you do, choose one —\n• Create a 4/4 white and blue Elemental creature token.\n• Put a +1/+1 counter on each creature you control.\n• Scry 2, then draw a card."
+  },
+  "33": {
     "name": "Cursed Courtier",
     "cost": "2W",
     "type": "Creature — Human Noble",
     "rules_text": "Lifelink\nWhen this creature enters, create a Cursed Role token attached to it."
   },
-  "29": {
+  "34": {
     "name": "Water Wings",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Until end of turn, target creature you control has base power and toughness 4/4 and gains flying and hexproof."
   },
-  "30": {
+  "35": {
     "name": "Rowdy Research",
     "cost": "6U",
     "type": "Instant",
     "rules_text": "This spell costs {1} less to cast for each creature that attacked this turn.\nDraw three cards."
   },
-  "31": {
+  "36": {
     "name": "Ash, Party Crasher",
     "cost": "RW",
     "type": "Legendary Creature — Human Peasant",
     "rules_text": "Haste\nCelebration — Whenever Ash attacks, if two or more nonland permanents entered the battlefield under your control this turn, put a +1/+1 counter on Ash."
   },
-  "32": {
+  "37": {
     "name": "Conceited Witch",
     "cost": "2B",
     "type": "Creature — Human Warlock",
     "rules_text": "Menace\nCreate a Wicked Role token attached to target creature you control."
   },
-  "33": {
+  "38": {
     "name": "Unassuming Sage",
     "cost": "1W",
     "type": "Creature — Human Peasant Wizard",
     "rules_text": "When this creature enters, you may pay {2}. If you do, create a Sorcerer Role token attached to it."
   },
-  "34": {
+  "39": {
     "name": "Feed the Cauldron",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Destroy target creature with mana value 3 or less. If it's your turn, create a Food token."
   },
-  "35": {
+  "40": {
     "name": "Splashy Spellcaster",
     "cost": "3U",
     "type": "Creature — Elemental Wizard",
     "rules_text": "Whenever you cast an instant or sorcery spell, create a Sorcerer Role token attached to up to one other target creature you control."
   },
-  "36": {
+  "41": {
+    "name": "Picklock Prankster",
+    "cost": "1U",
+    "type": "Creature — Faerie Rogue",
+    "rules_text": "Flying, Vigilance\nMill four cards. Then put an instant, sorcery, or Faerie card from among the milled cards into your hand."
+  },
+  "42": {
     "name": "Eriette's Whisper",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Target opponent discards two cards. Create a Wicked Role token attached to up to one target creature you control."
   },
-  "37": {
+  "43": {
     "name": "Belligerent of the Ball",
     "cost": "2R",
     "type": "Creature — Ogre Warrior",
     "rules_text": "Celebration — At the beginning of combat on your turn, if two or more nonland permanents entered the battlefield under your control this turn, target creature you control gets +1/+0 and gains menace until end of turn."
   },
-  "38": {
+  "44": {
     "name": "Embereth Veteran",
     "cost": "R",
     "type": "Creature — Human Knight",
     "rules_text": "{1}, Sacrifice this creature: Create a Young Hero Role token attached to another target creature."
   },
-  "39": {
+  "45": {
     "name": "Skybeast Tracker",
     "cost": "3G",
     "type": "Creature — Giant Archer",
     "rules_text": "Reach\nWhenever you cast a spell with mana value 5 or greater, create a Food token."
   },
-  "40": {
+  "46": {
     "name": "Skewer Slinger",
     "cost": "1R",
     "type": "Creature — Dwarf Knight",
     "rules_text": "Reach\nWhenever this creature blocks or becomes blocked by a creature, this creature deals 1 damage to that creature."
   },
-  "41": {
+  "47": {
     "name": "Syr Ginger, the Meal Ender",
     "cost": "2",
     "type": "Legendary Artifact Creature — Food Knight",
     "rules_text": "Syr Ginger has trample, hexproof, and haste as long as an opponent controls a planeswalker.\nWhenever another artifact you control is put into a graveyard from the battlefield, put a +1/+1 counter on Syr Ginger and scry 1.\n{2}, {T}, Sacrifice Syr Ginger: You gain life equal to its power."
   },
-  "42": {
+  "48": {
     "name": "Provisions Merchant",
     "cost": "2GG",
     "type": "Creature — Beast Peasant",
     "rules_text": "When this creature enters, create a Food token.\nWhenever this creature attacks, you may sacrifice a Food. If you do, attacking creatures get +1/+1 and gain trample until end of turn."
   },
-  "43": {
+  "49": {
     "name": "Virtue of Strength",
     "cost": "5GG",
     "type": "Enchantment",
     "rules_text": "If you tap a basic land for mana, it produces three times as much of that mana instead.\nReturn target creature or land card from your graveyard to your hand."
   },
-  "44": {
+  "50": {
     "name": "Gadwick's First Duel",
     "cost": "1U",
     "type": "Enchantment — Saga",
     "rules_text": "I — Create a Cursed Role token attached to up to one target creature.\nII — Scry 2.\nIII — When you next cast an instant or sorcery spell with mana value 3 or less this turn, copy that spell. You may choose new targets for the copy."
   },
-  "45": {
+  "51": {
     "name": "Gruff Triplets",
     "cost": "3GGG",
     "type": "Creature — Satyr Warrior",
     "rules_text": "Trample\nWhen this creature enters, if it isn't a token, create two tokens that are copies of it.\nWhen this creature dies, put a number of +1/+1 counters equal to its power on each creature you control named Gruff Triplets."
   },
-  "46": {
+  "52": {
+    "name": "Picnic Ruiner",
+    "cost": "1R",
+    "type": "Creature — Goblin Rogue",
+    "rules_text": "Whenever this creature attacks while you control a creature with power 4 or greater, this creature gains double strike until end of turn.\nDistribute three +1/+1 counters among any number of target creatures you control."
+  },
+  "53": {
     "name": "Hopeful Vigil",
     "cost": "1W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, create a 2/2 white Knight creature token with vigilance.\nWhen this enchantment is put into a graveyard from the battlefield, scry 2.\n{2}{W}: Sacrifice this enchantment."
   },
-  "47": {
+  "54": {
     "name": "Lady of Laughter",
     "cost": "3WW",
     "type": "Creature — Faerie Noble",
     "rules_text": "Flying\nCelebration — At the beginning of your end step, if two or more nonland permanents entered the battlefield under your control this turn, draw a card."
   },
-  "48": {
+  "55": {
+    "name": "Goddric, Cloaked Reveler",
+    "cost": "1RR",
+    "type": "Legendary Creature — Human Noble",
+    "rules_text": "Haste\nCelebration — As long as two or more nonland permanents entered the battlefield under your control this turn, Goddric is a Dragon with base power and toughness 4/4, flying, and \"{R}: Dragons you control get +1/+0 until end of turn.\""
+  },
+  "56": {
+    "name": "Eerie Interference",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Prevent all damage that would be dealt to you and creatures you control this turn by creatures."
+  },
+  "57": {
     "name": "Rat Out",
     "cost": "B",
     "type": "Instant",
     "rules_text": "Up to one target creature gets -1/-1 until end of turn. You create a 1/1 black Rat creature token with \"This token can't block.\""
   },
-  "49": {
+  "58": {
+    "name": "Not Dead After All",
+    "cost": "B",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature you control gains \"When this creature dies, return it to the battlefield tapped under its owner's control, then create a Wicked Role token attached to it.\""
+  },
+  "59": {
     "name": "Spider Food",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Destroy up to one target artifact, enchantment, or creature with flying. Create a Food token."
   },
-  "50": {
+  "60": {
     "name": "Obyra's Attendants",
     "cost": "4U",
     "type": "Creature — Faerie Wizard",
     "rules_text": "Flying\nTarget creature gets -4/-0 until end of turn."
   },
-  "51": {
+  "61": {
     "name": "Talion's Messenger",
     "cost": "2U",
     "type": "Creature — Faerie Noble",
     "rules_text": "Flying\nWhenever you attack with one or more Faeries, draw a card, then discard a card. When you discard a card this way, put a +1/+1 counter on target Faerie you control."
   },
-  "52": {
+  "62": {
+    "name": "Heartflame Duelist",
+    "cost": "1W",
+    "type": "Creature — Human Knight",
+    "rules_text": "Instant and sorcery spells you control have lifelink.\nHeartflame Slash deals 3 damage to any target."
+  },
+  "63": {
     "name": "Cooped Up",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block.\n{2}{W}: Exile enchanted creature."
   },
-  "53": {
+  "64": {
     "name": "Pollen-Shield Hare",
     "cost": "1W",
     "type": "Creature — Rabbit",
     "rules_text": "Creature tokens you control get +1/+1.\nTarget creature you control gains vigilance and gets +X/+X until end of turn, where X is the number of creatures you control."
   },
-  "54": {
+  "65": {
     "name": "Savior of the Sleeping",
     "cost": "2W",
     "type": "Creature — Human Knight",
     "rules_text": "Vigilance\nWhenever an enchantment you control is put into a graveyard from the battlefield, put a +1/+1 counter on this creature."
   },
-  "55": {
+  "66": {
     "name": "Obyra, Dreaming Duelist",
     "cost": "UB",
     "type": "Legendary Creature — Faerie Warrior",
     "rules_text": "Flash, Flying\nWhenever another Faerie you control enters, each opponent loses 1 life."
   },
-  "56": {
+  "67": {
     "name": "Lord Skitter's Butcher",
     "cost": "2B",
     "type": "Creature — Rat Peasant",
     "rules_text": "When this creature enters, choose one —\n• Create a 1/1 black Rat creature token with \"This token can't block.\"\n• You may sacrifice another creature. If you do, scry 2, then draw a card.\n• Creatures you control gain menace until end of turn."
   },
-  "57": {
+  "68": {
     "name": "Galvanic Giant",
     "cost": "3U",
     "type": "Creature — Giant Wizard",
     "rules_text": "Whenever you cast a spell with mana value 5 or greater, tap target creature an opponent controls and put a stun counter on it.\nDraw four cards, then discard two cards."
   },
-  "58": {
+  "69": {
     "name": "Kellan's Lightblades",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Bargain\nKellan's Lightblades deals 3 damage to target attacking or blocking creature. If this spell was bargained, destroy that creature instead."
   },
-  "59": {
+  "70": {
     "name": "Night of the Sweets' Revenge",
     "cost": "3G",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, create a Food token.\nFoods you control have \"{T}: Add {G}.\"\n{5}{G}{G}, Sacrifice this enchantment: Creatures you control get +X/+X until end of turn, where X is the number of Foods you control. Activate only as a sorcery."
   },
-  "60": {
+  "71": {
     "name": "Solitary Sanctuary",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, tap target creature an opponent controls and put a stun counter on it.\nWhenever you tap an untapped creature an opponent controls, put a +1/+1 counter on target creature you control."
   },
-  "61": {
+  "72": {
     "name": "Edgewall Inn",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nAs this land enters, choose a color.\n{T}: Add one mana of the chosen color.\n{3}, {T}, Sacrifice this land: Return target card that has an Adventure from your graveyard to your hand."
   },
-  "62": {
+  "73": {
     "name": "Gumdrop Poisoner",
     "cost": "2B",
     "type": "Creature — Human Warlock",
     "rules_text": "Lifelink\nWhen this creature enters, up to one target creature gets -X/-X until end of turn, where X is the amount of life you gained this turn.\nCreate a Food token."
   },
-  "63": {
+  "74": {
     "name": "Hollow Scavenger",
     "cost": "2G",
     "type": "Creature — Wolf",
     "rules_text": "{1}, Sacrifice a Food: This creature gets +2/+2 until end of turn. Activate only once each turn.\nCreate a Food token."
   },
-  "64": {
+  "75": {
     "name": "Tempest Hart",
     "cost": "3G",
     "type": "Creature — Elemental Elk",
     "rules_text": "Trample\nWhenever you cast a spell with mana value 5 or greater, put a +1/+1 counter on this creature.\nDraw two cards, then discard two cards."
   },
-  "65": {
+  "76": {
     "name": "Imodane's Recruiter",
     "cost": "2R",
     "type": "Creature — Human Knight",
     "rules_text": "When this creature enters, creatures you control get +1/+0 and gain haste until end of turn.\nCreate two 2/2 white Knight creature tokens with vigilance."
   },
-  "66": {
+  "77": {
     "name": "Frostbridge Guard",
     "cost": "1W",
     "type": "Creature — Elemental Soldier",
     "rules_text": "{2}{W}, {T}: Tap target creature."
   },
-  "67": {
+  "78": {
     "name": "Storyteller Pixie",
     "cost": "3U",
     "type": "Creature — Faerie Wizard",
     "rules_text": "Flying\nWhenever you cast an Adventure spell, draw a card."
   },
-  "68": {
+  "79": {
     "name": "Spellbook Vendor",
     "cost": "1W",
     "type": "Creature — Human Peasant",
     "rules_text": "Vigilance\nAt the beginning of combat on your turn, you may pay {1}. When you do, create a Sorcerer Role token attached to target creature you control."
   },
-  "69": {
+  "80": {
     "name": "Chancellor of Tales",
     "cost": "3U",
     "type": "Creature — Faerie Advisor",
     "rules_text": "Flying\nWhenever you cast an Adventure spell, you may copy it. You may choose new targets for the copy."
   },
-  "70": {
+  "81": {
     "name": "Beluna's Gatekeeper",
     "cost": "5U",
     "type": "Creature — Giant Soldier",
     "rules_text": "Return target creature you don't control with mana value 3 or less to its owner's hand."
   },
-  "71": {
+  "82": {
     "name": "Ogre Chitterlord",
     "cost": "4RR",
     "type": "Creature — Ogre Warrior",
     "rules_text": "Menace\nWhenever this creature enters or attacks, create two 1/1 black Rat creature tokens with \"This token can't block.\" Then if you control five or more Rats, each Rat you control gets +2/+0 until end of turn."
   },
-  "72": {
+  "83": {
+    "name": "Three Bowls of Porridge",
+    "cost": "2",
+    "type": "Artifact — Food",
+    "rules_text": "{2}, {T}: Choose one that hasn't been chosen —\n• This artifact deals 2 damage to target creature.\n• Tap target creature.\n• Sacrifice this artifact. You gain 3 life."
+  },
+  "84": {
     "name": "Syr Armont, the Redeemer",
     "cost": "3GW",
     "type": "Legendary Creature — Human Knight",
     "rules_text": "When Syr Armont enters, create a Monster Role token attached to another target creature you control.\nEnchanted creatures you control get +1/+1."
   },
-  "73": {
+  "85": {
+    "name": "Elusive Otter",
+    "cost": "U",
+    "type": "Creature — Otter",
+    "rules_text": "Prowess\nCreatures with power less than this creature's power can't block it.\nDistribute X +1/+1 counters among any number of target creatures you control."
+  },
+  "86": {
     "name": "Return from the Wilds",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Choose two —\n• Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\n• Create a 1/1 white Human creature token.\n• Create a Food token."
   },
-  "74": {
+  "87": {
     "name": "Questing Druid",
     "cost": "1G",
     "type": "Creature — Human Druid",
     "rules_text": "Whenever you cast a spell that's white, blue, black, or red, put a +1/+1 counter on this creature.\nExile the top two cards of your library. Until your next end step, you may play those cards."
   },
-  "75": {
+  "88": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "76": {
+  "89": {
     "name": "Sugar Rush",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+0 until end of turn.\nDraw a card."
   },
-  "77": {
+  "90": {
     "name": "Feral Encounter",
     "cost": "GG",
     "type": "Sorcery",
     "rules_text": "Look at the top five cards of your library. You may exile a creature card from among them. Put the rest on the bottom of your library in a random order. You may cast the exiled card this turn. At the beginning of the next combat phase this turn, target creature you control deals damage equal to its power to up to one target creature you don't control."
   },
-  "78": {
+  "91": {
     "name": "Ruby, Daring Tracker",
     "cost": "RG",
     "type": "Legendary Creature — Human Scout",
     "rules_text": "Haste\nWhenever Ruby attacks while you control a creature with power 4 or greater, Ruby gets +2/+2 until end of turn.\n{T}: Add {R} or {G}."
   },
-  "79": {
+  "92": {
     "name": "Hopeless Nightmare",
     "cost": "B",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, each opponent discards a card and loses 2 life.\nWhen this enchantment is put into a graveyard from the battlefield, scry 2.\n{2}{B}: Sacrifice this enchantment."
   },
-  "80": {
+  "93": {
     "name": "Song of Totentanz",
     "cost": "XR",
     "type": "Sorcery",
     "rules_text": "Create X 1/1 black Rat creature tokens with \"This token can't block.\" Creatures you control gain haste until end of turn."
   },
-  "81": {
+  "94": {
     "name": "Titanic Growth",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +4/+4 until end of turn."
   },
-  "82": {
+  "95": {
     "name": "Sweettooth Witch",
     "cost": "2B",
     "type": "Creature — Human Warlock",
     "rules_text": "When this creature enters, create a Food token.\n{2}, Sacrifice a Food: Target player loses 2 life."
   },
-  "83": {
+  "96": {
     "name": "Monstrous Rage",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+0 until end of turn. Create a Monster Role token attached to it."
   },
-  "84": {
+  "97": {
     "name": "Curse of the Werefox",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Create a Monster Role token attached to target creature you control. When you do, that creature fights up to one target creature you don't control."
   },
-  "85": {
+  "98": {
     "name": "Rimefur Reindeer",
     "cost": "3W",
     "type": "Creature — Elk",
     "rules_text": "Whenever an enchantment you control enters, tap target creature an opponent controls."
   },
-  "86": {
+  "99": {
     "name": "A Tale for the Ages",
     "cost": "1W",
     "type": "Enchantment",
     "rules_text": "Enchanted creatures you control get +2/+2."
   },
-  "87": {
+  "100": {
+    "name": "Bramble Familiar",
+    "cost": "1G",
+    "type": "Creature — Elemental Raccoon",
+    "rules_text": "{T}: Add {G}.\n{1}{G}, {T}, Discard a card: Return this creature to its owner's hand.\nMill seven cards. Then put a creature, enchantment, or land card from among the milled cards onto the battlefield."
+  },
+  "101": {
     "name": "Armory Mice",
     "cost": "1W",
     "type": "Creature — Mouse",
     "rules_text": "Celebration — This creature gets +0/+2 as long as two or more nonland permanents entered the battlefield under your control this turn."
   },
-  "88": {
+  "102": {
     "name": "Merry Bards",
     "cost": "2R",
     "type": "Creature — Human Bard",
     "rules_text": "When this creature enters, you may pay {1}. When you do, create a Young Hero Role token attached to target creature you control."
   },
-  "89": {
+  "103": {
     "name": "Ashiok's Reaper",
     "cost": "3B",
     "type": "Creature — Nightmare",
     "rules_text": "Whenever an enchantment you control is put into a graveyard from the battlefield, draw a card."
   },
-  "90": {
+  "104": {
     "name": "Ingenious Prodigy",
     "cost": "XU",
     "type": "Creature — Human Wizard",
     "rules_text": "Skulk\nThis creature enters with X +1/+1 counters on it.\nAt the beginning of your upkeep, if this creature has one or more +1/+1 counters on it, you may remove a +1/+1 counter from it. If you do, draw a card."
   },
-  "91": {
+  "105": {
     "name": "The Princess Takes Flight",
     "cost": "2W",
     "type": "Enchantment — Saga",
     "rules_text": "I — Exile up to one target creature.\nII — Target creature you control gets +2/+2 and gains flying until end of turn.\nIII — Return the exiled card to the battlefield under its owner's control."
   },
-  "92": {
+  "106": {
     "name": "Succumb to the Cold",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Tap one or two target creatures an opponent controls. Put a stun counter on each of them."
   },
-  "93": {
+  "107": {
     "name": "Toadstool Admirer",
     "cost": "G",
     "type": "Creature — Ouphe",
     "rules_text": "Ward {2}\n{3}{G}: Put a +1/+1 counter on this creature."
   },
-  "94": {
+  "108": {
     "name": "Become Brutes",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "One or two target creatures each gain haste until end of turn. For each of those creatures, create a Monster Role token attached to it."
   },
-  "95": {
+  "109": {
     "name": "Stingblade Assassin",
     "cost": "3B",
     "type": "Creature — Faerie Assassin",
     "rules_text": "Flash, Flying\nWhen this creature enters, destroy target creature an opponent controls that was dealt damage this turn."
   },
-  "96": {
+  "110": {
     "name": "Quick Study",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Draw two cards."
   },
-  "97": {
+  "111": {
     "name": "Candy Trail",
     "cost": "1",
     "type": "Artifact — Food Clue",
     "rules_text": "When this artifact enters, scry 2.\n{2}, {T}, Sacrifice this artifact: You gain 3 life and draw a card."
   },
-  "98": {
+  "112": {
+    "name": "Farsight Ritual",
+    "cost": "2UU",
+    "type": "Instant",
+    "rules_text": "Bargain\nLook at the top four cards of your library. If this spell was bargained, look at the top eight cards of your library instead. Put two of them into your hand and the rest on the bottom of your library in a random order."
+  },
+  "113": {
     "name": "Restless Cottage",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {G}.\n{2}{B}{G}: This land becomes a 4/4 black and green Horror creature until end of turn. It's still a land.\nWhenever this land attacks, create a Food token and exile up to one target card from a graveyard."
   },
-  "99": {
+  "114": {
     "name": "Johann, Apprentice Sorcerer",
     "cost": "2UR",
     "type": "Legendary Creature — Human Wizard Sorcerer",
     "rules_text": "You may look at the top card of your library any time.\nOnce each turn, you may cast an instant or sorcery spell from the top of your library."
   },
-  "100": {
+  "115": {
     "name": "Rootrider Faun",
     "cost": "1G",
     "type": "Creature — Satyr Scout",
     "rules_text": "{T}: Add {G}.\n{1}, {T}: Add one mana of any color."
   },
-  "101": {
+  "116": {
     "name": "Experimental Confectioner",
     "cost": "2B",
     "type": "Creature — Human Peasant",
     "rules_text": "When this creature enters, create a Food token.\nWhenever you sacrifice a Food, create a 1/1 black Rat creature token with \"This token can't block.\""
   },
-  "102": {
+  "117": {
     "name": "Slumbering Keepguard",
     "cost": "W",
     "type": "Creature — Human Knight",
     "rules_text": "Whenever an enchantment you control enters, scry 1.\n{2}{W}: This creature gets +1/+1 until end of turn for each enchantment you control."
   },
-  "103": {
+  "118": {
     "name": "Vantress Transmuter",
     "cost": "3U",
     "type": "Creature — Human Wizard",
     "rules_text": "Tap target creature. Create a Cursed Role token attached to it."
   },
-  "104": {
+  "119": {
     "name": "Tough Cookie",
     "cost": "1G",
     "type": "Artifact Creature — Food Golem",
     "rules_text": "When this creature enters, create a Food token.\n{2}{G}: Until end of turn, target noncreature artifact you control becomes a 4/4 artifact creature.\n{2}, {T}, Sacrifice this creature: You gain 3 life."
   },
-  "105": {
+  "120": {
     "name": "Stormkeld Vanguard",
     "cost": "4GG",
     "type": "Creature — Giant Warrior",
     "rules_text": "This creature can't be blocked by creatures with power 2 or less.\nDestroy target artifact or enchantment."
   },
-  "106": {
+  "121": {
     "name": "Restless Fortress",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {B}.\n{2}{W}{B}: This land becomes a 1/4 white and black Nightmare creature until end of turn. It's still a land.\nWhenever this land attacks, defending player loses 2 life and you gain 2 life."
   },
-  "107": {
+  "122": {
     "name": "Freeze in Place",
     "cost": "1U",
     "type": "Sorcery",
     "rules_text": "Tap target creature an opponent controls and put three stun counters on it. Scry 2."
   },
-  "108": {
+  "123": {
     "name": "The Irencrag",
     "cost": "2",
     "type": "Legendary Artifact",
     "rules_text": "{T}: Add {C}.\nWhenever a legendary creature you control enters, you may have The Irencrag become a legendary Equipment artifact named Everflame, Heroes' Legacy. If you do, it gains equip {3} and \"Equipped creature gets +3/+3\" and loses all other abilities."
   },
-  "109": {
+  "124": {
     "name": "Voracious Vermin",
     "cost": "2B",
     "type": "Creature — Rat",
     "rules_text": "When this creature enters, create a 1/1 black Rat creature token with \"This token can't block.\"\nWhenever another creature you control dies, put a +1/+1 counter on this creature."
   },
-  "110": {
+  "125": {
     "name": "Into the Fae Court",
     "cost": "3UU",
     "type": "Sorcery",
     "rules_text": "Draw three cards. Create a 1/1 blue Faerie creature token with flying and \"This token can block only creatures with flying.\""
   },
-  "111": {
+  "126": {
     "name": "Verdant Outrider",
     "cost": "2G",
     "type": "Creature — Human Knight",
     "rules_text": "{1}{G}: This creature can't be blocked by creatures with power 2 or less this turn."
   },
-  "112": {
+  "127": {
     "name": "High Fae Negotiator",
     "cost": "3BB",
     "type": "Creature — Faerie Warlock",
     "rules_text": "Bargain\nFlying\nWhen this creature enters, if it was bargained, each opponent loses 3 life and you gain 3 life."
   },
-  "113": {
+  "128": {
     "name": "Spellscorn Coven",
     "cost": "3B",
     "type": "Creature — Faerie Warlock",
     "rules_text": "Flying\nWhen this creature enters, each opponent discards a card.\nReturn target spell to its owner's hand."
   },
-  "114": {
+  "129": {
     "name": "Barrow Naughty",
     "cost": "1B",
     "type": "Creature — Faerie",
     "rules_text": "Flying\nThis creature has lifelink as long as you control another Faerie.\n{2}{B}: This creature gets +1/+0 until end of turn."
   },
-  "115": {
+  "130": {
     "name": "Candy Grapple",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Bargain\nTarget creature gets -3/-3 until end of turn. If this spell was bargained, that creature gets -5/-5 until end of turn instead."
   },
-  "116": {
+  "131": {
     "name": "Welcome to Sweettooth",
     "cost": "1G",
     "type": "Enchantment — Saga",
     "rules_text": "I — Create a 1/1 white Human creature token.\nII — Create a Food token.\nIII — Put X +1/+1 counters on target creature you control, where X is one plus the number of Foods you control."
   },
-  "117": {
+  "132": {
     "name": "Territorial Witchstalker",
     "cost": "1G",
     "type": "Creature — Wolf",
     "rules_text": "Defender\nAt the beginning of combat on your turn, if you control a creature with power 4 or greater, this creature gets +1/+0 until end of turn and can attack this turn as though it didn't have defender."
   },
-  "118": {
+  "133": {
     "name": "Flick a Coin",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Flick a Coin deals 1 damage to any target. You create a Treasure token.\nDraw a card."
   },
-  "119": {
+  "134": {
     "name": "Cruel Somnophage",
     "cost": "1B",
     "type": "Creature — Nightmare",
     "rules_text": "Cruel Somnophage's power and toughness are each equal to the number of creature cards in all graveyards.\nTarget player mills four cards."
   },
-  "120": {
+  "135": {
     "name": "Stroke of Midnight",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Destroy target nonland permanent. Its controller creates a 1/1 white Human creature token."
   },
-  "121": {
+  "136": {
     "name": "Cut In",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Cut In deals 4 damage to target creature.\nCreate a Young Hero Role token attached to up to one target creature you control."
   },
-  "122": {
+  "137": {
     "name": "Redtooth Vanguard",
     "cost": "1G",
     "type": "Creature — Elf Warrior",
     "rules_text": "Trample\nWhenever an enchantment you control enters, you may pay {2}. If you do, return this card from your graveyard to your hand."
   },
-  "123": {
+  "138": {
     "name": "Charming Scoundrel",
     "cost": "1R",
     "type": "Creature — Human Rogue",
     "rules_text": "Haste\nWhen this creature enters, choose one —\n• Discard a card, then draw a card.\n• Create a Treasure token.\n• Create a Wicked Role token attached to target creature you control."
   },
-  "124": {
+  "139": {
     "name": "Raging Battle Mouse",
     "cost": "1R",
     "type": "Creature — Mouse",
     "rules_text": "The second spell you cast each turn costs {1} less to cast.\nCelebration — At the beginning of combat on your turn, if two or more nonland permanents entered the battlefield under your control this turn, target creature you control gets +1/+1 until end of turn."
   },
-  "125": {
+  "140": {
     "name": "Sleep-Cursed Faerie",
     "cost": "U",
     "type": "Creature — Faerie Wizard",
     "rules_text": "Flying, ward {2}\nThis creature enters tapped with three stun counters on it.\n{1}{U}: Untap this creature."
   },
-  "126": {
+  "141": {
     "name": "Beanstalk Wurm",
     "cost": "4G",
     "type": "Creature — Plant Wurm",
     "rules_text": "Reach\nYou may play an additional land this turn."
   },
-  "127": {
+  "142": {
     "name": "Plunge into Winter",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Tap up to one target creature. Scry 1, then draw a card."
   },
-  "128": {
+  "143": {
     "name": "Bestial Bloodline",
     "cost": "1G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2.\n{4}{G}: Return this card from your graveyard to your hand."
   },
-  "129": {
+  "144": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "130": {
+  "145": {
     "name": "Return Triumphant",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Return target creature card with mana value 3 or less from your graveyard to the battlefield. Create a Young Hero Role token attached to it."
   },
-  "131": {
+  "146": {
     "name": "Twisted Fealty",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn.\nCreate a Wicked Role token attached to up to one target creature."
   },
-  "132": {
+  "147": {
     "name": "Evolving Wilds",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
   },
-  "133": {
+  "148": {
     "name": "Warehouse Tabby",
     "cost": "B",
     "type": "Creature — Cat",
     "rules_text": "Whenever an enchantment you control is put into a graveyard from the battlefield, create a 1/1 black Rat creature token with \"This token can't block.\"\n{1}{B}: This creature gains deathtouch until end of turn."
   },
-  "134": {
+  "149": {
     "name": "Aquatic Alchemist",
     "cost": "1U",
     "type": "Creature — Elemental",
     "rules_text": "Whenever you cast your first instant or sorcery spell each turn, this creature gets +2/+0 until end of turn.\nPut target instant or sorcery card from your graveyard on top of your library."
   },
-  "135": {
+  "150": {
     "name": "Hylda's Crown of Winter",
     "cost": "3",
     "type": "Legendary Artifact",
     "rules_text": "{1}, {T}: Tap target creature. This ability costs {1} less to activate during your turn.\n{3}, Sacrifice Hylda's Crown of Winter: Draw a card for each tapped creature your opponents control."
   },
-  "136": {
+  "151": {
     "name": "Hamlet Glutton",
     "cost": "5GG",
     "type": "Creature — Giant",
     "rules_text": "Bargain\nThis spell costs {2} less to cast if it's bargained.\nTrample\nWhen this creature enters, you gain 3 life."
   },
-  "137": {
+  "152": {
     "name": "Food Coma",
     "cost": "3W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, exile target creature an opponent controls until this enchantment leaves the battlefield. Create a Food token."
   },
-  "138": {
+  "153": {
     "name": "Charmed Clothier",
     "cost": "4W",
     "type": "Creature — Faerie Advisor",
     "rules_text": "Flying\nWhen this creature enters, create a Royal Role token attached to another target creature you control."
   },
-  "139": {
+  "154": {
     "name": "The Witch's Vanity",
     "cost": "1B",
     "type": "Enchantment — Saga",
     "rules_text": "I — Destroy target creature an opponent controls with mana value 2 or less.\nII — Create a Food token.\nIII — Create a Wicked Role token attached to target creature you control."
   },
-  "140": {
+  "155": {
     "name": "Redcap Gutter-Dweller",
     "cost": "2RR",
     "type": "Creature — Goblin Warrior",
     "rules_text": "Menace\nWhen this creature enters, create two 1/1 black Rat creature tokens with \"This token can't block.\"\nAt the beginning of your upkeep, you may sacrifice another creature. If you do, put a +1/+1 counter on this creature and exile the top card of your library. You may play that card this turn."
   },
-  "141": {
+  "156": {
     "name": "Horned Loch-Whale",
     "cost": "4UU",
     "type": "Creature — Whale",
     "rules_text": "Flash\nWard {2}\nThis creature enters tapped unless it's your turn.\nThe owner of target attacking creature you don't control puts it on their choice of the top or bottom of their library."
   },
-  "142": {
+  "157": {
     "name": "The Huntsman's Redemption",
     "cost": "2G",
     "type": "Enchantment — Saga",
     "rules_text": "I — Create a 3/3 green Beast creature token.\nII — You may sacrifice a creature. If you do, search your library for a creature or basic land card, reveal it, put it into your hand, then shuffle.\nIII — Up to two target creatures each get +2/+2 and gain trample until end of turn."
   },
-  "143": {
+  "158": {
     "name": "Malevolent Witchkite",
     "cost": "4BB",
     "type": "Creature — Dragon Warlock",
     "rules_text": "Flying\nWhen this creature enters, sacrifice any number of artifacts, enchantments, and/or tokens, then draw that many cards."
   },
-  "144": {
+  "159": {
     "name": "Virtue of Courage",
     "cost": "3RR",
     "type": "Enchantment",
     "rules_text": "Whenever a source you control deals noncombat damage to an opponent, you may exile that many cards from the top of your library. You may play those cards this turn.\nEmbereth Blaze deals 2 damage to any target."
   },
-  "145": {
+  "160": {
     "name": "Snaremaster Sprite",
     "cost": "U",
     "type": "Creature — Faerie Wizard",
     "rules_text": "Flying\nWhen this creature enters, you may pay {2}. When you do, tap target creature an opponent controls and put a stun counter on it."
   },
-  "146": {
+  "161": {
     "name": "Tenacious Tomeseeker",
     "cost": "2U",
     "type": "Creature — Human Knight",
     "rules_text": "Bargain\nWhen this creature enters, if it was bargained, return target instant or sorcery card from your graveyard to your hand."
   },
-  "147": {
+  "162": {
     "name": "Eriette's Tempting Apple",
     "cost": "4",
     "type": "Legendary Artifact — Food",
     "rules_text": "When Eriette's Tempting Apple enters, gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn.\n{2}, {T}, Sacrifice Eriette's Tempting Apple: You gain 3 life.\n{2}, {T}, Sacrifice Eriette's Tempting Apple: Target opponent loses 3 life."
   },
-  "148": {
+  "163": {
     "name": "Unruly Catapult",
     "cost": "2R",
     "type": "Artifact Creature — Construct",
     "rules_text": "Defender\n{T}: This creature deals 1 damage to each opponent.\nWhenever you cast an instant or sorcery spell, untap this creature."
   },
-  "149": {
+  "164": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "150": {
+  "165": {
     "name": "Bespoke Battlegarb",
     "cost": "1R",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+0.\nCelebration — At the beginning of combat on your turn, if two or more nonland permanents entered the battlefield under your control this turn, attach this Equipment to up to one target creature you control.\nEquip {2}"
   },
-  "151": {
+  "166": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "152": {
+  "167": {
     "name": "Restless Bivouac",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}.\n{1}{R}{W}: This land becomes a 2/2 red and white Ox creature until end of turn. It's still a land.\nWhenever this land attacks, put a +1/+1 counter on target creature you control."
   },
-  "153": {
+  "168": {
     "name": "Moonshaker Cavalry",
     "cost": "5WWW",
     "type": "Creature — Spirit Knight",
     "rules_text": "Flying\nWhen this creature enters, creatures you control gain flying and get +X/+X until end of turn, where X is the number of creatures you control."
   },
-  "154": {
+  "169": {
     "name": "Scream Puff",
     "cost": "4B",
     "type": "Creature — Horror",
     "rules_text": "Deathtouch\nWhenever this creature deals combat damage to a player, create a Food token."
   },
-  "155": {
+  "170": {
     "name": "Ego Drain",
     "cost": "B",
     "type": "Sorcery",
     "rules_text": "Target opponent reveals their hand. You choose a nonland card from it. That player discards that card. If you don't control a Faerie, exile a card from your hand."
   },
-  "156": {
+  "171": {
     "name": "Faunsbane Troll",
     "cost": "2BG",
     "type": "Creature — Troll",
     "rules_text": "When this creature enters, create a Monster Role token attached to it.\n{1}, Sacrifice an Aura attached to this creature: This creature fights target creature you don't control. If that creature would die this turn, exile it instead. Activate only as a sorcery."
   },
-  "157": {
+  "172": {
     "name": "Break the Spell",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Destroy target enchantment. If a permanent you controlled or a token was destroyed this way, draw a card."
   },
-  "158": {
+  "173": {
     "name": "Tattered Ratter",
     "cost": "1R",
     "type": "Creature — Human Peasant",
     "rules_text": "Whenever a Rat you control becomes blocked, it gets +2/+0 until end of turn."
   },
-  "159": {
+  "174": {
     "name": "Neva, Stalked by Nightmares",
     "cost": "2WB",
     "type": "Legendary Creature — Human Noble",
     "rules_text": "Menace\nWhen Neva enters, return target creature or enchantment card from your graveyard to your hand.\nWhenever an enchantment you control is put into a graveyard from the battlefield, put a +1/+1 counter on Neva, then scry 1."
   },
-  "160": {
+  "175": {
     "name": "Woodland Acolyte",
     "cost": "2W",
     "type": "Creature — Human Cleric",
     "rules_text": "When this creature enters, draw a card.\nPut target permanent card from your graveyard on top of your library."
   },
-  "161": {
+  "176": {
     "name": "Frolicking Familiar",
     "cost": "2U",
     "type": "Creature — Otter Wizard",
     "rules_text": "Flying\nWhenever you cast an instant or sorcery spell, this creature gets +1/+1 until end of turn.\nBlow Off Steam deals 1 damage to any target."
   },
-  "162": {
+  "177": {
     "name": "Archon's Glory",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Bargain\nTarget creature gets +2/+2 until end of turn. If this spell was bargained, that creature also gains flying and lifelink until end of turn."
   },
-  "163": {
+  "178": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "164": {
+  "179": {
     "name": "Korvold and the Noble Thief",
     "cost": "3R",
     "type": "Enchantment — Saga",
     "rules_text": "I, II — Create a Treasure token.\nIII — Exile the top three cards of target opponent's library. You may play those cards this turn."
   },
-  "165": {
+  "180": {
     "name": "Threadbind Clique",
     "cost": "3U",
     "type": "Creature — Faerie",
     "rules_text": "Flying\nDestroy target tapped creature."
   },
-  "166": {
+  "181": {
     "name": "Bitter Chill",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step.\nWhen this Aura is put into a graveyard from the battlefield, you may pay {1}. If you do, scry 1, then draw a card."
   },
-  "167": {
+  "182": {
     "name": "Moment of Valor",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Choose one —\n• Untap target creature. It gets +1/+0 and gains indestructible until end of turn.\n• Destroy target creature with power 4 or greater."
   },
-  "168": {
+  "183": {
     "name": "Kindled Heroism",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+0 and gains first strike until end of turn. Scry 1."
   },
-  "169": {
+  "184": {
     "name": "Diminisher Witch",
     "cost": "2U",
     "type": "Creature — Human Warlock",
     "rules_text": "Bargain\nWhen this creature enters, if it was bargained, create a Cursed Role token attached to target creature an opponent controls."
   },
-  "170": {
+  "185": {
     "name": "Pests of Honor",
     "cost": "2W",
     "type": "Creature — Mouse",
     "rules_text": "Celebration — At the beginning of combat on your turn, if two or more nonland permanents entered the battlefield under your control this turn, put a +1/+1 counter on this creature."
   },
-  "171": {
+  "186": {
     "name": "Sharae of Numbing Depths",
     "cost": "2WU",
     "type": "Legendary Creature — Merfolk Wizard",
     "rules_text": "When Sharae enters, tap target creature an opponent controls and put a stun counter on it.\nWhenever you tap one or more untapped creatures your opponents control, draw a card. This ability triggers only once each turn."
   },
-  "172": {
+  "187": {
     "name": "Johann's Stopgap",
     "cost": "3U",
     "type": "Sorcery",
     "rules_text": "Bargain\nThis spell costs {2} less to cast if it's bargained.\nReturn target nonland permanent to its owner's hand. Draw a card."
   },
-  "173": {
+  "188": {
     "name": "Besotted Knight",
     "cost": "3W",
     "type": "Creature — Human Knight",
     "rules_text": "Create a Royal Role token attached to target creature you control."
   },
-  "174": {
+  "189": {
     "name": "Charging Hooligan",
     "cost": "3R",
     "type": "Creature — Human Peasant",
     "rules_text": "Whenever this creature attacks, it gets +1/+0 until end of turn for each attacking creature. If a Rat is attacking, this creature gains trample until end of turn."
   },
-  "175": {
+  "190": {
     "name": "Devouring Sugarmaw",
     "cost": "2BB",
     "type": "Creature — Horror",
     "rules_text": "Menace, Trample\nAt the beginning of your upkeep, you may sacrifice an artifact, enchantment, or token. If you don't, tap this creature.\nCreate a 1/1 white Human creature token and a Food token."
   },
-  "176": {
+  "191": {
     "name": "Mintstrosity",
     "cost": "1B",
     "type": "Creature — Horror",
     "rules_text": "When this creature dies, create a Food token."
   },
-  "177": {
+  "192": {
     "name": "Bellowing Bruiser",
     "cost": "4R",
     "type": "Creature — Ogre",
     "rules_text": "Haste\nUp to two target creatures can't block this turn."
   },
-  "178": {
+  "193": {
     "name": "Archive Dragon",
     "cost": "4UU",
     "type": "Creature — Dragon Wizard",
     "rules_text": "Flying\nWard {2}\nWhen this creature enters, scry 2."
   },
-  "179": {
+  "194": {
     "name": "Scarecrow Guide",
     "cost": "2",
     "type": "Artifact Creature — Scarecrow",
     "rules_text": "Reach\n{1}: Add one mana of any color. Activate only once each turn."
   },
-  "180": {
+  "195": {
     "name": "Totentanz, Swarm Piper",
     "cost": "1BR",
     "type": "Legendary Creature — Human Warlock Bard",
     "rules_text": "Whenever Totentanz or another nontoken creature you control dies, create a 1/1 black Rat creature token with \"This token can't block.\"\n{1}{B}: Target attacking Rat you control gains deathtouch until end of turn."
   },
-  "181": {
+  "196": {
     "name": "Spiteful Hexmage",
     "cost": "B",
     "type": "Creature — Human Warlock",
     "rules_text": "When this creature enters, create a Cursed Role token attached to target creature you control."
   },
-  "182": {
+  "197": {
     "name": "Knight of Doves",
     "cost": "2W",
     "type": "Creature — Human Knight",
     "rules_text": "Whenever an enchantment you control is put into a graveyard from the battlefield, create a 1/1 white Bird creature token with flying."
   },
-  "183": {
+  "198": {
     "name": "Commune with Nature",
     "cost": "G",
     "type": "Sorcery",
     "rules_text": "Look at the top five cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
   },
-  "184": {
+  "199": {
     "name": "Lord Skitter's Blessing",
     "cost": "1B",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, create a Wicked Role token attached to target creature you control.\nAt the beginning of your draw step, if you control an enchanted creature, you lose 1 life and you draw an additional card."
   },
-  "185": {
+  "200": {
     "name": "Werefox Bodyguard",
     "cost": "1WW",
     "type": "Creature — Elf Fox Knight",
     "rules_text": "Flash\nWhen this creature enters, exile up to one other target non-Fox creature until this creature leaves the battlefield.\n{1}{W}, Sacrifice this creature: You gain 2 life."
   },
-  "186": {
+  "201": {
     "name": "Tanglespan Lookout",
     "cost": "2G",
     "type": "Creature — Satyr",
     "rules_text": "Whenever an Aura you control enters, draw a card."
   },
-  "187": {
+  "202": {
     "name": "Faerie Dreamthief",
     "cost": "B",
     "type": "Creature — Faerie Warlock",
     "rules_text": "Flying\nWhen this creature enters, surveil 1.\n{2}{B}, Exile this card from your graveyard: You draw a card and you lose 1 life."
   },
-  "188": {
+  "203": {
     "name": "Elvish Archivist",
     "cost": "1G",
     "type": "Creature — Elf Artificer",
     "rules_text": "Whenever one or more artifacts you control enter, put two +1/+1 counters on this creature. This ability triggers only once each turn.\nWhenever one or more enchantments you control enter, draw a card. This ability triggers only once each turn."
   },
-  "189": {
+  "204": {
     "name": "Glass Casket",
     "cost": "1W",
     "type": "Artifact",
     "rules_text": "When this artifact enters, exile target creature an opponent controls with mana value 3 or less until this artifact leaves the battlefield."
   },
-  "190": {
+  "205": {
     "name": "Protective Parents",
     "cost": "2W",
     "type": "Creature — Human Peasant",
     "rules_text": "When this creature dies, create a Young Hero Role token attached to up to one target creature you control."
   },
-  "191": {
+  "206": {
     "name": "Stormkeld Prowler",
     "cost": "1U",
     "type": "Creature — Human Rogue",
     "rules_text": "Whenever you cast a spell with mana value 5 or greater, put two +1/+1 counters on this creature."
   },
-  "192": {
+  "207": {
     "name": "Tuinvale Guide",
     "cost": "3W",
     "type": "Creature — Faerie Scout",
     "rules_text": "Flying\nCelebration — This creature gets +1/+0 and has lifelink as long as two or more nonland permanents entered the battlefield under your control this turn."
   },
-  "193": {
+  "208": {
     "name": "Cheeky House-Mouse",
     "cost": "W",
     "type": "Creature — Mouse",
     "rules_text": "Target creature you control gets +1/+1 until end of turn. It can't be blocked by creatures with power 3 or greater this turn."
   },
-  "194": {
+  "209": {
     "name": "Shrouded Shepherd",
     "cost": "1W",
     "type": "Creature — Spirit Warrior",
     "rules_text": "When this creature enters, target creature you control gets +2/+2 until end of turn.\nCreatures your opponents control get -1/-1 until end of turn."
   },
-  "195": {
+  "210": {
     "name": "The Goose Mother",
     "cost": "XGU",
     "type": "Legendary Creature — Bird Hydra",
     "rules_text": "Flying\nThe Goose Mother enters with X +1/+1 counters on it.\nWhen The Goose Mother enters, create half X Food tokens, rounded up.\nWhenever The Goose Mother attacks, you may sacrifice a Food. If you do, draw a card."
   },
-  "196": {
+  "211": {
     "name": "Agatha's Champion",
     "cost": "4G",
     "type": "Creature — Human Knight",
     "rules_text": "Bargain\nTrample\nWhen this creature enters, if it was bargained, it fights up to one target creature you don't control."
   },
-  "197": {
+  "212": {
     "name": "Minecart Daredevil",
     "cost": "2R",
     "type": "Creature — Dwarf Knight",
     "rules_text": "Target creature gets +2/+1 until end of turn."
   },
-  "198": {
+  "213": {
     "name": "Likeness Looter",
     "cost": "UB",
     "type": "Creature — Faerie Shapeshifter",
     "rules_text": "Flying\n{T}: Draw a card, then discard a card.\n{X}: This creature becomes a copy of target creature card in your graveyard with mana value X, except it has flying and this ability. Activate only as a sorcery."
   },
-  "199": {
+  "214": {
     "name": "Redcap Thief",
     "cost": "2R",
     "type": "Creature — Goblin Rogue",
     "rules_text": "When this creature enters, create a Treasure token."
   },
-  "200": {
+  "215": {
     "name": "Rotisserie Elemental",
     "cost": "R",
     "type": "Creature — Elemental",
     "rules_text": "Menace\nWhenever this creature deals combat damage to a player, put a skewer counter on this creature. Then you may sacrifice it. If you do, exile the top X cards of your library, where X is the number of skewer counters on this creature. You may play those cards this turn."
   },
-  "201": {
+  "216": {
     "name": "Harried Spearguard",
     "cost": "R",
     "type": "Creature — Human Soldier",
     "rules_text": "Haste\nWhen this creature dies, create a 1/1 black Rat creature token with \"This token can't block.\""
   },
-  "202": {
+  "217": {
     "name": "Taken by Nightmares",
     "cost": "2BB",
     "type": "Instant",
     "rules_text": "Exile target creature. If you control an enchantment, scry 2."
   },
-  "203": {
+  "218": {
     "name": "Three Blind Mice",
     "cost": "2W",
     "type": "Enchantment — Saga",
     "rules_text": "I — Create a 1/1 white Mouse creature token.\nII, III — Create a token that's a copy of target token you control.\nIV — Creatures you control get +1/+1 and gain vigilance until end of turn."
   },
-  "204": {
+  "219": {
     "name": "Grabby Giant",
     "cost": "3R",
     "type": "Creature — Giant",
     "rules_text": "Reach\n{2}{R}, Sacrifice an artifact or land: Draw a card.\nCreate a Treasure token."
   },
-  "205": {
+  "220": {
     "name": "Leaping Ambush",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+3 and gains reach until end of turn. Untap it."
   },
-  "206": {
+  "221": {
     "name": "Ratcatcher Trainee",
     "cost": "1R",
     "type": "Creature — Human Peasant",
     "rules_text": "During your turn, this creature has first strike.\nCreate two 1/1 black Rat creature tokens with \"This token can't block.\""
   },
-  "207": {
+  "222": {
     "name": "Back for Seconds",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Bargain\nReturn up to two target creature cards from your graveyard to your hand. If this spell was bargained, you may put one of those cards with mana value 4 or less onto the battlefield instead of putting it into your hand."
   },
-  "208": {
+  "223": {
     "name": "Edgewall Pack",
     "cost": "3R",
     "type": "Creature — Dog",
     "rules_text": "Menace\nWhen this creature enters, create a 1/1 black Rat creature token with \"This token can't block.\""
   },
-  "209": {
+  "224": {
     "name": "Regal Bunnicorn",
     "cost": "1W",
     "type": "Creature — Rabbit Unicorn",
     "rules_text": "Regal Bunnicorn's power and toughness are each equal to the number of nonland permanents you control."
   },
-  "210": {
+  "225": {
     "name": "Hearth Elemental",
     "cost": "5R",
     "type": "Creature — Elemental",
     "rules_text": "This spell costs {X} less to cast, where X is the number of cards in your graveyard that are instant cards, sorcery cards, and/or have an Adventure.\nDiscard your hand, then draw two cards."
   },
-  "211": {
+  "226": {
     "name": "Virtue of Knowledge",
     "cost": "4U",
     "type": "Enchantment",
     "rules_text": "If a permanent entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.\nCopy target activated or triggered ability you control. You may choose new targets for the copy."
   },
-  "212": {
+  "227": {
     "name": "Crystal Grotto",
     "cost": "",
     "type": "Land",
     "rules_text": "When this land enters, scry 1.\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color."
   },
-  "213": {
+  "228": {
     "name": "Frantic Firebolt",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Frantic Firebolt deals X damage to target creature, where X is 2 plus the number of cards in your graveyard that are instant cards, sorcery cards, and/or have an Adventure."
   },
-  "214": {
+  "229": {
     "name": "Collector's Vault",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{2}, {T}: Draw a card, then discard a card. Create a Treasure token."
   },
-  "215": {
+  "230": {
     "name": "Witchstalker Frenzy",
     "cost": "3R",
     "type": "Instant",
     "rules_text": "This spell costs {1} less to cast for each creature that attacked this turn.\nWitchstalker Frenzy deals 5 damage to target creature."
   },
-  "216": {
+  "231": {
     "name": "Wildwood Mentor",
     "cost": "2G",
     "type": "Creature — Treefolk",
     "rules_text": "Whenever a token you control enters, put a +1/+1 counter on this creature.\nWhenever this creature attacks, another target attacking creature gets +X/+X until end of turn, where X is this creature's power."
   },
-  "217": {
+  "232": {
     "name": "Shatter the Oath",
     "cost": "3BB",
     "type": "Sorcery",
     "rules_text": "Destroy target creature or enchantment. Create a Wicked Role token attached to up to one target creature you control."
   },
-  "218": {
+  "233": {
     "name": "Lord Skitter, Sewer King",
     "cost": "2B",
     "type": "Legendary Creature — Rat Noble",
     "rules_text": "Whenever another Rat you control enters, exile up to one target card from an opponent's graveyard.\nAt the beginning of combat on your turn, create a 1/1 black Rat creature token with \"This token can't block.\""
   },
-  "219": {
+  "234": {
     "name": "Rowan's Grim Search",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Bargain\nIf this spell was bargained, look at the top four cards of your library, then put up to two of them back on top of your library in any order and the rest into your graveyard.\nYou draw two cards and you lose 2 life."
   },
-  "220": {
+  "235": {
     "name": "Virtue of Loyalty",
     "cost": "3WW",
     "type": "Enchantment",
     "rules_text": "At the beginning of your end step, put a +1/+1 counter on each creature you control. Untap those creatures.\nCreate a 2/2 white Knight creature token with vigilance."
   },
-  "221": {
+  "236": {
     "name": "Redtooth Genealogist",
     "cost": "2G",
     "type": "Creature — Elf Advisor",
     "rules_text": "When this creature enters, create a Royal Role token attached to another target creature you control."
   },
-  "222": {
+  "237": {
     "name": "Gingerbread Hunter",
     "cost": "4G",
     "type": "Creature — Giant",
     "rules_text": "When this creature enters, create a Food token.\nTarget creature gets -2/-2 until end of turn."
   },
-  "223": {
+  "238": {
     "name": "Dutiful Griffin",
     "cost": "3WW",
     "type": "Creature — Griffin",
     "rules_text": "Flying\n{2}{W}, Sacrifice two enchantments: Return this card from your graveyard to your hand."
   },
-  "224": {
+  "239": {
     "name": "Old Flitterfang",
     "cost": "4B",
     "type": "Legendary Creature — Rat Faerie",
     "rules_text": "Flying\nAt the beginning of each end step, if a creature died this turn, create a Food token.\n{2}{B}, Sacrifice another creature or artifact: Old Flitterfang gets +2/+2 until end of turn."
   },
-  "225": {
+  "240": {
     "name": "Spell Stutter",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Counter target spell unless its controller pays {2} plus an additional {1} for each Faerie you control."
   },
-  "226": {
+  "241": {
     "name": "Fell Horseman",
     "cost": "3B",
     "type": "Creature — Zombie Knight",
     "rules_text": "When this creature dies, put it on the bottom of its owner's library.\nReturn target creature card from your graveyard to your hand."
   },
-  "227": {
+  "242": {
     "name": "Virtue of Persistence",
     "cost": "5BB",
     "type": "Enchantment",
     "rules_text": "At the beginning of your upkeep, put target creature card from a graveyard onto the battlefield under your control.\nTarget creature gets -3/-3 until end of turn. You gain 2 life."
   },
-  "228": {
+  "243": {
     "name": "Gallant Pie-Wielder",
     "cost": "2W",
     "type": "Creature — Dwarf Knight",
     "rules_text": "First strike\nCelebration — This creature has double strike as long as two or more nonland permanents entered the battlefield under your control this turn."
   },
-  "229": {
+  "244": {
     "name": "Royal Treatment",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Target creature you control gains hexproof until end of turn. Create a Royal Role token attached to that creature."
   },
-  "230": {
+  "245": {
     "name": "Ice Out",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "Bargain\nThis spell costs {1} less to cast if it's bargained.\nCounter target spell."
   },
-  "231": {
+  "246": {
     "name": "Ferocious Werefox",
     "cost": "3G",
     "type": "Creature — Elf Fox Warrior",

@@ -6,7 +6,15 @@
     "45"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.attached_opponent_combat_draw_accept"
+  ],
+  "set_cases": [
+    "set.CON.fleshformer",
+    "set.CON.fleshformer-fear",
+    "set.CON.fleshformer-own-turn",
+    "set.CON.fleshformer-turn"
+  ]
 }

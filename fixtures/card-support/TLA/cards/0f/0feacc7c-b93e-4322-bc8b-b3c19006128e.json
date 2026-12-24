@@ -7,7 +7,19 @@
     "382"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.reflexive.mill_once_then_target_milled_card",
+    "foundation.sacrifice_observer.creature_accept"
+  ],
+  "set_cases": [
+    "set.TLA.sandbender-scavengers",
+    "set.TLA.sandbender-scavengers-counter",
+    "set.TLA.sandbender-scavengers-creature-card",
+    "set.TLA.sandbender-scavengers-declined",
+    "set.TLA.sandbender-scavengers-drake",
+    "set.TLA.sandbender-scavengers-giant",
+    "set.TLA.sandbender-scavengers-noncreature",
+    "set.TLA.sandbender-scavengers-self"
+  ]
 }

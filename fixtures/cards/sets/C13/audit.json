@@ -434,6 +434,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}] [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].decider [engine:the player of this event at its observer]",
           "semantic_fragments": [
             "ability:activated"
@@ -449,20 +461,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -4217,6 +4215,32 @@
     {
       "rank": 46,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}] [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Curse of Inertia",
+          "oracle_id": "0bbeb0ee-647b-43d3-91b3-6869d5ccb8b8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 47,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -4238,7 +4262,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.player [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4261,7 +4285,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -4287,7 +4311,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
       "semantic_fragments": [
@@ -4310,7 +4334,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -4328,34 +4352,6 @@
         {
           "name": "Tempt with Discovery",
           "oracle_id": "4baa6145-216e-476b-b178-aaaa1e633701"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 51,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Inertia",
-          "oracle_id": "0bbeb0ee-647b-43d3-91b3-6869d5ccb8b8"
         }
       ],
       "unlocked_cards": []
@@ -4691,6 +4687,7 @@
       ],
       "ability_clauses": [
         "objectref::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
+        "playerref::eventsubject at abilities[{number}].announcement.targets[{number}] [engine:the player of this event at its observer]",
         "playerref::target at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:one player of a group of targets]",
         "program at abilities[{number}].body [engine:new targets within a sequence]",
         "targetspec at abilities[{number}].announcement.targets[{number}] [engine:random target choice]"
@@ -4699,10 +4696,15 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 4,
       "complete_unlock_count": 3,
-      "score": 3304,
+      "score": 3405,
       "blocked_cards": [
+        {
+          "name": "Curse of Inertia",
+          "oracle_id": "0bbeb0ee-647b-43d3-91b3-6869d5ccb8b8",
+          "remaining_blocker_count": 2
+        },
         {
           "name": "Magus of the Arena",
           "oracle_id": "44865261-16f8-42d2-a388-a57173142eb0",
@@ -4880,33 +4882,6 @@
           "name": "Sword of the Paruns",
           "oracle_id": "cc33444e-da8c-4af5-b3ed-552e91b0e656",
           "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Curse of Inertia",
-          "oracle_id": "0bbeb0ee-647b-43d3-91b3-6869d5ccb8b8",
-          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

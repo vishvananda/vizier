@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 131,
-    "unsupported": 12
+    "parsed": 132,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -273,19 +273,9 @@
     {
       "name": "Flame Wave",
       "oracle_id": "cee8ec5f-e36d-4bca-9b19-cb33113835b1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fling",
@@ -1329,34 +1319,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Flame Wave",
-          "oracle_id": "cee8ec5f-e36d-4bca-9b19-cb33113835b1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Flame Wave",
-          "oracle_id": "cee8ec5f-e36d-4bca-9b19-cb33113835b1"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]",
       "semantic_fragments": [
         "ability:activated"
@@ -1383,7 +1345,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::textof at abilities[{number}].ability.then[{number}].changes[{number}] [engine:rules text of another card]",
       "semantic_fragments": [
@@ -1406,7 +1368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.condition [engine:object that a condition of an event does not supply]",
       "semantic_fragments": [
@@ -1429,7 +1391,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
       "semantic_fragments": [
@@ -1452,7 +1414,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -1475,7 +1437,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1498,7 +1460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -1521,7 +1483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -1544,7 +1506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1567,7 +1529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -1590,7 +1552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
       "semantic_fragments": [
@@ -1633,15 +1595,14 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
         "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
-        "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
         "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]",
         "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 11,
-      "score": 12116,
+      "blocked_count": 10,
+      "complete_unlock_count": 10,
+      "score": 11015,
       "blocked_cards": [
         {
           "name": "Dream Halls",
@@ -1651,11 +1612,6 @@
         {
           "name": "Ensnaring Bridge",
           "oracle_id": "dade5835-ccaf-45e3-b9a3-46017e0384b3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Flame Wave",
-          "oracle_id": "cee8ec5f-e36d-4bca-9b19-cb33113835b1",
           "remaining_blocker_count": 0
         },
         {
@@ -1707,10 +1663,6 @@
         {
           "name": "Ensnaring Bridge",
           "oracle_id": "dade5835-ccaf-45e3-b9a3-46017e0384b3"
-        },
-        {
-          "name": "Flame Wave",
-          "oracle_id": "cee8ec5f-e36d-4bca-9b19-cb33113835b1"
         },
         {
           "name": "Hidden Retreat",

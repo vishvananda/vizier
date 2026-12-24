@@ -6,7 +6,16 @@
     "221"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MOC.dromoka-s-command",
+    "set.MOC.dromoka-s-command-creature-spell",
+    "set.MOC.dromoka-s-command-fight",
+    "set.MOC.dromoka-s-command-fight-own",
+    "set.MOC.dromoka-s-command-sorcery"
+  ]
 }

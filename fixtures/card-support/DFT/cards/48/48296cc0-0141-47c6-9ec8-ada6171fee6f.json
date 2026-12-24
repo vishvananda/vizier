@@ -6,7 +6,18 @@
     "189"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_rules.lifted_loyalty_timing",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.DFT.boom-scholar",
+    "set.DFT.boom-scholar-once",
+    "set.DFT.boom-scholar-own",
+    "set.DFT.boom-scholar-own-paid",
+    "set.DFT.boom-scholar-reduce",
+    "set.DFT.boom-scholar-theirs-no-trample",
+    "set.DFT.boom-scholar-twice"
+  ]
 }
