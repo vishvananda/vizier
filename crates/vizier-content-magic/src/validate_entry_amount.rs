@@ -23,9 +23,16 @@ pub(super) fn valid_capture(
     else {
         return false;
     };
-    program
+    // One integer for the count, which the entry supplies.
+    let types = program
         .parameters
         .iter()
-        .map(|parameter| parameter.value_type)
-        .eq([ValueType::Player, ValueType::Int])
+        .map(|parameter| parameter.value_type);
+    types.clone().filter(|kind| *kind == ValueType::Int).count() == 1
+        && types.into_iter().all(|kind| {
+            matches!(
+                kind,
+                ValueType::Player | ValueType::Target | ValueType::Definition | ValueType::Int
+            )
+        })
 }

@@ -2072,15 +2072,18 @@ fn bind_entry_amount(
             || !trigger.alternatives.is_empty()
             || trigger.captures.is_some()
             || trigger.spec.intervening_condition.is_some()
-            // The entry evaluator takes the controller and integer. A
-            // targeted discard decision needs its own invocation binding.
-            || !body.targets.is_empty()
+            // The count is the one integer that the entry supplies. Targets,
+            // the controller and a token's definition bind as in any trigger.
             || body.modes.is_some()
-            || body.program.required_capabilities.contains(&vizier_rules::Capability::PlayerDecision)
             || body.event_player.is_some()
             || body.spell_payment.is_some()
-            || !matches!(body.program.parameters.as_slice(), [controller, amount]
-                if controller.value_type == vizier_rules::ValueType::Player && *amount == count)
+            // A decision inside the resolution has no staged form with the
+            // entry's count yet.
+            || body.program.required_capabilities.contains(&vizier_rules::Capability::PlayerDecision)
+            || body.program.parameters.iter().any(|parameter| {
+                (parameter.value_type == vizier_rules::ValueType::Int) != (*parameter == count)
+                    || parameter.value_type == vizier_rules::ValueType::Object
+            })
         {
             return Err(lowering.refuse(
                 TYPE,
