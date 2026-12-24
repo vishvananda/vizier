@@ -275,14 +275,22 @@ fn finish_event_player(
                 && matches!(body.program.parameters.as_slice(), [ability, recipient]
                     if ability.value_type == vizier_rules::ValueType::Ability && *recipient == player)
                 && body.program.captures.is_empty();
+            // A reflexive trigger reads only what this program captured for
+            // it, and a payment by "you" resumes this program with the same
+            // values (rule 603.12).
+            let reflexive = creates_reflexive(body);
             // These parts read the parameters again.
             if (body.object_choice.is_some() && !selection)
                 || body.payment.as_ref().is_some_and(|payment| {
                     payment.payer != crate::TriggerPlayer::SubjectController
+                        && !(payment.payer == crate::TriggerPlayer::AbilityController
+                            && reflexive
+                            && body.payment_alternate.is_none()
+                            && body.payment_branches.is_none())
                         && !(payment.payer == crate::TriggerPlayer::ActivePlayer
                             && body.payment_alternate.is_some())
                 })
-                || (body.scheduled.is_some() && !cancellable)
+                || (body.scheduled.is_some() && !cancellable && !reflexive)
             {
                 return Err(lowering.refuse(
                     "Program",
@@ -293,7 +301,11 @@ fn finish_event_player(
                 ));
             }
             body.event_player = Some(player);
-            bind_controller(lowering, body)?;
+            // A created ability cannot take a captured "you", so this
+            // program names the player of the event by role instead.
+            if !reflexive {
+                bind_controller(lowering, body)?;
+            }
             // The engine knows a selection by its exact program, so it has
             // no roles to add.
             return Ok(!selection);
@@ -312,6 +324,16 @@ enum Input {
     Own,
     /// A flag or a count that the event stores after its values.
     Stored,
+}
+
+/// Whether the body creates a reflexive trigger (rule 603.12).
+pub(super) fn creates_reflexive(body: &NodeBody) -> bool {
+    body.scheduled.as_ref().is_some_and(|part| {
+        part.role
+            == super::super::group::PartRole::CreatedWatch(
+                vizier_content_magic::REFLEXIVE_LINK_ROLE,
+            )
+    })
 }
 
 /// Refuse a body with an input that has no role, and name the event values of
@@ -367,6 +389,7 @@ fn bind(
             || (inputs.counted_amount && inputs.amount.is_some())
             || card_beside_player
             || beside_dealer
+            || (creates_reflexive(body) && body.event_player.is_some())
             // The observer of a tap for mana stores the player before the
             // permanent, so a body that reads the permanent names it.
             || (inputs.observed == Some(ObservedPermanent::ManaSource)

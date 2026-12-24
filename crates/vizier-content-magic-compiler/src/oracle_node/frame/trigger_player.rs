@@ -77,6 +77,10 @@ pub(super) fn bind_you(
     // The one player of the snow mana procedure is the player who tapped.
     if !stores_other_player(trigger)
         || vizier_content_magic::SnowManaBonus::decode(&body.program).is_some()
+        // A creator of a reflexive trigger names its event values by role,
+        // which binds every other player to "you".
+        || super::event_roles::creates_reflexive(body)
+            && vizier_content_magic::reads_event_values(&body.program)
     {
         return Ok(());
     }

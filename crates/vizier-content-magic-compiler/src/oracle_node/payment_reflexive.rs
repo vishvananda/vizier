@@ -2,17 +2,19 @@ use super::{
     Lowered, Lowering, NodeAbility, NodeBody, NodeCapability, NodeTriggered, ProgramKind,
     Resolution, Scope, ir, lower_spell, trigger, trigger_frame,
 };
+use crate::oracle_node::bindings::EventPlayer;
 use crate::oracle_node::event_subject::{self, ObservedPermanent};
 
 /// The created ability of a reflexive trigger. Its announcement and body
 /// have a fresh scope: targets are selected only when the trigger is put on
 /// the stack, not when its parent is announced. With `inherits` the child can
-/// read the object of its creator's event.
+/// read the object of its creator's event, and with `player` that player.
 pub(in crate::oracle_node) fn child(
     lowering: &mut Lowering,
     announcement: &ir::Announcement,
     body: &ir::Program,
     inherits: bool,
+    player: bool,
 ) -> Lowered<(trigger::NodeTrigger, NodeBody)> {
     let spec = trigger::spec(
         crate::TriggerEventKind::Reflexive,
@@ -33,6 +35,9 @@ pub(in crate::oracle_node) fn child(
         } = &mut child_frame
     {
         *observed_permanent = Some(ObservedPermanent::Inherited);
+    }
+    if player && let super::Frame::Triggered { event_player, .. } = &mut child_frame {
+        *event_player = EventPlayer::Requested;
     }
     let mut child_body = lower_spell(lowering, child_frame, announcement, body)?;
     child_body.program.kind = ProgramKind::TriggerResolution;
@@ -188,7 +193,8 @@ pub(in crate::oracle_node) fn lower(
     let mut stage = || -> Lowered<bool> {
         let cost = crate::oracle_node::flow::payment::fixed_mana(lowering, payment, symbols)?;
         let inherits = event_subject::inheritable(scope);
-        let (child_trigger, child_body) = child(lowering, announcement, body, inherits)?;
+        let player = scope.event_player != EventPlayer::Unavailable;
+        let (child_trigger, child_body) = child(lowering, announcement, body, inherits, player)?;
         if child_body.payment.is_some()
             || child_body.scheduled.is_some()
             || child_body.optional_resolution
@@ -202,6 +208,7 @@ pub(in crate::oracle_node) fn lower(
         // The payment stage captures nothing for its trigger.
         if !child_body.program.captures.is_empty()
             || child_body.observed_permanent == Some(ObservedPermanent::Inherited)
+            || child_body.event_player.is_some()
         {
             return Ok(false);
         }

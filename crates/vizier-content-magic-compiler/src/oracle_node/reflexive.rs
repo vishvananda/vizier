@@ -20,12 +20,12 @@ use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, DurationKind, Operation, Register, ValueType,
 };
 
-use super::bindings::{Resolution, Scope};
+use super::bindings::{EventPlayer, Resolution, Scope};
 use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
 use super::event_subject::{self, ObservedPermanent};
 use super::frame::{NodeAbility, NodeTriggered, payment_reflexive};
 use super::receipt_value::{self, Lifted, Lifting};
-use super::{flow, group, object_refs, objects, receipt};
+use super::{flow, group, object_refs, objects, players, receipt};
 
 /// The payment that `instruction` makes, when `next` is the reflexive trigger
 /// that names it.
@@ -247,7 +247,8 @@ pub(super) fn lower(
         paid,
     ));
     let inherits = event_subject::inheritable(scope);
-    let lowered = payment_reflexive::child(lowering, announcement, body, inherits);
+    let inherits_player = scope.event_player != EventPlayer::Unavailable;
+    let lowered = payment_reflexive::child(lowering, announcement, body, inherits, inherits_player);
     let lifted = std::mem::replace(&mut lowering.lifting, outer);
     let (mut trigger, child) = lowered?;
     // The clause of the ability, which the engine reads again at resolution.
@@ -327,6 +328,13 @@ pub(super) fn lower(
     } else {
         None
     };
+    // And the player of its event, as a target that the trigger keeps.
+    let player = if child.event_player.is_some() {
+        let player = players::lower_player(lowering, scope, &ir::PlayerRef::EventSubject)?;
+        Some(objects::as_target(scope, player))
+    } else {
+        None
+    };
     scope.keyword_actions.extend(child.keyword_actions.clone());
     scope.scheduled = Some(Box::new(group::part(
         NodeAbility::Triggered(Box::new(NodeTriggered {
@@ -339,18 +347,36 @@ pub(super) fn lower(
     )));
     if let Some(happened) = happened {
         scope.emitter.open_block();
-        guarded(lowering, scope, intervening, (object, x, event), &numbers)?;
+        guarded(
+            lowering,
+            scope,
+            intervening,
+            (object, x, event, player),
+            &numbers,
+        )?;
         let operations = scope.emitter.close_block();
         scope
             .emitter
             .push(flow::conditional(happened, false, operations, Vec::new()));
         return Ok(());
     }
-    guarded(lowering, scope, intervening, (object, x, event), &numbers)
+    guarded(
+        lowering,
+        scope,
+        intervening,
+        (object, x, event, player),
+        &numbers,
+    )
 }
 
-/// What the first ability acted on, its X and the object of its event.
-type Captured = (Option<Register>, Option<Register>, Option<Register>);
+/// What the first ability acted on, its X, and the object and the player of
+/// its event.
+type Captured = (
+    Option<Register>,
+    Option<Register>,
+    Option<Register>,
+    Option<Register>,
+);
 
 /// Create the trigger, only while its intervening "if" is true.
 fn guarded(
@@ -404,9 +430,21 @@ fn check_creator(lowering: &mut Lowering, scope: &Scope, operation: &ir::Operati
 
 /// The registration the engine turns into a queued trigger. Its duration is
 /// never read. `object` and `x` hold the `numbers` that the child reads, and
-/// `event` is the object of the creator's event.
-fn create(scope: &mut Scope, (object, x, event): Captured, numbers: &[Lifted]) {
+/// `event` and `player` are those of the creator's event.
+fn create(scope: &mut Scope, (object, x, event, player): Captured, numbers: &[Lifted]) {
     receipt_value::capture(scope, object, x, numbers);
+    if let Some(player) = player {
+        let tag = vizier_rules::REFLEXIVE_PLAYER_CAPTURE;
+        scope.emitter.capture(CaptureSpec {
+            tag,
+            kind: CaptureKind::LockedTarget,
+            value_type: ValueType::Target,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: tag,
+            value: player,
+        });
+    }
     if let Some(event) = event {
         let tag = vizier_rules::REFLEXIVE_OBJECT_CAPTURE;
         scope.emitter.capture(CaptureSpec {

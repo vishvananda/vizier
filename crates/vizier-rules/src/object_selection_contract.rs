@@ -31,6 +31,9 @@ pub const REFLEXIVE_VALUE_CAPTURES: u16 = 4;
 /// The object of the creator's event that a reflexive trigger reads, which its
 /// first object parameter takes (rules 603.12 and 608.2h).
 pub const REFLEXIVE_OBJECT_CAPTURE: u16 = 65_485;
+/// The player of the creator's event that a reflexive trigger reads (rules
+/// 603.12 and 608.2h).
+pub const REFLEXIVE_PLAYER_CAPTURE: u16 = 65_474;
 /// The players that the visits of a loop named, in the order of the visits.
 /// A capture of one player adds that player.
 pub const GATHERED_PLAYERS_CAPTURE: u16 = 65_470;

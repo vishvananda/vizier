@@ -101,16 +101,22 @@ pub(super) fn valid(
     {
         return matches!(values, [TypedValue::Integer(_)]);
     }
-    // A created reflexive trigger takes from its creator at most the object
-    // of the creator's event, then one number for each number parameter.
+    // A created reflexive trigger takes from its creator at most the player
+    // and the object of the creator's event, then one number for each number
+    // parameter.
     if ability
         .link
         .is_some_and(|link| link.role == vizier_content_magic::REFLEXIVE_LINK_ROLE)
     {
-        let numbers = if let [TypedValue::Object(_), numbers @ ..] = values {
-            numbers
+        let beside = if let [TypedValue::Player(_), rest @ ..] = values {
+            rest
         } else {
             values
+        };
+        let numbers = if let [TypedValue::Object(_), numbers @ ..] = beside {
+            numbers
+        } else {
+            beside
         };
         return numbers.len() <= usize::from(vizier_rules::REFLEXIVE_VALUE_CAPTURES)
             && numbers

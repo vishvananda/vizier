@@ -12,7 +12,7 @@ use vizier_core::PlayerId;
 use super::evaluator::{ProgramCapture, ProgramCaptureValue, ProgramEffect};
 use super::{EngineFault, MagicEngine};
 use crate::state::{
-    EffectId, GameInt, MagicEventKind, ObjectReference, StackAbilityState, TypedValue,
+    EffectId, GameInt, MagicEventKind, ObjectReference, StackAbilityState, TargetRef, TypedValue,
 };
 
 /// What a resolving ability creates: its reflexive trigger is queued, and
@@ -91,11 +91,18 @@ pub(super) fn queue(
     super::triggers::enqueue_triggers(&engine.state, vec![observed])
 }
 
-/// The object of the creator's event that the reflexive ability reads, then
-/// the numbers it reads, in the order of its parameters (CR 608.2h). The
-/// creator's other captures stay with it.
+/// The player and the object of the creator's event that the reflexive
+/// ability reads, then the numbers it reads, in the order of its parameters
+/// (CR 608.2h). The creator's other captures stay with it.
 fn values(captures: &[ProgramCapture]) -> Result<Vec<TypedValue>, EngineFault> {
     let tagged = |tag| captures.iter().find(|capture| capture.tag == tag);
+    let player = tagged(vizier_rules::REFLEXIVE_PLAYER_CAPTURE).map(|capture| {
+        if let ProgramCaptureValue::Target(TargetRef::Player(player)) = capture.value {
+            Ok(TypedValue::Player(player))
+        } else {
+            Err(EngineFault::ProgramEvaluation)
+        }
+    });
     let object = tagged(vizier_rules::REFLEXIVE_OBJECT_CAPTURE).map(|capture| {
         if let ProgramCaptureValue::Object(reference) = &capture.value {
             Ok(TypedValue::Object(reference.clone()))
@@ -113,5 +120,5 @@ fn values(captures: &[ProgramCapture]) -> Result<Vec<TypedValue>, EngineFault> {
                 Err(EngineFault::ProgramEvaluation)
             }
         });
-    object.into_iter().chain(numbers).collect()
+    player.into_iter().chain(object).chain(numbers).collect()
 }
