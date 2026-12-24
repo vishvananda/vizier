@@ -96,6 +96,7 @@ fn unread(fact: ObjectStateFact, reads: Reads) -> Option<&'static str> {
         | ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
+        | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::AttackingAlone

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.filters34.damage_total_reaches_bound";
+case = "The damage dealt to the dead creature this turn adds up to the bound";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34", "persistence:reads"];
+covers = ["603.4", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 3, blue: 3, colorless: 9, white: 2 };
+  card oracle "d99b44bc-375a-4cf1-9148-ef6fe615cb10" as $zubera { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c0 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $first targeting $zubera;
+  checkpoint;
+  A cast $second targeting $zubera;
+  A pass priority;
+  B pass priority;
+}

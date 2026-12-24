@@ -1958,10 +1958,21 @@ enum Record<'a> {
     Acted(Vec<attacks::Act<'a>>),
 }
 
+/// Whether a predicate atom answers this condition about a candidate.
+pub(super) fn a_record_answers(condition: &ir::Condition) -> bool {
+    if let ir::Condition::Not(inner) = condition {
+        return a_record_answers(inner);
+    }
+    candidate_record(condition).is_ok()
+}
+
 /// The record that states "the candidate did this, this turn", or the record
 /// that the engine lacks.
 fn candidate_record(condition: &ir::Condition) -> Result<Record<'_>, &'static str> {
     use ir::{EventSpec as E, ObjectEvent as O, ObjectFilter as F, ObjectRef as R};
+    if super::turn_history::has_dealt_damage(condition) {
+        return Ok(Record::Fact(ObjectStateFact::HasDealtDamage));
+    }
     let Some(event) = super::turn_history::history_at_least_one(condition) else {
         return Err("candidate condition other than an event of this turn");
     };

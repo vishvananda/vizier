@@ -38,6 +38,8 @@ pub enum ObjectStateFact {
     WasDealtDamageThisTurn,
     /// The permanent dealt damage in this turn.
     DealtDamageThisTurn,
+    /// The permanent has dealt damage since it entered the battlefield.
+    HasDealtDamage,
     /// The graveyard card was put there, from any zone, in this turn.
     PutIntoGraveyardThisTurn,
     /// The graveyard card was put there from the battlefield in this turn.
@@ -151,6 +153,7 @@ impl ObjectStateFact {
             Self::ProwlPaid => 46,
             Self::WebSlingingPaid => 47,
             Self::AlternativeCostPaid => 50,
+            Self::HasDealtDamage => 51,
         }
     }
 
@@ -201,6 +204,7 @@ impl ObjectStateFact {
             46 => Some(Self::ProwlPaid),
             47 => Some(Self::WebSlingingPaid),
             50 => Some(Self::AlternativeCostPaid),
+            51 => Some(Self::HasDealtDamage),
             _ => None,
         }
     }
@@ -226,6 +230,7 @@ impl ObjectStateFact {
             | Self::AttackedThisTurn
             | Self::WasDealtDamageThisTurn
             | Self::DealtDamageThisTurn
+            | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::AttackingAlone => true,
@@ -275,6 +280,7 @@ impl ObjectStateFact {
             | Self::AttackedThisTurn
             | Self::WasDealtDamageThisTurn
             | Self::DealtDamageThisTurn
+            | Self::HasDealtDamage
             | Self::Kicked
             | Self::KickedTwice
             | Self::Escaped
@@ -351,6 +357,7 @@ impl ObjectStateFact {
             | Self::AttackedThisTurn
             | Self::WasDealtDamageThisTurn
             | Self::DealtDamageThisTurn
+            | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::ControlledSinceTurnBegan
@@ -401,6 +408,7 @@ impl ObjectStateFact {
             | Self::AttackedThisTurn
             | Self::WasDealtDamageThisTurn
             | Self::DealtDamageThisTurn
+            | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::AttackingAlone

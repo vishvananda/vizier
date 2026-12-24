@@ -225,6 +225,7 @@ fn state_gap(fact: ObjectStateFact) -> &'static str {
         | ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
+        | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::Kicked
         | ObjectStateFact::KickedTwice
         | ObjectStateFact::Warped

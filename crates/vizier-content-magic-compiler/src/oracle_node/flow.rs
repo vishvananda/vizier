@@ -1231,11 +1231,33 @@ fn counter_threshold(
     Ok(None)
 }
 
+/// "If a nonland permanent left the battlefield or a spell was warped".
+fn void_test(scope: &mut Scope, condition: &ir::Condition) -> Option<Register> {
+    if !super::turn_history::void_history(condition) {
+        return None;
+    }
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::VoidCondition,
+        inputs: Vec::new(),
+    });
+    Some(out)
+}
+
 pub(super) fn lower_condition(
     lowering: &mut Lowering,
     scope: &mut Scope,
     condition: &ir::Condition,
 ) -> Lowered<Register> {
+    if let ir::Condition::ObjectMatches { object, filter } = condition
+        && let Some(about) = super::candidate_about::condition(filter, object)
+    {
+        return lowering.field("filter", |lowering| {
+            lower_condition(lowering, scope, &about)
+        });
+    }
     if let Some(value) = super::participation::condition(lowering, scope, condition) {
         return value;
     }
@@ -1356,15 +1378,8 @@ pub(super) fn lower_condition(
         });
         return Ok(out);
     }
-    if super::turn_history::void_history(condition) {
-        let out = scope.emitter.register(ValueType::Bool);
-        scope.emitter.require(Capability::StateQuery);
-        scope.emitter.push(Operation::Query {
-            out,
-            kind: QueryKind::VoidCondition,
-            inputs: Vec::new(),
-        });
-        return Ok(out);
+    if let Some(value) = void_test(scope, condition) {
+        return Ok(value);
     }
     if let ir::Condition::MostVotes { option, tied } = condition {
         return super::voting::tally(lowering, scope, option, Some(*tied));

@@ -286,6 +286,7 @@ fn state_adjective(
         | ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
+        | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::AttackingAlone

@@ -74,7 +74,8 @@ pub(super) fn holds(
         ObjectStateFact::EnteredThisTurn
         | ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
-        | ObjectStateFact::DealtDamageThisTurn => {
+        | ObjectStateFact::DealtDamageThisTurn
+        | ObjectStateFact::HasDealtDamage => {
             turn_object_state(query.state, object, reference, fact)
         }
         // Last known information keeps what was attached (rule 603.10a).

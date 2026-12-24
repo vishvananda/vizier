@@ -32,6 +32,38 @@ pub(crate) fn history_at_least_one(condition: &Condition) -> Option<&EventSpec> 
     turn_history(left)
 }
 
+/// "Has dealt damage": the candidate is the source of a damage of any kind
+/// at some time since it entered (rule 120.3).
+pub(super) fn has_dealt_damage(condition: &Condition) -> bool {
+    let Condition::Compare {
+        left:
+            Expr::EventHistory {
+                event,
+                measure: ir::HistoryMeasure::Occurrences,
+                window: ir::HistoryWindow::ThisGame,
+            },
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: Expr::Constant(1),
+            },
+    } = condition
+    else {
+        return false;
+    };
+    matches!(
+        event.as_ref(),
+        EventSpec::Damage(ir::DamageEvent {
+            source_kind: ir::ObjectKind::Permanent,
+            sources: ObjectFilter::SameObject(ir::ObjectRef::Candidate),
+            recipients: ir::DamageRecipients::Any,
+            kind: ir::DamageKind::Any,
+            grouping: ir::DamageGrouping::SourceRecipient,
+            subject: ir::DamageSubject::Source,
+        })
+    )
+}
+
 /// A candidate's participation against one announced target this turn.
 pub(super) fn target_combat_pair(filter: &ObjectFilter) -> Option<(ir::PairEvent, u16, u16)> {
     let ObjectFilter::Condition(condition) = filter else {

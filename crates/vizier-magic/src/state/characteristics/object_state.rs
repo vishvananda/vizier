@@ -70,6 +70,7 @@ pub(crate) fn recorded_object_state(
         | ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
+        | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::AttackingAlone
@@ -181,6 +182,7 @@ pub(crate) fn settled_object_state(
         ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
+        | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn => {
             turn_object_state(state, record, &ObjectReference::Live(object), fact)
@@ -291,6 +293,7 @@ pub(crate) fn turn_object_state(
         ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
+        | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::EnteredThisTurn => {}
@@ -353,6 +356,9 @@ pub(crate) fn turn_object_state(
         }
         ObjectStateFact::DealtDamageThisTurn => {
             turn_record::dealt_damage(facts, flow, turn, reference)
+        }
+        ObjectStateFact::HasDealtDamage => {
+            turn_record::has_dealt_damage(facts, flow, turn, reference)
         }
         ObjectStateFact::PutIntoGraveyardThisTurn => {
             turn_record::put_into_graveyard(facts, flow, turn, reference)

@@ -40,6 +40,7 @@ mod battlefield_move_tests;
 mod bindings;
 mod body;
 mod branch_guard;
+mod candidate_about;
 mod card_choice;
 #[cfg(test)]
 mod card_layers_tests;

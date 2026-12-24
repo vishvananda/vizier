@@ -773,6 +773,11 @@ fn object_test(
             };
             return Err(lowering.refuse("Condition", condition, NodeCapability::Engine(gap)));
         };
+    if let Some(about) = super::candidate_about::condition(filter, object) {
+        return lowering.field("filter", |lowering| {
+            leaf(lowering, scope, (frame, source), &about)
+        });
+    }
     if let Some(holds) = super::filtered_history::cast_ordinal_test(lowering, scope, filter, tested)
     {
         return holds;

@@ -34,6 +34,8 @@ struct Index {
     dealers: BTreeSet<ObjectReference>,
     /// Each damaged object with a source that damaged it.
     damaged_by: BTreeSet<(ObjectReference, ObjectReference)>,
+    /// Each source that has dealt damage in this game and remains.
+    ever_dealers: BTreeSet<ObjectReference>,
     /// Each source with a player that it damaged.
     damaged_players: BTreeSet<(ObjectReference, PlayerId)>,
     buried: BTreeSet<ObjectReference>,
@@ -46,9 +48,15 @@ impl Index {
         let mut dealers = BTreeSet::new();
         let mut damaged_by = BTreeSet::new();
         let mut damaged_players = BTreeSet::new();
+        let mut ever_dealers = BTreeSet::new();
         let mut buried = BTreeSet::new();
         let mut buried_from_battlefield = BTreeSet::new();
         for fact in facts.iter() {
+            if let HistoryFactKind::DamagedThisGame { source, .. } = &fact.kind
+                && fact.flow == flow
+            {
+                ever_dealers.insert(source.clone());
+            }
             if fact.span != HistorySpan::Turn || fact.flow != flow || fact.turn != turn {
                 continue;
             }
@@ -95,6 +103,7 @@ impl Index {
             dealers,
             damaged_by,
             damaged_players,
+            ever_dealers,
             buried,
             buried_from_battlefield,
         }
@@ -136,6 +145,18 @@ pub(super) fn was_dealt_damage(
     object: &ObjectReference,
 ) -> bool {
     read(facts, flow, turn, |index| index.damaged.contains(object))
+}
+
+/// Whether the permanent `object` has dealt damage since it entered.
+pub(super) fn has_dealt_damage(
+    facts: &Arc<Vec<HistoryFact>>,
+    flow: FlowId,
+    turn: TurnId,
+    object: &ObjectReference,
+) -> bool {
+    read(facts, flow, turn, |index| {
+        index.ever_dealers.contains(object)
+    })
 }
 
 /// Whether the permanent `object` dealt damage in this turn.
