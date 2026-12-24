@@ -477,11 +477,7 @@ fn classify(body: &NodeBody, inputs: &Bound, parameter: Register) -> Option<Inpu
     if is(inputs.amount) {
         return Some(Input::Event(EventRole::Amount));
     }
-    let validated = || {
-        body.program.operations.iter().any(|operation| {
-            matches!(operation, Operation::ValidateTarget { target, .. } if *target == parameter)
-        })
-    };
+    let validated = || vizier_rules::is_validated_target(&body.program, parameter);
     if matches!(
         parameter.value_type,
         ValueType::Definition | ValueType::Ability
