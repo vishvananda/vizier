@@ -581,6 +581,10 @@ fn valid_move(
     state.instances.has_player(game_id, change.owner)
         && change.consistent()
         && change
+            .damage
+            .and_then(|damage| damage.player)
+            .is_none_or(|player| state.instances.has_player(game_id, player))
+        && change
             .controller
             .is_none_or(|controller| state.instances.has_player(game_id, controller))
         && !(change.departed && matches!(object, Some(ObjectReference::Live(_))))

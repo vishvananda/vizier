@@ -2252,6 +2252,25 @@ fn verify_count_moves(
         };
         require_inputs(std::slice::from_ref(spell), &[ValueType::Object], registers)?;
         rest
+    } else if matches!(
+        moves.event,
+        crate::HistoryEvent::DamageDealt {
+            to: crate::DamagedRole::ThePlayer,
+            ..
+        }
+    ) {
+        let Some((player, rest)) = inputs.split_last() else {
+            return Err(VerificationError::new(
+                VerificationErrorKind::ArityMismatch,
+                "damage to one player names that player",
+            ));
+        };
+        require_inputs(
+            std::slice::from_ref(player),
+            &[ValueType::Player],
+            registers,
+        )?;
+        rest
     } else {
         inputs
     };

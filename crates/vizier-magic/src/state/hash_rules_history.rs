@@ -158,8 +158,20 @@ fn hash_move<H: StateHasher>(hash: &mut H, value: &HistoryMove) {
             | u8::from(value.sacrificed) << 3
             | u8::from(value.kicked) << 4
             | u8::from(value.face_down) << 5
-            | u8::from(!value.keywords.is_empty()) << 6,
+            | u8::from(!value.keywords.is_empty()) << 6
+            | u8::from(value.damage.is_some()) << 7,
     );
+    if let Some(damage) = value.damage {
+        hash.tag(
+            u8::from(damage.combat) | u8::from(damage.permanent) << 1 | u8::from(damage.spell) << 2,
+        );
+        hash.i64(damage.amount);
+        hash.tag(u8::from(damage.player.is_some()));
+        if let Some(player) = damage.player {
+            hash.u32(player.0);
+        }
+        hash.u32(damage.source);
+    }
     if !value.keywords.is_empty() {
         hash_len(hash, value.keywords.len());
         for keyword in &value.keywords {

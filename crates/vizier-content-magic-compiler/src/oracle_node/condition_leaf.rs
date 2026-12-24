@@ -380,6 +380,18 @@ pub(super) fn read(
             .or_else(|| window(scope, *part))
             .map(Ok);
     }
+    if let ir::Condition::Compare {
+        left,
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(1),
+            },
+    } = condition
+        && let Some(holds) = attacked_player(lowering, scope, left)
+    {
+        return Some(holds);
+    }
     // "Until no one pays life" reads the payers of this pass.
     if matches!(
         condition,
@@ -756,4 +768,53 @@ fn outcome_gap(outcome: &ir::PriorOutcome) -> NodeCapability {
         ir::PriorOutcome::ArtSticker => "sticker and attraction mechanics",
         ir::PriorOutcome::TappedForAttacking => "no read of the attack declaration here",
     })
+}
+
+/// "An opponent you attacked this turn": at least one declaration of an
+/// attacker of that player against that player (rule 508.6). The engine keeps
+/// which players each player attacked. `None` is another history.
+fn attacked_player(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    left: &ir::Expr,
+) -> Option<Lowered<Register>> {
+    let ir::Expr::EventHistory {
+        event,
+        measure: ir::HistoryMeasure::Occurrences,
+        window: ir::HistoryWindow::ThisTurn,
+    } = left
+    else {
+        return None;
+    };
+    let event = if let ir::EventSpec::Batch {
+        event,
+        per: ir::BatchPer::Defender,
+        count: None,
+        including: None,
+    } = event.as_ref()
+    {
+        event
+    } else {
+        event
+    };
+    let ir::EventSpec::Attack {
+        attackers: ir::ObjectFilter::Any,
+        by: Some(ir::PlayerSet::One(attacker)),
+        defenders: ir::AttackDefenders::Players(ir::PlayerSet::One(defender)),
+    } = event.as_ref()
+    else {
+        return None;
+    };
+    Some(lowering.field("left", |lowering| {
+        let attacker = super::players::lower_player(lowering, scope, attacker)?;
+        let defender = super::players::lower_player(lowering, scope, defender)?;
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out,
+            kind: QueryKind::PlayerAttackedPlayerThisTurn,
+            inputs: vec![attacker, defender],
+        });
+        Ok(out)
+    }))
 }

@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use vizier_content_magic::{KeywordAbilityId, SubtypeId};
 use vizier_core::PlayerId;
-use vizier_magic::state::HistoryMove;
+use vizier_magic::state::{HistoryDamage, HistoryMove};
 use vizier_protocol::vizier::mtg::v2 as wire;
 use vizier_rules::HistoryZone;
 
@@ -30,6 +30,14 @@ pub(super) fn encode_history_move(value: &HistoryMove) -> wire::HistoryMove {
         keywords: value.keywords.iter().map(|id| id.index()).collect(),
         controller: value.controller.map(|player| player.0),
         owner: value.owner.0,
+        damage: value.damage.map(|damage| wire::RecordedDamage {
+            combat: damage.combat,
+            amount: damage.amount,
+            player: damage.player.map(|player| player.0),
+            permanent: damage.permanent,
+            spell: damage.spell,
+            source: damage.source,
+        }),
     }
 }
 
@@ -82,5 +90,13 @@ pub(super) fn decode_history_move(
             .collect(),
         controller: value.controller.map(PlayerId),
         owner: PlayerId(value.owner),
+        damage: value.damage.map(|damage| HistoryDamage {
+            combat: damage.combat,
+            amount: damage.amount,
+            player: damage.player.map(PlayerId),
+            permanent: damage.permanent,
+            spell: damage.spell,
+            source: damage.source,
+        }),
     }))
 }

@@ -748,6 +748,13 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         } if super::player_facts::counts(event, measure, window) => {
             super::player_facts::count(lowering, scope, expr, event, measure, window)
         }
+        ir::Expr::EventHistory {
+            event,
+            measure,
+            window: ir::HistoryWindow::ThisTurn,
+        } if super::filtered_history::damage_dealt::takes(event, measure) => {
+            super::filtered_history::damage_dealt::lower(lowering, scope, expr, event, measure)
+        }
         // Rules 120.4b–d and 608.2h. The history records actual damage,
         // independent of its results. Read it before this program can
         // change that history and never rescan it inside a player loop.

@@ -97,6 +97,7 @@ pub enum HistoryObservationError {
     NonpositiveTally,
     DrawOrdinalExhausted,
     TallyExhausted,
+    DamageSourcesExhausted,
     UnchangedTurn,
     UnchangedIncarnation,
 }
@@ -109,7 +110,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     /// cloning `self.facts`. Returns `Ok(Some(added))` when every observation
     /// only appends facts (possibly empty after deduplication), or `Ok(None)`
     /// when any observation prunes or replaces existing facts (such as
-    /// `TurnBegan` or a total of the game).
+    /// `TurnBegan` or a total of the game) or reads them (a damage).
     ///
     /// # Errors
     /// Rejects the same invalid primitive evidence and draw-ordinal overflow as
@@ -125,6 +126,8 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 | HistoryObservationKind::Departed { .. } => true,
                 // A new total of the game replaces the one before it.
                 HistoryObservationKind::Tallied { tally, .. } => tally.is_game_total(),
+                // The source of a damage gets its place from the facts before it.
+                HistoryObservationKind::Moved { change, .. } => change.damage.is_some(),
                 _ => false,
             })
         {
@@ -296,6 +299,30 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
         Ok(Some(added))
     }
 
+    /// The place of `source` among the sources of damage of this turn: its
+    /// earlier place, or the next one. One pass over the facts of the turn.
+    fn damage_source(
+        &self,
+        observation: &HistoryObservation<R, T, F>,
+        source: Option<&R>,
+    ) -> Result<u32, HistoryObservationError> {
+        let mut last = 0;
+        for fact in self.facts.iter() {
+            if fact.flow == observation.flow
+                && fact.turn == observation.turn
+                && let HistoryFactKind::Moved { object, change } = &fact.kind
+                && let Some(damage) = change.damage
+            {
+                if object.as_ref() == source {
+                    return Ok(damage.source);
+                }
+                last = last.max(damage.source);
+            }
+        }
+        last.checked_add(1)
+            .ok_or(HistoryObservationError::DamageSourcesExhausted)
+    }
+
     /// Folds one primitive observation through the same policy as state
     /// recording. This is not stream admission: adapters must check scope,
     /// continuity, visibility and family coverage before claiming completeness.
@@ -393,10 +420,17 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     amount: GameInt::new(amount),
                 }
             }
-            HistoryObservationKind::Moved { object, change } => HistoryFactKind::Moved {
-                object: object.clone(),
-                change: change.clone(),
-            },
+            HistoryObservationKind::Moved { object, change } => {
+                let mut change = change.clone();
+                if let Some(mut damage) = change.damage {
+                    damage.source = self.damage_source(observation, object.as_ref())?;
+                    Arc::make_mut(&mut change).damage = Some(damage);
+                }
+                HistoryFactKind::Moved {
+                    object: object.clone(),
+                    change,
+                }
+            }
             HistoryObservationKind::Paired {
                 act,
                 actor,

@@ -56,6 +56,25 @@ pub struct HistoryMove {
     /// none.
     pub controller: Option<PlayerId>,
     pub owner: PlayerId,
+    /// The object dealt damage and changed no zone. The fact names it as the
+    /// source, with its characteristics as it dealt the damage.
+    pub damage: Option<HistoryDamage>,
+}
+
+/// One damage from one source to one recipient.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HistoryDamage {
+    pub combat: bool,
+    pub amount: i64,
+    /// The damaged player; none is a damaged object.
+    pub player: Option<PlayerId>,
+    /// The source was a permanent.
+    pub permanent: bool,
+    /// The source was a spell.
+    pub spell: bool,
+    /// The place of the source among the sources that dealt damage this
+    /// turn, from one. It tells sources apart where the reference is gone.
+    pub source: u32,
 }
 
 impl HistoryMove {
@@ -69,5 +88,13 @@ impl HistoryMove {
             && (self.to == Some(HistoryZone::Stack)
                 || !self.kicked && !self.face_down && self.keywords.is_empty())
             && self.keywords.windows(2).all(|pair| pair[0] < pair[1])
+            && self.damage.is_none_or(|damage| {
+                !(self.departed || self.attacked || self.sacrificed)
+                    && self.from.is_none()
+                    && self.to.is_none()
+                    && damage.amount > 0
+                    && damage.source > 0
+                    && !(damage.permanent && damage.spell)
+            })
     }
 }

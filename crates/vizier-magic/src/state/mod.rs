@@ -263,7 +263,7 @@ pub use game_records::*;
 #[doc(hidden)]
 pub use game_relations::{GameRelations, GameRelationsMut};
 pub use history_family::*;
-pub use history_move::HistoryMove;
+pub use history_move::{HistoryDamage, HistoryMove};
 pub use history_observation::*;
 pub use ids::*;
 pub use instance_access::{FlowAccessError, FlowContext};

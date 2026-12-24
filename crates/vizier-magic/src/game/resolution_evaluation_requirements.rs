@@ -746,12 +746,16 @@ fn can_record(operation: &vizier_rules::Operation, counted: vizier_rules::Histor
                 ..
             } | HistoryEvent::Creation
                 | HistoryEvent::DamageTaken
+                | HistoryEvent::DamageDealt { .. }
                 | HistoryEvent::Sacrifice
         );
     match operation {
         Operation::ProposeEvent { kind, .. } | Operation::ProposeEventWithResult { kind, .. } => {
             match kind {
-                ProposalKind::Damage => counted == HistoryEvent::DamageTaken,
+                ProposalKind::Damage => matches!(
+                    counted,
+                    HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. }
+                ),
                 ProposalKind::LifeChange
                 | ProposalKind::CounterChange
                 | ProposalKind::TapState

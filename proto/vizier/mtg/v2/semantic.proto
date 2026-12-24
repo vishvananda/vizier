@@ -84,6 +84,18 @@ message HistoryMove {
   bool kicked = 17;
   bool face_down = 18;
   repeated uint32 keywords = 19;
+  // Damage that the object dealt. It changed no zone.
+  RecordedDamage damage = 20;
+}
+message RecordedDamage {
+  bool combat = 1;
+  sint64 amount = 2;
+  // The damaged player; absent is a damaged object.
+  optional uint32 player = 3;
+  bool permanent = 4;
+  bool spell = 5;
+  // The place of the source among the sources of damage of the turn.
+  uint32 source = 6;
 }
 message TargetGroupId { uint32 value = 1; }
 message TargetOccurrenceId { uint64 value = 1; }

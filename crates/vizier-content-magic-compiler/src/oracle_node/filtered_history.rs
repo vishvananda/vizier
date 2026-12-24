@@ -20,6 +20,9 @@ use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::filter;
 
+#[path = "filtered_history/damage_dealt.rs"]
+pub(super) mod damage_dealt;
+
 /// The events a history event names and the objects it admits.
 struct Counted<'a> {
     event: HistoryEvent,
@@ -189,7 +192,7 @@ const fn casts(event: HistoryEvent) -> bool {
 type Refusal<'a> = dyn Fn(&mut Lowering, &'static str) -> super::context::Refused + 'a;
 
 /// The query of the events that `counted` names. A position takes the register
-/// of its spell as the last input.
+/// of its spell as the last input, and damage to one player that of the player.
 fn emit(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -686,7 +689,7 @@ const fn zones(event: HistoryEvent) -> (Option<HistoryZone>, Option<HistoryZone>
     match event {
         HistoryEvent::Move { from, to, .. } => (from, to),
         HistoryEvent::Creation => (None, Some(HistoryZone::Battlefield)),
-        HistoryEvent::DamageTaken => (None, None),
+        HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. } => (None, None),
         // A replaced sacrifice can arrive elsewhere than a graveyard.
         HistoryEvent::Sacrifice => (Some(HistoryZone::Battlefield), None),
         HistoryEvent::Attack => (
@@ -765,6 +768,10 @@ fn another(part: &ir::ObjectFilter) -> bool {
 
 /// Only a permanent or a spell has a controller to record (rule 108.4).
 fn records_controller(moves: HistoryMoveQuery) -> bool {
+    // A damage keeps who controlled its source as it dealt it.
+    if matches!(moves.event, HistoryEvent::DamageDealt { .. }) {
+        return true;
+    }
     let (from, to) = zones(moves.event);
     if moves.looks_back() {
         from == Some(HistoryZone::Battlefield)

@@ -265,3 +265,36 @@ fn a_total_of_the_whole_game_lowers() {
     let text = "This creature gets +2/+2 for each time this creature attacked this game.";
     assert!(compile("Creature \u{2014} Bear", text).is_err(), "{text}");
 }
+
+/// Rules 120.3 and 608.2h: the damage of this turn is read by what each
+/// source was as it dealt it, and rule 508.6 by who attacked whom.
+#[test]
+fn damage_by_source_and_attacked_players_lower() {
+    for (type_line, text) in [
+        (
+            "Creature — Zombie",
+            "At the beginning of your second main phase, if a player was dealt combat damage by a Zombie this turn, mill three cards.",
+        ),
+        (
+            "Creature — Spirit",
+            "{B}: Target player dealt damage by this creature this turn loses 1 life.",
+        ),
+        (
+            "Sorcery",
+            "Create a Treasure token for each creature you controlled that dealt combat damage to a player this turn.",
+        ),
+        (
+            "Sorcery",
+            "This spell costs {1} less to cast for each opponent you attacked this turn.\nDraw a card.",
+        ),
+    ] {
+        admitted(type_line, text);
+    }
+}
+
+/// Excess damage has no record.
+#[test]
+fn excess_damage_of_the_turn_stays_refused() {
+    let text = "At the beginning of your end step, if an opponent was dealt excess noncombat damage this turn, draw a card.";
+    assert!(compile("Enchantment", text).is_err(), "{text}");
+}

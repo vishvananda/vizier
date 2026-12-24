@@ -6,7 +6,7 @@
 //! departure says whether it was a sacrifice. A query names the
 //! events it reads and the number it makes from them; an object predicate
 //! then selects among them. It also records each damage dealt, whose amount
-//! one object's read sums.
+//! one object's read sums, and for each one what its source was.
 
 use crate::{ObjectNumber, ObjectPredicate, ObjectStateFact};
 
@@ -79,6 +79,71 @@ pub enum HistoryEvent {
     /// A permanent sacrificed by its controller, as it last was on the
     /// battlefield (rules 701.21a, 603.10a).
     Sacrifice,
+    /// One damage that one source dealt to one recipient. The predicate
+    /// reads the source as it was when it dealt it (rules 120.3, 608.2h).
+    DamageDealt {
+        /// Combat damage, other damage, or any.
+        combat: Option<bool>,
+        source: DamageSourceRole,
+        to: DamagedRole,
+    },
+}
+
+/// What the source of a recorded damage had to be.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DamageSourceRole {
+    Any,
+    Permanent,
+    Spell,
+}
+
+impl DamageSourceRole {
+    const fn tag(self) -> u8 {
+        match self {
+            Self::Any => 0,
+            Self::Permanent => 1,
+            Self::Spell => 2,
+        }
+    }
+
+    const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            0 => Some(Self::Any),
+            1 => Some(Self::Permanent),
+            2 => Some(Self::Spell),
+            _ => None,
+        }
+    }
+}
+
+/// Who a recorded damage had to be dealt to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DamagedRole {
+    /// Any player or object.
+    Anything,
+    /// Any player.
+    AnyPlayer,
+    /// The player that the last input names.
+    ThePlayer,
+}
+
+impl DamagedRole {
+    const fn tag(self) -> u8 {
+        match self {
+            Self::Anything => 0,
+            Self::AnyPlayer => 1,
+            Self::ThePlayer => 2,
+        }
+    }
+
+    const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            0 => Some(Self::Anything),
+            1 => Some(Self::AnyPlayer),
+            2 => Some(Self::ThePlayer),
+            _ => None,
+        }
+    }
 }
 
 /// The number that a query makes from the events it selects. No event makes
@@ -98,6 +163,10 @@ pub enum HistoryReduction {
     /// the order they were cast. The last input names the spell, or the
     /// permanent it became. A spell that is not one of them makes zero.
     Position,
+    /// How many different sources dealt the selected damage.
+    DistinctSources,
+    /// The most damage among the selected that one source dealt.
+    MostFromOneSource,
 }
 
 /// One read of this turn's history.
@@ -160,6 +229,7 @@ impl HistoryMoveQuery {
             HistoryEvent::Creation
             | HistoryEvent::Attack
             | HistoryEvent::DamageTaken
+            | HistoryEvent::DamageDealt { .. }
             | HistoryEvent::Sacrifice => true,
             HistoryEvent::Move { to, .. } => {
                 self.looks_back()
@@ -208,6 +278,14 @@ impl HistoryMoveQuery {
             HistoryEvent::Attack => (3, 0, 0, 0),
             HistoryEvent::DamageTaken => (4, 0, 0, 0),
             HistoryEvent::Sacrifice => (5, 0, 0, 0),
+            HistoryEvent::DamageDealt { combat, source, to } => {
+                let combat = match combat {
+                    None => 0,
+                    Some(true) => 1,
+                    Some(false) => 2,
+                };
+                (6, combat, source.tag(), to.tag())
+            }
         };
         let (reduction, number) = match self.reduction {
             HistoryReduction::Count => (1, 0),
@@ -216,24 +294,40 @@ impl HistoryMoveQuery {
             HistoryReduction::CardTypes => (4, 0),
             HistoryReduction::Amount => (5, 0),
             HistoryReduction::Position => (6, 0),
+            HistoryReduction::DistinctSources => (7, 0),
+            HistoryReduction::MostFromOneSource => (8, 0),
         };
         [event, from, to, except, reduction, number]
     }
 
-    /// Damage has an amount and no other event does. Only casts have a
+    /// Damage has an amount and a source, and no other event does. The
+    /// damage that one object took has only an amount. Only casts have a
     /// position.
     #[must_use]
     pub const fn pairs(self) -> bool {
-        matches!(self.event, HistoryEvent::DamageTaken)
-            == matches!(self.reduction, HistoryReduction::Amount)
-            && (!matches!(self.reduction, HistoryReduction::Position)
-                || matches!(
-                    self.event,
-                    HistoryEvent::Move {
-                        to: Some(HistoryZone::Stack),
-                        ..
-                    }
-                ))
+        match self.reduction {
+            HistoryReduction::Count => !matches!(self.event, HistoryEvent::DamageTaken),
+            HistoryReduction::Amount => matches!(
+                self.event,
+                HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. }
+            ),
+            HistoryReduction::DistinctSources | HistoryReduction::MostFromOneSource => {
+                matches!(self.event, HistoryEvent::DamageDealt { .. })
+            }
+            HistoryReduction::Total(_)
+            | HistoryReduction::Greatest(_)
+            | HistoryReduction::CardTypes => !matches!(
+                self.event,
+                HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. }
+            ),
+            HistoryReduction::Position => matches!(
+                self.event,
+                HistoryEvent::Move {
+                    to: Some(HistoryZone::Stack),
+                    ..
+                }
+            ),
+        }
     }
 
     /// The query that `tags` names. Bytes that no query produces are refused.
@@ -257,6 +351,16 @@ impl HistoryMoveQuery {
             3 => HistoryEvent::Attack,
             4 => HistoryEvent::DamageTaken,
             5 => HistoryEvent::Sacrifice,
+            6 => HistoryEvent::DamageDealt {
+                combat: match from {
+                    0 => None,
+                    1 => Some(true),
+                    2 => Some(false),
+                    _ => return None,
+                },
+                source: DamageSourceRole::from_tag(to)?,
+                to: DamagedRole::from_tag(except)?,
+            },
             _ => return None,
         };
         let reduction = match reduction {
@@ -266,6 +370,8 @@ impl HistoryMoveQuery {
             4 => HistoryReduction::CardTypes,
             5 => HistoryReduction::Amount,
             6 => HistoryReduction::Position,
+            7 => HistoryReduction::DistinctSources,
+            8 => HistoryReduction::MostFromOneSource,
             _ => return None,
         };
         let query = Self { event, reduction };

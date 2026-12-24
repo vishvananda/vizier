@@ -6,7 +6,7 @@
 //! that counts moves. A read is one pass over the facts of the turn.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use smallvec::SmallVec;
@@ -16,18 +16,19 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
-    HistoryEvent, HistoryMoveQuery, HistoryReduction, HistoryZone, ObjectNumber, ObjectPredicate,
-    ObjectStateFact, PairAct, PairRole, RegionKind,
+    DamageSourceRole, DamagedRole, HistoryEvent, HistoryMoveQuery, HistoryReduction, HistoryZone,
+    ObjectNumber, ObjectPredicate, ObjectStateFact, PairAct, PairRole, RegionKind,
 };
 
 use super::EngineFault;
 use super::evaluator::{PredicateInput, RuntimeQueries, predicate_holds};
 use super::query::RulesQuery;
 use crate::state::{
-    CharacteristicRules, GameInstanceId, HistoryFactKind, HistoryMove, HistoryObservation,
-    HistoryObservationKind, HistoryRecipient, MagicEventKind, MagicState, ObjectLocation,
-    ObjectReference, ObjectRole, ObjectState, PermanentState, TargetRef, TextWordSubstitution,
-    ZoneChangeBatch, ZoneKind, ZoneMoveReason, ZoneTransition,
+    CharacteristicRules, DamageEvent, DamageRecipient, GameInstanceId, GameInt, HistoryDamage,
+    HistoryFactKind, HistoryMove, HistoryObservation, HistoryObservationKind, HistoryRecipient,
+    MagicEventKind, MagicState, ObjectLocation, ObjectReference, ObjectRole, ObjectState,
+    PermanentState, TargetRef, TextWordSubstitution, ZoneChangeBatch, ZoneKind, ZoneMoveReason,
+    ZoneTransition,
 };
 
 type Observations = super::turn_history::GameObservations;
@@ -65,6 +66,8 @@ pub(super) fn observe(
         && declares_attacker(before, after)
     {
         attacked(state, pack, rules, *object, facts)?;
+    } else if let MagicEventKind::DamageDealt(damage) = event {
+        dealt_damage(state, pack, rules, damage, facts)?;
     }
     Ok(())
 }
@@ -289,6 +292,60 @@ fn attacked(
     Ok(())
 }
 
+/// Each damage of one event, with its source as it was.
+fn dealt_damage(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &CharacteristicRules,
+    damage: &DamageEvent,
+    facts: &mut Observations,
+) -> Result<(), EngineFault> {
+    for assignment in &damage.assignments {
+        for recipient in &assignment.recipients {
+            let (game, player, amount) = match *recipient {
+                DamageRecipient::Player {
+                    game,
+                    player,
+                    amount,
+                } => (game, Some(player), amount),
+                DamageRecipient::Object { object, amount } => {
+                    let Some(object) = state.objects().get(object) else {
+                        continue;
+                    };
+                    (object.game, None, amount)
+                }
+            };
+            if amount <= GameInt::ZERO {
+                continue;
+            }
+            let Some(context) = state.active_or_enclosing_flow(game) else {
+                continue;
+            };
+            let query = RulesQuery::for_flow(state, context.address(), pack, rules)
+                .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+            let source = assignment.source.clone();
+            let role = &query
+                .reference_object(&source)
+                .ok_or(EngineFault::Characteristics)?
+                .role;
+            let permanent = matches!(role, ObjectRole::Permanent(_));
+            let spell = matches!(role, ObjectRole::Spell(_));
+            let mut change = characteristics(query, &source)?;
+            change.damage = Some(HistoryDamage {
+                combat: assignment.combat,
+                amount: amount.get(),
+                player,
+                permanent,
+                spell,
+                // The history gives the source its place.
+                source: 1,
+            });
+            push(query, game, source, change, facts);
+        }
+    }
+    Ok(())
+}
+
 fn face_down(object: &ObjectState) -> bool {
     object
         .representation
@@ -317,6 +374,7 @@ fn unseen(query: RulesQuery<'_>, object: &ObjectReference) -> Result<HistoryMove
         kicked: false,
         face_down: false,
         keywords: SmallVec::new(),
+        damage: None,
         controller: None,
         owner: RuntimeQueries::object_owner(&query, object).ok_or(EngineFault::Characteristics)?,
     })
@@ -419,6 +477,7 @@ pub(super) fn characteristics(
         kicked: false,
         face_down: false,
         keywords: SmallVec::new(),
+        damage: None,
         controller: current.controller,
         owner: RuntimeQueries::object_owner(&query, object).ok_or(missing)?,
     })
@@ -459,6 +518,23 @@ pub(super) fn count(
     if moves.event == HistoryEvent::DamageTaken {
         return damage_taken(query, predicate, inputs);
     }
+    // The last input of damage to one player is that player.
+    let (inputs, damaged) = if let HistoryEvent::DamageDealt { to, .. } = moves.event {
+        match to {
+            DamagedRole::Anything => (inputs, None),
+            DamagedRole::AnyPlayer => (inputs, Some(None)),
+            DamagedRole::ThePlayer => {
+                let (PredicateInput::Player(player), rest) = inputs.split_last()? else {
+                    return None;
+                };
+                (rest, Some(Some(*player)))
+            }
+        }
+    } else {
+        (inputs, None)
+    };
+    // Each selected source and its total.
+    let mut sources = BTreeMap::<u32, i64>::new();
     // The last input of a position is its spell, which no predicate reads.
     let (inputs, spell) = if moves.reduction == HistoryReduction::Position {
         let (PredicateInput::Object(spell), rest) = inputs.split_last()? else {
@@ -484,6 +560,15 @@ pub(super) fn count(
             continue;
         };
         if !selects(moves.event, looks_back, change) {
+            continue;
+        }
+        if let Some(to) = damaged
+            && !change.damage.is_some_and(|damage| {
+                damage
+                    .player
+                    .is_some_and(|player| to.is_none_or(|to| to == player))
+            })
+        {
             continue;
         }
         // A permanent spell is also named by the permanent it became. The
@@ -524,8 +609,14 @@ pub(super) fn count(
                 card_types |= change.card_types;
                 kindred |= change.kindred;
             }
-            // Only damage has an amount, and it is not a move.
-            HistoryReduction::Amount => return None,
+            HistoryReduction::Amount => {
+                total = total.checked_add(change.damage?.amount)?;
+            }
+            HistoryReduction::DistinctSources | HistoryReduction::MostFromOneSource => {
+                let damage = change.damage?;
+                let dealt = sources.entry(damage.source).or_insert(0);
+                *dealt = dealt.checked_add(damage.amount)?;
+            }
             HistoryReduction::Position => {
                 total = total.checked_add(1)?;
                 if named {
@@ -539,6 +630,8 @@ pub(super) fn count(
         HistoryReduction::Count | HistoryReduction::Total(_) | HistoryReduction::Amount => total,
         HistoryReduction::Greatest(_) => greatest.unwrap_or(0),
         HistoryReduction::CardTypes => i64::from(card_types.count_ones()) + i64::from(kindred),
+        HistoryReduction::DistinctSources => i64::try_from(sources.len()).ok()?,
+        HistoryReduction::MostFromOneSource => sources.values().copied().max().unwrap_or(0),
     })
 }
 
@@ -633,6 +726,7 @@ fn selects(event: HistoryEvent, looks_back: bool, change: &HistoryMove) -> bool 
     match event {
         HistoryEvent::Move { from, to, except } => {
             !change.attacked
+                && change.damage.is_none()
                 && change.departed == looks_back
                 && from.is_none_or(|from| change.from == Some(from))
                 && to.is_none_or(|to| change.to == Some(to))
@@ -650,6 +744,18 @@ fn selects(event: HistoryEvent, looks_back: bool, change: &HistoryMove) -> bool 
         HistoryEvent::Attack => change.attacked,
         HistoryEvent::Sacrifice => change.sacrificed,
         HistoryEvent::DamageTaken => false,
+        HistoryEvent::DamageDealt {
+            combat,
+            source,
+            to: _,
+        } => change.damage.is_some_and(|damage| {
+            combat.is_none_or(|combat| combat == damage.combat)
+                && match source {
+                    DamageSourceRole::Any => true,
+                    DamageSourceRole::Permanent => damage.permanent,
+                    DamageSourceRole::Spell => damage.spell,
+                }
+        }),
     }
 }
 

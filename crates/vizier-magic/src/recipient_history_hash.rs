@@ -233,8 +233,20 @@ fn history_move(hash: &mut CanonicalHasher, value: &HistoryMove) {
             | u8::from(value.sacrificed) << 3
             | u8::from(value.kicked) << 4
             | u8::from(value.face_down) << 5
-            | u8::from(!value.keywords.is_empty()) << 6,
+            | u8::from(!value.keywords.is_empty()) << 6
+            | u8::from(value.damage.is_some()) << 7,
     );
+    if let Some(damage) = value.damage {
+        hash.tag(
+            u8::from(damage.combat) | u8::from(damage.permanent) << 1 | u8::from(damage.spell) << 2,
+        );
+        hash.i64(damage.amount);
+        hash.tag(u8::from(damage.player.is_some()));
+        if let Some(player) = damage.player {
+            hash.value(&player);
+        }
+        hash.u64(u64::from(damage.source));
+    }
     if !value.keywords.is_empty() {
         hash.u64(value.keywords.len() as u64);
         for keyword in &value.keywords {

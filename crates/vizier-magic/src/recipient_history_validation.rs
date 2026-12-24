@@ -198,6 +198,9 @@ fn history_move(
         return Err(HistoryError::Bound);
     }
     player(change.owner, players)?;
+    if let Some(damaged) = change.damage.and_then(|damage| damage.player) {
+        player(damaged, players)?;
+    }
     if let Some(controller) = change.controller {
         player(controller, players)?;
     }
