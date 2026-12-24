@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 299,
-    "unsupported": 36
+    "parsed": 301,
+    "unsupported": 34
   },
   "cards": [
     {
@@ -678,40 +678,9 @@
     {
       "name": "Desperate Research",
       "oracle_id": "308b49ad-ebab-41c4-9e09-44202549bafc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:card name chosen for a filter]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Devouring Strossus",
@@ -1272,7 +1241,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1281,7 +1250,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2683,24 +2652,9 @@
     {
       "name": "Tsabo's Web",
       "oracle_id": "96a4e515-2b4e-4c2d-aa1a-963597484723",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].affected.objects.zone.filter [engine:untap restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:untap",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Turf Wound",
@@ -3230,39 +3184,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].affected.objects.zone.filter [engine:untap restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:untap",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tsabo's Web",
-          "oracle_id": "96a4e515-2b4e-4c2d-aa1a-963597484723"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tsabo's Web",
-          "oracle_id": "96a4e515-2b4e-4c2d-aa1a-963597484723"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -3289,7 +3210,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects.one [engine:card that a discard moved, where this instruction reads it]",
       "semantic_fragments": [
@@ -3322,7 +3243,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.players.controllerof [engine:one object of a group of targets]",
       "semantic_fragments": [
@@ -3353,7 +3274,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
       "semantic_fragments": [
@@ -3381,7 +3302,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
       "semantic_fragments": [
@@ -3409,7 +3330,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: attribution",
       "semantic_fragments": [
@@ -3437,7 +3358,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
@@ -3465,7 +3386,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]",
       "semantic_fragments": [
@@ -3493,7 +3414,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -3521,7 +3442,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3548,7 +3469,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3575,7 +3496,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
       "semantic_fragments": [
@@ -3598,7 +3519,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::targetschosen at abilities[{number}].event [engine:target choice event observer]",
       "semantic_fragments": [
@@ -3624,7 +3545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3647,7 +3568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3670,7 +3591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
       "semantic_fragments": [
@@ -3693,7 +3614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:bidding game]",
       "semantic_fragments": [
@@ -3716,7 +3637,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3739,7 +3660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3762,7 +3683,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -3788,7 +3709,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -3811,30 +3732,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:card name chosen for a filter]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Desperate Research",
-          "oracle_id": "308b49ad-ebab-41c4-9e09-44202549bafc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inpile at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:object pile]",
       "semantic_fragments": [
@@ -3857,7 +3755,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inpile at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.not [engine:object pile]",
       "semantic_fragments": [
@@ -3880,7 +3778,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].recipients.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -3903,7 +3801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].recipients.allof[{number}].not [engine:object of a damage event as an operand of this test]",
       "semantic_fragments": [
@@ -3931,7 +3829,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
       "semantic_fragments": [
@@ -3959,7 +3857,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -3982,7 +3880,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -4005,7 +3903,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Lobotomy",
+          "oracle_id": "a7ebe748-c3de-402f-8a6e-236a6413c0f8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -4028,7 +3949,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -4051,7 +3972,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4074,30 +3995,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Desperate Research",
-          "oracle_id": "308b49ad-ebab-41c4-9e09-44202549bafc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -4120,7 +4018,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
       "semantic_fragments": [
@@ -4143,7 +4041,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block limited to chosen creatures]",
       "semantic_fragments": [
@@ -4166,7 +4064,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -4196,7 +4094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -4224,7 +4122,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -4250,7 +4148,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -4276,33 +4174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Desperate Research",
-          "oracle_id": "308b49ad-ebab-41c4-9e09-44202549bafc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 49,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
@@ -4328,7 +4200,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
       "semantic_fragments": [
@@ -4356,7 +4228,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
       "semantic_fragments": [
@@ -4379,7 +4251,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -4402,7 +4274,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
       "semantic_fragments": [
@@ -4428,7 +4300,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].decider [engine:choice of one player from a set on resolution]",
       "semantic_fragments": [
@@ -4451,7 +4323,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].condition.left.countplayers [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -4474,7 +4346,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -4497,7 +4369,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -4525,30 +4397,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Lobotomy",
-          "oracle_id": "a7ebe748-c3de-402f-8a6e-236a6413c0f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 59,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -4578,7 +4427,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -4619,24 +4468,22 @@
         "manasymbol::x at abilities[{number}].cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "objectfilter::allof at abilities[{number}] [engine:no mana unit replacement but for lands]",
         "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
-        "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:card name chosen for a filter]",
         "objectfilter::inpile at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:object pile]",
         "objectfilter::inpile at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.not [engine:object pile]",
         "objectfilter::shares at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
         "objectfilter::shares at abilities[{number}].recipients.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
         "objectref::recorded at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:object recorded by an earlier instruction]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
+        "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:earlier objects that nothing keeps]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block limited to chosen creatures]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
         "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
         "oracle face assembly refused: attribution",
         "oracle face assembly refused: declaration",
@@ -4652,9 +4499,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 29,
+      "blocked_count": 28,
       "complete_unlock_count": 19,
-      "score": 21941,
+      "score": 21839,
       "blocked_cards": [
         {
           "name": "Atalya, Samite Master",
@@ -4695,11 +4542,6 @@
           "name": "Darigaaz, the Igniter",
           "oracle_id": "6cbafa7b-4448-4ad4-b4f2-0ab6e7c95b0b",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Desperate Research",
-          "oracle_id": "308b49ad-ebab-41c4-9e09-44202549bafc",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Divine Presence",
@@ -4947,16 +4789,15 @@
         "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:resolution choice inside a mode or a replacement]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 5,
+      "blocked_count": 4,
       "complete_unlock_count": 1,
-      "score": 1505,
+      "score": 1404,
       "blocked_cards": [
         {
           "name": "Blind Seer",
@@ -4967,11 +4808,6 @@
           "name": "Crystal Spray",
           "oracle_id": "fe371e3a-976f-41d8-ad58-4b3b61415d71",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Desperate Research",
-          "oracle_id": "308b49ad-ebab-41c4-9e09-44202549bafc",
-          "remaining_blocker_count": 2
         },
         {
           "name": "Traveler's Cloak",
@@ -5068,37 +4904,6 @@
       "rank": 6,
       "semantic_fragments": [
         "ability:activated",
-        "action:untap"
-      ],
-      "ability_clauses": [
-        "objectfilter::allof at abilities[{number}].affected.objects.zone.filter [engine:untap restriction that tests each permanent with a predicate]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Tsabo's Web",
-          "oracle_id": "96a4e515-2b4e-4c2d-aa1a-963597484723",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tsabo's Web",
-          "oracle_id": "96a4e515-2b4e-4c2d-aa1a-963597484723"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token",
         "replacement:prevention"
       ],
@@ -5123,7 +4928,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -5151,7 +4956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose",
@@ -5178,7 +4983,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"

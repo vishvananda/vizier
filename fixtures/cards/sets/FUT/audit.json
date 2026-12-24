@@ -1392,25 +1392,16 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2921,7 +2912,7 @@
     {
       "rank": 40,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2944,6 +2935,29 @@
     {
       "rank": 41,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Shimian Specter",
+          "oracle_id": "f20f0bf4-c74b-4df7-a849-270c35f5d99e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 42,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.action [engine:choice of the attachment host]",
       "semantic_fragments": [
         "ability:activated"
@@ -2965,7 +2979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:several counter removals at once]",
       "semantic_fragments": [
@@ -2983,29 +2997,6 @@
         {
           "name": "Dust of Moments",
           "oracle_id": "41ccd197-aaec-45cb-9e8f-919c0fb54bb0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shimian Specter",
-          "oracle_id": "f20f0bf4-c74b-4df7-a849-270c35f5d99e"
         }
       ],
       "unlocked_cards": []
@@ -3158,29 +3149,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 50,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Shimian Specter",
-          "oracle_id": "f20f0bf4-c74b-4df7-a849-270c35f5d99e"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3209,6 +3177,7 @@
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:new object that a cost payment made]",
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object that a cost payment made]",
+        "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].affected.objects [engine:contribution to cards outside the battlefield]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.action [engine:choice of the attachment host]",
@@ -3217,8 +3186,6 @@
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reorder of another player's library]",
         "operation::keyword at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:no reorder of another player's library]",
         "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:several counter removals at once]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
         "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
         "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:player protection of this form]",
         "playerrule::prohibit at abilities[{number}].ability.body.instructions[{number}].operation [engine:no attack prohibition of a player]",
@@ -3233,7 +3200,7 @@
       "provisional_route": "B",
       "blocked_count": 28,
       "complete_unlock_count": 27,
-      "score": 29838,
+      "score": 29837,
       "blocked_cards": [
         {
           "name": "Aven Mindcensor",

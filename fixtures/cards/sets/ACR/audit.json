@@ -8,8 +8,8 @@
   },
   "card_count": 138,
   "status_counts": {
-    "parsed": 118,
-    "unsupported": 20
+    "parsed": 119,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -29,19 +29,9 @@
     {
       "name": "Adrestia",
       "oracle_id": "94779ca4-c202-4163-9c77-1036921a34bc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Adéwalé, Breaker of Chains",
@@ -64,20 +54,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:sacrifice prohibition]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -120,16 +96,19 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -357,16 +336,19 @@
       "name": "Chain Assassination",
       "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.left [engine:history read after an earlier instruction]",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].condition.left.event.allof[{number}].not [engine:a stored test that compares with a chosen target]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -537,15 +519,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.actor.one [engine:the player of this event at its observer]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1386,6 +1359,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "attackdefenders::players at abilities[{number}].changes[{number}].rule.attack [engine:attack ban that protects these players]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Alexios, Deimos of Kosmos",
+          "oracle_id": "81c6c4f0-81ad-463c-a42b-60a73e6d70f3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Alexios, Deimos of Kosmos",
+          "oracle_id": "81c6c4f0-81ad-463c-a42b-60a73e6d70f3"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:a keyword cost with parts that its payment does not hold]",
       "semantic_fragments": [
         "ability:activated"
@@ -1412,63 +1413,7 @@
       ]
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.left [engine:history read after an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Chain Assassination",
-          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Chain Assassination",
-          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589"
-        }
-      ]
-    },
-    {
       "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Adrestia",
-          "oracle_id": "94779ca4-c202-4163-9c77-1036921a34bc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Adrestia",
-          "oracle_id": "94779ca4-c202-4163-9c77-1036921a34bc"
-        }
-      ]
-    },
-    {
-      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasattached at abilities[{number}].event.sources.allof[{number}] [engine:attachments of a departed object]",
       "semantic_fragments": [
@@ -1492,6 +1437,37 @@
         {
           "name": "Kassandra, Eagle Bearer",
           "oracle_id": "745b9a2c-bcd7-4db9-8cd0-d38be2ef6270"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].condition.left.event.allof[{number}].not [engine:a stored test that compares with a chosen target]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Chain Assassination",
+          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Chain Assassination",
+          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589"
         }
       ]
     },
@@ -1716,29 +1692,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "attackdefenders::players at abilities[{number}].changes[{number}].rule.attack [engine:attack ban that protects these players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Alexios, Deimos of Kosmos",
-          "oracle_id": "81c6c4f0-81ad-463c-a42b-60a73e6d70f3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
         "ability:activated"
@@ -1760,7 +1713,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -1783,7 +1736,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -1806,7 +1759,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
       "semantic_fragments": [
@@ -1829,7 +1782,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:described permanent at the unblocked attacker observer]",
       "semantic_fragments": [
@@ -1852,7 +1805,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].condition.filter.not [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -1875,7 +1828,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1898,7 +1851,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1924,7 +1877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1947,7 +1900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -1965,6 +1918,32 @@
         {
           "name": "Ezio Auditore da Firenze",
           "oracle_id": "3017ac79-37f1-4cc1-8efd-4add027618a2"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Apple of Eden, Isu Relic",
+          "oracle_id": "7849426d-895d-4dfe-a94d-b8df634618a5"
         }
       ],
       "unlocked_cards": []
@@ -2018,29 +1997,6 @@
     {
       "rank": 28,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.actor.one [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ezio Auditore da Firenze",
-          "oracle_id": "3017ac79-37f1-4cc1-8efd-4add027618a2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
         "ability:activated"
@@ -2062,58 +2018,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Apple of Eden, Isu Relic",
-          "oracle_id": "7849426d-895d-4dfe-a94d-b8df634618a5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:sacrifice prohibition]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Alexios, Deimos of Kosmos",
-          "oracle_id": "81c6c4f0-81ad-463c-a42b-60a73e6d70f3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2139,7 +2044,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -2178,11 +2083,9 @@
         "condition::searched at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
         "cost at abilities[{number}].ability [engine:a keyword cost with parts that its payment does not hold]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
-        "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.left [engine:history read after an earlier instruction]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
         "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:described permanent at the unblocked attacker observer]",
         "objectfilter::condition at abilities[{number}].condition.filter.not [engine:candidate condition other than an event of this turn]",
-        "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:record of a pair of objects this turn]",
         "objectfilter::hasattached at abilities[{number}].event.sources.allof[{number}] [engine:attachments of a departed object]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -2193,27 +2096,20 @@
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger in a mana ability]",
         "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.actor.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:no land play permission reads this filter]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
         "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 19,
-      "complete_unlock_count": 16,
-      "score": 17929,
+      "blocked_count": 17,
+      "complete_unlock_count": 14,
+      "score": 15725,
       "blocked_cards": [
-        {
-          "name": "Adrestia",
-          "oracle_id": "94779ca4-c202-4163-9c77-1036921a34bc",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Alexios, Deimos of Kosmos",
           "oracle_id": "81c6c4f0-81ad-463c-a42b-60a73e6d70f3",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Altaïr Ibn-La'Ahad",
@@ -2223,7 +2119,7 @@
         {
           "name": "Apple of Eden, Isu Relic",
           "oracle_id": "7849426d-895d-4dfe-a94d-b8df634618a5",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Auditore Ambush",
@@ -2233,11 +2129,6 @@
         {
           "name": "Caduceus, Staff of Hermes",
           "oracle_id": "7cea5b12-9483-4142-9efa-735305581e73",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chain Assassination",
-          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589",
           "remaining_blocker_count": 0
         },
         {
@@ -2303,12 +2194,8 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Adrestia",
-          "oracle_id": "94779ca4-c202-4163-9c77-1036921a34bc"
-        },
-        {
-          "name": "Apple of Eden, Isu Relic",
-          "oracle_id": "7849426d-895d-4dfe-a94d-b8df634618a5"
+          "name": "Alexios, Deimos of Kosmos",
+          "oracle_id": "81c6c4f0-81ad-463c-a42b-60a73e6d70f3"
         },
         {
           "name": "Auditore Ambush",
@@ -2317,10 +2204,6 @@
         {
           "name": "Caduceus, Staff of Hermes",
           "oracle_id": "7cea5b12-9483-4142-9efa-735305581e73"
-        },
-        {
-          "name": "Chain Assassination",
-          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589"
         },
         {
           "name": "Crystal Skull, Isu Spyglass",
@@ -2375,6 +2258,7 @@
         "selection:target"
       ],
       "ability_clauses": [
+        "objectref::target at abilities[{number}].body.instructions[{number}].condition.left.event.allof[{number}].not [engine:a stored test that compares with a chosen target]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
         "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
       ],
@@ -2382,10 +2266,15 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2203,
       "blocked_cards": [
+        {
+          "name": "Chain Assassination",
+          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589",
+          "remaining_blocker_count": 0
+        },
         {
           "name": "The Animus",
           "oracle_id": "7e0062fb-aff8-4c41-96eb-1af656d8b195",
@@ -2393,6 +2282,10 @@
         }
       ],
       "unlocked_cards": [
+        {
+          "name": "Chain Assassination",
+          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589"
+        },
         {
           "name": "The Animus",
           "oracle_id": "7e0062fb-aff8-4c41-96eb-1af656d8b195"
@@ -2406,16 +2299,17 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]"
+        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken",
         "ProposalKind::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 3,
       "complete_unlock_count": 0,
-      "score": 201,
+      "score": 302,
       "blocked_cards": [
         {
           "name": "Altaïr Ibn-La'Ahad",
@@ -2423,35 +2317,14 @@
           "remaining_blocker_count": 1
         },
         {
+          "name": "Apple of Eden, Isu Relic",
+          "oracle_id": "7849426d-895d-4dfe-a94d-b8df634618a5",
+          "remaining_blocker_count": 1
+        },
+        {
           "name": "Ratonhnhaké꞉ton",
           "oracle_id": "a37f8381-83a4-4b6b-8176-c90f6a61da74",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice"
-      ],
-      "ability_clauses": [
-        "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:sacrifice prohibition]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Alexios, Deimos of Kosmos",
-          "oracle_id": "81c6c4f0-81ad-463c-a42b-60a73e6d70f3",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

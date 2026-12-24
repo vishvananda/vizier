@@ -952,7 +952,16 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1311,34 +1320,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Synthetic Destiny",
-          "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Synthetic Destiny",
-          "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
         "ability:activated"
@@ -1365,7 +1346,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::anyof at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
       "semantic_fragments": [
@@ -1392,7 +1373,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -1418,7 +1399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -1436,6 +1417,29 @@
         {
           "name": "Hero of Bretagard",
           "oracle_id": "83f1408e-8270-49b4-9d3f-eacfd3645543"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Synthetic Destiny",
+          "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e"
         }
       ],
       "unlocked_cards": []
@@ -1518,6 +1522,29 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Synthetic Destiny",
+          "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
         "ability:activated"
@@ -1539,7 +1566,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1562,7 +1589,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
@@ -1598,13 +1625,14 @@
         "eventspec::anyof at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the creation source of this token]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
         "operation::paycost at abilities[{number}].body.instructions[{number}][{number}].operation [engine:offered x that is paid more than once]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
         "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
@@ -1612,7 +1640,7 @@
       "provisional_route": "B",
       "blocked_count": 10,
       "complete_unlock_count": 10,
-      "score": 11012,
+      "score": 11013,
       "blocked_cards": [
         {
           "name": "Arcane Artisan",

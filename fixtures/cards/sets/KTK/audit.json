@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 240,
-    "unsupported": 14
+    "parsed": 241,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -431,38 +431,9 @@
     {
       "name": "Deflecting Palm",
       "oracle_id": "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "replacement:prevention"
-          ],
-          "likely_primitives": [
-            "ActionKind::CreatePreventionShield",
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Despise",
@@ -1823,15 +1794,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
           "semantic_fragments": [
             "ability:activated"
@@ -2296,6 +2258,34 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ugin's Nexus",
+          "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ugin's Nexus",
+          "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::ownactivationcost at abilities[{number}].changes[{number}].rule [engine:activation cost change by a property of the target]",
       "semantic_fragments": [
         "ability:activated",
@@ -2325,7 +2315,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
       "semantic_fragments": [
@@ -2348,7 +2338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2371,7 +2361,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2389,108 +2379,6 @@
         {
           "name": "Retribution of the Ancients",
           "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "replacement:prevention"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Deflecting Palm",
-          "oracle_id": "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ugin's Nexus",
-          "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Deflecting Palm",
-          "oracle_id": "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ugin's Nexus",
-          "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42"
         }
       ],
       "unlocked_cards": []
@@ -2512,14 +2400,13 @@
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].cost.zone.filter.allof[{number}].test.value.objects [engine:set read after an instruction of the same resolution]",
-        "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 8,
       "complete_unlock_count": 8,
-      "score": 8811,
+      "score": 8810,
       "blocked_cards": [
         {
           "name": "Ashcloud Phoenix",
@@ -2644,7 +2531,6 @@
         "action:damage"
       ],
       "ability_clauses": [
-        "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
         "replacementevent::either at abilities[{number}] [engine:no static damage change of these alternative events]"
       ],
       "likely_primitives": [
@@ -2652,19 +2538,14 @@
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1202,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Anafenza, the Foremost",
           "oracle_id": "ebfafabc-5255-4024-be59-7403bdb16ee4",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Deflecting Palm",
-          "oracle_id": "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -2734,33 +2615,6 @@
           "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac"
         }
       ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "replacement:prevention"
-      ],
-      "ability_clauses": [
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Deflecting Palm",
-          "oracle_id": "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

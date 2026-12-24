@@ -442,16 +442,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].ability.event.spells.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
+          "ability_clause": "program at abilities[{number}].ability [engine:another effect beside a copy of an observed spell]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2227,6 +2218,34 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].ability [engine:another effect beside a copy of an observed spell]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "D",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Jackal, Genius Geneticist",
+          "oracle_id": "5998f07e-01f9-4d02-94dd-867c7166463f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Jackal, Genius Geneticist",
+          "oracle_id": "5998f07e-01f9-4d02-94dd-867c7166463f"
+        }
+      ]
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::damagecantbeprevented at abilities[{number}] [engine:damage that cannot be prevented]",
       "semantic_fragments": [
         "ability:activated",
@@ -2255,7 +2274,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2278,7 +2297,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].intervening_if.anyof[{number}] [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -2301,7 +2320,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.then[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -2324,7 +2343,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].ability.condition.anyof.left [engine:turns that a player began]",
       "semantic_fragments": [
@@ -2342,29 +2361,6 @@
         {
           "name": "Spider-Man 2099",
           "oracle_id": "19845456-3d96-48a4-89fa-9b8e583774c9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].ability.event.spells.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Jackal, Genius Geneticist",
-          "oracle_id": "5998f07e-01f9-4d02-94dd-867c7166463f"
         }
       ],
       "unlocked_cards": []
@@ -2418,29 +2414,6 @@
     {
       "rank": 26,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Jackal, Genius Geneticist",
-          "oracle_id": "5998f07e-01f9-4d02-94dd-867c7166463f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
         "ability:activated"
@@ -2462,7 +2435,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2485,7 +2458,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2508,7 +2481,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -2534,7 +2507,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
       "semantic_fragments": [
@@ -2557,7 +2530,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2580,7 +2553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2619,11 +2592,9 @@
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no reflexive trigger of an entry copy]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "numbertest::anyof at abilities[{number}].event.test [engine:trigger on other than one ordinal of a turn]",
-        "numbertest::compare at abilities[{number}].ability.event.spells.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.sources.allof[{number}] [engine:card name chosen for a filter]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
         "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
-        "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
@@ -2634,13 +2605,14 @@
         "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
         "playerrule::visibility at abilities[{number}].body.instructions[{number}].operation [engine:visibility of these objects]",
-        "program at abilities[{number}] [engine:nested decision]"
+        "program at abilities[{number}] [engine:nested decision]",
+        "program at abilities[{number}].ability [engine:another effect beside a copy of an observed spell]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 18,
       "complete_unlock_count": 16,
-      "score": 17825,
+      "score": 17824,
       "blocked_cards": [
         {
           "name": "Arachne, Psionic Weaver",

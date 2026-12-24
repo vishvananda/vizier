@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 124,
-    "unsupported": 19
+    "parsed": 128,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -50,19 +50,9 @@
     {
       "name": "Aphetto Runecaster",
       "oracle_id": "949eb86a-94b2-4c9f-8040-f4ad8e1a7e33",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::any at abilities[{number}].event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ark of Blight",
@@ -81,19 +71,9 @@
     {
       "name": "Aven Farseer",
       "oracle_id": "4591e1e5-5cac-4812-80e0-67c1237862d3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::any at abilities[{number}].event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Aven Liberator",
@@ -119,19 +99,9 @@
     {
       "name": "Bonethorn Valesk",
       "oracle_id": "32bb6d53-3b9e-4f13-a17e-46b564afd366",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::any at abilities[{number}].event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Brain Freeze",
@@ -603,19 +573,9 @@
     {
       "name": "Goblin Psychopath",
       "oracle_id": "9369f131-3356-4926-9a9f-88a636305bd0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].lost [engine:the object of this event in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Goblin War Strike",
@@ -1317,50 +1277,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::any at abilities[{number}].event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 3295,
-      "blocked_cards": [
-        {
-          "name": "Aphetto Runecaster",
-          "oracle_id": "949eb86a-94b2-4c9f-8040-f4ad8e1a7e33"
-        },
-        {
-          "name": "Aven Farseer",
-          "oracle_id": "4591e1e5-5cac-4812-80e0-67c1237862d3"
-        },
-        {
-          "name": "Bonethorn Valesk",
-          "oracle_id": "32bb6d53-3b9e-4f13-a17e-46b564afd366"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Aphetto Runecaster",
-          "oracle_id": "949eb86a-94b2-4c9f-8040-f4ad8e1a7e33"
-        },
-        {
-          "name": "Aven Farseer",
-          "oracle_id": "4591e1e5-5cac-4812-80e0-67c1237862d3"
-        },
-        {
-          "name": "Bonethorn Valesk",
-          "oracle_id": "32bb6d53-3b9e-4f13-a17e-46b564afd366"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
       "semantic_fragments": [
         "ability:activated"
@@ -1387,7 +1303,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].condition.filter [engine:candidate history of another event]",
       "semantic_fragments": [
@@ -1415,35 +1331,7 @@
       ]
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].lost [engine:the object of this event in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Goblin Psychopath",
-          "oracle_id": "9369f131-3356-4926-9a9f-88a636305bd0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Goblin Psychopath",
-          "oracle_id": "9369f131-3356-4926-9a9f-88a636305bd0"
-        }
-      ]
-    },
-    {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -1476,7 +1364,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
       "semantic_fragments": [
@@ -1511,7 +1399,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1542,7 +1430,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
@@ -1570,7 +1458,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -1603,7 +1491,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:step observation passes its permanent to one instruction]",
       "semantic_fragments": [
@@ -1631,7 +1519,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -1659,7 +1547,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}].zone.scope [engine:every player's hidden cards in one selection]",
       "semantic_fragments": [
@@ -1687,7 +1575,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -1710,7 +1598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -1733,7 +1621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::ontostack at abilities[{number}].ability.event [engine:observer of everything that is put onto the stack]",
       "semantic_fragments": [
@@ -1756,7 +1644,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -1779,7 +1667,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -1807,7 +1695,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recipientobject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
       "semantic_fragments": [
@@ -1835,7 +1723,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1858,7 +1746,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -1884,7 +1772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].ability.body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -1910,7 +1798,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
@@ -1938,7 +1826,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -1966,7 +1854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -2001,9 +1889,7 @@
         "eventspec::ontostack at abilities[{number}].ability.event [engine:observer of everything that is put onto the stack]",
         "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
-        "objectfilter::any at abilities[{number}].event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectfilter::condition at abilities[{number}].condition.filter [engine:candidate history of another event]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].lost [engine:the object of this event in this frame]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
         "program at abilities[{number}] [engine:step observation passes its permanent to one instruction]",
@@ -2013,25 +1899,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 10,
-      "score": 11414,
+      "blocked_count": 10,
+      "complete_unlock_count": 6,
+      "score": 7012,
       "blocked_cards": [
-        {
-          "name": "Aphetto Runecaster",
-          "oracle_id": "949eb86a-94b2-4c9f-8040-f4ad8e1a7e33",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Aven Farseer",
-          "oracle_id": "4591e1e5-5cac-4812-80e0-67c1237862d3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Bonethorn Valesk",
-          "oracle_id": "32bb6d53-3b9e-4f13-a17e-46b564afd366",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Carbonize",
           "oracle_id": "a32795a2-a965-4a85-9944-fd9eed464e65",
@@ -2045,11 +1916,6 @@
         {
           "name": "Forgotten Ancient",
           "oracle_id": "2ef75cf3-30dc-4852-a6d1-1d6391fad022",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Goblin Psychopath",
-          "oracle_id": "9369f131-3356-4926-9a9f-88a636305bd0",
           "remaining_blocker_count": 0
         },
         {
@@ -2090,28 +1956,12 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Aphetto Runecaster",
-          "oracle_id": "949eb86a-94b2-4c9f-8040-f4ad8e1a7e33"
-        },
-        {
-          "name": "Aven Farseer",
-          "oracle_id": "4591e1e5-5cac-4812-80e0-67c1237862d3"
-        },
-        {
-          "name": "Bonethorn Valesk",
-          "oracle_id": "32bb6d53-3b9e-4f13-a17e-46b564afd366"
-        },
-        {
           "name": "Decree of Annihilation",
           "oracle_id": "6679b462-3c90-418c-8727-acd1a61d988b"
         },
         {
           "name": "Forgotten Ancient",
           "oracle_id": "2ef75cf3-30dc-4852-a6d1-1d6391fad022"
-        },
-        {
-          "name": "Goblin Psychopath",
-          "oracle_id": "9369f131-3356-4926-9a9f-88a636305bd0"
         },
         {
           "name": "Lingering Death",

@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 231,
-    "unsupported": 45
+    "parsed": 236,
+    "unsupported": 40
   },
   "cards": [
     {
@@ -124,15 +124,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -381,42 +372,9 @@
     {
       "name": "Calamity, Galloping Inferno",
       "oracle_id": "eb37496e-374f-41b9-bd52-f52f37bdac31",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::created at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "proposal:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Canyon Crab",
@@ -690,7 +648,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
+          "ability_clause": "numbertest::compare at abilities[{number}].event.others.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -861,25 +819,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.union[{number}] [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -955,22 +895,9 @@
     {
       "name": "Getaway Glamer",
       "oracle_id": "98eac0f7-3f4d-46ef-9575-680c52e967cf",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of a mode]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Geyser Drake",
@@ -989,34 +916,9 @@
     {
       "name": "Giant Beaver",
       "oracle_id": "2a4b42b3-6a95-41e1-9741-b35723d8da73",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Gila Courser",
@@ -1876,28 +1778,9 @@
     {
       "name": "Rambling Possum",
       "oracle_id": "4b100e6f-6c19-49d2-b9c4-613d63d42151",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rattleback Apothecary",
@@ -2293,15 +2176,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2355,7 +2229,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
+          "ability_clause": "objectevent::becomessaddled at abilities[{number}].event.object [engine:saddled event observer]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2443,19 +2317,9 @@
     {
       "name": "The Gitrog, Ravenous Ride",
       "oracle_id": "7739311a-682b-48a6-8db2-c07f44141751",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.cost.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "The Key to the Vault",
@@ -2722,6 +2586,38 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1195,
+      "blocked_cards": [
+        {
+          "name": "Assimilation Aegis",
+          "oracle_id": "6d39d218-254a-4886-907a-89df605d7ce4"
+        },
+        {
+          "name": "Eriette, the Beguiler",
+          "oracle_id": "710a3499-64f8-4d2c-8c9c-d58950e47ea7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Assimilation Aegis",
+          "oracle_id": "6d39d218-254a-4886-907a-89df605d7ce4"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
         "ability:activated",
@@ -2757,7 +2653,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::activated at abilities[{number}].ability [engine:single-card library choice]",
       "semantic_fragments": [
@@ -2785,7 +2681,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:condition around an ability that is not a static change]",
       "semantic_fragments": [
@@ -2813,7 +2709,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::subtypes at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
       "semantic_fragments": [
@@ -2841,7 +2737,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:an entry condition cannot read the entering permanent]",
       "semantic_fragments": [
@@ -2869,7 +2765,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:facts of a tested object that no register holds]",
       "semantic_fragments": [
@@ -2897,7 +2793,35 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::playerstate at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of who shuffled]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Step Between Worlds",
+          "oracle_id": "48b43d53-9a8a-47a2-8610-a54d276d7be7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Step Between Worlds",
+          "oracle_id": "48b43d53-9a8a-47a2-8610-a54d276d7be7"
+        }
+      ]
+    },
+    {
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.event [engine:this damaged player relation]",
       "semantic_fragments": [
@@ -2930,35 +2854,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Stubborn Burrowfiend",
-          "oracle_id": "24bc7bd5-f262-45a2-8e94-377fef2ba5d5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Stubborn Burrowfiend",
-          "oracle_id": "24bc7bd5-f262-45a2-8e94-377fef2ba5d5"
-        }
-      ]
-    },
-    {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].condition.anyof.left [engine:turns that a player began]",
       "semantic_fragments": [
@@ -2986,7 +2882,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -3014,7 +2910,35 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectevent::becomessaddled at abilities[{number}].event.object [engine:saddled event observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Stubborn Burrowfiend",
+          "oracle_id": "24bc7bd5-f262-45a2-8e94-377fef2ba5d5"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Stubborn Burrowfiend",
+          "oracle_id": "24bc7bd5-f262-45a2-8e94-377fef2ba5d5"
+        }
+      ]
+    },
+    {
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]",
       "semantic_fragments": [
@@ -3042,35 +2966,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.cost.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Gitrog, Ravenous Ride",
-          "oracle_id": "7739311a-682b-48a6-8db2-c07f44141751"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Gitrog, Ravenous Ride",
-          "oracle_id": "7739311a-682b-48a6-8db2-c07f44141751"
-        }
-      ]
-    },
-    {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].intervening_if.anyof[{number}].left.countobjects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -3098,7 +2994,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:added beginning, upkeep or end]",
       "semantic_fragments": [
@@ -3123,37 +3019,6 @@
         {
           "name": "Obeka, Splitter of Seconds",
           "oracle_id": "1d15a06f-5471-48f2-8c4a-9b0886bef5af"
-        }
-      ]
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of a mode]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Getaway Glamer",
-          "oracle_id": "98eac0f7-3f4d-46ef-9575-680c52e967cf"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Getaway Glamer",
-          "oracle_id": "98eac0f7-3f4d-46ef-9575-680c52e967cf"
         }
       ]
     },
@@ -3300,6 +3165,34 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Fortune, Loyal Steed",
+          "oracle_id": "dc440b62-0bf0-4f23-9210-3550ff0a8d4d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Fortune, Loyal Steed",
+          "oracle_id": "dc440b62-0bf0-4f23-9210-3550ff0a8d4d"
+        }
+      ]
+    },
+    {
+      "rank": 23,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
       "semantic_fragments": [
         "ability:activated"
@@ -3326,7 +3219,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]",
       "semantic_fragments": [
@@ -3354,61 +3247,7 @@
       ]
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Assimilation Aegis",
-          "oracle_id": "6d39d218-254a-4886-907a-89df605d7ce4"
-        },
-        {
-          "name": "Eriette, the Beguiler",
-          "oracle_id": "710a3499-64f8-4d2c-8c9c-d58950e47ea7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Assimilation Aegis",
-          "oracle_id": "6d39d218-254a-4886-907a-89df605d7ce4"
-        },
-        {
-          "name": "Eriette, the Beguiler",
-          "oracle_id": "710a3499-64f8-4d2c-8c9c-d58950e47ea7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -3431,7 +3270,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].ability.limits [engine:limit on crewing]",
       "semantic_fragments": [
@@ -3454,7 +3293,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
       "semantic_fragments": [
@@ -3477,30 +3316,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::playerstate at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of who shuffled]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Step Between Worlds",
-          "oracle_id": "48b43d53-9a8a-47a2-8610-a54d276d7be7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -3523,7 +3339,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].intervening_if.left [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3546,7 +3362,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:damage history by source]",
       "semantic_fragments": [
@@ -3574,7 +3390,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::modeschosen at abilities[{number}].maximum [engine:number of chosen modes]",
       "semantic_fragments": [
@@ -3597,7 +3413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.count [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -3620,7 +3436,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -3643,7 +3459,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].intervening_if.test.value [engine:no operand for this object of the damage event]",
       "semantic_fragments": [
@@ -3671,30 +3487,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Step Between Worlds",
-          "oracle_id": "48b43d53-9a8a-47a2-8610-a54d276d7be7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:a condition on one mode]",
       "semantic_fragments": [
@@ -3717,7 +3510,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -3743,7 +3536,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].event.event.test [engine:trigger on other than one ordinal of a turn]",
       "semantic_fragments": [
@@ -3766,7 +3559,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "numbertest::compare at abilities[{number}].event.others.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Eriette, the Beguiler",
+          "oracle_id": "710a3499-64f8-4d2c-8c9c-d58950e47ea7"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
       "semantic_fragments": [
@@ -3789,7 +3605,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
       "semantic_fragments": [
@@ -3812,102 +3628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Giant Beaver",
-          "oracle_id": "2a4b42b3-6a95-41e1-9741-b35723d8da73"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 44,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Calamity, Galloping Inferno",
-          "oracle_id": "eb37496e-374f-41b9-bd52-f52f37bdac31"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 45,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fortune, Loyal Steed",
-          "oracle_id": "dc440b62-0bf0-4f23-9210-3550ff0a8d4d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rambling Possum",
-          "oracle_id": "4b100e6f-6c19-49d2-b9c4-613d63d42151"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 47,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].event.spells [engine:card faces]",
       "semantic_fragments": [
@@ -3930,7 +3651,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -3953,7 +3674,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3976,7 +3697,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount.event.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -3999,7 +3720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -4022,7 +3743,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:no record of the object that an earlier step acted on]",
       "semantic_fragments": [
@@ -4045,84 +3766,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Calamity, Galloping Inferno",
-          "oracle_id": "eb37496e-374f-41b9-bd52-f52f37bdac31"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 54,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Giant Beaver",
-          "oracle_id": "2a4b42b3-6a95-41e1-9741-b35723d8da73"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 55,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Calamity, Galloping Inferno",
-          "oracle_id": "eb37496e-374f-41b9-bd52-f52f37bdac31"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 56,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:this action on a zone-filtered set]",
       "semantic_fragments": [
@@ -4145,7 +3789,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.not.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -4168,7 +3812,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4191,53 +3835,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.union[{number}] [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fortune, Loyal Steed",
-          "oracle_id": "dc440b62-0bf0-4f23-9210-3550ff0a8d4d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 60,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rambling Possum",
-          "oracle_id": "4b100e6f-6c19-49d2-b9c4-613d63d42151"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 61,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4260,7 +3858,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].affected.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -4283,30 +3881,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fortune, Loyal Steed",
-          "oracle_id": "dc440b62-0bf0-4f23-9210-3550ff0a8d4d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 64,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -4329,7 +3904,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordaccess at abilities[{number}].changes[{number}] [engine:keyword action from another zone]",
       "semantic_fragments": [
@@ -4352,7 +3927,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4380,7 +3955,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}] [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -4426,40 +4001,31 @@
         "condition::playerstate at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of who shuffled]",
         "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
         "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
-        "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
-        "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
         "expr::eventamount at abilities[{number}].intervening_if.left [engine:no record of the event amount at this observer]",
         "expr::modeschosen at abilities[{number}].maximum [engine:number of chosen modes]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.count [engine:no record of the event subject value in this frame]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
         "expr::playernumber at abilities[{number}].condition.anyof.left [engine:turns that a player began]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "mode at abilities[{number}].announcement.modes.options[{number}] [engine:a condition on one mode]",
         "movementdestination::battlefield at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
         "numbertest::compare at abilities[{number}].event.event.test [engine:trigger on other than one ordinal of a turn]",
+        "numbertest::compare at abilities[{number}].event.others.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
+        "objectevent::becomessaddled at abilities[{number}].event.object [engine:saddled event observer]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectfilter::anyof at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]",
         "objectfilter::anyof at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.cost.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
         "objectfilter::state at abilities[{number}].event.spells [engine:card faces]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount.event.allof[{number}].not [engine:the event's object as an operand of this test]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:no record of the object that an earlier step acted on]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:object of an instruction that records no receipt]",
         "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:this action on a zone-filtered set]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.not.left.countobjects [engine:share of one player in this action]",
         "objectset::matching at abilities[{number}].intervening_if.anyof[{number}].left.countobjects [engine:objects of a grouped event]",
         "objectset::selected at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.union[{number}] [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].affected.objects [engine:this action on the cards of a sequence]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no record that a library was searched]",
         "operation::search at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
@@ -4467,14 +4033,15 @@
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change of this keyword action]",
         "playterms at abilities[{number}].body.instructions[{number}].operation [engine:mana spending rule of this permission]",
         "program at abilities[{number}].body [engine:object test after an effect beside another procedure]",
+        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
         "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
         "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 38,
-      "complete_unlock_count": 32,
-      "score": 35854,
+      "blocked_count": 35,
+      "complete_unlock_count": 30,
+      "score": 33546,
       "blocked_cards": [
         {
           "name": "Archmage's Newt",
@@ -4495,11 +4062,6 @@
           "name": "Breeches, the Blastmaker",
           "oracle_id": "8514f20a-50c7-4319-84cb-2bf263548234",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Calamity, Galloping Inferno",
-          "oracle_id": "eb37496e-374f-41b9-bd52-f52f37bdac31",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Claim Jumper",
@@ -4612,11 +4174,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Rambling Possum",
-          "oracle_id": "4b100e6f-6c19-49d2-b9c4-613d63d42151",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Riku of Many Paths",
           "oracle_id": "1cfe6e3a-f8c9-4105-ad03-0faf1fcc4626",
           "remaining_blocker_count": 0
@@ -4649,11 +4206,6 @@
         {
           "name": "Terror of the Peaks",
           "oracle_id": "f8e17f4f-080d-4bba-bd05-ca27e94ccecc",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "The Gitrog, Ravenous Ride",
-          "oracle_id": "7739311a-682b-48a6-8db2-c07f44141751",
           "remaining_blocker_count": 0
         },
         {
@@ -4761,10 +4313,6 @@
           "oracle_id": "70987216-f84d-43b9-8d75-bb21ff37747b"
         },
         {
-          "name": "Rambling Possum",
-          "oracle_id": "4b100e6f-6c19-49d2-b9c4-613d63d42151"
-        },
-        {
           "name": "Riku of Many Paths",
           "oracle_id": "1cfe6e3a-f8c9-4105-ad03-0faf1fcc4626"
         },
@@ -4783,10 +4331,6 @@
         {
           "name": "Terror of the Peaks",
           "oracle_id": "f8e17f4f-080d-4bba-bd05-ca27e94ccecc"
-        },
-        {
-          "name": "The Gitrog, Ravenous Ride",
-          "oracle_id": "7739311a-682b-48a6-8db2-c07f44141751"
         },
         {
           "name": "Tinybones, the Pickpocket",
@@ -4881,80 +4425,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-        "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1203,
-      "blocked_cards": [
-        {
-          "name": "Giant Beaver",
-          "oracle_id": "2a4b42b3-6a95-41e1-9741-b35723d8da73",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Steer Clear",
-          "oracle_id": "2c22af49-c6ef-4de6-bb84-6b3e99879148",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Giant Beaver",
-          "oracle_id": "2a4b42b3-6a95-41e1-9741-b35723d8da73"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "objectset::created at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-        "operation::createdelayedtrigger at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of a mode]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Calamity, Galloping Inferno",
-          "oracle_id": "eb37496e-374f-41b9-bd52-f52f37bdac31",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Getaway Glamer",
-          "oracle_id": "98eac0f7-3f4d-46ef-9575-680c52e967cf",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Getaway Glamer",
-          "oracle_id": "98eac0f7-3f4d-46ef-9575-680c52e967cf"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
         "scope:each-player",
         "selection:target"
       ],
@@ -4990,7 +4460,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "timing:upkeep"
@@ -5018,7 +4488,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -5038,6 +4508,31 @@
         {
           "name": "Rakdos, the Muscle",
           "oracle_id": "e2c141af-925e-42bd-8d83-e1a71f4c9794",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 7,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Steer Clear",
+          "oracle_id": "2c22af49-c6ef-4de6-bb84-6b3e99879148",
           "remaining_blocker_count": 1
         }
       ],

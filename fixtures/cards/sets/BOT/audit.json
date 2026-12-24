@@ -251,7 +251,7 @@
       "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
       "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -278,15 +278,6 @@
             "TargetSpec"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes [engine:this prohibition for a duration]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -815,29 +806,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes [engine:this prohibition for a duration]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
-          "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -859,14 +827,13 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]",
         "objectset::affected at abilities[{number}].ability.body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
-        "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
-        "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes [engine:this prohibition for a duration]"
+        "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
+      "blocked_count": 8,
       "complete_unlock_count": 6,
-      "score": 6914,
+      "score": 6813,
       "blocked_cards": [
         {
           "name": "Arcee, Sharpshooter // Arcee, Acrobatic Coupe",
@@ -902,11 +869,6 @@
           "name": "Ratchet, Field Medic // Ratchet, Rescue Racer",
           "oracle_id": "4f95664f-6113-41e6-a99e-12bfc9d1710a",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
-          "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1",
-          "remaining_blocker_count": 2
         },
         {
           "name": "Ultra Magnus, Tactician // Ultra Magnus, Armored Carrier",
@@ -968,7 +930,7 @@
         {
           "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
           "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -1032,7 +994,7 @@
         {
           "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
           "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

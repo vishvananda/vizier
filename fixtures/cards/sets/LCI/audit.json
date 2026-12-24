@@ -8,8 +8,8 @@
   },
   "card_count": 291,
   "status_counts": {
-    "parsed": 242,
-    "unsupported": 49
+    "parsed": 243,
+    "unsupported": 48
   },
   "cards": [
     {
@@ -2115,15 +2115,6 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
           "semantic_fragments": [
             "ability:activated",
@@ -2215,34 +2206,9 @@
     {
       "name": "Subterranean Schooner",
       "oracle_id": "7f82bae3-feaa-4967-a843-32a4f72806d5",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Sunbird Standard // Sunbird Effigy",
@@ -4069,29 +4035,6 @@
     {
       "rank": 49,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Spelunking",
-          "oracle_id": "2962fe4c-bf48-454b-8a6b-0f8253352ae8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 50,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cardtype at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
         "ability:activated"
@@ -4113,33 +4056,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Subterranean Schooner",
-          "oracle_id": "7f82bae3-feaa-4967-a843-32a4f72806d5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 52,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
@@ -4162,7 +4079,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:granting object as an operand of this test]",
       "semantic_fragments": [
@@ -4185,7 +4102,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:granting object as an operand of this test]",
       "semantic_fragments": [
@@ -4208,7 +4125,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -4231,33 +4148,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Subterranean Schooner",
-          "oracle_id": "7f82bae3-feaa-4967-a843-32a4f72806d5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 57,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4283,7 +4174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -4306,7 +4197,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -4329,7 +4220,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -4352,7 +4243,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4375,7 +4266,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -4398,7 +4289,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -4421,7 +4312,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -4448,7 +4339,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -4471,7 +4362,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -4526,7 +4417,6 @@
         "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.amount.maximum[{number}].objects [engine:power or toughness aggregate over objects that need not be creatures]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:explore event observer]",
-        "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::cardtype at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
         "objectfilter::not at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
         "objectfilter::state at abilities[{number}].event.sources.allof[{number}] [engine:base power]",
@@ -4563,7 +4453,7 @@
       "provisional_route": "B",
       "blocked_count": 45,
       "complete_unlock_count": 42,
-      "score": 46557,
+      "score": 46556,
       "blocked_cards": [
         {
           "name": "Armored Kincaller",
@@ -4966,54 +4856,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
-        "objectfilter::condition at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
-        "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2305,
-      "blocked_cards": [
-        {
-          "name": "Fabrication Foundry",
-          "oracle_id": "0bb20c36-689f-4a7c-80b5-a12bda821847",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Queen's Bay Paladin",
-          "oracle_id": "60b18d94-8ae5-4508-b4db-18f92c2d39fd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Subterranean Schooner",
-          "oracle_id": "7f82bae3-feaa-4967-a843-32a4f72806d5",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Queen's Bay Paladin",
-          "oracle_id": "60b18d94-8ae5-4508-b4db-18f92c2d39fd"
-        },
-        {
-          "name": "Subterranean Schooner",
-          "oracle_id": "7f82bae3-feaa-4967-a843-32a4f72806d5"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:tap-state"
       ],
       "ability_clauses": [
@@ -5043,13 +4885,50 @@
         {
           "name": "Spelunking",
           "oracle_id": "2962fe4c-bf48-454b-8a6b-0f8253352ae8",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
         {
           "name": "Deeproot Pilgrimage",
           "oracle_id": "188656d8-4ea8-4e58-88da-b010a16eb6f2"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
+        "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1203,
+      "blocked_cards": [
+        {
+          "name": "Fabrication Foundry",
+          "oracle_id": "0bb20c36-689f-4a7c-80b5-a12bda821847",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Queen's Bay Paladin",
+          "oracle_id": "60b18d94-8ae5-4508-b4db-18f92c2d39fd",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Queen's Bay Paladin",
+          "oracle_id": "60b18d94-8ae5-4508-b4db-18f92c2d39fd"
         }
       ]
     },

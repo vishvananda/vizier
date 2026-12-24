@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 312,
-    "unsupported": 23
+    "parsed": 315,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -1108,19 +1108,9 @@
     {
       "name": "Hidden Predators",
       "oracle_id": "3b143227-f373-4403-b246-ee1c9a0dc85a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at abilities[{number}] [engine:event condition beside an intervening \"if\"]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hidden Spider",
@@ -1901,28 +1891,9 @@
     {
       "name": "Serra Avatar",
       "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Serra Zealot",
@@ -2412,19 +2383,9 @@
     {
       "name": "Veiled Crocodile",
       "oracle_id": "bdc3ff35-f8d8-477d-b042-94a9f8ed7243",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at abilities[{number}] [engine:event condition beside an intervening \"if\"]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Veiled Sentry",
@@ -2677,42 +2638,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::triggered at abilities[{number}] [engine:event condition beside an intervening \"if\"]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Hidden Predators",
-          "oracle_id": "3b143227-f373-4403-b246-ee1c9a0dc85a"
-        },
-        {
-          "name": "Veiled Crocodile",
-          "oracle_id": "bdc3ff35-f8d8-477d-b042-94a9f8ed7243"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hidden Predators",
-          "oracle_id": "3b143227-f373-4403-b246-ee1c9a0dc85a"
-        },
-        {
-          "name": "Veiled Crocodile",
-          "oracle_id": "bdc3ff35-f8d8-477d-b042-94a9f8ed7243"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -2747,7 +2672,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:land play after the first one]",
       "semantic_fragments": [
@@ -2775,7 +2700,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::either at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a library change also ends]",
       "semantic_fragments": [
@@ -2803,7 +2728,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilevent at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
       "semantic_fragments": [
@@ -2831,7 +2756,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
       "semantic_fragments": [
@@ -2859,7 +2784,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -2892,7 +2817,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:greatest number that one player discarded]",
       "semantic_fragments": [
@@ -2925,7 +2850,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].intervening_if.left [engine:resolutions outside a frame of one ability]",
       "semantic_fragments": [
@@ -2953,7 +2878,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation[{number}].objects.objects.zone.filter [engine:filter that an earlier choice made]",
       "semantic_fragments": [
@@ -2981,7 +2906,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharescolorwith at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -3009,7 +2934,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
       "semantic_fragments": [
@@ -3037,7 +2962,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -3065,7 +2990,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
       "semantic_fragments": [
@@ -3098,7 +3023,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]",
       "semantic_fragments": [
@@ -3126,7 +3051,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3159,7 +3084,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -3182,7 +3107,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -3208,7 +3133,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
       "semantic_fragments": [
@@ -3231,30 +3156,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -3277,7 +3179,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::madeby at abilities[{number}].event.zonechange.objects [engine:record of the permanents that an ability made]",
       "semantic_fragments": [
@@ -3300,7 +3202,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::madehere at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object that a linked ability made]",
       "semantic_fragments": [
@@ -3323,30 +3225,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -3369,7 +3248,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -3395,7 +3274,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no stored prevention of this shape]",
       "semantic_fragments": [
@@ -3430,21 +3309,18 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::triggered at abilities[{number}] [engine:event condition beside an intervening \"if\"]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:land play after the first one]",
         "duration::either at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a library change also ends]",
         "duration::untilevent at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
         "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
         "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
-        "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
         "expr::game at abilities[{number}].intervening_if.left [engine:resolutions outside a frame of one ability]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:card type chosen by a resolution]",
         "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation[{number}].objects.objects.zone.filter [engine:filter that an earlier choice made]",
         "objectfilter::madeby at abilities[{number}].event.zonechange.objects [engine:record of the permanents that an ability made]",
         "objectfilter::sharescolorwith at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
         "objectref::madehere at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object that a linked ability made]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
         "objectset::one at abilities[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
@@ -3453,9 +3329,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 18,
-      "complete_unlock_count": 17,
-      "score": 18820,
+      "blocked_count": 15,
+      "complete_unlock_count": 14,
+      "score": 15517,
       "blocked_cards": [
         {
           "name": "Carpet of Flowers",
@@ -3493,11 +3369,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Hidden Predators",
-          "oracle_id": "3b143227-f373-4403-b246-ee1c9a0dc85a",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Hidden Stag",
           "oracle_id": "70c32155-dc07-45cb-bceb-e19d3ebc915d",
           "remaining_blocker_count": 0
@@ -3515,11 +3386,6 @@
         {
           "name": "Opal Titan",
           "oracle_id": "ce06fe83-a8c5-46b7-b30c-b8189d217741",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed",
           "remaining_blocker_count": 0
         },
         {
@@ -3541,11 +3407,6 @@
           "name": "Turnabout",
           "oracle_id": "715d0777-4d36-463b-9102-6bb6bb00b7e9",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Veiled Crocodile",
-          "oracle_id": "bdc3ff35-f8d8-477d-b042-94a9f8ed7243",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -3578,10 +3439,6 @@
           "oracle_id": "8e7c5649-41c2-4a0c-b873-e6f6c5908567"
         },
         {
-          "name": "Hidden Predators",
-          "oracle_id": "3b143227-f373-4403-b246-ee1c9a0dc85a"
-        },
-        {
           "name": "Hidden Stag",
           "oracle_id": "70c32155-dc07-45cb-bceb-e19d3ebc915d"
         },
@@ -3598,10 +3455,6 @@
           "oracle_id": "ce06fe83-a8c5-46b7-b30c-b8189d217741"
         },
         {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
-        },
-        {
           "name": "Soul Sculptor",
           "oracle_id": "d407abd0-69a9-405d-ab69-75b379a45780"
         },
@@ -3612,10 +3465,6 @@
         {
           "name": "Time Spiral",
           "oracle_id": "cac55e46-b730-4569-b92c-a4b5922fc20c"
-        },
-        {
-          "name": "Veiled Crocodile",
-          "oracle_id": "bdc3ff35-f8d8-477d-b042-94a9f8ed7243"
         }
       ]
     },

@@ -2046,7 +2046,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:no search for a subset within limits]",
+          "ability_clause": "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2850,34 +2850,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:no search for a subset within limits]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
         "ability:activated"
@@ -2904,7 +2876,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is target, expected object",
       "semantic_fragments": [
@@ -2931,6 +2903,34 @@
         {
           "name": "Story Circle",
           "oracle_id": "7071aee8-b5ca-4be5-9ba0-2df7e3af303b"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Scalpelexis",
+          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Scalpelexis",
+          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
         }
       ]
     },
@@ -3476,7 +3476,6 @@
       ],
       "ability_clauses": [
         "change::replaceword at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
-        "condition::subsetmeets at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:no search for a subset within limits]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of different effects over several players]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
         "objectref::affected at abilities[{number}].ability.changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
@@ -3486,6 +3485,7 @@
         "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.not [engine:attached permanent as an operand of this test]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
         "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
+        "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.countobjects [engine:record of the objects that this instruction changed]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that doubles unspent mana]",
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",

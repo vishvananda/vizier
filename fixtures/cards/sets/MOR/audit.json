@@ -8,8 +8,8 @@
   },
   "card_count": 150,
   "status_counts": {
-    "parsed": 137,
-    "unsupported": 13
+    "parsed": 141,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -100,32 +100,9 @@
     {
       "name": "Bramblewood Paragon",
       "oracle_id": "be455184-c57d-4504-8c34-3be42bc3f04b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Brighthearth Banneret",
@@ -716,32 +693,9 @@
     {
       "name": "Oona's Blackguard",
       "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Orchard Warden",
@@ -802,19 +756,9 @@
     {
       "name": "Rage Forger",
       "oracle_id": "669830ea-f55c-447a-aa3a-8965fa6d2a33",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.source [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Reach of Branches",
@@ -903,32 +847,9 @@
     {
       "name": "Sage of Fables",
       "oracle_id": "f53da056-97be-41ad-8cfc-0d92e17dcd7b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sage's Dousing",
@@ -1400,34 +1321,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.source [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rage Forger",
-          "oracle_id": "669830ea-f55c-447a-aa3a-8965fa6d2a33"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rage Forger",
-          "oracle_id": "669830ea-f55c-447a-aa3a-8965fa6d2a33"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
         "ability:activated"
@@ -1454,7 +1347,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of an optional or replaced draw]",
       "semantic_fragments": [
@@ -1487,73 +1380,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Bramblewood Paragon",
-          "oracle_id": "be455184-c57d-4504-8c34-3be42bc3f04b"
-        },
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e"
-        },
-        {
-          "name": "Sage of Fables",
-          "oracle_id": "f53da056-97be-41ad-8cfc-0d92e17dcd7b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Bramblewood Paragon",
-          "oracle_id": "be455184-c57d-4504-8c34-3be42bc3f04b"
-        },
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e"
-        },
-        {
-          "name": "Sage of Fables",
-          "oracle_id": "f53da056-97be-41ad-8cfc-0d92e17dcd7b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
       "semantic_fragments": [
@@ -1576,7 +1403,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:fact that a card outside the battlefield does not hold]",
       "semantic_fragments": [
@@ -1599,7 +1426,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1622,7 +1449,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1645,7 +1472,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1668,7 +1495,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -1701,9 +1528,7 @@
         "ability::mechanic at abilities[{number}].ability [engine:reinforce with a variable amount]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectfilter::state at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:fact that a card outside the battlefield does not hold]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.source [engine:the object of this event at its observer]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -1712,15 +1537,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 7,
-      "score": 8011,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6609,
       "blocked_cards": [
-        {
-          "name": "Bramblewood Paragon",
-          "oracle_id": "be455184-c57d-4504-8c34-3be42bc3f04b",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Grimoire Thief",
           "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3",
@@ -1730,21 +1550,6 @@
           "name": "Noggin Whack",
           "oracle_id": "c637fedc-b7b9-4da8-bab4-0488e7c1fac1",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Rage Forger",
-          "oracle_id": "669830ea-f55c-447a-aa3a-8965fa6d2a33",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sage of Fables",
-          "oracle_id": "f53da056-97be-41ad-8cfc-0d92e17dcd7b",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Stinkdrinker Bandit",
@@ -1775,10 +1580,6 @@
         {
           "name": "Noggin Whack",
           "oracle_id": "c637fedc-b7b9-4da8-bab4-0488e7c1fac1"
-        },
-        {
-          "name": "Rage Forger",
-          "oracle_id": "669830ea-f55c-447a-aa3a-8965fa6d2a33"
         },
         {
           "name": "Stinkdrinker Bandit",
@@ -1869,42 +1670,6 @@
           "oracle_id": "0b40032b-711d-499f-8bb9-87855f1fce9e"
         }
       ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "score": 301,
-      "blocked_cards": [
-        {
-          "name": "Bramblewood Paragon",
-          "oracle_id": "be455184-c57d-4504-8c34-3be42bc3f04b",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Sage of Fables",
-          "oracle_id": "f53da056-97be-41ad-8cfc-0d92e17dcd7b",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

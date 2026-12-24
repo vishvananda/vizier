@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 138,
-    "unsupported": 27
+    "parsed": 140,
+    "unsupported": 25
   },
   "cards": [
     {
@@ -382,28 +382,9 @@
     {
       "name": "Extirpate",
       "oracle_id": "fa857e9d-dfe4-4348-9c1f-16aa240d69cd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fa'adiyah Seer",
@@ -429,19 +410,9 @@
     {
       "name": "Frenetic Sliver",
       "oracle_id": "b1af4207-e546-4bde-950b-3234dfffe278",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:delayed trigger of the cards of an earlier move]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Frozen Aether",
@@ -1532,15 +1503,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1870,34 +1832,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:delayed trigger of the cards of an earlier move]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Frenetic Sliver",
-          "oracle_id": "b1af4207-e546-4bde-950b-3234dfffe278"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Frenetic Sliver",
-          "oracle_id": "b1af4207-e546-4bde-950b-3234dfffe278"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card after other effects]",
       "semantic_fragments": [
         "ability:activated",
@@ -1927,7 +1861,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this duration of a permission]",
       "semantic_fragments": [
@@ -1955,7 +1889,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
       "semantic_fragments": [
@@ -1983,7 +1917,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
@@ -2014,34 +1948,7 @@
       ]
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Dichotomancy",
-          "oracle_id": "6d23f074-d84c-429b-9322-adc731f54a5b"
-        },
-        {
-          "name": "Extirpate",
-          "oracle_id": "fa857e9d-dfe4-4348-9c1f-16aa240d69cd"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosenability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:ability that no choice of this resolution names]",
       "semantic_fragments": [
@@ -2064,7 +1971,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manawithx at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
       "semantic_fragments": [
@@ -2087,7 +1994,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -2110,7 +2017,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keyword::protection at abilities[{number}].ability.body.instructions[{number}].operation.options[{number}] [engine:keyword with no runtime marker]",
       "semantic_fragments": [
@@ -2133,7 +2040,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2156,7 +2063,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Dichotomancy",
+          "oracle_id": "6d23f074-d84c-429b-9322-adc731f54a5b"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].operation [engine:damage that no effect can prevent, from a lasting source]",
       "semantic_fragments": [
@@ -2186,7 +2116,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a damage number on resolution]",
       "semantic_fragments": [
@@ -2214,30 +2144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Wild Pair",
-          "oracle_id": "4fdde84f-4103-4209-a296-60d1bf94af65"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::namedafteroneeach at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2260,7 +2167,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2283,7 +2190,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2306,7 +2213,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -2327,29 +2234,6 @@
         {
           "name": "Shaper Parasite",
           "oracle_id": "0f5da28f-b97c-45d5-87d4-b8ba8638ca8f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Extirpate",
-          "oracle_id": "fa857e9d-dfe4-4348-9c1f-16aa240d69cd"
         }
       ],
       "unlocked_cards": []
@@ -2376,9 +2260,6 @@
         "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::transition at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:delayed trigger of the cards of an earlier move]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
         "oracle face assembly refused: declaration",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this duration of a permission]",
         "program at abilities[{number}].body [engine:controller read before a control change]",
@@ -2386,9 +2267,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 21,
-      "complete_unlock_count": 19,
-      "score": 21121,
+      "blocked_count": 19,
+      "complete_unlock_count": 17,
+      "score": 18918,
       "blocked_cards": [
         {
           "name": "Aeon Chronicler",
@@ -2413,16 +2294,6 @@
         {
           "name": "Dichotomancy",
           "oracle_id": "6d23f074-d84c-429b-9322-adc731f54a5b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Extirpate",
-          "oracle_id": "fa857e9d-dfe4-4348-9c1f-16aa240d69cd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Frenetic Sliver",
-          "oracle_id": "b1af4207-e546-4bde-950b-3234dfffe278",
           "remaining_blocker_count": 0
         },
         {
@@ -2516,14 +2387,6 @@
         {
           "name": "Dichotomancy",
           "oracle_id": "6d23f074-d84c-429b-9322-adc731f54a5b"
-        },
-        {
-          "name": "Extirpate",
-          "oracle_id": "fa857e9d-dfe4-4348-9c1f-16aa240d69cd"
-        },
-        {
-          "name": "Frenetic Sliver",
-          "oracle_id": "b1af4207-e546-4bde-950b-3234dfffe278"
         },
         {
           "name": "Fungal Behemoth",

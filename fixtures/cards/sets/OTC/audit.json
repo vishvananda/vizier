@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 48
+    "parsed": 261,
+    "unsupported": 45
   },
   "cards": [
     {
@@ -1014,19 +1014,9 @@
     {
       "name": "Genesis Hydra",
       "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ghostly Pilferer",
@@ -1473,19 +1463,9 @@
     {
       "name": "Midnight Clock",
       "oracle_id": "c68faebc-b2cd-461b-b93e-e1fcd4816810",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mind's Dilation",
@@ -2676,19 +2656,9 @@
     {
       "name": "Veyran, Voice of Duality",
       "oracle_id": "d57a6b19-bd06-4b07-8ee1-0b45612ba9e4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::anyof at abilities[{number}].cause [engine:cause event that a trigger rule does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vihaan, Goldwaker",
@@ -3082,34 +3052,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::anyof at abilities[{number}].cause [engine:cause event that a trigger rule does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Veyran, Voice of Duality",
-          "oracle_id": "d57a6b19-bd06-4b07-8ee1-0b45612ba9e4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Veyran, Voice of Duality",
-          "oracle_id": "d57a6b19-bd06-4b07-8ee1-0b45612ba9e4"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].cause [engine:cause event that a trigger rule does not hold]",
       "semantic_fragments": [
         "ability:activated",
@@ -3141,7 +3083,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
       "semantic_fragments": [
@@ -3169,7 +3111,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:greatest number that one player discarded]",
       "semantic_fragments": [
@@ -3202,7 +3144,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspentfrom at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:source of the spent mana]",
       "semantic_fragments": [
@@ -3230,7 +3172,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
@@ -3258,7 +3200,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
@@ -3286,7 +3228,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}] [engine:a chosen x target count in one of several modes]",
       "semantic_fragments": [
@@ -3317,7 +3259,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
       "semantic_fragments": [
@@ -3345,7 +3287,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -3373,7 +3315,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -3401,7 +3343,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -3429,7 +3371,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability [engine:no granted spell ability reads this filter]",
       "semantic_fragments": [
@@ -3457,7 +3399,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -3485,7 +3427,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -3513,7 +3455,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
@@ -3541,7 +3483,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
@@ -3569,7 +3511,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -3597,7 +3539,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:a counter chosen from a permanent as a payment]",
       "semantic_fragments": [
@@ -3625,7 +3567,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
       "semantic_fragments": [
@@ -3653,63 +3595,7 @@
       ]
     },
     {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
-        }
-      ]
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Midnight Clock",
-          "oracle_id": "c68faebc-b2cd-461b-b93e-e1fcd4816810"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Midnight Clock",
-          "oracle_id": "c68faebc-b2cd-461b-b93e-e1fcd4816810"
-        }
-      ]
-    },
-    {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventotherplayer at abilities[{number}].intervening_if.left.player [engine:second player of the observed event]",
       "semantic_fragments": [
@@ -3737,7 +3623,7 @@
       ]
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3765,7 +3651,7 @@
       ]
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3793,7 +3679,7 @@
       ]
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3822,7 +3708,7 @@
       ]
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -3850,7 +3736,7 @@
       ]
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -3878,7 +3764,7 @@
       ]
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -3906,7 +3792,7 @@
       ]
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -3937,7 +3823,7 @@
       ]
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3963,7 +3849,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3989,7 +3875,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -4015,7 +3901,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -4038,7 +3924,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -4061,7 +3947,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -4084,7 +3970,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -4107,7 +3993,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
       "semantic_fragments": [
@@ -4133,7 +4019,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4159,7 +4045,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -4182,7 +4068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -4205,7 +4091,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -4228,7 +4114,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -4251,7 +4137,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -4274,7 +4160,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -4300,7 +4186,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -4323,7 +4209,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -4351,7 +4237,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -4377,7 +4263,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -4403,7 +4289,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -4426,7 +4312,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -4452,7 +4338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4478,7 +4364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4501,7 +4387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4529,7 +4415,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -4568,7 +4454,6 @@
         "ability::modified at abilities[{number}].ability [engine:keyword with an added condition]",
         "condition::compare at abilities[{number}].intervening_if [engine:read of a departed source in this condition]",
         "costpart::manawithx at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
-        "eventspec::anyof at abilities[{number}].cause [engine:cause event that a trigger rule does not hold]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
         "expr::manaspentfrom at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:source of the spent mana]",
@@ -4597,8 +4482,6 @@
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:a counter chosen from a permanent as a payment]",
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
-        "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
         "playerref::eventotherplayer at abilities[{number}].intervening_if.left.player [engine:second player of the observed event]",
         "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
@@ -4609,9 +4492,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 38,
-      "complete_unlock_count": 34,
-      "score": 37842,
+      "blocked_count": 35,
+      "complete_unlock_count": 31,
+      "score": 34539,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
@@ -4684,11 +4567,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Gonti, Canny Acquisitor",
           "oracle_id": "7923ef4a-b1be-4f6a-b17b-4eab101390de",
           "remaining_blocker_count": 0
@@ -4711,11 +4589,6 @@
         {
           "name": "Marshland Bloodcaster",
           "oracle_id": "5ecf35b1-0bfd-4c60-a791-5a3b918dd630",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Midnight Clock",
-          "oracle_id": "c68faebc-b2cd-461b-b93e-e1fcd4816810",
           "remaining_blocker_count": 0
         },
         {
@@ -4794,11 +4667,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Veyran, Voice of Duality",
-          "oracle_id": "d57a6b19-bd06-4b07-8ee1-0b45612ba9e4",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Winding Way",
           "oracle_id": "4e48e76c-8756-4378-a722-2e2929feb74f",
           "remaining_blocker_count": 1
@@ -4858,10 +4726,6 @@
           "oracle_id": "118da256-d1ea-44e8-9026-317e49694d29"
         },
         {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
-        },
-        {
           "name": "Gonti, Canny Acquisitor",
           "oracle_id": "7923ef4a-b1be-4f6a-b17b-4eab101390de"
         },
@@ -4876,10 +4740,6 @@
         {
           "name": "Marshland Bloodcaster",
           "oracle_id": "5ecf35b1-0bfd-4c60-a791-5a3b918dd630"
-        },
-        {
-          "name": "Midnight Clock",
-          "oracle_id": "c68faebc-b2cd-461b-b93e-e1fcd4816810"
         },
         {
           "name": "Mizzix's Mastery",
@@ -4936,10 +4796,6 @@
         {
           "name": "Vengeful Regrowth",
           "oracle_id": "c4d05f64-d1bb-4725-81ba-baf737f3066c"
-        },
-        {
-          "name": "Veyran, Voice of Duality",
-          "oracle_id": "d57a6b19-bd06-4b07-8ee1-0b45612ba9e4"
         }
       ]
     },

@@ -8,8 +8,8 @@
   },
   "card_count": 121,
   "status_counts": {
-    "parsed": 110,
-    "unsupported": 11
+    "parsed": 111,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -188,28 +188,9 @@
     {
       "name": "Defiant Vanguard",
       "oracle_id": "680766e2-637b-40bc-a15f-0b4dc55bd619",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.anyof[{number}].allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:the event's object as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Desert",
@@ -375,15 +356,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:shuffle within a sequence]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1112,6 +1084,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Gaea's Blessing",
+          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Gaea's Blessing",
+          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
       "semantic_fragments": [
         "ability:activated",
@@ -1141,7 +1141,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
       "semantic_fragments": [
@@ -1172,7 +1172,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendcoloras at abilities[{number}].changes[{number}] [engine:no payment reads this mana spending permission]",
       "semantic_fragments": [
@@ -1200,7 +1200,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1223,76 +1223,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gaea's Blessing",
-          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.anyof[{number}].allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Defiant Vanguard",
-          "oracle_id": "680766e2-637b-40bc-a15f-0b4dc55bd619"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:the event's object as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Defiant Vanguard",
-          "oracle_id": "680766e2-637b-40bc-a15f-0b4dc55bd619"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -1318,7 +1249,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger for an untap of the source with these operands]",
       "semantic_fragments": [
@@ -1348,7 +1279,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
       "semantic_fragments": [
@@ -1376,7 +1307,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1402,30 +1333,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:shuffle within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gaea's Blessing",
-          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -1453,7 +1361,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -1479,7 +1387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -1507,7 +1415,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -1535,7 +1443,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -1573,16 +1481,13 @@
         "ability::casting at abilities[{number}] [engine:cost reduction counted before the spell leaves its zone]",
         "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
         "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.anyof[{number}].allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:the event's object as an operand of this test]",
-        "playerrule::spendcoloras at abilities[{number}].changes[{number}] [engine:no payment reads this mana spending permission]",
-        "program at abilities[{number}].body [engine:shuffle within a sequence]"
+        "playerrule::spendcoloras at abilities[{number}].changes[{number}] [engine:no payment reads this mana spending permission]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 4,
-      "score": 4507,
+      "blocked_count": 4,
+      "complete_unlock_count": 3,
+      "score": 3404,
       "blocked_cards": [
         {
           "name": "Avatar of Woe",
@@ -1592,11 +1497,6 @@
         {
           "name": "Celestial Dawn",
           "oracle_id": "b4d27fad-9a94-4760-80a6-6a2948109864",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Defiant Vanguard",
-          "oracle_id": "680766e2-637b-40bc-a15f-0b4dc55bd619",
           "remaining_blocker_count": 0
         },
         {
@@ -1618,10 +1518,6 @@
         {
           "name": "Celestial Dawn",
           "oracle_id": "b4d27fad-9a94-4760-80a6-6a2948109864"
-        },
-        {
-          "name": "Defiant Vanguard",
-          "oracle_id": "680766e2-637b-40bc-a15f-0b4dc55bd619"
         },
         {
           "name": "Gaea's Blessing",

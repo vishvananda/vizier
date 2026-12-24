@@ -8,8 +8,8 @@
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 266,
-    "unsupported": 21
+    "parsed": 271,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -201,19 +201,9 @@
     {
       "name": "Brain in a Jar",
       "oracle_id": "321dbd10-1d48-49fc-ba6a-1df241a53338",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Breakneck Rider // Neck Breaker",
@@ -702,19 +692,9 @@
     {
       "name": "Flameblade Angel",
       "oracle_id": "f912c739-27a2-4068-bf0c-0891309639df",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one.controllerof [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fleeting Memories",
@@ -1087,28 +1067,9 @@
     {
       "name": "Invasive Surgery",
       "oracle_id": "545f56c6-b10f-4868-8aa8-ea3154980854",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:search of another player's zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invocation of Saint Traft",
@@ -1449,28 +1410,9 @@
     {
       "name": "Pick the Brain",
       "oracle_id": "bef3fca4-7290-416c-a100-1b7abbe7886e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:search of another player's zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Pieces of the Puzzle",
@@ -1517,28 +1459,9 @@
     {
       "name": "Prized Amalgam",
       "oracle_id": "8499b3ec-9a61-47a4-a880-e8230b41c81b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::cast at abilities[{number}].ability.intervening_if.filter.anyof[{number}] [engine:cast record of a permanent or a card]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::enteredfrom at abilities[{number}].ability.intervening_if.filter.anyof[{number}] [engine:origin zone of a battlefield entry]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Puncturing Light",
@@ -2534,62 +2457,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Brain in a Jar",
-          "oracle_id": "321dbd10-1d48-49fc-ba6a-1df241a53338"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Brain in a Jar",
-          "oracle_id": "321dbd10-1d48-49fc-ba6a-1df241a53338"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one.controllerof [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Flameblade Angel",
-          "oracle_id": "f912c739-27a2-4068-bf0c-0891309639df"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Flameblade Angel",
-          "oracle_id": "f912c739-27a2-4068-bf0c-0891309639df"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
         "ability:activated"
@@ -2616,7 +2483,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body [engine:cards of a sequence other than a fixed number from the top]",
       "semantic_fragments": [
@@ -2644,7 +2511,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -2672,61 +2539,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Invasive Surgery",
-          "oracle_id": "545f56c6-b10f-4868-8aa8-ea3154980854"
-        },
-        {
-          "name": "Pick the Brain",
-          "oracle_id": "bef3fca4-7290-416c-a100-1b7abbe7886e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Invasive Surgery",
-          "oracle_id": "545f56c6-b10f-4868-8aa8-ea3154980854"
-        },
-        {
-          "name": "Pick the Brain",
-          "oracle_id": "bef3fca4-7290-416c-a100-1b7abbe7886e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -2749,7 +2562,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -2775,53 +2588,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::cast at abilities[{number}].ability.intervening_if.filter.anyof[{number}] [engine:cast record of a permanent or a card]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Prized Amalgam",
-          "oracle_id": "8499b3ec-9a61-47a4-a880-e8230b41c81b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::enteredfrom at abilities[{number}].ability.intervening_if.filter.anyof[{number}] [engine:origin zone of a battlefield entry]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Prized Amalgam",
-          "oracle_id": "8499b3ec-9a61-47a4-a880-e8230b41c81b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewith at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2847,7 +2614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].body.cards.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2873,7 +2640,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2896,7 +2663,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2919,7 +2686,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2942,7 +2709,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
       "semantic_fragments": [
@@ -2965,7 +2732,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
       "semantic_fragments": [
@@ -2988,7 +2755,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -3026,27 +2793,21 @@
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "instruction::foreachplayer at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-        "objectfilter::cast at abilities[{number}].ability.intervening_if.filter.anyof[{number}] [engine:cast record of a permanent or a card]",
-        "objectfilter::enteredfrom at abilities[{number}].ability.intervening_if.filter.anyof[{number}] [engine:origin zone of a battlefield entry]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one.controllerof [engine:the object of this event at its observer]",
         "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-        "objectset::selected at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body [engine:cards of a sequence other than a fixed number from the top]",
         "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
-        "operation::search at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:search of another player's zones]",
         "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 19,
-      "score": 21023,
+      "blocked_count": 15,
+      "complete_unlock_count": 14,
+      "score": 15517,
       "blocked_cards": [
         {
           "name": "Accursed Witch // Infectious Curse",
@@ -3061,11 +2822,6 @@
         {
           "name": "Avacyn's Judgment",
           "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Brain in a Jar",
-          "oracle_id": "321dbd10-1d48-49fc-ba6a-1df241a53338",
           "remaining_blocker_count": 0
         },
         {
@@ -3096,26 +2852,6 @@
         {
           "name": "Falkenrath Gorger",
           "oracle_id": "26aba6fa-830f-4a7f-8618-488d8e00215a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Flameblade Angel",
-          "oracle_id": "f912c739-27a2-4068-bf0c-0891309639df",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasive Surgery",
-          "oracle_id": "545f56c6-b10f-4868-8aa8-ea3154980854",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Pick the Brain",
-          "oracle_id": "bef3fca4-7290-416c-a100-1b7abbe7886e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Prized Amalgam",
-          "oracle_id": "8499b3ec-9a61-47a4-a880-e8230b41c81b",
           "remaining_blocker_count": 0
         },
         {
@@ -3163,10 +2899,6 @@
           "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b"
         },
         {
-          "name": "Brain in a Jar",
-          "oracle_id": "321dbd10-1d48-49fc-ba6a-1df241a53338"
-        },
-        {
           "name": "Crawling Sensation",
           "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
         },
@@ -3189,22 +2921,6 @@
         {
           "name": "Falkenrath Gorger",
           "oracle_id": "26aba6fa-830f-4a7f-8618-488d8e00215a"
-        },
-        {
-          "name": "Flameblade Angel",
-          "oracle_id": "f912c739-27a2-4068-bf0c-0891309639df"
-        },
-        {
-          "name": "Invasive Surgery",
-          "oracle_id": "545f56c6-b10f-4868-8aa8-ea3154980854"
-        },
-        {
-          "name": "Pick the Brain",
-          "oracle_id": "bef3fca4-7290-416c-a100-1b7abbe7886e"
-        },
-        {
-          "name": "Prized Amalgam",
-          "oracle_id": "8499b3ec-9a61-47a4-a880-e8230b41c81b"
         },
         {
           "name": "Sin Prodder",

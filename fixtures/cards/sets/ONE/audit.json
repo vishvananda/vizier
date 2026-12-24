@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 235,
-    "unsupported": 36
+    "parsed": 236,
+    "unsupported": 35
   },
   "cards": [
     {
@@ -32,15 +32,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::batch at abilities[{number}].event.events[{number}] [engine:one record of the counters of every kind put at once]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "eventspec::countersonplayer at abilities[{number}].event.events[{number}] [engine:player counter event observer]",
@@ -243,15 +234,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "duration::whilematches at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1690,23 +1672,21 @@
       "name": "Ria Ivor, Bane of Bladehold",
       "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
+          "ability_clause": "program at abilities[{number}] [engine:no prevention body of an ability with targets]",
           "semantic_fragments": [
             "ability:activated",
-            "action:create-token",
-            "action:damage",
-            "proposal:damage"
+            "replacement:prevention",
+            "selection:target"
           ],
           "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "EffectSpec::CreateToken",
-            "ProposalKind::Damage"
+            "ActionKind::CreatePreventionShield",
+            "TargetSpec"
           ],
-          "provisional_route": "A"
+          "provisional_route": "B"
         }
       ]
     },
@@ -1869,19 +1849,9 @@
     {
       "name": "Soulless Jailer",
       "oracle_id": "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::cantenter at abilities[{number}] [engine:entry prohibition for these cards and zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Staff of Compleation",
@@ -2128,19 +2098,16 @@
       "name": "Thrun, Breaker of Silence",
       "oracle_id": "789b7af5-ac15-40b6-b5b7-f3fcdcfb52e1",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].changes[{number}].rule.betargeted [engine:targeting restriction by this kind of origin]",
+          "ability_clause": "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
           "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -2751,15 +2718,12 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].changes[{number}].rule.betargeted [engine:targeting restriction by this kind of origin]",
+      "normalized_template": "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
       "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
+        "ability:activated"
       ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
+      "likely_primitives": [],
+      "provisional_route": "B",
       "blocked_count": 1,
       "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
@@ -2933,41 +2897,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "EffectSpec::CreateToken",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ria Ivor, Bane of Bladehold",
-          "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ria Ivor, Bane of Bladehold",
-          "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
       "semantic_fragments": [
         "ability:activated"
@@ -2994,7 +2923,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -3022,7 +2951,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3046,6 +2975,39 @@
         {
           "name": "Sword of Forge and Frontier",
           "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46"
+        }
+      ]
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}] [engine:no prevention body of an ability with targets]",
+      "semantic_fragments": [
+        "ability:activated",
+        "replacement:prevention",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "ActionKind::CreatePreventionShield",
+        "TargetSpec"
+      ],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ria Ivor, Bane of Bladehold",
+          "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ria Ivor, Bane of Bladehold",
+          "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f"
         }
       ]
     },
@@ -3136,34 +3098,6 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::cantenter at abilities[{number}] [engine:entry prohibition for these cards and zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Soulless Jailer",
-          "oracle_id": "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Soulless Jailer",
-          "oracle_id": "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9"
-        }
-      ]
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:cost reduction counted before the spell leaves its zone]",
       "semantic_fragments": [
         "ability:activated"
@@ -3185,7 +3119,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -3208,7 +3142,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
       "semantic_fragments": [
@@ -3231,30 +3165,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::batch at abilities[{number}].event.events[{number}] [engine:one record of the counters of every kind put at once]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "All Will Be One",
-          "oracle_id": "477374dc-042c-48f7-9ebe-99c15d8ae04f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::countersonplayer at abilities[{number}].event.events[{number}] [engine:player counter event observer]",
       "semantic_fragments": [
@@ -3277,30 +3188,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blade of Shared Souls",
-          "oracle_id": "bfecd486-8326-426b-ac2b-54946f6ae707"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3323,7 +3211,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:characteristic that a move does not record]",
       "semantic_fragments": [
@@ -3346,7 +3234,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:total of this recorded event]",
       "semantic_fragments": [
@@ -3369,7 +3257,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::subtract at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:computed repetition of a decision]",
       "semantic_fragments": [
@@ -3392,7 +3280,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
       "semantic_fragments": [
@@ -3418,7 +3306,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3441,7 +3329,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3469,7 +3357,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3497,7 +3385,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -3520,7 +3408,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -3543,7 +3431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3566,7 +3454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3589,7 +3477,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -3612,7 +3500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
       "semantic_fragments": [
@@ -3635,7 +3523,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -3661,7 +3549,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.othersthan [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3684,7 +3572,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].event.players [engine:ordinal of qualified casts for these players]",
       "semantic_fragments": [
@@ -3715,7 +3603,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::cantenter at abilities[{number}] [engine:entry prohibition for these cards and zones]",
         "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
         "ability::casting at abilities[{number}] [engine:cost reduction counted before the spell leaves its zone]",
         "ability::replacement at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
@@ -3725,15 +3612,14 @@
         "cardtype::kindred at abilities[{number}].ability.body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
         "cost at abilities[{number}].cost [engine:counters taken from a source that the same cost moves]",
         "duration::whilematches at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
-        "eventspec::batch at abilities[{number}].event.events[{number}] [engine:one record of the counters of every kind put at once]",
         "eventspec::countersonplayer at abilities[{number}].event.events[{number}] [engine:player counter event observer]",
-        "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
         "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:characteristic that a move does not record]",
         "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:total of this recorded event]",
         "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:toxic value]",
         "expr::performed at abilities[{number}].body.body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
         "expr::subtract at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:computed repetition of a decision]",
+        "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
         "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.attachments.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
         "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
@@ -3755,7 +3641,7 @@
       "provisional_route": "B",
       "blocked_count": 26,
       "complete_unlock_count": 22,
-      "score": 24635,
+      "score": 24633,
       "blocked_cards": [
         {
           "name": "All Will Be One",
@@ -3848,11 +3734,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Soulless Jailer",
-          "oracle_id": "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Sword of Forge and Frontier",
           "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46",
           "remaining_blocker_count": 0
@@ -3870,6 +3751,11 @@
         {
           "name": "The Filigree Sylex",
           "oracle_id": "38347ab3-ae43-4d10-b665-8520ace0eb76",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Thrun, Breaker of Silence",
+          "oracle_id": "789b7af5-ac15-40b6-b5b7-f3fcdcfb52e1",
           "remaining_blocker_count": 0
         },
         {
@@ -3954,10 +3840,6 @@
           "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e"
         },
         {
-          "name": "Soulless Jailer",
-          "oracle_id": "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9"
-        },
-        {
           "name": "Sword of Forge and Frontier",
           "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46"
         },
@@ -3968,6 +3850,10 @@
         {
           "name": "The Filigree Sylex",
           "oracle_id": "38347ab3-ae43-4d10-b665-8520ace0eb76"
+        },
+        {
+          "name": "Thrun, Breaker of Silence",
+          "oracle_id": "789b7af5-ac15-40b6-b5b7-f3fcdcfb52e1"
         },
         {
           "name": "Vanish into Eternity",
@@ -4027,52 +3913,6 @@
     {
       "rank": 3,
       "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectfilter::allof at abilities[{number}].changes[{number}].rule.betargeted [engine:targeting restriction by this kind of origin]",
-        "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:attachments of an object after it moved]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2303,
-      "blocked_cards": [
-        {
-          "name": "Awaken the Sleeper",
-          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Blade of Shared Souls",
-          "oracle_id": "bfecd486-8326-426b-ac2b-54946f6ae707",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Thrun, Breaker of Silence",
-          "oracle_id": "789b7af5-ac15-40b6-b5b7-f3fcdcfb52e1",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Awaken the Sleeper",
-          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe"
-        },
-        {
-          "name": "Thrun, Breaker of Silence",
-          "oracle_id": "789b7af5-ac15-40b6-b5b7-f3fcdcfb52e1"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
         "cost:phyrexian"
       ],
       "ability_clauses": [
@@ -4110,7 +3950,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -4154,40 +3994,43 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token",
-        "action:damage"
+        "selection:target"
       ],
       "ability_clauses": [
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]"
+        "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:attachments of an object after it moved]"
       ],
       "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "EffectSpec::CreateToken",
-        "ProposalKind::Damage"
+        "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1101,
+      "score": 1202,
       "blocked_cards": [
         {
-          "name": "Ria Ivor, Bane of Bladehold",
-          "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f",
+          "name": "Awaken the Sleeper",
+          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Blade of Shared Souls",
+          "oracle_id": "bfecd486-8326-426b-ac2b-54946f6ae707",
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Ria Ivor, Bane of Bladehold",
-          "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f"
+          "name": "Awaken the Sleeper",
+          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe"
         }
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -4214,6 +4057,37 @@
         {
           "name": "Kaito, Dancing Shadow",
           "oracle_id": "17fd42f6-f388-4ffc-8fec-ca9ada2506ee"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "semantic_fragments": [
+        "ability:activated",
+        "replacement:prevention"
+      ],
+      "ability_clauses": [
+        "program at abilities[{number}] [engine:no prevention body of an ability with targets]"
+      ],
+      "likely_primitives": [
+        "ActionKind::CreatePreventionShield",
+        "TargetSpec"
+      ],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Ria Ivor, Bane of Bladehold",
+          "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ria Ivor, Bane of Bladehold",
+          "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f"
         }
       ]
     },

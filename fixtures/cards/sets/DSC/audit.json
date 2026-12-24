@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 251,
-    "unsupported": 55
+    "parsed": 257,
+    "unsupported": 49
   },
   "cards": [
     {
@@ -125,19 +125,9 @@
     {
       "name": "Archetype of Imagination",
       "oracle_id": "a5458de0-0f61-49a3-a013-d90f92559809",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::cantgainability at abilities[{number}].changes[{number}].rule [engine:prohibition on gaining a keyword]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Archon of Cruelty",
@@ -276,15 +266,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.source [engine:the object of this event in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -408,7 +389,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:decision inside a player loop]",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -417,7 +398,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
+          "ability_clause": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -665,32 +646,9 @@
     {
       "name": "Curator Beastie",
       "oracle_id": "6cf8a502-6620-460f-8fab-b4ede28beb11",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Damn",
@@ -1000,19 +958,9 @@
     {
       "name": "Fear of Sleep Paralysis",
       "oracle_id": "a3a1f149-febe-4ff6-9e34-8b82ef21c2ee",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:prohibition on removing counters]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Feed the Swarm",
@@ -1265,26 +1213,9 @@
     {
       "name": "Inkshield",
       "oracle_id": "da93264e-4e04-401a-9809-e4e1056cf604",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "EffectSpec::CreateToken",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Inscription of Abundance",
@@ -2432,19 +2363,9 @@
     {
       "name": "Temur War Shaman",
       "oracle_id": "fb683e18-50b8-4821-9a1a-86c6dea63ac9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.first [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Terminus",
@@ -2808,28 +2729,9 @@
     {
       "name": "Worldspine Wurm",
       "oracle_id": "254f87cc-e0c2-484d-b5e8-1ea8c366990c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wrenn and Seven",
@@ -3411,34 +3313,6 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.first [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Temur War Shaman",
-          "oracle_id": "fb683e18-50b8-4821-9a1a-86c6dea63ac9"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Temur War Shaman",
-          "oracle_id": "fb683e18-50b8-4821-9a1a-86c6dea63ac9"
-        }
-      ]
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
         "ability:activated",
@@ -3470,7 +3344,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
       "semantic_fragments": [
@@ -3498,42 +3372,7 @@
       ]
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "EffectSpec::CreateToken",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Inkshield",
-          "oracle_id": "da93264e-4e04-401a-9809-e4e1056cf604"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Inkshield",
-          "oracle_id": "da93264e-4e04-401a-9809-e4e1056cf604"
-        }
-      ]
-    },
-    {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
       "semantic_fragments": [
@@ -3566,7 +3405,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::destroy at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -3599,7 +3438,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::fighteach at abilities[{number}].body.instructions[{number}].operation [engine:no fight of many pairs at one time]",
       "semantic_fragments": [
@@ -3627,7 +3466,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -3655,7 +3494,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:this cost part paid as an ability resolves]",
       "semantic_fragments": [
@@ -3683,7 +3522,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
       "semantic_fragments": [
@@ -3711,7 +3550,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a sacrifice by this payer as a payment]",
       "semantic_fragments": [
@@ -3744,7 +3583,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3777,7 +3616,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -3805,7 +3644,7 @@
       ]
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
       "semantic_fragments": [
@@ -3833,7 +3672,7 @@
       ]
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].event.event [engine:turn count of the player who acts at observation]",
       "semantic_fragments": [
@@ -3861,7 +3700,7 @@
       ]
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -3889,7 +3728,7 @@
       ]
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body [engine:manifest dread within a sequence]",
       "semantic_fragments": [
@@ -3917,7 +3756,7 @@
       ]
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -3945,63 +3784,7 @@
       ]
     },
     {
-      "rank": 36,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::cantgainability at abilities[{number}].changes[{number}].rule [engine:prohibition on gaining a keyword]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Archetype of Imagination",
-          "oracle_id": "a5458de0-0f61-49a3-a013-d90f92559809"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Archetype of Imagination",
-          "oracle_id": "a5458de0-0f61-49a3-a013-d90f92559809"
-        }
-      ]
-    },
-    {
-      "rank": 37,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:prohibition on removing counters]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Fear of Sleep Paralysis",
-          "oracle_id": "a3a1f149-febe-4ff6-9e34-8b82ef21c2ee"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fear of Sleep Paralysis",
-          "oracle_id": "a3a1f149-febe-4ff6-9e34-8b82ef21c2ee"
-        }
-      ]
-    },
-    {
-      "rank": 38,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
       "semantic_fragments": [
@@ -4029,7 +3812,7 @@
       ]
     },
     {
-      "rank": 39,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternateduring at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
       "semantic_fragments": [
@@ -4057,7 +3840,7 @@
       ]
     },
     {
-      "rank": 40,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4084,7 +3867,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -4107,7 +3890,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -4130,7 +3913,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -4158,7 +3941,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whileanyexiled at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an exiled card]",
       "semantic_fragments": [
@@ -4186,7 +3969,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].ability.event.events[{number}] [engine:land that a play observation does not name]",
       "semantic_fragments": [
@@ -4209,30 +3992,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Worldspine Wurm",
-          "oracle_id": "254f87cc-e0c2-484d-b5e8-1ea8c366990c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 47,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -4255,7 +4015,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this operation over several players]",
       "semantic_fragments": [
@@ -4278,7 +4038,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
       "semantic_fragments": [
@@ -4301,30 +4061,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:decision inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Braids, Arisen Nightmare",
-          "oracle_id": "e0445c80-fa53-4c3e-881e-940e9fce7f57"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 51,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -4347,7 +4084,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
@@ -4370,7 +4107,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -4393,7 +4130,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -4416,30 +4153,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curator Beastie",
-          "oracle_id": "6cf8a502-6620-460f-8fab-b4ede28beb11"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 56,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -4462,9 +4176,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.source [engine:the object of this event in this frame]",
+      "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4478,37 +4192,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Barbflare Gremlin",
-          "oracle_id": "bd7accec-ca8a-49c7-9ae4-fe97d99b4a34"
+          "name": "Braids, Arisen Nightmare",
+          "oracle_id": "e0445c80-fa53-4c3e-881e-940e9fce7f57"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 58,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Worldspine Wurm",
-          "oracle_id": "254f87cc-e0c2-484d-b5e8-1ea8c366990c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 59,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation [engine:no operand for the battlefield permanents of this instruction]",
       "semantic_fragments": [
@@ -4534,7 +4225,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -4557,7 +4248,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:parity choice during a resolution]",
       "semantic_fragments": [
@@ -4583,7 +4274,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -4609,7 +4300,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
       "semantic_fragments": [
@@ -4632,7 +4323,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -4655,7 +4346,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.othersthan [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4681,7 +4372,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -4707,7 +4398,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -4730,7 +4421,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -4753,34 +4444,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curator Beastie",
-          "oracle_id": "6cf8a502-6620-460f-8fab-b4ede28beb11"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 70,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -4803,7 +4467,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4842,7 +4506,6 @@
         "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reduces]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "eventspec::player at abilities[{number}].ability.event.events[{number}] [engine:land that a play observation does not name]",
-        "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
         "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
         "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
@@ -4850,21 +4513,17 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this operation over several players]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:decision inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
         "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
-        "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].operation.cost [engine:comparison with an object of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.first [engine:the object of this event at its observer]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.source [engine:the object of this event in this frame]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
+        "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a filtered set]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
@@ -4883,17 +4542,15 @@
         "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
         "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
-        "rulechange::cantgainability at abilities[{number}].changes[{number}].rule [engine:prohibition on gaining a keyword]",
-        "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:prohibition on removing counters]",
         "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
         "spellcostmodifier::alternateduring at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 46,
-      "complete_unlock_count": 40,
-      "score": 44655,
+      "blocked_count": 41,
+      "complete_unlock_count": 36,
+      "score": 40148,
       "blocked_cards": [
         {
           "name": "Aminatou's Augury",
@@ -4913,11 +4570,6 @@
         {
           "name": "Arcane Denial",
           "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Archetype of Imagination",
-          "oracle_id": "a5458de0-0f61-49a3-a013-d90f92559809",
           "remaining_blocker_count": 0
         },
         {
@@ -4976,11 +4628,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Curator Beastie",
-          "oracle_id": "6cf8a502-6620-460f-8fab-b4ede28beb11",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Deathmist Raptor",
           "oracle_id": "a7d4f5aa-26d4-4363-aa5a-a26d6f791b82",
           "remaining_blocker_count": 0
@@ -5003,11 +4650,6 @@
         {
           "name": "Ezuri's Predation",
           "oracle_id": "d0dd425b-fdba-41b4-b9e6-f5161610bd7e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Fear of Sleep Paralysis",
-          "oracle_id": "a3a1f149-febe-4ff6-9e34-8b82ef21c2ee",
           "remaining_blocker_count": 0
         },
         {
@@ -5076,11 +4718,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Temur War Shaman",
-          "oracle_id": "fb683e18-50b8-4821-9a1a-86c6dea63ac9",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "They Came from the Pipes",
           "oracle_id": "1b8870fd-2d8a-42af-8173-b747d8d4c04f",
           "remaining_blocker_count": 0
@@ -5103,11 +4740,6 @@
         {
           "name": "Winter, Cynical Opportunist",
           "oracle_id": "e70a01dd-4dbe-4811-ac93-1c6d0142e06e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Worldspine Wurm",
-          "oracle_id": "254f87cc-e0c2-484d-b5e8-1ea8c366990c",
           "remaining_blocker_count": 0
         },
         {
@@ -5142,10 +4774,6 @@
         {
           "name": "Arcane Denial",
           "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
-        },
-        {
-          "name": "Archetype of Imagination",
-          "oracle_id": "a5458de0-0f61-49a3-a013-d90f92559809"
         },
         {
           "name": "Arixmethes, Slumbering Isle",
@@ -5208,10 +4836,6 @@
           "oracle_id": "d0dd425b-fdba-41b4-b9e6-f5161610bd7e"
         },
         {
-          "name": "Fear of Sleep Paralysis",
-          "oracle_id": "a3a1f149-febe-4ff6-9e34-8b82ef21c2ee"
-        },
-        {
           "name": "Giggling Skitterspike",
           "oracle_id": "ca02cb31-9850-48bf-bc8d-ed86a4d4d4f7"
         },
@@ -5256,10 +4880,6 @@
           "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1"
         },
         {
-          "name": "Temur War Shaman",
-          "oracle_id": "fb683e18-50b8-4821-9a1a-86c6dea63ac9"
-        },
-        {
           "name": "They Came from the Pipes",
           "oracle_id": "1b8870fd-2d8a-42af-8173-b747d8d4c04f"
         },
@@ -5274,10 +4894,6 @@
         {
           "name": "Winter, Cynical Opportunist",
           "oracle_id": "e70a01dd-4dbe-4811-ac93-1c6d0142e06e"
-        },
-        {
-          "name": "Worldspine Wurm",
-          "oracle_id": "254f87cc-e0c2-484d-b5e8-1ea8c366990c"
         },
         {
           "name": "Yedora, Grave Gardener",
@@ -5429,39 +5045,6 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "EffectSpec::CreateToken",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Inkshield",
-          "oracle_id": "da93264e-4e04-401a-9809-e4e1056cf604",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Inkshield",
-          "oracle_id": "da93264e-4e04-401a-9809-e4e1056cf604"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -5490,7 +5073,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:destroy"
@@ -5521,7 +5104,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:sacrifice"
@@ -5552,7 +5135,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -5571,32 +5154,6 @@
         {
           "name": "Rendmaw, Creaking Nest",
           "oracle_id": "2207fb3f-45a1-401b-99e9-f75723495c3f",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Curator Beastie",
-          "oracle_id": "6cf8a502-6620-460f-8fab-b4ede28beb11",
           "remaining_blocker_count": 1
         }
       ],

@@ -16,17 +16,8 @@
       "name": "Blue, Loyal Raptor",
       "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].then[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
@@ -517,6 +508,38 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change or token creation proposals",
       "semantic_fragments": [
         "ability:activated",
@@ -548,7 +571,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -571,7 +594,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "copyexception at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:two copy exceptions that change one value]",
       "semantic_fragments": [
@@ -594,7 +617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:test of one object against an exile record]",
       "semantic_fragments": [
@@ -619,29 +642,6 @@
         {
           "name": "Dino DNA",
           "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].then[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blue, Loyal Raptor",
-          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
         }
       ],
       "unlocked_cards": []
@@ -721,33 +721,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blue, Loyal Raptor",
-          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
         "ability:activated"
@@ -781,21 +754,15 @@
         "expr::earlier at abilities[{number}].body.instructions[{number}].condition.left [engine:measure of objects that an earlier instruction or cost acted on]",
         "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed discover limit]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-        "objectfilter::sameobject at abilities[{number}].then[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
+      "blocked_count": 5,
       "complete_unlock_count": 4,
-      "score": 4608,
+      "score": 4507,
       "blocked_cards": [
-        {
-          "name": "Blue, Loyal Raptor",
-          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Dino DNA",
           "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
@@ -942,6 +909,37 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
+        "proposal:tap-state"
+      ],
+      "ability_clauses": [
+        "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
         "scope:object-set"
       ],
       "ability_clauses": [
@@ -967,7 +965,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -989,32 +987,6 @@
           "name": "Dino DNA",
           "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Blue, Loyal Raptor",
-          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

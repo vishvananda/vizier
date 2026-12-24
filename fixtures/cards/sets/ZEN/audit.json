@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 214,
-    "unsupported": 20
+    "parsed": 217,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -36,19 +36,9 @@
     {
       "name": "Archive Trap",
       "oracle_id": "d412b175-2365-4b2c-a8f5-3e4e9d06280d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].condition.condition.left [engine:record of this event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Archmage Ascension",
@@ -263,19 +253,9 @@
     {
       "name": "Chandra Ablaze",
       "oracle_id": "3fae28e6-2ffc-460e-9dd3-e321e8a53ba9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cliff Threader",
@@ -382,21 +362,16 @@
       "name": "Elemental Appeal",
       "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of created tokens in a mode or before a later instruction]",
+          "ability_clause": "ability::costbranch at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "proposal:create-token"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -1752,19 +1727,9 @@
     {
       "name": "Valakut, the Molten Pinnacle",
       "oracle_id": "1bc44216-4e06-4f66-89b7-5c327004604e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}].not [engine:the event's object as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vampire Hexmage",
@@ -1938,6 +1903,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::costbranch at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Elemental Appeal",
+          "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Elemental Appeal",
+          "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
         "ability:activated"
@@ -1960,34 +1953,6 @@
         {
           "name": "Lullmage Mentor",
           "oracle_id": "752566b4-d3f5-4f10-b6f5-7185809f7a9d"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].condition.condition.left [engine:record of this event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Archive Trap",
-          "oracle_id": "d412b175-2365-4b2c-a8f5-3e4e9d06280d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Archive Trap",
-          "oracle_id": "d412b175-2365-4b2c-a8f5-3e4e9d06280d"
         }
       ]
     },
@@ -2027,34 +1992,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Chandra Ablaze",
-          "oracle_id": "3fae28e6-2ffc-460e-9dd3-e321e8a53ba9"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Chandra Ablaze",
-          "oracle_id": "3fae28e6-2ffc-460e-9dd3-e321e8a53ba9"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
         "ability:activated"
@@ -2081,7 +2018,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -2109,35 +2046,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}].not [engine:the event's object as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Valakut, the Molten Pinnacle",
-          "oracle_id": "1bc44216-4e06-4f66-89b7-5c327004604e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Valakut, the Molten Pinnacle",
-          "oracle_id": "1bc44216-4e06-4f66-89b7-5c327004604e"
-        }
-      ]
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -2165,7 +2074,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
       "semantic_fragments": [
@@ -2196,7 +2105,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -2227,40 +2136,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of created tokens in a mode or before a later instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Elemental Appeal",
-          "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Elemental Appeal",
-          "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2288,7 +2164,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
       "semantic_fragments": [
@@ -2316,7 +2192,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]",
       "semantic_fragments": [
@@ -2344,7 +2220,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
@@ -2375,7 +2251,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2403,7 +2279,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].then[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -2436,7 +2312,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].event [engine:state condition at a look-back, cast or tap event]",
       "semantic_fragments": [
@@ -2464,7 +2340,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2487,7 +2363,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2517,15 +2393,13 @@
         "ability:activated"
       ],
       "ability_clauses": [
+        "ability::costbranch at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
-        "expr::eventhistory at abilities[{number}].condition.condition.left [engine:record of this event]",
         "expr::eventhistory at abilities[{number}].condition.left [engine:record of this event]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
         "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
-        "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}].not [engine:the event's object as an operand of this test]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
         "operation::towardplayer at abilities[{number}].body.instructions[{number}].operation [engine:control of a player during their turn]",
         "powertoughness at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
@@ -2534,15 +2408,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 14,
-      "complete_unlock_count": 13,
-      "score": 14414,
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12212,
       "blocked_cards": [
-        {
-          "name": "Archive Trap",
-          "oracle_id": "d412b175-2365-4b2c-a8f5-3e4e9d06280d",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Blazing Torch",
           "oracle_id": "cd3d1e5d-db12-4878-92a2-23eb8d23eaf3",
@@ -2554,13 +2423,13 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Chandra Ablaze",
-          "oracle_id": "3fae28e6-2ffc-460e-9dd3-e321e8a53ba9",
+          "name": "Cobra Trap",
+          "oracle_id": "f3953f48-01c0-4647-9e4a-d70708d01e33",
           "remaining_blocker_count": 0
         },
         {
-          "name": "Cobra Trap",
-          "oracle_id": "f3953f48-01c0-4647-9e4a-d70708d01e33",
+          "name": "Elemental Appeal",
+          "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f",
           "remaining_blocker_count": 0
         },
         {
@@ -2602,18 +2471,9 @@
           "name": "Trailblazer's Boots",
           "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Valakut, the Molten Pinnacle",
-          "oracle_id": "1bc44216-4e06-4f66-89b7-5c327004604e",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Archive Trap",
-          "oracle_id": "d412b175-2365-4b2c-a8f5-3e4e9d06280d"
-        },
         {
           "name": "Blazing Torch",
           "oracle_id": "cd3d1e5d-db12-4878-92a2-23eb8d23eaf3"
@@ -2623,12 +2483,12 @@
           "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550"
         },
         {
-          "name": "Chandra Ablaze",
-          "oracle_id": "3fae28e6-2ffc-460e-9dd3-e321e8a53ba9"
-        },
-        {
           "name": "Cobra Trap",
           "oracle_id": "f3953f48-01c0-4647-9e4a-d70708d01e33"
+        },
+        {
+          "name": "Elemental Appeal",
+          "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f"
         },
         {
           "name": "Kabira Evangel",
@@ -2657,10 +2517,6 @@
         {
           "name": "Trailblazer's Boots",
           "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210"
-        },
-        {
-          "name": "Valakut, the Molten Pinnacle",
-          "oracle_id": "1bc44216-4e06-4f66-89b7-5c327004604e"
         }
       ]
     },
@@ -2708,37 +2564,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of created tokens in a mode or before a later instruction]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Elemental Appeal",
-          "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Elemental Appeal",
-          "oracle_id": "3bcfc82c-3523-40e3-b236-78ece8a8d69f"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -2767,7 +2592,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -2798,7 +2623,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -2828,7 +2653,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"

@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 225,
-    "unsupported": 9
+    "parsed": 226,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -1274,28 +1274,9 @@
     {
       "name": "Serra Avatar",
       "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Serra Avenger",
@@ -1329,25 +1310,16 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2002,7 +1974,7 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
+      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2016,37 +1988,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
+          "name": "Shimian Specter",
+          "oracle_id": "f20f0bf4-c74b-4df7-a849-270c35f5d99e"
         }
       ],
       "unlocked_cards": []
     },
     {
       "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2067,52 +2016,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shimian Specter",
-          "oracle_id": "f20f0bf4-c74b-4df7-a849-270c35f5d99e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Shimian Specter",
-          "oracle_id": "f20f0bf4-c74b-4df7-a849-270c35f5d99e"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2124,28 +2027,20 @@
       "ability_clauses": [
         "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability]",
         "count::exactly at abilities[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
-        "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
         "expr::playernumber at abilities[{number}].condition.anyof.left [engine:turns that a player began]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
+        "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
         "zonescope::players at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}].zone.scope [engine:every player's hidden cards in one selection]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6609,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5506,
       "blocked_cards": [
         {
           "name": "Liliana of the Dark Realms",
           "oracle_id": "92301066-8904-41bc-84bd-4aa286cbab9c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed",
           "remaining_blocker_count": 0
         },
         {
@@ -2173,10 +2068,6 @@
         {
           "name": "Liliana of the Dark Realms",
           "oracle_id": "92301066-8904-41bc-84bd-4aa286cbab9c"
-        },
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
         },
         {
           "name": "Serra Avenger",

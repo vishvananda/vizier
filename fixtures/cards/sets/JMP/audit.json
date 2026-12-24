@@ -8,8 +8,8 @@
   },
   "card_count": 460,
   "status_counts": {
-    "parsed": 443,
-    "unsupported": 17
+    "parsed": 446,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -1497,19 +1497,9 @@
     {
       "name": "Inferno Hellion",
       "oracle_id": "68c88a4c-8c2b-4e6f-b835-7e269eb073c8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:combat history]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Initiate's Companion",
@@ -1650,34 +1640,9 @@
     {
       "name": "Kira, Great Glass-Spinner",
       "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event [engine:one count of targeting events over this description]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventstackobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Kitesail Corsair",
@@ -2219,32 +2184,9 @@
     {
       "name": "Oona's Blackguard",
       "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Oracle of Mul Daya",
@@ -3659,34 +3601,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:combat history]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Inferno Hellion",
-          "oracle_id": "68c88a4c-8c2b-4e6f-b835-7e269eb073c8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Inferno Hellion",
-          "oracle_id": "68c88a4c-8c2b-4e6f-b835-7e269eb073c8"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
         "ability:activated"
@@ -3713,7 +3627,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -3741,7 +3655,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].ability [engine:no replacement of milling]",
       "semantic_fragments": [
@@ -3769,7 +3683,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
       "semantic_fragments": [
@@ -3792,7 +3706,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "attackdefenders::players at abilities[{number}].event [engine:counted group of attackers toward described defenders]",
       "semantic_fragments": [
@@ -3815,33 +3729,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event [engine:one count of targeting events over this description]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kira, Great Glass-Spinner",
-          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3864,7 +3752,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter.anyof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3887,56 +3775,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventstackobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kira, Great Glass-Spinner",
-          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -3962,7 +3801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3988,7 +3827,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -4011,7 +3850,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4034,7 +3873,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
       "semantic_fragments": [
@@ -4057,7 +3896,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -4080,7 +3919,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -4103,7 +3942,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -4126,34 +3965,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -4196,8 +4008,6 @@
         "expr::eventhistory at abilities[{number}].ability.intervening_if.condition.left [engine:history total inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.filter.anyof[{number}] [engine:candidate condition other than an event of this turn]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-        "objectfilter::state at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:combat history]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
@@ -4210,9 +4020,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 12,
-      "score": 13419,
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12217,
       "blocked_cards": [
         {
           "name": "Angelic Arbiter",
@@ -4240,11 +4050,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Inferno Hellion",
-          "oracle_id": "68c88a4c-8c2b-4e6f-b835-7e269eb073c8",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Inniaz, the Gale Force",
           "oracle_id": "b06ebf74-4042-4c8f-a70b-98ba9e74e6ed",
           "remaining_blocker_count": 0
@@ -4258,11 +4063,6 @@
           "name": "Neyith of the Dire Hunt",
           "oracle_id": "aba04455-c13f-48f7-9674-56803b39a42b",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Ormos, Archive Keeper",
@@ -4303,10 +4103,6 @@
           "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857"
         },
         {
-          "name": "Inferno Hellion",
-          "oracle_id": "68c88a4c-8c2b-4e6f-b835-7e269eb073c8"
-        },
-        {
           "name": "Inniaz, the Gale Force",
           "oracle_id": "b06ebf74-4042-4c8f-a70b-98ba9e74e6ed"
         },
@@ -4340,49 +4136,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event [engine:one count of targeting events over this description]",
-        "objectref::eventstackobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 1,
-      "score": 1304,
-      "blocked_cards": [
-        {
-          "name": "Hunter's Insight",
-          "oracle_id": "cf8a0782-f545-445e-abac-d9063dad696b",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Kira, Great Glass-Spinner",
-          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mausoleum Turnkey",
-          "oracle_id": "d4a61685-7149-4d14-bc17-85b060945687",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kira, Great Glass-Spinner",
-          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:draw"
       ],
       "ability_clauses": [
@@ -4411,6 +4164,37 @@
       ]
     },
     {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 202,
+      "blocked_cards": [
+        {
+          "name": "Hunter's Insight",
+          "oracle_id": "cf8a0782-f545-445e-abac-d9063dad696b",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Mausoleum Turnkey",
+          "oracle_id": "d4a61685-7149-4d14-bc17-85b060945687",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
@@ -4432,32 +4216,6 @@
         {
           "name": "Mausoleum Turnkey",
           "oracle_id": "d4a61685-7149-4d14-bc17-85b060945687",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
           "remaining_blocker_count": 1
         }
       ],

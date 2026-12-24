@@ -8,8 +8,8 @@
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 239,
-    "unsupported": 48
+    "parsed": 244,
+    "unsupported": 43
   },
   "cards": [
     {
@@ -196,37 +196,9 @@
     {
       "name": "Biting-Palm Ninja",
       "oracle_id": "5c22447b-7a7f-4a27-8d3b-1bb664ea94c3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blade of the Oni",
@@ -476,34 +448,9 @@
     {
       "name": "Dokuchi Silencer",
       "oracle_id": "d377b28f-c887-4937-9f14-74484b612551",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Dragonfly Suit",
@@ -574,28 +521,9 @@
     {
       "name": "Enormous Energy Blade",
       "oracle_id": "7818e900-2f4e-4710-87a4-5a9ac170a677",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the second object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Enthusiastic Mechanaut",
@@ -1243,34 +1171,9 @@
     {
       "name": "Kappa Tech-Wrecker",
       "oracle_id": "2bc92c16-cd1e-4c32-9102-4593d77a9a9f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Kindled Fury",
@@ -1296,51 +1199,9 @@
     {
       "name": "Kotose, the Silent Spider",
       "oracle_id": "bfef4daa-b950-46ce-8c08-11f9983741cf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kumano Faces Kakkazan // Etching of Kumano",
@@ -1443,15 +1304,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1642,27 +1494,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
+          "ability_clause": "subtype::vehicle at abilities[{number}].body.instructions[{number}].operation.exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
           "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -3785,29 +3622,6 @@
     {
       "rank": 33,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Enormous Energy Blade",
-          "oracle_id": "7818e900-2f4e-4710-87a4-5a9ac170a677"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
         "ability:activated",
@@ -3832,7 +3646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -3855,7 +3669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -3878,7 +3692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -3901,7 +3715,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "mode at abilities[{number}].ability.announcement.modes.options[{number}] [engine:a condition on one mode]",
       "semantic_fragments": [
@@ -3924,7 +3738,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -3950,7 +3764,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -3978,7 +3792,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -4001,7 +3815,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -4024,33 +3838,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mindlink Mech",
-          "oracle_id": "009a4073-5946-4131-928c-c5c373745344"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -4073,7 +3861,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -4096,7 +3884,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -4119,7 +3907,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -4142,7 +3930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -4165,30 +3953,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the second object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Enormous Energy Blade",
-          "oracle_id": "7818e900-2f4e-4710-87a4-5a9ac170a677"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 50,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -4211,59 +3976,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dokuchi Silencer",
-          "oracle_id": "d377b28f-c887-4937-9f14-74484b612551"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 52,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mindlink Mech",
-          "oracle_id": "009a4073-5946-4131-928c-c5c373745344"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 53,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4289,56 +4002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kappa Tech-Wrecker",
-          "oracle_id": "2bc92c16-cd1e-4c32-9102-4593d77a9a9f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 55,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Biting-Palm Ninja",
-          "oracle_id": "5c22447b-7a7f-4a27-8d3b-1bb664ea94c3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 56,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4361,7 +4025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4384,53 +4048,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kotose, the Silent Spider",
-          "oracle_id": "bfef4daa-b950-46ce-8c08-11f9983741cf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 59,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Biting-Palm Ninja",
-          "oracle_id": "5c22447b-7a7f-4a27-8d3b-1bb664ea94c3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 60,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -4453,7 +4071,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -4476,7 +4094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:condition on a private choice of cards]",
       "semantic_fragments": [
@@ -4502,9 +4120,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
+      "normalized_template": "subtype::vehicle at abilities[{number}].body.instructions[{number}].operation.exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4518,163 +4136,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Kotose, the Silent Spider",
-          "oracle_id": "bfef4daa-b950-46ce-8c08-11f9983741cf"
+          "name": "Mindlink Mech",
+          "oracle_id": "009a4073-5946-4131-928c-c5c373745344"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 64,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Light-Paws, Emperor's Voice",
-          "oracle_id": "1718a442-b878-4690-b608-a013de3d79fc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 65,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kotose, the Silent Spider",
-          "oracle_id": "bfef4daa-b950-46ce-8c08-11f9983741cf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 66,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dokuchi Silencer",
-          "oracle_id": "d377b28f-c887-4937-9f14-74484b612551"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 67,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kappa Tech-Wrecker",
-          "oracle_id": "2bc92c16-cd1e-4c32-9102-4593d77a9a9f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 68,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Biting-Palm Ninja",
-          "oracle_id": "5c22447b-7a7f-4a27-8d3b-1bb664ea94c3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 69,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kotose, the Silent Spider",
-          "oracle_id": "bfef4daa-b950-46ce-8c08-11f9983741cf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 70,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -4710,7 +4179,6 @@
         "costpart::move at abilities[{number}] [engine:a counted cost of this object pool]",
         "distinctproperty::manavalues at abilities[{number}].body.instructions[{number}].operation.castspell [engine:shared number]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:turn history of object events]",
-        "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
@@ -4727,37 +4195,30 @@
         "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
-        "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the second object of this event at its observer]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::transition at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
         "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
         "oracle face assembly refused: grantedtext",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
         "playerset::opponentsof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
         "program at abilities[{number}] [engine:the permanent of the event beside the other inputs of a program]",
         "program at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:the permanent of the event beside the other inputs of a program]",
         "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
+        "subtype::vehicle at abilities[{number}].body.instructions[{number}].operation.exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
         "zonescope::players at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 38,
-      "complete_unlock_count": 30,
-      "score": 33848,
+      "blocked_count": 35,
+      "complete_unlock_count": 29,
+      "score": 32540,
       "blocked_cards": [
         {
           "name": "Ancestral Katana",
@@ -4768,11 +4229,6 @@
           "name": "Ao, the Dawn Sky",
           "oracle_id": "697ac261-263b-4879-bf45-6d10d23312ae",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Biting-Palm Ninja",
-          "oracle_id": "5c22447b-7a7f-4a27-8d3b-1bb664ea94c3",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Cloudsteel Kirin",
@@ -4787,11 +4243,6 @@
         {
           "name": "Eater of Virtue",
           "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Enormous Energy Blade",
-          "oracle_id": "7818e900-2f4e-4710-87a4-5a9ac170a677",
           "remaining_blocker_count": 0
         },
         {
@@ -4850,11 +4301,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Kotose, the Silent Spider",
-          "oracle_id": "bfef4daa-b950-46ce-8c08-11f9983741cf",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Lethal Exploit",
           "oracle_id": "61dfb656-1cdd-4ab3-b533-93718cc66b15",
           "remaining_blocker_count": 0
@@ -4897,7 +4343,7 @@
         {
           "name": "Mindlink Mech",
           "oracle_id": "009a4073-5946-4131-928c-c5c373745344",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 0
         },
         {
           "name": "Mirror Box",
@@ -4956,10 +4402,6 @@
           "oracle_id": "13a9b9fd-20fa-4734-9d95-3ab41ab9c7a0"
         },
         {
-          "name": "Biting-Palm Ninja",
-          "oracle_id": "5c22447b-7a7f-4a27-8d3b-1bb664ea94c3"
-        },
-        {
           "name": "Cloudsteel Kirin",
           "oracle_id": "a34a71eb-26a4-4e37-8d3c-a0352bea491b"
         },
@@ -4970,10 +4412,6 @@
         {
           "name": "Eater of Virtue",
           "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80"
-        },
-        {
-          "name": "Enormous Energy Blade",
-          "oracle_id": "7818e900-2f4e-4710-87a4-5a9ac170a677"
         },
         {
           "name": "Hidetsugu Consumes All // Vessel of the All-Consuming",
@@ -5044,6 +4482,10 @@
           "oracle_id": "6e638332-fba1-4e91-9237-fdff23826640"
         },
         {
+          "name": "Mindlink Mech",
+          "oracle_id": "009a4073-5946-4131-928c-c5c373745344"
+        },
+        {
           "name": "Mirror Box",
           "oracle_id": "3bed1944-58dc-4679-9aee-7be4d94fb55c"
         },
@@ -5075,68 +4517,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
-        "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
-        "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 5,
-      "complete_unlock_count": 2,
-      "score": 2509,
-      "blocked_cards": [
-        {
-          "name": "Dokuchi Silencer",
-          "oracle_id": "d377b28f-c887-4937-9f14-74484b612551",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Flame Discharge",
-          "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Kappa Tech-Wrecker",
-          "oracle_id": "2bc92c16-cd1e-4c32-9102-4593d77a9a9f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mindlink Mech",
-          "oracle_id": "009a4073-5946-4131-928c-c5c373745344",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Scrap Welder",
-          "oracle_id": "4ebce651-ef95-4a96-b720-a23757d641c8",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dokuchi Silencer",
-          "oracle_id": "d377b28f-c887-4937-9f14-74484b612551"
-        },
-        {
-          "name": "Kappa Tech-Wrecker",
-          "oracle_id": "2bc92c16-cd1e-4c32-9102-4593d77a9a9f"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -5176,7 +4556,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -5217,7 +4597,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -5225,27 +4605,21 @@
       "ability_clauses": [
         "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
         "movementdestination::exile at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].operation.cards.one [engine:card that a move put into a hidden zone or exiled face down]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
+        "objectref::result at abilities[{number}].body.instructions[{number}].operation.cards.one [engine:card that a move put into a hidden zone or exiled face down]"
       ],
       "likely_primitives": [
         "ProposalKind::ZoneMove",
         "RegionKind::Exile"
       ],
       "provisional_route": "D",
-      "blocked_count": 4,
+      "blocked_count": 3,
       "complete_unlock_count": 1,
-      "score": 1404,
+      "score": 1303,
       "blocked_cards": [
         {
           "name": "Discover the Impossible",
           "oracle_id": "1c2a3f13-6bcb-42ad-98f6-642151ad54f1",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kotose, the Silent Spider",
-          "oracle_id": "bfef4daa-b950-46ce-8c08-11f9983741cf",
-          "remaining_blocker_count": 3
         },
         {
           "name": "Mechtitan Core",
@@ -5266,7 +4640,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:sacrifice"
@@ -5297,7 +4671,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"
@@ -5327,7 +4701,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "cost:phyrexian"
       ],
@@ -5355,6 +4729,38 @@
           "oracle_id": "021b4745-4a15-462c-a6b0-2dee1dc9d196"
         }
       ]
+    },
+    {
+      "rank": 8,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
+        "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 203,
+      "blocked_cards": [
+        {
+          "name": "Flame Discharge",
+          "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Scrap Welder",
+          "oracle_id": "4ebce651-ef95-4a96-b720-a23757d641c8",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": []
     },
     {
       "rank": 9,

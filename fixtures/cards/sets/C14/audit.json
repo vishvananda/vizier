@@ -8,8 +8,8 @@
   },
   "card_count": 322,
   "status_counts": {
-    "parsed": 289,
-    "unsupported": 33
+    "parsed": 292,
+    "unsupported": 30
   },
   "cards": [
     {
@@ -120,24 +120,9 @@
     {
       "name": "Assault Suit",
       "oracle_id": "c3b6e114-7bc8-4890-97d9-edbeea1f425f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:sacrifice prohibition]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Azure Mage",
@@ -1207,15 +1192,6 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
           "semantic_fragments": [
             "ability:activated"
@@ -2060,28 +2036,9 @@
     {
       "name": "Serra Avatar",
       "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shaper Parasite",
@@ -2674,24 +2631,9 @@
     {
       "name": "Wake the Dead",
       "oracle_id": "69bf79c3-87d1-4244-8d58-989307c91a12",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Warmonger Hellkite",
@@ -3217,39 +3159,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Wake the Dead",
-          "oracle_id": "69bf79c3-87d1-4244-8d58-989307c91a12"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wake the Dead",
-          "oracle_id": "69bf79c3-87d1-4244-8d58-989307c91a12"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
       "semantic_fragments": [
         "ability:activated"
@@ -3276,7 +3185,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3304,7 +3213,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::cantgainability at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on gaining a keyword]",
       "semantic_fragments": [
@@ -3332,40 +3241,7 @@
       ]
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:sacrifice prohibition]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Assault Suit",
-          "oracle_id": "c3b6e114-7bc8-4890-97d9-edbeea1f425f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Assault Suit",
-          "oracle_id": "c3b6e114-7bc8-4890-97d9-edbeea1f425f"
-        }
-      ]
-    },
-    {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
@@ -3399,7 +3275,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3426,7 +3302,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -3457,7 +3333,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -3483,7 +3359,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -3509,7 +3385,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "damagerecipients::objectsandplayers at abilities[{number}].recipients [engine:no damage rule for players other than you, your opponents or all]",
       "semantic_fragments": [
@@ -3537,7 +3413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
       "semantic_fragments": [
@@ -3560,7 +3436,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
       "semantic_fragments": [
@@ -3583,30 +3459,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -3629,7 +3482,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -3652,7 +3505,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -3680,7 +3533,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
       "semantic_fragments": [
@@ -3703,30 +3556,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Infinite Reflection",
-          "oracle_id": "5bbcfb73-cccc-47b0-81ae-17eb7c33ff5e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -3749,7 +3579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
       "semantic_fragments": [
@@ -3772,30 +3602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 35,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
       "semantic_fragments": [
@@ -3821,7 +3628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3847,7 +3654,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3873,7 +3680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3896,7 +3703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
       "semantic_fragments": [
@@ -3919,7 +3726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3945,7 +3752,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no single entry question for these values]",
       "semantic_fragments": [
@@ -3971,7 +3778,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3994,7 +3801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -4020,7 +3827,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].recipients.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -4043,7 +3850,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].sources.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -4066,7 +3873,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::othersthan at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
       "semantic_fragments": [
@@ -4089,7 +3896,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4112,7 +3919,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -4140,7 +3947,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a test of a target player that reads the announcing frame]",
       "semantic_fragments": [
@@ -4166,7 +3973,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -4189,7 +3996,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -4212,7 +4019,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -4250,7 +4057,6 @@
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger body]",
         "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
         "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-        "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
         "expr::aggregate at abilities[{number}].changes[{number}] [engine:two counts in one static change]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
@@ -4258,10 +4064,8 @@
         "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
-        "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::cast at abilities[{number}].event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness.objects [engine:action on move arrivals that no receipt holds]",
         "objectset::one at abilities[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -4280,9 +4084,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 23,
-      "complete_unlock_count": 18,
-      "score": 20332,
+      "blocked_count": 22,
+      "complete_unlock_count": 17,
+      "score": 19229,
       "blocked_cards": [
         {
           "name": "Arcane Lighthouse",
@@ -4365,11 +4169,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Shaper Parasite",
           "oracle_id": "0f5da28f-b97c-45d5-87d4-b8ba8638ca8f",
           "remaining_blocker_count": 1
@@ -4448,10 +4247,6 @@
         {
           "name": "Praetor's Counsel",
           "oracle_id": "83d8eda7-b8d2-479a-b1ec-de56833a3182"
-        },
-        {
-          "name": "Serra Avatar",
-          "oracle_id": "c363725f-15cf-4955-aaf1-536b1f8daaed"
         },
         {
           "name": "Steel Hellkite",
@@ -4544,47 +4339,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:sacrifice"
-      ],
-      "ability_clauses": [
-        "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]",
-        "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:sacrifice prohibition]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Assault Suit",
-          "oracle_id": "c3b6e114-7bc8-4890-97d9-edbeea1f425f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wake the Dead",
-          "oracle_id": "69bf79c3-87d1-4244-8d58-989307c91a12",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Assault Suit",
-          "oracle_id": "c3b6e114-7bc8-4890-97d9-edbeea1f425f"
-        },
-        {
-          "name": "Wake the Dead",
-          "oracle_id": "69bf79c3-87d1-4244-8d58-989307c91a12"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token",
         "action:damage"
       ],
@@ -4615,7 +4369,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state",
@@ -4648,7 +4402,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "scope:object-set"
@@ -4676,7 +4430,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -4713,7 +4467,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -4745,7 +4499,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
@@ -4770,13 +4524,13 @@
         {
           "name": "Infinite Reflection",
           "oracle_id": "5bbcfb73-cccc-47b0-81ae-17eb7c33ff5e",
-          "remaining_blocker_count": 3
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose",

@@ -891,34 +891,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].event.objects.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -1609,6 +1587,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Metallic Mimic",
+          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Metallic Mimic",
+          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
         "ability:activated"
@@ -1635,7 +1641,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
@@ -1663,7 +1669,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
@@ -1691,7 +1697,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.players [engine:second joint choice]",
       "semantic_fragments": [
@@ -1719,7 +1725,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -1749,7 +1755,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
       "semantic_fragments": [
@@ -1776,7 +1782,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -1802,7 +1808,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -1830,7 +1836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].announcement.targets[{number}].players.matching.left [engine:record of this event]",
       "semantic_fragments": [
@@ -1856,53 +1862,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].event.objects.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Metallic Mimic",
-          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Metallic Mimic",
-          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -1925,7 +1885,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].objects [engine:action on objects as they last existed]",
       "semantic_fragments": [
@@ -1948,7 +1908,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.affected [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -1974,7 +1934,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -1995,33 +1955,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Metallic Mimic",
-          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2032,9 +1965,8 @@
       ],
       "ability_clauses": [
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
-        "objectfilter::chosen at abilities[{number}].event.objects.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
+        "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
         "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation [engine:identity of the source in a predicate of this reader]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectset::movedby at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:share of one player in this action]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].objects [engine:action on objects as they last existed]",
         "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
@@ -2046,8 +1978,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 9,
-      "complete_unlock_count": 6,
-      "score": 6911,
+      "complete_unlock_count": 7,
+      "score": 7910,
       "blocked_cards": [
         {
           "name": "Ajani's Aid",
@@ -2082,7 +2014,7 @@
         {
           "name": "Metallic Mimic",
           "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Scrounging Bandar",
@@ -2115,6 +2047,10 @@
         {
           "name": "Indomitable Creativity",
           "oracle_id": "e2161ae2-e5d2-4a56-85d4-d2214c5b3e2e"
+        },
+        {
+          "name": "Metallic Mimic",
+          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
         },
         {
           "name": "Scrounging Bandar",
@@ -2192,32 +2128,6 @@
           "name": "Monstrous Onslaught",
           "oracle_id": "52be3da7-1e55-44c4-88bc-fb578a635ec0",
           "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Metallic Mimic",
-          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8",
-          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

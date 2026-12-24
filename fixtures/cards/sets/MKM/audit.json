@@ -8,8 +8,8 @@
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 231,
-    "unsupported": 48
+    "parsed": 235,
+    "unsupported": 44
   },
   "cards": [
     {
@@ -88,19 +88,9 @@
     {
       "name": "Airtight Alibi",
       "oracle_id": "cb666ea8-55e3-4e27-ae6d-806677dfc17a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:suspect prohibition]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Alley Assailant",
@@ -126,55 +116,9 @@
     {
       "name": "Anzrag's Rampage",
       "oracle_id": "ce690a21-8117-420e-be00-cd6d9923a812",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.count [engine:history read after an earlier instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Anzrag, the Quake-Mole",
@@ -407,19 +351,9 @@
     {
       "name": "Case File Auditor",
       "oracle_id": "8c612741-2b30-43b3-bd3f-7df19662d298",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event.events[{number}] [engine:observer of this player act]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Case of the Burning Masks",
@@ -788,6 +722,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.library_owner.ownerof [engine:object of an instruction that records no receipt]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.players.one.ownerof [engine:object of an instruction that records no receipt]",
           "semantic_fragments": [
             "ability:activated"
@@ -807,15 +750,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:search of another player's zones]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1396,7 +1330,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
+          "ability_clause": "program at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [binding:event player]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1524,15 +1458,6 @@
             "TargetSpec"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::anyof at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -2105,24 +2030,9 @@
     {
       "name": "Push // Pull",
       "oracle_id": "7e050495-bed7-43b9-abce-866c61beb1da",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Pyrotechnic Performer",
@@ -2475,15 +2385,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.attacker [engine:the object of this event at its observer]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2971,34 +2872,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:observer of this player act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Case File Auditor",
-          "oracle_id": "8c612741-2b30-43b3-bd3f-7df19662d298"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Case File Auditor",
-          "oracle_id": "8c612741-2b30-43b3-bd3f-7df19662d298"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].condition.left [engine:record of the cards exiled as evidence]",
       "semantic_fragments": [
         "ability:activated",
@@ -3030,7 +2903,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.condition.left [engine:damage history by source]",
       "semantic_fragments": [
@@ -3063,7 +2936,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:characteristic that a move does not record]",
       "semantic_fragments": [
@@ -3087,6 +2960,34 @@
         {
           "name": "Tunnel Tipster",
           "oracle_id": "8d0bf685-e521-4d72-acc6-86794f685ce2"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:candidate condition other than an event of this turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tolsimir, Midnight's Light",
+          "oracle_id": "0e9c7380-7584-43e6-8c31-5d1bb1685fe0"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tolsimir, Midnight's Light",
+          "oracle_id": "0e9c7380-7584-43e6-8c31-5d1bb1685fe0"
         }
       ]
     },
@@ -3493,39 +3394,6 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Push // Pull",
-          "oracle_id": "7e050495-bed7-43b9-abce-866c61beb1da"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Push // Pull",
-          "oracle_id": "7e050495-bed7-43b9-abce-866c61beb1da"
-        }
-      ]
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
         "ability:activated"
@@ -3552,7 +3420,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
       "semantic_fragments": [
@@ -3580,7 +3448,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::visibility at abilities[{number}].body.instructions[{number}].operation [engine:visibility of these objects]",
       "semantic_fragments": [
@@ -3608,7 +3476,7 @@
       ]
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:sacrifice outside a resolution]",
       "semantic_fragments": [
@@ -3641,7 +3509,7 @@
       ]
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3672,7 +3540,7 @@
       ]
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
       "semantic_fragments": [
@@ -3700,7 +3568,7 @@
       ]
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:result of an instruction beside an action that waits]",
       "semantic_fragments": [
@@ -3728,35 +3596,7 @@
       ]
     },
     {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:suspect prohibition]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Airtight Alibi",
-          "oracle_id": "cb666ea8-55e3-4e27-ae6d-806677dfc17a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Airtight Alibi",
-          "oracle_id": "cb666ea8-55e3-4e27-ae6d-806677dfc17a"
-        }
-      ]
-    },
-    {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change or token creation proposals",
       "semantic_fragments": [
@@ -3789,7 +3629,7 @@
       ]
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3819,7 +3659,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::scoped at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -3842,7 +3682,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
       "semantic_fragments": [
@@ -3865,7 +3705,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::perplayer at abilities[{number}].announcement.targets[{number}].count [engine:one target group for each player of a set]",
       "semantic_fragments": [
@@ -3893,7 +3733,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:at most x targets]",
       "semantic_fragments": [
@@ -3919,30 +3759,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::anyof at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kaya, Spirits' Justice",
-          "oracle_id": "0a094c5f-cefb-4ba1-90c8-dd78ae8efe95"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:evidence threshold chosen on resolution]",
       "semantic_fragments": [
@@ -3965,30 +3782,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.count [engine:history read after an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Anzrag's Rampage",
-          "oracle_id": "ce690a21-8117-420e-be00-cd6d9923a812"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 45,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:instruction after an uncommitted move]",
       "semantic_fragments": [
@@ -4011,7 +3805,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordaction::turnfaceup at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:turn face up of a permanent that is not a target of the ability]",
       "semantic_fragments": [
@@ -4037,7 +3831,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
       "semantic_fragments": [
@@ -4060,7 +3854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -4083,30 +3877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tolsimir, Midnight's Light",
-          "oracle_id": "0e9c7380-7584-43e6-8c31-5d1bb1685fe0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 50,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -4129,30 +3900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.attacker [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tolsimir, Midnight's Light",
-          "oracle_id": "0e9c7380-7584-43e6-8c31-5d1bb1685fe0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 52,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -4182,7 +3930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].condition [engine:event card outside an instruction that tests its moment]",
       "semantic_fragments": [
@@ -4205,9 +3953,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
+      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.library_owner.ownerof [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4221,37 +3969,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Anzrag's Rampage",
-          "oracle_id": "ce690a21-8117-420e-be00-cd6d9923a812"
+          "name": "Deadly Cover-Up",
+          "oracle_id": "04e2afbe-0c08-42bc-93e6-662066a958bf"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 55,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Anzrag's Rampage",
-          "oracle_id": "ce690a21-8117-420e-be00-cd6d9923a812"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 56,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.players.one.ownerof [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -4274,7 +3999,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -4297,7 +4022,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that one branch moved]",
       "semantic_fragments": [
@@ -4320,7 +4045,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
       "semantic_fragments": [
@@ -4343,30 +4068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Anzrag's Rampage",
-          "oracle_id": "ce690a21-8117-420e-be00-cd6d9923a812"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 61,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4389,7 +4091,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -4415,30 +4117,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Anzrag's Rampage",
-          "oracle_id": "ce690a21-8117-420e-be00-cd6d9923a812"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 64,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -4464,7 +4143,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:face-down entry of another player's card]",
       "semantic_fragments": [
@@ -4487,7 +4166,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -4510,53 +4189,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Deadly Cover-Up",
-          "oracle_id": "04e2afbe-0c08-42bc-93e6-662066a958bf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 68,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Incinerator of the Guilty",
-          "oracle_id": "9b7d037f-3269-4e3b-9744-a977acb69c67"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 69,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.scope [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -4579,7 +4212,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 70,
+      "rank": 59,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [binding:event player]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Incinerator of the Guilty",
+          "oracle_id": "9b7d037f-3269-4e3b-9744-a977acb69c67"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
@@ -4605,7 +4261,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -4642,11 +4298,8 @@
         "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of an earlier optional move]",
         "costpart::manareducedforeach at abilities[{number}].ability.cost.parts[{number}] [engine:a mana cost that payment reduces]",
         "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
-        "eventspec::anyof at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
         "eventspec::player at abilities[{number}].ability.event [engine:player event observer zone]",
-        "eventspec::player at abilities[{number}].event.events[{number}] [engine:observer of this player act]",
         "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:evidence threshold chosen on resolution]",
-        "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.count [engine:history read after an earlier instruction]",
         "expr::eventhistory at abilities[{number}].intervening_if.left [engine:characteristic that a move does not record]",
         "instruction::effect at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:instruction after an uncommitted move]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
@@ -4655,20 +4308,16 @@
         "objectfilter::state at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}] [engine:name or land type]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
         "objectref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.attacker [engine:the object of this event at its observer]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
         "objectref::query at abilities[{number}].body.instructions[{number}].condition [engine:event card outside an instruction that tests its moment]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
+        "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.library_owner.ownerof [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.players.one.ownerof [engine:object of an instruction that records no receipt]",
         "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that one branch moved]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
         "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount.objects [engine:move arrivals of an instruction that states no receipt]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:record of the objects that this instruction changed]",
         "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
@@ -4678,22 +4327,20 @@
         "operation::move at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this keyword action paid as an ability resolves]",
-        "operation::search at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:search of another player's zones]",
         "oracle face assembly refused: declaration",
-        "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
         "playerrule::visibility at abilities[{number}].body.instructions[{number}].operation [engine:visibility of these objects]",
         "playerset::opponentsof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.scope [engine:several players for this instruction]",
         "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
         "program at abilities[{number}].ability [engine:result of an instruction beside an action that waits]",
-        "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:suspect prohibition]",
+        "program at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [binding:event player]",
         "zonescope::players at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 36,
-      "complete_unlock_count": 33,
-      "score": 36653,
+      "blocked_count": 33,
+      "complete_unlock_count": 30,
+      "score": 33344,
       "blocked_cards": [
         {
           "name": "A Killer Among Us",
@@ -4701,23 +4348,8 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Airtight Alibi",
-          "oracle_id": "cb666ea8-55e3-4e27-ae6d-806677dfc17a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Anzrag's Rampage",
-          "oracle_id": "ce690a21-8117-420e-be00-cd6d9923a812",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Break Out",
           "oracle_id": "99eaac39-28d4-4af7-984b-f75fd37902ed",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Case File Auditor",
-          "oracle_id": "8c612741-2b30-43b3-bd3f-7df19662d298",
           "remaining_blocker_count": 0
         },
         {
@@ -4878,20 +4510,8 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Airtight Alibi",
-          "oracle_id": "cb666ea8-55e3-4e27-ae6d-806677dfc17a"
-        },
-        {
-          "name": "Anzrag's Rampage",
-          "oracle_id": "ce690a21-8117-420e-be00-cd6d9923a812"
-        },
-        {
           "name": "Break Out",
           "oracle_id": "99eaac39-28d4-4af7-984b-f75fd37902ed"
-        },
-        {
-          "name": "Case File Auditor",
-          "oracle_id": "8c612741-2b30-43b3-bd3f-7df19662d298"
         },
         {
           "name": "Case of the Pilfered Proof",
@@ -5052,7 +4672,7 @@
         {
           "name": "Kaya, Spirits' Justice",
           "oracle_id": "0a094c5f-cefb-4ba1-90c8-dd78ae8efe95",
-          "remaining_blocker_count": 4
+          "remaining_blocker_count": 3
         },
         {
           "name": "Officious Interrogation",
@@ -5186,7 +4806,6 @@
         "action:sacrifice"
       ],
       "ability_clauses": [
-        "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]",
         "playerset::opponentsof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:sacrifice outside a resolution]"
       ],
       "likely_primitives": [
@@ -5194,18 +4813,13 @@
         "ProposalKind::ZoneMove"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Pick Your Poison",
           "oracle_id": "9af4a832-d634-47aa-91ed-79d44fe08864",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Push // Pull",
-          "oracle_id": "7e050495-bed7-43b9-abce-866c61beb1da",
           "remaining_blocker_count": 0
         }
       ],
@@ -5213,10 +4827,6 @@
         {
           "name": "Pick Your Poison",
           "oracle_id": "9af4a832-d634-47aa-91ed-79d44fe08864"
-        },
-        {
-          "name": "Push // Pull",
-          "oracle_id": "7e050495-bed7-43b9-abce-866c61beb1da"
         }
       ]
     },
@@ -5295,7 +4905,7 @@
         {
           "name": "Kaya, Spirits' Justice",
           "oracle_id": "0a094c5f-cefb-4ba1-90c8-dd78ae8efe95",
-          "remaining_blocker_count": 4
+          "remaining_blocker_count": 3
         }
       ],
       "unlocked_cards": []

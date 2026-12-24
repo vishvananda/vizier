@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 254,
-    "unsupported": 18
+    "parsed": 257,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -520,6 +520,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.filter [engine:card name chosen for a filter]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
           "semantic_fragments": [
             "ability:activated"
@@ -538,15 +547,6 @@
             "Operation::Choose"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -859,34 +859,9 @@
     {
       "name": "Glyph Keeper",
       "oracle_id": "d22b7d4a-0ac7-4221-80fd-a47edad03b84",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachturn at abilities[{number}].event [engine:one count of targeting events over this description]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Graceful Cat",
@@ -1907,34 +1882,9 @@
     {
       "name": "Time to Reflect",
       "oracle_id": "7ce28a3c-5f93-4434-918e-1e74f9fc71d8",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].anyof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Tormenting Voice",
@@ -2030,19 +1980,9 @@
     {
       "name": "Vizier of Deferment",
       "oracle_id": "008d5896-6fc9-4aaa-8c6f-a44c2feb98bb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter.anyof[{number}] [engine:combat history]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vizier of Many Faces",
@@ -2444,34 +2384,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter.anyof[{number}] [engine:combat history]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vizier of Deferment",
-          "oracle_id": "008d5896-6fc9-4aaa-8c6f-a44c2feb98bb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vizier of Deferment",
-          "oracle_id": "008d5896-6fc9-4aaa-8c6f-a44c2feb98bb"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:card name chosen for an instruction after its choice]",
       "semantic_fragments": [
         "ability:activated",
@@ -2501,7 +2413,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: attribution",
       "semantic_fragments": [
@@ -2529,7 +2441,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
@@ -2557,7 +2469,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of a library search]",
       "semantic_fragments": [
@@ -2585,33 +2497,7 @@
       ]
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:one count of targeting events over this description]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Glyph Keeper",
-          "oracle_id": "d22b7d4a-0ac7-4221-80fd-a47edad03b84"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
       "semantic_fragments": [
@@ -2634,17 +2520,14 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].anyof[{number}] [engine:record of a pair of objects this turn]",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.filter [engine:card name chosen for a filter]",
       "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
+        "ability:activated"
       ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
+      "likely_primitives": [],
+      "provisional_route": "B",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -2653,66 +2536,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Time to Reflect",
-          "oracle_id": "7ce28a3c-5f93-4434-918e-1e74f9fc71d8"
+          "name": "Dispossess",
+          "oracle_id": "9c2bbab4-97a9-4aad-96ea-31d7ef9e28fe"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Glyph Keeper",
-          "oracle_id": "d22b7d4a-0ac7-4221-80fd-a47edad03b84"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Time to Reflect",
-          "oracle_id": "7ce28a3c-5f93-4434-918e-1e74f9fc71d8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2735,7 +2566,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2758,7 +2589,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2769,29 +2600,6 @@
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dispossess",
-          "oracle_id": "9c2bbab4-97a9-4aad-96ea-31d7ef9e28fe"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -2819,21 +2627,20 @@
         "expr::announcedx at [engine:starting loyalty that the cast announces]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
         "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
+        "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.filter [engine:card name chosen for a filter]",
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
         "objectfilter::inzone at abilities[{number}].changes[{number}].abilities.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
-        "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter.anyof[{number}] [engine:combat history]",
         "objectset::one at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
         "oracle face assembly refused: attribution",
         "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of a library search]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12214,
+      "blocked_count": 11,
+      "complete_unlock_count": 10,
+      "score": 11113,
       "blocked_cards": [
         {
           "name": "Approach of the Second Sun",
@@ -2886,11 +2693,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Vizier of Deferment",
-          "oracle_id": "008d5896-6fc9-4aaa-8c6f-a44c2feb98bb",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Vizier of Remedies",
           "oracle_id": "79770e65-740a-44c7-bea2-a24e6a722c22",
           "remaining_blocker_count": 0
@@ -2934,10 +2736,6 @@
           "oracle_id": "fdb96b5c-ecac-4db3-8b9a-24f824149f91"
         },
         {
-          "name": "Vizier of Deferment",
-          "oracle_id": "008d5896-6fc9-4aaa-8c6f-a44c2feb98bb"
-        },
-        {
           "name": "Vizier of Remedies",
           "oracle_id": "79770e65-740a-44c7-bea2-a24e6a722c22"
         }
@@ -2945,48 +2743,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "eventspec::firsteachturn at abilities[{number}].event [engine:one count of targeting events over this description]",
-        "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].anyof[{number}] [engine:record of a pair of objects this turn]",
-        "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2204,
-      "blocked_cards": [
-        {
-          "name": "Glyph Keeper",
-          "oracle_id": "d22b7d4a-0ac7-4221-80fd-a47edad03b84",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Time to Reflect",
-          "oracle_id": "7ce28a3c-5f93-4434-918e-1e74f9fc71d8",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Glyph Keeper",
-          "oracle_id": "d22b7d4a-0ac7-4221-80fd-a47edad03b84"
-        },
-        {
-          "name": "Time to Reflect",
-          "oracle_id": "7ce28a3c-5f93-4434-918e-1e74f9fc71d8"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3016,7 +2772,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -3047,7 +2803,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:discard"
@@ -3078,7 +2834,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
@@ -3109,7 +2865,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

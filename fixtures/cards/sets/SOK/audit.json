@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 148,
-    "unsupported": 17
+    "parsed": 149,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -613,19 +613,9 @@
     {
       "name": "Kaho, Minamo Historian",
       "oracle_id": "395a7bd6-7c2d-448e-842c-ca53256d7008",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::property at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kami of Empty Graves",
@@ -1550,34 +1540,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::property at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kaho, Minamo Historian",
-          "oracle_id": "395a7bd6-7c2d-448e-842c-ca53256d7008"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kaho, Minamo Historian",
-          "oracle_id": "395a7bd6-7c2d-448e-842c-ca53256d7008"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:this action on a union of sets]",
       "semantic_fragments": [
         "ability:activated"
@@ -1604,7 +1566,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::extreme at abilities[{number}].body.instructions[{number}].operation.changes [engine:selector of the one player with the most of a number]",
       "semantic_fragments": [
@@ -1632,7 +1594,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -1660,7 +1622,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attachonlyto at abilities[{number}].changes[{number}].rule [engine:attach restriction over described permanents]",
       "semantic_fragments": [
@@ -1688,7 +1650,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
       "semantic_fragments": [
@@ -1711,7 +1673,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1734,7 +1696,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.keep.choose [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1760,7 +1722,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:bidding game]",
       "semantic_fragments": [
@@ -1783,7 +1745,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
       "semantic_fragments": [
@@ -1806,7 +1768,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
       "semantic_fragments": [
@@ -1834,7 +1796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
       "semantic_fragments": [
@@ -1857,7 +1819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -1883,7 +1845,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:return of the source card at a step with these operands]",
       "semantic_fragments": [
@@ -1913,7 +1875,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
       "semantic_fragments": [
@@ -1939,7 +1901,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -1975,7 +1937,6 @@
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
         "objectfilter::condition at abilities[{number}].intervening_if.filter [engine:candidate condition other than an event of this turn]",
-        "objectfilter::property at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:this action on a union of sets]",
         "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
         "playerref::extreme at abilities[{number}].body.instructions[{number}].operation.changes [engine:selector of the one player with the most of a number]",
@@ -1985,9 +1946,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 9,
-      "score": 10113,
+      "blocked_count": 10,
+      "complete_unlock_count": 8,
+      "score": 9012,
       "blocked_cards": [
         {
           "name": "Burning-Eye Zubera",
@@ -2007,11 +1968,6 @@
         {
           "name": "Ideas Unbound",
           "oracle_id": "6b4d34bc-fa64-4c42-90e0-190671a5b988",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kaho, Minamo Historian",
-          "oracle_id": "395a7bd6-7c2d-448e-842c-ca53256d7008",
           "remaining_blocker_count": 0
         },
         {
@@ -2057,10 +2013,6 @@
         {
           "name": "Ideas Unbound",
           "oracle_id": "6b4d34bc-fa64-4c42-90e0-190671a5b988"
-        },
-        {
-          "name": "Kaho, Minamo Historian",
-          "oracle_id": "395a7bd6-7c2d-448e-842c-ca53256d7008"
         },
         {
           "name": "O-Naginata",

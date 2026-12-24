@@ -8,8 +8,8 @@
   },
   "card_count": 269,
   "status_counts": {
-    "parsed": 252,
-    "unsupported": 17
+    "parsed": 256,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -220,19 +220,9 @@
     {
       "name": "Brood Keeper",
       "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Burning Anger",
@@ -685,19 +675,9 @@
     {
       "name": "Genesis Hydra",
       "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Glacial Crasher",
@@ -1218,37 +1198,9 @@
     {
       "name": "Ob Nixilis, Unshackled",
       "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Obelisk of Urd",
@@ -1818,40 +1770,9 @@
     {
       "name": "Stain the Mind",
       "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Statute of Denial",
@@ -2269,34 +2190,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Brood Keeper",
-          "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Brood Keeper",
-          "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]",
       "semantic_fragments": [
         "ability:activated",
@@ -2328,7 +2221,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
       "semantic_fragments": [
@@ -2356,7 +2249,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
       "semantic_fragments": [
@@ -2387,7 +2280,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]",
       "semantic_fragments": [
@@ -2418,35 +2311,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
-        }
-      ]
-    },
-    {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2477,7 +2342,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -2512,7 +2377,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
       "semantic_fragments": [
@@ -2535,30 +2400,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ob Nixilis, Unshackled",
-          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
       "semantic_fragments": [
@@ -2581,7 +2423,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -2604,30 +2446,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stain the Mind",
-          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
       "semantic_fragments": [
@@ -2650,33 +2469,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stain the Mind",
-          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
       "semantic_fragments": [
@@ -2699,76 +2492,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stain the Mind",
-          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ob Nixilis, Unshackled",
-          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ob Nixilis, Unshackled",
-          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]",
       "semantic_fragments": [
@@ -2803,25 +2527,18 @@
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem combat trigger]",
         "condition::not at abilities[{number}].intervening_if [engine:negated test that can have no object]",
         "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
-        "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-        "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
         "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
         "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-        "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12218,
+      "blocked_count": 8,
+      "complete_unlock_count": 8,
+      "score": 8811,
       "blocked_cards": [
         {
           "name": "Aetherspouts",
@@ -2831,11 +2548,6 @@
         {
           "name": "Ajani Steadfast",
           "oracle_id": "90249526-1875-450a-882d-bf6f6bfd37a6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Brood Keeper",
-          "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c",
           "remaining_blocker_count": 0
         },
         {
@@ -2849,18 +2561,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Master of Predicaments",
           "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ob Nixilis, Unshackled",
-          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422",
           "remaining_blocker_count": 0
         },
         {
@@ -2872,11 +2574,6 @@
           "name": "Spectra Ward",
           "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stain the Mind",
-          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7",
-          "remaining_blocker_count": 1
         },
         {
           "name": "The Chain Veil",
@@ -2894,10 +2591,6 @@
           "oracle_id": "90249526-1875-450a-882d-bf6f6bfd37a6"
         },
         {
-          "name": "Brood Keeper",
-          "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c"
-        },
-        {
           "name": "Chandra, Pyromaster",
           "oracle_id": "68e12748-9a7b-4e99-a6de-be097a269342"
         },
@@ -2906,16 +2599,8 @@
           "oracle_id": "ef9a8bdc-3361-440d-89f6-0bf5ff7a09e8"
         },
         {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
-        },
-        {
           "name": "Master of Predicaments",
           "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8"
-        },
-        {
-          "name": "Ob Nixilis, Unshackled",
-          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
         },
         {
           "name": "Siege Dragon",
@@ -3064,31 +2749,6 @@
           "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744"
         }
       ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Stain the Mind",
-          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

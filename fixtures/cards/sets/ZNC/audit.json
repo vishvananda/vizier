@@ -8,8 +8,8 @@
   },
   "card_count": 140,
   "status_counts": {
-    "parsed": 127,
-    "unsupported": 13
+    "parsed": 129,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -279,7 +279,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby.defendingplayerof [engine:the object of this event at its observer]",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -291,7 +291,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -725,24 +725,9 @@
     {
       "name": "Notion Thief",
       "oracle_id": "f8dab16e-1d50-443e-9431-8b6f1cf61c9c",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:draw",
-            "proposal:draw"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::Draw",
-            "ProposalKind::Draw"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Notorious Throng",
@@ -782,32 +767,9 @@
     {
       "name": "Oona's Blackguard",
       "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Oona, Queen of the Fae",
@@ -1206,47 +1168,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw",
-        "proposal:draw"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 2180,
-      "blocked_cards": [
-        {
-          "name": "Abundance",
-          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
-        },
-        {
-          "name": "Notion Thief",
-          "oracle_id": "f8dab16e-1d50-443e-9431-8b6f1cf61c9c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Abundance",
-          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
-        },
-        {
-          "name": "Notion Thief",
-          "oracle_id": "f8dab16e-1d50-443e-9431-8b6f1cf61c9c"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
         "ability:activated"
@@ -1273,7 +1194,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -1301,7 +1222,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
       "semantic_fragments": [
@@ -1329,7 +1250,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -1357,7 +1278,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -1381,6 +1302,39 @@
         {
           "name": "Lazav, Dimir Mastermind",
           "oracle_id": "8027a610-613e-4640-9840-c8778694f312"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:draw",
+        "proposal:draw"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::Draw",
+        "ProposalKind::Draw"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 1080,
+      "blocked_cards": [
+        {
+          "name": "Abundance",
+          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Abundance",
+          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
         }
       ]
     },
@@ -1437,55 +1391,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby.defendingplayerof [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Elite Scaleguard",
-          "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -1507,7 +1412,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1533,7 +1438,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::damage at abilities[{number}].ability.body.instructions[{number}].operation.amount.countobjects [engine:damage participants that no receipt holds]",
       "semantic_fragments": [
@@ -1561,7 +1466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -1584,7 +1489,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1607,34 +1512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1655,6 +1533,32 @@
         }
       ],
       "unlocked_cards": []
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Elite Scaleguard",
+          "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1667,7 +1571,6 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
         "objectset::matching at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -1679,9 +1582,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
+      "blocked_count": 9,
       "complete_unlock_count": 8,
-      "score": 9012,
+      "score": 8911,
       "blocked_cards": [
         {
           "name": "Anowon, the Ruin Thief",
@@ -1707,11 +1610,6 @@
           "name": "Necromantic Selection",
           "oracle_id": "b48a149c-aead-43b2-a99e-c964d6d28aa0",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Rites of Flourishing",
@@ -1773,51 +1671,11 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:draw"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2201,
-      "blocked_cards": [
-        {
-          "name": "Abundance",
-          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Notion Thief",
-          "oracle_id": "f8dab16e-1d50-443e-9431-8b6f1cf61c9c",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Abundance",
-          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
-        },
-        {
-          "name": "Notion Thief",
-          "oracle_id": "f8dab16e-1d50-443e-9431-8b6f1cf61c9c"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
-        "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby.defendingplayerof [engine:the object of this event at its observer]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
       ],
       "likely_primitives": [
         "TargetSpec"
@@ -1837,6 +1695,37 @@
         {
           "name": "Elite Scaleguard",
           "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:draw"
+      ],
+      "ability_clauses": [
+        "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::Draw",
+        "ProposalKind::Draw"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Abundance",
+          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Abundance",
+          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
         }
       ]
     },
@@ -1861,32 +1750,6 @@
         {
           "name": "Anowon, the Ruin Thief",
           "oracle_id": "e7e69583-8326-417e-8a9a-6b917c8ba4b6",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Oona's Blackguard",
-          "oracle_id": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
           "remaining_blocker_count": 1
         }
       ],

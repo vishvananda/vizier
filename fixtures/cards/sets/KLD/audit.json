@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 244,
-    "unsupported": 20
+    "parsed": 248,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -888,28 +888,9 @@
     {
       "name": "Gearshift Ace",
       "oracle_id": "dde61c4c-1815-45b3-9e68-3097c28c363c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:crew assignment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ghirapur Guide",
@@ -1196,36 +1177,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1831,28 +1782,9 @@
     {
       "name": "Speedway Fanatic",
       "oracle_id": "5e7e1b23-ac4b-4f95-9388-feb099d6779f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:crew assignment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spirebluff Canal",
@@ -2046,37 +1978,9 @@
     {
       "name": "Verdant Crescendo",
       "oracle_id": "b184d12d-41d8-4a74-99b1-8c7fced212f8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Verdurous Gearhulk",
@@ -2088,28 +1992,9 @@
     {
       "name": "Veteran Motorist",
       "oracle_id": "3e6f51ae-7239-4fcc-919f-aa2437e8ef15",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:crew assignment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Visionary Augmenter",
@@ -2296,6 +2181,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Lost Legacy",
+          "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Lost Legacy",
+          "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::destroy at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -2327,7 +2240,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
@@ -2355,7 +2268,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
       "semantic_fragments": [
@@ -2383,7 +2296,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::handsize at abilities[{number}].changes[{number}] [engine:no maximum hand size for this player or value]",
       "semantic_fragments": [
@@ -2411,7 +2324,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::untaplimit at abilities[{number}].abilities[{number}].changes[{number}] [engine:untap limit of these permanents]",
       "semantic_fragments": [
@@ -2444,7 +2357,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
       "semantic_fragments": [
@@ -2472,7 +2385,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
       "semantic_fragments": [
@@ -2500,100 +2413,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:crew assignment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Gearshift Ace",
-          "oracle_id": "dde61c4c-1815-45b3-9e68-3097c28c363c"
-        },
-        {
-          "name": "Speedway Fanatic",
-          "oracle_id": "5e7e1b23-ac4b-4f95-9388-feb099d6779f"
-        },
-        {
-          "name": "Veteran Motorist",
-          "oracle_id": "3e6f51ae-7239-4fcc-919f-aa2437e8ef15"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Gearshift Ace",
-          "oracle_id": "dde61c4c-1815-45b3-9e68-3097c28c363c"
-        },
-        {
-          "name": "Speedway Fanatic",
-          "oracle_id": "5e7e1b23-ac4b-4f95-9388-feb099d6779f"
-        },
-        {
-          "name": "Veteran Motorist",
-          "oracle_id": "3e6f51ae-7239-4fcc-919f-aa2437e8ef15"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Lost Legacy",
-          "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056"
-        },
-        {
-          "name": "Saheeli Rai",
-          "oracle_id": "5f3fe679-aff1-41b3-8d75-c78c2c0636f0"
-        },
-        {
-          "name": "Verdant Crescendo",
-          "oracle_id": "b184d12d-41d8-4a74-99b1-8c7fced212f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -2619,7 +2439,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
@@ -2642,30 +2462,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lost Legacy",
-          "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2688,7 +2485,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Saheeli Rai",
+          "oracle_id": "5f3fe679-aff1-41b3-8d75-c78c2c0636f0"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2714,7 +2534,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2737,7 +2557,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -2765,33 +2585,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lost Legacy",
-          "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
       "semantic_fragments": [
@@ -2814,7 +2608,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2840,76 +2634,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Verdant Crescendo",
-          "oracle_id": "b184d12d-41d8-4a74-99b1-8c7fced212f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Verdant Crescendo",
-          "oracle_id": "b184d12d-41d8-4a74-99b1-8c7fced212f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lost Legacy",
-          "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2932,7 +2657,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2955,7 +2680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2978,7 +2703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -3011,21 +2736,16 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "eventspec::pair at abilities[{number}].event [engine:crew assignment observer]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
         "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
-        "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
-        "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
         "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
         "playerrule::handsize at abilities[{number}].changes[{number}] [engine:no maximum hand size for this player or value]",
         "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
@@ -3034,9 +2754,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 11,
-      "score": 12720,
+      "blocked_count": 13,
+      "complete_unlock_count": 8,
+      "score": 9315,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
@@ -3079,11 +2799,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Gearshift Ace",
-          "oracle_id": "dde61c4c-1815-45b3-9e68-3097c28c363c",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Ghirapur Orrery",
           "oracle_id": "c6bb3a58-131a-4d7b-8c07-173a7de23b06",
           "remaining_blocker_count": 0
@@ -3091,7 +2806,7 @@
         {
           "name": "Lost Legacy",
           "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Midnight Oil",
@@ -3106,21 +2821,6 @@
         {
           "name": "Saheeli Rai",
           "oracle_id": "5f3fe679-aff1-41b3-8d75-c78c2c0636f0",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Speedway Fanatic",
-          "oracle_id": "5e7e1b23-ac4b-4f95-9388-feb099d6779f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Verdant Crescendo",
-          "oracle_id": "b184d12d-41d8-4a74-99b1-8c7fced212f8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Veteran Motorist",
-          "oracle_id": "3e6f51ae-7239-4fcc-919f-aa2437e8ef15",
           "remaining_blocker_count": 0
         }
       ],
@@ -3142,12 +2842,12 @@
           "oracle_id": "3494a575-f68e-4e78-9f6b-142cd8a0edea"
         },
         {
-          "name": "Gearshift Ace",
-          "oracle_id": "dde61c4c-1815-45b3-9e68-3097c28c363c"
-        },
-        {
           "name": "Ghirapur Orrery",
           "oracle_id": "c6bb3a58-131a-4d7b-8c07-173a7de23b06"
+        },
+        {
+          "name": "Lost Legacy",
+          "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056"
         },
         {
           "name": "Midnight Oil",
@@ -3156,18 +2856,6 @@
         {
           "name": "Saheeli Rai",
           "oracle_id": "5f3fe679-aff1-41b3-8d75-c78c2c0636f0"
-        },
-        {
-          "name": "Speedway Fanatic",
-          "oracle_id": "5e7e1b23-ac4b-4f95-9388-feb099d6779f"
-        },
-        {
-          "name": "Verdant Crescendo",
-          "oracle_id": "b184d12d-41d8-4a74-99b1-8c7fced212f8"
-        },
-        {
-          "name": "Veteran Motorist",
-          "oracle_id": "3e6f51ae-7239-4fcc-919f-aa2437e8ef15"
         }
       ]
     },
@@ -3272,26 +2960,20 @@
       ],
       "ability_clauses": [
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
-        "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]"
+        "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 303,
+      "score": 202,
       "blocked_cards": [
         {
           "name": "Dubious Challenge",
           "oracle_id": "f73bf7c5-e43d-4684-8588-2fb400f2ca31",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Lost Legacy",
-          "oracle_id": "532f3f03-37af-46b6-bafb-031e9a3df056",
-          "remaining_blocker_count": 3
         },
         {
           "name": "Multiform Wonder",

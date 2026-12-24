@@ -8,8 +8,8 @@
   },
   "card_count": 149,
   "status_counts": {
-    "parsed": 128,
-    "unsupported": 21
+    "parsed": 129,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -294,32 +294,9 @@
     {
       "name": "Dearly Departed",
       "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Death Baron",
@@ -399,7 +376,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby.defendingplayerof [engine:the object of this event at its observer]",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -411,7 +388,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -888,17 +865,8 @@
       "name": "Prowling Geistcatcher",
       "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no last-known object of this event for a condition]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectref::eventdestination at abilities[{number}].body.instructions[{number}].operation.one [engine:the card of an event that is not a move into a graveyard or into exile]",
@@ -1603,6 +1571,39 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventdestination at abilities[{number}].body.instructions[{number}].operation.one [engine:the card of an event that is not a move into a graveyard or into exile]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Prowling Geistcatcher",
+          "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Prowling Geistcatcher",
+          "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness.objects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -1629,7 +1630,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -1657,7 +1658,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagerecipients at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.amount.countplayers [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -1688,29 +1689,6 @@
           "oracle_id": "485dea0d-2123-4e5c-91a1-25ba73f4f3cf"
         }
       ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no last-known object of this event for a condition]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Prowling Geistcatcher",
-          "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 12,
@@ -1761,83 +1739,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dearly Departed",
-          "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventdestination at abilities[{number}].body.instructions[{number}].operation.one [engine:the card of an event that is not a move into a graveyard or into exile]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Prowling Geistcatcher",
-          "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby.defendingplayerof [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Elite Scaleguard",
-          "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
         "ability:activated"
@@ -1859,7 +1760,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -1882,7 +1783,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1908,7 +1809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1931,7 +1832,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -1954,7 +1855,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1977,34 +1878,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dearly Departed",
-          "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2025,6 +1899,32 @@
         }
       ],
       "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Elite Scaleguard",
+          "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2034,12 +1934,10 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no last-known object of this event for a condition]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:instruction after an uncommitted move]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination [engine:attached entry to this host]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
-        "objectfilter::allof at abilities[{number}].ability.event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
         "objectfilter::not at abilities[{number}].affected.objects.zone.filter [engine:static selector that reads a fact which its own layer changes]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
@@ -2054,9 +1952,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
+      "blocked_count": 15,
       "complete_unlock_count": 15,
-      "score": 16717,
+      "score": 16515,
       "blocked_cards": [
         {
           "name": "Aetherspouts",
@@ -2067,11 +1965,6 @@
           "name": "Curse of Conformity",
           "oracle_id": "71de5f9a-73e4-4a93-b199-b280687f71eb",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dearly Departed",
-          "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Gorex, the Tombshell",
@@ -2102,11 +1995,6 @@
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Prowling Geistcatcher",
-          "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Riders of Gavony",
@@ -2255,8 +2143,8 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby.defendingplayerof [engine:the object of this event at its observer]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
       ],
       "likely_primitives": [
         "TargetSpec"
@@ -2281,6 +2169,37 @@
     },
     {
       "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "objectref::eventdestination at abilities[{number}].body.instructions[{number}].operation.one [engine:the card of an event that is not a move into a graveyard or into exile]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Prowling Geistcatcher",
+          "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Prowling Geistcatcher",
+          "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa"
+        }
+      ]
+    },
+    {
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:sacrifice"
@@ -2309,58 +2228,6 @@
           "oracle_id": "8f0738ce-1f07-422c-9895-8ac3c65f9054"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "objectref::eventdestination at abilities[{number}].body.instructions[{number}].operation.one [engine:the card of an event that is not a move into a graveyard or into exile]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Prowling Geistcatcher",
-          "oracle_id": "175db9f1-0188-4640-9b54-6b461c5440aa",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].ability.body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Dearly Departed",
-          "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

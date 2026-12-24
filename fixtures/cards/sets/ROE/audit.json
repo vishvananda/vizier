@@ -459,7 +459,16 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
+          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -922,7 +931,16 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
+          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1743,7 +1761,16 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
+          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1901,46 +1928,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2295,
-      "blocked_cards": [
-        {
-          "name": "Emrakul, the Aeons Torn",
-          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
-        },
-        {
-          "name": "Kozilek, Butcher of Truth",
-          "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f"
-        },
-        {
-          "name": "Ulamog, the Infinite Gyre",
-          "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kozilek, Butcher of Truth",
-          "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f"
-        },
-        {
-          "name": "Ulamog, the Infinite Gyre",
-          "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].ability.stages[{number}].abilities[{number}] [engine:level band that grants an ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -1967,7 +1954,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::targetsmatch at abilities[{number}].condition [engine:a target condition reads only a permanent]",
       "semantic_fragments": [
@@ -1998,7 +1985,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:player targeting event observer]",
       "semantic_fragments": [
@@ -2029,7 +2016,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:object named by a query that no capture keeps]",
       "semantic_fragments": [
@@ -2057,7 +2044,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::levelup at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
       "semantic_fragments": [
@@ -2085,7 +2072,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -2113,7 +2100,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventdestination at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the card of an event that is not a move into a graveyard or into exile]",
       "semantic_fragments": [
@@ -2146,7 +2133,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].operation.cards [engine:cards outside the game]",
       "semantic_fragments": [
@@ -2174,7 +2161,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
       "semantic_fragments": [
@@ -2202,7 +2189,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to several recipients]",
       "semantic_fragments": [
@@ -2235,7 +2222,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::cantbecaused at abilities[{number}].changes[{number}] [engine:no action reads which object causes it]",
       "semantic_fragments": [
@@ -2263,7 +2250,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].body.instructions[{number}].operation [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -2291,7 +2278,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.stages[{number}].abilities[{number}].body [engine:spell copy within a sequence]",
       "semantic_fragments": [
@@ -2319,7 +2306,69 @@
       ]
     },
     {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 3,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 295,
+      "blocked_cards": [
+        {
+          "name": "Emrakul, the Aeons Torn",
+          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
+        },
+        {
+          "name": "Kozilek, Butcher of Truth",
+          "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f"
+        },
+        {
+          "name": "Ulamog, the Infinite Gyre",
+          "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
       "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 3,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 295,
+      "blocked_cards": [
+        {
+          "name": "Emrakul, the Aeons Torn",
+          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
+        },
+        {
+          "name": "Kozilek, Butcher of Truth",
+          "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f"
+        },
+        {
+          "name": "Ulamog, the Infinite Gyre",
+          "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -2342,7 +2391,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].ability.affected.objects.zone.filter [engine:static selector that reads a related object]",
       "semantic_fragments": [
@@ -2365,7 +2414,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2391,7 +2440,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2414,7 +2463,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2437,7 +2486,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2460,7 +2509,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
       "semantic_fragments": [
@@ -2483,7 +2532,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2515,11 +2564,12 @@
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "ability::static at abilities[{number}].ability.stages[{number}].abilities[{number}] [engine:level band that grants an ability]",
-        "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:object named by a query that no capture keeps]",
         "keywordfamily::levelup at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
         "objectfilter::attachedto at abilities[{number}].ability.affected.objects.zone.filter [engine:static selector that reads a related object]",
         "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
+        "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
+        "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
         "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].operation.cards [engine:cards outside the game]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
@@ -2535,7 +2585,7 @@
       "provisional_route": "E",
       "blocked_count": 14,
       "complete_unlock_count": 13,
-      "score": 14417,
+      "score": 14418,
       "blocked_cards": [
         {
           "name": "Baneful Omen",

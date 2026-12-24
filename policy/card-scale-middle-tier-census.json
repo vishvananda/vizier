@@ -7777,11 +7777,10 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Goblin Lyre",
@@ -21986,13 +21985,12 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
         "ChangeCombatMembership",
         "CreateRuleEffect",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Ydwen Efreet",
@@ -29897,12 +29895,11 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "BatchSacrifice",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Viashino Sandswimmer",
@@ -43740,12 +43737,11 @@
     {
       "ability_ast": [
         "ActivatedEffects",
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
         "AddResource",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Mana Crypt",
@@ -92625,12 +92621,11 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
         "CreateContinuousEffect",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Skyclaw Thrash",
@@ -97153,13 +97148,11 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
         "ChangeCombatMembership",
-        "ResolveRandomBinaryOutcome",
-        "SetObjectTapped"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Mijae Djinn",
@@ -110322,8 +110315,9 @@
         "TriggeredEffects"
       ],
       "action_kind": [
-        "CoinFlipTargetSacrifice",
+        "BatchSacrifice",
         "CreateContinuousEffect",
+        "FlipCalledCoins",
         "ScheduleProgram"
       ],
       "effect_spec": [],
@@ -118086,12 +118080,11 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "CreateContinuousEffect",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Orcish Captain",
@@ -124594,13 +124587,12 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "BatchSacrifice",
         "DestroyObject",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Goblin Archaeologist",
@@ -128427,11 +128419,10 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Tavern Swindler",
@@ -131981,12 +131972,11 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "DestroyObjects",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Wirefly Hive",
@@ -133596,12 +133586,11 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "DestroyObjects",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Boompile",
@@ -150996,13 +150985,12 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "AddResource",
         "AddValidatedResource",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [
         "ProduceResources"
@@ -165145,12 +165133,11 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
-        "LoseGame",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins",
+        "LoseGame"
       ],
       "effect_spec": [],
       "name": "Amulet of Quoz",
@@ -194900,11 +194887,10 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Wild Wurm",
@@ -195022,13 +195008,12 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "StaticEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
         "BatchSacrifice",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [
         "StaticAttacksEachCombatIfAble"
@@ -195269,11 +195254,10 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
-        "StartCalledCoinSeries"
+        "FlipUntilLoss"
       ],
       "effect_spec": [],
       "name": "Crazed Firecat",
@@ -204390,13 +204374,12 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "BatchSacrifice",
-        "Phasing",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins",
+        "Phasing"
       ],
       "effect_spec": [],
       "name": "Frenetic Efreet",
@@ -207717,12 +207700,11 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "BatchSacrifice",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Sorcerer's Strongbox",
@@ -214930,12 +214912,11 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
         "BatchSacrifice",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Tide of War",
@@ -221734,11 +221715,10 @@
     {
       "ability_ast": [
         "ActivatedEffects",
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
-        "ResolveRandomBinaryOutcome",
+        "FlipCalledCoins",
         "TurnFaceDown"
       ],
       "effect_spec": [],
@@ -241438,12 +241418,11 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
         "CreateContinuousEffect",
-        "SampleFixedCoinBatch"
+        "FlipCoins"
       ],
       "effect_spec": [],
       "name": "Two-Headed Giant",
@@ -255616,12 +255595,11 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
         "CounterStackObject",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Goblin Artisans",
@@ -257840,11 +257818,10 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Scoria Wurm",
@@ -260605,14 +260582,12 @@
     },
     {
       "ability_ast": [
-        "SpellEffects",
         "TriggeredEffects"
       ],
       "action_kind": [
         "BatchSacrifice",
         "CounterStackObject",
-        "FlipCalledCoins",
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Planar Chaos",
@@ -262599,11 +262574,10 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Goblin Bangchuckers",
@@ -263555,11 +263529,10 @@
     },
     {
       "ability_ast": [
-        "ActivatedEffects",
-        "SpellEffects"
+        "ActivatedEffects"
       ],
       "action_kind": [
-        "ResolveRandomBinaryOutcome"
+        "FlipCalledCoins"
       ],
       "effect_spec": [],
       "name": "Bottle of Suleiman",
@@ -278763,6 +278736,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "ef9d4640e8f1eac6ad21b49d6b0e4fcb5b369c5bc0093f02c26a1785e2a6b2d3",
+  "input_fingerprint": "56301918693c9e02bb61952d17477e4419bf8e442bf721823b7982e8ddd67c3d",
   "schema_version": 2
 }

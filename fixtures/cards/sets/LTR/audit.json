@@ -8,8 +8,8 @@
   },
   "card_count": 289,
   "status_counts": {
-    "parsed": 249,
-    "unsupported": 40
+    "parsed": 250,
+    "unsupported": 39
   },
   "cards": [
     {
@@ -32,15 +32,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::batch at abilities[{number}].event [engine:one record of the counters of every kind put at once]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
@@ -472,15 +463,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:shuffle in a trigger]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2049,7 +2031,19 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
+          "ability_clause": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose"
+          ],
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2080,12 +2074,26 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
+          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition [engine:last known state]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token",
+            "proposal:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken",
+            "ProposalKind::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -2164,29 +2172,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "copyexception::subtypes at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:copy that removes or replaces subtypes]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:damage between an object and a named source or recipient]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2631,34 +2616,9 @@
     {
       "name": "You Cannot Pass!",
       "oracle_id": "8e94ccdb-5978-440b-b7cd-11c7ca6b2c98",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].anyof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Éomer of the Riddermark",
@@ -2795,6 +2755,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "copyexception::subtypes at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:copy that removes or replaces subtypes]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Shelob, Child of Ungoliant",
+          "oracle_id": "8372115d-c963-4a41-8759-72f7f6a8935a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Shelob, Child of Ungoliant",
+          "oracle_id": "8372115d-c963-4a41-8759-72f7f6a8935a"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
       "semantic_fragments": [
         "ability:activated"
@@ -2821,7 +2809,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
       "semantic_fragments": [
@@ -2849,7 +2837,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.amount [engine:ring-bearer as an operand]",
       "semantic_fragments": [
@@ -2877,7 +2865,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
       "semantic_fragments": [
@@ -2908,7 +2896,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].then[{number}] [engine:no life gain replacement but an added amount or a draw]",
       "semantic_fragments": [
@@ -2941,7 +2929,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
       "semantic_fragments": [
@@ -2969,7 +2957,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:a copy of a target spell in a mode of an ability]",
       "semantic_fragments": [
@@ -3000,7 +2988,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:chapter resolution observer]",
       "semantic_fragments": [
@@ -3028,7 +3016,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].event.object.objects [engine:phasing observer of another permanent]",
       "semantic_fragments": [
@@ -3056,7 +3044,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:combat, noncombat or excess damage record]",
       "semantic_fragments": [
@@ -3089,7 +3077,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -3117,7 +3105,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharescolorwith at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -3145,7 +3133,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.sources [engine:a union of targets that are bound one at a time]",
       "semantic_fragments": [
@@ -3176,7 +3164,35 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Elanor Gardner",
+          "oracle_id": "ad4c39d6-a8b3-4dd9-816d-09761fc9651d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Elanor Gardner",
+          "oracle_id": "ad4c39d6-a8b3-4dd9-816d-09761fc9651d"
+        }
+      ]
+    },
+    {
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3204,7 +3220,35 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Aragorn, Company Leader",
+          "oracle_id": "1b841e8f-9484-4737-bd37-dfa11bd06883"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aragorn, Company Leader",
+          "oracle_id": "1b841e8f-9484-4737-bd37-dfa11bd06883"
+        }
+      ]
+    },
+    {
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:value of the first ability]",
       "semantic_fragments": [
@@ -3232,7 +3276,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
@@ -3260,7 +3304,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -3288,7 +3332,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:choice beside a resolution object choice]",
       "semantic_fragments": [
@@ -3316,63 +3360,7 @@
       ]
     },
     {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sauron's Ransom",
-          "oracle_id": "fe04a81b-413c-4bc8-bb83-29978da9a43d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sauron's Ransom",
-          "oracle_id": "fe04a81b-413c-4bc8-bb83-29978da9a43d"
-        }
-      ]
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sauron, the Necromancer",
-          "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sauron, the Necromancer",
-          "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6"
-        }
-      ]
-    },
-    {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].ability.changes[{number}].grantability [engine:no replacement of this untap]",
       "semantic_fragments": [
@@ -3405,32 +3393,9 @@
       ]
     },
     {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "copyexception::subtypes at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:copy that removes or replaces subtypes]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shelob, Child of Ungoliant",
-          "oracle_id": "8372115d-c963-4a41-8759-72f7f6a8935a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 26,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::batch at abilities[{number}].event [engine:one record of the counters of every kind put at once]",
+      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition [engine:last known state]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3444,8 +3409,8 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Aragorn, Company Leader",
-          "oracle_id": "1b841e8f-9484-4737-bd37-dfa11bd06883"
+          "name": "Sauron, the Necromancer",
+          "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6"
         }
       ],
       "unlocked_cards": []
@@ -3574,32 +3539,6 @@
     {
       "rank": 32,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].anyof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "You Cannot Pass!",
-          "oracle_id": "8e94ccdb-5978-440b-b7cd-11c7ca6b2c98"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::noted at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.spells.allof[{number}] [engine:noted draft information]",
       "semantic_fragments": [
         "ability:activated"
@@ -3621,7 +3560,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
       "semantic_fragments": [
@@ -3644,30 +3583,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shelob, Child of Ungoliant",
-          "oracle_id": "8372115d-c963-4a41-8759-72f7f6a8935a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3690,7 +3606,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3713,7 +3629,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3739,7 +3655,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3765,7 +3681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3791,33 +3707,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "You Cannot Pass!",
-          "oracle_id": "8e94ccdb-5978-440b-b7cd-11c7ca6b2c98"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3840,7 +3730,35 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 40,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token",
+        "proposal:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken",
+        "ProposalKind::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Sauron, the Necromancer",
+          "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].not.inset [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3863,7 +3781,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -3886,30 +3804,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Elanor Gardner",
-          "oracle_id": "ad4c39d6-a8b3-4dd9-816d-09761fc9651d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3932,7 +3827,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3955,7 +3850,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].then.instructions[{number}].operation.objects [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -3978,7 +3873,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -4004,7 +3899,33 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 47,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Sauron's Ransom",
+          "oracle_id": "fe04a81b-413c-4bc8-bb83-29978da9a43d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -4030,7 +3951,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -4056,7 +3977,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of a described set during a resolution]",
       "semantic_fragments": [
@@ -4082,7 +4003,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -4108,7 +4029,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -4131,30 +4052,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aragorn, Company Leader",
-          "oracle_id": "1b841e8f-9484-4737-bd37-dfa11bd06883"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 56,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to move]",
       "semantic_fragments": [
@@ -4177,7 +4075,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:counters moved as a payment]",
       "semantic_fragments": [
@@ -4200,9 +4098,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:shuffle in a trigger]",
+      "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4216,14 +4114,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Elanor Gardner",
-          "oracle_id": "ad4c39d6-a8b3-4dd9-816d-09761fc9651d"
+          "name": "Sauron's Ransom",
+          "oracle_id": "fe04a81b-413c-4bc8-bb83-29978da9a43d"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.event.turn [engine:opponent chosen as the source entered, in an event]",
       "semantic_fragments": [
@@ -4246,7 +4144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
@@ -4267,34 +4165,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 61,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:damage between an object and a named source or recipient]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Shelob, Child of Ungoliant",
-          "oracle_id": "8372115d-c963-4a41-8759-72f7f6a8935a"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -4306,9 +4176,9 @@
       "ability_clauses": [
         "ability::conditional at abilities[{number}] [engine:conditional attached blocking restriction]",
         "ability::triggered at abilities[{number}].ability [engine:modal trigger mode that reads an event value]",
+        "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition [engine:last known state]",
         "copyexception::subtypes at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:copy that removes or replaces subtypes]",
         "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
-        "eventspec::batch at abilities[{number}].event [engine:one record of the counters of every kind put at once]",
         "expr::countobjects at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed amass count after another instruction]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition.left [engine:record of this event]",
@@ -4322,7 +4192,6 @@
         "objectfilter::noted at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.spells.allof[{number}] [engine:noted draft information]",
         "objectfilter::sharescolorwith at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
         "objectref::eventsubject at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].objects.one [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::copies at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
@@ -4337,21 +4206,19 @@
         "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to move]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:counters moved as a payment]",
+        "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
         "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:value of the first ability]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:shuffle in a trigger]",
         "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.event.turn [engine:opponent chosen as the source entered, in an event]",
         "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "program at abilities[{number}].ability [engine:choice beside a resolution object choice]",
-        "program at abilities[{number}].body [engine:value that an earlier choice writes]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
         "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 32,
-      "complete_unlock_count": 26,
-      "score": 29242,
+      "complete_unlock_count": 25,
+      "score": 28239,
       "blocked_cards": [
         {
           "name": "Aragorn, Company Leader",
@@ -4471,12 +4338,12 @@
         {
           "name": "Sauron's Ransom",
           "oracle_id": "fe04a81b-413c-4bc8-bb83-29978da9a43d",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Sauron, the Necromancer",
           "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Shagrat, Loot Bearer",
@@ -4486,7 +4353,7 @@
         {
           "name": "Shelob, Child of Ungoliant",
           "oracle_id": "8372115d-c963-4a41-8759-72f7f6a8935a",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "The Mouth of Sauron",
@@ -4588,16 +4455,12 @@
           "oracle_id": "3c86541c-3601-4a38-8872-39705e41303a"
         },
         {
-          "name": "Sauron's Ransom",
-          "oracle_id": "fe04a81b-413c-4bc8-bb83-29978da9a43d"
-        },
-        {
-          "name": "Sauron, the Necromancer",
-          "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6"
-        },
-        {
           "name": "Shagrat, Loot Bearer",
           "oracle_id": "23db92aa-d4db-49e3-a5bc-7b120e02822f"
+        },
+        {
+          "name": "Shelob, Child of Ungoliant",
+          "oracle_id": "8372115d-c963-4a41-8759-72f7f6a8935a"
         },
         {
           "name": "The Mouth of Sauron",
@@ -4631,20 +4494,18 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
         "mode at abilities[{number}].announcement.modes.options[{number}] [engine:a copy of a target spell in a mode of an ability]",
-        "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].anyof[{number}] [engine:record of a pair of objects this turn]",
         "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.sources [engine:a union of targets that are bound one at a time]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "D",
-      "blocked_count": 5,
-      "complete_unlock_count": 4,
-      "score": 4509,
+      "blocked_count": 4,
+      "complete_unlock_count": 3,
+      "score": 3407,
       "blocked_cards": [
         {
           "name": "Friendly Rivalry",
@@ -4665,11 +4526,6 @@
           "name": "Saruman of Many Colors",
           "oracle_id": "c2d04138-cc17-4dd0-9a4c-9c87df72ed01",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "You Cannot Pass!",
-          "oracle_id": "8e94ccdb-5978-440b-b7cd-11c7ca6b2c98",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -4684,10 +4540,6 @@
         {
           "name": "Grishnákh, Brash Instigator",
           "oracle_id": "1f139012-fa71-4f5f-8c57-6847bff95678"
-        },
-        {
-          "name": "You Cannot Pass!",
-          "oracle_id": "8e94ccdb-5978-440b-b7cd-11c7ca6b2c98"
         }
       ]
     },
@@ -4700,6 +4552,7 @@
       "ability_clauses": [
         "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
+        "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
         "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
         "operation::choosevalue at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of a described set during a resolution]",
@@ -4709,9 +4562,9 @@
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 5,
+      "blocked_count": 6,
       "complete_unlock_count": 1,
-      "score": 1506,
+      "score": 1607,
       "blocked_cards": [
         {
           "name": "Gollum, Scheming Guide",
@@ -4737,6 +4590,11 @@
           "name": "Pippin, Guard of the Citadel",
           "oracle_id": "25afddd2-6e48-4742-b34e-e3b5def7c0fd",
           "remaining_blocker_count": 1
+        },
+        {
+          "name": "Sauron's Ransom",
+          "oracle_id": "fe04a81b-413c-4bc8-bb83-29978da9a43d",
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -4753,23 +4611,17 @@
         "action:damage"
       ],
       "ability_clauses": [
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:combat, noncombat or excess damage record]",
-        "objectfilter::condition at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:damage between an object and a named source or recipient]"
+        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:combat, noncombat or excess damage record]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1202,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Shelob, Child of Ungoliant",
-          "oracle_id": "8372115d-c963-4a41-8759-72f7f6a8935a",
-          "remaining_blocker_count": 2
-        },
         {
           "name": "Witch-king of Angmar",
           "oracle_id": "2eb1b429-8d11-42f3-8815-5a60b6a4e2d5",
@@ -4844,6 +4696,32 @@
           "oracle_id": "a5d803bc-7fd4-4570-8cd6-cb138727a66e"
         }
       ]
+    },
+    {
+      "rank": 7,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken",
+        "ProposalKind::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Sauron, the Necromancer",
+          "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     }
   ]
 }

@@ -8,8 +8,8 @@
   },
   "card_count": 281,
   "status_counts": {
-    "parsed": 237,
-    "unsupported": 44
+    "parsed": 240,
+    "unsupported": 41
   },
   "cards": [
     {
@@ -795,24 +795,9 @@
     {
       "name": "Frozen in Ice",
       "oracle_id": "82fa14d8-5019-4e1b-a86c-923d9292b87a",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on becoming untapped]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:untap",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Futurist Forge",
@@ -1283,28 +1268,9 @@
     {
       "name": "Loki Laufeyson",
       "oracle_id": "9c78778a-6335-4949-8ade-11d0f085cb2b",
-      "status": "unsupported",
-      "provisional_route": "D",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.event.spells.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "D"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Loki, God of Mischief",
@@ -1904,24 +1870,9 @@
     {
       "name": "Spider-Woman, Secret Agent",
       "oracle_id": "04e53f36-9f16-4678-9caf-9afda85f76b4",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on becoming untapped]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:untap",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Stark Industries",
@@ -3395,72 +3346,6 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on becoming untapped]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:untap",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Spider-Woman, Secret Agent",
-          "oracle_id": "04e53f36-9f16-4678-9caf-9afda85f76b4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Spider-Woman, Secret Agent",
-          "oracle_id": "04e53f36-9f16-4678-9caf-9afda85f76b4"
-        }
-      ]
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on becoming untapped]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:untap",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Frozen in Ice",
-          "oracle_id": "82fa14d8-5019-4e1b-a86c-923d9292b87a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Frozen in Ice",
-          "oracle_id": "82fa14d8-5019-4e1b-a86c-923d9292b87a"
-        }
-      ]
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].ability.ability.body.instructions[{number}].condition.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
         "ability:activated"
@@ -3487,7 +3372,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "announcement at abilities[{number}] [engine:a program or target shared by the modes]",
       "semantic_fragments": [
@@ -3513,7 +3398,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -3536,7 +3421,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
       "semantic_fragments": [
@@ -3559,7 +3444,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].ability.cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -3582,7 +3467,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].event.events[{number}].by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -3608,7 +3493,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event.event [engine:turn history of the events of one object]",
       "semantic_fragments": [
@@ -3631,7 +3516,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:player targeting event observer]",
       "semantic_fragments": [
@@ -3657,7 +3542,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -3683,7 +3568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3706,7 +3591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:modes that share one program]",
       "semantic_fragments": [
@@ -3729,7 +3614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -3755,30 +3640,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.event.spells.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Loki Laufeyson",
-          "oracle_id": "9c78778a-6335-4949-8ade-11d0f085cb2b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].event.spells.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3801,7 +3663,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
       "semantic_fragments": [
@@ -3824,30 +3686,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Loki Laufeyson",
-          "oracle_id": "9c78778a-6335-4949-8ade-11d0f085cb2b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 45,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3870,7 +3709,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3896,7 +3735,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3919,7 +3758,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].ability.body.instructions[{number}].objects [engine:cost objects that the frame does not keep]",
       "semantic_fragments": [
@@ -3942,7 +3781,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -3965,7 +3804,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countmanasymbols.objects [engine:number of one player over this set]",
       "semantic_fragments": [
@@ -3988,7 +3827,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4011,7 +3850,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}] [engine:temporary exile of objects that may not be permanents]",
       "semantic_fragments": [
@@ -4039,7 +3878,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:parity choice during a resolution]",
       "semantic_fragments": [
@@ -4065,7 +3904,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
       "semantic_fragments": [
@@ -4088,7 +3927,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
       "semantic_fragments": [
@@ -4111,7 +3950,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].ability.body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -4134,7 +3973,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -4164,7 +4003,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -4187,7 +4026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4215,7 +4054,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].ability.announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -4262,13 +4101,11 @@
         "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
         "modeselection at abilities[{number}].announcement.modes [engine:modes that share one program]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
-        "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.event.spells.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::condition at abilities[{number}].affected.objects.zone.filter [engine:counters put on an object this turn]",
         "objectfilter::condition at abilities[{number}].event.spells.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of a creature that the event named]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.cost.instructions[{number}].operation [engine:connive of a creature that the event named]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:the object of this event at its observer]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
         "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
@@ -4292,9 +4129,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 33,
-      "complete_unlock_count": 28,
-      "score": 31341,
+      "blocked_count": 32,
+      "complete_unlock_count": 27,
+      "score": 30239,
       "blocked_cards": [
         {
           "name": "Avengers Disassembled",
@@ -4379,11 +4216,6 @@
         {
           "name": "Leader, Super-Genius",
           "oracle_id": "bec686dd-a9ea-4db5-bc20-8e40420b9a9b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Loki Laufeyson",
-          "oracle_id": "9c78778a-6335-4949-8ade-11d0f085cb2b",
           "remaining_blocker_count": 0
         },
         {
@@ -4522,10 +4354,6 @@
         {
           "name": "Leader, Super-Genius",
           "oracle_id": "bec686dd-a9ea-4db5-bc20-8e40420b9a9b"
-        },
-        {
-          "name": "Loki Laufeyson",
-          "oracle_id": "9c78778a-6335-4949-8ade-11d0f085cb2b"
         },
         {
           "name": "Moonstone, Harsh Mistress",
@@ -4702,47 +4530,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:untap"
-      ],
-      "ability_clauses": [
-        "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on becoming untapped]",
-        "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on becoming untapped]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Frozen in Ice",
-          "oracle_id": "82fa14d8-5019-4e1b-a86c-923d9292b87a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spider-Woman, Secret Agent",
-          "oracle_id": "04e53f36-9f16-4678-9caf-9afda85f76b4",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Frozen in Ice",
-          "oracle_id": "82fa14d8-5019-4e1b-a86c-923d9292b87a"
-        },
-        {
-          "name": "Spider-Woman, Secret Agent",
-          "oracle_id": "04e53f36-9f16-4678-9caf-9afda85f76b4"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:tap-state"
       ],
       "ability_clauses": [
@@ -4781,7 +4568,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -4813,7 +4600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:exile",
@@ -4841,7 +4628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

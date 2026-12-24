@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 130,
-    "unsupported": 35
+    "parsed": 139,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -203,28 +203,9 @@
     {
       "name": "Eradicate",
       "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Faithful Squire // Kaiso, Memory of Loyalty",
@@ -510,34 +491,9 @@
     {
       "name": "Jetting Glasskite",
       "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachturn at abilities[{number}].event [engine:one count of targeting events over this description]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Kaijin of the Vanishing Touch",
@@ -587,34 +543,9 @@
     {
       "name": "Kira, Great Glass-Spinner",
       "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event [engine:one count of targeting events over this description]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventstackobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Kitsune Palliator",
@@ -1019,28 +950,9 @@
     {
       "name": "Quash",
       "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Quillmane Baku",
@@ -1108,28 +1020,9 @@
     {
       "name": "Scour",
       "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Scourge of Numai",
@@ -1141,34 +1034,9 @@
     {
       "name": "Shimmering Glasskite",
       "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachturn at abilities[{number}].event [engine:one count of targeting events over this description]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Shining Shoal",
@@ -1364,54 +1232,16 @@
     {
       "name": "Sowing Salt",
       "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Splinter",
       "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Split-Tail Miko",
@@ -1492,15 +1322,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1593,24 +1414,9 @@
     {
       "name": "Tomorrow, Azami's Familiar",
       "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:draw",
-            "proposal:draw"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::Draw",
-            "ProposalKind::Draw"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Torrent of Stone",
@@ -2241,177 +2047,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw",
-        "proposal:draw"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Tomorrow, Azami's Familiar",
-          "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tomorrow, Azami's Familiar",
-          "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c"
-        }
-      ]
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Eradicate",
-          "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661"
-        },
-        {
-          "name": "Quash",
-          "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e"
-        },
-        {
-          "name": "Scour",
-          "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db"
-        },
-        {
-          "name": "Sowing Salt",
-          "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718"
-        },
-        {
-          "name": "Splinter",
-          "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 480,
-      "blocked_cards": [
-        {
-          "name": "Eradicate",
-          "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661"
-        },
-        {
-          "name": "Quash",
-          "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e"
-        },
-        {
-          "name": "Scour",
-          "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db"
-        },
-        {
-          "name": "Sowing Salt",
-          "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718"
-        },
-        {
-          "name": "Splinter",
-          "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:one count of targeting events over this description]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Jetting Glasskite",
-          "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7"
-        },
-        {
-          "name": "Shimmering Glasskite",
-          "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Jetting Glasskite",
-          "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7"
-        },
-        {
-          "name": "Shimmering Glasskite",
-          "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
         "ability:activated"
@@ -2433,33 +2068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event [engine:one count of targeting events over this description]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kira, Great Glass-Spinner",
-          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].condition.left [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -2482,7 +2091,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
@@ -2505,7 +2114,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
@@ -2528,7 +2137,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
@@ -2551,7 +2160,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -2574,7 +2183,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].body.instructions[{number}].operation.affected.one [engine:an object of this damage event at its observer]",
       "semantic_fragments": [
@@ -2602,7 +2211,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:an object of this damage event at its observer]",
       "semantic_fragments": [
@@ -2630,33 +2239,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventstackobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kira, Great Glass-Spinner",
-          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -2679,7 +2262,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -2702,7 +2285,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2725,7 +2308,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2748,7 +2331,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2771,7 +2354,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no shared amount of damage over described recipients]",
       "semantic_fragments": [
@@ -2801,7 +2384,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -2824,7 +2407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2847,30 +2430,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tallowisp",
-          "oracle_id": "25187c05-ed6a-4690-b92b-89c532fdb780"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 40,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -2898,7 +2458,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::arcane at abilities[{number}].cost.parts[{number}].anyof[{number}].subtype [engine:a subtype of another card type in this place]",
       "semantic_fragments": [
@@ -2945,12 +2505,9 @@
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::splicedonto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.set [engine:spliced cards]",
         "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle in a trigger]",
         "oracle face assembly refused: declaration",
         "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this life gain for these players]",
         "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
@@ -2958,9 +2515,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 20,
-      "score": 22027,
+      "blocked_count": 15,
+      "complete_unlock_count": 15,
+      "score": 16524,
       "blocked_cards": [
         {
           "name": "Aura Barbs",
@@ -2970,11 +2527,6 @@
         {
           "name": "Empty-Shrine Kannushi",
           "oracle_id": "39a32629-8b05-4539-9ce7-1a6e467d0064",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Eradicate",
-          "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661",
           "remaining_blocker_count": 0
         },
         {
@@ -3013,16 +2565,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Quash",
-          "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Scour",
-          "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Shuriken",
           "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07",
           "remaining_blocker_count": 0
@@ -3030,16 +2572,6 @@
         {
           "name": "Slumbering Tora",
           "oracle_id": "9317e70d-3d01-4652-b9ea-b4015a0f7b80",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sowing Salt",
-          "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Splinter",
-          "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504",
           "remaining_blocker_count": 0
         },
         {
@@ -3073,10 +2605,6 @@
           "oracle_id": "39a32629-8b05-4539-9ce7-1a6e467d0064"
         },
         {
-          "name": "Eradicate",
-          "oracle_id": "782ff740-ff43-4c07-af0b-433cb9770661"
-        },
-        {
           "name": "Flames of the Blood Hand",
           "oracle_id": "4e9df979-c1c2-4de1-944e-c5e2d782e66e"
         },
@@ -3105,28 +2633,12 @@
           "oracle_id": "f73f8eca-55fe-418f-a244-29ef82cfc47c"
         },
         {
-          "name": "Quash",
-          "oracle_id": "255131a2-616c-4c8d-a36a-14e5b5ab345e"
-        },
-        {
-          "name": "Scour",
-          "oracle_id": "f18622da-81f3-4854-a1bb-8d658751d8db"
-        },
-        {
           "name": "Shuriken",
           "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
         },
         {
           "name": "Slumbering Tora",
           "oracle_id": "9317e70d-3d01-4652-b9ea-b4015a0f7b80"
-        },
-        {
-          "name": "Sowing Salt",
-          "oracle_id": "131d2b70-959d-4814-b0c8-38031f141718"
-        },
-        {
-          "name": "Splinter",
-          "oracle_id": "90f01e9f-68f1-4e41-97dc-8de990a91504"
         },
         {
           "name": "Sway of the Stars",
@@ -3213,57 +2725,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event [engine:one count of targeting events over this description]",
-        "eventspec::firsteachturn at abilities[{number}].event [engine:one count of targeting events over this description]",
-        "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]",
-        "objectref::eventstackobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:stack object of a targeting event]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3304,
-      "blocked_cards": [
-        {
-          "name": "Jetting Glasskite",
-          "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kira, Great Glass-Spinner",
-          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Shimmering Glasskite",
-          "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Jetting Glasskite",
-          "oracle_id": "65b61373-835a-4b22-90d1-d019446e98f7"
-        },
-        {
-          "name": "Kira, Great Glass-Spinner",
-          "oracle_id": "60808c8f-5257-451b-a9b6-389ba51598d5"
-        },
-        {
-          "name": "Shimmering Glasskite",
-          "oracle_id": "0a661f7a-5d56-4d73-bab7-22bfc5cef22e"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -3299,7 +2760,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3329,7 +2790,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",
@@ -3361,38 +2822,7 @@
       ]
     },
     {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Tomorrow, Azami's Familiar",
-          "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tomorrow, Azami's Familiar",
-          "oracle_id": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:return"
@@ -3423,7 +2853,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:tap",
@@ -3456,7 +2886,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",

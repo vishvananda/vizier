@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 125,
-    "unsupported": 18
+    "parsed": 126,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -269,19 +269,9 @@
     {
       "name": "Dual Nature",
       "oracle_id": "7a8fcf6f-3bda-485c-b960-62a37112f0eb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Elephant Resurgence",
@@ -350,7 +340,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].lost [engine:a coin outcome makes no decision and schedules no body]",
+          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1428,34 +1418,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dual Nature",
-          "oracle_id": "7a8fcf6f-3bda-485c-b960-62a37112f0eb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dual Nature",
-          "oracle_id": "7a8fcf6f-3bda-485c-b960-62a37112f0eb"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
       "semantic_fragments": [
         "ability:activated",
@@ -1485,7 +1447,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
       "semantic_fragments": [
@@ -1513,7 +1475,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::untaplimit at abilities[{number}].changes[{number}] [engine:untap limit of these permanents]",
       "semantic_fragments": [
@@ -1546,7 +1508,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1570,6 +1532,34 @@
         {
           "name": "Sheltering Prayers",
           "oracle_id": "44075eea-ab9d-4252-b77c-597d19a10fc4"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Fickle Efreet",
+          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Fickle Efreet",
+          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
         }
       ]
     },
@@ -1638,34 +1628,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].lost [engine:a coin outcome makes no decision and schedules no body]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Fickle Efreet",
-          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fickle Efreet",
-          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:a mana ability that a payment cannot activate]",
       "semantic_fragments": [
         "ability:activated"
@@ -1687,7 +1649,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
       "semantic_fragments": [
@@ -1710,7 +1672,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -1740,7 +1702,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -1766,7 +1728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a protection quality]",
       "semantic_fragments": [
@@ -1789,7 +1751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation [engine:no action that ends the game as a draw]",
       "semantic_fragments": [
@@ -1817,7 +1779,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor [engine:game win after an effect]",
       "semantic_fragments": [
@@ -1840,7 +1802,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -1882,20 +1844,19 @@
         "activationlimits at abilities[{number}].limits [engine:a mana ability that a payment cannot activate]",
         "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:count that a static value cannot read]",
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
         "operand::ability at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of an ability that no keyword names]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a protection quality]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
         "playerset::matching at abilities[{number}].ability.affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
         "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor [engine:game win after an effect]",
-        "program at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].lost [engine:a coin outcome makes no decision and schedules no body]",
+        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
         "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 11,
-      "score": 12313,
+      "blocked_count": 12,
+      "complete_unlock_count": 10,
+      "score": 11212,
       "blocked_cards": [
         {
           "name": "Avatar of Woe",
@@ -1911,11 +1872,6 @@
           "name": "Celestial Convergence",
           "oracle_id": "92f0677f-64d8-4c83-abad-ffa2a37f88c1",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Dual Nature",
-          "oracle_id": "7a8fcf6f-3bda-485c-b960-62a37112f0eb",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Elephant Resurgence",
@@ -1971,10 +1927,6 @@
         {
           "name": "Brutal Suppression",
           "oracle_id": "b4971aa3-32d1-4bc7-8133-ed67763d2dc6"
-        },
-        {
-          "name": "Dual Nature",
-          "oracle_id": "7a8fcf6f-3bda-485c-b960-62a37112f0eb"
         },
         {
           "name": "Elephant Resurgence",

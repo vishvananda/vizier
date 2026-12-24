@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 240,
-    "unsupported": 14
+    "parsed": 241,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -496,32 +496,9 @@
     {
       "name": "Dearly Departed",
       "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Delver of Secrets // Insectile Aberration",
@@ -632,17 +609,8 @@
       "name": "Essence of the Wild",
       "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
@@ -2249,6 +2217,38 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Essence of the Wild",
+          "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Essence of the Wild",
+          "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manacostof at abilities[{number}].cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2270,53 +2270,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dearly Departed",
-          "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Essence of the Wild",
-          "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -2339,7 +2293,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -2362,7 +2316,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2388,7 +2342,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -2414,7 +2368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -2440,61 +2394,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dearly Departed",
-          "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Essence of the Wild",
-          "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -2517,7 +2417,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2555,8 +2455,6 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:attached entry to this host]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
-        "objectfilter::allof at abilities[{number}].ability.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-        "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:card type chosen by a resolution]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
@@ -2565,9 +2463,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
+      "blocked_count": 9,
       "complete_unlock_count": 7,
-      "score": 8112,
+      "score": 7910,
       "blocked_cards": [
         {
           "name": "Abattoir Ghoul",
@@ -2602,16 +2500,6 @@
         {
           "name": "Curse of the Pierced Heart",
           "oracle_id": "f22c3624-6bd5-4761-b8ad-ac301ad9351c",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Dearly Departed",
-          "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Essence of the Wild",
-          "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295",
           "remaining_blocker_count": 1
         },
         {
@@ -2752,6 +2640,37 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
+        "proposal:tap-state"
+      ],
+      "ability_clauses": [
+        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Essence of the Wild",
+          "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Essence of the Wild",
+          "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
         "choice:choose"
       ],
       "ability_clauses": [
@@ -2774,38 +2693,6 @@
         {
           "name": "Curse of the Pierced Heart",
           "oracle_id": "f22c3624-6bd5-4761-b8ad-ac301ad9351c",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].ability.body [engine:no change to another permanent's entry but tapping]",
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Dearly Departed",
-          "oracle_id": "539be0f3-0863-4d44-87ee-5912dd003475",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Essence of the Wild",
-          "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295",
           "remaining_blocker_count": 1
         }
       ],

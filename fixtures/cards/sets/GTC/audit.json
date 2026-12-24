@@ -1099,17 +1099,8 @@
       "name": "Master Biomancer",
       "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
@@ -2084,27 +2075,17 @@
       "name": "Zameck Guildmage",
       "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
+          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule read without its permanent]",
           "semantic_fragments": [
             "ability:activated",
-            "proposal:tap-state"
+            "action:create-token"
           ],
           "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
+            "EffectSpec::CreateToken"
           ],
           "provisional_route": "A"
         }
@@ -2361,6 +2342,37 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule read without its permanent]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Zameck Guildmage",
+          "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Zameck Guildmage",
+          "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
         "ability:activated"
@@ -2387,7 +2399,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
       "semantic_fragments": [
@@ -2415,7 +2427,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
       "semantic_fragments": [
@@ -2446,7 +2458,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -2474,7 +2486,39 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Master Biomancer",
+          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Master Biomancer",
+          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
+        }
+      ]
+    },
+    {
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
       "semantic_fragments": [
@@ -2502,7 +2546,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -2533,7 +2577,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2556,7 +2600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].cost [engine:a distributed counter removal beside another cost part]",
       "semantic_fragments": [
@@ -2579,7 +2623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
       "semantic_fragments": [
@@ -2602,7 +2646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:number of counters that this payment removed]",
       "semantic_fragments": [
@@ -2625,7 +2669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::abilityof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]",
       "semantic_fragments": [
@@ -2648,30 +2692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Zameck Guildmage",
-          "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::blockedbyobject at abilities[{number}].affected.objects.zone.filter.anyof[{number}] [engine:side of a block that a departed creature had]",
       "semantic_fragments": [
@@ -2694,7 +2715,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::blockingobject at abilities[{number}].affected.objects.zone.filter.anyof[{number}] [engine:side of a block that a departed creature had]",
       "semantic_fragments": [
@@ -2712,29 +2733,6 @@
         {
           "name": "Alms Beast",
           "oracle_id": "b221939c-93e7-4ffc-b995-5b67e173ee15"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master Biomancer",
-          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
         }
       ],
       "unlocked_cards": []
@@ -2955,60 +2953,6 @@
     {
       "rank": 33,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master Biomancer",
-          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Zameck Guildmage",
-          "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
         "ability:activated",
@@ -3047,11 +2991,9 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "objectfilter::abilityof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::blockedbyobject at abilities[{number}].affected.objects.zone.filter.anyof[{number}] [engine:side of a block that a departed creature had]",
         "objectfilter::blockingobject at abilities[{number}].affected.objects.zone.filter.anyof[{number}] [engine:side of a block that a departed creature had]",
         "objectfilter::blockingobject at abilities[{number}].sources.allof[{number}] [engine:side of a block that a departed creature had]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.players.one.ownerof [engine:the object of this event at its observer]",
         "objectset::anyzone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
@@ -3069,9 +3011,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 19,
+      "blocked_count": 17,
       "complete_unlock_count": 15,
-      "score": 16926,
+      "score": 16724,
       "blocked_cards": [
         {
           "name": "Alms Beast",
@@ -3119,11 +3061,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Master Biomancer",
-          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Mind Grind",
           "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43",
           "remaining_blocker_count": 1
@@ -3162,11 +3099,6 @@
           "name": "Unexpected Results",
           "oracle_id": "048bdc4a-4d26-420c-88ed-23a073c30fff",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zameck Guildmage",
-          "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -3293,6 +3225,36 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule read without its permanent]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Zameck Guildmage",
+          "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Zameck Guildmage",
+          "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "action:discard"
       ],
       "ability_clauses": [
@@ -3321,39 +3283,38 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
       ],
       "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-        "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]"
+        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
       ],
       "likely_primitives": [
         "ActionKind::SetObjectTapped",
         "ProposalKind::TapState"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Master Biomancer",
           "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Zameck Guildmage",
-          "oracle_id": "98250fad-7fd0-431e-a87e-551185d26ec1",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
+      "unlocked_cards": [
+        {
+          "name": "Master Biomancer",
+          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
+        }
+      ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"

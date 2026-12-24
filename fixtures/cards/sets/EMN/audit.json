@@ -8,8 +8,8 @@
   },
   "card_count": 208,
   "status_counts": {
-    "parsed": 189,
-    "unsupported": 19
+    "parsed": 190,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -567,7 +567,19 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
+          "ability_clause": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose"
+          ],
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1363,28 +1375,9 @@
     {
       "name": "Stitcher's Graft",
       "oracle_id": "2b73a5ec-c52e-4074-a7cb-78d6eb2adef0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Strange Augmentation",
@@ -2076,34 +2069,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Fortune's Favor",
-          "oracle_id": "9baff93e-4ef9-404d-884b-f651a11f3742"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fortune's Favor",
-          "oracle_id": "9baff93e-4ef9-404d-884b-f651a11f3742"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}] [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
         "ability:activated",
@@ -2135,30 +2100,7 @@
       ]
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stitcher's Graft",
-          "oracle_id": "2b73a5ec-c52e-4074-a7cb-78d6eb2adef0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2181,30 +2123,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stitcher's Graft",
-          "oracle_id": "2b73a5ec-c52e-4074-a7cb-78d6eb2adef0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -2227,7 +2146,33 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Fortune's Favor",
+          "oracle_id": "9baff93e-4ef9-404d-884b-f651a11f3742"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no extra turn after the next turn]",
       "semantic_fragments": [
@@ -2250,7 +2195,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Fortune's Favor",
+          "oracle_id": "9baff93e-4ef9-404d-884b-f651a11f3742"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2273,7 +2241,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
       "semantic_fragments": [
@@ -2296,7 +2264,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2328,27 +2296,25 @@
       "ability_clauses": [
         "ability::casting at abilities[{number}].ability [engine:cost reduction counted before the spell leaves its zone]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:host of the source in this condition]",
-        "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
-        "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
         "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:cost objects that the frame does not keep]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no extra turn after the next turn]",
+        "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
         "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
         "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
         "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-        "program at abilities[{number}].body [engine:value that an earlier choice writes]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 14,
-      "score": 15417,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13315,
       "blocked_cards": [
         {
           "name": "Dusk Feaster",
@@ -2363,7 +2329,7 @@
         {
           "name": "Fortune's Favor",
           "oracle_id": "9baff93e-4ef9-404d-884b-f651a11f3742",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Foul Emissary",
@@ -2401,11 +2367,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Stitcher's Graft",
-          "oracle_id": "2b73a5ec-c52e-4074-a7cb-78d6eb2adef0",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Summary Dismissal",
           "oracle_id": "f69d65e0-4d8a-4e27-b4dd-dd8c50acb8eb",
           "remaining_blocker_count": 0
@@ -2429,10 +2390,6 @@
         {
           "name": "Emrakul, the Promised End",
           "oracle_id": "4e7a8817-1a66-45c3-ade9-eac79b40b89f"
-        },
-        {
-          "name": "Fortune's Favor",
-          "oracle_id": "9baff93e-4ef9-404d-884b-f651a11f3742"
         },
         {
           "name": "Foul Emissary",
@@ -2461,10 +2418,6 @@
         {
           "name": "Spell Queller",
           "oracle_id": "135135f2-1643-40db-91f2-bb7b956d212c"
-        },
-        {
-          "name": "Stitcher's Graft",
-          "oracle_id": "2b73a5ec-c52e-4074-a7cb-78d6eb2adef0"
         },
         {
           "name": "Summary Dismissal",
@@ -2610,6 +2563,31 @@
           "oracle_id": "9ea14a03-c6a2-49ec-953d-4249a2c27e1d"
         }
       ]
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Fortune's Favor",
+          "oracle_id": "9baff93e-4ef9-404d-884b-f651a11f3742",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     }
   ]
 }

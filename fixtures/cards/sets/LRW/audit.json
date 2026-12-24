@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 27
+    "parsed": 264,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -504,28 +504,9 @@
     {
       "name": "Dread",
       "oracle_id": "09f41fac-8285-457a-bb71-8c6a93af2df9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dreamspoiler Witches",
@@ -592,15 +573,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "condition::outcome at abilities[{number}].ability.body.instructions[{number}].condition [engine:no result of an observed clash]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].ability.event [engine:observer of this player act]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -947,24 +919,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
           "semantic_fragments": [
             "ability:activated"
@@ -1063,28 +1017,9 @@
     {
       "name": "Hostility",
       "oracle_id": "be16e9d8-aa73-448b-919c-7d02e2e15911",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Howltooth Hollow",
@@ -1710,28 +1645,9 @@
     {
       "name": "Purity",
       "oracle_id": "23ef92b0-2298-4e8d-bf64-46d096c84a9d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Quill-Slinger Boggart",
@@ -1749,15 +1665,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "condition::outcome at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].condition [engine:no result of an observed clash]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].ability.event [engine:observer of this player act]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1953,34 +1860,9 @@
     {
       "name": "Spellstutter Sprite",
       "oracle_id": "32e60fb4-e841-4f82-9c83-5e63766e8e6f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Spiderwig Boggart",
@@ -2090,19 +1972,9 @@
     {
       "name": "Sylvan Echoes",
       "oracle_id": "6d19e2bb-2e5f-4e55-bb86-de01ea35263d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].ability.event [engine:observer of this player act]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tar Pitcher",
@@ -2234,25 +2106,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2469,42 +2323,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].ability.event [engine:observer of this player act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1295,
-      "blocked_cards": [
-        {
-          "name": "Entangling Trap",
-          "oracle_id": "229b1e23-8e91-46e8-b0c3-1c5b2c9411da"
-        },
-        {
-          "name": "Rebellion of the Flamekin",
-          "oracle_id": "0e2a283b-c06a-4b54-a627-5b4959318b1a"
-        },
-        {
-          "name": "Sylvan Echoes",
-          "oracle_id": "6d19e2bb-2e5f-4e55-bb86-de01ea35263d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sylvan Echoes",
-          "oracle_id": "6d19e2bb-2e5f-4e55-bb86-de01ea35263d"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "batchper::subject at abilities[{number}].event [engine:this grouping of one declaration of attackers]",
       "semantic_fragments": [
         "ability:activated"
@@ -2531,7 +2349,63 @@
       ]
     },
     {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::outcome at abilities[{number}].ability.body.instructions[{number}].condition [engine:no result of an observed clash]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Entangling Trap",
+          "oracle_id": "229b1e23-8e91-46e8-b0c3-1c5b2c9411da"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Entangling Trap",
+          "oracle_id": "229b1e23-8e91-46e8-b0c3-1c5b2c9411da"
+        }
+      ]
+    },
+    {
       "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::outcome at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].condition [engine:no result of an observed clash]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Rebellion of the Flamekin",
+          "oracle_id": "0e2a283b-c06a-4b54-a627-5b4959318b1a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Rebellion of the Flamekin",
+          "oracle_id": "0e2a283b-c06a-4b54-a627-5b4959318b1a"
+        }
+      ]
+    },
+    {
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].event [engine:champion]",
       "semantic_fragments": [
@@ -2559,7 +2433,35 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Vigor",
+          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Vigor",
+          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
+        }
+      ]
+    },
+    {
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -2587,7 +2489,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.objects.one [engine:event card outside an instruction that tests its moment]",
       "semantic_fragments": [
@@ -2615,7 +2517,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
       "semantic_fragments": [
@@ -2643,7 +2545,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2671,7 +2573,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::objects at abilities[{number}] [engine:no prohibition reads this spell filter]",
       "semantic_fragments": [
@@ -2699,7 +2601,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -2732,7 +2634,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation [engine:conditional created trigger]",
       "semantic_fragments": [
@@ -2763,7 +2665,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
@@ -2791,7 +2693,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::clashopponent at abilities[{number}].ability.body.instructions[{number}].operation.lost.instructions[{number}].operation.changes[{number}].setcontroller [engine:opponent of a clash]",
       "semantic_fragments": [
@@ -2819,7 +2721,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::clashopponent at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:opponent of a clash]",
       "semantic_fragments": [
@@ -2847,7 +2749,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
@@ -2878,7 +2780,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
       "semantic_fragments": [
@@ -2906,115 +2808,7 @@
       ]
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Dread",
-          "oracle_id": "09f41fac-8285-457a-bb71-8c6a93af2df9"
-        },
-        {
-          "name": "Guile",
-          "oracle_id": "591bbf84-259d-4885-8b5f-b29c04222d41"
-        },
-        {
-          "name": "Hostility",
-          "oracle_id": "be16e9d8-aa73-448b-919c-7d02e2e15911"
-        },
-        {
-          "name": "Purity",
-          "oracle_id": "23ef92b0-2298-4e8d-bf64-46d096c84a9d"
-        },
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Dread",
-          "oracle_id": "09f41fac-8285-457a-bb71-8c6a93af2df9"
-        },
-        {
-          "name": "Guile",
-          "oracle_id": "591bbf84-259d-4885-8b5f-b29c04222d41"
-        },
-        {
-          "name": "Hostility",
-          "oracle_id": "be16e9d8-aa73-448b-919c-7d02e2e15911"
-        },
-        {
-          "name": "Purity",
-          "oracle_id": "23ef92b0-2298-4e8d-bf64-46d096c84a9d"
-        },
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Needle Drop",
-          "oracle_id": "8622a2b2-fe07-41bd-bef3-e60731e0d701"
-        },
-        {
-          "name": "Spellstutter Sprite",
-          "oracle_id": "32e60fb4-e841-4f82-9c83-5e63766e8e6f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::differentparity at abilities[{number}].event.objects.allof[{number}].test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -3037,7 +2831,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].affected.objects.zone.filter.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -3060,53 +2854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::outcome at abilities[{number}].ability.body.instructions[{number}].condition [engine:no result of an observed clash]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Entangling Trap",
-          "oracle_id": "229b1e23-8e91-46e8-b0c3-1c5b2c9411da"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::outcome at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].condition [engine:no result of an observed clash]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rebellion of the Flamekin",
-          "oracle_id": "0e2a283b-c06a-4b54-a627-5b4959318b1a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keyword::protection at abilities[{number}].changes[{number}].grantkeyword [engine:keyword with no runtime marker]",
       "semantic_fragments": [
@@ -3129,7 +2877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::extreme at abilities[{number}].affected.objects.zone.filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3152,56 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Spellstutter Sprite",
-          "oracle_id": "32e60fb4-e841-4f82-9c83-5e63766e8e6f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -3229,7 +2928,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3255,7 +2954,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -3283,7 +2982,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3309,7 +3008,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -3332,7 +3031,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -3353,6 +3052,32 @@
         }
       ],
       "unlocked_cards": []
+    },
+    {
+      "rank": 28,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Needle Drop",
+          "oracle_id": "8622a2b2-fe07-41bd-bef3-e60731e0d701"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3368,13 +3093,10 @@
         "condition::outcome at abilities[{number}].ability.body.instructions[{number}].condition [engine:no result of an observed clash]",
         "condition::outcome at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].condition [engine:no result of an observed clash]",
         "eventspec::pair at abilities[{number}].event [engine:champion]",
-        "eventspec::player at abilities[{number}].ability.event [engine:observer of this player act]",
-        "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
         "keyword::protection at abilities[{number}].changes[{number}].grantkeyword [engine:keyword with no runtime marker]",
         "objectfilter::extreme at abilities[{number}].affected.objects.zone.filter [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.objects.one [engine:event card outside an instruction that tests its moment]",
         "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
         "objectset::movedby at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
@@ -3388,9 +3110,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 21,
-      "complete_unlock_count": 20,
-      "score": 22123,
+      "blocked_count": 17,
+      "complete_unlock_count": 16,
+      "score": 17720,
       "blocked_cards": [
         {
           "name": "Ashling's Prerogative",
@@ -3413,11 +3135,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Dread",
-          "oracle_id": "09f41fac-8285-457a-bb71-8c6a93af2df9",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Entangling Trap",
           "oracle_id": "229b1e23-8e91-46e8-b0c3-1c5b2c9411da",
           "remaining_blocker_count": 0
@@ -3435,11 +3152,6 @@
         {
           "name": "Guile",
           "oracle_id": "591bbf84-259d-4885-8b5f-b29c04222d41",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hostility",
-          "oracle_id": "be16e9d8-aa73-448b-919c-7d02e2e15911",
           "remaining_blocker_count": 0
         },
         {
@@ -3468,11 +3180,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Purity",
-          "oracle_id": "23ef92b0-2298-4e8d-bf64-46d096c84a9d",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Rebellion of the Flamekin",
           "oracle_id": "0e2a283b-c06a-4b54-a627-5b4959318b1a",
           "remaining_blocker_count": 0
@@ -3480,11 +3187,6 @@
         {
           "name": "Ringskipper",
           "oracle_id": "8e353b5f-0692-430e-9558-59818275b13b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sylvan Echoes",
-          "oracle_id": "6d19e2bb-2e5f-4e55-bb86-de01ea35263d",
           "remaining_blocker_count": 0
         },
         {
@@ -3512,10 +3214,6 @@
           "oracle_id": "ad786230-4045-46af-bc89-078d45891e5b"
         },
         {
-          "name": "Dread",
-          "oracle_id": "09f41fac-8285-457a-bb71-8c6a93af2df9"
-        },
-        {
           "name": "Entangling Trap",
           "oracle_id": "229b1e23-8e91-46e8-b0c3-1c5b2c9411da"
         },
@@ -3530,10 +3228,6 @@
         {
           "name": "Guile",
           "oracle_id": "591bbf84-259d-4885-8b5f-b29c04222d41"
-        },
-        {
-          "name": "Hostility",
-          "oracle_id": "be16e9d8-aa73-448b-919c-7d02e2e15911"
         },
         {
           "name": "Incendiary Command",
@@ -3556,20 +3250,12 @@
           "oracle_id": "1f64d70d-ea38-4419-be91-8b68aab3401e"
         },
         {
-          "name": "Purity",
-          "oracle_id": "23ef92b0-2298-4e8d-bf64-46d096c84a9d"
-        },
-        {
           "name": "Rebellion of the Flamekin",
           "oracle_id": "0e2a283b-c06a-4b54-a627-5b4959318b1a"
         },
         {
           "name": "Ringskipper",
           "oracle_id": "8e353b5f-0692-430e-9558-59818275b13b"
-        },
-        {
-          "name": "Sylvan Echoes",
-          "oracle_id": "6d19e2bb-2e5f-4e55-bb86-de01ea35263d"
         },
         {
           "name": "Twinning Glass",
@@ -3583,57 +3269,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "program at abilities[{number}].body [engine:new targets within a sequence]",
-        "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3304,
-      "blocked_cards": [
-        {
-          "name": "Needle Drop",
-          "oracle_id": "8622a2b2-fe07-41bd-bef3-e60731e0d701",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spellstutter Sprite",
-          "oracle_id": "32e60fb4-e841-4f82-9c83-5e63766e8e6f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wild Ricochet",
-          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Needle Drop",
-          "oracle_id": "8622a2b2-fe07-41bd-bef3-e60731e0d701"
-        },
-        {
-          "name": "Spellstutter Sprite",
-          "oracle_id": "32e60fb4-e841-4f82-9c83-5e63766e8e6f"
-        },
-        {
-          "name": "Wild Ricochet",
-          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -3671,6 +3306,47 @@
         {
           "name": "Windbrisk Heights",
           "oracle_id": "3589bcfc-42b0-414a-adce-bc690dc631c8"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "program at abilities[{number}].body [engine:new targets within a sequence]",
+        "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2203,
+      "blocked_cards": [
+        {
+          "name": "Needle Drop",
+          "oracle_id": "8622a2b2-fe07-41bd-bef3-e60731e0d701",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Wild Ricochet",
+          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Needle Drop",
+          "oracle_id": "8622a2b2-fe07-41bd-bef3-e60731e0d701"
+        },
+        {
+          "name": "Wild Ricochet",
+          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9"
         }
       ]
     },

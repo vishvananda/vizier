@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 215,
-    "unsupported": 19
+    "parsed": 220,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -50,19 +50,9 @@
     {
       "name": "Argent Sphinx",
       "oracle_id": "7220c391-8d0e-4f43-94fc-ff77ffa2ee8d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Argentum Armor",
@@ -623,28 +613,9 @@
     {
       "name": "Grafted Exoskeleton",
       "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Grand Architect",
@@ -910,40 +881,9 @@
     {
       "name": "Memoricide",
       "oracle_id": "deeb942b-cf50-43f7-90a9-bdce4e42123a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mimic Vat",
@@ -1437,19 +1377,9 @@
     {
       "name": "Semblance Anvil",
       "oracle_id": "bbd0c406-c995-46e0-898d-375fdbede203",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::shares at abilities[{number}].changes[{number}].spells [engine:comparison with an object of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shape Anew",
@@ -1831,19 +1761,9 @@
     {
       "name": "Venser, the Sojourner",
       "oracle_id": "a8bf8ff8-d924-4fd2-b5ed-05b38f55325a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vigil for the Lost",
@@ -2032,34 +1952,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::shares at abilities[{number}].changes[{number}].spells [engine:comparison with an object of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Semblance Anvil",
-          "oracle_id": "bbd0c406-c995-46e0-898d-375fdbede203"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Semblance Anvil",
-          "oracle_id": "bbd0c406-c995-46e0-898d-375fdbede203"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::soletargetof at abilities[{number}].body.instructions[{number}].operation.zone.filter.allof[{number}].not [engine:sole target of another spell]",
       "semantic_fragments": [
         "ability:activated",
@@ -2089,7 +1981,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]",
       "semantic_fragments": [
@@ -2117,7 +2009,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2145,7 +2037,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::lifetotallocked at abilities[{number}].ability.changes[{number}] [engine:life total lock of a permanent]",
       "semantic_fragments": [
@@ -2176,7 +2068,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2204,7 +2096,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -2232,86 +2124,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Argent Sphinx",
-          "oracle_id": "7220c391-8d0e-4f43-94fc-ff77ffa2ee8d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Argent Sphinx",
-          "oracle_id": "7220c391-8d0e-4f43-94fc-ff77ffa2ee8d"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Venser, the Sojourner",
-          "oracle_id": "a8bf8ff8-d924-4fd2-b5ed-05b38f55325a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Venser, the Sojourner",
-          "oracle_id": "a8bf8ff8-d924-4fd2-b5ed-05b38f55325a"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grafted Exoskeleton",
-          "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].body.instructions[{number}].operation.event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2334,7 +2147,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2357,7 +2170,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2380,7 +2193,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -2403,7 +2216,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordaction::unattach at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:unattach other than as the source enters]",
       "semantic_fragments": [
@@ -2429,30 +2242,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grafted Exoskeleton",
-          "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2475,7 +2265,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2498,79 +2288,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Memoricide",
-          "oracle_id": "deeb942b-cf50-43f7-90a9-bdce4e42123a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Memoricide",
-          "oracle_id": "deeb942b-cf50-43f7-90a9-bdce4e42123a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Memoricide",
-          "oracle_id": "deeb942b-cf50-43f7-90a9-bdce4e42123a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2603,45 +2321,28 @@
         "ability::players at abilities[{number}] [engine:ignoring a restriction that is not on the attached permanent]",
         "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability]",
         "activationlimits at abilities[{number}].limits [engine:a bound on the x of an activation]",
-        "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
         "eventspec::player at abilities[{number}].body.instructions[{number}].operation.event [engine:observer of this player act]",
         "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
         "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
         "objectfilter::sameobject at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
-        "objectfilter::shares at abilities[{number}].changes[{number}].spells [engine:comparison with an object of an announcement or a rule]",
-        "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
         "objectref::eventsubject at abilities[{number}].intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
         "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
         "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-        "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
-        "program at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]"
+        "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 15,
-      "score": 16722,
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12215,
       "blocked_cards": [
-        {
-          "name": "Argent Sphinx",
-          "oracle_id": "7220c391-8d0e-4f43-94fc-ff77ffa2ee8d",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Fulgent Distraction",
           "oracle_id": "7996904a-1d7c-4d95-8fd8-431272c7c7e0",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grafted Exoskeleton",
-          "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c",
           "remaining_blocker_count": 0
         },
         {
@@ -2658,11 +2359,6 @@
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Memoricide",
-          "oracle_id": "deeb942b-cf50-43f7-90a9-bdce4e42123a",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Mimic Vat",
@@ -2690,11 +2386,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Semblance Anvil",
-          "oracle_id": "bbd0c406-c995-46e0-898d-375fdbede203",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Steel Hellkite",
           "oracle_id": "6e64f1e0-ddd6-4ee7-8797-086e234b02e8",
           "remaining_blocker_count": 0
@@ -2708,25 +2399,12 @@
           "name": "Tunnel Ignus",
           "oracle_id": "41353001-eba4-45b5-8dd2-09d49b63b6b1",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Venser, the Sojourner",
-          "oracle_id": "a8bf8ff8-d924-4fd2-b5ed-05b38f55325a",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Argent Sphinx",
-          "oracle_id": "7220c391-8d0e-4f43-94fc-ff77ffa2ee8d"
-        },
-        {
           "name": "Fulgent Distraction",
           "oracle_id": "7996904a-1d7c-4d95-8fd8-431272c7c7e0"
-        },
-        {
-          "name": "Grafted Exoskeleton",
-          "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c"
         },
         {
           "name": "Infiltration Lens",
@@ -2757,10 +2435,6 @@
           "oracle_id": "7f3b6c25-b855-4ea5-a8ad-d954a6cdffb7"
         },
         {
-          "name": "Semblance Anvil",
-          "oracle_id": "bbd0c406-c995-46e0-898d-375fdbede203"
-        },
-        {
           "name": "Steel Hellkite",
           "oracle_id": "6e64f1e0-ddd6-4ee7-8797-086e234b02e8"
         },
@@ -2771,10 +2445,6 @@
         {
           "name": "Tunnel Ignus",
           "oracle_id": "41353001-eba4-45b5-8dd2-09d49b63b6b1"
-        },
-        {
-          "name": "Venser, the Sojourner",
-          "oracle_id": "a8bf8ff8-d924-4fd2-b5ed-05b38f55325a"
         }
       ]
     },
@@ -2840,31 +2510,6 @@
     },
     {
       "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Memoricide",
-          "oracle_id": "deeb942b-cf50-43f7-90a9-bdce4e42123a",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"

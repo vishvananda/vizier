@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 261,
-    "unsupported": 25
+    "parsed": 263,
+    "unsupported": 23
   },
   "cards": [
     {
@@ -282,28 +282,9 @@
     {
       "name": "Counterbore",
       "oracle_id": "1198ec53-9050-417d-812f-692e1378d346",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crabapple Cohort",
@@ -2029,19 +2010,9 @@
     {
       "name": "Tatterkite",
       "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on placing counters]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tattermunge Duo",
@@ -2239,7 +2210,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
+          "ability_clause": "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2515,6 +2486,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Wheel of Sun and Moon",
+          "oracle_id": "6b6e4ee2-52e6-452b-af15-c90eab5fc746"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Wheel of Sun and Moon",
+          "oracle_id": "6b6e4ee2-52e6-452b-af15-c90eab5fc746"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].body.body.instructions[{number}].operation.players.one.controllerof [engine:an object of this damage event at its observer]",
       "semantic_fragments": [
         "ability:activated",
@@ -2546,7 +2545,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -2574,7 +2573,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -2602,7 +2601,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -2633,7 +2632,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no extra turn without an untap step]",
       "semantic_fragments": [
@@ -2667,7 +2666,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
       "semantic_fragments": [
@@ -2695,7 +2694,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters of every kind]",
       "semantic_fragments": [
@@ -2723,7 +2722,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation [engine:second joint choice]",
       "semantic_fragments": [
@@ -2756,7 +2755,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]",
       "semantic_fragments": [
@@ -2780,34 +2779,6 @@
         {
           "name": "Runed Halo",
           "oracle_id": "14cefb15-d833-4c70-80c9-f2d34b6c846b"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Wheel of Sun and Moon",
-          "oracle_id": "6b6e4ee2-52e6-452b-af15-c90eab5fc746"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wheel of Sun and Moon",
-          "oracle_id": "6b6e4ee2-52e6-452b-af15-c90eab5fc746"
         }
       ]
     },
@@ -2842,34 +2813,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on placing counters]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tatterkite",
-          "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tatterkite",
-          "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e"
-        }
-      ]
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::damagecantbeprevented at abilities[{number}] [engine:damage that cannot be prevented]",
       "semantic_fragments": [
         "ability:activated",
@@ -2898,7 +2841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
       "semantic_fragments": [
@@ -2921,7 +2864,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosencolor at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen color that no choice of this face records]",
       "semantic_fragments": [
@@ -2944,7 +2887,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -2970,7 +2913,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2993,7 +2936,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -3021,7 +2964,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from another target]",
       "semantic_fragments": [
@@ -3047,7 +2990,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3070,7 +3013,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -3093,7 +3036,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -3116,30 +3059,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Counterbore",
-          "oracle_id": "1198ec53-9050-417d-812f-692e1378d346"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3165,7 +3085,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of several values]",
       "semantic_fragments": [
@@ -3191,7 +3111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -3217,7 +3137,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -3243,7 +3163,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
       "semantic_fragments": [
@@ -3266,7 +3186,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -3292,7 +3212,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -3320,7 +3240,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -3346,29 +3266,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Counterbore",
-          "oracle_id": "1198ec53-9050-417d-812f-692e1378d346"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3383,32 +3280,24 @@
         "change::chosencolor at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen color that no choice of this face records]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
+        "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
         "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:new object of a move where this instruction reads it]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters of every kind]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:every card of a public zone and a choice in hidden ones]",
         "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]",
-        "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
-        "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
-        "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on placing counters]"
+        "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
-      "complete_unlock_count": 13,
-      "score": 14619,
+      "blocked_count": 14,
+      "complete_unlock_count": 11,
+      "score": 12416,
       "blocked_cards": [
-        {
-          "name": "Counterbore",
-          "oracle_id": "1198ec53-9050-417d-812f-692e1378d346",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Everlasting Torment",
           "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1",
@@ -3465,11 +3354,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Tatterkite",
-          "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Wheel of Sun and Moon",
           "oracle_id": "6b6e4ee2-52e6-452b-af15-c90eab5fc746",
           "remaining_blocker_count": 0
@@ -3486,10 +3370,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Counterbore",
-          "oracle_id": "1198ec53-9050-417d-812f-692e1378d346"
-        },
         {
           "name": "Fate Transfer",
           "oracle_id": "7a07451f-70b3-4bfd-af54-6b4182369652"
@@ -3525,10 +3405,6 @@
         {
           "name": "Steel of the Godhead",
           "oracle_id": "90d2e092-6eb8-4d13-bdad-19e7325a8b36"
-        },
-        {
-          "name": "Tatterkite",
-          "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e"
         },
         {
           "name": "Wheel of Sun and Moon",

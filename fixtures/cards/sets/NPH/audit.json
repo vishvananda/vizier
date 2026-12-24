@@ -8,8 +8,8 @@
   },
   "card_count": 170,
   "status_counts": {
-    "parsed": 146,
-    "unsupported": 24
+    "parsed": 151,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -466,19 +466,9 @@
     {
       "name": "Exclusion Ritual",
       "oracle_id": "5e3fd5da-6724-4134-ab15-4616cb659f88",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sharesnamewith at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fallen Ferromancer",
@@ -682,28 +672,9 @@
     {
       "name": "Invader Parasite",
       "oracle_id": "fe4c0dc1-f6a9-4828-9c19-4239c4f955a7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sharesnamewith at abilities[{number}].event.objects.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Island",
@@ -816,28 +787,9 @@
     {
       "name": "Melira, Sylvok Outcast",
       "oracle_id": "a6f72f15-d103-49fb-a808-054b278d00a8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:player counters have no single place]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on placing counters]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mental Misstep",
@@ -1341,28 +1293,9 @@
     {
       "name": "Surgical Extraction",
       "oracle_id": "3bfa088c-9a47-4123-aee5-4de44e355bef",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Suture Priest",
@@ -1507,19 +1440,9 @@
     {
       "name": "Vorinclex, Voice of Hunger",
       "oracle_id": "dbf0ad03-ab31-49d2-89b1-05b45948a61f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vulshok Refugee",
@@ -1745,62 +1668,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sharesnamewith at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Exclusion Ritual",
-          "oracle_id": "5e3fd5da-6724-4134-ab15-4616cb659f88"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Exclusion Ritual",
-          "oracle_id": "5e3fd5da-6724-4134-ab15-4616cb659f88"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vorinclex, Voice of Hunger",
-          "oracle_id": "dbf0ad03-ab31-49d2-89b1-05b45948a61f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vorinclex, Voice of Hunger",
-          "oracle_id": "dbf0ad03-ab31-49d2-89b1-05b45948a61f"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to remove]",
       "semantic_fragments": [
         "ability:activated"
@@ -1827,7 +1694,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
       "semantic_fragments": [
@@ -1855,7 +1722,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -1883,7 +1750,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]",
       "semantic_fragments": [
@@ -1911,7 +1778,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manawithx at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
       "semantic_fragments": [
@@ -1934,7 +1801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:mandatory cast during a resolution]",
       "semantic_fragments": [
@@ -1957,7 +1824,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
       "semantic_fragments": [
@@ -1980,7 +1847,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -2003,7 +1870,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -2026,7 +1893,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
       "semantic_fragments": [
@@ -2049,7 +1916,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].affected.objects.zone.filter [engine:static selector that reads a fact which its own layer changes]",
       "semantic_fragments": [
@@ -2072,53 +1939,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sharesnamewith at abilities[{number}].event.objects.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Invader Parasite",
-          "oracle_id": "fe4c0dc1-f6a9-4828-9c19-4239c4f955a7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Surgical Extraction",
-          "oracle_id": "3bfa088c-9a47-4123-aee5-4de44e355bef"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -2144,7 +1965,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a protection quality]",
       "semantic_fragments": [
@@ -2167,7 +1988,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -2190,7 +2011,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -2213,7 +2034,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2236,7 +2057,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2259,30 +2080,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Surgical Extraction",
-          "oracle_id": "3bfa088c-9a47-4123-aee5-4de44e355bef"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2305,30 +2103,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Invader Parasite",
-          "oracle_id": "fe4c0dc1-f6a9-4828-9c19-4239c4f955a7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of an optional or replaced draw]",
       "semantic_fragments": [
@@ -2354,52 +2129,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:player counters have no single place]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Melira, Sylvok Outcast",
-          "oracle_id": "a6f72f15-d103-49fb-a808-054b278d00a8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on placing counters]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Melira, Sylvok Outcast",
-          "oracle_id": "a6f72f15-d103-49fb-a808-054b278d00a8"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2419,10 +2148,6 @@
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectfilter::not at abilities[{number}].affected.objects.zone.filter [engine:static selector that reads a fact which its own layer changes]",
-        "objectfilter::sharesnamewith at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
-        "objectfilter::sharesnamewith at abilities[{number}].event.objects.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.one [engine:the object of this event at its observer]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a protection quality]",
         "operation::removecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:choosing which counters to remove]",
         "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to remove]",
@@ -2430,20 +2155,16 @@
         "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
         "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
         "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-        "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:player counters have no single place]",
         "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-        "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]",
-        "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on placing counters]"
+        "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 23,
-      "complete_unlock_count": 21,
-      "score": 23329,
+      "blocked_count": 18,
+      "complete_unlock_count": 16,
+      "score": 17821,
       "blocked_cards": [
         {
           "name": "Apostle's Blessing",
@@ -2496,11 +2217,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Exclusion Ritual",
-          "oracle_id": "5e3fd5da-6724-4134-ab15-4616cb659f88",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Gremlin Mine",
           "oracle_id": "33510024-b1ff-428a-8ccd-2ca2a332d53c",
           "remaining_blocker_count": 0
@@ -2511,18 +2227,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Invader Parasite",
-          "oracle_id": "fe4c0dc1-f6a9-4828-9c19-4239c4f955a7",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Karn Liberated",
           "oracle_id": "0ca233f4-1b7f-4807-ab6e-2b1f5439b3db",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Melira, Sylvok Outcast",
-          "oracle_id": "a6f72f15-d103-49fb-a808-054b278d00a8",
           "remaining_blocker_count": 0
         },
         {
@@ -2548,16 +2254,6 @@
         {
           "name": "Praetor's Grasp",
           "oracle_id": "6d56aeb1-0a50-46b6-abdb-cd6575a98dc3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Surgical Extraction",
-          "oracle_id": "3bfa088c-9a47-4123-aee5-4de44e355bef",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vorinclex, Voice of Hunger",
-          "oracle_id": "dbf0ad03-ab31-49d2-89b1-05b45948a61f",
           "remaining_blocker_count": 0
         }
       ],
@@ -2599,10 +2295,6 @@
           "oracle_id": "2a521811-7106-4531-b69c-631e207b8988"
         },
         {
-          "name": "Exclusion Ritual",
-          "oracle_id": "5e3fd5da-6724-4134-ab15-4616cb659f88"
-        },
-        {
           "name": "Gremlin Mine",
           "oracle_id": "33510024-b1ff-428a-8ccd-2ca2a332d53c"
         },
@@ -2611,16 +2303,8 @@
           "oracle_id": "c180f21b-f553-4839-80c7-a3ce2fae9b5a"
         },
         {
-          "name": "Invader Parasite",
-          "oracle_id": "fe4c0dc1-f6a9-4828-9c19-4239c4f955a7"
-        },
-        {
           "name": "Karn Liberated",
           "oracle_id": "0ca233f4-1b7f-4807-ab6e-2b1f5439b3db"
-        },
-        {
-          "name": "Melira, Sylvok Outcast",
-          "oracle_id": "a6f72f15-d103-49fb-a808-054b278d00a8"
         },
         {
           "name": "Myr Superion",
@@ -2637,14 +2321,6 @@
         {
           "name": "Praetor's Grasp",
           "oracle_id": "6d56aeb1-0a50-46b6-abdb-cd6575a98dc3"
-        },
-        {
-          "name": "Surgical Extraction",
-          "oracle_id": "3bfa088c-9a47-4123-aee5-4de44e355bef"
-        },
-        {
-          "name": "Vorinclex, Voice of Hunger",
-          "oracle_id": "dbf0ad03-ab31-49d2-89b1-05b45948a61f"
         }
       ]
     },

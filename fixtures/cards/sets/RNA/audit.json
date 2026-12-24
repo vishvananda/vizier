@@ -8,8 +8,8 @@
   },
   "card_count": 268,
   "status_counts": {
-    "parsed": 250,
-    "unsupported": 18
+    "parsed": 251,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -419,27 +419,17 @@
       "name": "Combine Guildmage",
       "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
+          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule read without its permanent]",
           "semantic_fragments": [
             "ability:activated",
-            "proposal:tap-state"
+            "action:create-token"
           ],
           "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
+            "EffectSpec::CreateToken"
           ],
           "provisional_route": "A"
         }
@@ -1452,34 +1442,9 @@
     {
       "name": "Ravager Wurm",
       "oracle_id": "40b872b5-3ec2-4fcc-b152-91966f67c2be",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::hasactivatedability at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Regenesis",
@@ -2347,6 +2312,37 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule read without its permanent]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Combine Guildmage",
+          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Combine Guildmage",
+          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a counter chosen from a permanent as a payment]",
       "semantic_fragments": [
         "ability:activated"
@@ -2373,7 +2369,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::damagelifefloor at abilities[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -2406,7 +2402,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -2434,7 +2430,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of adapting]",
       "semantic_fragments": [
@@ -2462,7 +2458,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].body.instructions[{number}].operation.changes [engine:combat cost that a resolved effect creates]",
       "semantic_fragments": [
@@ -2493,7 +2489,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2516,7 +2512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -2539,7 +2535,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -2562,7 +2558,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:record of the life paid]",
       "semantic_fragments": [
@@ -2585,7 +2581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:a second or restricted choice of land mana]",
       "semantic_fragments": [
@@ -2608,7 +2604,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
       "semantic_fragments": [
@@ -2626,29 +2622,6 @@
         {
           "name": "Incubation Druid",
           "oracle_id": "34428f42-03ac-4795-8286-6cbea796df2b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Combine Guildmage",
-          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694"
         }
       ],
       "unlocked_cards": []
@@ -2679,32 +2652,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ravager Wurm",
-          "oracle_id": "40b872b5-3ec2-4fcc-b152-91966f67c2be"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].ability.intervening_if.filter.allof[{number}] [engine:object history]",
       "semantic_fragments": [
         "ability:activated"
@@ -2721,59 +2668,6 @@
         {
           "name": "Sentinel's Mark",
           "oracle_id": "ac34bc09-ba8a-4bfb-bc45-e9c3e4d7bdc0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ravager Wurm",
-          "oracle_id": "40b872b5-3ec2-4fcc-b152-91966f67c2be"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Combine Guildmage",
-          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694"
         }
       ],
       "unlocked_cards": []
@@ -2795,7 +2689,6 @@
         "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:a second or restricted choice of land mana]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
         "numbertest::compare at abilities[{number}].changes[{number}].castspell.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::cast at abilities[{number}].ability.intervening_if.filter.allof[{number}] [engine:cast record of a permanent or a card]",
         "objectfilter::state at abilities[{number}].ability.intervening_if.filter.allof[{number}] [engine:object history]",
         "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:share of one player in this action]",
@@ -2807,9 +2700,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
+      "blocked_count": 13,
       "complete_unlock_count": 13,
-      "score": 14418,
+      "score": 14317,
       "blocked_cards": [
         {
           "name": "Amplifire",
@@ -2825,11 +2718,6 @@
           "name": "Biomancer's Familiar",
           "oracle_id": "923d44a9-774d-459c-9cec-1d5b081b51f0",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Combine Guildmage",
-          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Domri, Chaos Bringer",
@@ -2941,50 +2829,25 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectfilter::hasactivatedability at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
-        "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Ravager Wurm",
-          "oracle_id": "40b872b5-3ec2-4fcc-b152-91966f67c2be",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ravager Wurm",
-          "oracle_id": "40b872b5-3ec2-4fcc-b152-91966f67c2be"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
+        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule read without its permanent]",
         "rulechange::combatcost at abilities[{number}].body.instructions[{number}].operation.changes [engine:combat cost that a resolved effect creates]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
+        {
+          "name": "Combine Guildmage",
+          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694",
+          "remaining_blocker_count": 0
+        },
         {
           "name": "Forbidding Spirit",
           "oracle_id": "efd8dc6c-8233-45b2-99bd-e38ca2e0b35f",
@@ -2993,13 +2856,17 @@
       ],
       "unlocked_cards": [
         {
+          "name": "Combine Guildmage",
+          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694"
+        },
+        {
           "name": "Forbidding Spirit",
           "oracle_id": "efd8dc6c-8233-45b2-99bd-e38ca2e0b35f"
         }
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -3030,7 +2897,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"
@@ -3058,32 +2925,6 @@
           "oracle_id": "fc25ca51-f351-4877-a092-525fb48524a1"
         }
       ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Combine Guildmage",
-          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

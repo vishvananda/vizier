@@ -8,8 +8,8 @@
   },
   "card_count": 117,
   "status_counts": {
-    "parsed": 100,
-    "unsupported": 17
+    "parsed": 101,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -175,25 +175,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
+          "ability_clause": "expr::manaspentfrom at abilities[{number}].body [engine:this number of counters of an entry rule]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -518,19 +505,9 @@
     {
       "name": "Krang, the All-Powerful",
       "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].cause [engine:cause event that a trigger rule does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Leatherhead, Iron Gator",
@@ -1025,25 +1002,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1202,34 +1161,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].cause [engine:cause event that a trigger rule does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Krang, the All-Powerful",
-          "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Krang, the All-Powerful",
-          "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].amount.countplayers.intersection[{number}].matching.left [engine:record of this event]",
       "semantic_fragments": [
         "ability:activated"
@@ -1252,6 +1183,34 @@
         {
           "name": "Fast Forward",
           "oracle_id": "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::manaspentfrom at abilities[{number}].body [engine:this number of counters of an entry rule]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Coin of Mastery",
+          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Coin of Mastery",
+          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899"
         }
       ]
     },
@@ -1314,6 +1273,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Vigor",
+          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Vigor",
+          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]",
       "semantic_fragments": [
         "ability:activated",
@@ -1345,7 +1332,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -1373,7 +1360,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -1401,7 +1388,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:decision inside a loop or a group]",
       "semantic_fragments": [
@@ -1429,29 +1416,6 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
@@ -1477,75 +1441,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coin of Mastery",
-          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
         "ability:activated",
@@ -1570,7 +1465,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
       "semantic_fragments": [
@@ -1591,33 +1486,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coin of Mastery",
-          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1627,15 +1495,12 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "eventspec::player at abilities[{number}].cause [engine:cause event that a trigger rule does not hold]",
-        "eventspec::zonechange at abilities[{number}].ability.event.zonechange [engine:a card that observes its own move between those zones]",
         "expr::eventhistory at abilities[{number}].amount.countplayers.intersection[{number}].matching.left [engine:record of this event]",
+        "expr::manaspentfrom at abilities[{number}].body [engine:this number of counters of an entry rule]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
-        "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::coloroutsidecommanderidentity at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:commander color identity]",
         "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
@@ -1643,9 +1508,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
+      "blocked_count": 10,
       "complete_unlock_count": 8,
-      "score": 9113,
+      "score": 9010,
       "blocked_cards": [
         {
           "name": "Casey & Raph, Hotheads",
@@ -1655,7 +1520,7 @@
         {
           "name": "Coin of Mastery",
           "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Commander's Plate",
@@ -1670,11 +1535,6 @@
         {
           "name": "Food Chain",
           "oracle_id": "5c8e5092-962e-49ef-ab82-8434e475e4e7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Krang, the All-Powerful",
-          "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f",
           "remaining_blocker_count": 0
         },
         {
@@ -1705,6 +1565,10 @@
       ],
       "unlocked_cards": [
         {
+          "name": "Coin of Mastery",
+          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899"
+        },
+        {
           "name": "Commander's Plate",
           "oracle_id": "cae166de-e681-40a0-83a8-3c17cf40e2fc"
         },
@@ -1715,10 +1579,6 @@
         {
           "name": "Food Chain",
           "oracle_id": "5c8e5092-962e-49ef-ab82-8434e475e4e7"
-        },
-        {
-          "name": "Krang, the All-Powerful",
-          "oracle_id": "466d5226-f4c7-4d69-9f56-4f893010127f"
         },
         {
           "name": "Path of Ancestry",
@@ -1883,32 +1743,6 @@
         {
           "name": "Shredder, Shadow Master",
           "oracle_id": "ee82947d-1cf0-4c53-84d4-81f81c6201ee",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Coin of Mastery",
-          "oracle_id": "d78518ee-df79-48d1-b9d5-4f968b441899",
           "remaining_blocker_count": 1
         }
       ],

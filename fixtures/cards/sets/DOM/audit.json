@@ -404,7 +404,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
+          "ability_clause": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -703,15 +703,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:shuffle within a sequence]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2293,6 +2284,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Gaea's Blessing",
+          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Gaea's Blessing",
+          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
       "semantic_fragments": [
         "ability:activated"
@@ -2319,7 +2338,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card after other effects]",
       "semantic_fragments": [
@@ -2350,7 +2369,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
       "semantic_fragments": [
@@ -2383,7 +2402,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -2414,7 +2433,35 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Darigaaz Reincarnated",
+          "oracle_id": "c2f42c67-ff88-4248-bfa5-79a18c6473d5"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Darigaaz Reincarnated",
+          "oracle_id": "c2f42c67-ff88-4248-bfa5-79a18c6473d5"
+        }
+      ]
+    },
+    {
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -2442,7 +2489,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -2475,35 +2522,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Darigaaz Reincarnated",
-          "oracle_id": "c2f42c67-ff88-4248-bfa5-79a18c6473d5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Darigaaz Reincarnated",
-          "oracle_id": "c2f42c67-ff88-4248-bfa5-79a18c6473d5"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -2531,7 +2550,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].ability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2557,29 +2576,6 @@
           "oracle_id": "4734b73e-104c-4b25-ab52-0145f361c9d1"
         }
       ]
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gaea's Blessing",
-          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 16,
@@ -2699,29 +2695,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:shuffle within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gaea's Blessing",
-          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
         "ability:activated"
@@ -2743,7 +2716,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2766,7 +2739,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
       "semantic_fragments": [
@@ -2789,7 +2762,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2833,9 +2806,8 @@
         "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
         "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
+        "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
-        "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
-        "program at abilities[{number}].body [engine:shuffle within a sequence]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
         "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
@@ -2846,7 +2818,7 @@
       "provisional_route": "B",
       "blocked_count": 14,
       "complete_unlock_count": 13,
-      "score": 14419,
+      "score": 14418,
       "blocked_cards": [
         {
           "name": "Corrosive Ooze",

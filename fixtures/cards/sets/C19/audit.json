@@ -1834,7 +1834,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
+          "ability_clause": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2353,7 +2353,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "ability_clause": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.count.countplayers.matching [engine:no receipt of what one player's visit did here]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2362,7 +2362,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
+          "ability_clause": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3526,6 +3526,29 @@
     {
       "rank": 31,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.count.countplayers.matching [engine:no receipt of what one player's visit did here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tempt with Discovery",
+          "oracle_id": "4baa6145-216e-476b-b178-aaaa1e633701"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 32,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventchange::setcontroller at abilities[{number}].body.instructions[{number}].operation [engine:no choice of the controller as a permanent enters]",
       "semantic_fragments": [
         "ability:activated",
@@ -3550,7 +3573,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3573,7 +3596,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3596,7 +3619,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3619,7 +3642,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -3642,7 +3665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -3670,7 +3693,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
       "semantic_fragments": [
@@ -3693,7 +3716,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -3716,7 +3739,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3739,7 +3762,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3762,7 +3785,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3788,7 +3811,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3811,7 +3834,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3834,7 +3857,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3857,7 +3880,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -3883,7 +3906,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
       "semantic_fragments": [
@@ -3906,7 +3929,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosedefender at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no choice of an attacked player during a resolution]",
       "semantic_fragments": [
@@ -3932,7 +3955,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3958,7 +3981,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::manifest at abilities[{number}].ability.body.instructions[{number}].operation [engine:face-down entry of the cards that an earlier instruction moved]",
       "semantic_fragments": [
@@ -3981,9 +4004,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
+      "normalized_template": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3997,14 +4020,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Tempt with Discovery",
-          "oracle_id": "4baa6145-216e-476b-b178-aaaa1e633701"
+          "name": "Rayami, First of the Fallen",
+          "oracle_id": "f196ae91-be5c-461b-a69f-aecb538923b4"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
       "semantic_fragments": [
@@ -4027,7 +4050,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -4050,7 +4073,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -4068,29 +4091,6 @@
         {
           "name": "Tempt with Discovery",
           "oracle_id": "4baa6145-216e-476b-b178-aaaa1e633701"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 54,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rayami, First of the Fallen",
-          "oracle_id": "f196ae91-be5c-461b-a69f-aecb538923b4"
         }
       ],
       "unlocked_cards": []
@@ -4158,6 +4158,7 @@
         "activationlimits at abilities[{number}].limits [engine:a bound on the x of an activation]",
         "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keyword quality that another object supplies]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:object that a condition of an event does not supply]",
+        "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.count.countplayers.matching [engine:no receipt of what one player's visit did here]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].operation [engine:computed number of extra turns]",
@@ -4180,16 +4181,15 @@
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reversal of the turn order]",
         "operation::manifest at abilities[{number}].ability.body.instructions[{number}].operation [engine:face-down entry of another player's card]",
         "operation::manifest at abilities[{number}].ability.body.instructions[{number}].operation [engine:face-down entry of the cards that an earlier instruction moved]",
+        "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
-        "operation::search at abilities[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
         "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
         "playerrule::lifeformana at abilities[{number}].changes[{number}] [engine:life paid for a mana symbol]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:flash timing of a permission]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
         "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
-        "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
         "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
         "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
         "protection::players at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from a player]",

@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 248,
-    "unsupported": 28
+    "parsed": 254,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -22,19 +22,9 @@
     {
       "name": "Adrenaline Jockey",
       "oracle_id": "c3dc6b0e-8790-4bd3-b166-63b2dc77488f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::onstack at abilities[{number}].event.abilities [engine:keyword of an observed activated ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Aether Syphon",
@@ -105,28 +95,9 @@
     {
       "name": "Ancient Vendetta",
       "oracle_id": "6f053f0d-c9c7-4fcd-b218-a29d1d080104",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Apocalypse Runner",
@@ -325,16 +296,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event.event.events[{number}] [engine:crew assignment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event.event.events[{number}] [engine:saddle assignment observer]",
+          "ability_clause": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -711,15 +673,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:shuffle in a trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1081,19 +1034,9 @@
     {
       "name": "Ketramose, the New Dawn",
       "oracle_id": "de41ad94-b9d7-4c2b-bfa6-394d18737228",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::anyof at abilities[{number}].event.event.event [engine:group of simultaneous events of this kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kickoff Celebrations",
@@ -1546,24 +1489,9 @@
     {
       "name": "Push the Limit",
       "oracle_id": "62e54c6d-d775-4597-bd4d-dc38460b33ec",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Pyrewood Gearhulk",
@@ -1596,36 +1524,16 @@
     {
       "name": "Rangers' Aetherhive",
       "oracle_id": "49d149d6-de94-48cf-974b-6bb4a37ce77c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::onstack at abilities[{number}].event.abilities [engine:keyword of an observed activated ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rangers' Refueler",
       "oracle_id": "8e7ac64d-42c3-4e3b-9a20-9f09ee9d8a7a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::onstack at abilities[{number}].event.abilities [engine:keyword of an observed activated ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Reckless Velocitaur",
@@ -1635,16 +1543,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event.event.events[{number}] [engine:crew assignment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event.event.events[{number}] [engine:saddle assignment observer]",
+          "ability_clause": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2175,17 +2074,8 @@
       "name": "Thunderous Velocipede",
       "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
@@ -2469,50 +2359,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::onstack at abilities[{number}].event.abilities [engine:keyword of an observed activated ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 3295,
-      "blocked_cards": [
-        {
-          "name": "Adrenaline Jockey",
-          "oracle_id": "c3dc6b0e-8790-4bd3-b166-63b2dc77488f"
-        },
-        {
-          "name": "Rangers' Aetherhive",
-          "oracle_id": "49d149d6-de94-48cf-974b-6bb4a37ce77c"
-        },
-        {
-          "name": "Rangers' Refueler",
-          "oracle_id": "8e7ac64d-42c3-4e3b-9a20-9f09ee9d8a7a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Adrenaline Jockey",
-          "oracle_id": "c3dc6b0e-8790-4bd3-b166-63b2dc77488f"
-        },
-        {
-          "name": "Rangers' Aetherhive",
-          "oracle_id": "49d149d6-de94-48cf-974b-6bb4a37ce77c"
-        },
-        {
-          "name": "Rangers' Refueler",
-          "oracle_id": "8e7ac64d-42c3-4e3b-9a20-9f09ee9d8a7a"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
       "semantic_fragments": [
         "ability:activated"
@@ -2539,7 +2385,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:count after counter change]",
       "semantic_fragments": [
@@ -2567,7 +2413,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::activated at abilities[{number}].ability.event [engine:activation observer outside the battlefield]",
       "semantic_fragments": [
@@ -2595,35 +2441,7 @@
       ]
     },
     {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::anyof at abilities[{number}].event.event.event [engine:group of simultaneous events of this kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ketramose, the New Dawn",
-          "oracle_id": "de41ad94-b9d7-4c2b-bfa6-394d18737228"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ketramose, the New Dawn",
-          "oracle_id": "de41ad94-b9d7-4c2b-bfa6-394d18737228"
-        }
-      ]
-    },
-    {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.allof.left [engine:history of a window other than this turn]",
       "semantic_fragments": [
@@ -2651,7 +2469,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:order of several cards at one library depth]",
       "semantic_fragments": [
@@ -2679,7 +2497,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -2710,7 +2528,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reducespeed at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no reduction of speed]",
       "semantic_fragments": [
@@ -2738,40 +2556,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Push the Limit",
-          "oracle_id": "62e54c6d-d775-4597-bd4d-dc38460b33ec"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Push the Limit",
-          "oracle_id": "62e54c6d-d775-4597-bd4d-dc38460b33ec"
-        }
-      ]
-    },
-    {
-      "rank": 11,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2799,7 +2584,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
       "semantic_fragments": [
@@ -2830,7 +2615,39 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Thunderous Velocipede",
+          "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Thunderous Velocipede",
+          "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d"
+        }
+      ]
+    },
+    {
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].then[{number}].changes[{number}].rule [engine:attack prohibition on the affected object]",
       "semantic_fragments": [
@@ -2858,9 +2675,9 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event.event.events[{number}] [engine:crew assignment observer]",
+      "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2885,34 +2702,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event.event.events[{number}] [engine:saddle assignment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Canyon Vaulter",
-          "oracle_id": "829e121f-d2fa-40ef-afc7-9b2072a949d7"
-        },
-        {
-          "name": "Reckless Velocitaur",
-          "oracle_id": "367420cb-e77b-4d0c-9a83-0deee28f6d36"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -2939,7 +2729,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2966,7 +2756,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].condition.allof.not [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -2989,7 +2779,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -3012,7 +2802,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -3035,7 +2825,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.abilities [engine:keyword of an observed activated ability]",
       "semantic_fragments": [
@@ -3058,7 +2848,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3084,30 +2874,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Thunderous Velocipede",
-          "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object with no abilities]",
       "semantic_fragments": [
@@ -3133,7 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:object with no abilities]",
       "semantic_fragments": [
@@ -3156,7 +2923,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3179,7 +2946,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3205,7 +2972,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:one object of a group of targets]",
       "semantic_fragments": [
@@ -3231,7 +2998,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -3254,7 +3021,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3277,30 +3044,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ancient Vendetta",
-          "oracle_id": "6f053f0d-c9c7-4fcd-b218-a29d1d080104"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3326,7 +3070,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -3349,7 +3093,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3372,53 +3116,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ancient Vendetta",
-          "oracle_id": "6f053f0d-c9c7-4fcd-b218-a29d1d080104"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 36,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:shuffle in a trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fang-Druid Summoner",
-          "oracle_id": "1a9bfe76-6c74-4393-b04e-461422a29ddb"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 37,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::controllerof at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
       "semantic_fragments": [
@@ -3441,7 +3139,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3464,7 +3162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].event.spells.ownedby [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3487,7 +3185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].then[{number}].changes[{number}] [engine:activation limit of these abilities]",
       "semantic_fragments": [
@@ -3510,7 +3208,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -3533,7 +3231,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].affected.objects.zone.filter [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -3556,34 +3254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Thunderous Velocipede",
-          "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 44,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3609,7 +3280,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3644,28 +3315,21 @@
         "condition::playerdid at abilities[{number}].condition.allof.not [engine:no record of this act of a player]",
         "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
         "eventspec::activated at abilities[{number}].ability.event [engine:activation observer outside the battlefield]",
-        "eventspec::anyof at abilities[{number}].event.event.event [engine:group of simultaneous events of this kind]",
-        "eventspec::pair at abilities[{number}].event.event.events[{number}] [engine:crew assignment observer]",
-        "eventspec::pair at abilities[{number}].event.event.events[{number}] [engine:saddle assignment observer]",
+        "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
         "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:record of the x of an activated ability]",
         "expr::eventhistory at abilities[{number}].intervening_if.allof.left [engine:history of a window other than this turn]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:order of several cards at one library depth]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.abilities [engine:keyword of an observed activated ability]",
-        "objectfilter::onstack at abilities[{number}].event.abilities [engine:keyword of an observed activated ability]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectfilter::state at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:object with no abilities]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::reducespeed at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no reduction of speed]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:shuffle in a trigger]",
         "playerref::controllerof at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerref::prior at abilities[{number}].event.spells.ownedby [engine:memory of a player that an earlier part named]",
@@ -3677,23 +3341,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 24,
-      "complete_unlock_count": 21,
-      "score": 23435,
+      "blocked_count": 18,
+      "complete_unlock_count": 16,
+      "score": 17828,
       "blocked_cards": [
-        {
-          "name": "Adrenaline Jockey",
-          "oracle_id": "c3dc6b0e-8790-4bd3-b166-63b2dc77488f",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Afterburner Expert",
           "oracle_id": "b4d19e3a-c2f8-4503-bcfa-1b46bde972e5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ancient Vendetta",
-          "oracle_id": "6f053f0d-c9c7-4fcd-b218-a29d1d080104",
           "remaining_blocker_count": 0
         },
         {
@@ -3722,11 +3376,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Ketramose, the New Dawn",
-          "oracle_id": "de41ad94-b9d7-4c2b-bfa6-394d18737228",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Mimeoplasm, Revered One",
           "oracle_id": "2b8c2882-dbca-466a-a0af-dd1d65edfe7c",
           "remaining_blocker_count": 2
@@ -3744,16 +3393,6 @@
         {
           "name": "Pit Automaton",
           "oracle_id": "49bfecc3-6258-454e-a8fd-fc49098a0898",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rangers' Aetherhive",
-          "oracle_id": "49d149d6-de94-48cf-974b-6bb4a37ce77c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rangers' Refueler",
-          "oracle_id": "8e7ac64d-42c3-4e3b-9a20-9f09ee9d8a7a",
           "remaining_blocker_count": 0
         },
         {
@@ -3787,11 +3426,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Thunderous Velocipede",
-          "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Valor's Flagship",
           "oracle_id": "a3023de2-61e7-4f46-aa4a-09d08ee7d939",
           "remaining_blocker_count": 0
@@ -3804,16 +3438,8 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Adrenaline Jockey",
-          "oracle_id": "c3dc6b0e-8790-4bd3-b166-63b2dc77488f"
-        },
-        {
           "name": "Afterburner Expert",
           "oracle_id": "b4d19e3a-c2f8-4503-bcfa-1b46bde972e5"
-        },
-        {
-          "name": "Ancient Vendetta",
-          "oracle_id": "6f053f0d-c9c7-4fcd-b218-a29d1d080104"
         },
         {
           "name": "Canyon Vaulter",
@@ -3836,10 +3462,6 @@
           "oracle_id": "e16f79c1-ffbb-4893-b62a-d4e9d15e2b16"
         },
         {
-          "name": "Ketramose, the New Dawn",
-          "oracle_id": "de41ad94-b9d7-4c2b-bfa6-394d18737228"
-        },
-        {
           "name": "Momentum Breaker",
           "oracle_id": "087d2e42-c69f-4cd2-b2e3-e0b64ac2893b"
         },
@@ -3850,14 +3472,6 @@
         {
           "name": "Pit Automaton",
           "oracle_id": "49bfecc3-6258-454e-a8fd-fc49098a0898"
-        },
-        {
-          "name": "Rangers' Aetherhive",
-          "oracle_id": "49d149d6-de94-48cf-974b-6bb4a37ce77c"
-        },
-        {
-          "name": "Rangers' Refueler",
-          "oracle_id": "8e7ac64d-42c3-4e3b-9a20-9f09ee9d8a7a"
         },
         {
           "name": "Reckless Velocitaur",
@@ -3978,37 +3592,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:sacrifice"
-      ],
-      "ability_clauses": [
-        "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:delayed trigger of a set of objects]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Push the Limit",
-          "oracle_id": "62e54c6d-d775-4597-bd4d-dc38460b33ec",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Push the Limit",
-          "oracle_id": "62e54c6d-d775-4597-bd4d-dc38460b33ec"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:tap-state"
       ],
       "ability_clauses": [
@@ -4020,16 +3603,21 @@
       ],
       "provisional_route": "A",
       "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Thunderous Velocipede",
           "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
+      "unlocked_cards": [
+        {
+          "name": "Thunderous Velocipede",
+          "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d"
+        }
+      ]
     }
   ]
 }

@@ -8,8 +8,8 @@
   },
   "card_count": 517,
   "status_counts": {
-    "parsed": 491,
-    "unsupported": 26
+    "parsed": 494,
+    "unsupported": 23
   },
   "cards": [
     {
@@ -585,22 +585,9 @@
     {
       "name": "Charming Prince",
       "oracle_id": "c48d844c-3976-4fa5-8e0d-3f0e535e7619",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:delayed trigger of a mode]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Chart a Course",
@@ -753,7 +740,19 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
+          "ability_clause": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose"
+          ],
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1574,32 +1573,9 @@
     {
       "name": "Giada, Font of Hope",
       "oracle_id": "48e6d3d8-2f27-4017-acdd-40bce8cdbc02",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Giant Cindermaw",
@@ -2157,22 +2133,9 @@
     {
       "name": "Kykar, Zephyr Awakener",
       "oracle_id": "0156c94b-e64c-49de-a46c-a203c5e05e98",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:delayed trigger of a mode]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Lathliss, Dragon Queen",
@@ -4042,45 +4005,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:delayed trigger of a mode]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Charming Prince",
-          "oracle_id": "c48d844c-3976-4fa5-8e0d-3f0e535e7619"
-        },
-        {
-          "name": "Kykar, Zephyr Awakener",
-          "oracle_id": "0156c94b-e64c-49de-a46c-a203c5e05e98"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Charming Prince",
-          "oracle_id": "c48d844c-3976-4fa5-8e0d-3f0e535e7619"
-        },
-        {
-          "name": "Kykar, Zephyr Awakener",
-          "oracle_id": "0156c94b-e64c-49de-a46c-a203c5e05e98"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -4107,7 +4031,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition beside this observation]",
       "semantic_fragments": [
@@ -4135,7 +4059,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -4163,7 +4087,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
       "semantic_fragments": [
@@ -4191,7 +4115,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -4219,7 +4143,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -4247,7 +4171,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -4275,7 +4199,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
@@ -4303,7 +4227,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:choice of one player from a set on resolution]",
       "semantic_fragments": [
@@ -4331,7 +4255,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -4359,7 +4283,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -4387,35 +4311,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Curator of Destinies",
-          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Curator of Destinies",
-          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579"
-        }
-      ]
-    },
-    {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -4443,7 +4339,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -4470,7 +4366,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -4497,7 +4393,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
       "semantic_fragments": [
@@ -4520,7 +4416,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
       "semantic_fragments": [
@@ -4547,30 +4443,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Giada, Font of Hope",
-          "oracle_id": "48e6d3d8-2f27-4017-acdd-40bce8cdbc02"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -4593,7 +4466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -4616,7 +4489,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].attachedto [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -4642,7 +4515,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -4668,7 +4541,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -4691,7 +4564,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -4714,7 +4587,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
@@ -4743,7 +4616,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -4771,7 +4644,56 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Curator of Destinies",
+          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 26,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Curator of Destinies",
+          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -4794,7 +4716,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
       "semantic_fragments": [
@@ -4817,34 +4739,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Giada, Font of Hope",
-          "oracle_id": "48e6d3d8-2f27-4017-acdd-40bce8cdbc02"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -4870,7 +4765,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -4898,7 +4793,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -4926,7 +4821,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -4966,28 +4861,27 @@
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+        "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no face-down pile of library cards in a player's view]",
         "oracle face assembly refused: printedline",
         "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:choice of one player from a set on resolution]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
         "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
-        "program at abilities[{number}].body [engine:value that an earlier choice writes]",
         "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
         "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 21,
-      "complete_unlock_count": 17,
-      "score": 19123,
+      "blocked_count": 20,
+      "complete_unlock_count": 16,
+      "score": 18022,
       "blocked_cards": [
         {
           "name": "Cat Collector",
@@ -5002,7 +4896,7 @@
         {
           "name": "Curator of Destinies",
           "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Darksteel Colossus",
@@ -5027,11 +4921,6 @@
         {
           "name": "Fishing Pole",
           "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Giada, Font of Hope",
-          "oracle_id": "48e6d3d8-2f27-4017-acdd-40bce8cdbc02",
           "remaining_blocker_count": 1
         },
         {
@@ -5103,10 +4992,6 @@
         {
           "name": "Consuming Aberration",
           "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
-        },
-        {
-          "name": "Curator of Destinies",
-          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579"
         },
         {
           "name": "Darksteel Colossus",
@@ -5212,45 +5097,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:delayed trigger of a mode]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2201,
-      "blocked_cards": [
-        {
-          "name": "Charming Prince",
-          "oracle_id": "c48d844c-3976-4fa5-8e0d-3f0e535e7619",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kykar, Zephyr Awakener",
-          "oracle_id": "0156c94b-e64c-49de-a46c-a203c5e05e98",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Charming Prince",
-          "oracle_id": "c48d844c-3976-4fa5-8e0d-3f0e535e7619"
-        },
-        {
-          "name": "Kykar, Zephyr Awakener",
-          "oracle_id": "0156c94b-e64c-49de-a46c-a203c5e05e98"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:discard"
       ],
       "ability_clauses": [
@@ -5280,39 +5126,7 @@
       ]
     },
     {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Fishing Pole",
-          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Giada, Font of Hope",
-          "oracle_id": "48e6d3d8-2f27-4017-acdd-40bce8cdbc02",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -5338,7 +5152,32 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Curator of Destinies",
+          "oracle_id": "9938d178-0ce6-45c0-b317-fd5c54231579",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose",
@@ -5359,6 +5198,32 @@
         {
           "name": "Liliana, Dreadhorde General",
           "oracle_id": "5e958212-6a5b-4288-8d31-f1572619d7dc",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 7,
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "ability_clauses": [
+        "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Fishing Pole",
+          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
           "remaining_blocker_count": 1
         }
       ],

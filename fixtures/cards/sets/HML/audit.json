@@ -8,8 +8,8 @@
   },
   "card_count": 115,
   "status_counts": {
-    "parsed": 99,
-    "unsupported": 16
+    "parsed": 101,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -514,21 +514,16 @@
       "name": "Giant Albatross",
       "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone.filter.allof[{number}] [engine:damage between an object and a named source or recipient]",
+          "ability_clause": "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone [engine:the source as an object in this frame]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -648,37 +643,9 @@
     {
       "name": "Joven's Ferrets",
       "oracle_id": "d2817b5f-f7a2-4254-a00f-e2e45d7a8cc0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.affected [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Joven's Tools",
@@ -914,28 +881,9 @@
     {
       "name": "Sea Troll",
       "oracle_id": "feabe30a-3c28-43a1-b538-b0207758520c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].limits.condition.filter.anyof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sengir Autocrat",
@@ -1247,6 +1195,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone [engine:the source as an object in this frame]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Giant Albatross",
+          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Giant Albatross",
+          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -1273,7 +1249,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -1301,7 +1277,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:tap or untap within a sequence]",
       "semantic_fragments": [
@@ -1334,7 +1310,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -1365,39 +1341,6 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone.filter.allof[{number}] [engine:damage between an object and a named source or recipient]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Giant Albatross",
-          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Giant Albatross",
-          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
-        }
-      ]
-    },
-    {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
@@ -1406,20 +1349,16 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 195,
+      "score": 95,
       "blocked_cards": [
         {
           "name": "Dwarven Sea Clan",
           "oracle_id": "55ae9711-65ac-4166-8a51-1deeb10a8904"
-        },
-        {
-          "name": "Sea Troll",
-          "oracle_id": "feabe30a-3c28-43a1-b538-b0207758520c"
         }
       ],
       "unlocked_cards": []
@@ -1450,52 +1389,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Joven's Ferrets",
-          "oracle_id": "d2817b5f-f7a2-4254-a00f-e2e45d7a8cc0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].limits.condition.filter.anyof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sea Troll",
-          "oracle_id": "feabe30a-3c28-43a1-b538-b0207758520c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.players.controllerof [engine:one object of a group of targets]",
       "semantic_fragments": [
         "ability:activated",
@@ -1520,7 +1413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1548,7 +1441,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -1571,53 +1464,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.affected [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Joven's Ferrets",
-          "oracle_id": "d2817b5f-f7a2-4254-a00f-e2e45d7a8cc0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Joven's Ferrets",
-          "oracle_id": "d2817b5f-f7a2-4254-a00f-e2e45d7a8cc0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger for an untap of the source with these operands]",
       "semantic_fragments": [
@@ -1647,7 +1494,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1673,7 +1520,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1699,7 +1546,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
       "semantic_fragments": [
@@ -1722,7 +1569,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
       "semantic_fragments": [
@@ -1756,13 +1603,10 @@
         "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
         "condition::not at abilities[{number}].intervening_if [engine:negated test that can have no object]",
         "condition::window at abilities[{number}].limits.condition [engine:no count of the combats or steps of a turn]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectfilter::condition at abilities[{number}].limits.condition.filter.anyof[{number}] [engine:record of a pair of objects this turn]",
         "objectfilter::namefirstprintedin at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:no expansion code for this first printing]",
         "objectfilter::subtype at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
+        "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone [engine:the source as an object in this frame]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.affected [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
@@ -1770,9 +1614,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 8,
-      "score": 9115,
+      "blocked_count": 10,
+      "complete_unlock_count": 7,
+      "score": 8012,
       "blocked_cards": [
         {
           "name": "Apocalypse Chime",
@@ -1795,8 +1639,8 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Joven's Ferrets",
-          "oracle_id": "d2817b5f-f7a2-4254-a00f-e2e45d7a8cc0",
+          "name": "Giant Albatross",
+          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14",
           "remaining_blocker_count": 0
         },
         {
@@ -1812,11 +1656,6 @@
         {
           "name": "Rysorian Badger",
           "oracle_id": "cf9fc317-3184-4999-84ef-945a8842096e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sea Troll",
-          "oracle_id": "feabe30a-3c28-43a1-b538-b0207758520c",
           "remaining_blocker_count": 0
         },
         {
@@ -1840,8 +1679,8 @@
           "oracle_id": "415bc26d-60fb-41ac-8006-7dd861671c14"
         },
         {
-          "name": "Joven's Ferrets",
-          "oracle_id": "d2817b5f-f7a2-4254-a00f-e2e45d7a8cc0"
+          "name": "Giant Albatross",
+          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
         },
         {
           "name": "Mystic Decree",
@@ -1850,10 +1689,6 @@
         {
           "name": "Rysorian Badger",
           "oracle_id": "cf9fc317-3184-4999-84ef-945a8842096e"
-        },
-        {
-          "name": "Sea Troll",
-          "oracle_id": "feabe30a-3c28-43a1-b538-b0207758520c"
         },
         {
           "name": "Spectral Bears",
@@ -1911,37 +1746,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone.filter.allof[{number}] [engine:damage between an object and a named source or recipient]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Giant Albatross",
-          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Giant Albatross",
-          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:sacrifice"
       ],
       "ability_clauses": [
@@ -1970,7 +1774,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:untap"
@@ -2001,7 +1805,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -2033,7 +1837,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",

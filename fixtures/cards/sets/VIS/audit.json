@@ -1390,16 +1390,19 @@
       "name": "Three Wishes",
       "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1863,6 +1866,37 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Three Wishes",
+          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Three Wishes",
+          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation[{number}] [engine:phase in by effect]",
       "semantic_fragments": [
         "ability:activated"
@@ -1889,7 +1923,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -1917,7 +1951,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
       "semantic_fragments": [
@@ -1945,7 +1979,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationtiming at abilities[{number}].changes[{number}] [engine:activation timing of a rule]",
       "semantic_fragments": [
@@ -1973,7 +2007,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -1997,34 +2031,6 @@
         {
           "name": "Bogardan Phoenix",
           "oracle_id": "72586a7a-3c73-4012-8664-1db0f268eb60"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
         }
       ]
     },
@@ -2698,15 +2704,14 @@
         "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
         "playerrule::activationtiming at abilities[{number}].changes[{number}] [engine:activation timing of a rule]",
         "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
         "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:counted, nonmana or described combat cost]",
         "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 23,
-      "complete_unlock_count": 18,
-      "score": 20328,
+      "blocked_count": 22,
+      "complete_unlock_count": 17,
+      "score": 19227,
       "blocked_cards": [
         {
           "name": "Bogardan Phoenix",
@@ -2809,11 +2814,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Time and Tide",
           "oracle_id": "b6fee94a-30b8-415e-8567-ad03ccb1d658",
           "remaining_blocker_count": 0
@@ -2888,10 +2888,6 @@
         {
           "name": "Squandered Resources",
           "oracle_id": "620d0572-6d22-43e2-83a9-000e605c8a2b"
-        },
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
         },
         {
           "name": "Time and Tide",
@@ -2977,6 +2973,36 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Three Wishes",
+          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Three Wishes",
+          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
         "action:discard"
       ],
       "ability_clauses": [
@@ -3005,7 +3031,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:untap",
@@ -3037,7 +3063,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -3068,7 +3094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",
@@ -3095,7 +3121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "action:untap"
@@ -3122,7 +3148,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

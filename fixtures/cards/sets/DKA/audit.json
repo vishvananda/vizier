@@ -8,8 +8,8 @@
   },
   "card_count": 158,
   "status_counts": {
-    "parsed": 142,
-    "unsupported": 16
+    "parsed": 144,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -277,15 +277,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:shuffle in a trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -539,19 +530,9 @@
     {
       "name": "Grafdigger's Cage",
       "oracle_id": "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::cantenter at abilities[{number}] [engine:entry prohibition for these cards and zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Gravecrawler",
@@ -1140,24 +1121,9 @@
     {
       "name": "Séance",
       "oracle_id": "a375b935-c02b-44bc-a942-37c5de58b1e4",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of created tokens in a mode or before a later instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "proposal:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Talons of Falkenrath",
@@ -1591,39 +1557,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of created tokens in a mode or before a later instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Séance",
-          "oracle_id": "a375b935-c02b-44bc-a942-37c5de58b1e4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Séance",
-          "oracle_id": "a375b935-c02b-44bc-a942-37c5de58b1e4"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
       "semantic_fragments": [
         "ability:activated",
@@ -1655,7 +1588,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:player protection of this form]",
       "semantic_fragments": [
@@ -1683,7 +1616,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -1711,7 +1644,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1739,35 +1672,7 @@
       ]
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::cantenter at abilities[{number}] [engine:entry prohibition for these cards and zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Grafdigger's Cage",
-          "oracle_id": "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Grafdigger's Cage",
-          "oracle_id": "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd"
-        }
-      ]
-    },
-    {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1790,32 +1695,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Misfortunes",
-          "oracle_id": "b03c7c8d-8206-45cd-8ead-8f7b35c03a7a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:shuffle in a trigger]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1843,7 +1725,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::cantenter at abilities[{number}] [engine:entry prohibition for these cards and zones]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
@@ -1851,16 +1732,15 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
-        "operation::shuffle at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:shuffle in a trigger]",
         "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:player protection of this form]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 10,
-      "score": 11012,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9910,
       "blocked_cards": [
         {
           "name": "Afflicted Deserter // Werewolf Ransacker",
@@ -1885,11 +1765,6 @@
         {
           "name": "Faith's Shield",
           "oracle_id": "dd3cc9e5-b99a-429c-baeb-663a7af70081",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grafdigger's Cage",
-          "oracle_id": "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd",
           "remaining_blocker_count": 0
         },
         {
@@ -1935,10 +1810,6 @@
           "oracle_id": "dd3cc9e5-b99a-429c-baeb-663a7af70081"
         },
         {
-          "name": "Grafdigger's Cage",
-          "oracle_id": "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd"
-        },
-        {
           "name": "Havengul Lich",
           "oracle_id": "1fb02bad-0d1f-437f-a269-f51cc19b280f"
         },
@@ -1958,47 +1829,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card with this body]",
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of created tokens in a mode or before a later instruction]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Loyal Cathar // Unhallowed Cathar",
-          "oracle_id": "bf28a2ed-cad7-48a7-9dec-06e43af73e9c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Séance",
-          "oracle_id": "a375b935-c02b-44bc-a942-37c5de58b1e4",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Loyal Cathar // Unhallowed Cathar",
-          "oracle_id": "bf28a2ed-cad7-48a7-9dec-06e43af73e9c"
-        },
-        {
-          "name": "Séance",
-          "oracle_id": "a375b935-c02b-44bc-a942-37c5de58b1e4"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -2035,6 +1865,36 @@
         {
           "name": "Curse of Bloodletting",
           "oracle_id": "3383a72f-fb83-4b9a-aca6-b736ed929c2e"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card with this body]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Loyal Cathar // Unhallowed Cathar",
+          "oracle_id": "bf28a2ed-cad7-48a7-9dec-06e43af73e9c",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Loyal Cathar // Unhallowed Cathar",
+          "oracle_id": "bf28a2ed-cad7-48a7-9dec-06e43af73e9c"
         }
       ]
     },

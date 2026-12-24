@@ -170,24 +170,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:card name chosen for a filter]",
+          "ability_clause": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -825,7 +813,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:no search for a subset within limits]",
+          "ability_clause": "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1346,34 +1334,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:no search for a subset within limits]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
       "semantic_fragments": [
         "ability:activated"
@@ -1400,7 +1360,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:record of the life lost by an earlier instruction]",
       "semantic_fragments": [
@@ -1428,7 +1388,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -1456,7 +1416,63 @@
       ]
     },
     {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Cabal Therapy",
+          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Cabal Therapy",
+          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5"
+        }
+      ]
+    },
+    {
       "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Scalpelexis",
+          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Scalpelexis",
+          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
+        }
+      ]
+    },
+    {
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -1489,7 +1505,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1517,7 +1533,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -1545,7 +1561,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -1571,29 +1587,6 @@
           "oracle_id": "8b4715b0-63d9-4ff8-a667-21a762518687"
         }
       ]
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:card name chosen for a filter]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cabal Therapy",
-          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 13,
@@ -1674,32 +1667,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cabal Therapy",
-          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
         "ability:activated"
@@ -1721,7 +1688,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
       "semantic_fragments": [
@@ -1752,15 +1719,15 @@
       ],
       "ability_clauses": [
         "condition::existsplayer at abilities[{number}].body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
-        "condition::subsetmeets at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:no search for a subset within limits]",
         "cost at abilities[{number}].ability [engine:an x object count in a flashback cost]",
         "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
         "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:record of the life lost by an earlier instruction]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
-        "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:card name chosen for a filter]",
+        "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectfilter::couldbeenchantedby at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:which auras could enchant an object]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
+        "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
         "program at abilities[{number}].body.instructions[{number}].operation.then [engine:decision within a sequence]",
@@ -1769,8 +1736,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 13,
-      "complete_unlock_count": 12,
-      "score": 13314,
+      "complete_unlock_count": 13,
+      "score": 14314,
       "blocked_cards": [
         {
           "name": "Battlefield Scrounger",
@@ -1780,7 +1747,7 @@
         {
           "name": "Cabal Therapy",
           "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Firecat Blitz",
@@ -1842,6 +1809,10 @@
         {
           "name": "Battlefield Scrounger",
           "oracle_id": "92ac7531-10bb-47a2-9dd0-378d547b4ed6"
+        },
+        {
+          "name": "Cabal Therapy",
+          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5"
         },
         {
           "name": "Firecat Blitz",
@@ -1980,31 +1951,6 @@
         {
           "name": "Shieldmage Advocate",
           "oracle_id": "57188b3d-567c-4dff-8b93-7cc7a47894be",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Cabal Therapy",
-          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5",
           "remaining_blocker_count": 1
         }
       ],

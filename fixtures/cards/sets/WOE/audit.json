@@ -1959,12 +1959,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].event.spells.anyof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
+          "ability_clause": "expr::chosennumber at abilities[{number}].event.spells.anyof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -2060,24 +2063,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2668,6 +2653,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "The End",
+          "oracle_id": "835c195a-8c35-4076-896d-8d2972cac270"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "The End",
+          "oracle_id": "835c195a-8c35-4076-896d-8d2972cac270"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -2694,7 +2707,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.multiply[{number}].countplayers.intersection[{number}].matching.left.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -2722,7 +2735,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:keyword cost that a permission gives to other cards]",
       "semantic_fragments": [
@@ -2750,7 +2763,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2779,7 +2792,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
       "semantic_fragments": [
@@ -2802,7 +2815,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -2825,7 +2838,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].intervening_if.left [engine:record of this event]",
       "semantic_fragments": [
@@ -2848,7 +2861,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:a condition on one mode]",
       "semantic_fragments": [
@@ -2871,7 +2884,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -2892,29 +2905,6 @@
         {
           "name": "Faerie Fencing",
           "oracle_id": "450a9b73-9024-4103-b9f9-216a2f395cff"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].event.spells.anyof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Talion, the Kindly Lord",
-          "oracle_id": "a019e34d-00c4-4687-9d41-fe550bf1dbdc"
         }
       ],
       "unlocked_cards": []
@@ -3260,52 +3250,6 @@
     {
       "rank": 31,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The End",
-          "oracle_id": "835c195a-8c35-4076-896d-8d2972cac270"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The End",
-          "oracle_id": "835c195a-8c35-4076-896d-8d2972cac270"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
         "ability:activated",
@@ -3330,7 +3274,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -3353,30 +3297,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The End",
-          "oracle_id": "835c195a-8c35-4076-896d-8d2972cac270"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::bound at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.ownedby [engine:the player of a loop outside its visit]",
       "semantic_fragments": [
@@ -3399,7 +3320,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3422,7 +3343,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendmanaas at abilities[{number}].changes[{number}].on [engine:mana spending rule for some payments only]",
       "semantic_fragments": [
@@ -3445,7 +3366,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3468,7 +3389,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3491,7 +3412,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -3515,6 +3436,32 @@
         }
       ],
       "unlocked_cards": []
+    },
+    {
+      "rank": 39,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::chosennumber at abilities[{number}].event.spells.anyof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 80,
+      "blocked_cards": [
+        {
+          "name": "Talion, the Kindly Lord",
+          "oracle_id": "a019e34d-00c4-4687-9d41-fe550bf1dbdc"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3532,16 +3479,13 @@
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].intervening_if.left [engine:record of this event]",
         "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}] [engine:steps for each object]",
         "mode at abilities[{number}].announcement.modes.options[{number}] [engine:a condition on one mode]",
-        "numbertest::compare at abilities[{number}].event.spells.anyof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::cast at abilities[{number}].event.events[{number}].zonechange.objects.allof[{number}] [engine:cast record of a permanent or a card]",
         "objectfilter::hasattached at abilities[{number}].affected.objects.zone.filter [engine:attachments of a departed object]",
         "objectfilter::onstack at abilities[{number}].event.sources.allof[{number}] [engine:kind of a spell or ability on the stack as a filter]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.countobjects [engine:action on move arrivals that no receipt holds]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.multiply[{number}].countplayers.intersection[{number}].matching.left.countobjects [engine:record of the objects that this instruction changed]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
         "playerref::bound at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.ownedby [engine:the player of a loop outside its visit]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:amount of a timed spell cost rule]",
@@ -3553,8 +3497,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 19,
-      "complete_unlock_count": 16,
-      "score": 17925,
+      "complete_unlock_count": 15,
+      "score": 16922,
       "blocked_cards": [
         {
           "name": "Agatha of the Vile Cauldron",
@@ -3634,7 +3578,7 @@
         {
           "name": "Talion, the Kindly Lord",
           "oracle_id": "a019e34d-00c4-4687-9d41-fe550bf1dbdc",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "The End",
@@ -3702,10 +3646,6 @@
           "oracle_id": "caff40b1-28d1-4ef6-90d1-51a1dc06cbcd"
         },
         {
-          "name": "Talion, the Kindly Lord",
-          "oracle_id": "a019e34d-00c4-4687-9d41-fe550bf1dbdc"
-        },
-        {
           "name": "The End",
           "oracle_id": "835c195a-8c35-4076-896d-8d2972cac270"
         },
@@ -3726,6 +3666,7 @@
         "selection:target"
       ],
       "ability_clauses": [
+        "expr::chosennumber at abilities[{number}].event.spells.anyof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
         "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
         "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::sharesnamewithanother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
@@ -3741,9 +3682,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 6,
+      "blocked_count": 7,
       "complete_unlock_count": 3,
-      "score": 3610,
+      "score": 3711,
       "blocked_cards": [
         {
           "name": "Faerie Fencing",
@@ -3764,6 +3705,11 @@
           "name": "Sentinel of Lost Lore",
           "oracle_id": "683775ac-481e-4c26-ab2f-5d2813af0268",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Talion, the Kindly Lord",
+          "oracle_id": "a019e34d-00c4-4687-9d41-fe550bf1dbdc",
+          "remaining_blocker_count": 1
         },
         {
           "name": "The Apprentice's Folly",

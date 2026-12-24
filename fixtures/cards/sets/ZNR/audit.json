@@ -1205,15 +1205,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerrule::additionallandplays at abilities[{number}].body.instructions[{number}].operation [engine:land plays of another player or a variable number]",
           "semantic_fragments": [
             "ability:activated"
@@ -1708,7 +1699,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:blocker record of this turn]",
+          "ability_clause": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:blocked this turn read as becomes blocked]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -2457,6 +2448,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::additionallandplays at abilities[{number}].body.instructions[{number}].operation [engine:land plays of another player or a variable number]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Nahiri's Lithoforming",
+          "oracle_id": "888e711a-1251-4704-8ef1-b4b98ec54b5a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Nahiri's Lithoforming",
+          "oracle_id": "888e711a-1251-4704-8ef1-b4b98ec54b5a"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
         "ability:activated"
@@ -2483,7 +2502,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:another effect beside a copy of an observed spell]",
       "semantic_fragments": [
@@ -2511,7 +2530,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
       "semantic_fragments": [
@@ -2539,7 +2558,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2562,7 +2581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "copyexception::setloyalty at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:copy with a set loyalty]",
       "semantic_fragments": [
@@ -2585,7 +2604,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -2611,7 +2630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::batch at abilities[{number}].ability.event [engine:counter placement observer outside the battlefield]",
       "semantic_fragments": [
@@ -2634,7 +2653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -2662,7 +2681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount [engine:arrival of a destroyed or library card]",
       "semantic_fragments": [
@@ -2690,7 +2709,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -2713,32 +2732,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Nahiri's Lithoforming",
-          "oracle_id": "888e711a-1251-4704-8ef1-b4b98ec54b5a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 19,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:blocker record of this turn]",
+      "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:blocked this turn read as becomes blocked]",
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -2974,29 +2970,6 @@
     {
       "rank": 29,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::additionallandplays at abilities[{number}].body.instructions[{number}].operation [engine:land plays of another player or a variable number]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Nahiri's Lithoforming",
-          "oracle_id": "888e711a-1251-4704-8ef1-b4b98ec54b5a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:life payment has many places]",
       "semantic_fragments": [
         "ability:activated"
@@ -3018,7 +2991,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]",
       "semantic_fragments": [
@@ -3046,7 +3019,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -3074,7 +3047,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -3111,7 +3084,6 @@
         "copyexception::setloyalty at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:copy with a set loyalty]",
         "eventspec::batch at abilities[{number}].ability.event [engine:counter placement observer outside the battlefield]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the event subject value in this frame]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.objects [engine:entry restriction that tests each permanent with a predicate]",
         "objectfilter::name at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:card name in a predicate of this reader]",
         "objectref::affected at abilities[{number}].changes[{number}].power.event [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].changes[{number}].toughness.event [engine:each affected object as an operand]",
@@ -3134,7 +3106,7 @@
       "provisional_route": "D",
       "blocked_count": 17,
       "complete_unlock_count": 14,
-      "score": 15725,
+      "score": 15724,
       "blocked_cards": [
         {
           "name": "Akiri, Fearless Voyager",
@@ -3289,7 +3261,7 @@
       ],
       "ability_clauses": [
         "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
-        "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:blocker record of this turn]",
+        "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:blocked this turn read as becomes blocked]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [

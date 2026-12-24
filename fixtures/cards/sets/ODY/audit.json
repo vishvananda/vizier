@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 308,
-    "unsupported": 27
+    "parsed": 310,
+    "unsupported": 25
   },
   "cards": [
     {
@@ -1257,19 +1257,9 @@
     {
       "name": "Impulsive Maneuvers",
       "oracle_id": "39a9323d-dddc-42ac-929d-3f4fa7c87567",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].won [engine:the object of this event in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Infected Vermin",
@@ -1978,15 +1968,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2148,37 +2129,9 @@
     {
       "name": "Rites of Spring",
       "oracle_id": "a7f682ce-3d1f-425c-b65a-11a15791aa9e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Roar of the Wurm",
@@ -2918,6 +2871,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::existsplayer at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Price of Glory",
+          "oracle_id": "35064a72-c052-496f-8f1a-6dbc5e617d3f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Price of Glory",
+          "oracle_id": "35064a72-c052-496f-8f1a-6dbc5e617d3f"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:last known control]",
       "semantic_fragments": [
         "ability:activated"
@@ -2944,7 +2925,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::symbolsof at abilities[{number}].ability.body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
@@ -2972,7 +2953,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharescolorwith at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2996,34 +2977,6 @@
         {
           "name": "Earnest Fellowship",
           "oracle_id": "26f87a39-29ed-4649-b5d8-204f6a40a41d"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].won [engine:the object of this event in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Impulsive Maneuvers",
-          "oracle_id": "39a9323d-dddc-42ac-929d-3f4fa7c87567"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Impulsive Maneuvers",
-          "oracle_id": "39a9323d-dddc-42ac-929d-3f4fa7c87567"
         }
       ]
     },
@@ -3361,29 +3314,6 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::existsplayer at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Price of Glory",
-          "oracle_id": "35064a72-c052-496f-8f1a-6dbc5e617d3f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:facts of a tested object that no register holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -3405,7 +3335,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -3428,7 +3358,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::objectbecomes at abilities[{number}].event [engine:state trigger over this subject test]",
       "semantic_fragments": [
@@ -3454,7 +3384,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].ability.body.instructions[{number}].operation.count.players [engine:no number over a filtered set of players]",
       "semantic_fragments": [
@@ -3477,7 +3407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -3500,7 +3430,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].operation.amount.subtract[{number}] [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3523,7 +3453,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object that any permanent is attached to]",
       "semantic_fragments": [
@@ -3549,7 +3479,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.not [engine:attached permanent as an operand of this test]",
       "semantic_fragments": [
@@ -3572,7 +3502,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].announcement.targets[{number}].filter.controlledby.controllerof [engine:stack object of a targeting event]",
       "semantic_fragments": [
@@ -3598,7 +3528,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:counting the counters of an object that can have left]",
       "semantic_fragments": [
@@ -3621,30 +3551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Price of Glory",
-          "oracle_id": "35064a72-c052-496f-8f1a-6dbc5e617d3f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -3667,7 +3574,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.source [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -3690,7 +3597,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3713,7 +3620,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3739,7 +3646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3765,7 +3672,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3791,7 +3698,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.count.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3814,30 +3721,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rites of Spring",
-          "oracle_id": "a7f682ce-3d1f-425c-b65a-11a15791aa9e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3860,7 +3744,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3883,7 +3767,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].ability.body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -3906,7 +3790,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no random discard of a chosen number]",
       "semantic_fragments": [
@@ -3934,7 +3818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -3957,7 +3841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -3975,52 +3859,6 @@
         {
           "name": "Delaying Shield",
           "oracle_id": "e03b553a-3d0d-453e-ad3e-f7d4b9fb2624"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 44,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rites of Spring",
-          "oracle_id": "a7f682ce-3d1f-425c-b65a-11a15791aa9e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 45,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rites of Spring",
-          "oracle_id": "a7f682ce-3d1f-425c-b65a-11a15791aa9e"
         }
       ],
       "unlocked_cards": []
@@ -4046,20 +3884,15 @@
         "objectfilter::sharescolorwith at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:comparison with an object of an announcement or a rule]",
         "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.not [engine:attached permanent as an operand of this test]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:counting the counters of an object that can have left]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event in this frame]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.source [engine:the object of this event in this frame]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].won [engine:the object of this event in this frame]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.count.countobjects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:record of the objects that this instruction changed]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:record of the objects that this instruction changed]",
         "operation::exchange at abilities[{number}].ability.body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
         "operation::move at abilities[{number}].body.instructions[{number}].instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
-        "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
         "program at abilities[{number}].body [engine:counter payment within a sequence]",
         "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
@@ -4068,9 +3901,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 22,
-      "complete_unlock_count": 17,
-      "score": 19232,
+      "blocked_count": 20,
+      "complete_unlock_count": 15,
+      "score": 17027,
       "blocked_cards": [
         {
           "name": "Aura Graft",
@@ -4123,11 +3956,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Impulsive Maneuvers",
-          "oracle_id": "39a9323d-dddc-42ac-929d-3f4fa7c87567",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Karmic Justice",
           "oracle_id": "9ea58595-fcb9-455c-9558-b6a3fb2b83c5",
           "remaining_blocker_count": 2
@@ -4160,11 +3988,6 @@
         {
           "name": "Rites of Refusal",
           "oracle_id": "f88e7647-49dc-4d55-99f6-2f153854e5c0",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rites of Spring",
-          "oracle_id": "a7f682ce-3d1f-425c-b65a-11a15791aa9e",
           "remaining_blocker_count": 0
         },
         {
@@ -4217,10 +4040,6 @@
           "oracle_id": "c815d510-73c9-4a8b-9947-f478a2f5297d"
         },
         {
-          "name": "Impulsive Maneuvers",
-          "oracle_id": "39a9323d-dddc-42ac-929d-3f4fa7c87567"
-        },
-        {
           "name": "Mad Dog",
           "oracle_id": "097bce84-22b1-4d7b-b566-e7c23eb626b9"
         },
@@ -4235,10 +4054,6 @@
         {
           "name": "Rites of Refusal",
           "oracle_id": "f88e7647-49dc-4d55-99f6-2f153854e5c0"
-        },
-        {
-          "name": "Rites of Spring",
-          "oracle_id": "a7f682ce-3d1f-425c-b65a-11a15791aa9e"
         },
         {
           "name": "Shifty Doppelganger",

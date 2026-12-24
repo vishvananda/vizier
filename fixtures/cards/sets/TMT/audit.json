@@ -8,8 +8,8 @@
   },
   "card_count": 195,
   "status_counts": {
-    "parsed": 178,
-    "unsupported": 17
+    "parsed": 183,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -496,7 +496,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
+          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -727,19 +727,9 @@
     {
       "name": "Mikey & Leo, Chaos & Order",
       "oracle_id": "a86117c1-b83d-4350-9a10-a23b7e67e1bd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::batch at abilities[{number}].event [engine:one record of the counters of every kind put at once]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mind Transfer Protocol",
@@ -1004,19 +994,9 @@
     {
       "name": "Prehistoric Pet",
       "oracle_id": "2519ccc0-c206-41fb-aa15-2ef88025ff96",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Primordial Pachyderm",
@@ -1398,19 +1378,9 @@
     {
       "name": "The Ooze",
       "oracle_id": "82a6fa6f-13c2-4ea3-bec2-c51b56b2783b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countcounters at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:counters of the event's object as it was]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tokka & Rahzar, Terrible Twos",
@@ -1490,55 +1460,9 @@
     {
       "name": "Turtle Van",
       "oracle_id": "aeb9a2e6-ad11-4e2c-81d0-caf279d31ece",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Turtles Forever",
@@ -1599,28 +1523,9 @@
     {
       "name": "Turtles in Time",
       "oracle_id": "803971e6-67f3-4fda-aeb6-69ef8ea4b54e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::playertook at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of what one player's visit did here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Uneasy Alliance",
@@ -1742,62 +1647,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::batch at abilities[{number}].event [engine:one record of the counters of every kind put at once]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mikey & Leo, Chaos & Order",
-          "oracle_id": "a86117c1-b83d-4350-9a10-a23b7e67e1bd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mikey & Leo, Chaos & Order",
-          "oracle_id": "a86117c1-b83d-4350-9a10-a23b7e67e1bd"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countcounters at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:counters of the event's object as it was]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Ooze",
-          "oracle_id": "82a6fa6f-13c2-4ea3-bec2-c51b56b2783b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Ooze",
-          "oracle_id": "82a6fa6f-13c2-4ea3-bec2-c51b56b2783b"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
       "semantic_fragments": [
         "ability:activated"
@@ -1824,35 +1673,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Prehistoric Pet",
-          "oracle_id": "2519ccc0-c206-41fb-aa15-2ef88025ff96"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Prehistoric Pet",
-          "oracle_id": "2519ccc0-c206-41fb-aa15-2ef88025ff96"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -1885,7 +1706,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -1913,7 +1734,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -1941,9 +1762,9 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
+      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1969,7 +1790,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -1997,7 +1818,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2024,7 +1845,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -2047,102 +1868,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Turtle Van",
-          "oracle_id": "aeb9a2e6-ad11-4e2c-81d0-caf279d31ece"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::playertook at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of what one player's visit did here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Turtles in Time",
-          "oracle_id": "803971e6-67f3-4fda-aeb6-69ef8ea4b54e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Turtles in Time",
-          "oracle_id": "803971e6-67f3-4fda-aeb6-69ef8ea4b54e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Turtle Van",
-          "oracle_id": "aeb9a2e6-ad11-4e2c-81d0-caf279d31ece"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
       "semantic_fragments": [
@@ -2165,59 +1891,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Turtle Van",
-          "oracle_id": "aeb9a2e6-ad11-4e2c-81d0-caf279d31ece"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Turtle Van",
-          "oracle_id": "aeb9a2e6-ad11-4e2c-81d0-caf279d31ece"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -2240,7 +1914,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2266,7 +1940,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2289,7 +1963,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:condition on a private choice of cards]",
       "semantic_fragments": [
@@ -2315,7 +1989,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2338,7 +2012,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
       "semantic_fragments": [
@@ -2361,7 +2035,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2384,7 +2058,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}] [engine:keyword cost that a permission gives to other cards]",
       "semantic_fragments": [
@@ -2416,13 +2090,7 @@
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "attackdefenders::players at abilities[{number}].ability.levels[{number}].abilities[{number}].event [engine:counted group of attackers toward described defenders]",
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
-        "condition::playertook at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of what one player's visit did here]",
-        "eventspec::batch at abilities[{number}].event [engine:one record of the counters of every kind put at once]",
-        "expr::countcounters at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:counters of the event's object as it was]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
-        "numbertest::compare at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -2433,14 +2101,14 @@
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}] [engine:keyword cost that a permission gives to other cards]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals with this body]",
+        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
         "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]"
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 15,
-      "complete_unlock_count": 12,
-      "score": 13521,
+      "blocked_count": 10,
+      "complete_unlock_count": 8,
+      "score": 9015,
       "blocked_cards": [
         {
           "name": "Koya, Death from Above",
@@ -2451,11 +2119,6 @@
           "name": "Michelangelo's Technique",
           "oracle_id": "42f12942-9ac1-497e-a8b7-9f66a5afd0ae",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Mikey & Leo, Chaos & Order",
-          "oracle_id": "a86117c1-b83d-4350-9a10-a23b7e67e1bd",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Mondo Gecko",
@@ -2478,11 +2141,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Prehistoric Pet",
-          "oracle_id": "2519ccc0-c206-41fb-aa15-2ef88025ff96",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Raphael, Most Attitude",
           "oracle_id": "eaf194a7-d95f-4738-9052-92ad00443a76",
           "remaining_blocker_count": 0
@@ -2493,39 +2151,20 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "The Ooze",
-          "oracle_id": "82a6fa6f-13c2-4ea3-bec2-c51b56b2783b",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Tokka & Rahzar, Terrible Twos",
           "oracle_id": "86ef86de-104f-4eae-a2db-893b50e95ad7",
           "remaining_blocker_count": 0
         },
         {
-          "name": "Turtle Van",
-          "oracle_id": "aeb9a2e6-ad11-4e2c-81d0-caf279d31ece",
-          "remaining_blocker_count": 3
-        },
-        {
           "name": "Turtles Forever",
           "oracle_id": "cff5aca2-72c5-4053-a32c-c0bd3174c52d",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Turtles in Time",
-          "oracle_id": "803971e6-67f3-4fda-aeb6-69ef8ea4b54e",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
           "name": "Koya, Death from Above",
           "oracle_id": "e7cd87d4-028c-49d9-9416-69f57e7dfec5"
-        },
-        {
-          "name": "Mikey & Leo, Chaos & Order",
-          "oracle_id": "a86117c1-b83d-4350-9a10-a23b7e67e1bd"
         },
         {
           "name": "Mondo Gecko",
@@ -2544,10 +2183,6 @@
           "oracle_id": "8df7a58c-053f-4ead-a778-2747718e5f10"
         },
         {
-          "name": "Prehistoric Pet",
-          "oracle_id": "2519ccc0-c206-41fb-aa15-2ef88025ff96"
-        },
-        {
           "name": "Raphael, Most Attitude",
           "oracle_id": "eaf194a7-d95f-4738-9052-92ad00443a76"
         },
@@ -2556,16 +2191,8 @@
           "oracle_id": "b1462c82-7702-451b-b612-990353a79ac4"
         },
         {
-          "name": "The Ooze",
-          "oracle_id": "82a6fa6f-13c2-4ea3-bec2-c51b56b2783b"
-        },
-        {
           "name": "Tokka & Rahzar, Terrible Twos",
           "oracle_id": "86ef86de-104f-4eae-a2db-893b50e95ad7"
-        },
-        {
-          "name": "Turtles in Time",
-          "oracle_id": "803971e6-67f3-4fda-aeb6-69ef8ea4b54e"
         }
       ]
     },
@@ -2641,33 +2268,6 @@
           "oracle_id": "e05f1a43-16ce-4e88-b0ad-2202efb25516"
         }
       ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:record of a pair of objects this turn]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 103,
-      "blocked_cards": [
-        {
-          "name": "Turtle Van",
-          "oracle_id": "aeb9a2e6-ad11-4e2c-81d0-caf279d31ece",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

@@ -8,8 +8,8 @@
   },
   "card_count": 268,
   "status_counts": {
-    "parsed": 250,
-    "unsupported": 18
+    "parsed": 253,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1070,17 +1070,8 @@
       "name": "Master Biomancer",
       "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
@@ -1464,34 +1455,9 @@
     {
       "name": "Resonance Technician",
       "oracle_id": "ec8a4b26-633a-4e88-aa8a-82e9704b3439",
-      "status": "unsupported",
-      "provisional_route": "D",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation [engine:a copy of a target that may not be on the stack]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "D"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ribbons of Night",
@@ -1819,19 +1785,9 @@
     {
       "name": "Suppressor Skyguard",
       "oracle_id": "06c47664-2b4b-468e-a38d-04b62e6edd67",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].intervening_if.players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Supreme Verdict",
@@ -2032,24 +1988,9 @@
     {
       "name": "Underrealm Lich",
       "oracle_id": "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:draw",
-            "proposal:draw"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::Draw",
-            "ProposalKind::Draw"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Unruly Krasis",
@@ -2299,34 +2240,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].intervening_if.players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Suppressor Skyguard",
-          "oracle_id": "06c47664-2b4b-468e-a38d-04b62e6edd67"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Suppressor Skyguard",
-          "oracle_id": "06c47664-2b4b-468e-a38d-04b62e6edd67"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:condition of a permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -2353,7 +2266,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::visibility at abilities[{number}].body.instructions[{number}].operation [engine:visibility of these objects]",
       "semantic_fragments": [
@@ -2381,7 +2294,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -2409,40 +2322,39 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
+      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
         "ability:activated",
-        "action:draw",
-        "proposal:draw"
+        "proposal:tap-state"
       ],
       "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
       ],
       "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
-      "new_primitives": 2,
+      "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 1080,
+      "score": 1095,
       "blocked_cards": [
         {
-          "name": "Underrealm Lich",
-          "oracle_id": "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105"
+          "name": "Master Biomancer",
+          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Underrealm Lich",
-          "oracle_id": "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105"
+          "name": "Master Biomancer",
+          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
         }
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2473,37 +2385,7 @@
       ]
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Portal Manipulator",
-          "oracle_id": "0dd3127e-de13-4785-b5f2-0af996e9f15f"
-        },
-        {
-          "name": "Resonance Technician",
-          "oracle_id": "ec8a4b26-633a-4e88-aa8a-82e9704b3439"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].ability.event [engine:mentor pair observer]",
       "semantic_fragments": [
@@ -2526,30 +2408,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master Biomancer",
-          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2572,33 +2431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation [engine:a copy of a target that may not be on the stack]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Resonance Technician",
-          "oracle_id": "ec8a4b26-633a-4e88-aa8a-82e9704b3439"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2624,7 +2457,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -2647,7 +2480,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2670,7 +2503,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2693,7 +2526,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.objects [engine:cards of a move read after another card moved]",
       "semantic_fragments": [
@@ -2716,7 +2549,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
       "semantic_fragments": [
@@ -2739,7 +2572,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no evidence collected outside an optional payment]",
       "semantic_fragments": [
@@ -2762,7 +2595,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive trigger beside several targets]",
       "semantic_fragments": [
@@ -2788,34 +2621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master Biomancer",
-          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -2841,6 +2647,32 @@
         }
       ],
       "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Portal Manipulator",
+          "oracle_id": "0dd3127e-de13-4785-b5f2-0af996e9f15f"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2852,7 +2684,6 @@
       "ability_clauses": [
         "eventspec::pair at abilities[{number}].ability.event [engine:mentor pair observer]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.body.cost.instructions[{number}].operation.placements[{number}].amount [engine:measure of the cards of an earlier move without an arrival record]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectref::eventother at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the second object of this event at its observer]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -2862,16 +2693,15 @@
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no evidence collected outside an optional payment]",
         "oracle face assembly refused: variablebesidecostbranch",
-        "playerref::eventsubject at abilities[{number}].intervening_if.players.intersection[{number}].opponentsof [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:condition of a permission]",
         "playerrule::visibility at abilities[{number}].body.instructions[{number}].operation [engine:visibility of these objects]",
         "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:a filter atom for an attack on one of several players]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 10,
-      "score": 11316,
+      "blocked_count": 11,
+      "complete_unlock_count": 9,
+      "score": 10114,
       "blocked_cards": [
         {
           "name": "Aegis of the Legion",
@@ -2909,11 +2739,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Master Biomancer",
-          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Memory Vampire",
           "oracle_id": "6031d854-10a8-43da-b5c4-b561194bcd4e",
           "remaining_blocker_count": 1
@@ -2931,11 +2756,6 @@
         {
           "name": "Street Spasm",
           "oracle_id": "95385d84-550c-4d6c-a889-62bdbc1d518d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Suppressor Skyguard",
-          "oracle_id": "06c47664-2b4b-468e-a38d-04b62e6edd67",
           "remaining_blocker_count": 0
         }
       ],
@@ -2975,63 +2795,11 @@
         {
           "name": "Street Spasm",
           "oracle_id": "95385d84-550c-4d6c-a889-62bdbc1d518d"
-        },
-        {
-          "name": "Suppressor Skyguard",
-          "oracle_id": "06c47664-2b4b-468e-a38d-04b62e6edd67"
         }
       ]
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation [engine:a copy of a target that may not be on the stack]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive trigger beside several targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "D",
-      "blocked_count": 4,
-      "complete_unlock_count": 1,
-      "score": 1404,
-      "blocked_cards": [
-        {
-          "name": "Mausoleum Turnkey",
-          "oracle_id": "d4a61685-7149-4d14-bc17-85b060945687",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Memory Vampire",
-          "oracle_id": "6031d854-10a8-43da-b5c4-b561194bcd4e",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Portal Manipulator",
-          "oracle_id": "0dd3127e-de13-4785-b5f2-0af996e9f15f",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Resonance Technician",
-          "oracle_id": "ec8a4b26-633a-4e88-aa8a-82e9704b3439",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Resonance Technician",
-          "oracle_id": "ec8a4b26-633a-4e88-aa8a-82e9704b3439"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -3062,17 +2830,17 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:draw"
+        "proposal:tap-state"
       ],
       "ability_clauses": [
-        "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]"
+        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
       ],
       "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
       ],
       "provisional_route": "A",
       "blocked_count": 1,
@@ -3080,20 +2848,20 @@
       "score": 1101,
       "blocked_cards": [
         {
-          "name": "Underrealm Lich",
-          "oracle_id": "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105",
+          "name": "Master Biomancer",
+          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621",
           "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Underrealm Lich",
-          "oracle_id": "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105"
+          "name": "Master Biomancer",
+          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
         }
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"
@@ -3123,6 +2891,43 @@
       ]
     },
     {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+        "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive trigger beside several targets]",
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 0,
+      "score": 303,
+      "blocked_cards": [
+        {
+          "name": "Mausoleum Turnkey",
+          "oracle_id": "d4a61685-7149-4d14-bc17-85b060945687",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Memory Vampire",
+          "oracle_id": "6031d854-10a8-43da-b5c4-b561194bcd4e",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Portal Manipulator",
+          "oracle_id": "0dd3127e-de13-4785-b5f2-0af996e9f15f",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
       "rank": 6,
       "semantic_fragments": [
         "ability:activated",
@@ -3144,32 +2949,6 @@
         {
           "name": "Mausoleum Turnkey",
           "oracle_id": "d4a61685-7149-4d14-bc17-85b060945687",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Master Biomancer",
-          "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621",
           "remaining_blocker_count": 1
         }
       ],

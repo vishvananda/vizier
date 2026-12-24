@@ -636,7 +636,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].lost.objects.one [engine:a target that this frame does not hold]",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -1895,7 +1895,7 @@
     {
       "rank": 19,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].lost.objects.one [engine:a target that this frame does not hold]",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -2335,7 +2335,7 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].lost.objects.one [engine:a target that this frame does not hold]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
         "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
         "recipients::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
       ],

@@ -8,8 +8,8 @@
   },
   "card_count": 144,
   "status_counts": {
-    "parsed": 124,
-    "unsupported": 20
+    "parsed": 125,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -457,28 +457,9 @@
     {
       "name": "Grafted Exoskeleton",
       "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Grateful Apparition",
@@ -1748,29 +1729,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grafted Exoskeleton",
-          "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
         "ability:activated"
@@ -1792,7 +1750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
       "semantic_fragments": [
@@ -1815,7 +1773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1838,7 +1796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1861,30 +1819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grafted Exoskeleton",
-          "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1907,7 +1842,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].changes[{number}].power.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -1930,7 +1865,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].changes[{number}].toughness.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -1953,7 +1888,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1976,7 +1911,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1999,7 +1934,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2025,7 +1960,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].ownedby [engine:object predicate for this set of owners]",
       "semantic_fragments": [
@@ -2051,7 +1986,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2083,14 +2018,12 @@
       "ability_clauses": [
         "costpart::move at abilities[{number}].cost.parts[{number}] [engine:a cost part that moves a spell]",
         "eventspec::batch at abilities[{number}].event [engine:an attacker that a counted declaration must include]",
-        "eventspec::pair at abilities[{number}].event [engine:unattachment observer]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
         "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
-        "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:second object of the event as an operand of this test]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
         "objectset::anyzone at abilities[{number}].changes[{number}].power.objects [engine:cards in every zone]",
         "objectset::anyzone at abilities[{number}].changes[{number}].toughness.objects [engine:cards in every zone]",
@@ -2108,9 +2041,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 16,
-      "score": 17724,
+      "blocked_count": 16,
+      "complete_unlock_count": 15,
+      "score": 16622,
       "blocked_cards": [
         {
           "name": "Chiss-Goria, Forge Tyrant",
@@ -2130,11 +2063,6 @@
         {
           "name": "Goldwardens' Gambit",
           "oracle_id": "cf113674-f809-4b97-9e8d-e22385446ddb",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grafted Exoskeleton",
-          "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c",
           "remaining_blocker_count": 0
         },
         {
@@ -2214,10 +2142,6 @@
         {
           "name": "Goldwardens' Gambit",
           "oracle_id": "cf113674-f809-4b97-9e8d-e22385446ddb"
-        },
-        {
-          "name": "Grafted Exoskeleton",
-          "oracle_id": "f4350c4e-7e53-4401-b889-14bed27bee9c"
         },
         {
           "name": "Lux Artillery",

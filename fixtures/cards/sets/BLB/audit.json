@@ -8,8 +8,8 @@
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 237,
-    "unsupported": 42
+    "parsed": 239,
+    "unsupported": 40
   },
   "cards": [
     {
@@ -553,7 +553,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:delayed trigger of the cards of an earlier move]",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation [engine:cards of a move read after another card moved]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -767,32 +767,9 @@
     {
       "name": "Gev, Scaled Scorch",
       "oracle_id": "77b832a8-a3af-44fe-bc67-72510d292667",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Giant Growth",
@@ -1306,19 +1283,9 @@
     {
       "name": "Moonstone Harbinger",
       "oracle_id": "fcae4f9d-8f81-42f9-93a3-82a482851bdd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "triggerlimits at abilities[{number}].limits [engine:shared trigger limit]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mountain",
@@ -1421,19 +1388,16 @@
       "name": "Parting Gust",
       "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of a mode]",
+          "ability_clause": "ability::gift at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -2757,6 +2721,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::gift at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Parting Gust",
+          "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Parting Gust",
+          "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].ability.body.instructions[{number}].operation.abilities[{number}] [engine:emblem ability kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -2783,7 +2775,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level that grants an ability or a marked keyword]",
       "semantic_fragments": [
@@ -2811,7 +2803,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:a second mana production of an ability]",
       "semantic_fragments": [
@@ -2839,7 +2831,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "announcement at abilities[{number}].announcement [engine:modal trigger with a payment or a captured event value]",
       "semantic_fragments": [
@@ -2867,7 +2859,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::giftpromised at abilities[{number}].body.instructions[{number}].condition [engine:no read of the promised gift here]",
       "semantic_fragments": [
@@ -2895,7 +2887,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition.anyof[{number}] [engine:no read of the new object of an earlier instruction]",
       "semantic_fragments": [
@@ -2923,7 +2915,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::keyword at abilities[{number}].ability [engine:a cost alternative that no alternative kind states]",
       "semantic_fragments": [
@@ -2951,7 +2943,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:this component in an added cost of a permission]",
       "semantic_fragments": [
@@ -2979,7 +2971,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].filter.allof[{number}].test.value [engine:casting payment outside a frame of one ability]",
       "semantic_fragments": [
@@ -3007,7 +2999,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
@@ -3035,9 +3027,9 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:delayed trigger of the cards of an earlier move]",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation [engine:cards of a move read after another card moved]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3063,7 +3055,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
@@ -3093,37 +3085,6 @@
         {
           "name": "Rottenmouth Viper",
           "oracle_id": "2c75623c-59f4-4449-ab43-9d1225185ad9"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of a mode]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Parting Gust",
-          "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Parting Gust",
-          "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf"
         }
       ]
     },
@@ -3273,34 +3234,6 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "triggerlimits at abilities[{number}].limits [engine:shared trigger limit]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Moonstone Harbinger",
-          "oracle_id": "fcae4f9d-8f81-42f9-93a3-82a482851bdd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Moonstone Harbinger",
-          "oracle_id": "fcae4f9d-8f81-42f9-93a3-82a482851bdd"
-        }
-      ]
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
       "semantic_fragments": [
         "ability:activated"
@@ -3338,7 +3271,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
       "semantic_fragments": [
@@ -3377,7 +3310,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
       "semantic_fragments": [
@@ -3404,7 +3337,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cardtype::kindred at abilities[{number}].body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
       "semantic_fragments": [
@@ -3427,7 +3360,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -3450,30 +3383,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gev, Scaled Scorch",
-          "oracle_id": "77b832a8-a3af-44fe-bc67-72510d292667"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3496,7 +3406,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3519,7 +3429,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -3545,7 +3455,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3568,7 +3478,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -3598,7 +3508,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3624,7 +3534,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3650,7 +3560,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:cards that one branch moved]",
       "semantic_fragments": [
@@ -3673,7 +3583,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3696,7 +3606,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.objects.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3719,7 +3629,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3742,7 +3652,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3765,7 +3675,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3788,7 +3698,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3811,7 +3721,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -3832,33 +3742,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gev, Scaled Scorch",
-          "oracle_id": "77b832a8-a3af-44fe-bc67-72510d292667"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3868,6 +3751,7 @@
         "ability:activated"
       ],
       "ability_clauses": [
+        "ability::gift at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
         "ability::spell at abilities[{number}].ability [engine:casting branch program verification]",
         "ability::static at abilities[{number}].ability.body.instructions[{number}].operation.abilities[{number}] [engine:emblem ability kind]",
         "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level that grants an ability or a marked keyword]",
@@ -3885,7 +3769,6 @@
         "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
         "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
         "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
-        "objectfilter::sameobject at abilities[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
@@ -3894,7 +3777,7 @@
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.objects.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:delayed trigger of the cards of an earlier move]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation [engine:cards of a move read after another card moved]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
@@ -3903,14 +3786,13 @@
         "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
         "oracle face assembly refused: printedline",
         "playterms at abilities[{number}].body.instructions[{number}].body [engine:alternative cost of a cast that a permission allows]",
-        "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
-        "triggerlimits at abilities[{number}].limits [engine:shared trigger limit]"
+        "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 36,
+      "blocked_count": 35,
       "complete_unlock_count": 35,
-      "score": 38637,
+      "score": 38536,
       "blocked_cards": [
         {
           "name": "Alania, Divergent Storm",
@@ -3968,11 +3850,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Gev, Scaled Scorch",
-          "oracle_id": "77b832a8-a3af-44fe-bc67-72510d292667",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Heirloom Epic",
           "oracle_id": "43037ef5-09e8-4881-beff-ed38cf7574c6",
           "remaining_blocker_count": 0
@@ -4003,11 +3880,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Moonstone Harbinger",
-          "oracle_id": "fcae4f9d-8f81-42f9-93a3-82a482851bdd",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Muerra, Trash Tactician",
           "oracle_id": "c115159c-6991-4812-b3b6-6ed80221cab4",
           "remaining_blocker_count": 0
@@ -4015,6 +3887,11 @@
         {
           "name": "Osteomancer Adept",
           "oracle_id": "791cbb7c-7935-4902-b050-9ea9d030e9fa",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Parting Gust",
+          "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf",
           "remaining_blocker_count": 0
         },
         {
@@ -4163,16 +4040,16 @@
           "oracle_id": "b9df2cdf-397c-458d-89cf-911568737ffa"
         },
         {
-          "name": "Moonstone Harbinger",
-          "oracle_id": "fcae4f9d-8f81-42f9-93a3-82a482851bdd"
-        },
-        {
           "name": "Muerra, Trash Tactician",
           "oracle_id": "c115159c-6991-4812-b3b6-6ed80221cab4"
         },
         {
           "name": "Osteomancer Adept",
           "oracle_id": "791cbb7c-7935-4902-b050-9ea9d030e9fa"
+        },
+        {
+          "name": "Parting Gust",
+          "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf"
         },
         {
           "name": "Portent of Calamity",
@@ -4287,36 +4164,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of a mode]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Parting Gust",
-          "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Parting Gust",
-          "oracle_id": "367bb252-41e1-4f98-9d22-442dd332cccf"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -4345,7 +4192,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -4378,7 +4225,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -4399,32 +4246,6 @@
         {
           "name": "Jackdaw Savior",
           "oracle_id": "9e31ef54-b2f2-4f3f-9779-151b74470ce4",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Gev, Scaled Scorch",
-          "oracle_id": "77b832a8-a3af-44fe-bc67-72510d292667",
           "remaining_blocker_count": 1
         }
       ],

@@ -8,8 +8,8 @@
   },
   "card_count": 274,
   "status_counts": {
-    "parsed": 257,
-    "unsupported": 17
+    "parsed": 259,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -920,19 +920,9 @@
     {
       "name": "Ixalan's Binding",
       "oracle_id": "5a2d0df9-950e-4c3d-8a08-275f179e33c7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sharesnamewith at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ixalli's Diviner",
@@ -1457,19 +1447,9 @@
     {
       "name": "Rowdy Crew",
       "oracle_id": "3d1d30e1-8934-4451-9b32-c6db2167fc2e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ruin Raider",
@@ -2249,34 +2229,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rowdy Crew",
-          "oracle_id": "3d1d30e1-8934-4451-9b32-c6db2167fc2e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rowdy Crew",
-          "oracle_id": "3d1d30e1-8934-4451-9b32-c6db2167fc2e"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inzone at abilities[{number}].changes[{number}].activate.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
         "ability:activated"
@@ -2303,35 +2255,7 @@
       ]
     },
     {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sharesnamewith at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ixalan's Binding",
-          "oracle_id": "5a2d0df9-950e-4c3d-8a08-275f179e33c7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ixalan's Binding",
-          "oracle_id": "5a2d0df9-950e-4c3d-8a08-275f179e33c7"
-        }
-      ]
-    },
-    {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2359,7 +2283,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
       "semantic_fragments": [
@@ -2387,7 +2311,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.first [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -2418,7 +2342,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -2446,7 +2370,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2479,7 +2403,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
       "semantic_fragments": [
@@ -2507,7 +2431,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2535,7 +2459,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -2563,7 +2487,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::damagedby at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter [engine:recipients of an earlier damage instruction]",
       "semantic_fragments": [
@@ -2591,7 +2515,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2617,7 +2541,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2640,7 +2564,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
       "semantic_fragments": [
@@ -2663,7 +2587,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -2686,7 +2610,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2712,7 +2636,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]",
       "semantic_fragments": [
@@ -2746,11 +2670,9 @@
       ],
       "ability_clauses": [
         "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-        "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:explore event observer]",
         "objectfilter::inzone at abilities[{number}].changes[{number}].activate.inzone [engine:zone condition in a predicate of this reader]",
-        "objectfilter::sharesnamewith at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
@@ -2761,9 +2683,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 13,
-      "score": 14313,
+      "blocked_count": 11,
+      "complete_unlock_count": 11,
+      "score": 12111,
       "blocked_cards": [
         {
           "name": "Ashes of the Abhorrent",
@@ -2773,11 +2695,6 @@
         {
           "name": "Conqueror's Galleon // Conqueror's Foothold",
           "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ixalan's Binding",
-          "oracle_id": "5a2d0df9-950e-4c3d-8a08-275f179e33c7",
           "remaining_blocker_count": 0
         },
         {
@@ -2793,11 +2710,6 @@
         {
           "name": "Primal Amulet // Primal Wellspring",
           "oracle_id": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rowdy Crew",
-          "oracle_id": "3d1d30e1-8934-4451-9b32-c6db2167fc2e",
           "remaining_blocker_count": 0
         },
         {
@@ -2841,10 +2753,6 @@
           "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e"
         },
         {
-          "name": "Ixalan's Binding",
-          "oracle_id": "5a2d0df9-950e-4c3d-8a08-275f179e33c7"
-        },
-        {
           "name": "Kopala, Warden of Waves",
           "oracle_id": "0237cccc-3161-4d91-8e69-e3d315dcb246"
         },
@@ -2855,10 +2763,6 @@
         {
           "name": "Primal Amulet // Primal Wellspring",
           "oracle_id": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49"
-        },
-        {
-          "name": "Rowdy Crew",
-          "oracle_id": "3d1d30e1-8934-4451-9b32-c6db2167fc2e"
         },
         {
           "name": "Shadowed Caravel",
