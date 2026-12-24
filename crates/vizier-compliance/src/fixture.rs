@@ -585,11 +585,12 @@ fn apply_turn_and_priority(
     flow.turn.phase = map_phase(descriptor.phase())?;
     flow.turn.step = map_step(descriptor.step())?;
     flow.turn.cleanup_iteration = descriptor.cleanup_iteration;
-    flow.turn.upcoming_turns = upcoming_turns;
-    flow.turn.skipped.clear();
-    flow.turn.extra_phases.clear();
-    flow.turn.resume_phase = None;
-    flow.turn.pending_skips.clear();
+    flow.turn.schedule = (!upcoming_turns.is_empty()).then(|| {
+        Box::new(vizier_magic::state::TurnScheduleExtras {
+            upcoming_turns,
+            ..Default::default()
+        })
+    });
 
     let priority = source
         .priority

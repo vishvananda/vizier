@@ -164,7 +164,7 @@ fn skipping_an_extra_turn_consumes_only_that_grant() {
     let outcome = answer(&mut engine, &mut driver, &decision, 1);
     assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
     assert_eq!(engine.active_player(), Some(PlayerId(2)));
-    assert!(engine.active_flow().turn.upcoming_turns.is_empty());
+    assert_eq!(engine.active_flow().turn.upcoming_turns_len(), 0);
     assert!(!tapped(&engine, vaults[0]));
     assert_eq!(
         MagicEngine::production_replay(initial, engine.batches()).expect("replay"),
@@ -196,9 +196,15 @@ fn extra_turn_on_opponents_turn() -> (MagicEngine, crate::state::MagicState, Dri
         },
     );
     driver.pass_window(&mut engine);
-    assert_eq!(engine.active_flow().turn.upcoming_turns.len(), 1);
+    assert_eq!(engine.active_flow().turn.upcoming_turns_len(), 1);
     assert_eq!(
-        engine.active_flow().turn.upcoming_turns[0].player,
+        engine
+            .active_flow()
+            .turn
+            .schedule()
+            .expect("schedule")
+            .upcoming_turns[0]
+            .player,
         PlayerId(2)
     );
 
@@ -219,7 +225,7 @@ fn an_opponents_extra_turn_preserves_the_next_normal_turn_after_restore() {
         assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
         assert_eq!(engine.active_player(), Some(PlayerId(2)));
         assert_eq!(engine.active_flow().turn.normal_turn_player, normal_player);
-        assert!(engine.active_flow().turn.upcoming_turns.is_empty());
+        assert_eq!(engine.active_flow().turn.upcoming_turns_len(), 0);
         let after = engine.serialization_record();
         engine = MagicEngine::from_serialization_record(engine.pack.clone(), after.clone())
             .expect("restore inside the extra or normal turn");

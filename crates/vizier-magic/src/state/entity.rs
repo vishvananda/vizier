@@ -296,7 +296,7 @@ pub struct FaceState {
     pub cast_method: Option<RuleTag>,
     /// Public mana facts from an alternative face-down cast. Source and event
     /// identities are deliberately not retained here.
-    pub mask_payment: Option<Vec<FaceDownCastMana>>,
+    pub mask_payment: Option<Box<Vec<FaceDownCastMana>>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -650,8 +650,7 @@ impl MagicEngine {
             step_ordinal: turn.step_ordinal,
             cleanup_iteration: turn.cleanup_iteration,
             upcoming_players: turn
-                .upcoming_turns
-                .iter()
+                .upcoming_turns_iter()
                 .map(|grant| grant.player)
                 .collect(),
         }

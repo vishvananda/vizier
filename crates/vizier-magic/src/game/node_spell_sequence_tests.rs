@@ -530,13 +530,18 @@ fn extra_turns_are_granted_to_the_announced_player() {
         let spell = object_in(&engine, Some(PLAYER), ZoneKind::Hand, SPELL);
         driver.cast_target(&mut engine, PLAYER, spell, Target::Player(OPPONENT));
         driver.resolve(&mut engine);
-        let grants = &engine.active_flow().turn.upcoming_turns;
-        assert_eq!(grants.len(), count);
-        assert!(grants.iter().all(|grant| grant.player == OPPONENT));
+        assert_eq!(engine.active_flow().turn.upcoming_turns_len(), count);
+        assert!(
+            engine
+                .active_flow()
+                .turn
+                .upcoming_turns_iter()
+                .all(|grant| grant.player == OPPONENT)
+        );
         assert_recipient_roots(&engine);
         driver.finish_turn(&mut engine);
         assert_eq!(engine.active_player(), Some(OPPONENT));
-        assert_eq!(engine.active_flow().turn.upcoming_turns.len(), count - 1);
+        assert_eq!(engine.active_flow().turn.upcoming_turns_len(), count - 1);
         assert_recipient_roots(&engine);
     }
 }

@@ -73,7 +73,7 @@ fn facts(graph: &SemanticReferenceGraph) -> OutcomeFacts {
     (
         board,
         graph.zones.iter().map(|z| z.cards.len()).collect(),
-        graph.turn.upcoming_turns.len(),
+        graph.turn.upcoming_turns_len(),
     )
 }
 fn current_actor(engine: &MagicEngine) -> Option<PlayerId> {

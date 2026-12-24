@@ -253,7 +253,7 @@ pub(super) fn object<H>(
                 face_down: Some(profile.rule),
                 orientation: FaceOrientation::Normal,
                 cast_method: profile.cast_method,
-                mask_payment: profile.mask_payment.clone(),
+                mask_payment: profile.mask_payment.clone().map(Box::new),
             },
             copy: None,
         }),

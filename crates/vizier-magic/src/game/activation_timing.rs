@@ -575,7 +575,6 @@ mod tests {
         step_window_holds,
     };
     use crate::state::{Timestamp, TurnId};
-    use std::collections::{BTreeSet, VecDeque};
     use vizier_content_magic::ActivationTracking;
 
     #[test]
@@ -650,11 +649,7 @@ mod tests {
                 step: Some(runtime_step),
                 step_ordinal: 1,
                 cleanup_iteration: 0,
-                upcoming_turns: VecDeque::new(),
-                skipped: BTreeSet::new(),
-                extra_phases: VecDeque::new(),
-                resume_phase: None,
-                pending_skips: std::collections::BTreeMap::new(),
+                schedule: None,
             };
             for scoped in [false, true] {
                 assert!(step_window_holds(&turn, PlayerId(1), step, scoped));

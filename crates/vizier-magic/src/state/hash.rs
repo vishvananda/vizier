@@ -493,37 +493,43 @@ pub(super) fn hash_turn<H: StateHasher>(hash: &mut H, value: &super::TurnMachine
     }
     hash.u64(value.step_ordinal);
     hash.u32(value.cleanup_iteration);
-    hash_len(hash, value.upcoming_turns.len());
-    for turn in &value.upcoming_turns {
-        hash.u32(turn.player.0);
-        hash_option_object_reference(hash, turn.source.as_ref());
-        hash.provenance_timestamp(turn.created_at);
-    }
-    hash_len(hash, value.skipped.len());
-    for part in &value.skipped {
-        hash_scheduled_part(hash, *part);
-    }
-    hash_len(hash, value.extra_phases.len());
-    for phase in &value.extra_phases {
-        hash_phase(hash, phase.phase);
-        hash_object_reference(hash, &phase.source);
-        hash.provenance_timestamp(phase.created_at);
-    }
-    // Written only when present, so that other states keep their hash.
-    if value.resume_phase.is_some() || !value.pending_skips.is_empty() {
-        match value.resume_phase {
-            Some(phase) => {
-                hash.tag(1);
-                hash_phase(hash, phase);
+    if let Some(schedule) = value.schedule() {
+        hash_len(hash, schedule.upcoming_turns.len());
+        for turn in &schedule.upcoming_turns {
+            hash.u32(turn.player.0);
+            hash_option_object_reference(hash, turn.source.as_ref());
+            hash.provenance_timestamp(turn.created_at);
+        }
+        hash_len(hash, schedule.skipped.len());
+        for part in &schedule.skipped {
+            hash_scheduled_part(hash, *part);
+        }
+        hash_len(hash, schedule.extra_phases.len());
+        for phase in &schedule.extra_phases {
+            hash_phase(hash, phase.phase);
+            hash_object_reference(hash, &phase.source);
+            hash.provenance_timestamp(phase.created_at);
+        }
+        // Written only when present, so that other states keep their hash.
+        if schedule.resume_phase.is_some() || !schedule.pending_skips.is_empty() {
+            match schedule.resume_phase {
+                Some(phase) => {
+                    hash.tag(1);
+                    hash_phase(hash, phase);
+                }
+                None => hash.tag(0),
             }
-            None => hash.tag(0),
+            hash_len(hash, schedule.pending_skips.len());
+            for (skip, count) in &schedule.pending_skips {
+                hash.u32(skip.player.0);
+                hash.tag(skip.part.tag());
+                hash.u32(u32::from(*count));
+            }
         }
-        hash_len(hash, value.pending_skips.len());
-        for (skip, count) in &value.pending_skips {
-            hash.u32(skip.player.0);
-            hash.tag(skip.part.tag());
-            hash.u32(u32::from(*count));
-        }
+    } else {
+        hash_len(hash, 0);
+        hash_len(hash, 0);
+        hash_len(hash, 0);
     }
 }
 

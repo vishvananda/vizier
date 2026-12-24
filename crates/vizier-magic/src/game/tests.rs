@@ -573,7 +573,12 @@ fn extra_turn_grant_is_consumed_before_normal_turn_order() {
     pass(&mut engine, p1, &mut command);
     pass(&mut engine, p2, &mut command);
 
-    let grants = &engine.active_flow().turn.upcoming_turns;
+    let grants = &engine
+        .active_flow()
+        .turn
+        .schedule()
+        .expect("schedule")
+        .upcoming_turns;
     assert_eq!(grants.len(), 1);
     assert_eq!(grants[0].player, p1);
     assert!(matches!(
@@ -583,7 +588,7 @@ fn extra_turn_grant_is_consumed_before_normal_turn_order() {
 
     advance_to_next_turn(&mut engine, &mut command);
     assert_eq!(engine.active_player(), Some(p1));
-    assert!(engine.active_flow().turn.upcoming_turns.is_empty());
+    assert_eq!(engine.active_flow().turn.upcoming_turns_len(), 0);
 
     advance_to_next_turn(&mut engine, &mut command);
     assert_eq!(engine.active_player(), Some(p2));

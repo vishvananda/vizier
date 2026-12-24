@@ -16,11 +16,10 @@ pub(super) fn export(
     let engine = closure.engine;
     let turn = &engine.active_flow().turn;
     let count = turn
-        .upcoming_turns
-        .len()
-        .saturating_add(turn.skipped.len())
-        .saturating_add(turn.extra_phases.len())
-        .saturating_add(turn.pending_skips.len());
+        .upcoming_turns_len()
+        .saturating_add(turn.skipped_len())
+        .saturating_add(turn.extra_phases_len())
+        .saturating_add(turn.pending_skips_len());
     if count > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {
         return Err(SimulationError::WorkBudget);
     }

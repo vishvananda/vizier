@@ -55,41 +55,43 @@ fn fixture() -> TurnMachineState<u64, u64, u64> {
         step: Some(StepKind::Cleanup),
         step_ordinal: 9,
         cleanup_iteration: 2,
-        upcoming_turns: [
-            TurnGrant {
-                player: PlayerId(2),
-                source: Some(3),
-                created_at: 4,
-            },
-            TurnGrant {
-                player: PlayerId(1),
-                source: None,
-                created_at: 5,
-            },
-        ]
-        .into(),
-        skipped: [
-            ScheduledPart::Turn(8),
-            ScheduledPart::Turn(9),
-            ScheduledPart::Phase(PhaseKind::Combat),
-            ScheduledPart::Step(StepKind::Upkeep),
-        ]
-        .into(),
-        extra_phases: [PhaseGrant {
-            phase: PhaseKind::Combat,
-            source: 6,
-            created_at: 7,
-        }]
-        .into(),
-        resume_phase: Some(PhaseKind::PostcombatMain),
-        pending_skips: [(
-            TurnSkip {
-                player: PlayerId(2),
-                part: vizier_rules::TurnSkipPart::DrawStep,
-            },
-            2,
-        )]
-        .into(),
+        schedule: Some(Box::new(crate::state::TurnScheduleExtras {
+            upcoming_turns: [
+                TurnGrant {
+                    player: PlayerId(2),
+                    source: Some(3),
+                    created_at: 4,
+                },
+                TurnGrant {
+                    player: PlayerId(1),
+                    source: None,
+                    created_at: 5,
+                },
+            ]
+            .into(),
+            skipped: [
+                ScheduledPart::Turn(8),
+                ScheduledPart::Turn(9),
+                ScheduledPart::Phase(PhaseKind::Combat),
+                ScheduledPart::Step(StepKind::Upkeep),
+            ]
+            .into(),
+            extra_phases: [PhaseGrant {
+                phase: PhaseKind::Combat,
+                source: 6,
+                created_at: 7,
+            }]
+            .into(),
+            resume_phase: Some(PhaseKind::PostcombatMain),
+            pending_skips: [(
+                TurnSkip {
+                    player: PlayerId(2),
+                    part: vizier_rules::TurnSkipPart::DrawStep,
+                },
+                2,
+            )]
+            .into(),
+        })),
     }
 }
 
@@ -103,13 +105,15 @@ fn turn_mapping_preserves_schedule_order_departure_and_history() {
             collapse: false,
         })
         .unwrap();
-    assert_eq!(mapped.upcoming_turns[0].source, Some(103));
-    assert_eq!(mapped.resume_phase, source.resume_phase);
-    assert_eq!(mapped.pending_skips, source.pending_skips);
+    let mapped_schedule = mapped.schedule().expect("schedule");
+    let source_schedule = source.schedule().expect("schedule");
+    assert_eq!(mapped_schedule.upcoming_turns[0].source, Some(103));
+    assert_eq!(mapped.resume_phase(), source.resume_phase());
+    assert_eq!(mapped_schedule.pending_skips, source_schedule.pending_skips);
     assert_eq!(mapped.player_turn_starts[&PlayerId(2)], 101);
     assert_eq!(mapped.player_upkeep_starts[&PlayerId(1)], 102);
     assert_eq!(mapped.previous_player_upkeep_starts[&PlayerId(1)], 101);
-    assert_eq!(mapped.upcoming_turns[1].source, None);
+    assert_eq!(mapped_schedule.upcoming_turns[1].source, None);
     assert_eq!(mapped.player, TurnPlayer::Departed(PlayerId(1)));
     assert_eq!(mapped.normal_turn_player, PlayerId(2));
     assert_eq!(mapped.cleanup_iteration, 2);

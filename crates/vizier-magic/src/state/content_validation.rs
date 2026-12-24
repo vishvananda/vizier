@@ -147,7 +147,7 @@ pub(crate) fn validate_card_like_content<O, C, T, E>(
         validate_abilities(catalog, &copy.copiable.abilities)?;
         validate_keywords(catalog, &copy.copiable.keywords)?;
     }
-    if let Some(payment) = &card_like.face.mask_payment {
+    if let Some(payment) = card_like.face.mask_payment.as_deref() {
         if payment.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {
             return Err(StateContentError::UnknownSemantic);
         }

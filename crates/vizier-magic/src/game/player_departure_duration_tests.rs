@@ -228,7 +228,7 @@ fn departed_extra_turns_are_consumed_without_starting_or_expiring_later_position
     assert_eq!(engine.active_player(), Some(PlayerId(3)));
     assert_eq!(engine.active_flow().turn.turn, TurnId(3));
     assert_eq!(engine.active_flow().turn.normal_turn_player, PlayerId(1));
-    assert!(engine.active_flow().turn.upcoming_turns.is_empty());
+    assert_eq!(engine.active_flow().turn.upcoming_turns_len(), 0);
     assert!(engine.state.effects().get(first).is_none());
     assert!(engine.state.effects().get(later).is_none());
     assert_eq!(engine.controller(bear), Some(PlayerId(3)));

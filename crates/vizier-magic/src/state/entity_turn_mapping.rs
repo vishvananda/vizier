@@ -1,7 +1,7 @@
 //! Shared turn-state identity mapping, without advancing time or applying grants.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use super::{PhaseGrant, ScheduledPart, TurnGrant, TurnMachineState};
+use super::{PhaseGrant, ScheduledPart, TurnGrant, TurnMachineState, TurnScheduleExtras};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Root-owned bindings; visibility, ordering and admission belong to the caller.
@@ -63,25 +63,66 @@ impl<U, T, R> TurnMachineState<U, T, R> {
             step,
             step_ordinal,
             cleanup_iteration,
-            upcoming_turns,
-            skipped,
-            extra_phases,
-            resume_phase,
-            pending_skips,
+            schedule,
         } = self;
         let current = mapper.turn(turn)?;
         let started = mapper.timestamp(started_at)?;
-        let mut mapped_skips = BTreeSet::new();
-        for part in skipped {
-            let part = match part {
-                ScheduledPart::Turn(value) => ScheduledPart::Turn(mapper.turn(value)?),
-                ScheduledPart::Phase(value) => ScheduledPart::Phase(*value),
-                ScheduledPart::Step(value) => ScheduledPart::Step(*value),
-            };
-            if !mapped_skips.insert(part) {
-                return Err(TurnMapError::CollapsedSkippedParts);
+        let mapped_schedule = if let Some(schedule) = schedule.as_deref() {
+            let mut mapped_skips = BTreeSet::new();
+            for part in &schedule.skipped {
+                let part = match part {
+                    ScheduledPart::Turn(value) => ScheduledPart::Turn(mapper.turn(value)?),
+                    ScheduledPart::Phase(value) => ScheduledPart::Phase(*value),
+                    ScheduledPart::Step(value) => ScheduledPart::Step(*value),
+                };
+                if !mapped_skips.insert(part) {
+                    return Err(TurnMapError::CollapsedSkippedParts);
+                }
             }
-        }
+            let mapped = TurnScheduleExtras {
+                upcoming_turns: schedule
+                    .upcoming_turns
+                    .iter()
+                    .map(|grant| {
+                        let TurnGrant {
+                            player,
+                            source,
+                            created_at,
+                        } = grant;
+                        Ok(TurnGrant {
+                            player: *player,
+                            source: source
+                                .as_ref()
+                                .map(|value| mapper.reference(value))
+                                .transpose()?,
+                            created_at: mapper.timestamp(created_at)?,
+                        })
+                    })
+                    .collect::<Result<_, M::Error>>()?,
+                skipped: mapped_skips,
+                extra_phases: schedule
+                    .extra_phases
+                    .iter()
+                    .map(|grant| {
+                        let PhaseGrant {
+                            phase,
+                            source,
+                            created_at,
+                        } = grant;
+                        Ok(PhaseGrant {
+                            phase: *phase,
+                            source: mapper.reference(source)?,
+                            created_at: mapper.timestamp(created_at)?,
+                        })
+                    })
+                    .collect::<Result<_, M::Error>>()?,
+                resume_phase: schedule.resume_phase,
+                pending_skips: schedule.pending_skips.clone(),
+            };
+            (!mapped.is_empty()).then(|| Box::new(mapped))
+        } else {
+            None
+        };
         Ok(TurnMachineState {
             turn: current,
             ordinal: *ordinal,
@@ -107,42 +148,7 @@ impl<U, T, R> TurnMachineState<U, T, R> {
             step: *step,
             step_ordinal: *step_ordinal,
             cleanup_iteration: *cleanup_iteration,
-            upcoming_turns: upcoming_turns
-                .iter()
-                .map(|grant| {
-                    let TurnGrant {
-                        player,
-                        source,
-                        created_at,
-                    } = grant;
-                    Ok(TurnGrant {
-                        player: *player,
-                        source: source
-                            .as_ref()
-                            .map(|value| mapper.reference(value))
-                            .transpose()?,
-                        created_at: mapper.timestamp(created_at)?,
-                    })
-                })
-                .collect::<Result<_, M::Error>>()?,
-            skipped: mapped_skips,
-            extra_phases: extra_phases
-                .iter()
-                .map(|grant| {
-                    let PhaseGrant {
-                        phase,
-                        source,
-                        created_at,
-                    } = grant;
-                    Ok(PhaseGrant {
-                        phase: *phase,
-                        source: mapper.reference(source)?,
-                        created_at: mapper.timestamp(created_at)?,
-                    })
-                })
-                .collect::<Result<_, M::Error>>()?,
-            resume_phase: *resume_phase,
-            pending_skips: pending_skips.clone(),
+            schedule: mapped_schedule,
         })
     }
 }

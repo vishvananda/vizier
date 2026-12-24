@@ -426,7 +426,45 @@ pub enum DecisionAuthority {
     },
 }
 
+/// Rarely populated turn-schedule overrides: extra turns, skipped parts,
+/// extra phases, and pending skips. Stored behind `Option<Box<...>>` on
+/// `TurnMachineState` so ordinary turns stay compact.
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnScheduleExtras<U = TurnId, T = Timestamp, R = ObjectReference> {
+    pub upcoming_turns: VecDeque<TurnGrant<R, T>>,
+    pub skipped: BTreeSet<ScheduledPart<U>>,
+    pub extra_phases: VecDeque<PhaseGrant<R, T>>,
+    /// The phase of the printed turn order to enter after the added phases
+    /// (CR 500.8). Present only while an added phase is in progress.
+    pub resume_phase: Option<PhaseKind>,
+    /// Occurrences that each player must still skip (CR 614.10a).
+    pub pending_skips: BTreeMap<TurnSkip, u16>,
+}
+
+impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
+    fn default() -> Self {
+        Self {
+            upcoming_turns: VecDeque::new(),
+            skipped: BTreeSet::new(),
+            extra_phases: VecDeque::new(),
+            resume_phase: None,
+            pending_skips: BTreeMap::new(),
+        }
+    }
+}
+
+impl<U, T, R> TurnScheduleExtras<U, T, R> {
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.upcoming_turns.is_empty()
+            && self.skipped.is_empty()
+            && self.extra_phases.is_empty()
+            && self.resume_phase.is_none()
+            && self.pending_skips.is_empty()
+    }
+}
+
+#[derive(Debug, Clone)]
 pub struct TurnMachineState<U = TurnId, T = Timestamp, R = ObjectReference> {
     pub turn: U,
     pub ordinal: u64,
@@ -446,14 +484,94 @@ pub struct TurnMachineState<U = TurnId, T = Timestamp, R = ObjectReference> {
     pub step: Option<StepKind>,
     pub step_ordinal: u64,
     pub cleanup_iteration: u32,
-    pub upcoming_turns: VecDeque<TurnGrant<R, T>>,
-    pub skipped: BTreeSet<ScheduledPart<U>>,
-    pub extra_phases: VecDeque<PhaseGrant<R, T>>,
-    /// The phase of the printed turn order to enter after the added phases
-    /// (CR 500.8). Present only while an added phase is in progress.
-    pub resume_phase: Option<PhaseKind>,
-    /// Occurrences that each player must still skip (CR 614.10a).
-    pub pending_skips: BTreeMap<TurnSkip, u16>,
+    /// Optional turn-schedule overrides; kept `None` when empty so
+    /// `TurnMachineState` and `TurnChanged` events stay compact.
+    pub schedule: Option<Box<TurnScheduleExtras<U, T, R>>>,
+}
+
+impl<U: PartialEq, T: PartialEq, R: PartialEq> PartialEq for TurnMachineState<U, T, R> {
+    fn eq(&self, other: &Self) -> bool {
+        self.turn == other.turn
+            && self.ordinal == other.ordinal
+            && self.started_at == other.started_at
+            && self.player_turn_starts == other.player_turn_starts
+            && self.player_upkeep_starts == other.player_upkeep_starts
+            && self.previous_player_upkeep_starts == other.previous_player_upkeep_starts
+            && self.player == other.player
+            && self.normal_turn_player == other.normal_turn_player
+            && self.phase == other.phase
+            && self.step == other.step
+            && self.step_ordinal == other.step_ordinal
+            && self.cleanup_iteration == other.cleanup_iteration
+            && self.schedule.as_deref().filter(|value| !value.is_empty())
+                == other.schedule.as_deref().filter(|value| !value.is_empty())
+    }
+}
+
+impl<U: Eq, T: Eq, R: Eq> Eq for TurnMachineState<U, T, R> {}
+
+impl<U, T, R> TurnMachineState<U, T, R> {
+    #[must_use]
+    pub fn schedule(&self) -> Option<&TurnScheduleExtras<U, T, R>> {
+        self.schedule.as_deref()
+    }
+
+    pub fn schedule_mut(&mut self) -> &mut TurnScheduleExtras<U, T, R> {
+        self.schedule
+            .get_or_insert_with(|| Box::new(TurnScheduleExtras::default()))
+    }
+
+    pub fn normalize_schedule(&mut self) {
+        if self
+            .schedule
+            .as_deref()
+            .is_some_and(TurnScheduleExtras::is_empty)
+        {
+            self.schedule = None;
+        }
+    }
+
+    #[must_use]
+    pub fn upcoming_turns_len(&self) -> usize {
+        self.schedule
+            .as_deref()
+            .map_or(0, |schedule| schedule.upcoming_turns.len())
+    }
+
+    #[must_use]
+    pub fn extra_phases_len(&self) -> usize {
+        self.schedule
+            .as_deref()
+            .map_or(0, |schedule| schedule.extra_phases.len())
+    }
+
+    #[must_use]
+    pub fn skipped_len(&self) -> usize {
+        self.schedule
+            .as_deref()
+            .map_or(0, |schedule| schedule.skipped.len())
+    }
+
+    #[must_use]
+    pub fn pending_skips_len(&self) -> usize {
+        self.schedule
+            .as_deref()
+            .map_or(0, |schedule| schedule.pending_skips.len())
+    }
+
+    #[must_use]
+    pub fn resume_phase(&self) -> Option<PhaseKind> {
+        self.schedule
+            .as_deref()
+            .and_then(|schedule| schedule.resume_phase)
+    }
+
+    pub fn upcoming_turns_iter(&self) -> impl Iterator<Item = &TurnGrant<R, T>> {
+        self.schedule
+            .as_deref()
+            .into_iter()
+            .flat_map(|schedule| schedule.upcoming_turns.iter())
+    }
 }
 
 impl TurnMachineState {

@@ -513,8 +513,11 @@ impl MagicEngine {
         // sources may name live cards or retained occurrences not yet bound.
         // The complete schedule installs after those references exist.
         let mut turn = graph.turn.clone();
-        turn.upcoming_turns.clear();
-        turn.extra_phases.clear();
+        if let Some(schedule) = turn.schedule.as_deref_mut() {
+            schedule.upcoming_turns.clear();
+            schedule.extra_phases.clear();
+            turn.normalize_schedule();
+        }
         let turn = turn
             .try_map_references(&mut binder)
             .map_err(|error| match error {

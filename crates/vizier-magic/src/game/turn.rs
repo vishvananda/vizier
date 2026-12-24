@@ -80,7 +80,7 @@ pub(super) fn push_extra_turn(
     player: PlayerId,
     created_at: crate::state::Timestamp,
 ) {
-    turn.upcoming_turns.push_front(TurnGrant {
+    turn.schedule_mut().upcoming_turns.push_front(TurnGrant {
         player,
         source: Some(source),
         created_at,
@@ -474,9 +474,18 @@ impl MagicEngine {
         untap_turn.player = crate::state::TurnPlayer::Active(next);
         untap_turn.normal_turn_player = prospective.normal_turn_player;
         untap_turn.cleanup_iteration = 0;
-        untap_turn.upcoming_turns = upcoming_turns;
-        untap_turn.pending_skips = pending_skips;
+        if upcoming_turns.is_empty() && pending_skips.is_empty() {
+            if let Some(schedule) = untap_turn.schedule.as_deref_mut() {
+                schedule.upcoming_turns.clear();
+                schedule.pending_skips.clear();
+            }
+        } else {
+            let schedule = untap_turn.schedule_mut();
+            schedule.upcoming_turns = upcoming_turns;
+            schedule.pending_skips = pending_skips;
+        }
         phases::begin_turn(&mut untap_turn, next);
+        untap_turn.normalize_schedule();
         let mut upkeep_turn = with_part(&untap_turn, PhaseKind::Beginning, Some(StepKind::Upkeep))?;
         upkeep_turn.record_upkeep_start(self.state.next_timestamp);
         let limits = if skip_untap {
@@ -505,7 +514,10 @@ impl MagicEngine {
 
     pub(super) fn prospective_turn(&self, skipped: usize) -> Result<ProspectiveTurn, EngineFault> {
         let before = &self.active_flow().turn;
-        let mut upcoming_turns = before.upcoming_turns.clone();
+        let mut upcoming_turns = before
+            .schedule()
+            .map(|schedule| schedule.upcoming_turns.clone())
+            .unwrap_or_default();
         let mut normal_cursor = before.normal_turn_player;
         let ring = &self.active_game().player_ring;
         let mut normal_index = ring
@@ -513,7 +525,10 @@ impl MagicEngine {
             .position(|player| *player == normal_cursor)
             .ok_or(EngineFault::UnsupportedTurnBoundary)?;
         let mut departed_turns = std::collections::BTreeSet::new();
-        let mut pending_skips = before.pending_skips.clone();
+        let mut pending_skips = before
+            .schedule()
+            .map(|schedule| schedule.pending_skips.clone())
+            .unwrap_or_default();
         let turn_skips = pending_skips
             .iter()
             .filter(|(skip, _)| skip.part == vizier_rules::TurnSkipPart::Turn)

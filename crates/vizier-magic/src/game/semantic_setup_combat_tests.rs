@@ -228,7 +228,8 @@ fn native_turn_graph_preserves_ordered_grants_and_shared_anchors() {
     let (mut setup, mut turn, priority, combat) = prepared(true);
     let source = ObjectReference::Live(combat.attackers[0].attacker);
     let created_at = setup.engine().state.next_timestamp;
-    turn.upcoming_turns = [
+    let schedule = turn.schedule_mut();
+    schedule.upcoming_turns = [
         TurnGrant {
             player: PlayerId(2),
             source: Some(source.clone()),
@@ -241,13 +242,13 @@ fn native_turn_graph_preserves_ordered_grants_and_shared_anchors() {
         },
     ]
     .into();
-    turn.extra_phases = [PhaseGrant {
+    schedule.extra_phases = [PhaseGrant {
         phase: PhaseKind::Combat,
         source,
         created_at,
     }]
     .into();
-    turn.skipped.insert(ScheduledPart::Step(StepKind::Upkeep));
+    schedule.skipped.insert(ScheduledPart::Step(StepKind::Upkeep));
     setup.initialize_combat(turn, priority, combat).unwrap();
     let engine = setup.finish().unwrap();
     let graph = engine.semantic_reference_graph(PlayerId(1)).unwrap();
@@ -263,24 +264,24 @@ fn native_turn_graph_preserves_ordered_grants_and_shared_anchors() {
         graph.turn.normal_turn_player,
         engine.active_flow().turn.normal_turn_player
     );
-    assert_eq!(graph.turn.upcoming_turns[0].player, PlayerId(2));
-    assert_eq!(graph.turn.upcoming_turns[1].player, PlayerId(1));
+    let graph_schedule = graph.turn.schedule().expect("schedule");
+    assert_eq!(graph_schedule.upcoming_turns[0].player, PlayerId(2));
+    assert_eq!(graph_schedule.upcoming_turns[1].player, PlayerId(1));
     assert_eq!(
-        graph.turn.upcoming_turns[0].source,
+        graph_schedule.upcoming_turns[0].source,
         Some(crate::SemanticObjectReference::Present(source))
     );
-    assert_eq!(graph.turn.upcoming_turns[1].source, None);
+    assert_eq!(graph_schedule.upcoming_turns[1].source, None);
     assert_eq!(
-        graph.turn.extra_phases[0].source,
+        graph_schedule.extra_phases[0].source,
         crate::SemanticObjectReference::Present(source)
     );
     assert_eq!(
-        graph.turn.extra_phases[0].created_at,
-        graph.turn.upcoming_turns[0].created_at
+        graph_schedule.extra_phases[0].created_at,
+        graph_schedule.upcoming_turns[0].created_at
     );
     assert!(
-        graph
-            .turn
+        graph_schedule
             .skipped
             .contains(&ScheduledPart::Step(StepKind::Upkeep))
     );

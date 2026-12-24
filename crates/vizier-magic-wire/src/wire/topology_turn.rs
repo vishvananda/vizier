@@ -23,11 +23,7 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
         step,
         step_ordinal,
         cleanup_iteration,
-        upcoming_turns,
-        skipped,
-        extra_phases,
-        resume_phase,
-        pending_skips,
+        schedule,
     } = value;
     wire::TurnMachineState {
         turn: Some(encode_turn_id(*turn)),
@@ -52,22 +48,61 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
         step: step.map(encode_step),
         step_ordinal: *step_ordinal,
         cleanup_iteration: *cleanup_iteration,
-        upcoming_turns: upcoming_turns.iter().map(encode_turn_grant).collect(),
-        skipped: skipped.iter().copied().map(encode_scheduled).collect(),
-        extra_phases: extra_phases.iter().map(encode_phase_grant).collect(),
-        resume_phase: resume_phase.map(encode_phase),
-        pending_skips: pending_skips
-            .iter()
-            .map(|(skip, count)| wire::TurnSkip {
-                player: Some(encode_player(skip.player)),
-                part: encode_skip_part(skip.part),
-                count: u32::from(*count),
-            })
-            .collect(),
+        upcoming_turns: schedule.as_deref().map_or_else(Vec::new, |schedule| {
+            schedule
+                .upcoming_turns
+                .iter()
+                .map(encode_turn_grant)
+                .collect()
+        }),
+        skipped: schedule.as_deref().map_or_else(Vec::new, |schedule| {
+            schedule.skipped.iter().copied().map(encode_scheduled).collect()
+        }),
+        extra_phases: schedule.as_deref().map_or_else(Vec::new, |schedule| {
+            schedule
+                .extra_phases
+                .iter()
+                .map(encode_phase_grant)
+                .collect()
+        }),
+        resume_phase: schedule
+            .as_deref()
+            .and_then(|schedule| schedule.resume_phase)
+            .map(encode_phase),
+        pending_skips: schedule.as_deref().map_or_else(Vec::new, |schedule| {
+            schedule
+                .pending_skips
+                .iter()
+                .map(|(skip, count)| wire::TurnSkip {
+                    player: Some(encode_player(skip.player)),
+                    part: encode_skip_part(skip.part),
+                    count: u32::from(*count),
+                })
+                .collect()
+        }),
     }
 }
 
 pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineState, WireError> {
+    let schedule = vizier_magic::state::TurnScheduleExtras {
+        upcoming_turns: value
+            .upcoming_turns
+            .into_iter()
+            .map(decode_turn_grant)
+            .collect::<Result<VecDeque<_>, _>>()?,
+        skipped: value
+            .skipped
+            .into_iter()
+            .map(decode_scheduled)
+            .collect::<Result<BTreeSet<_>, _>>()?,
+        extra_phases: value
+            .extra_phases
+            .into_iter()
+            .map(decode_phase_grant)
+            .collect::<Result<VecDeque<_>, _>>()?,
+        resume_phase: value.resume_phase.map(decode_phase).transpose()?,
+        pending_skips: decode_pending_skips(value.pending_skips)?,
+    };
     Ok(TurnMachineState {
         turn: decode_turn_id(value.turn, "turn.turn")?,
         ordinal: value.ordinal,
@@ -96,23 +131,7 @@ pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineSt
         step: value.step.map(decode_step).transpose()?,
         step_ordinal: value.step_ordinal,
         cleanup_iteration: value.cleanup_iteration,
-        upcoming_turns: value
-            .upcoming_turns
-            .into_iter()
-            .map(decode_turn_grant)
-            .collect::<Result<VecDeque<_>, _>>()?,
-        skipped: value
-            .skipped
-            .into_iter()
-            .map(decode_scheduled)
-            .collect::<Result<BTreeSet<_>, _>>()?,
-        extra_phases: value
-            .extra_phases
-            .into_iter()
-            .map(decode_phase_grant)
-            .collect::<Result<VecDeque<_>, _>>()?,
-        resume_phase: value.resume_phase.map(decode_phase).transpose()?,
-        pending_skips: decode_pending_skips(value.pending_skips)?,
+        schedule: (!schedule.is_empty()).then(|| Box::new(schedule)),
     })
 }
 

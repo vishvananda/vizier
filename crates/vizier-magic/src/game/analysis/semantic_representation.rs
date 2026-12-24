@@ -318,7 +318,7 @@ pub(super) fn export_opaque(
     let opaque = SemanticOpaqueFaceDown {
         rule,
         cast_method: card.face.cast_method,
-        mask_payment: card.face.mask_payment.clone(),
+        mask_payment: card.face.mask_payment.as_deref().cloned(),
     };
     if !valid_substrate
         || !opaque.supported_public_profile()

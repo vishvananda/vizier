@@ -245,7 +245,7 @@ pub(in crate::state) fn hash_face_state<H: StateHasher>(hash: &mut H, value: &Fa
         FaceOrientation::Flipped => 3,
     });
     hash_option_u32(hash, value.cast_method.map(|rule| rule.0));
-    match &value.mask_payment {
+    match value.mask_payment.as_deref() {
         Some(payment) => {
             hash.tag(1);
             hash.u64(payment.len().try_into().expect("Mask payment count"));

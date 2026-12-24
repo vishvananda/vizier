@@ -145,32 +145,37 @@ pub(in crate::state) fn validate_turn(
         || (matches!(turn.player, super::super::TurnPlayer::Departed(_))
             && super::super::player_is_playing(state, game_id, turn.player.id()))
         || !step_matches_phase(turn.phase, turn.step)
-        || turn.upcoming_turns.len() > MAXIMUM_STATE_ITEMS
-        || turn.extra_phases.len() > MAXIMUM_STATE_ITEMS
-        || turn.pending_skips.len() > MAXIMUM_STATE_ITEMS
-        || turn
-            .pending_skips
-            .iter()
-            .any(|(skip, count)| *count == 0 || !game.players.contains_key(&skip.player))
+        || turn.upcoming_turns_len() > MAXIMUM_STATE_ITEMS
+        || turn.extra_phases_len() > MAXIMUM_STATE_ITEMS
+        || turn.pending_skips_len() > MAXIMUM_STATE_ITEMS
+        || turn.schedule().is_some_and(|schedule| {
+            schedule
+                .pending_skips
+                .iter()
+                .any(|(skip, count)| *count == 0 || !game.players.contains_key(&skip.player))
+        })
     {
         return Err(StateValidationError::InvalidTurn);
     }
-    for grant in &turn.upcoming_turns {
-        if !game.players.contains_key(&grant.player)
-            || grant.created_at.0 > state.next_timestamp.0
-            || grant.source.as_ref().is_some_and(|source| {
-                super::super::validate::validate_object_reference(state, game_id, source).is_err()
-            })
-        {
-            return Err(StateValidationError::InvalidTurn);
+    if let Some(schedule) = turn.schedule() {
+        for grant in &schedule.upcoming_turns {
+            if !game.players.contains_key(&grant.player)
+                || grant.created_at.0 > state.next_timestamp.0
+                || grant.source.as_ref().is_some_and(|source| {
+                    super::super::validate::validate_object_reference(state, game_id, source)
+                        .is_err()
+                })
+            {
+                return Err(StateValidationError::InvalidTurn);
+            }
         }
-    }
-    for grant in &turn.extra_phases {
-        if grant.created_at.0 > state.next_timestamp.0
-            || super::super::validate::validate_object_reference(state, game_id, &grant.source)
-                .is_err()
-        {
-            return Err(StateValidationError::InvalidTurn);
+        for grant in &schedule.extra_phases {
+            if grant.created_at.0 > state.next_timestamp.0
+                || super::super::validate::validate_object_reference(state, game_id, &grant.source)
+                    .is_err()
+            {
+                return Err(StateValidationError::InvalidTurn);
+            }
         }
     }
     Ok(())

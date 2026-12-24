@@ -252,8 +252,6 @@ fn occurrence(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::{BTreeSet, VecDeque};
-
     use vizier_core::PlayerId;
 
     use super::*;
@@ -548,11 +546,7 @@ mod tests {
             step,
             step_ordinal: turn,
             cleanup_iteration: 0,
-            upcoming_turns: VecDeque::new(),
-            skipped: BTreeSet::new(),
-            extra_phases: VecDeque::new(),
-            resume_phase: None,
-            pending_skips: std::collections::BTreeMap::new(),
+            schedule: None,
         }
     }
 

@@ -514,7 +514,7 @@ fn turn_facts(view: &MagicView, graph: &SemanticReferenceGraph) -> Result<(), Pl
             .upcoming_players
             .iter()
             .copied()
-            .eq(turn.upcoming_turns.iter().map(|grant| grant.player))
+            .eq(turn.upcoming_turns_iter().map(|grant| grant.player))
     {
         return Err(Wrong("turn.state"));
     }

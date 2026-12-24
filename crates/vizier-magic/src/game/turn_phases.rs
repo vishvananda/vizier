@@ -18,7 +18,8 @@ pub(in crate::game) fn has_skip(
     player: PlayerId,
     part: TurnSkipPart,
 ) -> bool {
-    turn.pending_skips.contains_key(&TurnSkip { player, part })
+    turn.schedule()
+        .is_some_and(|schedule| schedule.pending_skips.contains_key(&TurnSkip { player, part }))
 }
 
 /// Records `count` more occurrences for the player to skip.
@@ -29,6 +30,7 @@ pub(in crate::game) fn add_skips(
     count: u16,
 ) -> Result<(), EngineFault> {
     let pending = turn
+        .schedule_mut()
         .pending_skips
         .entry(TurnSkip { player, part })
         .or_insert(0);
@@ -58,9 +60,12 @@ pub(super) fn take_skip(
 /// Turn-bounded schedule entries end with the turn, and "their next turn"
 /// becomes this turn when the player's turn starts.
 pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
-    turn.extra_phases.clear();
-    turn.resume_phase = None;
-    turn.pending_skips.retain(|skip, _| match skip.part {
+    let Some(schedule) = turn.schedule.as_deref_mut() else {
+        return;
+    };
+    schedule.extra_phases.clear();
+    schedule.resume_phase = None;
+    schedule.pending_skips.retain(|skip, _| match skip.part {
         TurnSkipPart::CombatPhaseThisTurn | TurnSkipPart::AllCombatPhasesThisTurn => false,
         TurnSkipPart::Turn
         | TurnSkipPart::UntapStep
@@ -68,7 +73,7 @@ pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
         | TurnSkipPart::CombatPhase
         | TurnSkipPart::AllCombatPhasesNextTurn => true,
     });
-    if turn
+    if schedule
         .pending_skips
         .remove(&TurnSkip {
             player,
@@ -76,7 +81,7 @@ pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
         })
         .is_some()
     {
-        turn.pending_skips.insert(
+        schedule.pending_skips.insert(
             TurnSkip {
                 player,
                 part: TurnSkipPart::AllCombatPhasesThisTurn,
@@ -84,6 +89,7 @@ pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
             1,
         );
     }
+    turn.normalize_schedule();
 }
 
 /// Whether the combat phase about to start is skipped. The affected player
@@ -93,13 +99,23 @@ fn skips_combat(turn: &mut TurnMachineState, active: Option<PlayerId>) -> bool {
     let Some(player) = active else {
         return false;
     };
-    take_skip(&mut turn.pending_skips, player, TurnSkipPart::CombatPhase)
-        || has_skip(turn, player, TurnSkipPart::AllCombatPhasesThisTurn)
+    let Some(schedule) = turn.schedule.as_deref_mut() else {
+        return false;
+    };
+    let skipped = take_skip(&mut schedule.pending_skips, player, TurnSkipPart::CombatPhase)
+        || schedule.pending_skips.contains_key(&TurnSkip {
+            player,
+            part: TurnSkipPart::AllCombatPhasesThisTurn,
+        })
         || take_skip(
-            &mut turn.pending_skips,
+            &mut schedule.pending_skips,
             player,
             TurnSkipPart::CombatPhaseThisTurn,
-        )
+        );
+    if skipped {
+        turn.normalize_schedule();
+    }
+    skipped
 }
 
 /// The phase that starts when the current one ends. `normal` follows in the
@@ -110,15 +126,28 @@ fn next_phase(
     mut normal: PhaseKind,
     active: Option<PlayerId>,
 ) -> PhaseKind {
+    if turn.schedule.is_none() {
+        return normal;
+    }
     loop {
-        if let Some(grant) = turn.extra_phases.pop_front() {
-            turn.resume_phase.get_or_insert(normal);
+        let extra = turn
+            .schedule
+            .as_deref_mut()
+            .and_then(|schedule| schedule.extra_phases.pop_front());
+        if let Some(grant) = extra {
+            turn.schedule_mut().resume_phase.get_or_insert(normal);
             if grant.phase != PhaseKind::Combat || !skips_combat(turn, active) {
+                turn.normalize_schedule();
                 return grant.phase;
             }
         } else {
-            let next = turn.resume_phase.take().unwrap_or(normal);
+            let next = turn
+                .schedule
+                .as_deref_mut()
+                .and_then(|schedule| schedule.resume_phase.take())
+                .unwrap_or(normal);
             if next != PhaseKind::Combat || !skips_combat(turn, active) {
+                turn.normalize_schedule();
                 return next;
             }
             normal = PhaseKind::PostcombatMain;
@@ -154,7 +183,7 @@ pub(in crate::game) fn add_phases(
         AddedPhaseSet::CombatAndMain | AddedPhaseSet::CombatAfterMain => &[],
     };
     for phase in added {
-        turn.extra_phases.push_front(PhaseGrant {
+        turn.schedule_mut().extra_phases.push_front(PhaseGrant {
             phase: *phase,
             source: source.clone(),
             created_at,
@@ -192,8 +221,12 @@ impl MagicEngine {
         let active = self.active_player();
         let before_turn = self.active_flow().turn.clone();
         let mut scheduled = before_turn.clone();
-        if skipped_draw && let Some(player) = active {
-            take_skip(&mut scheduled.pending_skips, player, TurnSkipPart::DrawStep);
+        if skipped_draw
+            && let Some(player) = active
+            && let Some(schedule) = scheduled.schedule.as_deref_mut()
+        {
+            take_skip(&mut schedule.pending_skips, player, TurnSkipPart::DrawStep);
+            scheduled.normalize_schedule();
         }
         let next = next_phase(&mut scheduled, normal, active);
         let (step, rule) = match next {

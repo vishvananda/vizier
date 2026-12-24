@@ -1162,7 +1162,9 @@ pub(crate) fn encode_face(value: &FaceState) -> wire::FaceState {
             FaceOrientation::Flipped => 3,
         },
         cast_method_rule: cast_method.map(encode_rule_tag),
-        mask_payment: mask_payment.as_deref().map(encode_mask_payment),
+        mask_payment: mask_payment
+            .as_deref()
+            .map(|units| encode_mask_payment(units)),
     }
 }
 
@@ -1191,7 +1193,11 @@ pub(crate) fn decode_face(value: wire::FaceState) -> Result<FaceState, WireError
             .cast_method_rule
             .map(|value| decode_rule_tag(Some(value), "face.cast_method_rule"))
             .transpose()?,
-        mask_payment: value.mask_payment.map(decode_mask_payment).transpose()?,
+        mask_payment: value
+            .mask_payment
+            .map(decode_mask_payment)
+            .transpose()?
+            .map(Box::new),
     })
 }
 

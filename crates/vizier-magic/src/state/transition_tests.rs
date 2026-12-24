@@ -1375,12 +1375,12 @@ fn zone_cards_reset_face_orientation_when_leaving_the_battlefield() {
             card.face.face = back_face;
             card.face.orientation = orientation;
             card.face.cast_method = Some(RuleTag(729));
-            card.face.mask_payment = Some(vec![FaceDownCastMana {
+            card.face.mask_payment = Some(Box::new(vec![FaceDownCastMana {
                 kind: ManaKind::Blue,
                 amount: CheckedI64::new(4),
                 snow: false,
                 restrictions: Vec::new(),
-            }]);
+            }]));
             let location = region(
                 &state,
                 destination,

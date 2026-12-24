@@ -184,7 +184,7 @@ fn extra_turn_grant_continues_from_checkpoint_bytes() {
             .root_instance()
             .flows
             .iter()
-            .any(|(_, flow)| !flow.turn.upcoming_turns.is_empty())
+            .any(|(_, flow)| flow.turn.upcoming_turns_len() > 0)
     };
     assert!(granted(&engine));
 

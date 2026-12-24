@@ -280,12 +280,12 @@ fn face_down_mask_payment_round_trips_in_private_state() {
     };
     card.face.face_down = Some(RuleTag(52));
     card.face.cast_method = Some(RuleTag(52));
-    card.face.mask_payment = Some(vec![crate::state::FaceDownCastMana {
+    card.face.mask_payment = Some(Box::new(vec![crate::state::FaceDownCastMana {
         kind: ManaKind::Blue,
         amount: vizier_core::CheckedI64::new(4),
         snow: false,
         restrictions: Vec::new(),
-    }]);
+    }]));
 
     let restored = round_trip(&state);
     assert_eq!(restored, state);

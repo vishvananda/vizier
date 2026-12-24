@@ -426,11 +426,7 @@ fn new_flow(
             step: Some(StepKind::Untap),
             step_ordinal: 1,
             cleanup_iteration: 0,
-            upcoming_turns: VecDeque::new(),
-            skipped: BTreeSet::new(),
-            extra_phases: VecDeque::new(),
-            resume_phase: None,
-            pending_skips: BTreeMap::new(),
+            schedule: None,
         },
         stack: StackState {
             region: super::RegionId::from_index(u32::MAX),

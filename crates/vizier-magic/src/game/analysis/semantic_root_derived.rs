@@ -231,7 +231,7 @@ pub(super) fn set_row_face<H>(
             let mut face = before_face.clone();
             face.face_down = Some(value.rule);
             face.cast_method = value.cast_method;
-            face.mask_payment.clone_from(&value.mask_payment);
+            face.mask_payment = value.mask_payment.clone().map(Box::new);
             face
         }
     };

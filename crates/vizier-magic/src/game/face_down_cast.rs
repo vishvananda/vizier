@@ -306,7 +306,7 @@ pub(super) fn finish(
     let mut after_face = before_face.clone();
     after_face.face_down = Some(FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS);
     after_face.cast_method = Some(FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS);
-    after_face.mask_payment = Some(
+    after_face.mask_payment = Some(Box::new(
         ability
             .payment
             .payments
@@ -319,7 +319,7 @@ pub(super) fn finish(
                 restrictions: payment.restrictions.clone(),
             })
             .collect(),
-    );
+    ));
     let Some(successor) = successor(selected) else {
         return faulted(EngineFault::EffectIdentity);
     };

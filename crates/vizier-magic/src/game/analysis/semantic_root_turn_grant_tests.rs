@@ -77,7 +77,7 @@ fn queued_turn(twin: bool) -> (MagicEngine, Driver) {
         MagicCommand::CastSpell { object: spell },
     );
     driver.resolve(&mut engine);
-    assert_eq!(engine.active_flow().turn.upcoming_turns.len(), 1);
+    assert_eq!(engine.active_flow().turn.upcoming_turns_len(), 1);
     (engine, driver)
 }
 
@@ -183,7 +183,7 @@ fn queued_extra_turn_source_survives_optional_untap_reconstruction() {
         let viewer = PlayerId(1);
         let graph = engine.semantic_reference_graph(viewer).unwrap();
         assert!(graph.pending_optional_untap.is_some());
-        assert_eq!(graph.turn.upcoming_turns.len(), 1);
+        assert_eq!(graph.turn.upcoming_turns_len(), 1);
         graphs.push(graph);
         let rebuilt = rebuild(&engine, viewer);
         sparse_reexport(&engine, viewer);
@@ -211,7 +211,7 @@ fn queued_extra_turn_source_survives_optional_untap_reconstruction() {
                 root.engine.semantic_reference_graph(viewer).unwrap(),
                 native.engine.semantic_reference_graph(viewer).unwrap()
             );
-            assert!(root.engine.active_flow().turn.upcoming_turns.is_empty());
+            assert_eq!(root.engine.active_flow().turn.upcoming_turns_len(), 0);
             assert_eq!(root.engine.active_player(), Some(viewer));
             let SemanticDecisionKind::TappedState { tapped, .. } = answer.kind else {
                 unreachable!()
@@ -244,7 +244,8 @@ fn public_turn_and_phase_grants_bind_live_sources_in_recipient_roots() {
     let before = engine.active_flow().turn.clone();
     let mut after = before.clone();
     let created_at = engine.state.next_timestamp;
-    after.upcoming_turns = [
+    let schedule = after.schedule_mut();
+    schedule.upcoming_turns = [
         TurnGrant {
             player: PlayerId(2),
             source: Some(ObjectReference::Live(source)),
@@ -257,7 +258,7 @@ fn public_turn_and_phase_grants_bind_live_sources_in_recipient_roots() {
         },
     ]
     .into();
-    after.extra_phases = [PhaseGrant {
+    schedule.extra_phases = [PhaseGrant {
         phase: PhaseKind::Combat,
         source: ObjectReference::Live(source),
         created_at,
@@ -276,7 +277,7 @@ fn public_turn_and_phase_grants_bind_live_sources_in_recipient_roots() {
         rebuild(&engine, viewer);
         sparse_reexport(&engine, viewer);
         let mut invalid = engine.semantic_reference_graph(viewer).unwrap();
-        invalid.turn.extra_phases[0].source =
+        invalid.turn.schedule_mut().extra_phases[0].source =
             crate::SemanticObjectReference::Present(crate::AnalysisHandle(u64::MAX));
         assert!(
             MagicEngine::from_semantic_graph(
