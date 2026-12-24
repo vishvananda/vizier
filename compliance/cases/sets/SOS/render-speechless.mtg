@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.render-speechless";
+case = "Render Speechless makes the opponent discard the chosen nonland card and puts two counters on one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Render Speechless"];
+covers = ["701.20a", "701.9a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, black: 1, colorless: 2};
+  mana B = {};
+  card oracle "6fdddab4-fcc9-4622-9c17-c69f9d4bca08" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_land { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b_shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_bear { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; target_group 2 = [$crab]; };
+  A choose for $card choice 0 = [1];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTR.horses-of-the-bruinen-two";
+case = "Two targets are allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Horses of the Bruinen"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "100d1c9e-15aa-4bab-9fb3-76c2cd6abc2f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $extra { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$borrowed, $theirs]; };
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TOR.temporary-insanity-four";
+case = "Temporary Insanity reaches a creature of power three with four cards in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Temporary Insanity"];
+covers = ["601.2c", "701.26b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4f9c66f9-f5d4-499d-9325-e779e6612bca" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h1 { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h2 { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h3 { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h4 { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h5 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $g4 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $big;
+  A attack [$big] at B;
+}

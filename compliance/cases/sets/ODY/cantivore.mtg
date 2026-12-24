@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ODY.cantivore";
+case = "It counts three enchantment cards in both graveyards, not other cards or the enchantment on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Cantivore"];
+covers = ["604.3", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "2ed5083e-1c58-48c0-8413-390971021d94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $g_seal { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $g_anthem { owner = A; zone = graveyard; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $g_lure { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g_shock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g_bears { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g_forest { owner = B; zone = graveyard; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $onfield { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

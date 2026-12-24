@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.STH.endangered-armodon";
+case = "A toughness 2 creature of the opponent and an own toughness 3 creature leave the Armodon alone, an own toughness 2 creature makes its controller sacrifice it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Endangered Armodon"];
+covers = ["603.8", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 1, colorless: 2 };
+  mana B = {};
+  
+  card oracle "68879437-bbe2-4e99-b17b-ddec30bfd3d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9f980829-90c1-43e2-a103-915f38317ed0" as $aero { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aero;
+  A cast $strength targeting $card;
+  A cast $bear;
+}

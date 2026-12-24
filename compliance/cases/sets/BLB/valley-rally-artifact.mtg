@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.valley-rally-artifact";
+case = "A noncreature artifact is not a legal target for first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Valley Rally"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5b919920-b1b6-499b-a7fe-c630778a7831" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = B; target_group 1 = [$jar]; };
+}

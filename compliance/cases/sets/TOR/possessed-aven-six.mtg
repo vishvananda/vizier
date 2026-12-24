@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TOR.possessed-aven-six";
+case = "With six cards it has no ability to destroy a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Possessed Aven"];
+covers = ["604.2", "613.1e", "613.4c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1a5f1670-3e71-4379-90ee-a883c8dc6070" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ag0 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ag1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ag2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ag3 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ag4 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ag5 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $memnite;
+  A activate $card ability printed 2 targeting $sorcerer;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONS.aphetto-dredging-kindred";
+case = "Aphetto Dredging cannot take a Goblin card that is no creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Aphetto Dredging"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 3};
+  mana B = {};
+  card oracle "6cb8c627-6b2f-48a7-b2d9-8772defea560" as $card { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $g1 { owner = A; zone = graveyard; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $g2 { owner = A; zone = graveyard; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $g4 { owner = A; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = graveyard; }
+  card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $tarfire { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$g1, $tarfire]; };
+}

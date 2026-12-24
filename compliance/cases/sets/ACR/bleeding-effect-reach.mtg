@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.ACR.bleeding-effect-reach";
+case = "A creature that gained reach can block a flying attacker after it changes controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Bleeding Effect"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "689c9a49-d0f5-494a-9fa2-948cd5517e74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $g0 { owner = A; zone = graveyard; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "77db8db4-9fe4-478e-b919-5348b0b87b0d" as $dom { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $dom choosing { variable x = 2; target_group 1 = [$bear]; };
+  A attack [$hawk] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $hawk];
+}

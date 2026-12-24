@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M20.sorin-s-guide-nofit";
+case = "Another planeswalker card of the same type and a card of the name in the opponent graveyard are not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Sorin's Guide"];
+covers = ["603.6a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  
+  card oracle "36f5f161-b25e-48e4-b8f9-e6c36dfefe5b" as $card { owner = A; zone = hand; }
+  card oracle "753dcc18-3697-49c5-80c6-2d8dc8ee8c9a" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "cffb615c-2de0-4c65-9d0b-08a649ba0695" as $other; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+}

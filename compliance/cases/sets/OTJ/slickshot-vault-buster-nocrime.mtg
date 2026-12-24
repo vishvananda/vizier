@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTJ.slickshot-vault-buster-nocrime";
+case = "Targeting an own creature and a crime of the opponent give no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Slickshot Vault-Buster"];
+covers = ["702.20b", "700.13"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "2085642e-29be-4e13-81dc-1f2ff6c095eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $mine;
+  A pass priority;
+  B cast $bshock targeting A;
+  A attack [$card] at B;
+}

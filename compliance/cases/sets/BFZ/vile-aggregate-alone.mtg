@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BFZ.vile-aggregate-alone";
+case = "With no other colorless creature it counts only itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Vile Aggregate"];
+covers = ["604.3", "702.114a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4a6b254e-76fb-4712-ac34-5e26c311b2e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A attack [$card] at B;
+}

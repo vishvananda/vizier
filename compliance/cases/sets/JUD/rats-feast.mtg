@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.JUD.rats-feast";
+case = "Rats' Feast exiles two cards of any type from the graveyard of the opponent for X two, and one card from its own for X one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Rats' Feast"];
+covers = ["107.3a", "115.1a", "406.2", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "327c5ca2-4eeb-49cb-84fb-f6a4b06b24bc" as $card { owner = A; zone = hand; }
+  card oracle "327c5ca2-4eeb-49cb-84fb-f6a4b06b24bc" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $own { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$land, $inst]; };
+  A cast $second choosing { variable x = 1; target_group 1 = [$own]; };
+}

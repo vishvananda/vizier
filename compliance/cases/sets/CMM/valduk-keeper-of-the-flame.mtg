@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CMM.valduk-keeper-of-the-flame";
+case = "One Aura and one Equipment on Valduk make two hasty trampling Elementals that are exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Valduk, Keeper of the Flame"];
+covers = ["507.1", "702.10b", "702.19b", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "102b0a65-f2e0-4ef3-a9dc-4a85557b852e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura2 { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd; }
+}
+
+actions {
+  A cast $aura targeting $card;
+  A cast $aura2 targeting $bear;
+  A activate $sword ability printed 2 targeting $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1, $created_token_2] at B hold;
+  A pass priority; B pass priority;
+  B block [$foe -> $created_token_1];
+  A pass priority; B pass priority;
+  A assign combat_damage from $created_token_1 = [$foe: 2, B: 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

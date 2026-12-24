@@ -1,6 +1,6 @@
 {
  "key": "engine/both/illegal_target_decision",
- "cards": 3,
+ "cards": 4,
  "rows": [
   {
    "key": "engine/both/illegal_target_decision",
@@ -68,6 +68,23 @@
    "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
    "check_sha": "0bd0bd7dbfbe1fda",
    "mtg_sha": "51f373d9bd016bcb",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "304450b0-bde6-4d69-bcaf-fb9b9bae2e4b",
+   "name": "Tempted by the Oriq",
+   "case": "set.STX.tempted-by-the-oriq",
+   "task": "A690",
+   "kit": "K15",
+   "catalog_hash": "bcd1ce5ac68c1d3f9181b351cc47e92d75a6e31d42191b4054170fa022b75211",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "For each opponent, up to one target creature or planeswalker that player controls with mana value 3 or less: casting with one legal target must be allowed. The engine refuses every cast with a target with illegal_target_decision (known fault of spells with per-player targets).",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "03684c26cb4fe559",
+   "mtg_sha": "40260d9326cde167",
    "state": "open"
   }
  ]

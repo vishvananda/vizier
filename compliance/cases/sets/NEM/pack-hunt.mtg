@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEM.pack-hunt";
+case = "Pack Hunt puts three cards with the name of the target creature into the hand and no other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Pack Hunt"];
+covers = ["701.23a", "201.2a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3ee41993-9d14-43a8-bf92-433c4f3aab01" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A choose for $card choice 0 = [$g1, $g2, $g3];
+}

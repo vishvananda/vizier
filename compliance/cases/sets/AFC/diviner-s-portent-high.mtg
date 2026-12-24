@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.AFC.diviner-s-portent-high";
+case = "Fourteen cards in hand raise the roll to fifteen or more, so the caster scries X and then draws X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Diviner's Portent"];
+covers = ["706.2", "701.22a", "608.2c"];
+seed = 2;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 2 };
+  mana B = {  };
+  card oracle "119585c7-ddfa-47ed-b2f8-488ebc156222" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h00 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h01 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h02 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h03 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h04 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h05 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h06 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h07 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h08 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h09 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h10 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h11 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h12 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h13 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = ordered [$t2];
+}

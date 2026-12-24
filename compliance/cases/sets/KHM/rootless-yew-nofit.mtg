@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.rootless-yew-nofit";
+case = "A 5/5 creature, a 6/6 Vehicle that is no creature and a land are not found, and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Rootless Yew"];
+covers = ["701.23a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "5b1dc298-403d-484d-90dd-e1c9b73e0188" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $pede; card oracle "2b15d571-2f90-44f7-9153-20ed51253045" as $beetle; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $murder targeting $card;
+}

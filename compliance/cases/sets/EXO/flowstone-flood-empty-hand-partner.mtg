@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EXO.flowstone-flood-empty-hand-partner";
+case = "One other card in hand pays the discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Flowstone Flood"];
+covers = ["702.27a", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7f77de5d-1088-42d0-8f68-5633aeab0d74" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; target_group 1 = [$l1]; };
+}

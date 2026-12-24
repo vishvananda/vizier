@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FDN.omniscience";
+case = "With no mana its controller casts a creature, a sorcery and an instant from the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Omniscience"];
+covers = ["118.9", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "730e39e6-c61d-48b5-8827-bfd952bf1be7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $p { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $g choosing { mode_group 1 = [mode 701600]; };
+  A cast $d choosing { mode_group 1 = [mode 701600]; };
+  A cast $s choosing { mode_group 1 = [mode 701600]; target_group 1 = [B]; };
+  A cast $p choosing { mode_group 1 = [mode 701591]; target_group 1 = [B]; };
+}

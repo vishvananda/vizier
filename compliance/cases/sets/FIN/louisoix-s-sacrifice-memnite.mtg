@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.louisoix-s-sacrifice-memnite";
+case = "A creature spell is not a legal target, also when it is an artifact too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Louisoix's Sacrifice"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "42d8ab49-703a-4fd3-84d0-0a3ac1eafca8" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell;
+}

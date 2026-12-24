@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.KLD.harsh-scrutiny";
+case = "The caster chooses one of the creature cards in the opponent's hand, that player discards it, and the caster scries one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Harsh Scrutiny"];
+covers = ["701.20a", "701.9b", "701.22a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {  };
+  card oracle "31338e24-a437-4587-acab-cec46be021e7" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $a1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c_giant { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = ordered [$t1];
+}

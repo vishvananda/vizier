@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/no_legal_targets",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/no_legal_targets",
+   "kind": "engine",
+   "card": "5eff8a06-e0d6-435a-a7c0-db9f9d98636a",
+   "name": "Banefire",
+   "case": "set.M19.banefire",
+   "task": "A690",
+   "kit": "K15",
+   "catalog_hash": "4a8075848ca504eb522530952ee4db9b507cde7785aee988cada4c07f21f5e38",
+   "boundary": "both",
+   "rule": "115.1a",
+   "note": "Counterspell may target Banefire with X 5 (ruling 2018-07-13; 'can't be countered' does not limit targeting, 101.2 only stops the counter itself): the cast is legal and Banefire still resolves for 5. The engine refuses the Counterspell cast with no_legal_targets.",
+   "observed": "native: expected legal; adapter returned category 1; no_legal_targets\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 3, generation: 1 } })",
+   "check_sha": "bc02802d4ba9a9ec",
+   "mtg_sha": "26d729200b8baa60",
+   "state": "open"
+  }
+ ]
+}

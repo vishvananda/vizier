@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CLB.split-the-spoils-other";
+case = "Split the Spoils with three targets puts the other pile into the hand when the opponent chooses it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Split the Spoils"];
+covers = ["700.3a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "48ad5bd6-9568-4813-be29-99aef8b9327a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $p1 { owner = A; zone = graveyard; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $p2 { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $p3 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $p4 { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $p5 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $p6 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$p1, $p2, $p3]; };
+  A choose for $card choice 0 = [$p1];
+  A choose for $card choice 0 = B;
+  B choose for $card choice 0 = 2;
+}

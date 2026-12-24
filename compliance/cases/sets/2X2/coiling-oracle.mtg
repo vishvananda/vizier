@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.2X2.coiling-oracle";
+case = "A revealed land goes onto the battlefield and a revealed creature card goes to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Coiling Oracle"];
+covers = ["603.6a", "701.20a", "110.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 2 };
+  mana B = {};
+  card oracle "69fd4ddf-9ed8-4c56-bef3-9944daf05e4f" as $card { owner = A; zone = hand; }
+  card oracle "69fd4ddf-9ed8-4c56-bef3-9944daf05e4f" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonland; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card;
+  A cast $second;
+}

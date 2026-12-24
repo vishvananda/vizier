@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.graven-abomination-own";
+case = "Graven Abomination may not target a card in the graveyard of its own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Graven Abomination"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2590801e-0de0-4933-be2d-96a1d3cb4585" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $mine;
+}

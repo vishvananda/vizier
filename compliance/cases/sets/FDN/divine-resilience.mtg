@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.FDN.divine-resilience";
+case = "Unkicked Resilience protects one creature, the kicked one protects three, and lethal damage destroys only the creature that neither one chose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Divine Resilience"];
+covers = ["702.33a", "702.12b", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, red: 5, colorless: 2 };
+  mana B = {};
+  card oracle "4f6e2e47-34df-4bf3-a546-e06b42840167" as $d1 { owner = A; zone = hand; }
+  card oracle "4f6e2e47-34df-4bf3-a546-e06b42840167" as $d2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h4 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h5 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $e { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $out { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $d1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$a]; };
+  A cast $h1 targeting $a;
+  A cast $d2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$b, $c, $e]; };
+  A cast $h2 targeting $b;
+  A cast $h3 targeting $c;
+  A cast $h4 targeting $e;
+  A cast $h5 targeting $out;
+}

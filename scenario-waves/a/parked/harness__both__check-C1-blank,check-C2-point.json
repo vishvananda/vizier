@@ -1,0 +1,23 @@
+{
+ "key": "harness/both/check-C1-blank,check-C2-point",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/check-C1-blank,check-C2-point",
+   "kind": "harness",
+   "card": "7df50107-25d8-47dc-9a13-27b257cfbf6f",
+   "name": "Lens of Clarity",
+   "case": "set.KTK.lens-of-clarity",
+   "task": "A710",
+   "kit": "K15",
+   "catalog_hash": "e3d73b348c4e098d1a103625b17a4d2694b9f3afc63d9b35b864d4469218e79c",
+   "boundary": "both",
+   "rule": "401.5",
+   "note": "The only ability lets the player look at hidden cards (top of own library, face-down creatures of others). No fact that a script can state changes, so the case passes without the text (C1-blank, C2-point p1).",
+   "observed": "native: the case passes, and `scn check` finds: C1-blank set.KTK.lens-of-clarity: passes when the card has no text; C2-point p1: no case fails when this part is taken away: \"You may look at the top card of your library and at face-down creatures you don't control any time.\"",
+   "check_sha": "e8bbcc0892e449d6",
+   "mtg_sha": "3d731d83c972a845",
+   "state": "open"
+  }
+ ]
+}

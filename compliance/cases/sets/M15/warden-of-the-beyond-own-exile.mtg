@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M15.warden-of-the-beyond-own-exile";
+case = "A card that its controller owns in exile gives no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Warden of the Beyond"];
+covers = ["702.20b", "604.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6e9d5e5e-d571-4a1a-be8c-6672fd6b582f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1 { owner = A; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+}

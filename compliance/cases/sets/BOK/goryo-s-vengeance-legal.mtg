@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOK.goryo-s-vengeance-legal";
+case = "A legendary creature card in the own graveyard is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Goryo's Vengeance"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3ea3c681-f0ad-45a2-bc25-2813efd8d560" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = graveyard; }
+  card oracle "3c756eda-4fc1-4766-99be-32d8c9f35262" as $sword { owner = A; zone = graveyard; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold targeting $legend;
+}

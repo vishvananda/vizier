@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.JMP.wight-of-precinct-six";
+case = "The Wight gets +3/+3 for the three creature cards in the opponent graveyard and nothing for other cards or other places";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Wight of Precinct Six"];
+covers = ["604.1", "613.4c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6397c046-4c59-4f0b-9b44-2a804eb95edf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o1 { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $o2 { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o3 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $o4 { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $o5 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m1 { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $m2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

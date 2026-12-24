@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.CLB.popular-entertainer-idle";
+case = "The goaded creature cannot stay at home while the other creature attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Popular Entertainer"];
+covers = ["701.15b", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "702d7b7b-7935-4cb2-9cd7-06f638f5405f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw; }
+}
+
+actions {
+  A attack [$cmd, $mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $cmd choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$y] at A;
+}

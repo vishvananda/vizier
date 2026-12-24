@@ -1,0 +1,15 @@
+legal;
+$hit.zone = B.graveyard;
+battlefield.objects = [$created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.subtypes = ["Blood"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.colors = [];
+$created_token_2.controller = A;
+$created_token_2.zone = battlefield;
+$created_token_2.subtypes = ["Blood"];
+$created_token_2.card_types = ["Artifact"];
+$created_token_2.colors = [];
+$card.zone = A.graveyard;
+stack.objects = [];

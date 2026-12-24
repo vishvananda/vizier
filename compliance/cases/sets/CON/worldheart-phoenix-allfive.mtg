@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CON.worldheart-phoenix-allfive";
+case = "The same cast with green mana in place of the second red mana is legal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Worldheart Phoenix"];
+covers = ["118.9", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "67c50af9-bb8e-40b6-8b25-c209784b6865" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

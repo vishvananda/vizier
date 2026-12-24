@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.KTK.ivorytusk-fortress";
+case = "In the untap step of the other player only the creatures of the Fortress controller with a +1/+1 counter untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Ivorytusk Fortress"];
+covers = ["502.3", "613.11", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10ae7744-5f98-4d6f-993a-ffb2a34b23e7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 1}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"charge": 1}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

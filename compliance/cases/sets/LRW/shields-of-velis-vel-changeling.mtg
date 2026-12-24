@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.shields-of-velis-vel-changeling";
+case = "Changeling makes the card a Goblin card that Goblin Matron can search for";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Shields of Velis Vel"];
+covers = ["702.73a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "145737a7-c597-4dec-b752-207c2d0501e3" as $matron { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div; card oracle "7ad6be4e-5c3c-4633-a641-beb06e4129b9" as $velis; }
+}
+
+actions {
+  A cast $matron;
+  A choose for $matron choice 0 = true;
+  A choose for $matron choice 0 = $velis;
+}

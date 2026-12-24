@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIC.summoner-s-sending";
+case = "Exiling a creature card with mana value four from the graveyard of the opponent makes a Spirit with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Summoner's Sending"];
+covers = ["603.3d", "513.1a", "111.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "46b01055-4839-4b95-aa53-b954e9669e03" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  card oracle "708b0321-7de9-4ffd-9d7a-9f4813dd542e" as $four { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $four;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

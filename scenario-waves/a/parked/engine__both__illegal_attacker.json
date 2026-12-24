@@ -1,6 +1,6 @@
 {
  "key": "engine/both/illegal_attacker",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/illegal_attacker",
@@ -34,6 +34,23 @@
    "observed": "native: expected legal; adapter returned category 1; illegal_attacker\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(DeclareAttackers { attacker_defenders: [], attackers: [EntityId { slot: 0, generation: 3 }], defender: PlayerId(2), bands: [] })",
    "check_sha": "b77083429d170a52",
    "mtg_sha": "498711372ef00af9",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/illegal_attacker",
+   "kind": "engine",
+   "card": "3ec1b309-8c26-4dc4-b4c3-f97c2c3f8a68",
+   "name": "Torrent of Souls",
+   "case": "set.EMA.torrent-of-souls",
+   "task": "A693",
+   "kit": "K15",
+   "catalog_hash": "b86f332f02af5782ee6c50d1cf9e83170fdd071dd64c216c2a670c59ddc5a48b",
+   "boundary": "both",
+   "rule": "611.2c",
+   "note": "With {B}{R} spent, the creature returned by the first instruction is on the battlefield when the second creates its effect (608.2c), so it gets +2/+0 and haste and can attack; the engine gives the pump to the other creature only and refuses the attack of the returned one (illegal_attacker).",
+   "observed": "native: expected legal; adapter returned category 1; illegal_attacker\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(DeclareAttackers { attacker_defenders: [], attackers: [EntityId { slot: 1, generation: 2 }], defender: PlayerId(2), bands: [] })",
+   "check_sha": "79482d83868db100",
+   "mtg_sha": "b6054439f412920e",
    "state": "open"
   }
  ]

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOC.cloud-key-enchantment";
+case = "With enchantment chosen an enchantment spell costs one less and its colored mana is still paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Cloud Key"];
+covers = ["601.2f", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, green: 2 };
+  mana B = {};
+  card oracle "2a838818-d590-4374-9a63-d9e6381a0f0d" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $x { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Enchantment;
+  A cast $x targeting $b;
+}

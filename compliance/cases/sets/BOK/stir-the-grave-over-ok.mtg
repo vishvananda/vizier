@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.stir-the-grave-over-ok";
+case = "A card of mana value three is a legal target when X is three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Stir the Grave"];
+covers = ["202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "296dcc57-5651-4cb1-b89c-fcdd3f5311bd" as $card { owner = A; zone = hand; }
+  card oracle "9ae33bde-ccc9-40e2-9957-05cd9725f8cf" as $three { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $four { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$three]; };
+}

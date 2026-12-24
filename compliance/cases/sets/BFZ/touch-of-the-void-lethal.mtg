@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BFZ.touch-of-the-void-lethal";
+case = "A creature that dies from the three damage is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Touch of the Void"];
+covers = ["704.5g", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6b530534-5c02-4874-9256-501102ef8a5f" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hurt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $hurt;
+}

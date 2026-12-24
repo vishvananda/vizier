@@ -1,0 +1,11 @@
+legal;
+$a1.zone = A.hand;
+$a2.zone = A.hand;
+$a3.zone = A.hand;
+$a4.zone = A.library;
+A.cards_drawn = 3;
+$theirs.tapped = false;
+$theirs.counter["stun"] = absent;
+battlefield.objects = [$mine, $theirs, $idle];
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

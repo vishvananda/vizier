@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SNC.rocco-cabaretti-caterer-less";
+case = "A creature card with a smaller mana value can be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Rocco, Cabaretti Caterer"];
+covers = ["701.23a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "41c765a4-a9c9-4169-a9f1-74ededeb793c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $mem;
+}

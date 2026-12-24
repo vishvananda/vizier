@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.GTC.thrull-parasite-land";
+case = "Thrull Parasite cannot target a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Thrull Parasite"];
+covers = ["115.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "577eb51d-7979-4f97-a8b1-e31242720611" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A play $mine;
+  A activate $card ability printed 2 targeting $land;
+}

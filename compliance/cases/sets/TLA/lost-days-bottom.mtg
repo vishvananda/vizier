@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLA.lost-days-bottom";
+case = "Lost Days lets the owner of an enchantment put it on the bottom of that library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Lost Days"];
+covers = ["111.10f", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "3bc47eae-cf6f-4b5e-96e1-94a4f307f474" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cre { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1; }
+}
+
+actions {
+  A cast $card targeting $ench;
+  B choose for $card choice 0 = 2;
+}

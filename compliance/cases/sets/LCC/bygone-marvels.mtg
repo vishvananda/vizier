@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.LCC.bygone-marvels";
+case = "Eight permanent cards give two copies with new targets, and three permanent cards come back to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Bygone Marvels"];
+covers = ["603.4", "707.10", "707.10c", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "494dc919-e429-491b-b19b-5037499e2dd6" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g_bear { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $g_bauble { owner = A; zone = graveyard; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $g_aura { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g_forest { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $g_walker { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $g_mem { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g_plains { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g_shock { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $g_div { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $g_wurm { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their_bear { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $their_giant { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $g_bear;
+  A choose for $card choice 0 = $g_bauble;
+  A choose for $card choice 1 = $g_aura;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

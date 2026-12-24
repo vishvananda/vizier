@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.HML.aysen-crusader";
+case = "Aysen counts a Soldier, a Warrior, a creature that is both and a noncreature Warrior of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Aysen Crusader"];
+covers = ["604.3", "613.4a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3ebbe05c-7cc4-4845-87e5-ab93d7ac9623" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7bf0e628-06b5-4e12-a526-a2bce08844f2" as $both { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e015ea73-8260-4dd7-9531-7d5cbff9a1e7" as $axe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

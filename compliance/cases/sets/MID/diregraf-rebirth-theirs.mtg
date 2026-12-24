@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MID.diregraf-rebirth-theirs";
+case = "A creature card in the graveyard of the opponent is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Diregraf Rebirth"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1920254f-0f65-4426-aabc-f3807476b67b" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = A; zone = graveyard; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $art { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gtheirs { owner = B; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $gtheirs;
+}

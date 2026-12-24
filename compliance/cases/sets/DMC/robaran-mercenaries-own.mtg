@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMC.robaran-mercenaries-own";
+case = "The Mercenaries use the ability of a legendary creature of their controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Robaran Mercenaries"];
+covers = ["613.1f", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "1d8c8c71-d569-450d-adc1-1a1b9aea0123" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b6fa658-a344-4202-866b-e19997e32ff2" as $src { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $isa;
+}

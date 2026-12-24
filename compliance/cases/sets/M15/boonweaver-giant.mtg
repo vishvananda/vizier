@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M15.boonweaver-giant";
+case = "An Aura card from the library enters attached to the Giant and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Boonweaver Giant"];
+covers = ["603.6a", "701.23a", "303.4f", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 6 };
+  mana B = {};
+  
+  card oracle "79eed0c6-1853-4032-9d12-aebf5e15e78c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $aura;
+}

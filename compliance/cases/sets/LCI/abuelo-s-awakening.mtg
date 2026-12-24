@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.abuelo-s-awakening";
+case = "A Vehicle returns with two counters and an enchantment with three, each as a 1/1 flying Spirit creature besides its own types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Abuelo's Awakening"];
+covers = ["608.2c", "205.1b", "613.4b", "122.1a", "107.3a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, colorless: 11 };
+  mana B = {};
+  card oracle "2b22cf44-7b03-4919-9812-6796bf193484" as $card { owner = A; zone = hand; }
+  card oracle "2b22cf44-7b03-4919-9812-6796bf193484" as $second { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$ship]; };
+  A cast $second choosing { variable x = 3; target_group 1 = [$seal]; };
+  A cast $tremor;
+}

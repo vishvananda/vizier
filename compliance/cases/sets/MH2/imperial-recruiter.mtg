@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH2.imperial-recruiter";
+case = "A creature card with power two is found, put into the hand and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Imperial Recruiter"];
+covers = ["603.6a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4d6a1391-817a-4ddc-840d-886b138eeb3f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $big; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $small;
+}

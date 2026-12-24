@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SNC.rocco-cabaretti-caterer";
+case = "Rocco cast with X two finds a creature card with mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Rocco, Cabaretti Caterer"];
+covers = ["603.4", "107.3m", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "41c765a4-a9c9-4169-a9f1-74ededeb793c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $bear;
+}

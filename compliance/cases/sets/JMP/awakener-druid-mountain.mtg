@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.awakener-druid-mountain";
+case = "A land without the Forest type is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Awakener Druid"];
+covers = ["601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7e8f5b34-fd16-4307-9104-17b584b25b14" as $card { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mtn;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SHM.whimwader-no-blue";
+case = "It cannot attack a player without a blue permanent, although its controller has one and a blue card is in the other graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Whimwader"];
+covers = ["508.1c", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "21d9ce2c-eb6a-4f43-a79b-0b99b3dc4a00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $cheap { owner = A; zone = hand; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $gy { owner = B; zone = graveyard; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $perm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $cheap;
+  A attack [$card] at B;
+}

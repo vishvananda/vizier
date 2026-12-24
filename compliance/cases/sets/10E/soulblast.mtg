@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.10E.soulblast";
+case = "All three creatures are sacrificed and Soulblast deals their total power of six to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Soulblast"];
+covers = ["118.8", "608.2h", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "18d4c57b-e2bf-47a0-8823-c4a79498a7ff" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7da0e5de-3e4c-420a-8685-991206100b9d" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; sacrifice = $a; sacrifice = $b; sacrifice = $c; target_group 1 = [B]; };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.matter-reshaper";
+case = "The dead Reshaper puts a revealed permanent card with mana value 3 onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Matter Reshaper"];
+covers = ["603.6c", "701.20a", "110.4", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "38538aff-b6f9-4c30-992e-7fd78da3c44a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $top; }
+}
+
+actions {
+  A cast $shock targeting $card;
+  A choose for $card choice 0 = true;
+}

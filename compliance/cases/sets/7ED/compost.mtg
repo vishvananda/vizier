@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.7ED.compost";
+case = "Compost offers one card for each black card that reaches the opposing graveyard from the battlefield or the stack, and nothing for other cards or its controller's black cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Compost"];
+covers = ["603.2", "603.6c", "603.5", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "4681bcc2-8a46-44cd-8b04-6ab140904dea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $r1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $r2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $s1 targeting $r1;
+  A choose for $card choice 0 = true;
+  A cast $s2 targeting $r2;
+  A choose for $card choice 0 = false;
+  A cast $s3 targeting $green;
+  A pass priority;
+  B cast $kill targeting $own;
+  A choose for $card choice 0 = true;
+}

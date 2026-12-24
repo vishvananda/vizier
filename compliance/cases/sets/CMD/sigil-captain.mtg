@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMD.sigil-captain";
+case = "Only a creature that enters as a 1/1 under the controller of Sigil Captain gets two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Sigil Captain"];
+covers = ["603.4", "603.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 1, red: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "7182e6f4-6caf-474a-8759-13c56f391bef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $one { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = hand; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $wide { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $tall { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $one;
+  A cast $two;
+  A cast $wide;
+  A cast $tall;
+  A pass priority;
+  B cast $theirs;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MOC.flameshadow-conjuring";
+case = "A paid trigger gives a hasty copy that is exiled at the end step, a declined one, a token and a creature of B give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Flameshadow Conjuring"];
+covers = ["603.6a", "118.12", "707.2", "702.10b", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "343460ea-7999-4d9e-b425-97fa1621f9d6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "02a8b849-e708-427c-92fe-9a41bb0ec7fe" as $teddy { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  card oracle "1f2d1de6-42e0-4f45-b43d-ce4980146469" as $archer { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bear;
+  A payment auto;
+  A cast $teddy;
+  A payment cancel;
+  A cast $sprout;
+  A pass priority;
+  B cast $archer;
+  A attack [$created_token_2] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

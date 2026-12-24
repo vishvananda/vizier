@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.nanoform-sentinel-attack";
+case = "Attacking taps the Sentinel and it untaps a tapped permanent of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Nanoform Sentinel"];
+covers = ["508.1f", "603.2", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "07155470-c5ab-41ae-ade3-bdc06d357379" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $two;
+  A pass priority; B pass priority;
+}

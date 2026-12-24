@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.NEM.rusting-golem-enters";
+case = "Rusting Golem enters with five fade counters and is five by five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Rusting Golem"];
+covers = ["702.32a", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {  };
+  card oracle "688c232f-385b-4bd5-aed0-e55059111fb3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

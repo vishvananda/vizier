@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/object-group-choice-authority-or-occurrence-is-invalid",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/object-group-choice-authority-or-occurrence-is-invalid",
+   "kind": "grammar",
+   "card": "03dc8820-ec10-42c1-8200-d323cfcbf2b0",
+   "name": "Misinformation",
+   "case": "set.ALL.misinformation",
+   "task": "A691",
+   "kit": "K15",
+   "catalog_hash": "2073389c8072bb374d2e3331bdb8faad24003f62ec637e7488a8bb4a5a1a09b1",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "Misinformation says the spell's controller puts the cards on top of the opponent's library in any order (608.2c-d; ruling 2008-10-01: 'what order you put the cards'). The AST is a plain Move with order DestinationDefault and no chooser, so the engine asks the library owner B to order them (401.4) and refuses the caster A's ordered answer. The AST must name AbilityController as chooser (as Cruel Fate's ReorderLibrary does). A probe with the same script answered by B passes on both boundaries (notes/removed/misinformation-probe).",
+   "observed": "native: expected legal; adapter returned category 1; object-group choice authority or occurrence is invalid\nplayer-view: expected legal; adapter returned category 1; object-group choice authority or occurrence is invalid",
+   "check_sha": "7eb86f7ecc47f6d9",
+   "mtg_sha": "42def23298c782e7",
+   "state": "open"
+  }
+ ]
+}

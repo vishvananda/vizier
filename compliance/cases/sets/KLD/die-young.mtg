@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KLD.die-young";
+case = "Die Young gives two energy on top of the two already there, and paying three of them gives the targeted creature -3/-3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Die Young"];
+covers = ["107.14", "122.1", "608.2d", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  player A { counters = {"energy": 2}; }
+  card oracle "4bcc54d1-8ab6-4ad3-91b6-97fb02b88cc0" as $card { owner = A; zone = hand; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $big;
+  A choose for $card choice 0 = 4;
+}

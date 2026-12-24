@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ONS.soulless-one";
+case = "Soulless One adds the Zombies on the battlefield, itself included, to the Zombie cards in both graveyards, and counts no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Soulless One"];
+covers = ["604.3", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "27d98b94-a8a1-442b-8940-4ffab51b5164" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e775053-ab50-4cf7-8eef-e19a6eb79e1b" as $g1 { owner = A; zone = A.graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $g2 { owner = B; zone = B.graveyard; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $g3 { owner = B; zone = B.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g4 { owner = A; zone = A.graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $held { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+}

@@ -1,0 +1,12 @@
+legal;
+$raise.zone = A.graveyard;
+$b_raise.zone = B.graveyard;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 5;
+$created_token_1.name = "Soldier Token";
+$created_token_2.name = "Soldier Token";
+$created_token_3.name = "Soldier Token";
+$created_token_4.name = "Soldier Token";
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3, $created_token_4];
+stack.objects = [];

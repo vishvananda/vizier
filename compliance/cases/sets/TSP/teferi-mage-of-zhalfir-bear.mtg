@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSP.teferi-mage-of-zhalfir-bear";
+case = "A creature card of A has flash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Teferi, Mage of Zhalfir"];
+covers = ["702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2b6cbd55-5adc-4a34-ac45-8531705a7ee1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3; }
+}
+
+actions {
+  B pass priority;
+  A cast $bear;
+}

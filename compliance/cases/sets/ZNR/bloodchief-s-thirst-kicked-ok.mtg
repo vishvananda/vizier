@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ZNR.bloodchief-s-thirst-kicked-ok";
+case = "Kicked Thirst destroys a creature of mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Bloodchief's Thirst"];
+covers = ["702.33a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "4236851b-5366-43a1-bde4-f525b4fbcbce" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39ee576a-0803-4063-9c84-f2b537e4d44c" as $tome { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee9c57c6-41ef-4328-8417-e5a433eadf17" as $tibalt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 2}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $pl { owner = A; zone = hand; }
+}
+
+actions {
+  A play $pl;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$courser]; };
+}

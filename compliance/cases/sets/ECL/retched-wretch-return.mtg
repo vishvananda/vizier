@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.retched-wretch-return";
+case = "A Wretch that died with a minus counter returns under the control of its owner as a new object without the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Retched Wretch"];
+covers = ["603.4", "603.6c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "0d3b6e27-2f8b-42e0-9490-7b134e84bb6b" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $card;
+}

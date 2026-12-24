@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMR.profane-transfusion-others";
+case = "The two target players may both be opponents, who exchange their totals while you keep yours and get the token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Profane Transfusion"];
+covers = ["601.2c", "701.12c", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 4; }
+  player C { life = 13; }
+  mana A = { black: 3, colorless: 6 };
+  mana B = {};
+  card oracle "2eaee808-b72a-4950-ab4f-ab8e8d12f838" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; target_group 2 = [C]; };
+}

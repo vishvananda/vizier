@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ISD.moonmist-blocker";
+case = "The combat damage of a blocking Bear of the opponent is prevented too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Moonmist"];
+covers = ["615.1a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2c306e87-e3c8-4066-9be5-570e2f2d6bad" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_l1;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [$cadet] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $cadet];
+  A pass priority; B pass priority;
+}

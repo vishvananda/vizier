@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.mind-spiral-own";
+case = "A creature you control is not a legal target of the gifted spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Mind Spiral"];
+covers = ["115.1a", "601.2c", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "03e356ae-f1e8-4730-8d2b-b9e2f32db915" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $a4; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $a3; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $a2; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $a1; }
+  zone B.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b4; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b3; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b2; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b1; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = B; target_group 1 = [B]; target_group 2 = [$mine]; };
+}

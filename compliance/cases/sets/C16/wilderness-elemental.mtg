@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C16.wilderness-elemental";
+case = "Power counts the three nonbasic lands of B and it tramples over a Memnite";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Wilderness Elemental"];
+covers = ["604.3", "702.19b", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "478d1acf-93fa-4695-83be-693b839ebf80" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $volc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $tropical { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$memnite -> $card];
+  A assign combat_damage from $card = [$memnite: 1, B: 2];
+}

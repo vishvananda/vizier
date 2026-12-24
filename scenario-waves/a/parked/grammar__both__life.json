@@ -1,6 +1,6 @@
 {
  "key": "grammar/both/life",
- "cards": 2,
+ "cards": 5,
  "rows": [
   {
    "key": "grammar/both/life",
@@ -34,6 +34,57 @@
    "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=19); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=19); ",
    "check_sha": "a860726a7bfbb7a7",
    "mtg_sha": "afeccfea19eedf3b",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/life",
+   "kind": "grammar",
+   "card": "13da5255-2fc5-43a4-a44c-13a5d9ff77c3",
+   "name": "Temporal Extortion",
+   "case": "set.PLC.temporal-extortion-both",
+   "task": "A675",
+   "kit": "K15",
+   "catalog_hash": "e7f9ade1d18b6744b5e54aa4cf1ac10ee2c39219755204e76e4715562aa9ad50",
+   "boundary": "both",
+   "rule": "101.4",
+   "note": "Ruling 2007-02-01 and 101.4: after the active player has paid, the other players still get the option. The AST says FirstWilling(All), so the engine asks nobody after the first payment and B stays at 15 instead of 7. When it is repaired, the script needs the line 'B choose for $card choice 0 = true;' after the line of A.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=15); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=15); ",
+   "check_sha": "701510e6888425f8",
+   "mtg_sha": "9e94b22671a2a440",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/life",
+   "kind": "grammar",
+   "card": "6a4ace6b-ef3a-4d11-89d7-958f98dcc445",
+   "name": "Dash Hopes",
+   "case": "set.PLC.dash-hopes-both",
+   "task": "A689",
+   "kit": "K15",
+   "catalog_hash": "0efe9eb19713033b4b6bc18a37e73e0d50bdb2ad0311041f2b40ce7891b10e41",
+   "boundary": "both",
+   "rule": "101.4",
+   "note": "Ruling 2007-02-01 and 101.4: after the active player has paid, the other player still gets the option. The AST says FirstWilling(All), so the engine asks nobody after the first payment. When it is repaired, the script needs the line 'A choose for $card choice 0 = true;' after the line of B.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=13); observed TypedValue(kind='integer', value=18); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=13); observed TypedValue(kind='integer', value=18); ",
+   "check_sha": "662189d2fa1f73ee",
+   "mtg_sha": "dba0cfd94cd7fc2c",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/life",
+   "kind": "grammar",
+   "card": "644a8946-4890-4c2b-978f-02eedc95b5ad",
+   "name": "Book Burning",
+   "case": "set.JUD.book-burning-both",
+   "task": "A704",
+   "kit": "K15",
+   "catalog_hash": "1ff6d4e21d5ba5c98e53164452bc557af6ed59489469abd6de70c1e48d9d7431",
+   "boundary": "both",
+   "rule": "101.4",
+   "note": "Any player may have the spell deal 6 damage to them: every player gets the option, the active player first (rulings of 2007-02-01 for the same words on Dash Hopes and Temporal Extortion). The syntax tree says FirstWilling(All), so after A accepts, B is not asked. With the repair the script needs one more line: B choose for $card choice 0 = true;",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=14); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=14); observed TypedValue(kind='integer', value=20); ",
+   "check_sha": "4e6be297f38efcd6",
+   "mtg_sha": "c6c25fc249650e1d",
    "state": "open"
   }
  ]

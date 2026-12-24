@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH3.signature-slam-theirs";
+case = "Signature Slam cannot put its counter on a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Signature Slam"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "5ae23752-47a6-4031-8398-b8f6c77cfaad" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $counted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1, "+1/+1": 2}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5114f3e0-339d-46d6-9d44-97fa0afbd7c5" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$their]; target_group 2 = [$foe]; };
+}

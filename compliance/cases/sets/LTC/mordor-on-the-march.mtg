@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.LTC.mordor-on-the-march";
+case = "Two spells before Mordor on the March give two copies: three token copies of creature cards of the graveyard attack at once and are exiled in the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Mordor on the March"];
+covers = ["702.40a", "608.2c", "707.2", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "60fa9f5f-2360-4d5e-b291-1318803e3c9f" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a2 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $troop { owner = A; zone = graveyard; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $m1;
+  A cast $m2;
+  A cast $card;
+  A choose for $card choice 0 = [1];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [1];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [1];
+  A attack [$created_token_1, $created_token_2, $created_token_3] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

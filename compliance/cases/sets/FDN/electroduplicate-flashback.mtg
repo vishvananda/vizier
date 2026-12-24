@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.electroduplicate-flashback";
+case = "Flashback from the graveyard makes the copy and exiles the card, and the copy is there before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Electroduplicate"];
+covers = ["702.34a", "707.2", "707.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "112f2b3f-32e7-40b1-b80e-0b99184a840c" as $card { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $wurm;
+  A attack [$created_token_1] at B;
+}

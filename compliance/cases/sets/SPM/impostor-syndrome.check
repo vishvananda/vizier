@@ -1,0 +1,11 @@
+legal;
+turn.number = 4;
+A.life = 18;
+B.life = 16;
+$dog.zone = battlefield;
+$created_token_1.name = "Isamaru, Hound of Konda";
+$created_token_1.supertypes = [];
+$created_token_1.controller = A;
+$created_token_1.power = 2;
+battlefield.objects = [$card, $dog, $theirs, $created_token_1];
+stack.objects = [];

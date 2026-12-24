@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DOM.niambi-faithful-healer-decline";
+case = "Niambi's controller may decline the search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Niambi, Faithful Healer"];
+covers = ["603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0c107664-a9fc-4684-8a1b-fa750401a6dd" as $card { owner = A; zone = hand; }
+  card oracle "761bb894-d3f9-4248-af76-1559c502e342" as $tef { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b; card oracle "761bb894-d3f9-4248-af76-1559c502e342" as $other; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

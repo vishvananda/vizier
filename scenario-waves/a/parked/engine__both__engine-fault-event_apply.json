@@ -1,6 +1,6 @@
 {
  "key": "engine/both/engine-fault-event_apply",
- "cards": 3,
+ "cards": 6,
  "rows": [
   {
    "key": "engine/both/engine-fault-event_apply",
@@ -85,6 +85,57 @@
    "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
    "check_sha": "a384eb5b9c4883a5",
    "mtg_sha": "c65c1c363e49aa09",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-event_apply",
+   "kind": "engine",
+   "card": "151c867f-cc77-42de-9ae5-5fd2233ccdab",
+   "name": "Afterlife from the Loam",
+   "case": "set.TDC.afterlife-from-the-loam",
+   "task": "A701",
+   "kit": "K15",
+   "catalog_hash": "6566395c4ef7de80b036a32914fbd1b5c7edf050952cf4e5de572200d951651c",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "One creature card of each graveyard must enter under the caster as a Zombie. With two targets (one per graveyard, DifferentOwners) the cast stops with ENGINE FAULT event_apply on both boundaries; with a single target from either graveyard it resolves.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "bb52ad0ee2e582f2",
+   "mtg_sha": "81e66e31b37779d6",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-event_apply",
+   "kind": "engine",
+   "card": "5bd81d2f-46a1-4536-92e7-28c7e1892735",
+   "name": "Akki Battle Squad",
+   "case": "set.NEC.akki-battle-squad",
+   "task": "A729",
+   "kit": "K15",
+   "catalog_hash": "174e801fa5daab2d07984e7d19bdd7ddc73f53e872b1a93e1869c93aa6ce2a23",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "Akki Battle Squad on the battlefield, a creature with a +1/+1 counter attacks: by 603.2 the ability must trigger, untap the modified creatures and add a combat phase (500.8). The engine stops at the attack declaration with 'engine fault: event_apply' on both boundaries. It also happens when the counter is put on in the script (Elven Rite) and with only one attacker; an unmodified attacker declares normally.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "b91dc399c39f9ebc",
+   "mtg_sha": "09d3906280374154",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-event_apply",
+   "kind": "engine",
+   "card": "0124977f-06e6-430a-a874-f7d05883a97c",
+   "name": "Minion Reflector",
+   "case": "set.ALA.minion-reflector-dies",
+   "task": "A731",
+   "kit": "K15",
+   "catalog_hash": "6502619c9efeadd775026913f5e8db622ed79f6f824939f334806f8c43666cd6",
+   "boundary": "both",
+   "rule": "603.6c",
+   "note": "The token copy of Friendly Teddy made by Minion Reflector attacks, and at the end step its sacrifice ability resolves: the token dies and its 'When this creature dies, each player draws a card' must trigger. Native stops with 'engine fault: event_apply' as the sacrifice resolves; player-view already faults at revision 5 (PlayerView export: recipient graph battlefield IncompleteKnowledge). The same script with a Grizzly Bears copy (minion-reflector-endstep) passes.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 5: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
+   "check_sha": "166eb891c63e20ac",
+   "mtg_sha": "718fafd23ee32083",
    "state": "open"
   }
  ]

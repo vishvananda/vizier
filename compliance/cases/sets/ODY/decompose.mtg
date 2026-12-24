@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ODY.decompose";
+case = "Decompose exiles three cards of one graveyard and a second one exiles a single card of another graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Decompose"];
+covers = ["115.1a", "406.2", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "12c2b6bb-05f8-4291-b9a5-c4ddb7a69b9e" as $card { owner = A; zone = hand; }
+  card oracle "12c2b6bb-05f8-4291-b9a5-c4ddb7a69b9e" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g2 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g4 { owner = B; zone = graveyard; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $own { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$g1, $g2, $g3]; };
+  A cast $second choosing { target_group 1 = [$own]; };
+}

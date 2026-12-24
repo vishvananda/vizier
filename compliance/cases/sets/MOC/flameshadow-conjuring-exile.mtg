@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOC.flameshadow-conjuring-exile";
+case = "The copy of a Friendly Teddy is exiled and does not die, so nobody draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Flameshadow Conjuring"];
+covers = ["118.12", "603.7b", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "343460ea-7999-4d9e-b425-97fa1621f9d6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02a8b849-e708-427c-92fe-9a41bb0ec7fe" as $teddy { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; }
+}
+
+actions {
+  A cast $teddy;
+  A payment auto;
+  A attack [$created_token_1] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

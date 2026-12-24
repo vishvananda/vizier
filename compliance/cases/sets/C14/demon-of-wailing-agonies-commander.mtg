@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C14.demon-of-wailing-agonies-commander";
+case = "With its controller's commander the Demon is six by six and the damaged player sacrifices a creature, never a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Demon of Wailing Agonies"];
+covers = ["702.9b", "611.3a", "510.1b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "2ee46c98-aee7-459a-80fa-4ed9d8a3acda" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $cmdr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = [1];
+}

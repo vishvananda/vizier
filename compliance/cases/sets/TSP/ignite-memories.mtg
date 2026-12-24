@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TSP.ignite-memories";
+case = "Ignite Memories deals the mana value of the revealed card to the targeted player, and its storm copy, aimed at the caster, deals the mana value of the card in the caster's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Ignite Memories"];
+covers = ["702.40a", "701.20a", "120.3a", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "5f186092-0f87-4a0f-ac45-fff5359c93ae" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $mine { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $m1;
+  A cast $card targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $created_ability_1 choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

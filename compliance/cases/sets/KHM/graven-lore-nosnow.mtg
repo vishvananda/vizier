@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KHM.graven-lore-nosnow";
+case = "Graven Lore cast without snow mana draws three cards and scries nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Graven Lore"];
+covers = ["107.4h", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {  };
+  card oracle "0d9df234-520c-40aa-a37d-070181cf695c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A cast $card;
+}

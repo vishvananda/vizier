@@ -1,0 +1,11 @@
+legal;
+B.life = 18;
+C.life = 19;
+A.life = 20;
+$memnite.zone = B.graveyard;
+$card.zone = battlefield;
+$card.power = 0;
+$card.toughness = 4;
+battlefield.objects = [$card, $a_forest_1, $a_forest_2, $b_mountain, $b_plains, $b_tropical, $c_island];
+stack.objects = [];
+turn.phase = postcombat_main;

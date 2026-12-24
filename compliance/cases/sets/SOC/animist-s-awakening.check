@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+$forest.zone = battlefield;
+$forest.tapped = false;
+$island.zone = battlefield;
+$island.tapped = false;
+$old.tapped = true;
+$bear.zone = A.library;
+$fourth.zone = A.library;
+A.library.objects = [$bear, $below, $fourth];
+A.library.identity_epoch = 1;

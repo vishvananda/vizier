@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMR.profane-transfusion-lose";
+case = "When you are the higher player you lose life by the exchange and the Horror is a 7/7";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Profane Transfusion"];
+covers = ["701.12c", "119.5", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 13; }
+  mana A = { black: 3, colorless: 6 };
+  mana B = {};
+  card oracle "2eaee808-b72a-4950-ab4f-ab8e8d12f838" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [A]; target_group 2 = [B]; };
+}

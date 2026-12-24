@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.NEC.myojin-of-towering-might";
+case = "Cast from hand the Myojin has an indestructible counter and removes it to give 5 and 3 counters and trample to two creatures of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Myojin of Towering Might"];
+covers = ["614.1c", "601.2d", "602.2b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 8 };
+  mana B = {};
+  card oracle "1cb42cf5-ae69-46c5-b2ff-d2c1cd60099b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { target_group 1 = [$bear, $memnite]; divisions 1 = [5, 3]; };
+  A attack [$bear, $memnite] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$t1 -> $bear, $t2 -> $memnite];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $bear = [$t1: 2, B: 5];
+  A assign combat_damage from $memnite = [$t2: 2, B: 2];
+}

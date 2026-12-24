@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.brothers-yamazaki-third";
+case = "With a third copy the legend rule applies and only one stays, without a bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Brothers Yamazaki"];
+covers = ["704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5c820811-1775-4ea4-b003-721750a4d90f" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5c820811-1775-4ea4-b003-721750a4d90f" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5c820811-1775-4ea4-b003-721750a4d90f" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $third;
+  A choose for $first choice 0 = $third;
+}

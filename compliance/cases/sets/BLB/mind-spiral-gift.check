@@ -1,0 +1,18 @@
+legal;
+$b1.zone = B.hand;
+$b2.zone = B.hand;
+$b3.zone = B.hand;
+$b4.zone = B.library;
+$theirs.tapped = true;
+$theirs.counter["stun"] = 1;
+$idle.tapped = false;
+$idle.counter["stun"] = absent;
+$created_token_1.controller = B;
+$created_token_1.tapped = true;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Fish"];
+$created_token_1.card_types = ["Creature"];
+$card.zone = A.graveyard;
+stack.objects = [];

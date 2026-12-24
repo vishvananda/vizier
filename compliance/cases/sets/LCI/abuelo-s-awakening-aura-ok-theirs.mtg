@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.abuelo-s-awakening-aura-ok-theirs";
+case = "A card in the graveyard of the opponent cannot be the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Abuelo's Awakening"];
+covers = ["115.1a", "601.2c", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "2b22cf44-7b03-4919-9812-6796bf193484" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $t { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ok { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 0; target_group 1 = [$theirs]; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH2.herd-baloth-decline";
+case = "Herd Baloth's controller may decline to create the token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Herd Baloth"];
+covers = ["603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "03873314-6e64-43ab-95c0-3d8692a57a03" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "755dbf29-7484-444f-b5df-29ec4b4bbc82" as $r1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $r1 choosing { target_group 1 = [$card]; divisions 1 = [2]; };
+  A choose for $card choice 0 = false;
+}

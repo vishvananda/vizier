@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MOC.scrap-trawler";
+case = "Another artifact of mana value six dies and a card of mana value three returns; a nonartifact creature and an artifact of the opponent do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Scrap Trawler"];
+covers = ["603.6c", "603.10a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 4, colorless: 2 };
+  mana B = {};
+  card oracle "164f3f85-21fc-40b7-9871-4f303ba98428" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $arach { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k2 { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $sliver { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $s1 targeting $bear;
+  A cast $k1 targeting $theirs;
+  A cast $k2 targeting $arach;
+  A choose for $card choice 0 = $sliver;
+  A pass priority;
+  B pass priority;
+}

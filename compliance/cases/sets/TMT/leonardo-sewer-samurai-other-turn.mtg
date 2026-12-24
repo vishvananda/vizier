@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TMT.leonardo-sewer-samurai-other-turn";
+case = "On the turn of the opponent a creature card with flash cannot be cast from the graveyard.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Leonardo, Sewer Samurai"];
+covers = ["601.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "74e3243b-6707-4769-8767-7cf2ef71009a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $x { owner = A; zone = graveyard;  }
+}
+
+actions {
+  B pass priority;
+  A cast $x;
+}

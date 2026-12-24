@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CLB.stolen-strategy";
+case = "The top card of the library of each opponent is exiled and both can be cast with white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Stolen Strategy"];
+covers = ["503.1a", "601.3", "609.4b"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  priority { holder = C; started_with = C; passed = []; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "6807167a-e290-4259-940e-3cbbfa75d0a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bu; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cu; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; }
+}
+
+actions {
+  C attack [] at A;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A cast $shock targeting B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A cast $bear;
+}

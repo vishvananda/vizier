@@ -317,6 +317,30 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - `A.library.identity_epoch` goes up by one for each shuffle **and** for each time that cards are put into the library in a chosen or random order ("the rest on the bottom in a random order" is one more): after "shuffle and put that card on top" it is 2. A scry counts once too, also when every card stays on top. **Cascade** does not raise it: state only the zones of the exiled cards. A hand that is put on **top** (Head Games) and the random bottom of Muse Vortex do not raise it either. If only the count of a placement differs, leave that part out; the count of the printed shuffles must stay.
   This counter is the only thing that shows a printed shuffle: state it. Also state where the card is, and draw it if the text lets you.
 - **"Target opponent"** of a spell or an activated ability always needs a refused case in which A names itself (`targeting A;` or `target_group 1 = [A];`), with the same state as a legal case and that case as its partner. Rule 102.2: A is not its own opponent.
+- **Limits of a target**: `scn check` asks for some of them only. Always write one refused case for the player words ("card from **your** graveyard": a fitting card in the graveyard of B; "creature **you control**": a creature of B) and one for the kind of card
+  or permanent ("**creature** card": an artifact card in the same graveyard). They share the state of one legal case, which is their partner; put the wrong objects into that state from the start.
+- "**Any player may** ... If a player does, ...": write the case in which **both** players do it, too (101.4 and the rulings).
+- An optional group of targets that stays empty is written out: `choosing { target_group 1 = [B]; target_group 2 = []; }`; `targeting B` alone is refused.
+- "Search for a card ... you may search for an additional card": each search asks in a line of its own, both `choice 0`; no list.
+- "Unless that player sacrifices a permanent or discards a card": first `B choose for $card choice 0 = true;` (or `false`), then the object: `[$x]` for a permanent, `$h` for a card in hand.
+- `hold` stands before `choosing`: `A cast $card hold choosing { ... };`.
+- New targets for a copy with two targets: `choice 0` and `choice 1` for the same object; two lines with `choice 0` give "target group has already been answered".
+- "You may put it X **instead**" is a choice with two numbers in printed order (Whirlpool Whelm): `1` is the normal way (hand), `2` is the way after "you may" (library).
+- A commander must be a legendary creature (or have "can be your commander"), else the state does not load.
+- Kicker is written in two ways: most cards need `mode_group 1 = [mode 1]` (not kicked) or `[mode 2]` (kicked) if the two forms have different targets; if the targets are the same, it is `choice 0 = true;` or `false`.
+- A copy made by replicate or by a "copy it" spell has the name `$created_copy_1` in `choose for`, if the copy itself asks (a search, a choice on resolution); `$created_ability_1` is a trigger.
+- "Until end of turn, you don't lose this mana": show that the mana is there in the next step **and** that it is gone in the upkeep of the next turn (`A.mana[0].amount = absent;`). On K15 the second fact fails (engine): park it.
+- A permanent that offers free casts from hand (Omniscience, Zaffai and the Tempests): **every** cast then names the way: `mode_group 1 = [mode 701600]` is free, `[mode 701591]` pays the mana cost.
+- "Two different counters from among menace, deathtouch and lifelink" (Grimdancer) is one number for the pair: 0 deathtouch and lifelink, 1 menace and lifelink, 2 menace and deathtouch.
+- The numbers of a choice among permanents (copy effects) can follow the battlefield and not the names of the variables: your permanents first, then those of the opponent (Dack's Duplicate). Name the variable if the choice takes one.
+- "Exile any number of cards from your graveyard" as a cost (Painbringer): `variable x = N` and one `exile = $c;` line for each card.
+- A card that can be cast from the graveyard by its own text only (Scourge of Nel Toth, Wickerfolk Indomitable) takes no `mode_group` line; write the legal case first, or the illegal ones are refused for that line.
+- An ability that a card has from other permanents ("has all activated abilities of ...", Marvin, Robaran Mercenaries) gets a `printed` number after its own ones, with a gap for each source (with one source 1, with two 1 and 3): use `scn trace` with a legal case first, and take the same number in the refused case.
+- Splice onto a spell that is not Arcane cannot be shown: no payment is open then, and `payment splice` is an error of the script.
+- "Look at the top two cards. Put one of them into your graveyard" (Wu Spy): the one card that goes back on top still needs its order: `A choose for $card choice 0 = ordered [$a];`.
+- "Choice actor is not the decision authority" for a player who should be asked: first check the owner of the cards in the state (`owner = B` for the hand of B). A player without a card to discard is not asked.
+- A search for a card "with mana value X or less" (or "power 2 or less") needs a find **below** the limit, and a search for "an Aura card" needs a refused card that lacks only this word.
+- "committed command opened an object group with no following choice action" means that the question is open already: a `cast` without `hold` also lets a trigger without a target resolve. Write the `choose` line directly after the cast, with no passes between them. If `scn trace` shows "waits for a choice, the next action answers", the next line must be the answer. This is no reason to park.
 - A card that is chosen from **exile** by the same choice as a card from outside the game (Coax from the Blind Eternities) is named with `component "NAME"`, not with its variable.
 - A wish ("You **may** ... from outside the game") with only unfit cards still asks: `A choose for $card choice 0 = false;` ends that case (`cancel decision` is refused there).
 - "Any player may pay ..." (Temporal Extortion): `B choose for $card choice 0 = true;` or `false;`, in turn order. There is no `payment` line.
@@ -441,7 +465,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - `$created_ability_N` counts the abilities that are on the stack at the end, not the triggers of the game: when the first one has resolved, the next one is `_1` again.
 - After a player has lost, state only the result of the game (`result.A = win;`), no facts about the cards of the loser.
 - The end of "until end of turn" is not required. A case that does show the end also needs a fact from the time when the effect was active, for example damage.
-- `p3:amount:count` for "up to two cards" that are chosen when the ability resolves: one more is a script error, so skip it with this reason.
+- `p3:amount:count` for "up to two cards" that are chosen when the ability resolves: give a list with one object more, by its variables, and expect `illegal;`. If that is a script error, skip it with this reason.
 - "As an additional cost ... pay {4} or sacrifice an artifact or creature" has no mode: `sacrifice = $x;` (or `discard`) chooses that way, a plain cast without it pays the mana or
   the life. One case with one copy of the card for each way proves all of them. A land that returns to the hand as a cost is a list: `return = [$x];`. "Return this creature to its owner's hand:" always names the source itself, also beside a target: `choosing { target_group 1 = [$t]; return = [$card]; }`, else `cannot_pay`. "{T}, Sacrifice a Treasure:" also names it, `sacrifice = $created_token_1;`, when there is only one (Glóin).
 - An illegal case for a granted ability ("All Slivers have ...", a creature that is no Sliver activates): the permanent that grants it must still be on the battlefield at that
@@ -532,7 +556,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   in the library and `A.library.identity_epoch = 1;`. If the engine counted one of them, it would ask and the case would stop.
   If the card itself counts, so that X is never 0: let its trigger wait on the stack (`hold`, two passes) and destroy the card in response, then X = 0. End with two passes, so that a wrong X stops the script.
 - "X is the power of the creature tapped/sacrificed this way": this creature's power must differ from the power of the card itself and of every other creature in the case.
-- A refused **list** or number during a resolution counts as a script error, so an illegal case cannot show it. Show the limit of a search or a choice in a
+- A refused **number** during a resolution counts as a script error, and so did a refused **list** before kit K15 (a list of variables is now refused as `illegal`; try it). If an illegal case cannot show the limit of a search or a choice, show it in a
   legal case: the object outside the limit is there, and the search finds nothing, or the choice takes the right object only.
 - Answers on resolution: one card to discard is `choice 0 = $x;`, a sacrifice is `[$x]`, and "each player discards" asks each player for a list
   (`[$x]`).
@@ -754,8 +778,8 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "During your turn" over two turns: start in the **other** player's turn. A creature that attacked in its controller's turn is still tapped in the next turn and cannot block. Mana that is
   declared is gone after an `attack`: later spells need untapped lands, and with several costs pay the first ones by hand.
 - A `block` that is followed by a mana ability does not run on to the end of combat: write the passes.
-- "Historic" (artifact, legendary, Saga) is a list of three: show each kind. If `./scn helper Saga` finds no card of the type Saga, use Founding of Omashu
-  (`card oracle "ea58fb10-3d70-4c25-b317-615dfb20a48d"`, not legendary, `counters = {"lore": 1}`).
+- "Historic" (artifact, legendary, Saga) is a list of three: show each kind. As a Saga use History of Benalia
+  (`card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8"`, not legendary, `counters = {"lore": 1}`).
 - "You may put it on the bottom of its owner's library instead": the answer is the number of the option (`1` = the bottom, `2` = the top), not `true` or `false`.
 - "Loses 3 life unless they sacrifice a nonland permanent or discard a card": `B choose for $card choice 0 = false;` declines (not `payment cancel`). `= true;` and then `choice 0 = $x;` discards, `= true;` and then
   `choice 0 = [$perm];` sacrifices. A player who has neither is not asked.

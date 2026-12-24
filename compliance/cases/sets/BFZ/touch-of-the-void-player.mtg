@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BFZ.touch-of-the-void-player";
+case = "Three damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Touch of the Void"];
+covers = ["120.3a", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6b530534-5c02-4874-9256-501102ef8a5f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

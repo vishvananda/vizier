@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.the-mindskinner-unblocked";
+case = "With no block the Mindskinner's damage mills";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "The Mindskinner"];
+covers = ["509.1b", "615.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "2e3ec514-fc9e-4964-a493-2a6cc9e63630" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m9; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

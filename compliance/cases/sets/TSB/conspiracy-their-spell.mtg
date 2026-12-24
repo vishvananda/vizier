@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TSB.conspiracy-their-spell";
+case = "A creature spell of the opponent keeps only its own type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Conspiracy"];
+covers = ["613.1d", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "775d284d-0884-4ae3-a1b5-2b2a50a895b4" as $card { owner = A; zone = hand; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $field { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Goblin;
+  A pass priority;
+  B cast $viper hold;
+}

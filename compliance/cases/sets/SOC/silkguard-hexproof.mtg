@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.silkguard-hexproof";
+case = "A creature with a counter from Silkguard has hexproof against the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Silkguard"];
+covers = ["702.11b", "700.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "6dbeeb49-55c6-4ceb-94dd-3e4110dff8c0" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 1; target_group 1 = [$one]; };
+  A pass priority;
+  B cast $shock targeting $one;
+}

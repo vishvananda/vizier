@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DIS.infernal-tutor-hellbent";
+case = "With no cards in hand Infernal Tutor searches for any card, puts it into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Infernal Tutor"];
+covers = ["608.2c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "68a203a3-2283-4e29-b177-b3be43f76899" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wanted; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $filler; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $wanted;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.APC.jilt-ok";
+case = "Kicked Jilt returns a creature and damages another one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Jilt"];
+covers = ["702.33a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "382bc554-d170-4c19-82dd-829f254e855e" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39ee576a-0803-4063-9c84-f2b537e4d44c" as $tome { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $pl { owner = A; zone = hand; }
+}
+
+actions {
+  A play $pl;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$giant]; target_group 2 = [$crab]; };
+}

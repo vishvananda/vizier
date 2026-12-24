@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RAV.rally-the-righteous";
+case = "Radiance untaps and pumps the target and each creature sharing green or white, and no other permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Rally the Righteous"];
+covers = ["601.2c", "608.2h", "613.4c", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5d4d064e-c4f4-4eca-955c-4539e66d230b" as $card { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $tgt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $grey { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $tgt;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C17.fist-of-suns-no-green";
+case = "Four colors and one colorless mana do not pay the alternative cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Fist of Suns"];
+covers = ["118.9", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6fd5e591-fae8-4128-a4d3-a848c8a8ffda" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf choosing { mode_group 1 = [mode 701600]; };
+}

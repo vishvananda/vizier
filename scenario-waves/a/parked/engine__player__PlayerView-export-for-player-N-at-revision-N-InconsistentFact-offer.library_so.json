@@ -1,0 +1,40 @@
+{
+ "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-InconsistentFact-offer.library_so",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-InconsistentFact-offer.library_so",
+   "kind": "engine",
+   "card": "6dcc62f8-2fd9-473b-9e6a-2dd7e610f855",
+   "name": "Field of Dreams",
+   "case": "set.LEG.field-of-dreams",
+   "task": "A708",
+   "kit": "K15",
+   "catalog_hash": "655adc18d092222bc096353f75187ae73aabd9063be2f7550c3a03d7f25e7db4",
+   "boundary": "player",
+   "rule": "401.5",
+   "note": "Field of Dreams must resolve and stay on the battlefield with the top cards only revealed (401.5, 701.20a). The native boundary passes, but the player view fails with InconsistentFact(offer.library_source) as soon as it is on the battlefield, also with empty libraries. Also, no script fact can state that a card is revealed.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: InconsistentFact(\"offer.library_source\"); native stage: None; context: None",
+   "check_sha": "b143535b1e383a2b",
+   "mtg_sha": "f61b3ce9366b3b39",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-InconsistentFact-offer.library_so",
+   "kind": "engine",
+   "card": "2ac4aca3-d5d6-4027-9f09-8b5f20e2438b",
+   "name": "Wizened Snitches",
+   "case": "set.RAV.wizened-snitches-unblocked",
+   "task": "A712",
+   "kit": "K15",
+   "catalog_hash": "ede0fc89d2825dfad6740739d5f827b086be6e9deecb1b33a73f2c59941f2f14",
+   "boundary": "player",
+   "rule": "401.5",
+   "note": "With Wizened Snitches on the battlefield and cards in both libraries, the top card of each library is only revealed and the game must go on. The native boundary passes; the player-view boundary stops at revision 0 with ENGINE FAULT PlayerView export for player 1: InconsistentFact(offer.library_source). Also the revealed card itself is not observable by a script fact.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 0: InconsistentFact(\"offer.library_source\"); native stage: None; context: None",
+   "check_sha": "3022fb65b08db1c5",
+   "mtg_sha": "a15e1d24518a314f",
+   "state": "open"
+  }
+ ]
+}

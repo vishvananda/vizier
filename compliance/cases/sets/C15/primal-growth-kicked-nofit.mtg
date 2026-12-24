@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C15.primal-growth-kicked-nofit";
+case = "Primal Growth finds neither a nonbasic land nor a creature card and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Primal Growth"];
+covers = ["701.23b", "701.24a", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3cbdf37b-7fe3-4791-b33c-8591158b0ce5" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $sac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $dual;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $beast;
+  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $sac; };
+}

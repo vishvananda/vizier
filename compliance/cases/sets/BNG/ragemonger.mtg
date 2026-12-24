@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BNG.ragemonger";
+case = "Three Minotaur spells lose one black and one red symbol only and a Zombie spell costs its full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Ragemonger"];
+covers = ["601.2f", "118.7c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "0fcfc145-9371-40a8-9194-84e5fd700a8d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $felhide { owner = A; zone = hand; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $borderland { owner = A; zone = hand; }
+  card oracle "092847a7-a238-4acf-9dcd-be6f3e6a6b93" as $neheb { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $felhide;
+  A cast $borderland;
+  A cast $neheb;
+  A cast $zombie;
+}

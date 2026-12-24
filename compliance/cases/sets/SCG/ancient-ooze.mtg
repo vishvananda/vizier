@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SCG.ancient-ooze";
+case = "Ancient Ooze is 5/5, the total mana value of the Bears and the Zombies of its controller, without its own, an artifact's or an opposing creature's";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Ancient Ooze"];
+covers = ["604.3", "202.3", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2076b2a7-6e07-4b6d-ae17-c1cfd0961022" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $hero { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $held { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+}

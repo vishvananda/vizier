@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EOC.cloud-key-opponent-full";
+case = "The opponent casts the instant for its full cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Cloud Key"];
+covers = ["601.2f", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "2a838818-d590-4374-9a63-d9e6381a0f0d" as $card { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $x { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Instant;
+  A pass priority;
+  B cast $x;
+}

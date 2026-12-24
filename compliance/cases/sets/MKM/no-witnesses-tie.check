@@ -1,0 +1,8 @@
+legal;
+$a1.zone = A.graveyard;
+$b1.zone = B.graveyard;
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.subtypes = ["Clue"];
+$created_token_1.controller = A;
+$created_token_2.controller = B;
+battlefield.objects = [$created_token_1, $created_token_2];

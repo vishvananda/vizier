@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BRC.rootpath-purifier";
+case = "Lands of the controller and land cards of its library are basic so a nonbasic land is searched for and Canopy Vista enters untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Rootpath Purifier"];
+covers = ["205.4b", "604.3", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "442d06e6-8cf6-4980-b2bf-73cfb4d3a468" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a" as $expanse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a" as $theirexp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $vista { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $inhand { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $ingy { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $found; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $stays; }
+  zone B.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $blib; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear; }
+}
+
+actions {
+  A play $vista;
+  A activate $expanse ability printed 1;
+  A choose for $expanse choice 0 = $found;
+  A pass priority;
+  B activate $theirexp ability printed 1;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLB.memory-plunder";
+case = "The caster casts an instant and a sorcery from the graveyard of the opponent without paying their mana costs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Memory Plunder"];
+covers = ["608.2g", "118.9", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, black: 4 };
+  mana B = {  };
+  card oracle "36b67014-0507-4976-ad52-a2a36676197d" as $card { owner = A; zone = hand; }
+  card oracle "36b67014-0507-4976-ad52-a2a36676197d" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; }
+}
+
+actions {
+  A cast $card targeting $shock;
+  A choose for $card choice 0 = $shock;
+  A choose for $shock choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $div;
+  A choose for $second choice 0 = $div;
+  A pass priority;
+  B pass priority;
+}

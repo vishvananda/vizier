@@ -1,0 +1,16 @@
+legal;
+$card.zone = A.graveyard;
+$wurm.power = 1;
+$wurm.toughness = 1;
+$bear.power = 2;
+$bear.toughness = 2;
+$mine.power = 2;
+$mine.toughness = 2;
+$created_token_1.name = "Cursed";
+$created_token_1.card_types = ["Enchantment"];
+$created_token_1.subtypes = ["Aura", "Role"];
+$created_token_1.colors = [];
+$created_token_1.controller = A;
+$created_token_2.name = "Cursed";
+battlefield.objects = [$mine, $wurm, $bear, $created_token_1, $created_token_2];
+A.mana[0].amount = absent;

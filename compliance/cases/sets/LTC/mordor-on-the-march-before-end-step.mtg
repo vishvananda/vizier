@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTC.mordor-on-the-march-before-end-step";
+case = "Without an earlier spell Mordor on the March makes one hasty copy of one creature card, and it is still there before the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Mordor on the March"];
+covers = ["608.2c", "707.2", "702.10b", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "60fa9f5f-2360-4d5e-b291-1318803e3c9f" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0 { owner = A; zone = graveyard; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $troop { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1];
+  A attack [$created_token_1] at B;
+}

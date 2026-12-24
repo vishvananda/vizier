@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.EOE.nanoform-sentinel";
+case = "The Sentinel untaps another permanent when it first becomes tapped and not the second time in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Nanoform Sentinel"];
+covers = ["603.2", "603.3d", "603.2c", "701.26a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "07155470-c5ab-41ae-ade3-bdc06d357379" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t1 { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t2 { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $t1 targeting $card hold;
+  A pass priority; B pass priority;
+  A choose for $t1 choice 0 = tap;
+  A choose for $card choice 0 = $one;
+  A pass priority; B pass priority;
+  A cast $t2 targeting $card hold;
+  A pass priority; B pass priority;
+  A choose for $t2 choice 0 = untap;
+  A cast $t3 targeting $card hold;
+  A pass priority; B pass priority;
+  A choose for $t3 choice 0 = tap;
+}

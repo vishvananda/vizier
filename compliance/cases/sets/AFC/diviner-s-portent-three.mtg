@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AFC.diviner-s-portent-three";
+case = "With X three and a low roll the caster draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Diviner's Portent"];
+covers = ["706.2", "107.3a", "121.2"];
+seed = 2;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 3 };
+  mana B = {  };
+  card oracle "119585c7-ddfa-47ed-b2f8-488ebc156222" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

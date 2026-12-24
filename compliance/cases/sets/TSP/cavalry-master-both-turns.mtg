@@ -1,0 +1,52 @@
+compliance = 5;
+id = "set.TSP.cavalry-master-both-turns";
+case = "Its controller's flanking creature flanks twice, then on the next turn the opponent's flanking creature flanks only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Cavalry Master"];
+covers = ["702.25a", "702.25b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "7083dedd-b246-4fe0-b1ca-00c490ed9c6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0edf5bac-36a9-4f35-afd1-73f7e1aab51b" as $herder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "67419470-3418-466f-b3c1-4ded1d0ee34b" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54d65915-3833-4e4d-a066-37ae9507846f" as $v { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0edf5bac-36a9-4f35-afd1-73f7e1aab51b" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A attack [$herder] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$v -> $herder];
+  A choose for $herder choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$theirs] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$wall -> $theirs];
+  B pass priority;
+  A pass priority;
+}

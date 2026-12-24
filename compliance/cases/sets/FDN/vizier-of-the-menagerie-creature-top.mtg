@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FDN.vizier-of-the-menagerie-creature-top";
+case = "A creature card on top of the library can be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Vizier of the Menagerie"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "4f890d42-e4f1-4eed-aa6c-718865de8927" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $below; card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $top; }
+}
+
+actions {
+  A cast $top;
+}

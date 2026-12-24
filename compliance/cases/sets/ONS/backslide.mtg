@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONS.backslide";
+case = "A creature with a morph ability is turned face down and becomes a 2/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Backslide"];
+covers = ["708.2a", "702.37a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6d9746bc-0b72-4ac4-b48a-742b63b1c41b" as $card { owner = A; zone = hand; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $morph { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $morph;
+}

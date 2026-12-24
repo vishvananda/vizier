@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ROE.gravity-well-opponent";
+case = "A flying attacker of the opponent also loses flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Gravity Well"];
+covers = ["508.1m", "611.2a", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "33f757ad-c636-4f17-ba9e-40856f83efd0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c377c3e0-2b91-43c6-9f49-5dd6fbf94308" as $fly { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$fly] at A hold;
+  B pass priority; A pass priority;
+  A block [$blk -> $fly];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.INV.defiling-tears";
+case = "The creature turns black with one more power and one less toughness and regenerates through Murder with the gained ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Defiling Tears"];
+covers = ["613.1e", "613.4c", "701.19a", "602.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = { black: 3, colorless: 1 };
+  card oracle "0decd8ea-a3d6-436b-81e9-bdd836537a1c" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $tgt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $tgt;
+  A pass priority;
+  B activate $tgt ability printed 1;
+  A pass priority;
+  B cast $murder targeting $tgt;
+}

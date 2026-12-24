@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOB.belladonna-took-first";
+case = "A nontoken creature and a token of the opponent do not count, so your first token gains 1 life and nothing more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Belladonna Took"];
+covers = ["603.2", "603.6a", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { green: 1 };
+  card oracle "011da9c5-aa8a-4fa0-b1f2-62b9f3760476" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $theirs { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $memnite;
+  A pass priority;
+  B cast $theirs;
+  A cast $sprout;
+}

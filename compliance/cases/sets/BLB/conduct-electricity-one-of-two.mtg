@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.conduct-electricity-one-of-two";
+case = "Conduct Electricity names one of two creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Conduct Electricity"];
+covers = ["115.6", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "0369627e-3b83-4e5b-a8af-a99f944443b3" as $card { owner = A; zone = hand; }
+  card oracle "54e86bc8-ff48-49be-902c-4923d59901a7" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $sum { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sum;
+  A cast $card choosing { target_group 1 = [$g]; target_group 2 = [$created_token_1]; };
+}

@@ -1,0 +1,11 @@
+legal;
+$forest.zone = battlefield;
+$forest.tapped = false;
+$next.zone = A.hand;
+$deep.zone = A.library;
+$bear.zone = A.library;
+$shock.zone = A.library;
+$card.zone = exile;
+$card.counter["time"] = 3;
+A.mana[0].amount = absent;
+stack.objects = [];

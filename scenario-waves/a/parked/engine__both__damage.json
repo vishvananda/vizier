@@ -1,0 +1,40 @@
+{
+ "key": "engine/both/damage",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/damage",
+   "kind": "engine",
+   "card": "431c5b04-7387-4724-adfa-d1eb7874e79e",
+   "name": "Terrific Team-Up",
+   "case": "set.MSC.terrific-team-up",
+   "task": "A688",
+   "kit": "K15",
+   "catalog_hash": "eed09457ab5cfb000eb011117a8405f9d515a0239654059790f98f28a631285a",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "The spell first gives the targeted creatures +1/+0 and then they deal damage equal to their power (608.2c), so Bears 2/2 and Courser 3/3 deal 3+4=7. The engine deals damage from the power without the +1/+0: a diagnostic run with one Bears passed with 2 damage instead of 3, while the power after resolution is 3.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='wall', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=5); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='wall', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=5); ",
+   "check_sha": "554fcf7f2e1d67a8",
+   "mtg_sha": "5f0241b1c9021ba1",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/damage",
+   "kind": "engine",
+   "card": "431c5b04-7387-4724-adfa-d1eb7874e79e",
+   "name": "Terrific Team-Up",
+   "case": "set.MSC.terrific-team-up-one",
+   "task": "A688",
+   "kit": "K15",
+   "catalog_hash": "eed09457ab5cfb000eb011117a8405f9d515a0239654059790f98f28a631285a",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "One Bears 2/2 gets +1/+0 before it deals damage, so it deals 3 (608.2c). The engine deals 2.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='wall', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='wall', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "beeb421c7d449eb1",
+   "mtg_sha": "d15cb2b64d0887ee",
+   "state": "open"
+  }
+ ]
+}

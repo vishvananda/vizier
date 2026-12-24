@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSH.we-say-thee-nay-one-power";
+case = "Teamwork needs creatures with total power two or more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "We Say Thee Nay!"];
+covers = ["702.194a", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { colorless: 1 };
+  card oracle "1abe8246-d2f9-407b-8c16-83da0a6b7de3" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $rock hold;
+  B pass priority;
+  A cast $card hold choosing { choice 0 = true; sacrifice = $m1; target_group 1 = [$rock]; };
+}

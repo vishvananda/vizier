@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ALL.gorilla-berserkers-four";
+case = "Four blockers give it six and six from rampage and it tramples four damage over them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Gorilla Berserkers"];
+covers = ["702.23a", "702.19b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6373c66d-edfc-44cb-af2a-2273e0ba53e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$m1 -> $card, $m2 -> $card, $m3 -> $card, $m4 -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$m1: 1, $m2: 1, $m3: 1, $m4: 1, B: 4];
+}

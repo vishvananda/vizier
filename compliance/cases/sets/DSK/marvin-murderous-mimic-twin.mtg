@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSK.marvin-murderous-mimic-twin";
+case = "The ability of a creature with the same name is not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Marvin, Murderous Mimic"];
+covers = ["613.1f", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "22f0dbbb-9d8d-42bc-8903-fc0b65e00952" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7c9c3060-ca9d-4868-84c6-2a95b0fa8885" as $gallery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "22f0dbbb-9d8d-42bc-8903-fc0b65e00952" as $twin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $snow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d7ff0525-8617-4e0f-92db-660f67d706ca" as $rime { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rime targeting $twin;
+  A activate $card ability printed 2;
+}

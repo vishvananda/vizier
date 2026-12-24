@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BNG.ragemonger-mine";
+case = "The same spell under the control of the owner of Ragemonger is reduced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Ragemonger"];
+covers = ["109.5", "601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 2 };
+  card oracle "0fcfc145-9371-40a8-9194-84e5fd700a8d" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $felhide { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $felhide;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONS.aphetto-dredging-warriors";
+case = "Aphetto Dredging returns a Goblin Warrior and an Elf Warrior, which share the type Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Aphetto Dredging"];
+covers = ["205.3m", "601.2c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 3};
+  mana B = {};
+  card oracle "6cb8c627-6b2f-48a7-b2d9-8772defea560" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; zone = graveyard; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; zone = graveyard; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $hero { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$piker, $warrior]; };
+}

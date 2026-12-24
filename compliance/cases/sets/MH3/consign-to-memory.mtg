@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MH3.consign-to-memory";
+case = "Replicated once it counters a triggered ability and a colorless spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Consign to Memory"];
+covers = ["702.56a", "701.6a", "113.3c", "707.10c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "16c39265-72d9-4c86-a961-8dd38ff9adcd" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "0d7d8f4f-abf3-408b-a289-1dd6a3ebdbf6" as $rager { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $colorless { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $colored { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $colorless hold;
+  B pass priority;
+  A cast $shock targeting $rager hold;
+  A pass priority;
+  B pass priority;
+  B choose for $rager choice 0 = A;
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$created_ability_1]; choice 0 = 1; };
+  A choose for $card choice 0 = $colorless;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

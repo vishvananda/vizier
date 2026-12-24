@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.altered-ego-own";
+case = "One Altered Ego copies the Bears of A with three counters; a second one declines and dies as a 0/0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Altered Ego"];
+covers = ["707.2", "614.1c", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 2, colorless: 8 };
+  mana B = {  };
+  card oracle "7c35f3fd-c64e-4944-a4d5-37ce916d23c3" as $card { owner = A; zone = hand; }
+  card oracle "7c35f3fd-c64e-4944-a4d5-37ce916d23c3" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = $bears;
+  A cast $second choosing { variable x = 1; };
+  A cancel decision;
+}

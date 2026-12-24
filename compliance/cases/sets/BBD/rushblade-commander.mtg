@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BBD.rushblade-commander";
+case = "The Commander and a Goblin Warrior that both came this turn attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Rushblade Commander"];
+covers = ["702.10b", "302.6", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "14613521-a939-426e-9bd5-183186b51583" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $w { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $w;
+  A attack [$card, $w] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M14.cyclops-tyrant-big";
+case = "The Tyrant can block a creature with power three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Cyclops Tyrant"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "40ac0cb0-bdf7-447d-9875-0eb3cc5d0adc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54d65915-3833-4e4d-a066-37ae9507846f" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$three] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $three];
+}

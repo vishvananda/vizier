@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.chandra-s-pyrohelix-pair";
+case = "Two targets take 1 damage each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Chandra's Pyrohelix"];
+covers = ["601.2c", "601.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "69a37af8-6bcd-42b3-b788-0a357e742cc0" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$x, $y]; divisions 1 = [1, 1]; };
+}

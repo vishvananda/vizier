@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.goryo-s-vengeance";
+case = "The legendary creature returns, attacks at once with haste and is still there before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Goryo's Vengeance"];
+covers = ["608.2c", "702.10b", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3ea3c681-f0ad-45a2-bc25-2813efd8d560" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $legend;
+  A attack [$legend] at B;
+}

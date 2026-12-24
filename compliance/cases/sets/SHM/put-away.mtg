@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SHM.put-away";
+case = "Put Away counters a spell and shuffles the targeted card from the graveyard of its caster into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Put Away"];
+covers = ["701.6a", "701.24a", "115.1", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { green: 1, colorless: 1 };
+
+  card oracle "1bc9a89c-7831-4c08-8934-896286d63e7c" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine2 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $lib; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bears hold;
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$bears]; target_group 2 = [$mine]; };
+  A choose for $card choice 0 = true;
+}

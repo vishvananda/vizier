@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.APC.orim-s-thunder";
+case = "Kicked Orim's Thunder destroys an enchantment and an artifact and deals damage equal to each mana value, the unkicked one only destroys";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Orim's Thunder"];
+covers = ["702.33a", "202.3", "120.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "380429d5-82db-449c-b9b9-3e82ab987972" as $o1 { owner = A; zone = hand; }
+  card oracle "380429d5-82db-449c-b9b9-3e82ab987972" as $o2 { owner = A; zone = hand; }
+  card oracle "380429d5-82db-449c-b9b9-3e82ab987972" as $o3 { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39ee576a-0803-4063-9c84-f2b537e4d44c" as $tome { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $o1 choosing { mode_group 1 = [mode 2]; target_group 1 = [$anthem]; target_group 2 = [$c1]; };
+  A cast $o2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$tome]; target_group 2 = [$c2]; };
+  A cast $o3 choosing { mode_group 1 = [mode 1]; target_group 1 = [$bauble]; };
+}

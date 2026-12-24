@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.anchor-to-reality";
+case = "Anchor to Reality sacrifices a creature, puts an Equipment of lower mana value onto the battlefield, shuffles and scries two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Anchor to Reality"];
+covers = ["601.2h", "701.23a", "701.22a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {  };
+  card oracle "6783f559-33d7-4b13-9a91-02b821e97163" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $cost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $cost; };
+  A choose for $card choice 0 = $axe;
+  A choose for $card choice 0 = ordered [];
+  A choose for $card choice 0 = $t1;
+}

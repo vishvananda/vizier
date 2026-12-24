@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.M13.mindclaw-shaman-decline";
+case = "The Shaman controller may cast nothing and the revealed cards stay in the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Mindclaw Shaman"];
+covers = ["608.2d", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "018985f5-6a67-4f2f-855c-efa7254ad3f8" as $card { owner = A; zone = hand; }
+  card oracle "018985f5-6a67-4f2f-855c-efa7254ad3f8" as $second { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a0 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h1 { owner = B; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $h2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+  A cast $second;
+  A choose for $second choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = $h1;
+  A choose for $h1 choice 0 = B;
+  A pass priority; B pass priority;
+}

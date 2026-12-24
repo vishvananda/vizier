@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.GS1.rhythmic-water-vortex";
+case = "Rhythmic Water Vortex returns two creatures to their owners and finds Mu Yanling in the library, which is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GS1", "Rhythmic Water Vortex"];
+covers = ["400.3", "608.2c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 3};
+  mana B = {};
+  card oracle "373c6cd0-0bf7-4dab-bc18-7ecf5f015e10" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "34e1477a-c0fb-4364-bb93-04a85c0c2517" as $mu;
+    card oracle "5f39accf-62fd-407a-a147-781210569d33" as $wind;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$wurm, $bear]; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $mu;
+}

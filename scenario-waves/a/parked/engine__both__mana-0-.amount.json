@@ -1,0 +1,40 @@
+{
+ "key": "engine/both/mana-0-.amount",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/mana-0-.amount",
+   "kind": "engine",
+   "card": "52befc89-e895-4dd5-95e4-8f6d03e627aa",
+   "name": "Tundra Fumarole",
+   "case": "set.KHM.tundra-fumarole-next-turn",
+   "task": "A697",
+   "kit": "K15",
+   "catalog_hash": "dd4f6d12e17121194f48881ec7e754c3fe5f25a1355bef43d38a2c4fd465c663",
+   "boundary": "both",
+   "rule": "514.2",
+   "note": "Until end of turn, you don't lose this mana: in the upkeep of the next turn the mana is still in the pool. The effect ends in the cleanup step, and the pool empties when this step ends (500.5). The same fault as Rousing Refrain.",
+   "observed": "native: FactReference(family=<FactFamily.MANA: 'mana'>, kind=<FactKind.MANA_AMOUNT: 'MANA_FACT_KIND_AMOUNT'>, subject=('A', 0), key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=1); \nplayer-view: FactReference(family=<FactFamily.MANA: 'mana'>, kind=<FactKind.MANA_AMOUNT: 'MANA_FACT_KIND_AMOUNT'>, subject=('A', 0), key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=1); ",
+   "check_sha": "0e4237afcb1cdd26",
+   "mtg_sha": "825fbb2ba7adb9d2",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/mana-0-.amount",
+   "kind": "engine",
+   "card": "515c522f-51d5-4f6d-b9b1-ea3c7f6a378e",
+   "name": "Rousing Refrain",
+   "case": "set.SOC.rousing-refrain-gone",
+   "task": "A706",
+   "kit": "K15",
+   "catalog_hash": "e2abc61bfeb911b47207fc66e7fd4a1889ad94542cabe5f24f3b710cfbc1ace3",
+   "boundary": "both",
+   "rule": "500.5",
+   "note": "Until end of turn you do not lose the mana. By 514.2 the effect ends in the cleanup step, and by 500.5 the pool then empties, so in the upkeep of B the pool is empty. The engine still shows mana in A's pool.",
+   "observed": "native: FactReference(family=<FactFamily.MANA: 'mana'>, kind=<FactKind.MANA_AMOUNT: 'MANA_FACT_KIND_AMOUNT'>, subject=('A', 0), key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=4); \nplayer-view: FactReference(family=<FactFamily.MANA: 'mana'>, kind=<FactKind.MANA_AMOUNT: 'MANA_FACT_KIND_AMOUNT'>, subject=('A', 0), key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=4); ",
+   "check_sha": "ebe9cddd47cea387",
+   "mtg_sha": "31ce8afff90dd02c",
+   "state": "open"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SNC.rocco-cabaretti-caterer-returned-first";
+case = "A Rocco returned without being cast does not search, and one cast later with X two does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Rocco, Cabaretti Caterer"];
+covers = ["603.4", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, red: 1, green: 1, white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "41c765a4-a9c9-4169-a9f1-74ededeb793c" as $old { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $z { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "41c765a4-a9c9-4169-a9f1-74ededeb793c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $z targeting $old;
+  A cast $m targeting $old;
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $bear;
+}

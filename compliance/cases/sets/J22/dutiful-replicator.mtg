@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.J22.dutiful-replicator";
+case = "Paying one copies a Soldier token, and a second Replicator whose controller declines makes no copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Dutiful Replicator"];
+covers = ["603.12", "603.6a", "707.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 9 };
+  mana B = {};
+  
+  card oracle "46670c03-d7eb-489f-ba1a-c7f805c486d2" as $card { owner = A; zone = hand; }
+  card oracle "46670c03-d7eb-489f-ba1a-c7f805c486d2" as $second { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A cast $card;
+  A payment auto;
+  A choose for $card choice 0 = $created_token_1;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A payment cancel;
+}

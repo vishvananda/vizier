@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DIS.pain-magnification-four";
+case = "Four damage by one source is also enough";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Pain Magnification"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "659c749d-2852-4cce-9eba-7ea962f7af6d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aland { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h_land { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h_inst { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h_bear { owner = B; zone = hand; }
+  card oracle "c65e804b-9222-4fa8-88d1-df06a3279f22" as $lash { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lash targeting B;
+  B choose for $card choice 0 = $h_bear;
+}

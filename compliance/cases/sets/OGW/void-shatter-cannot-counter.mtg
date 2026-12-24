@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OGW.void-shatter-cannot-counter";
+case = "One Void Shatter exiles a countered spell and a second one leaves a spell that cannot be countered to resolve into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Void Shatter"];
+covers = ["101.2", "701.6a", "608.2c", "608.2n"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4, colorless: 2 };
+  mana B = { blue: 1, red: 2, colorless: 6 };
+  card oracle "3d9f854e-1ee5-4aa1-a33b-d3ae08f15dd0" as $card { owner = A; zone = hand; }
+  card oracle "3d9f854e-1ee5-4aa1-a33b-d3ae08f15dd0" as $second { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $weak { owner = B; zone = hand; }
+  card oracle "5fcc057e-e6c2-4e37-a786-9a5ef94926e1" as $spell { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  B cast $weak hold;
+  B pass priority;
+  A cast $card targeting $weak;
+  B cast $spell targeting A hold;
+  B pass priority;
+  A cast $second targeting $spell;
+  B pass priority; A pass priority;
+}

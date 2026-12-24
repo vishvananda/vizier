@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSP.sengir-nosferatu";
+case = "The Bat token sacrifices itself and returns an exiled card named Sengir Nosferatu under its owner, here the opponent, and no other exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Sengir Nosferatu"];
+covers = ["602.2b", "111.3", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0 { owner = A; zone = exile; }
+  card oracle "2efdfcae-c3ad-4c6b-8a60-45a203bd14c6" as $b_nos { owner = B; zone = exile; }
+  card oracle "2efdfcae-c3ad-4c6b-8a60-45a203bd14c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $created_token_1 ability printed 1;
+  A choose for $created_ability_1 choice 0 = 1;
+}

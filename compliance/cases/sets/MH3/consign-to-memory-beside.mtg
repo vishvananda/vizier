@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH3.consign-to-memory-beside";
+case = "Beside an activated ability the colorless spell is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Consign to Memory"];
+covers = ["601.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "16c39265-72d9-4c86-a961-8dd38ff9adcd" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $colorless { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $colorless hold;
+  B activate $tim ability printed 1 hold targeting A;
+  B pass priority;
+  A cast $card targeting $colorless;
+}

@@ -1,0 +1,14 @@
+legal;
+turn.active_player = B;
+A.life = 17;
+$card.zone = A.graveyard;
+$created_token_1.subtypes = ["Elemental"];
+$created_token_1.colors = [green, white];
+$created_token_1.controller = A;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_2.power = 3;
+$created_token_2.toughness = 3;
+$created_token_3.zone = absent;
+stack.objects = [];
+$spray.zone = B.graveyard;

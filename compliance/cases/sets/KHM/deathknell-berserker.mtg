@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KHM.deathknell-berserker";
+case = "Only the Berserker whose power was three when it died leaves a black Zombie Berserker token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Deathknell Berserker"];
+covers = ["603.4", "603.10a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 2 };
+  mana B = {};
+  card oracle "4658ae19-d203-4c12-b56e-42cd8f0db91d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "4658ae19-d203-4c12-b56e-42cd8f0db91d" as $weak { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k1 targeting $weak;
+  A cast $k2 targeting $card;
+}

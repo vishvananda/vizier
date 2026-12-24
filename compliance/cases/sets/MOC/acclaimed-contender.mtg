@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOC.acclaimed-contender";
+case = "The second Contender finds a Knight among exactly five cards, the first one without another Knight finds nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Acclaimed Contender"];
+covers = ["603.4", "603.6a", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4, blue: 1 };
+  mana B = {};
+  card oracle "35df179a-c0e6-4ac1-a861-e6e9b4d1614d" as $first { owner = A; zone = hand; }
+  card oracle "35df179a-c0e6-4ac1-a861-e6e9b4d1614d" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $a0; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $k; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; }
+}
+
+actions {
+  A cast $first;
+  A cast $card;
+  A choose for $card choice 0 = $k;
+  A cast $reach;
+}

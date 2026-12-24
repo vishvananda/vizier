@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.vision-spectral-synthezoid-robot";
+case = "A Robot creature spell is cast free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Vision, Spectral Synthezoid"];
+covers = ["601.3b", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1a44261a-2b6a-45dc-91a4-b2eb219ba6fb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $x choosing { mode_group 1 = [mode 701600]; };
+}

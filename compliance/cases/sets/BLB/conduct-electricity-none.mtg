@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BLB.conduct-electricity-none";
+case = "Conduct Electricity can be cast without the second target and the token takes no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Conduct Electricity"];
+covers = ["115.6", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 7 };
+  mana B = {};
+  card oracle "0369627e-3b83-4e5b-a8af-a99f944443b3" as $card { owner = A; zone = hand; }
+  card oracle "54e86bc8-ff48-49be-902c-4923d59901a7" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84122d1e-7657-42fa-8724-c4a3a19729a6" as $carp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $sum { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sum;
+  A cast $card choosing { target_group 1 = [$g]; target_group 2 = []; };
+}

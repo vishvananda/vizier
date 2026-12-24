@@ -1,0 +1,14 @@
+legal;
+$mine.zone = battlefield;
+$mine.controller = A;
+$mine.counter["+1/+1"] = 1;
+$mine.power = 3;
+$mine.toughness = 3;
+$mine.damage = 0;
+$mine.subtypes = ["Angel", "Bear"];
+$borrowed.zone = battlefield;
+$borrowed.controller = B;
+$borrowed.counter["+1/+1"] = 1;
+$theirs.zone = B.graveyard;
+battlefield.objects = [$card, $mine, $borrowed];
+stack.objects = [];

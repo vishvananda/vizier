@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WAR.jace-s-ruse-none";
+case = "Jace's Ruse finds no other Jace in the library or the graveyard and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Jace's Ruse"];
+covers = ["201.2", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 3};
+  mana B = {};
+  card oracle "59cbed39-a07e-491e-a95a-adafe19eb652" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $gbel { owner = A; zone = graveyard; }
+  card oracle "4126bab7-6a2a-43b2-ba65-77299f9bb8cf" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $beleren;
+    card oracle "fe0fcb4e-92fd-4e64-99d1-043092ea21e3" as $mage;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+}

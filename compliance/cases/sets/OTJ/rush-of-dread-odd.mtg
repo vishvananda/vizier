@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OTJ.rush-of-dread-odd";
+case = "Thirteen life rounds up to a loss of seven";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Rush of Dread"];
+covers = ["107.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {  };
+  player B { life = 13; }
+  card oracle "0dfe6ec6-a0df-41c8-90dd-1ddf0417700a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3]; target_group 1 = [B]; };
+}

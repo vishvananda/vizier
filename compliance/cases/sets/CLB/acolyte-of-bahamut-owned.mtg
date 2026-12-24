@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLB.acolyte-of-bahamut-owned";
+case = "A commander that A owns and B controls has the ability, so the Dragon spell of B costs two less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Acolyte of Bahamut"];
+covers = ["109.5", "903.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 4 };
+  card oracle "38477748-bc57-449c-afe1-c5f34caf8eff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa86bce1-9cde-44d8-9455-24502221f31d" as $cmd { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $first { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $first;
+}

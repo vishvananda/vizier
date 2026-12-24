@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.leonin-of-the-lost-pride";
+case = "The dying Leonin exiles the targeted noncreature card from the graveyard of the opponent and no other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Leonin of the Lost Pride"];
+covers = ["603.6c", "603.3d", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "3c692dd9-3986-46de-ac10-cc917b7c41b7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $kill targeting $card;
+  A choose for $card choice 0 = $theirs;
+  A pass priority; B pass priority;
+}

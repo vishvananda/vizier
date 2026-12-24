@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.BLB.harvestrite-host";
+case = "Three Rabbits of the controller enter and give plus three power with one draw; a Bears-like non-Rabbit and a Rabbit of the opponent give nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Harvestrite Host"];
+covers = ["603.2", "611.2a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 3 };
+  mana B = {};
+  card oracle "56208bdc-2eed-4ccc-8c34-c0eba9db0aa9" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f5b7f4c-a3d2-4472-80f5-8504562fc7fd" as $duo { owner = A; zone = hand; }
+  card oracle "33fcb05b-246d-4b82-8b0f-44d5f891b612" as $elder { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $mem;
+  A cast $duo;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $elder;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

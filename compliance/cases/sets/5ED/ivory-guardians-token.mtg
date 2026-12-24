@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.5ED.ivory-guardians-token";
+case = "Protection from red prevents the damage of a red spell, and red tokens of the opponent and a red permanent of its own controller give no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5ED", "Ivory Guardians"];
+covers = ["702.16e", "604.2", "111.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 3, colorless: 6 };
+  card oracle "78171447-1bc8-4588-b427-5b82701324c5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+  card oracle "01f06642-015f-40b4-a940-af576ad9e82c" as $gathering { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $fault choosing { variable x = 4; };
+  B cast $gathering;
+}

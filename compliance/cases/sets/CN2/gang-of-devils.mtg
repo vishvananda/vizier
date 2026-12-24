@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CN2.gang-of-devils";
+case = "The dying Gang divides its three damage as two to a creature and one to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Gang of Devils"];
+covers = ["601.2d", "603.3d", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "62110234-690b-4498-8076-26ba910f9f92" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $arach { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $kill targeting $card;
+  A choose for $card choice 0 = division [$arach: 2, B: 1];
+  A pass priority; B pass priority;
+}

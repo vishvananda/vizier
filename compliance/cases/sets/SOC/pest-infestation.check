@@ -1,0 +1,13 @@
+legal;
+$stone.zone = B.graveyard;
+$anthem.zone = B.graveyard;
+$bear.zone = battlefield;
+battlefield.objects = [$bear, $mt, $created_token_1, $created_token_2, $created_token_3];
+A.life = 21;
+B.life = 20;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black, green];
+$created_token_1.subtypes = ["Pest"];
+$created_token_1.controller = A;
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMP.precognition-self";
+case = "The controller of Precognition is not a legal target because it says target opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Precognition"];
+covers = ["102.2", "603.3d", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "6d1a9d06-028f-487a-b490-27100c128ea3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = A;
+}

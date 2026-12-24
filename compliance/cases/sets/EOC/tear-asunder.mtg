@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EOC.tear-asunder";
+case = "Unkicked Tear Asunder exiles an artifact and an enchantment, the kicked one exiles a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Tear Asunder"];
+covers = ["702.33a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "610af0f7-b5e3-43fb-9d02-7c59bd99034c" as $x1 { owner = A; zone = hand; }
+  card oracle "610af0f7-b5e3-43fb-9d02-7c59bd99034c" as $x2 { owner = A; zone = hand; }
+  card oracle "610af0f7-b5e3-43fb-9d02-7c59bd99034c" as $x3 { owner = A; zone = hand; }
+  card oracle "39ee576a-0803-4063-9c84-f2b537e4d44c" as $tome { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $x1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$tome]; };
+  A cast $x2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$anthem]; };
+  A cast $x3 choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+}

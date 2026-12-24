@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.ram-through-two";
+case = "A trampling source with power two sends one excess damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Ram Through"];
+covers = ["120.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4b1befff-48fa-47a3-832e-bdaf43495c02" as $card { owner = A; zone = hand; }
+  card oracle "6ea0d274-564b-4785-801d-b3272a7b6bfa" as $src { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$src]; target_group 2 = [$victim]; };
+}

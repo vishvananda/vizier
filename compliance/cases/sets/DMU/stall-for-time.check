@@ -1,0 +1,17 @@
+legal;
+$b1.tapped = true;
+$b2.tapped = true;
+$b3.tapped = true;
+$mine.tapped = true;
+$idle.tapped = false;
+$b1.counter["stun"] = 1;
+$b2.counter["stun"] = 1;
+$b3.counter["stun"] = absent;
+$mine.counter["stun"] = absent;
+$top.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.library;
+A.cards_drawn = 2;
+$s1.zone = A.graveyard;
+$s2.zone = A.graveyard;
+A.mana[0].amount = absent;

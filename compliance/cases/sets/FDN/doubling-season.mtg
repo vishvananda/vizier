@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FDN.doubling-season";
+case = "Doubling Season doubles the tokens and the counters of its controller but not those of the opponent, and not a loyalty cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Doubling Season"];
+covers = ["614.1a", "111.2", "122.1", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { green: 1 };
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $chandra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $summon { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $chandra ability printed 1;
+  A cast $alarm;
+  A activate $t1 ability printed 1 targeting $mine;
+  A activate $t2 ability printed 1 targeting $theirs;
+  A pass priority;
+  B cast $summon;
+}

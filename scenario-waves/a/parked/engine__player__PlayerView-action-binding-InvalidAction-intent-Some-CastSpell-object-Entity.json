@@ -1,6 +1,6 @@
 {
  "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-CastSpell-object-Entity",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-CastSpell-object-Entity",
@@ -22,6 +22,23 @@
   {
    "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-CastSpell-object-Entity",
    "kind": "engine",
+   "card": "2da8e9d6-e8a8-46a5-a478-3e81098d2a08",
+   "name": "Sickening Shoal",
+   "case": "set.BOK.sickening-shoal",
+   "task": "A675",
+   "kit": "K15",
+   "catalog_hash": "d312d9d9a9d0e916b2a28deae62488f7ee5d858d45496408db7990baa943c219",
+   "boundary": "player",
+   "rule": "118.9",
+   "note": "The player view offers the alternative cost with X only if the printed mana cost could be paid too: with two untapped lands that make the colored mana the same cast passes, without them it is refused (InvalidAction, CastSpell). The native side passes in both states. 118.9: the alternative cost replaces the mana cost.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 0, generation: 1 } })",
+   "check_sha": "d557a6a7e551bbe7",
+   "mtg_sha": "8103fa26289f981b",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-CastSpell-object-Entity",
+   "kind": "engine",
    "card": "2aa0e0e5-cb6d-4518-8eff-d29f935486e0",
    "name": "Nourishing Shoal",
    "case": "set.BOK.nourishing-shoal",
@@ -34,6 +51,40 @@
    "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 1, generation: 1 } })",
    "check_sha": "bf92917f19e145d8",
    "mtg_sha": "14e0a190d23c451b",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-CastSpell-object-Entity",
+   "kind": "engine",
+   "card": "2aa0e0e5-cb6d-4518-8eff-d29f935486e0",
+   "name": "Nourishing Shoal",
+   "case": "set.BOK.nourishing-shoal",
+   "task": "A680",
+   "kit": "K15",
+   "catalog_hash": "d893f0b13300c7e5ca740d6683551affa875c5ef4ee37b876a5f0dec329deebf",
+   "boundary": "player",
+   "rule": "118.9",
+   "note": "The player view offers the alternative cost with X only if the printed mana cost could be paid too: with two untapped lands that make the colored mana the same cast passes, without them it is refused (InvalidAction, CastSpell). The native side passes in both states. 118.9: the alternative cost replaces the mana cost.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 1, generation: 1 } })",
+   "check_sha": "bf92917f19e145d8",
+   "mtg_sha": "14e0a190d23c451b",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-CastSpell-object-Entity",
+   "kind": "engine",
+   "card": "2912d93d-ed51-41ef-b64f-3cb6581c09e5",
+   "name": "Disrupting Shoal",
+   "case": "set.BOK.disrupting-shoal-no-lands",
+   "task": "A689",
+   "kit": "K15",
+   "catalog_hash": "bb548de6380a124c5ee963f605adaa421fb28001730f64dbaab2568b96d963b7",
+   "boundary": "player",
+   "rule": "118.9",
+   "note": "The player view offers the alternative cost with X only if the printed mana cost could be paid too: with two untapped lands that make the colored mana the same cast passes, without them it is refused (InvalidAction, CastSpell). The native side passes in both states. 118.9: the alternative cost replaces the mana cost.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 3, generation: 1 } })",
+   "check_sha": "16e87ea802c488e7",
+   "mtg_sha": "175b0cf7bfbe9ce2",
    "state": "open"
   }
  ]

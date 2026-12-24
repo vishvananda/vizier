@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.acolyte-of-bahamut-nocommander";
+case = "A legendary creature that is not a commander gets no discount although a planeswalker commander is on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Acolyte of Bahamut"];
+covers = ["903.3", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "38477748-bc57-449c-afe1-c5f34caf8eff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56773795-bd8b-4ac4-8f2c-a9d6275989bb" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; counters = {"loyalty": 5}; }
+  card oracle "aa86bce1-9cde-44d8-9455-24502221f31d" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $first { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+}

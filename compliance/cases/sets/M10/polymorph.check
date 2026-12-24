@@ -1,0 +1,13 @@
+legal;
+$skel.zone = B.graveyard;
+$found.zone = battlefield;
+$found.controller = B;
+$jar.zone = B.library;
+$top.zone = B.library;
+$deep.zone = B.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+$own.zone = A.library;
+$sw.tapped = true;
+$card.zone = A.graveyard;
+stack.objects = [];

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.POR.forked-lightning-one";
+case = "Forked Lightning deals all four damage to a single target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Forked Lightning"];
+covers = ["601.2c", "601.2d", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "66107cfd-4bdb-4266-a650-940743555ea4" as $card { owner = A; zone = hand; }
+  card oracle "54e86bc8-ff48-49be-902c-4923d59901a7" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$g]; divisions 1 = [4]; };
+}

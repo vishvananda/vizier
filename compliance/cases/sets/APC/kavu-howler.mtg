@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.APC.kavu-howler";
+case = "Both Kavu among exactly four revealed cards go to hand and the rest go to the bottom in the chosen order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Kavu Howler"];
+covers = ["603.6a", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "635c0a7d-d832-4c10-a5f0-9cde19152cbb" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "d126bb08-be60-4046-91f1-65672ef42c63" as $fifth; card oracle "91320afd-1d42-4cb5-ae40-4eed2fa91dfe" as $k2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; card oracle "d126bb08-be60-4046-91f1-65672ef42c63" as $k1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$x, $y];
+}

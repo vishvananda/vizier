@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.KHM.vorinclex-monstrous-raider";
+case = "Vorinclex doubles the energy and the counter that A puts, and attacks at once with trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Vorinclex, Monstrous Raider"];
+covers = ["702.19b", "702.10b", "614.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "5a3fdf5a-bff8-4896-b288-3f43f9a72d9b" as $card { owner = A; zone = hand; }
+  card oracle "7db864fe-e0b7-4b32-8706-2ad01f93f7ca" as $renegade { owner = A; zone = hand; }
+  card oracle "dd6d15c0-c294-42c9-a6cf-57b0b5d40823" as $drone { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $renegade;
+  A cast $drone;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A assign combat_damage from $card = [$bear: 2, B: 4];
+}

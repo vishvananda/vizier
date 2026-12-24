@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DTK.foul-renewal-theirs";
+case = "A card in the graveyard of the opponent cannot be the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Foul Renewal"];
+covers = ["115.1a", "601.2c", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "6beaf310-c623-4ab6-a0d3-f4c8221f255b" as $card { owner = A; zone = hand; }
+  card oracle "6beaf310-c623-4ab6-a0d3-f4c8221f255b" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = graveyard; }
+  card oracle "9ae33bde-ccc9-40e2-9957-05cd9725f8cf" as $spear { owner = A; zone = graveyard; }
+  card oracle "54e86bc8-ff48-49be-902c-4923d59901a7" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$theirs]; target_group 2 = [$wall]; };
+}

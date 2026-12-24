@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.branching-evolution";
+case = "Counters of a spell and of entering are doubled on own creatures only and minus counters are not doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Branching Evolution"];
+covers = ["614.1a", "614.12", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, blue: 1, colorless: 7 };
+  mana B = {};
+  card oracle "28fe909b-06e0-424c-9f75-c824a25f5865" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d7fcf43a-191f-4f44-aade-0cf89079a0c5" as $worker { owner = A; zone = hand; }
+  card oracle "3f03d0e6-c7c0-484c-bb65-b8cbf0bd802b" as $bonder { owner = A; zone = hand; }
+  card oracle "0f786c99-d245-4b11-bcce-6e13fb1255cc" as $conf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $worker;
+  A cast $bonder;
+  A cast $conf choosing { mode_group 1 = [mode 1, mode 1, mode 1]; target_group 1 = [$mine]; target_group 2 = [$theirs]; target_group 3 = [$worker]; };
+}

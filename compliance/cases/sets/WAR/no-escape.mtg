@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.WAR.no-escape";
+case = "No Escape exiles a creature spell and then a planeswalker spell, and scries one card each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "No Escape"];
+covers = ["701.6a", "608.2c", "701.22a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { colorless: 2, green: 1, blue: 2 };
+  card oracle "7c6e0198-edd8-42b8-ba1b-549e1713d188" as $card { owner = A; zone = hand; }
+  card oracle "7c6e0198-edd8-42b8-ba1b-549e1713d188" as $second_copy { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $card hold targeting $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [$top];
+  B cast $jace hold;
+  B pass priority;
+  A cast $second_copy hold targeting $jace;
+  A pass priority;
+  B pass priority;
+  A choose for $second_copy choice 0 = ordered [];
+}

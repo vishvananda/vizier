@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$b_one.zone = battlefield;
+$b_one.controller = B;
+$b_one.tapped = true;
+$b_two.zone = battlefield;
+$b_two.tapped = true;
+$b_three.zone = B.library;
+$b_gate.zone = B.library;
+$a_one.zone = A.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+stack.objects = [];

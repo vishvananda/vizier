@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.HOU.vile-manifestation";
+case = "Each card with cycling in its controller graveyard gives +1/+0, and cycling a second Manifestation raises the power to three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Vile Manifestation"];
+covers = ["613.4c", "702.29a", "702.29e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "3d747c43-a09b-4209-b042-2b89156612d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3d747c43-a09b-4209-b042-2b89156612d8" as $second { owner = A; zone = hand; }
+  card oracle "30fce201-03a8-4afc-a1ad-7a9b3fd59836" as $held { owner = A; zone = hand; }
+  card oracle "30fce201-03a8-4afc-a1ad-7a9b3fd59836" as $g1 { owner = A; zone = graveyard; }
+  card oracle "f014b1a1-20ef-475c-bf83-f1a82e68ab97" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g4 { owner = A; zone = graveyard; }
+  card oracle "0bc418c3-ebde-4e52-9284-65d7e3433f27" as $g5 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A activate $second ability printed 2;
+  A attack [$card] at B;
+}

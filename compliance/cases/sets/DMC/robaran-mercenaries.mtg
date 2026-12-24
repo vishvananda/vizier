@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DMC.robaran-mercenaries";
+case = "The vigilant Mercenaries attack and another copy uses the ability of one legendary creature while a third uses that of another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Robaran Mercenaries"];
+covers = ["702.20b", "113.3b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "1d8c8c71-d569-450d-adc1-1a1b9aea0123" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d8c8c71-d569-450d-adc1-1a1b9aea0123" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d8c8c71-d569-450d-adc1-1a1b9aea0123" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b6fa658-a344-4202-866b-e19997e32ff2" as $tuk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $meri { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $prey { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $card;
+  A activate $other ability printed 3 targeting $prey;
+  A attack [$third] at B;
+}

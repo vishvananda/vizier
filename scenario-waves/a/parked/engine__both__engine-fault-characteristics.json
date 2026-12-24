@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/engine-fault-characteristics",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/engine-fault-characteristics",
+   "kind": "engine",
+   "card": "50c8c7e2-1b45-44b2-a50b-3b514d4c4c42",
+   "name": "Tolarian Entrancer",
+   "case": "set.WTH.tolarian-entrancer-survives",
+   "task": "A734",
+   "kit": "K15",
+   "catalog_hash": "9c226bd94facd60574a8e2ea729448caaeb5a720df596f872a5081790e6b976b",
+   "boundary": "both",
+   "rule": "603.7c",
+   "note": "By 509.3d and 603.7 the delayed trigger gives A control of the blocking Ornithopter at end of combat (the Entrancer survives). The delayed trigger goes on the stack in the end of combat step, and when it resolves the engine stops with 'ENGINE FAULT: engine fault: characteristics', also when the Entrancer has died. The reference to the blocking creature (BlockPair Blocker) does not seem to survive into the delayed trigger. tolarian-entrancer-before (stops before end of combat) passes.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: characteristics\nplayer-view: expected legal; adapter returned category 4; engine fault: characteristics",
+   "check_sha": "7f268cac7f72022e",
+   "mtg_sha": "cdcab27c9895bd2d",
+   "state": "open"
+  }
+ ]
+}

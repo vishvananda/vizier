@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.torch-the-witness";
+case = "Torch with X two deals four to a Crab that lives without a Clue, and four to a Bear with excess damage, so A investigates once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Torch the Witness"];
+covers = ["107.3a", "120.10", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "51473069-68dc-4e87-b345-d7cbcfdeea74" as $t1 { owner = A; zone = hand; }
+  card oracle "51473069-68dc-4e87-b345-d7cbcfdeea74" as $t2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $t1 choosing { variable x = 2; target_group 1 = [$crab]; };
+  A cast $t2 choosing { variable x = 2; target_group 1 = [$bear]; };
+}

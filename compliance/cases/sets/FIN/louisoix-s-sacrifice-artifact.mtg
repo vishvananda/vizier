@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.louisoix-s-sacrifice-artifact";
+case = "An artifact spell is a noncreature spell and is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Louisoix's Sacrifice"];
+covers = ["112.1", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { colorless: 2 };
+  card oracle "42d8ab49-703a-4fd3-84d0-0a3ac1eafca8" as $card { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell;
+}

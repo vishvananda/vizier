@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ODY.cantivore-two";
+case = "An enchantment creature card and an Aura card in the graveyard of B make it 2/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Cantivore"];
+covers = ["604.3", "205.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "2ed5083e-1c58-48c0-8413-390971021d94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $g_maraud { owner = B; zone = graveyard; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $g_lure { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+}

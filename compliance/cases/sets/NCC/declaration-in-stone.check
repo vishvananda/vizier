@@ -1,0 +1,12 @@
+legal;
+$t1.zone = exile;
+$t2.zone = exile;
+$bear.zone = battlefield;
+$mine.zone = battlefield;
+$created_token_1.subtypes = ["Clue"];
+$created_token_1.controller = B;
+$created_token_2.subtypes = ["Clue"];
+$created_token_2.controller = B;
+battlefield.objects = [$bear, $mine, $tome, $created_token_1, $created_token_2];
+$card.zone = A.graveyard;
+stack.objects = [];

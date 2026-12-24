@@ -1,0 +1,23 @@
+{
+ "key": "lowering/both/illegal_target_decision",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "lowering/both/illegal_target_decision",
+   "kind": "lowering",
+   "card": "202b275e-e0c4-482d-abe9-c5e6360208f3",
+   "name": "Fight with Fire",
+   "case": "set.DOM.fight-with-fire",
+   "task": "A703",
+   "kit": "K15",
+   "catalog_hash": "cf36f9e0e6eae978cbd9c123df077c90d72838c23ad9b9b4891abbb55f9edfe4",
+   "boundary": "both",
+   "rule": "601.2d",
+   "note": "Kicked (mode 2) Fight with Fire must allow 10 damage divided among any number of targets (702.33a, 601.2d), here 3 to a creature, 5 to player B and 2 to a planeswalker. The engine refuses every kicked cast with divisions as illegal_target_decision, also one creature with [10] or player B with [10]; without a divisions line it stops with engine fault program_evaluation. The same divisions form works for Boulderfall. The unkicked spell works.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "5ec897530679a9e9",
+   "mtg_sha": "df6ecd434658034b",
+   "state": "open"
+  }
+ ]
+}

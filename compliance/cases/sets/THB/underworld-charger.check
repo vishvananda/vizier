@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 2;
+$card.power = 5;
+$card.toughness = 5;
+$land.zone = exile;
+$bolt.zone = exile;
+$dead.zone = exile;
+$spare.zone = A.graveyard;
+A.mana[0].amount = absent;
+A.mana[1].amount = absent;
+$held.zone = battlefield;
+$held.counter["+1/+1"] = absent;
+$held.power = 3;
+$held.toughness = 3;

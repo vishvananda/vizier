@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSC.victor-timely-wily-tycoon-sorcery";
+case = "Victor Timely casts a sorcery from the graveyard without paying, and it is exiled instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Victor Timely, Wily Tycoon"];
+covers = ["608.2g", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "2ad77eb7-9466-432f-87b4-e80e4b66e143" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $x { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rest; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BBD.sylvia-brightspear";
+case = "Sylvia and a Dragon of its controller have double strike; a Bear, a Crab and a Dragon of the opponent do not.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Sylvia Brightspear"];
+covers = ["702.4b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "22a93a6d-fe58-4135-8ac2-6b92e9bb75a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card, $dragon, $bear, $crab] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $crab];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.consign-to-memory-colored";
+case = "Consign to Memory cannot target a colored spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Consign to Memory"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "16c39265-72d9-4c86-a961-8dd38ff9adcd" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $colorless { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $colored { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $colored hold;
+  B pass priority;
+  A cast $card targeting $colored;
+}

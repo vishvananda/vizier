@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BBD.jungle-wayfinder-nofit";
+case = "Libraries with a nonbasic land and a creature yield nothing and are shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Jungle Wayfinder"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "794ad296-4718-45b7-ab85-6ae45903ada7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $agate; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $acre; }
+  zone B.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $bgate; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bcre; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  B choose for $card choice 0 = true;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BBD.pir-imaginative-rascal-other-player";
+case = "Pir may target the opponent, who searches only their own library, finds no card with the name Toothy and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Pir, Imaginative Rascal"];
+covers = ["702.124j", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7683c2b2-a06f-4691-9cc5-1968dc032885" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "41d6cce0-b852-4d0e-aee2-081df13dd9b8" as $toothy; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+  zone B.library bottom_to_top { card oracle "7683c2b2-a06f-4691-9cc5-1968dc032885" as $b_pir; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = true;
+}

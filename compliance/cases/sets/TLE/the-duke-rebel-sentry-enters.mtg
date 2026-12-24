@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TLE.the-duke-rebel-sentry-enters";
+case = "The cast Duke enters with exactly one counter and is 1/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "The Duke, Rebel Sentry"];
+covers = ["614.1c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {  };
+  card oracle "1c55047d-badc-49bb-b791-e9759577e4eb" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

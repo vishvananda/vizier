@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.MSC.crimson-cowl-master-of-evil";
+case = "Two nontoken Villains attacking make one menace Villain token, and neither the token with a non-Villain nor the opposing Villain makes another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Crimson Cowl, Master of Evil"];
+covers = ["603.2c", "702.111b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2962cfc6-6557-4aee-a95a-8ca3bb06eb29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342df67f-44d8-4b0a-b1d7-4241966d0598" as $enf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $h1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $h2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342df67f-44d8-4b0a-b1d7-4241966d0598" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "761bb894-d3f9-4248-af76-1559c502e342" as $tef { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $ra; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $da; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rb; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $db; }
+}
+
+actions {
+  A attack [$card, $enf] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1 -> B, $bear -> B, $card -> $tef] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$h1 -> $created_token_1, $h2 -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$h1: 2, $h2: 0];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$foe] at A;
+}

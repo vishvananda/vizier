@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BBD.pir-imaginative-rascal";
+case = "Pir fetches Toothy and then gives one more counter to each event on its team, for plus one counters, a charge counter and counters that a creature enters with, and none to the permanent of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Pir, Imaginative Rascal"];
+covers = ["702.124j", "614.1a", "614.1c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 6 };
+  mana B = { colorless: 2 };
+  card oracle "7683c2b2-a06f-4691-9cc5-1968dc032885" as $card { owner = A; zone = hand; }
+  card oracle "d7fcf43a-191f-4f44-aade-0cf89079a0c5" as $worker { owner = A; zone = hand; }
+  card oracle "708b0321-7de9-4ffd-9d7a-9f4813dd542e" as $energizer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2ce2a091-95b6-45e5-9097-77fea411162e" as $turret { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "708b0321-7de9-4ffd-9d7a-9f4813dd542e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "41d6cce0-b852-4d0e-aee2-081df13dd9b8" as $toothy; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $toothy;
+  A cast $worker;
+  A activate $energizer ability printed 1;
+  A activate $turret ability printed 2;
+  A pass priority;
+  B activate $theirs ability printed 1;
+}

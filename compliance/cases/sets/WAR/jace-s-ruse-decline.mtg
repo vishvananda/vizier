@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.jace-s-ruse-decline";
+case = "The player declines the search of Jace's Ruse, so nothing is found and nothing is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Jace's Ruse"];
+covers = ["603.5", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 3};
+  mana B = {};
+  card oracle "59cbed39-a07e-491e-a95a-adafe19eb652" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4126bab7-6a2a-43b2-ba65-77299f9bb8cf" as $gjace { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "4126bab7-6a2a-43b2-ba65-77299f9bb8cf" as $jace;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$bear]; };
+  A choose for $card choice 0 = false;
+}

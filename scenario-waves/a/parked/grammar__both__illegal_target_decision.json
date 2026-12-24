@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/illegal_target_decision",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/illegal_target_decision",
+   "kind": "grammar",
+   "card": "49d189dd-9ce7-434f-931b-7110cd5255e7",
+   "name": "Brave the Wilds",
+   "case": "set.WOE.brave-the-wilds-plain",
+   "task": "A699",
+   "kit": "K15",
+   "catalog_hash": "b6b5ba24cc33624cac7017016bb7a1b677f9ce7ed4890465f116b0a4e2776a2a",
+   "boundary": "both",
+   "rule": "702.166d",
+   "note": "An unbargained Brave the Wilds has no targets (its land target is chosen only if it was bargained), so it can be cast with no target and then searches and shuffles. The AST announces the land target unconditionally: A cast with an empty target group is refused as illegal_target_decision, and a plain cast stops with 'targeted action requires explicit target-group choices'.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "95ec2f8db3ad541e",
+   "mtg_sha": "c1f89a0a33d2bcc1",
+   "state": "open"
+  }
+ ]
+}

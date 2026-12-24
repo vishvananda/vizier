@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.ahn-crop-crasher-haste";
+case = "Ahn-Crop Crasher attacks the turn it is cast, is exerted, and the targeted creature need not block the lured attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Ahn-Crop Crasher"];
+covers = ["702.10b", "701.43a", "701.43d", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 3 };
+  mana B = {  };
+  card oracle "5b3ef91a-5804-43cc-a947-f25f33b7b88c" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $lure targeting $ally;
+  A attack [$card, $ally] at B hold;
+  A choose for $card choice 0 = [$card];
+  A choose for $card choice 0 = $w1;
+  A pass priority;
+  B pass priority;
+  B block [$w2 -> $ally];
+}

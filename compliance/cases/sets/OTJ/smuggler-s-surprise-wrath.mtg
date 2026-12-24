@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.smuggler-s-surprise-wrath";
+case = "The third mode gives only creatures of the caster with power 4 or greater indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Smuggler's Surprise"];
+covers = ["702.12b", "613.1f", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "605f719d-01f8-406c-9d4c-3f4992c6a69f" as $card { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "38ece0fa-2c94-4eae-b6ab-74b783862f3e" as $wrath { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3]; };
+  A cast $wrath;
+}

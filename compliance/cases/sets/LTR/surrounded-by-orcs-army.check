@@ -1,0 +1,11 @@
+legal;
+$army.counter["+1/+1"] = 3;
+$army.power = 5;
+$army.toughness = 5;
+$bear.counter["+1/+1"] = absent;
+battlefield.objects = [$army, $bear];
+$m1.zone = A.graveyard;
+$m4.zone = A.graveyard;
+$m5.zone = A.graveyard;
+$keep.zone = A.library;
+$card.zone = A.graveyard;

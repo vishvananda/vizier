@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.VIS.tithe-equal";
+case = "Tithe finds only one Plains card when the target opponent has as many lands as its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Tithe"];
+covers = ["608.2c", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "318304f5-0929-4cd3-97e6-08ac1ac48aa6" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3; card oracle "02418479-9455-417f-a6a1-004356faff37" as $p2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = $p1;
+  A pass priority;
+  B pass priority;
+}

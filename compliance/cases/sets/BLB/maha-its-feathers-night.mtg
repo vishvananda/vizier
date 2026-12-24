@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.maha-its-feathers-night";
+case = "The toughness of the blocking Drake is one, so Maha assigns one damage to it and five to the player.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Maha, Its Feathers Night"];
+covers = ["702.19b", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "129476ae-9dab-4e04-8e8e-f249afd56ff9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$drake -> $card];
+  A assign combat_damage from $card = [$drake: 1, B: 5];
+}

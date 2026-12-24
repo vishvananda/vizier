@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.anchor-to-reality-vehicle";
+case = "Sacrificing an artifact finds a Vehicle of equal mana value, and there is no scry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Anchor to Reality"];
+covers = ["701.23a", "701.21a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {  };
+  card oracle "6783f559-33d7-4b13-9a91-02b821e97163" as $card { owner = A; zone = hand; }
+  card oracle "00573e77-8ff6-4acb-8683-8827d965288f" as $cost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $cost; };
+  A choose for $card choice 0 = $ship;
+}

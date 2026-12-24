@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M10.polymorph-none";
+case = "With no creature card in the library the creature is still destroyed and nothing is put onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Polymorph"];
+covers = ["701.8a", "701.20a", "701.24a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+
+  card oracle "039115f2-6322-4674-bc64-f21883ed375a" as $card { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A cast $card hold targeting $skel;
+  A pass priority;
+  B pass priority;
+}

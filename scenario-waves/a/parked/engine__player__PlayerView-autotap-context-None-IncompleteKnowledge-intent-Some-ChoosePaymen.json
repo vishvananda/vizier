@@ -1,0 +1,23 @@
+{
+ "key": "engine/player/PlayerView-autotap-context-None-IncompleteKnowledge-intent-Some-ChoosePaymen",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-autotap-context-None-IncompleteKnowledge-intent-Some-ChoosePaymen",
+   "kind": "engine",
+   "card": "02fe8ed4-3c5d-4875-b584-b33b819c47be",
+   "name": "Gideon's Intervention",
+   "case": "set.AKH.gideon-s-intervention-auto",
+   "task": "A719",
+   "kit": "K15",
+   "catalog_hash": "46db8448131de82e5bb7364a9b91d37441456a95995750e13a5ce32fcf4d9333",
+   "boundary": "player",
+   "rule": "601.2g",
+   "note": "Player view only: with Gideon's Intervention on the battlefield, after any source has dealt damage that is not prevented, no spell can be paid automatically (PlayerView autotap, IncompleteKnowledge). Native pays. The same spells paid by hand pass on both boundaries, and the automatic payment works before the first damage and after prevented damage. Same message as Angel of Condemnation.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap; context: None: IncompleteKnowledge; intent=Some(ChoosePayment { decision_id: DecisionId(1795), decision_revision: StateRevision(8), choice: AutoPay { sacrifices: [] } })",
+   "check_sha": "ca6c6fbe28780aa7",
+   "mtg_sha": "23f8e7360847f43a",
+   "state": "open"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/counter-1-1-,power",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/counter-1-1-,power",
+   "kind": "engine",
+   "card": "30812870-87c0-469c-95a5-811d5a181e72",
+   "name": "Biogenic Upgrade",
+   "case": "set.FDN.biogenic-upgrade",
+   "task": "A701",
+   "kit": "K15",
+   "catalog_hash": "3425fca1e1b32d5a04af2f9a300bb7d5ab9fd1626b2fbe3773716f1d684d4bca",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "The three counters must be distributed and then the number of +1/+1 counters on each target doubled (2 and 1 given: 6 and 2). The counters are distributed but not doubled: a one-target Bears ends with 3 counters, not 6.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='x', key='+1/+1'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=4); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='y', key='+1/+1'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=5); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='y', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=3); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='x', key='+1/+1'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=4); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='y', key='+1/+1'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=5); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='y', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=3); ",
+   "check_sha": "188bd3ab595592d2",
+   "mtg_sha": "82adcdd17294778f",
+   "state": "open"
+  }
+ ]
+}

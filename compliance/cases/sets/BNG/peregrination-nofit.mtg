@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BNG.peregrination-nofit";
+case = "A search finds no card in a library without a basic land card, and the library is still shuffled and scried";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Peregrination"];
+covers = ["701.23b", "205.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {  };
+  card oracle "2aff9be5-f6d4-4cdd-ab59-20202bc2f144" as $card { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+}

@@ -1,0 +1,17 @@
+legal;
+$mine.zone = battlefield;
+$mine.controller = A;
+$mine.tapped = true;
+$mine.counter["+1/+1"] = absent;
+$theirs.zone = battlefield;
+$theirs.controller = B;
+$theirs.tapped = true;
+$stays.zone = battlefield;
+$stays.tapped = false;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Clue"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Clue"];
+$created_token_3.zone = absent;
+$card.zone = A.graveyard;

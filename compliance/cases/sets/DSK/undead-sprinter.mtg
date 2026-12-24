@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DSK.undead-sprinter";
+case = "After a Bear dies it is cast from the graveyard with one counter, attacks at once and tramples; a copy cast from the hand gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Undead Sprinter"];
+covers = ["601.3b", "122.6", "702.10b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, black: 2 };
+  mana B = {  };
+  card oracle "3416ac84-c5ef-44be-894f-ab3b89e592ce" as $card { owner = A; zone = graveyard; }
+  card oracle "3416ac84-c5ef-44be-894f-ab3b89e592ce" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting $bears;
+  A cast $card;
+  A cast $second;
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$memnite -> $card];
+  A assign combat_damage from $card = [$memnite: 1, B: 2];
+}

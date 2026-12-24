@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMR.profane-transfusion-same";
+case = "One player cannot be chosen as both of the two target players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Profane Transfusion"];
+covers = ["601.2c", "115.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 5; }
+  player B { life = 17; }
+  mana A = { black: 3, colorless: 6 };
+  mana B = {};
+  card oracle "2eaee808-b72a-4950-ab4f-ab8e8d12f838" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; target_group 2 = [B]; };
+}

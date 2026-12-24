@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PLC.erratic-mutation-one";
+case = "A first card of mana value one gives plus one and minus one and goes to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Erratic Mutation"];
+covers = ["701.20a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "26e01261-2cf1-4746-b066-c2e65e7882d7" as $card { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $below; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $next; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hit; }
+}
+
+actions {
+  A cast $card targeting $mine;
+  A choose for $card choice 0 = ordered [$hit];
+}

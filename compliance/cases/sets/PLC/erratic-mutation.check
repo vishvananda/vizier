@@ -1,0 +1,9 @@
+legal;
+$wall.power = 7;
+$wall.toughness = 5;
+$other.power = 2;
+$other.toughness = 2;
+A.library.objects = [$l2, $l1, $hit, $below];
+A.library.identity_epoch = 1;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

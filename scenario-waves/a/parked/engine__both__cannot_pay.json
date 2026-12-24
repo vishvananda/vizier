@@ -1,6 +1,6 @@
 {
  "key": "engine/both/cannot_pay",
- "cards": 5,
+ "cards": 7,
  "rows": [
   {
    "key": "engine/both/cannot_pay",
@@ -85,6 +85,40 @@
    "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(ActivateAbility { activation: AbilityActivation { source: EntityId { slot: 0, generation: 1 }, ability_ordinal: 1 } })",
    "check_sha": "4a31e3687fc3072c",
    "mtg_sha": "9eb74ca2c39498f6",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/cannot_pay",
+   "kind": "engine",
+   "card": "3be40d81-9be5-4f39-8ce4-920c26cf2748",
+   "name": "Mishra, Tamer of Mak Fawa",
+   "case": "set.BRO.mishra-tamer-of-mak-fawa-ward-pay",
+   "task": "A712",
+   "kit": "K15",
+   "catalog_hash": "01c9e714140c4cc5ab83f61f996fffd712695faa551d7f53871cabed74f33ed9",
+   "boundary": "both",
+   "rule": "702.21a",
+   "note": "Ward-Sacrifice a permanent granted by Mishra: the opponent has a permanent and sacrifices it, and the spell resolves. The engine cannot pay it: the payment is offered as autopay with no sacrifices and ends in cannot_pay, for every answer form (choose list or object, payment auto, with a land or a creature). Declining works (counters).",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView autotap; context: None: InvalidAction; intent=Some(ChoosePayment { decision_id: DecisionId(771), decision_revision: StateRevision(3), choice: AutoPay { sacrifices: [] } })",
+   "check_sha": "0608b84cf2693afa",
+   "mtg_sha": "ee90a5eefc74bdab",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/cannot_pay",
+   "kind": "engine",
+   "card": "23140c6f-c674-4d13-9b78-bce0ffcb981f",
+   "name": "Melek, Reforged Researcher",
+   "case": "set.MKM.melek-reforged-researcher-next-turn",
+   "task": "A714",
+   "kit": "K15",
+   "catalog_hash": "9e1494d256a8eeaead7dcd3ab1311122a055cf4ed0c9a8f560f95d1608e81338",
+   "boundary": "both",
+   "rule": "601.2f",
+   "note": "The first instant A casts in the turn of B must cost {3} less (a new turn, 601.2f). It asks the full {3}{R}: with one Mountain it is cannot_pay, with four Mountains all four are tapped. The same instant cost only {R} in the own turn of A.",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 4, generation: 1 } })",
+   "check_sha": "fd6372077cba505b",
+   "mtg_sha": "5998860664f72ebe",
    "state": "open"
   }
  ]

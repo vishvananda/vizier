@@ -1,0 +1,15 @@
+legal;
+$created_token_1.name = "Orc Army Token";
+$created_token_1.subtypes = ["Orc", "Army"];
+$created_token_1.colors = [black];
+$created_token_1.counter["+1/+1"] = 3;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$m1.zone = B.graveyard;
+$m2.zone = B.graveyard;
+$m3.zone = B.graveyard;
+$keep.zone = B.library;
+$bear.counter["+1/+1"] = absent;
+$theirs.counter["+1/+1"] = absent;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WTH.barrow-ghoul-empty";
+case = "Barrow Ghoul is sacrificed when its controller has no creature card in the graveyard and only the opponent has one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Barrow Ghoul"];
+covers = ["701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "1610875f-48da-490c-a371-c439dc36f533" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.graveyard bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $thing; }
+  zone B.graveyard bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

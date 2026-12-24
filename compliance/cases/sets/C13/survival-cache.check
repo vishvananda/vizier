@@ -1,0 +1,9 @@
+legal;
+turn.active_player = A;
+A.life = 23;
+B.life = 20;
+A.cards_drawn = 1;
+$d3.zone = A.hand;
+$d2.zone = A.hand;
+$d1.zone = A.library;
+$card.zone = A.graveyard;

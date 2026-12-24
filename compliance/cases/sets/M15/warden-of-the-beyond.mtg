@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M15.warden-of-the-beyond";
+case = "With two cards of the opponent in exile the vigilant Warden is exactly 4 by 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Warden of the Beyond"];
+covers = ["702.20b", "604.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6e9d5e5e-d571-4a1a-be8c-6672fd6b582f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1 { owner = B; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2 { owner = B; zone = exile; }
+}
+
+actions {
+  A attack [$card] at B;
+}

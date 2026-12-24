@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.HOB.getaway-barrel";
+case = "The destroyed Barrel puts the only creature card among the top thirteen, the thirteenth, onto the battlefield and the fourteenth card is then drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Getaway Barrel"];
+covers = ["603.6c", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "7ddbf891-7f80-44e9-b94c-70c1da0b91ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $last;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $below;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f9;
+    card oracle "9f3e1eef-31db-4e1a-b5a9-ac835f6a3eab" as $kin;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f8;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f7;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $f6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $f2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1;
+  }
+}
+
+actions {
+  A cast $shatter targeting $card;
+  A cast $mists;
+}

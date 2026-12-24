@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.ral-s-outburst";
+case = "Ral s Outburst deals three damage and puts one of the top two cards into the hand and the other into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Ral's Outburst"];
+covers = ["120.3a", "608.2c", "701.20e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5e715875-28e0-44b4-af25-f6bb8ddec823" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = $second;
+}

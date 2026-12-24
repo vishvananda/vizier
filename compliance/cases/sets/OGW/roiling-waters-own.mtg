@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.OGW.roiling-waters-own";
+case = "Roiling Waters cannot target a creature that its caster controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Roiling Waters"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 5};
+  mana B = {};
+  card oracle "77fef82d-e8d0-444b-8d76-68e9b533f38b" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$wurm, $mine]; target_group 2 = [B]; };
+}

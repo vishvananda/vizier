@@ -1,0 +1,11 @@
+legal;
+$stone.zone = B.graveyard;
+$jar.zone = battlefield;
+$jar.controller = B;
+$below.zone = B.hand;
+$mt.zone = B.library;
+$crea.zone = B.library;
+$top.zone = B.library;
+B.library.identity_epoch = 1;
+$card.zone = A.graveyard;
+turn.active_player = B;

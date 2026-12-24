@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LRW.broken-ambitions-paid-won";
+case = "The clash is won although the payment was made, so the spell resolves and its controller still mills four cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Broken Ambitions"];
+covers = ["701.30d", "701.17a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "4a3fba0c-50b1-4139-834e-c8fc8e1315bb" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card choosing { variable x = 2; target_group 1 = [$shock]; };
+  B payment auto;
+  B choose for $card choice 0 = [];
+  A choose for $card choice 0 = [];
+  B pass priority;
+  A pass priority;
+}

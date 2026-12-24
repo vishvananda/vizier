@@ -1,0 +1,13 @@
+legal;
+$top.zone = battlefield;
+$top.controller = A;
+$top.card_types = ["Creature"];
+$top.subtypes = [];
+$top.colors = [];
+$top.counter["+1/+1"] = 2;
+$top.power = 4;
+$top.toughness = 4;
+$below.zone = A.library;
+$card.zone = A.graveyard;
+stack.objects = [];
+A.mana[0].amount = absent;

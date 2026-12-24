@@ -1,0 +1,11 @@
+legal;
+$crab.zone = battlefield;
+$crab.damage = 4;
+$bear.zone = B.graveyard;
+$created_token_1.subtypes = ["Clue"];
+$created_token_1.controller = A;
+battlefield.objects = [$crab, $created_token_1];
+$t1.zone = A.graveyard;
+$t2.zone = A.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

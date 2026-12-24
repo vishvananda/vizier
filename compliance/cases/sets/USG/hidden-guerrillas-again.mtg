@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.USG.hidden-guerrillas-again";
+case = "Hidden Guerrillas that is a creature does not trigger for a second artifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Hidden Guerrillas"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4337f35b-baab-4640-9e1c-05f61c49bbdd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $first;
+  B cast $late hold;
+}

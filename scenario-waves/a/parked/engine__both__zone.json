@@ -1,6 +1,6 @@
 {
  "key": "engine/both/zone",
- "cards": 3,
+ "cards": 4,
  "rows": [
   {
    "key": "engine/both/zone",
@@ -51,6 +51,40 @@
    "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='ring', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='anthem', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='ring', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='anthem', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
    "check_sha": "4b8a53dd741faec8",
    "mtg_sha": "a5f1259168f09019",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/zone",
+   "kind": "engine",
+   "card": "10d33e95-3e5d-447e-ba4a-acd3c33b4045",
+   "name": "Torch the Tower",
+   "case": "set.WOE.torch-the-tower-bargained-creature",
+   "task": "A699",
+   "kit": "K15",
+   "catalog_hash": "f30311021bb9ba59f7afb59a84f683983960d6e20679a2eeb0320400d1ed097e",
+   "boundary": "both",
+   "rule": "614.1a",
+   "note": "Bargained Torch the Tower deals 3 lethal damage and scries 1; the permanent would die by state-based actions only after the spell has resolved, so the exile replacement must apply and it goes to exile. It does not go to exile (the same cases unbargained do, and bargained with a creature that survives works). Probably the permanent is dealt with during the scry choice or the replacement is not applied on the bargained path.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='giant', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='giant', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); ",
+   "check_sha": "267bfa4ea43ea83b",
+   "mtg_sha": "80d20f557f220705",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/zone",
+   "kind": "engine",
+   "card": "10d33e95-3e5d-447e-ba4a-acd3c33b4045",
+   "name": "Torch the Tower",
+   "case": "set.WOE.torch-the-tower-walker-bargained",
+   "task": "A699",
+   "kit": "K15",
+   "catalog_hash": "f30311021bb9ba59f7afb59a84f683983960d6e20679a2eeb0320400d1ed097e",
+   "boundary": "both",
+   "rule": "614.1a",
+   "note": "Bargained Torch the Tower deals 3 lethal damage and scries 1; the permanent would die by state-based actions only after the spell has resolved, so the exile replacement must apply and it goes to exile. It does not go to exile (the same cases unbargained do, and bargained with a creature that survives works). Probably the permanent is dealt with during the scry choice or the replacement is not applied on the bargained path.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='walker', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='walker', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); ",
+   "check_sha": "f55678d2876ebcc6",
+   "mtg_sha": "5692d022b534e586",
    "state": "open"
   }
  ]

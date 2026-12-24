@@ -1,0 +1,58 @@
+compliance = 5;
+id = "set.FUT.chronomantic-escape-suspend";
+case = "Chronomantic Escape suspended for three mana with three time counters is cast free after the third upkeep and is exiled with three time counters again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Chronomantic Escape"];
+covers = ["702.62a", "702.62d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "629133e2-af20-4107-bc82-11ba32d5e2a6" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1;
+  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+}

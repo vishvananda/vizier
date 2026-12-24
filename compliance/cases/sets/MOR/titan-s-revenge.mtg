@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOR.titan-s-revenge";
+case = "Three damage to a player for X of 3, and the won clash returns the spell to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Titan's Revenge"];
+covers = ["107.3a", "120.3a", "701.30d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "0a0be326-643f-449f-a7ff-13b5ae569f20" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [B]; };
+  A choose for $card choice 0 = [];
+  B choose for $card choice 0 = [];
+}

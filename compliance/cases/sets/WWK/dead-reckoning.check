@@ -1,0 +1,13 @@
+legal;
+$x.damage = 3;
+$y.damage = 1;
+$z.damage = 0;
+$moss.zone = A.library;
+$carp.zone = A.library;
+$giant.zone = A.graveyard;
+A.library.objects = [$under, $moss, $carp];
+$card.zone = A.graveyard;
+$second.zone = A.graveyard;
+$third.zone = A.graveyard;
+stack.objects = [];
+A.mana[0].amount = absent;

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.asinine-antics";
+case = "Asinine Antics cast with flash on the turn of the opponent for two more gives each creature of the opponent a Cursed Role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Asinine Antics"];
+covers = ["601.3c", "702.8a", "303.7", "613.4b", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {  };
+  card oracle "0a0a051c-59ed-4286-b842-a34da7ef15d5" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+}

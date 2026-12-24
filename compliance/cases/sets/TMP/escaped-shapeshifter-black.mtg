@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMP.escaped-shapeshifter-black";
+case = "Protection from red gives no protection from black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Escaped Shapeshifter"];
+covers = ["702.16a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { black: 1 };
+  card oracle "17f2342b-4dd8-445a-a7c1-4a15a5688294" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $outlander { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "071733a2-6dc6-4b6e-8ed6-a130d14657fd" as $smoke { owner = B; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $tremor;
+  A pass priority;
+  B cast $smoke targeting $card;
+}

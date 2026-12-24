@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.OTJ.smuggler-s-surprise";
+case = "All three modes: mill four, take a creature and a land, put two creatures onto the battlefield, then the creature with power 4 survives a wrath and the one with power 3 does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Smuggler's Surprise"];
+covers = ["702.172a", "701.17a", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2, colorless: 10 };
+  mana B = {};
+  card oracle "605f719d-01f8-406c-9d4c-3f4992c6a69f" as $card { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = hand; }
+  card oracle "38ece0fa-2c94-4eae-b6ab-74b783862f3e" as $wrath { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2, mode 3]; };
+  A choose for $card choice 0 = [$giant, $land];
+  A choose for $card choice 0 = [$angel, $giant];
+  A cast $wrath;
+}

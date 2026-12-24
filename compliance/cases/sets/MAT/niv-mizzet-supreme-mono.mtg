@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MAT.niv-mizzet-supreme-mono";
+case = "An opponent's one-color spell cannot target Niv-Mizzet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Niv-Mizzet, Supreme"];
+covers = ["702.11d", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = { black: 1, red: 1 };
+  card oracle "4c3a865a-88b1-43e0-b326-17c45670da54" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $term { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card;
+}

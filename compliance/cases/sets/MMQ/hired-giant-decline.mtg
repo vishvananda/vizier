@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MMQ.hired-giant-decline";
+case = "The other player declines to search, so no card moves and no library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Hired Giant"];
+covers = ["603.6a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "79c9a963-a428-45f1-a647-5a91ef64286e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $afor; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear; card oracle "02418479-9455-417f-a6a1-004356faff37" as $btundra; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = false;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WTH.barrow-ghoul";
+case = "Barrow Ghoul asks nothing in the upkeep of B and in its own upkeep stays by exiling the top creature card of its controllers graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Barrow Ghoul"];
+covers = ["603.2", "503.1a", "608.2c", "404.2"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "1610875f-48da-490c-a371-c439dc36f533" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $above; }
+  zone B.graveyard bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

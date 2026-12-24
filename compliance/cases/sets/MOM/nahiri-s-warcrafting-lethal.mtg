@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.nahiri-s-warcrafting-lethal";
+case = "Five damage that is not excess looks at no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Nahiri's Warcrafting"];
+covers = ["120.3e", "120.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "48838239-bec4-4a57-9858-425f0a937dc9" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; }
+}
+
+actions {
+  A cast $card targeting $crab;
+}

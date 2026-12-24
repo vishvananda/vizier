@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.leonardo-sewer-samurai-one";
+case = "A creature card with toughness 1 and power 2 can be cast from the graveyard.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Leonardo, Sewer Samurai"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "74e3243b-6707-4769-8767-7cf2ef71009a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $x { owner = A; zone = graveyard;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m0 { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $m0;
+  A cast $x;
+}

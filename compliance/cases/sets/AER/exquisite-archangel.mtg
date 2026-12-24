@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AER.exquisite-archangel";
+case = "Instead of losing at a life total below zero its controller exiles Exquisite Archangel and returns to the starting life total, while the opponent without it still loses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Exquisite Archangel"];
+covers = ["104.3b", "614.1a", "704.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "472efb69-47c8-4c93-b60a-f6dba4364b8c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  player A { life = 1; }
+  player B { life = 2; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A;
+  A cast $mine targeting B;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FDN.goblin-negotiation-none";
+case = "Damage below lethal makes no Goblin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Goblin Negotiation"];
+covers = ["120.3e", "120.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "79824266-bffa-476c-bdd3-976e9d789a42" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$crab]; variable x = 2; };
+}

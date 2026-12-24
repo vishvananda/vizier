@@ -1,0 +1,7 @@
+legal;
+$card.zone = A.graveyard;
+$bfound.zone = B.hand;
+$afound.zone = A.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+stack.objects = [];

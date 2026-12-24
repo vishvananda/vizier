@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.XLN.rigging-runner-first-strike";
+case = "With first strike it kills an attacking one toughness creature before that creature deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Rigging Runner"];
+covers = ["702.7b", "510.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "72b600e3-d671-4279-8ca6-9a3d6e774b53" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$memnite] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $memnite];
+}

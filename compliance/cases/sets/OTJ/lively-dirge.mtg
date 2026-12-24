@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.lively-dirge";
+case = "Both spree modes put a searched creature card into the graveyard and return it with another one of total mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Lively Dirge"];
+covers = ["702.172a", "701.23a", "608.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {  };
+  card oracle "0b23d9aa-d4ed-4ccf-8810-4a4d11d6fb9c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $found { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1 { owner = A; zone = library; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; };
+  A choose for $card choice 0 = $found;
+  A choose for $card choice 0 = [$found, $old];
+}

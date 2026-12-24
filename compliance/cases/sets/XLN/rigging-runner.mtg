@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.XLN.rigging-runner";
+case = "Only the Runner that enters after its controller attacked has exactly one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Rigging Runner"];
+covers = ["614.1c", "508.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "72b600e3-d671-4279-8ca6-9a3d6e774b53" as $first { owner = A; zone = hand; }
+  card oracle "72b600e3-d671-4279-8ca6-9a3d6e774b53" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A attack [$bear] at B;
+  A cast $second;
+}

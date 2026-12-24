@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOC.silkguard-aura";
+case = "Your Aura on a creature of the opponent gains hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Silkguard"];
+covers = ["702.11b", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "6dbeeb49-55c6-4ceb-94dd-3e4110dff8c0" as $card { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $aura { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $enemy;
+  A cast $card choosing { variable x = 0; target_group 1 = []; };
+  A pass priority;
+  B cast $dis targeting $aura;
+}

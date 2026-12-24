@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ISD.rooftop-storm-opponent-partner";
+case = "With the Storm of their own, B casts the Zombie without mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Rooftop Storm"];
+covers = ["118.9", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6835bf6d-7197-481b-ac26-276ce363b4ad" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zed { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $zed choosing { mode_group 1 = [mode 701600]; };
+}

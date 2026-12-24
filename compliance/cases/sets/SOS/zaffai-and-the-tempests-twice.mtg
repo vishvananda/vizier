@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.zaffai-and-the-tempests-twice";
+case = "A second free spell in the same turn is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Zaffai and the Tempests"];
+covers = ["601.3", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3f8a8650-0e38-4926-8f48-526351e6a863" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $sorc { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $inst { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sorc choosing { mode_group 1 = [mode 701600]; };
+  A cast $inst choosing { mode_group 1 = [mode 701600]; target_group 1 = [B]; };
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.5DN.spinal-parasite-two-colors";
+case = "Two colors and three colorless mana give two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Spinal Parasite"];
+covers = ["702.44a", "105.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "159427f7-27fe-490d-ac78-fed092952f51" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

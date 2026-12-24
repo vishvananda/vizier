@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M13.redirect";
+case = "The controller of Redirect chooses a new target for the Shock of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Redirect"];
+covers = ["115.7d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = { red: 1 };
+  card oracle "74a7d880-5a49-412b-af4d-0b4cdb8453ee" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $mine hold;
+  B pass priority;
+  A cast $card targeting $shock hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+}

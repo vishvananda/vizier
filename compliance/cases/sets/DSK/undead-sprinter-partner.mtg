@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSK.undead-sprinter-partner";
+case = "The same with a Bear in place of the Zombie: the cast from the graveyard is allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Undead Sprinter"];
+covers = ["601.3b", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1 };
+  mana B = {  };
+  card oracle "3416ac84-c5ef-44be-894f-ab3b89e592ce" as $card { owner = A; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $victim;
+  A cast $card;
+}

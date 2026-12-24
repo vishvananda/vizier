@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BOK.stir-the-grave-over-ok-theirs";
+case = "A card in the graveyard of the opponent cannot be the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Stir the Grave"];
+covers = ["115.1a", "601.2c", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "296dcc57-5651-4cb1-b89c-fcdd3f5311bd" as $card { owner = A; zone = hand; }
+  card oracle "9ae33bde-ccc9-40e2-9957-05cd9725f8cf" as $three { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $four { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$theirs]; };
+}

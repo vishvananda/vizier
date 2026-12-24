@@ -1,0 +1,11 @@
+legal;
+$a.zone = A.graveyard;
+$blk.zone = B.graveyard;
+$other.power = 4;
+$other.toughness = 2;
+$card.zone = A.graveyard;
+$m1.tapped = true;
+$m2.tapped = true;
+$m3.tapped = true;
+battlefield.objects = [$other, $jar, $m1, $m2, $m3];
+stack.objects = [];

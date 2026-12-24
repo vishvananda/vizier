@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MSH.earth-s-mightiest-heroes";
+case = "Cast with teamwork by tapping creatures with total power five, it puts all three creature cards of the top eight onto the battlefield and the other five into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Earth's Mightiest Heroes"];
+covers = ["601.2b", "608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "2b87bcac-ec64-4012-9e75-f459d3640eb3" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $ninth;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $a2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1;
+    card oracle "17969b71-9612-45ff-b789-1c033f832154" as $troop;
+    card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $zcadet;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1;
+  }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $t_troop { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t_bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t_mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; sacrifice = $t_troop; sacrifice = $t_bear; sacrifice = $t_mem; };
+  A choose for $card choice 0 = [1, 2, 3];
+}

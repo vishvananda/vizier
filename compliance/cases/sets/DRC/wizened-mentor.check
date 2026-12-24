@@ -1,0 +1,16 @@
+legal;
+turn.active_player = B;
+A.life = 16;
+B.life = 19;
+$tim.tapped = true;
+$goblet.tapped = true;
+$shock.zone = B.graveyard;
+$spray.zone = B.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.colors = [white];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.zone = absent;
+stack.objects = [];

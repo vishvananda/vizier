@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$tt.zone = exile;
+$theirs.zone = exile;
+$created_token_1.name = "Bird Token";
+$created_token_2.name = "Bird Token";
+$created_token_2.colors = [blue];
+$created_token_2.subtypes = ["Bird"];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+stack.objects = [];

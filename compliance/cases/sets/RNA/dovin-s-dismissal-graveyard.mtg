@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RNA.dovin-s-dismissal-graveyard";
+case = "Dovin's Dismissal without a target takes Dovin from the graveyard and does not shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Dovin's Dismissal"];
+covers = ["115.6", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, blue: 1, colorless: 2};
+  mana B = {};
+  card oracle "6db5f1a7-4cd8-42e2-a5d8-1603206ad0cc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3386efe-d6c5-4853-a4db-61460da3364a" as $dov { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $au; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $av; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $dov;
+}

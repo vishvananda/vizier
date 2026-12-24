@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MIR.gibbering-hyenas-black";
+case = "It cannot block a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Gibbering Hyenas"];
+covers = ["509.1b", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2a073f00-0d03-43d0-a0a8-f5bcee0855fc" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $att];
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH1.hexdrinker-eight";
+case = "The eighth level counter makes it a 6/6";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Hexdrinker"];
+covers = ["702.87a", "711.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "69bc2afd-9f53-47f2-b9c8-f12732784e10" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 7}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

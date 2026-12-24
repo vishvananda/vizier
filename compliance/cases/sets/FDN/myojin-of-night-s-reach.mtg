@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FDN.myojin-of-night-s-reach";
+case = "Cast from the hand it survives Murder, then removes its counter so that B discards its hand and a second Murder destroys it; returned by Zombify it has no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Myojin of Night's Reach"];
+covers = ["614.1c", "702.12b", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 9 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "5ac65688-0a74-4dc4-b6cb-12bdf8aed01e" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $own { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $keep { owner = A; zone = hand; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $m1 targeting $card;
+  A activate $card ability printed 3;
+  A cast $own targeting $card;
+  A cast $zombify targeting $card;
+}

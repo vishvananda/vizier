@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH1.the-first-sliver";
+case = "Casting The First Sliver cascades past a land and a card of mana value five into a card that costs less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "The First Sliver"];
+covers = ["702.85a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "55e4d4b2-1bd8-4c29-a21a-c014a974b715" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; card oracle "54d65915-3833-4e4d-a066-37ae9507846f" as $equal; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $hit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

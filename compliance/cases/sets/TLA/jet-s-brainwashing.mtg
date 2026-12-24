@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TLA.jet-s-brainwashing";
+case = "Kicked, the spell takes an opposing tapped creature, untaps it and lets it attack with haste, and creates a Clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Jet's Brainwashing"];
+covers = ["702.33d", "613.1b", "702.10b", "111.10f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5cca85e0-43e8-4b97-a43b-1b8f23f541d1" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; target_group 1 = [$t]; };
+  A attack [$t] at B;
+}

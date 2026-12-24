@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MID.dire-strain-rampage-flashback";
+case = "Flashback from the graveyard destroys the artifact and exiles the card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Dire-Strain Rampage"];
+covers = ["702.34a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "55281479-9d30-4f3e-afd0-66b0df5de68c" as $card { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $tgt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $keep; }
+}
+
+actions {
+  A cast $card targeting $tgt;
+  B choose for $card choice 0 = false;
+}

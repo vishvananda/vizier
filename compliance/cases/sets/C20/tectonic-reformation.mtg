@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C20.tectonic-reformation";
+case = "A land card in hand cycles for one red mana and a second Reformation cycles for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Tectonic Reformation"];
+covers = ["702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "10da681b-50bd-4a1b-9934-f0c90e0af55c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "10da681b-50bd-4a1b-9934-f0c90e0af55c" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $d3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A activate $forest ability printed 2;
+  A activate $second ability printed 2;
+}

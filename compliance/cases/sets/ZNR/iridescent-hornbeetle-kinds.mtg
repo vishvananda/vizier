@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ZNR.iridescent-hornbeetle-kinds";
+case = "Two +1/+1 counters on one creature give two Insects, a -1/-1 counter gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Iridescent Hornbeetle"];
+covers = ["122.1", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6, red: 1, white: 1 };
+  mana B = {};
+  card oracle "3270265f-fa9f-4ef0-a1a3-a68fc2349bf1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "65410f7a-c749-4b23-ad61-8a7136efcad2" as $blur { owner = A; zone = hand; }
+  card oracle "072d05c4-e0d7-47af-b2a9-16b90810fd30" as $closet { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $cave ability printed 3 targeting $bear;
+  A cast $blur targeting $wurm;
+  A cast $closet;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

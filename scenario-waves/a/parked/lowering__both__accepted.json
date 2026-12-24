@@ -1,0 +1,23 @@
+{
+ "key": "lowering/both/accepted",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "lowering/both/accepted",
+   "kind": "lowering",
+   "card": "786b3657-b595-4b38-83f2-d40915e51e2b",
+   "name": "Phyrexian Revoker",
+   "case": "set.CLB.phyrexian-revoker-hand",
+   "task": "A712",
+   "kit": "K15",
+   "catalog_hash": "6cc517454e740ac8fef9b06973ee3ee250fe5ea1e3dfddc5119e56cd08d75812",
+   "boundary": "both",
+   "rule": "602.5",
+   "note": "With the name of Sandbar Serpent chosen, its cycling ability (702.29a, activated) cannot be activated from hand (ruling 2020-08-07: the sources are affected in every zone). The engine accepts the activation. The other cases pass.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "cfdeca17889236e3",
+   "state": "open"
+  }
+ ]
+}
