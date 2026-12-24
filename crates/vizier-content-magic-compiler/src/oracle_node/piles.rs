@@ -128,6 +128,15 @@ pub(super) fn lower(
         let ir::PlayerSet::One(actor) = actor else {
             return Err(refuse(lowering, printed, "no piles for each player"));
         };
+        // "Choose an opponent. They separate": the node names "an opponent"
+        // again, and a second choice could name another one.
+        if matches!(seat(actor), Seat::Opponent) && chose_a_player(scope) {
+            return Err(refuse(
+                lowering,
+                printed,
+                "no record of the chosen opponent",
+            ));
+        }
         let piles = separate(lowering, scope, printed, &seat(actor), objects, face_down)?;
         scope.piles.open = Some(piles);
         return Ok(());
@@ -179,6 +188,19 @@ fn refuse(
     gap: &'static str,
 ) -> super::context::Refused {
     lowering.refuse("Operation", printed, NodeCapability::Engine(gap))
+}
+
+/// Whether an earlier instruction of this program asked for a player.
+fn chose_a_player(scope: &Scope) -> bool {
+    scope.emitter.open_operations().any(|operation| {
+        matches!(
+            operation,
+            Operation::Choose {
+                kind: DecisionKind::Player,
+                ..
+            }
+        )
+    })
 }
 
 fn seat(player: &ir::PlayerRef) -> Seat<'_> {

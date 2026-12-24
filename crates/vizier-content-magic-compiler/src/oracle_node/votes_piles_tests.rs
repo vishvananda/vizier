@@ -115,6 +115,18 @@ fn library_cards_can_make_a_face_down_pile() {
     );
 }
 
+/// "They" is the chosen opponent. The node asks for "an opponent" again.
+#[test]
+fn piles_of_a_chosen_opponent_stay_refused() {
+    assert_gap(
+        "Sorcery",
+        "Choose an opponent. They look at the top four cards of your library and separate them \
+         into a face-down pile and a face-up pile. Put one pile into your hand and the other \
+         into your graveyard.",
+        "no record of the chosen opponent",
+    );
+}
+
 #[test]
 fn piles_for_each_player_name_the_engine_part() {
     assert_gap(

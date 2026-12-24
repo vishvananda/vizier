@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.acts34.creatures_exiled_from_the_graveyard_are_counted";
+case = "Specter of Mortality shrinks by the number of cards it exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-creatures-exiled-from-the-graveyard-are-counted", "choice"];
+covers = ["603.12", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6 };
+  mana B = {};
+  card oracle "caff40b1-28d1-4ef6-90d1-51a1dc06cbcd" as $s { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $s choice 0 = true;
+  A choose for $s choice 0 = [$g1, $g2];
+  A pass priority; B pass priority;
+}

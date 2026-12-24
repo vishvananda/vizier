@@ -22,7 +22,7 @@ use vizier_rules::{
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::{choose_domain, move_results, objects, players};
-use super::{Did, changes_tap};
+use super::{Did, changes_tap, destination};
 
 /// What a bound receipt tells a count.
 #[derive(Debug, Clone, Copy)]
@@ -259,11 +259,14 @@ pub(in crate::oracle_node) fn count(
     set: &ir::ObjectSet,
 ) -> Option<Lowered<Register>> {
     let named = receipt_set(scope, set)?;
+    if let Some(zone) = named.zone {
+        return count_reached(lowering, scope, &named, zone);
+    }
     let counted = bound(scope, named.result)?;
     if let Some(player) = named.player {
-        return share(lowering, scope, named, counted, (set, player));
+        return share(lowering, scope, &named, counted, (set, player));
     }
-    let Some(filter) = named.filter else {
+    let Some(filter) = named.filter.as_ref() else {
         return Some(Ok(counted.number));
     };
     // A batch of sacrifices is counted first and names its members on request.
@@ -273,6 +276,45 @@ pub(in crate::oracle_node) fn count(
     Some(filtered(lowering, scope, members, filter))
 }
 
+/// "Cards exiled this way", "if it is put into a graveyard this way": the
+/// objects of the instruction that reached the zone that the text names
+/// (rules 400.7 and 608.2c). A filter reads them as they last existed (rule
+/// 608.2h). `None` is an instruction with no record of that zone.
+fn count_reached(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    named: &Named<'_>,
+    zone: RegionKind,
+) -> Option<Lowered<Register>> {
+    let Some(filter) = named.filter.as_ref() else {
+        // A move counts its arrivals in the zone as it completes.
+        if zone != RegionKind::Graveyard && destination(scope, named.result) == Some(zone) {
+            return Some(Ok(bound(scope, named.result)?.number));
+        }
+        let set = reached_set(scope, named.result, zone)?;
+        let number = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(size(number, set));
+        return Some(Ok(number));
+    };
+    let set = reached_set(scope, named.result, zone)?;
+    Some(filtered(
+        lowering,
+        scope,
+        Some(Members::LastKnown(set)),
+        filter,
+    ))
+}
+
+/// The objects that the instruction of `result` took to `zone`, as they last
+/// existed. No card replaces its own arrival in exile.
+fn reached_set(scope: &mut Scope, result: u32, zone: RegionKind) -> Option<Register> {
+    if zone == RegionKind::Graveyard {
+        return graveyard_departed(scope, result);
+    }
+    (zone == RegionKind::Exile && destination(scope, result) == Some(zone))
+        .then(|| departed(scope, result))?
+}
+
 /// The number of one player's share of the instruction: the permanents that
 /// they controlled as they were sacrificed, or the matching cards that they
 /// own that a discard put in a public zone (rules 608.2h, 701.9c and
@@ -280,7 +322,7 @@ pub(in crate::oracle_node) fn count(
 fn share(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    named: Named<'_>,
+    named: &Named<'_>,
     counted: Counted,
     (set, player): (&ir::ObjectSet, &ir::PlayerRef),
 ) -> Option<Lowered<Register>> {
@@ -312,7 +354,7 @@ fn share(
             inputs: vec![all, player],
             maximum: MAXIMUM_BOUNDED_ITEMS,
         });
-        let own = if let Some(filter) = named.filter {
+        let own = if let Some(filter) = named.filter.as_ref() {
             let theirs = match members {
                 Members::LastKnown(_) => Members::LastKnown(own),
                 Members::Cards(_) => Members::Cards(own),
@@ -377,10 +419,18 @@ pub(in crate::oracle_node) fn members(
         result,
         filter,
         player,
+        zone,
     } = receipt_set(scope, set)?;
     // One player's share is read only by its number.
     if player.is_some() {
         return None;
+    }
+    if let Some(zone) = zone {
+        let set = reached_set(scope, result, zone)?;
+        return Some(match filter {
+            Some(filter) => matched(lowering, scope, Members::LastKnown(set), &filter),
+            None => Ok(set),
+        });
     }
     // Do not bind a receipt that holds no objects.
     if !matches!(
@@ -394,7 +444,7 @@ pub(in crate::oracle_node) fn members(
         let (Members::LastKnown(set) | Members::Cards(set)) = members;
         return Some(Ok(set));
     };
-    Some(matched(lowering, scope, members, filter))
+    Some(matched(lowering, scope, members, &filter))
 }
 
 /// "Put it from your graveyard onto the battlefield" after a discard: a
@@ -533,49 +583,83 @@ pub(super) fn last_known(
 }
 
 /// What a set names of one receipt.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct Named<'a> {
     result: u32,
-    filter: Option<&'a ir::ObjectFilter>,
+    filter: Option<ir::ObjectFilter>,
     /// "You discarded", "that player sacrificed".
     player: Option<&'a ir::PlayerRef>,
+    /// The zone that the text says the objects reached.
+    zone: Option<RegionKind>,
 }
 
-/// The instruction, the player and the filter of a set that its receipt can
-/// name.
+/// The instruction, the player, the zone and the filter of a set that its
+/// receipt can name.
 fn receipt_set<'a>(scope: &Scope, set: &'a ir::ObjectSet) -> Option<Named<'a>> {
     let (source, filter) = if let ir::ObjectSet::Matching { objects, filter } = set {
         (objects.as_ref(), Some(filter))
     } else {
         (set, None)
     };
-    let (result, phase, player) = if let ir::ObjectSet::Transition { result, phase } = source {
-        (result.0, phase, None)
+    let (result, phase, player, to) = if let ir::ObjectSet::Transition { result, phase } = source {
+        (result.0, phase, None, None)
+    } else if let ir::ObjectSet::TransitionWhere {
+        result,
+        phase,
+        to: Some(to),
+        ..
+    } = source
+    {
+        (result.0, phase, None, Some(to))
     } else if let ir::ObjectSet::MovedBy {
         result,
         phase,
         player,
     } = source
     {
-        (result.0, phase, Some(player))
+        (result.0, phase, Some(player), None)
     } else {
         return None;
     };
     // The engine reports the discarded cards themselves, so both phases name
     // the same cards. Another action can change the object that it moves.
-    let discard = || {
-        matches!(
-            scope.receipts.get(&result).map(|receipt| &receipt.did),
-            Some(Did::Discard { .. })
-        )
+    let discard = matches!(
+        scope.receipts.get(&result).map(|receipt| &receipt.did),
+        Some(Did::Discard { .. })
+    );
+    let (stated, filter) = match filter {
+        Some(filter) => named_zone(filter),
+        None => (None, None),
     };
-    if !matches!(phase, ir::ObjectPhase::Before) && !discard() {
+    let zone = to.cloned().or(stated);
+    let zone = match zone {
+        // A discard names its cards with no zone.
+        Some(_) if discard || player.is_some() => return None,
+        Some(ir::EventZone::Graveyard) => Some(RegionKind::Graveyard),
+        Some(ir::EventZone::Exile) => Some(RegionKind::Exile),
+        Some(ir::EventZone::Battlefield) => Some(RegionKind::Battlefield),
+        Some(
+            ir::EventZone::Hand
+            | ir::EventZone::Library
+            | ir::EventZone::Stack
+            | ir::EventZone::Command
+            | ir::EventZone::Outside
+            | ir::EventZone::Ante
+            | ir::EventZone::PlanarDeck,
+        ) => return None,
+        None if matches!(phase, ir::ObjectPhase::Before) || discard => None,
+        None => return None,
+    };
+    // A filter on the cards of a noted mill or exile reads them where they
+    // are, which its own reader does.
+    if zone.is_some() && filter.is_some() && scope.batch_moves.contains_key(&result) {
         return None;
     }
     // The destruction of a spell's first instruction has its own binding.
-    if scope
-        .destroyed
-        .is_some_and(|destroyed| destroyed.result == result)
+    if zone.is_none()
+        && scope
+            .destroyed
+            .is_some_and(|destroyed| destroyed.result == result)
     {
         return None;
     }
@@ -583,7 +667,42 @@ fn receipt_set<'a>(scope: &Scope, set: &'a ir::ObjectSet) -> Option<Named<'a>> {
         result,
         filter,
         player,
+        zone,
     })
+}
+
+/// A filter without its one "in that zone" part, and the zone of that part.
+fn named_zone(filter: &ir::ObjectFilter) -> (Option<ir::EventZone>, Option<ir::ObjectFilter>) {
+    let zone = |filter: &ir::ObjectFilter| {
+        if let ir::ObjectFilter::InZone(
+            ir::ZoneScope::Shared(zone)
+            | ir::ZoneScope::Players {
+                players: ir::PlayerSet::All,
+                zone,
+            },
+        ) = filter
+        {
+            Some(zone.clone())
+        } else {
+            None
+        }
+    };
+    if let Some(zone) = zone(filter) {
+        return (Some(zone), None);
+    }
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        let mut rest = parts.clone();
+        if let Some(at) = rest.iter().position(|part| zone(part).is_some()) {
+            let found = zone(&rest.remove(at));
+            let rest = if rest.len() == 1 {
+                rest.pop()
+            } else {
+                Some(ir::ObjectFilter::AllOf(rest))
+            };
+            return (found, rest);
+        }
+    }
+    (None, Some(filter.clone()))
 }
 
 /// The receipt of one instruction, bound at its first read.
@@ -670,7 +789,7 @@ fn size(out: Register, set: Register) -> Operation {
 
 fn bind(scope: &mut Scope, result: u32) -> Option<Counted> {
     if let Some(arrived) = move_results::exiled_arrivals(scope, result) {
-        return in_exile(scope, arrived);
+        return arrived_in(scope, arrived, RegionKind::Exile);
     }
     let receipt = scope.receipts.get(&result)?.clone();
     if !scope.emitter.in_program(&receipt.made) {
@@ -681,14 +800,12 @@ fn bind(scope: &mut Scope, result: u32) -> Option<Counted> {
         // no one region that holds its arrivals.
         Did::Always | Did::Counters | Did::Damage => None,
         Did::Move { zone, .. } => {
-            if zone != Some(RegionKind::Exile) {
-                return None;
-            }
+            let zone = zone?;
             let (proposal, arrived) = scope.emitter.made_move(&receipt.made)?;
             if let Some(noted) = scope.receipts.get_mut(&result) {
                 noted.made = proposal;
             }
-            in_exile(scope, arrived)
+            arrived_in(scope, arrived, zone)
         }
         Did::Destroy => {
             let (proposal, counted) = destroyed(scope, &receipt.made)?;
@@ -706,24 +823,24 @@ fn bind(scope: &mut Scope, result: u32) -> Option<Counted> {
     }
 }
 
-/// The arrivals that reached exile, read as the move completes.
-fn in_exile(scope: &mut Scope, arrived: Register) -> Option<Counted> {
+/// The arrivals that reached the zone, read as the move completes.
+fn arrived_in(scope: &mut Scope, arrived: Register, zone: RegionKind) -> Option<Counted> {
     let loaded = scope.emitter.load_of(arrived)?;
-    let exile = scope.emitter.register(ValueType::Region);
+    let region = scope.emitter.register(ValueType::Region);
     let there = scope.emitter.register(ValueType::ObjectSet);
     let number = scope.emitter.register(ValueType::Int);
     scope.emitter.require(Capability::RegionQuery);
     scope.emitter.require(Capability::CandidateSelection);
     let reads = vec![
         Operation::ResolveRegion {
-            out: exile,
-            kind: RegionKind::Exile,
+            out: region,
+            kind: zone,
             owner: None,
         },
         Operation::Select {
             out: there,
             selector: SelectorKind::ObjectsInSetInRegion,
-            inputs: vec![arrived, exile],
+            inputs: vec![arrived, region],
             maximum: MAXIMUM_BOUNDED_ITEMS,
         },
         size(number, there),

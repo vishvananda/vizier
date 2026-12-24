@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.acts34.an_exiled_instant_may_be_cast_later";
+case = "Taster of Wares lets its controller cast the exiled instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-an-exiled-instant-may-be-cast-later", "choice"];
+covers = ["608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, red: 1 };
+  mana B = {};
+  card oracle "020aae46-cdba-4c37-9c54-283727c09994" as $t { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $t hold;
+  A pass priority; B pass priority;
+  A choose for $t choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $t choice 0 = [$bolt, $bear];
+  checkpoint;
+  A choose for $t choice 0 = [$bolt];
+  A cast $bolt targeting B;
+}

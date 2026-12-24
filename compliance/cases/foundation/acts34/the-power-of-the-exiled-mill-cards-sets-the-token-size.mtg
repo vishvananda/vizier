@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.acts34.the_power_of_the_exiled_mill_cards_sets_the_token_size";
+case = "Stitcher Geralf makes a Zombie as large as the exiled creature cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-the-power-of-the-exiled-mill-cards-sets-the-token-size", "choice"];
+covers = ["608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "da394a25-79c9-4b75-9ce6-741f64ae6913" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3 { owner = B; zone = library; }
+}
+
+actions {
+  A activate $g ability printed 1 hold;
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $g choice 0 = [$a1, $b1];
+}
