@@ -768,8 +768,15 @@ impl<'a> RulesQuery<'a> {
         self,
     ) -> impl Iterator<Item = PlayerId> + Clone + 'a {
         let ring = &self.active_game().player_ring;
-        let first = self.priority_starter();
-        let start = ring.iter().position(|player| *player == first).unwrap_or(0);
+        // After the last players lose at the same time (rule 104.4a), a game
+        // has no starter, and the order is empty.
+        let start = crate::game::player_departure::priority_recipient(
+            self.state,
+            self.address().game,
+            self.active_flow().turn.player.id(),
+        )
+        .and_then(|first| ring.iter().position(|player| *player == first))
+        .unwrap_or(0);
         // The starter is a surviving seat. Rotate the borrowed ring before
         // filtering departures, preserving the same APNAP order without a list.
         let (before, after) = ring.split_at(start);
