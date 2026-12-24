@@ -567,6 +567,9 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
     if matches!(cards, ir::ObjectSet::Zone { .. }) {
         return Err("permission over a zone that a resolution cannot fix");
     }
+    if let Some((result, set)) = super::paid::exiled(scope, cards) {
+        return Ok(Source::Arrived { result, set });
+    }
     let result = moved_by(cards).ok_or_else(|| play_terms::card_set_gap(cards))?;
     if let Some(moved) = scope.face_down_moves.get(&result).copied() {
         if !moved.seen || matches!(cards, ir::ObjectSet::Matching { .. }) {

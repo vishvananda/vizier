@@ -272,6 +272,7 @@ impl Reference {
                         before: Err("a paid object as it was"),
                         after: Ok(paid::Side { set, facts }),
                         one: true,
+                        exiled: false,
                     };
                     later.paid.insert((payment, part), record);
                 }

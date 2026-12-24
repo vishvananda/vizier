@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.acts34.a_discarded_card_is_exiled_and_then_cast";
+case = "A player exiles the card that they discarded and casts it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["118.12", "400.7j", "603.10", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  card oracle "aeeb50f2-8e02-4d40-a1dd-28b1c5c85c7e" as $watcher { owner = A; zone = battlefield; }
+  card oracle "1cb0610b-a731-42c2-b93f-0a29f63cebf4" as $thrill { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; }
+  }
+}
+
+actions {
+  A cast $thrill choosing { discard = $bear; };
+  A choose for $watcher choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $bear;
+}

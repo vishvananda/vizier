@@ -181,3 +181,30 @@ fn a_described_aura_token_needs_the_host_of_its_creation() {
     .expect_err("an Aura token on a player");
     assert!(error.contains("host of an Aura token"), "{error}");
 }
+
+/// "That card" of a discard is the card of the event, which a payment moves
+/// from the graveyard and a later permission names in exile (rules 400.7j and
+/// 603.10).
+#[test]
+fn a_payment_moves_the_discarded_card_and_names_it_in_exile() {
+    compile(
+        "Creature",
+        "Whenever you discard a card, you may exile that card from your graveyard. If you do, you may play that card this turn.",
+    )
+    .unwrap();
+    compile(
+        "Creature",
+        "{U}: Each player reveals the top card of their library. You may put the revealed cards into their owners' graveyards. If you don't, each player draws a card.",
+    )
+    .unwrap();
+    // One trigger for a whole batch of discards keeps none of its cards.
+    let error = compile(
+        "Creature",
+        "Whenever you discard one or more cards, you may exile one of them from your graveyard. If you do, you may cast it this turn.",
+    )
+    .expect_err("a batch of discarded cards");
+    assert!(
+        error.contains("a payment that moves these objects"),
+        "{error}"
+    );
+}

@@ -45,6 +45,32 @@ pub(super) struct Paid {
     pub(super) after: Known,
     /// The part names one object, so "that creature" has one meaning.
     pub(super) one: bool,
+    /// The new objects are face up in exile.
+    pub(super) exiled: bool,
+}
+
+/// The cards that a payment of this program put into exile, named as they
+/// are there (rule 400.7j): the payment and their set.
+pub(super) fn exiled(scope: &Scope, cards: &ir::ObjectSet) -> Option<(u32, Register)> {
+    let (set, alone) = match cards {
+        ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) => (objects.as_ref(), true),
+        other => (other, false),
+    };
+    let ir::ObjectSet::CostObjects {
+        payment: ir::PaymentRef::Resolution(result),
+        component,
+        view: ir::CostObjectView::Performed,
+        phase: ir::ObjectPhase::After,
+    } = set
+    else {
+        return None;
+    };
+    let [part] = component.as_slice() else {
+        return None;
+    };
+    let paid = scope.paid.get(&(result.0, *part))?;
+    let members = paid.after.ok()?;
+    (paid.exiled && (paid.one || !alone)).then_some((result.0, members.set))
 }
 
 /// Whether the program names the objects of this payment.

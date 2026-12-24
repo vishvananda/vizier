@@ -1185,14 +1185,20 @@ pub(super) fn event_successor_zone(
             && other.subject == spec.subject
             && other.additional_events.is_empty()
     };
-    (card_readable
-        && std::iter::once(spec)
-            .chain(&trigger.alternatives)
-            .all(moves_card)
-        && trigger.captures.is_none()
-        && announcement.modes.is_none())
-    .then_some(spec.to_zone)
-    .flatten()
+    if !card_readable || trigger.captures.is_some() || announcement.modes.is_some() {
+        return None;
+    }
+    // A discard names no destination: the card goes to a graveyard unless
+    // an effect or madness sends it elsewhere (rules 701.9a and 702.35a).
+    // Each read tests that the card is in that graveyard.
+    if trigger.observes_discard() {
+        return Some(AbilityZone::Graveyard);
+    }
+    std::iter::once(spec)
+        .chain(&trigger.alternatives)
+        .all(moves_card)
+        .then_some(spec.to_zone)
+        .flatten()
 }
 
 pub(super) fn trigger_inputs(

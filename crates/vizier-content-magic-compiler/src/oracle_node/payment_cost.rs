@@ -860,10 +860,8 @@ fn arrived(scope: &Scope, objects: &ir::ObjectSet) -> Option<RegionKind> {
     let ir::ObjectSet::InZone { objects, zone } = objects.as_ref() else {
         return None;
     };
-    if !matches!(
-        objects.as_ref(),
-        ir::ObjectSet::One(ir::ObjectRef::EventDestination)
-    ) || scope.graveyard_successor != EventBinding::Unavailable
+    if !crate::oracle_node::event_successor::names_event_card(objects)
+        || scope.graveyard_successor != EventBinding::Unavailable
         || scope.arrival_paid
     {
         return None;
@@ -1141,8 +1139,11 @@ fn movement_of<'a>(
     (objects, choose): (&'a ir::ObjectSet, Option<&ir::Count>),
     destination: &'a ir::MovementDestination,
 ) -> Option<Cost<'a>> {
+    // The revealed top cards of the libraries are public, and each that is
+    // there is moved (rule 608.2d).
     if choose.is_none()
         && (matches!(objects, ir::ObjectSet::One(object) if lone_target(scope, object))
+            || matches!(objects, ir::ObjectSet::LibraryTops(..))
             || whole_zone(terms, objects))
     {
         return Some(act_on_nothing(

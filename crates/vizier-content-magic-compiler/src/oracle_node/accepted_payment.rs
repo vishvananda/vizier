@@ -1562,6 +1562,7 @@ fn discarding(
         before: cards,
         after: cards,
         one,
+        exiled: false,
     };
     record(scope, receipt, part, Some(taken));
 }
@@ -1658,6 +1659,7 @@ fn act_on(
             before: side,
             after: side,
             one,
+            exiled: false,
         })
     };
     let selected = || ir::ObjectSet::Selected(ir::ResultId(receipt));
@@ -1671,6 +1673,7 @@ fn act_on(
                 }),
                 after: Err("new cards of a paid sacrifice"),
                 one,
+                exiled: false,
             }));
         }
         Act::Blight(counters) => {
@@ -1758,6 +1761,7 @@ fn moved(
         }),
         after: Err("result of a paid move of this form"),
         one,
+        exiled: false,
     })
 }
 
@@ -1792,6 +1796,13 @@ fn arrivals(
             facts,
         }),
         one,
+        exiled: matches!(
+            destination,
+            ir::MovementDestination::Exile {
+                visibility: ir::ExileVisibility::FaceUp,
+                ..
+            }
+        ),
     })
 }
 

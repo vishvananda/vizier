@@ -184,8 +184,16 @@ impl EventCard {
     }
 }
 
-/// The zone in which `objects` names the card: the event's destination, in
-/// the zone that the trigger's event moves it to.
+/// The one card that the trigger's event moved: its destination, or the
+/// card that was discarded.
+pub(super) fn names_event_card(objects: &ir::ObjectSet) -> bool {
+    matches!(
+        objects,
+        ir::ObjectSet::One(ir::ObjectRef::EventDestination | ir::ObjectRef::Discarded)
+    )
+}
+
+/// The zone of the captured card, when `objects` names it there.
 pub(super) fn card_zone(
     captured: Option<crate::AbilityZone>,
     objects: &ir::ObjectSet,
@@ -193,10 +201,7 @@ pub(super) fn card_zone(
     let ir::ObjectSet::InZone { objects, zone } = objects else {
         return None;
     };
-    if !matches!(
-        objects.as_ref(),
-        ir::ObjectSet::One(ir::ObjectRef::EventDestination)
-    ) {
+    if !names_event_card(objects) {
         return None;
     }
     if captured == Some(crate::AbilityZone::Graveyard) && matches!(zone, ir::EventZone::Graveyard) {
