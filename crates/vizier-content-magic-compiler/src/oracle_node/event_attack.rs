@@ -318,6 +318,7 @@ pub(super) fn attacker_predicate(
         by,
         filter::Reads {
             source: true,
+            attached: true,
             ..filter::Reads::default()
         },
         attackers,

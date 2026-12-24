@@ -1877,6 +1877,7 @@ pub(super) fn zone_filter(
         caster_is_controller: false,
         target: false,
         rule_numbers: false,
+        attached: false,
     };
     let filter = filter::lower_scoped_filter(lowering, scope, controllers?, reads, filter);
     kind?;

@@ -121,7 +121,7 @@ fn computed(lowering: &mut Lowering, inputs: &Inputs, filter: &ir::ObjectFilter)
 
 /// An attachment is read as it is now.
 fn present(lowering: &mut Lowering, inputs: &Inputs, filter: &ir::ObjectFilter) -> Lowered<()> {
-    if inputs.reads.computed || inputs.present {
+    if inputs.reads.computed || inputs.present || inputs.reads.attached {
         Ok(())
     } else {
         super::lacks(lowering, filter, "attachments of a departed object")

@@ -373,6 +373,9 @@ pub struct Reads {
     pub exile: bool,
     /// The caller can supply the source object.
     pub source: bool,
+    /// The candidates are on the battlefield as they are read, so what is
+    /// attached to them can be asked.
+    pub attached: bool,
     /// A region selection binds semantic name identities before its scan.
     pub names: bool,
     /// A card in a graveyard can also have an instant or sorcery subtype.

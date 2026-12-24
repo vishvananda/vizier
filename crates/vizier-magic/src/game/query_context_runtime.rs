@@ -1095,9 +1095,10 @@ impl RuntimeQueries for RulesQuery<'_> {
 
     fn object_attachments(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
         self.reference_object(object)?;
-        // A departed host keeps no attachment here.
+        // A host that left keeps what was attached to it as it left (rule
+        // 608.2h).
         let ObjectReference::Live(host) = object else {
-            return None;
+            return self.related_objects(object, vizier_rules::ObjectRelationKind::Attachments);
         };
         let sources = self
             .state

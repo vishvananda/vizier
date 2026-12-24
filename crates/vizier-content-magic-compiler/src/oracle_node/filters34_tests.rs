@@ -319,3 +319,19 @@ fn an_entry_condition_reads_the_cast_of_the_entering_card() {
         );
     }
 }
+
+/// Rule 608.2h: an attack and a damage event ask what is attached to the
+/// creature that acts.
+#[test]
+fn an_attack_trigger_asks_what_is_attached_to_the_attacker() {
+    for text in [
+        "Whenever one or more creatures that are enchanted by an Aura you control attack, draw a card.",
+        "Whenever a creature you control with a legendary Equipment attached to it deals combat damage to a player, draw a card.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Elf", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+}

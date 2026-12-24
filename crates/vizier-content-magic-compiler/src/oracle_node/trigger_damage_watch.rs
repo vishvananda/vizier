@@ -85,7 +85,7 @@ pub(super) fn damage_watch(
         None
     } else {
         lowering.field("sources", |lowering| {
-            object_predicate(lowering, event, sources)
+            object_predicate(lowering, event, sources, true)
         })?
     };
     let (players, permanents, damaged) = match recipients {
@@ -97,14 +97,14 @@ pub(super) fn damage_watch(
             DamagedPlayers::Excluded,
             true,
             lowering.field("recipients", |lowering| {
-                object_predicate(lowering, event, objects)
+                object_predicate(lowering, event, objects, false)
             })?,
         ),
         ir::DamageRecipients::ObjectsAndPlayers { objects, players } => (
             damaged_players(lowering, event, players)?,
             true,
             lowering.field("recipients", |lowering| {
-                object_predicate(lowering, event, objects)
+                object_predicate(lowering, event, objects, false)
             })?,
         ),
         ir::DamageRecipients::Target { .. } | ir::DamageRecipients::Targets(_) => {
@@ -182,6 +182,8 @@ fn object_predicate(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
     objects: &ir::ObjectFilter,
+    // A creature that deals damage is read as it deals it (rule 608.2h).
+    attached: bool,
 ) -> Lowered<Option<TargetSpecPredicate>> {
     if matches!(objects, ir::ObjectFilter::Any) {
         return Ok(None);
@@ -191,6 +193,7 @@ fn object_predicate(
         &mut Scope::default(),
         filter::Reads {
             source: true,
+            attached,
             ..filter::Reads::default()
         },
         objects,

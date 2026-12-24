@@ -259,6 +259,7 @@ fn emit(
                 caster_is_controller: false,
                 target: false,
                 rule_numbers: false,
+                attached: false,
             },
             &objects,
         )
