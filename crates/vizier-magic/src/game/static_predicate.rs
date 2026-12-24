@@ -125,7 +125,8 @@ pub(crate) fn respell_colors(
         | ObjectPredicate::ManaSpentFrom { source: member, .. } => {
             respell_colors(member, substitutions);
         }
-        ObjectPredicate::CardTypes(_)
+        ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Colorless

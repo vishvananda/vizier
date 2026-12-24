@@ -106,6 +106,7 @@ pub(crate) fn ability_reads(catalog: &DefinitionCatalog, ability: &AbilityDefini
         )
         .filter_map(|program| catalog.program(program))
         .any(vizier_content_magic::reads_exile_record)
+        || vizier_content_magic::targets_read_exile_record(ability)
         // "Any of the exiled card's colors" reads the record as the mana
         // ability is offered.
         || ability.activation.as_ref().is_some_and(|activation| {

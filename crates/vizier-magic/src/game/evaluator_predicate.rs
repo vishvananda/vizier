@@ -593,6 +593,19 @@ impl Context<'_> {
                 };
                 object == other
             }
+            ObjectPredicate::SharesWithExiled { quality, input } => {
+                let PredicateInput::Object(source) = self.input(*input)? else {
+                    return Err(missing());
+                };
+                let exiled = queries
+                    .exiled_shared_values(*quality, source)
+                    .ok_or_else(missing)?;
+                queries
+                    .object_shared_values(object, *quality)
+                    .ok_or_else(missing)?
+                    .iter()
+                    .any(|value| exiled.contains(value))
+            }
             ObjectPredicate::Shares {
                 quality,
                 with,

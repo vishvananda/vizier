@@ -64,6 +64,7 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)
@@ -196,6 +197,7 @@ pub fn matching_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)

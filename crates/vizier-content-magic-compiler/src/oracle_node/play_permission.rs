@@ -725,6 +725,7 @@ fn lands_only(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)
@@ -782,6 +783,7 @@ fn requires_land(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)

@@ -450,6 +450,20 @@ pub(in crate::game) trait RuntimeQueries {
     fn object_information(&self, _object: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         RuntimeLookup::Unavailable
     }
+    /// The values of `quality` that the cards in exile on the record of
+    /// `source` have. `None` is a state that cannot answer. One pass over
+    /// those cards.
+    fn exiled_shared_values(
+        &self,
+        quality: vizier_rules::SharedQuality,
+        source: &ObjectReference,
+    ) -> Option<Vec<QualityValue>> {
+        let mut values = Vec::new();
+        for card in self.cards_exiled_with(source)? {
+            values.extend(self.object_shared_values(&card, quality)?);
+        }
+        Some(values)
+    }
     /// The cards in exile on the record of an object (rule 607.2a).
     fn cards_exiled_with(&self, _source: &ObjectReference) -> Option<Vec<ObjectReference>> {
         None

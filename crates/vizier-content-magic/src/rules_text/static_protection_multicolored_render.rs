@@ -125,6 +125,7 @@ fn quality_words(
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)
@@ -204,6 +205,7 @@ fn adjective(
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
+            | ObjectPredicate::SharesWithExiled { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::ManaSpentFrom { .. }
             | ObjectPredicate::TargetsPermanent(_)
@@ -272,6 +274,7 @@ fn adjective(
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)

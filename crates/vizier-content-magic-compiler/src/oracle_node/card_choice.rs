@@ -263,6 +263,7 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)

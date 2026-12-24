@@ -510,6 +510,7 @@ fn readable(
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_) => {
             // The other object is read through the layers, and its selectors
             // can read this one. Nothing bounds that circle.

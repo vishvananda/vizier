@@ -104,6 +104,15 @@ pub(super) fn one(
     quality: SharedQuality,
     object: &ir::ObjectRef,
 ) -> Lowered<ObjectPredicate> {
+    // A rule holds no computed set. "The exiled card" is a card on the
+    // record of the source (rule 607.2a), which the test reads itself.
+    if let ir::ObjectRef::Query { objects, index: 0 } = object
+        && inputs.reads.source
+        && !inputs.reads.computed
+        && objects::cards_exiled_with_source(objects)
+    {
+        return Ok(shares_with_exiled(inputs, quality));
+    }
     let reads_host = inputs.reads.computed || (scope.static_value && inputs.reads.source);
     let input = if let ir::ObjectRef::AttachedTo(host) = object
         && reads_host
@@ -164,6 +173,13 @@ pub(super) fn set(
         }
         return Ok(shared);
     }
+    if !inputs.reads.computed
+        && inputs.reads.source
+        && with == SharedWith::AnyOf
+        && objects::cards_exiled_with_source(others)
+    {
+        return Ok(shares_with_exiled(inputs, quality));
+    }
     if !inputs.reads.computed {
         return Err(lowering.refuse(
             "ObjectFilter",
@@ -179,6 +195,13 @@ pub(super) fn set(
         with,
         input: inputs.index(Input::Register(others)),
     })
+}
+
+fn shares_with_exiled(inputs: &mut Inputs, quality: SharedQuality) -> ObjectPredicate {
+    ObjectPredicate::SharesWithExiled {
+        quality,
+        input: inputs.index(Input::Source),
+    }
 }
 
 /// "Shares a creature type with any of" a set. The words that name the

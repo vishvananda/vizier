@@ -655,6 +655,14 @@ pub enum ObjectPredicate {
         with: SharedWith,
         input: u16,
     },
+    /// The candidate has a value of `quality` in common with some card in
+    /// exile on the record of the source in this input (rules 201.2a and
+    /// 607.2a). A rule of a permanent asks it, which holds no computed set.
+    /// The cards are read once for each test.
+    SharesWithExiled {
+        quality: SharedQuality,
+        input: u16,
+    },
     /// The object has a keyword of this family.
     KeywordFamily(KeywordFamilyFact),
     /// The candidate is attacking, and the player in this input is what
@@ -800,6 +808,7 @@ impl ObjectPredicate {
             | Self::ChosenBySource { .. }
             | Self::HasColorInput(_)
             | Self::Shares { .. }
+            | Self::SharesWithExiled { .. }
             | Self::KeywordFamily(_)
             | Self::AttackingPlayer { .. }
             | Self::BlockRelation { .. }
@@ -843,6 +852,7 @@ impl ObjectPredicate {
             | Self::BlockRelation { input, .. }
             | Self::ChosenBySource { source: input, .. } => Some((*input, ValueType::Object)),
             Self::Shares { with, input, .. } => Some((*input, with.input_type())),
+            Self::SharesWithExiled { input, .. } => Some((*input, ValueType::Object)),
             Self::HasColorInput(input) => Some((*input, ValueType::Color)),
             Self::HasCardNameInput(input) => Some((*input, ValueType::CardName)),
             Self::Subtype(input) => Some((*input, ValueType::Subtype)),

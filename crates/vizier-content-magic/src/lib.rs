@@ -37,7 +37,7 @@ mod ability_equivalence;
 pub use ability_contract::trigger_controller_parameter;
 pub mod event_members;
 mod exile_record;
-pub use exile_record::reads_exile_record;
+pub use exile_record::{reads_exile_record, targets_read_exile_record};
 mod event_values;
 pub use ability_equivalence::equivalent_counter_payment_trigger;
 pub use event_values::{

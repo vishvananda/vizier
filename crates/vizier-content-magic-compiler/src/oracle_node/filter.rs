@@ -888,6 +888,7 @@ pub(super) fn last_known(
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
+            | ObjectPredicate::SharesWithExiled { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::TargetsPermanent(_)
             | ObjectPredicate::TargetsPlayer(_)
@@ -2466,6 +2467,7 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
+            | ObjectPredicate::SharesWithExiled { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::ManaSpentFrom { .. }
             | ObjectPredicate::TargetsPermanent(_)

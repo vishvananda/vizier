@@ -106,6 +106,7 @@ pub(super) fn substitute_quality_color(
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::TargetsPlayer(_)
         | ObjectPredicate::OnStack(_)

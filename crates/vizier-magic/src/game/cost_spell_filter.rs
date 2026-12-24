@@ -21,7 +21,8 @@ use vizier_rules::{ObjectPredicate, ObjectStateFact, RegionKind, Register, Value
 
 use super::MagicEngine;
 use super::evaluator::{
-    CastOriginRead, ChosenQuality, EvaluationError, PredicateInput, RuntimeQueries, StackTargets,
+    CastOriginRead, ChosenQuality, EvaluationError, PredicateInput, QualityValue, RuntimeQueries,
+    StackTargets,
     chosen_quality, predicate_holds,
 };
 use super::in_flight::InFlightSubject;
@@ -435,6 +436,7 @@ pub(super) fn face_has_card_type(pack: &crate::CardPack, face_id: FaceDefId, typ
 /// The characteristics of the one spell being cast. Every other query is
 /// unknown, so a predicate cannot read past the spell, except for the choice
 /// that the source of a rule recorded.
+#[derive(Clone)]
 pub(super) struct AsCast<'a> {
     pack: &'a crate::CardPack,
     /// Where a recorded choice is read. A permission reads the face alone.
@@ -599,6 +601,25 @@ impl<'a> AsCast<'a> {
         self
     }
 
+    /// The same spell with the queries of the other objects, when the
+    /// predicate compares it with cards on the record of the source.
+    fn with_sets<'b>(
+        &'b self,
+        query: RulesQuery<'b>,
+        predicate: &ObjectPredicate,
+    ) -> Cow<'b, AsCast<'b>> {
+        let mut reads = false;
+        predicate.visit(&mut |atom| {
+            reads |= matches!(atom, ObjectPredicate::SharesWithExiled { .. });
+        });
+        if !reads {
+            return Cow::Borrowed(self);
+        }
+        let mut spell = self.clone();
+        spell.others = Some(query);
+        Cow::Owned(spell)
+    }
+
     /// `None` when the predicate reads a value that is not yet chosen.
     pub(super) fn satisfies(
         &self,
@@ -617,7 +638,7 @@ impl<'a> AsCast<'a> {
             .collect::<Vec<_>>();
         inputs.push(PredicateInput::Object(&source_object));
         predicate_holds(
-            self,
+            &*self.with_sets(query, predicate),
             &ObjectReference::Live(source),
             predicate,
             &inputs,
@@ -666,6 +687,54 @@ impl<'a> AsCast<'a> {
         .ok()
     }
 }
+impl AsCast<'_> {
+    /// The values of the spell itself (rules 105.2, 201.2a and 205).
+    fn shared_values_as_cast(
+        &self,
+        quality: vizier_rules::SharedQuality,
+    ) -> Option<Vec<QualityValue>> {
+        use vizier_rules::{ObjectQuality, SharedQuality};
+        let card_types = |mask: u8| {
+            let admitted = RegionCardType::ALL
+                .into_iter()
+                .filter(|kind| mask & kind.runtime_bit() != 0)
+                .filter_map(|kind| self.pack.region_card_type_id(kind))
+                .collect::<Vec<_>>();
+            self.type_line
+                .card_types
+                .iter()
+                .filter(|kind| admitted.contains(kind))
+                .map(|kind| QualityValue::CardType(*kind))
+                .collect()
+        };
+        Some(match quality {
+            SharedQuality::Of(ObjectQuality::Name) => {
+                self.name.map(QualityValue::Name).into_iter().collect()
+            }
+            SharedQuality::Of(ObjectQuality::CardType) => self
+                .type_line
+                .card_types
+                .iter()
+                .map(|kind| QualityValue::CardType(*kind))
+                .collect(),
+            SharedQuality::Of(ObjectQuality::CreatureType) => self
+                .pack
+                .creature_types
+                .iter()
+                .filter(|kind| self.type_line.subtypes.contains(kind))
+                .map(|kind| QualityValue::CreatureType(*kind))
+                .collect(),
+            SharedQuality::Of(ObjectQuality::Color) => [1, 2, 4, 8, 16]
+                .into_iter()
+                .filter(|bit| self.colors.bits() & bit != 0)
+                .map(QualityValue::Color)
+                .collect(),
+            // A spell has no counters.
+            SharedQuality::Of(ObjectQuality::CounterKind) => Vec::new(),
+            SharedQuality::CardTypeAmong(mask) => card_types(mask),
+        })
+    }
+}
 
 impl RuntimeQueries for AsCast<'_> {
     fn object_has_any_region_card_type(
@@ -679,6 +748,23 @@ impl RuntimeQueries for AsCast<'_> {
                 .filter_map(|kind| self.pack.region_card_type_id(*kind))
                 .any(|kind| self.type_line.card_types.contains(&kind)),
         )
+    }
+    fn object_shared_values(
+        &self,
+        _: &ObjectReference,
+        quality: vizier_rules::SharedQuality,
+    ) -> Option<Vec<QualityValue>> {
+        self.shared_values_as_cast(quality)
+    }
+    fn cards_exiled_with(&self, source: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        RuntimeQueries::cards_exiled_with(self.others.as_ref()?, source)
+    }
+    fn exiled_shared_values(
+        &self,
+        quality: vizier_rules::SharedQuality,
+        source: &ObjectReference,
+    ) -> Option<Vec<QualityValue>> {
+        RuntimeQueries::exiled_shared_values(self.others.as_ref()?, quality, source)
     }
     fn object_has_supertype(&self, _: &ObjectReference, supertype: Supertype) -> Option<bool> {
         let id = self

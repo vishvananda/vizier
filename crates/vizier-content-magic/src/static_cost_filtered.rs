@@ -150,6 +150,7 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)
@@ -214,6 +215,9 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless => true,
+        // The reader of a rule of a permanent binds its source and can ask
+        // the exiled cards. An effect that waits for a spell has no source.
+        ObjectPredicate::SharesWithExiled { .. } => reading != Reading::FaceDownSpell,
         // A spell has no basic land type.
         ObjectPredicate::ChosenBySource { kind, .. } => match kind {
             EntryValueKind::Color

@@ -10,6 +10,16 @@ use vizier_rules::{
     TargetedPlayers,
 };
 
+fn encode_shared_quality<E: From<CodecError>>(encoder: &mut Encoder<E>, quality: SharedQuality) {
+    match quality {
+        SharedQuality::Of(quality) => encoder.u8(ObjectMeasure::Quality(quality).tag()),
+        SharedQuality::CardTypeAmong(mask) => {
+            encoder.u8(SHARED_CARD_TYPE_AMONG_TAG);
+            encoder.u8(mask);
+        }
+    }
+}
+
 /// Writes a predicate, parents before children.
 ///
 /// # Errors
@@ -124,15 +134,7 @@ pub fn encode_predicate<E: From<CodecError>>(
             input,
         } => {
             encoder.u8(29);
-            match quality {
-                SharedQuality::Of(quality) => {
-                    encoder.u8(ObjectMeasure::Quality(*quality).tag());
-                }
-                SharedQuality::CardTypeAmong(mask) => {
-                    encoder.u8(SHARED_CARD_TYPE_AMONG_TAG);
-                    encoder.u8(*mask);
-                }
-            }
+            encode_shared_quality(encoder, *quality);
             encoder.u8(with.tag());
             encoder.u16(*input);
         }
@@ -171,6 +173,11 @@ pub fn encode_predicate<E: From<CodecError>>(
             encoder.u8(act.tag());
             encoder.u8(role.tag());
             encode_predicate(encoder, partner)?;
+        }
+        ObjectPredicate::SharesWithExiled { quality, input } => {
+            encoder.u8(60);
+            encode_shared_quality(encoder, *quality);
+            encoder.u16(*input);
         }
         ObjectPredicate::InBlockWith { role, member } => {
             encoder.u8(57);
@@ -413,6 +420,10 @@ fn decode_node<E: From<CodecError>>(
                 member: Box::new(decode_node(decoder, depth + 1, nodes)?),
             }
         }
+        60 => ObjectPredicate::SharesWithExiled {
+            quality: decode_shared_quality(decoder)?,
+            input: decoder.u16()?,
+        },
         58 => ObjectPredicate::PairedWith(Box::new(decode_node(decoder, depth + 1, nodes)?)),
         40 => ObjectPredicate::TargetsPermanent(Box::new(decode_node(decoder, depth + 1, nodes)?)),
         41 => ObjectPredicate::TargetsPlayer(decode_targeted_players(decoder)?),
@@ -509,18 +520,23 @@ fn decode_cast_from<E: From<CodecError>>(
 
 /// The general form of the shared quality atom. Tag 28 is the only encoding
 /// of the name of one object, so this one refuses it.
-fn decode_shares<E: From<CodecError>>(decoder: &mut Decoder<'_, E>) -> Result<ObjectPredicate, E> {
+fn decode_shared_quality<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+) -> Result<SharedQuality, E> {
     let tag = decoder.u8()?;
-    let quality = if tag == SHARED_CARD_TYPE_AMONG_TAG {
-        SharedQuality::CardTypeAmong(decoder.u8()?)
-    } else {
-        match ObjectMeasure::from_tag(tag) {
-            Some(ObjectMeasure::Quality(quality)) => SharedQuality::Of(quality),
-            Some(ObjectMeasure::Number(_) | ObjectMeasure::Counters(_)) | None => {
-                return Err(unknown("shared_quality", tag));
-            }
+    if tag == SHARED_CARD_TYPE_AMONG_TAG {
+        return Ok(SharedQuality::CardTypeAmong(decoder.u8()?));
+    }
+    match ObjectMeasure::from_tag(tag) {
+        Some(ObjectMeasure::Quality(quality)) => Ok(SharedQuality::Of(quality)),
+        Some(ObjectMeasure::Number(_) | ObjectMeasure::Counters(_)) | None => {
+            Err(unknown("shared_quality", tag))
         }
-    };
+    }
+}
+
+fn decode_shares<E: From<CodecError>>(decoder: &mut Decoder<'_, E>) -> Result<ObjectPredicate, E> {
+    let quality = decode_shared_quality(decoder)?;
     let tag = decoder.u8()?;
     let with = SharedWith::from_tag(tag).ok_or_else(|| unknown::<E>("shared_with", tag))?;
     if quality == SharedQuality::Of(ObjectQuality::Name) && with == SharedWith::Object {

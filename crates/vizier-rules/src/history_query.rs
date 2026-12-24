@@ -325,6 +325,7 @@ fn recorded(predicate: &ObjectPredicate, cast: bool) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         // A recorded move does not keep the payment.
         | ObjectPredicate::ManaSpentFrom { .. }

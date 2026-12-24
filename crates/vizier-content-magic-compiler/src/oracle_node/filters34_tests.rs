@@ -116,3 +116,29 @@ fn an_act_of_this_turn_tests_its_partner() {
         .is_empty()
     );
 }
+
+/// Rules 201.2a and 607.2a: a rule of a permanent compares a spell with the
+/// cards on its own exile record, which it reads as the spell is cast.
+#[test]
+fn a_rule_compares_a_spell_with_the_exiled_card() {
+    for (type_line, text) in [
+        (
+            "Enchantment",
+            "Flash\nWhen this enchantment enters, exile target spell.\nYour opponents can't cast spells with the same name as the exiled card.\nWhen this enchantment leaves the battlefield, return the exiled card to its owner's hand.",
+        ),
+        (
+            "Artifact",
+            "Imprint — When this artifact enters, you may exile a nonland card from your hand.\nSpells you cast that share a card type with the exiled card cost {2} less to cast.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+    // A protection has no source input for the set.
+    assert!(
+        !refusals(
+            "Creature — Golem",
+            "Imprint — When this creature enters, you may exile target card from a graveyard.\nThis creature has protection from each of the exiled card's card types.",
+        )
+        .is_empty()
+    );
+}

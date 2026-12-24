@@ -685,11 +685,18 @@ fn reads_moves(operation: &Operation) -> bool {
 ///
 /// Work: one visit of each target group of the ability.
 fn targets_read_arrival(ability: &AbilityDefinition) -> bool {
+    a_target_or_trigger_tests(ability, reads_arrival)
+}
+
+pub(crate) fn a_target_or_trigger_tests(
+    ability: &AbilityDefinition,
+    test: fn(&ObjectPredicate) -> bool,
+) -> bool {
     ability
         .trigger
         .as_ref()
         .and_then(|trigger| trigger.object_filter.as_ref())
-        .is_some_and(target_reads_arrival)
+        .is_some_and(|target| target_tests(target, test))
         || ability
         .targets
         .iter()
@@ -700,27 +707,27 @@ fn targets_read_arrival(ability: &AbilityDefinition) -> bool {
                 .flat_map(|choice| &choice.modes)
                 .flat_map(|mode| &mode.targets),
         )
-        .any(|group| target_reads_arrival(&group.predicate))
+        .any(|group| target_tests(&group.predicate, test))
 }
 
-fn target_reads_arrival(target: &TargetPredicate) -> bool {
+fn target_tests(target: &TargetPredicate, test: fn(&ObjectPredicate) -> bool) -> bool {
     if let TargetPredicate::SameController(each)
     | TargetPredicate::SameOwner(each)
     | TargetPredicate::Related { inner: each, .. }
     | TargetPredicate::UpToCount { inner: each, .. } = target
     {
-        return target_reads_arrival(each);
+        return target_tests(each, test);
     }
     if let TargetPredicate::SpellOrPermanentMatching {
         spell, permanent, ..
     } = target
     {
-        return reads_arrival(spell) || reads_arrival(permanent);
+        return test(spell) || test(permanent);
     }
     matches!(
         target,
         TargetPredicate::ObjectMatching { predicate, .. }
-            if reads_arrival(predicate)
+            if test(predicate)
     )
 }
 

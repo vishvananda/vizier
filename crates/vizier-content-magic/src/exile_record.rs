@@ -1,7 +1,11 @@
 //! CR 607.2a. A program reads the record of the cards that its source
 //! exiled when it selects them from that record.
 
-use vizier_rules::{Operation, PlayPermissionCards, Program, RestrictionKind, SelectorKind};
+use vizier_rules::{
+    ObjectPredicate, Operation, PlayPermissionCards, Program, RestrictionKind, SelectorKind,
+};
+
+use crate::AbilityDefinition;
 
 /// Whether a program reads the record. The engine writes the record only for
 /// the cards of an object that has such a program.
@@ -17,6 +21,33 @@ pub fn reads_exile_record(program: &Program) -> bool {
             }
             if let Operation::EmitRestriction { kind, .. } = operation
                 && *kind == RestrictionKind::LookAtExiledWithSource
+            {
+                return true;
+            }
+            if let Operation::SelectMatching { predicate, .. }
+            | Operation::SelectEntering { predicate, .. }
+            | Operation::EmitProtection { quality: predicate, .. }
+            | Operation::CountMoves {
+                predicate: Some(predicate),
+                ..
+            }
+            | Operation::EmitProhibition {
+                predicate: Some(predicate),
+                ..
+            }
+            | Operation::EmitSpellCostAdjustment {
+                predicate: Some(predicate),
+                ..
+            }
+            | Operation::EmitPlayPermission {
+                predicate: Some(predicate),
+                ..
+            }
+            | Operation::EmitGraveyardExile {
+                predicate: Some(predicate),
+                ..
+            } = operation
+                && compares_exiled(predicate)
             {
                 return true;
             }
@@ -42,4 +73,16 @@ pub fn reads_exile_record(program: &Program) -> bool {
         }
     }
     false
+}
+
+fn compares_exiled(predicate: &ObjectPredicate) -> bool {
+    matches!(predicate, ObjectPredicate::SharesWithExiled { .. })
+        || predicate.children().iter().any(compares_exiled)
+}
+
+/// Whether a target or the trigger of the ability compares an object with the
+/// cards of the record, which no program operation shows.
+#[must_use]
+pub fn targets_read_exile_record(ability: &AbilityDefinition) -> bool {
+    crate::release_flags::a_target_or_trigger_tests(ability, compares_exiled)
 }

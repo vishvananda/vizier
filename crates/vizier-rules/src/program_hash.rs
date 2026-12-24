@@ -686,6 +686,18 @@ fn hash_spell_ability(hash: &mut CanonicalHasher, ability: &crate::SpellAbility)
     }
 }
 
+fn hash_shared_quality(hash: &mut CanonicalHasher, quality: crate::SharedQuality) {
+    match quality {
+        crate::SharedQuality::Of(quality) => {
+            hash.tag(crate::ObjectMeasure::Quality(quality).tag());
+        }
+        crate::SharedQuality::CardTypeAmong(mask) => {
+            hash.tag(crate::SHARED_CARD_TYPE_AMONG_TAG);
+            hash.tag(mask);
+        }
+    }
+}
+
 pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredicate) {
     use crate::ObjectPredicate;
     match predicate {
@@ -792,15 +804,7 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
             input,
         } => {
             hash.tag(29);
-            match quality {
-                crate::SharedQuality::Of(quality) => {
-                    hash.tag(crate::ObjectMeasure::Quality(*quality).tag());
-                }
-                crate::SharedQuality::CardTypeAmong(mask) => {
-                    hash.tag(crate::SHARED_CARD_TYPE_AMONG_TAG);
-                    hash.tag(*mask);
-                }
-            }
+            hash_shared_quality(hash, *quality);
             hash.tag(with.tag());
             hash.u32(u32::from(*input));
         }
@@ -844,6 +848,11 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
             hash.tag(act.tag());
             hash.tag(role.tag());
             hash_predicate(hash, partner);
+        }
+        ObjectPredicate::SharesWithExiled { quality, input } => {
+            hash.tag(60);
+            hash_shared_quality(hash, *quality);
+            hash.u32(u32::from(*input));
         }
         ObjectPredicate::ManaSpentFrom { activation, source } => {
             hash.tag(49);
