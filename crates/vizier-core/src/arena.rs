@@ -543,6 +543,24 @@ impl<K, T> GenerationalArena<K, T> {
     }
 
     #[must_use]
+    pub fn slot_count(&self) -> usize {
+        self.slots.len()
+    }
+
+    #[must_use]
+    pub fn slot_at(&self, index: usize) -> Option<ArenaSlotRef<'_, T>> {
+        self.slots.get(index).map(|slot| match &slot.value {
+            Some(value) => ArenaSlotRef::Occupied {
+                generation: slot.generation,
+                value,
+            },
+            None => ArenaSlotRef::Vacant {
+                generation: slot.generation,
+            },
+        })
+    }
+
+    #[must_use]
     pub fn slots(&self) -> impl ExactSizeIterator<Item = ArenaSlotRef<'_, T>> {
         self.slots.iter().map(|slot| match &slot.value {
             Some(value) => ArenaSlotRef::Occupied {

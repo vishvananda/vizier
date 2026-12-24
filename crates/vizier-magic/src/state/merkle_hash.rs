@@ -8,6 +8,13 @@
 use std::sync::LazyLock;
 use vizier_core::{CanonicalEncode, CanonicalHasher, Hash256};
 
+#[path = "merkle_hash_chunks.rs"]
+mod chunks;
+use chunks::{
+    CHUNKED_PROFILE, InstancesDirty, InstancesMerkleCache, ObjectsDirty, ObjectsMerkleCache,
+    mark_chunked_dirty,
+};
+
 use super::hash::{
     hash_dense_arena, hash_generational_slots, hash_instance_record_with_day_night, hash_len,
     hash_match_header, hash_match_status, hash_participants, hash_scheduler,
@@ -41,17 +48,36 @@ static PADDING_NODES: LazyLock<[Hash256; LEAF_BASE * 2]> = LazyLock::new(|| {
 });
 
 #[derive(Clone)]
+struct ChunkedCaches {
+    objects: ObjectsMerkleCache,
+    instances: InstancesMerkleCache,
+}
+
+#[derive(Clone)]
 pub struct IncrementalStateHash {
     leaves: [Hash256; SECTION_COUNT],
     tree: BinaryMerkleTree,
+    chunked: Option<ChunkedCaches>,
 }
 
 impl IncrementalStateHash {
     #[must_use]
     pub fn from_state(state: &MagicState) -> Self {
-        let leaves = std::array::from_fn(|index| hash_section(state, Section::from_index(index)));
+        let chunked = (state.header.state_hash_profile >= CHUNKED_PROFILE).then(|| ChunkedCaches {
+            objects: ObjectsMerkleCache::from_state(state),
+            instances: InstancesMerkleCache::from_state(state),
+        });
+        let leaves = std::array::from_fn(|index| match (Section::from_index(index), &chunked) {
+            (Section::Objects, Some(caches)) => caches.objects.root(),
+            (Section::Instances, Some(caches)) => caches.instances.root(),
+            (section, _) => hash_section(state, section),
+        });
         let tree = BinaryMerkleTree::from_leaves(&leaves);
-        Self { leaves, tree }
+        Self {
+            leaves,
+            tree,
+            chunked,
+        }
     }
 
     #[must_use]
@@ -67,6 +93,47 @@ impl IncrementalStateHash {
         let mut dirty = [false; SECTION_COUNT];
         dirty[Section::Cursors.index()] = true;
         dirty[Section::EventChain.index()] = true;
+        if let Some(caches) = &mut self.chunked {
+            let mut objects_dirty = ObjectsDirty::default();
+            let mut instances_dirty = InstancesDirty::default();
+            for event in events {
+                mark_event_sections(&event.kind, &mut dirty);
+                mark_chunked_dirty(state, &event.kind, &mut objects_dirty, &mut instances_dirty);
+            }
+            let mut updates = [(0, Hash256::ZERO); SECTION_COUNT];
+            let mut count = 0;
+            for section in Section::ALL {
+                match section {
+                    Section::Objects if objects_dirty.is_dirty() => {
+                        let digest = caches.objects.refresh(state, &mut objects_dirty);
+                        self.leaves[section.index()] = digest;
+                        updates[count] = (section.index(), digest);
+                        count += 1;
+                    }
+                    Section::Objects => {
+                        if objects_dirty.sync_tracked {
+                            caches.objects.refresh(state, &mut objects_dirty);
+                        }
+                    }
+                    Section::Instances if instances_dirty.is_dirty() => {
+                        let digest = caches.instances.refresh(state, &instances_dirty);
+                        self.leaves[section.index()] = digest;
+                        updates[count] = (section.index(), digest);
+                        count += 1;
+                    }
+                    Section::Instances => {}
+                    section if dirty[section.index()] => {
+                        let digest = hash_section(state, section);
+                        self.leaves[section.index()] = digest;
+                        updates[count] = (section.index(), digest);
+                        count += 1;
+                    }
+                    _ => {}
+                }
+            }
+            self.tree.update_many(&updates[..count]);
+            return;
+        }
         for event in events {
             mark_event_sections(&event.kind, &mut dirty);
         }
@@ -457,19 +524,73 @@ mod tests {
     }
 
     #[test]
+    fn dynamic_merkle_tree_matches_full_rebuild_across_resizes_and_updates() {
+        let leaf_hash = |seed: u64, index: usize| {
+            let mut hash = CanonicalHasher::new(b"dynamic-tree-test");
+            hash.u64(seed);
+            hash.u64(index as u64);
+            hash.finish()
+        };
+        let mut leaves: Vec<Hash256> = Vec::new();
+        let mut tree = chunks::DynamicMerkleTree::from_leaves(Vec::new());
+        assert_eq!(
+            tree.root(),
+            chunks::DynamicMerkleTree::from_leaves(Vec::new()).root()
+        );
+        for new_len in [1, 2, 3, 4, 5, 15, 16, 17, 32, 33, 40, 20, 16, 8, 1, 0] {
+            let mut updates = Vec::new();
+            let old_len = leaves.len();
+            leaves.resize(new_len, Hash256::ZERO);
+            for index in old_len..new_len {
+                let value = leaf_hash(1, index);
+                leaves[index] = value;
+                updates.push((index, value));
+            }
+            if new_len > 0 {
+                let target = (new_len * 3) % new_len;
+                let value = leaf_hash(new_len as u64 + 7, target);
+                leaves[target] = value;
+                updates.push((target, value));
+            }
+            tree.resize_and_update(new_len, &updates);
+            assert_eq!(
+                tree.root(),
+                chunks::DynamicMerkleTree::from_leaves(leaves.clone()).root(),
+                "new_len {new_len}"
+            );
+        }
+    }
+
+    #[test]
     fn current_hash_profile_has_a_known_answer() {
         let live = state();
         assert!(live.validate().is_ok());
         assert_eq!(live.header.state_hash_profile, MTG_STATE_HASH_PROFILE);
         assert_eq!(live.header.state_codec_version, MTG_STATE_CODEC_VERSION);
         assert_eq!(live.header.event_codec_version, MTG_EVENT_CODEC_VERSION);
-        // State 167 and event 124 retain the amount of each life gain.
+        // State 167, event 125 (delta RulesHistoryAppended), and profile 132
+        // (chunked Objects and sub-sectioned per-region Instances Merkle trees).
         let expected = Hash256([
-            92, 165, 187, 167, 189, 249, 27, 130, 131, 238, 133, 41, 166, 187, 190, 13, 13, 109,
-            248, 2, 107, 181, 166, 135, 210, 194, 94, 94, 246, 234, 160, 247,
+            124, 87, 255, 89, 35, 209, 116, 146, 147, 166, 2, 214, 0, 13, 124, 166, 63, 88, 195,
+            213, 56, 37, 85, 15, 66, 60, 24, 55, 128, 165, 70, 23,
         ]);
         assert_eq!(live.canonical_hash(), expected);
         assert_eq!(IncrementalStateHash::from_state(&live).root(), expected);
+    }
+
+    #[test]
+    fn immediately_previous_hash_profile_131_keeps_its_frozen_answer_and_is_rejected() {
+        let mut record = state().serialization_record();
+        record.header.state_codec_version = crate::state::CodecVersion(167);
+        record.header.event_codec_version = crate::state::CodecVersion(124);
+        record.header.state_hash_profile = 131;
+        let old = MagicState::from_serialization_record(record);
+        let frozen = Hash256([
+            92, 165, 187, 167, 189, 249, 27, 130, 131, 238, 133, 41, 166, 187, 190, 13, 13, 109,
+            248, 2, 107, 181, 166, 135, 210, 194, 94, 94, 246, 234, 160, 247,
+        ]);
+        assert_eq!(old.canonical_hash(), frozen);
+        assert!(old.validate().is_err());
     }
 
     #[test]

@@ -141,6 +141,16 @@ impl<K> GameEntityDirectory<K> {
     }
 
     #[must_use]
+    pub fn slot_count(&self) -> usize {
+        self.arena.slot_count()
+    }
+
+    #[must_use]
+    pub fn slot_at(&self, index: usize) -> Option<ArenaSlotRef<'_, GameEntityLocation>> {
+        self.arena.slot_at(index)
+    }
+
+    #[must_use]
     #[cfg_attr(feature = "scan-profiling", track_caller)]
     pub fn slots(&self) -> impl ExactSizeIterator<Item = ArenaSlotRef<'_, GameEntityLocation>> {
         let rows = self.arena.slots();

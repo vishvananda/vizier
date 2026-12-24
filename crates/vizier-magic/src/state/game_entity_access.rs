@@ -90,6 +90,33 @@ macro_rules! game_entity_read_access {
                 self.directory.next_ids_with_limit(count, maximum_live)
             }
 
+            #[must_use]
+            pub fn slot_count(&self) -> usize {
+                self.directory.slot_count()
+            }
+
+            #[must_use]
+            pub fn slot_at(&self, slot: usize) -> Option<ArenaSlotRef<'a, $value>> {
+                match self.directory.slot_at(slot)? {
+                    ArenaSlotRef::Vacant { generation } => {
+                        Some(ArenaSlotRef::Vacant { generation })
+                    }
+                    ArenaSlotRef::Occupied {
+                        generation,
+                        value: location,
+                    } => {
+                        let id =
+                            <$id>::from_parts(u32::try_from(slot).expect("arena slot"), generation);
+                        let value = self
+                            .instances
+                            .runtime(location.game)
+                            .and_then(|runtime| runtime.$access.get_at(id, *location))
+                            .expect("validated entity directory");
+                        Some(ArenaSlotRef::Occupied { generation, value })
+                    }
+                }
+            }
+
             /// Exposes the legacy slot order to trusted hashing and snapshot adapters.
             ///
             /// # Panics

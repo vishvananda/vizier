@@ -197,11 +197,60 @@ pub(super) fn hash_instance_with_day_night<H: StateHasher>(
     if day_night {
         hash.tag(value.day_night as u8);
     }
+    hash_instance_players(hash, value);
+    hash_instance_teams(hash, value);
+    hash_player_ids(hash, &value.player_ring);
+    hash_len(hash, value.team_ring.len());
+    for team in &value.team_ring {
+        hash.u32(team.0);
+    }
+    hash_authority(hash, &value.decision_authority);
+    hash_dense_arena(hash, &value.regions, hash_region);
+    hash_instance_flows(hash, value);
+    hash_designation_values(hash, &value.designations);
+    hash_knowledge(hash, &value.knowledge);
+    hash_execution(hash, &value.execution);
+    hash_rules_history(hash, &value.rules_history);
+    hash_instance_commander_and_dungeons(hash, value);
+}
+
+pub(super) fn hash_instance_meta<H: StateHasher>(hash: &mut H, value: &GameInstanceState) {
+    hash.u32(value.id.index());
+    match &value.parent {
+        Some(parent) => {
+            hash.tag(1);
+            hash.u32(parent.game.index());
+            hash_entity_id(hash, parent.flow.slot, parent.flow.generation);
+            hash.sequence(SequenceClass::Continuation, parent.continuation.0);
+        }
+        None => hash.tag(0),
+    }
+    hash_game_status(hash, &value.status);
+    hash.tag(value.day_night as u8);
+    hash_instance_teams(hash, value);
+    hash_player_ids(hash, &value.player_ring);
+    hash_len(hash, value.team_ring.len());
+    for team in &value.team_ring {
+        hash.u32(team.0);
+    }
+    hash_authority(hash, &value.decision_authority);
+    hash_designation_values(hash, &value.designations);
+    hash_instance_commander_and_dungeons(hash, value);
+}
+
+pub(super) fn hash_instance_players<H: StateHasher>(hash: &mut H, value: &GameInstanceState) {
     hash_len(hash, value.players.len());
     for (id, player) in &value.players {
         hash.u32(id.0);
         hash_player(hash, player);
     }
+}
+
+pub(super) fn hash_instance_flows<H: StateHasher>(hash: &mut H, value: &GameInstanceState) {
+    hash_generational_arena(hash, &value.flows, hash_flow);
+}
+
+fn hash_instance_teams<H: StateHasher>(hash: &mut H, value: &GameInstanceState) {
     hash_len(hash, value.teams.len());
     for (id, team) in &value.teams {
         hash.u32(id.0);
@@ -216,18 +265,9 @@ pub(super) fn hash_instance_with_day_night<H: StateHasher>(
         hash_counter_bag(hash, &team.counters);
         hash_designation_values(hash, &team.designations);
     }
-    hash_player_ids(hash, &value.player_ring);
-    hash_len(hash, value.team_ring.len());
-    for team in &value.team_ring {
-        hash.u32(team.0);
-    }
-    hash_authority(hash, &value.decision_authority);
-    hash_dense_arena(hash, &value.regions, hash_region);
-    hash_generational_arena(hash, &value.flows, hash_flow);
-    hash_designation_values(hash, &value.designations);
-    hash_knowledge(hash, &value.knowledge);
-    hash_execution(hash, &value.execution);
-    hash_rules_history(hash, &value.rules_history);
+}
+
+fn hash_instance_commander_and_dungeons<H: StateHasher>(hash: &mut H, value: &GameInstanceState) {
     let commander = &value.commander_history;
     if !(commander.command_casts.is_empty() && commander.combat_damage.is_empty()) {
         hash.bytes(b"commander-history-v1");
@@ -390,7 +430,7 @@ fn hash_authority<H: StateHasher>(
     }
 }
 
-fn hash_region<H: StateHasher>(hash: &mut H, value: &RegionState) {
+pub(super) fn hash_region<H: StateHasher>(hash: &mut H, value: &RegionState) {
     hash.u32(value.id.index());
     hash_zone(hash, value.kind);
     hash_region_scope(hash, value.scope);
@@ -693,7 +733,7 @@ pub(super) fn hash_defender<H: StateHasher>(hash: &mut H, value: &DefenderRef) {
     }
 }
 
-fn hash_knowledge<H: StateHasher>(hash: &mut H, value: &super::KnowledgeState) {
+pub(super) fn hash_knowledge<H: StateHasher>(hash: &mut H, value: &super::KnowledgeState) {
     hash_len(hash, value.viewers.len());
     for (viewer, knowledge) in &value.viewers {
         hash.u32(viewer.0);
