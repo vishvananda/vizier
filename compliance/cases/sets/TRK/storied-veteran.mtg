@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.storied-veteran";
+case = "The Veteran cast from the graveyard has a finality counter and is exiled when it dies, the one cast from the hand has none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Storied Veteran"];
+covers = ["601.3", "122.1h", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1 };
+  mana B = {};
+  card oracle "b1012ac3-77f8-4384-b947-84c094d6b59e" as $card { owner = A; zone = A.graveyard; }
+  card oracle "b1012ac3-77f8-4384-b947-84c094d6b59e" as $fresh { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $fresh;
+  A cast $shock targeting $card;
+}

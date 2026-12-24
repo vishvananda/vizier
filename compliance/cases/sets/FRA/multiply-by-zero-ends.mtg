@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FRA.multiply-by-zero-ends";
+case = "The attacker deals two damage this turn and has its old size in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Multiply by Zero"];
+covers = ["613.4b", "514.2", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 1};
+  mana B = {};
+  card oracle "d940611f-f84d-43fa-82d6-eecb4fb54164" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card targeting $x;
+  A attack [$x] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

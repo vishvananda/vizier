@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.NEC.tanuki-transplanter";
+case = "Its own attack adds two green mana that is still there after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Tanuki Transplanter"];
+covers = ["603.2", "106.4", "500.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4d1c7f42-19ef-405e-9edc-50a81b78f97c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

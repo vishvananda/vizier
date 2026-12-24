@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.J25.dreadhorde-arcanist";
+case = "With power 3 the Arcanist casts an instant from the graveyard for free, the card is exiled and two damage tramples over the blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Dreadhorde Arcanist"];
+covers = ["508.1m", "601.2", "702.19b", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4c05b382-58ab-4a2d-a81c-408ea273b6b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $shock;
+  A choose for $shock choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$m -> $card];
+  A assign combat_damage from $card = [$m: 1, B: 2];
+}

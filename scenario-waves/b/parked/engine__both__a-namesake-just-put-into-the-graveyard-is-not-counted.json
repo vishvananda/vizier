@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-namesake-just-put-into-the-graveyard-is-not-counted",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-namesake-just-put-into-the-graveyard-is-not-counted",
+   "kind": "engine",
+   "card": "ecf0f7f7-6940-4618-9a13-ca4ae09694e3",
+   "name": "Teferi's Contingency",
+   "case": "set.YDMU.teferi-s-contingency-countered",
+   "task": "B865",
+   "kit": "B28",
+   "catalog_hash": "bac1e44bcbcf2ccb787da1d87ddd544f9e4b455888ac3d39a9e5f97d76e7bd6b",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "The countered card is in its controller's graveyard when the second sentence applies, so it has the same name and must cost {2} more: its flashback costs {4}{U}. The engine charges {2}{U} (mana stays in the pool); namesakes in hand, library and the graveyard from before cost more.",
+   "observed": "native: FactReference(family=<FactFamily.MANA: 'mana'>, kind=<FactKind.MANA_AMOUNT: 'MANA_FACT_KIND_AMOUNT'>, subject=('B', 0), key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.MANA: 'mana'>, kind=<FactKind.MANA_AMOUNT: 'MANA_FACT_KIND_AMOUNT'>, subject=('B', 0), key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "e93023618c7ef9d3",
+   "mtg_sha": "c639807ce7bff7a3",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.YDMU.teferi-s-contingency-countered",
+  "mtg": "compliance = 5;\nid = \"set.YDMU.teferi-s-contingency-countered\";\ncase = \"The countered card itself costs two more in the graveyard\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:YDMU\", \"Teferi's Contingency\"];\ncovers = [\"701.6a\", \"601.2f\", \"702.34a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1, blue: 2 };\n  mana B = { blue: 7 };\n  card oracle \"ecf0f7f7-6940-4618-9a13-ca4ae09694e3\" as $card { owner = A; zone = hand; }\n  card oracle \"fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4\" as $first { owner = B; zone = hand; }\n  card oracle \"fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4\" as $second { owner = B; zone = hand; }\n  card oracle \"fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4\" as $gy { owner = B; zone = graveyard; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2; card oracle \"fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4\" as $lib; }\n}\n\nactions {\n  B cast $first hold;\n  B pass priority;\n  A cast $card targeting $first;\n  A pass priority;\n  B cast $first;\n}\n",
+  "check": "legal;\n$card.zone = A.graveyard;\nB.mana[0].amount = absent;\n$first.zone = exile;\nB.cards_drawn = 1;\n"
+ }
+}

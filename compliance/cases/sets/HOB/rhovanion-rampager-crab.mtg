@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOB.rhovanion-rampager-crab";
+case = "The counters follow the power of the sacrificed creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Rhovanion Rampager"];
+covers = ["608.2h", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "008a11c1-d283-49fe-abd7-ff4fe8b1fe79" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+  B block [];
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TRK.subcommander-t-pol-triggered";
+case = "T'Pol counters the enters trigger of Gallant Citizen, so no card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Subcommander T'Pol"];
+covers = ["702.8a", "701.6a", "603.3c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e6973668-4ea7-4920-82a5-73abfc1c9fd5" as $card { owner = A; zone = hand; }
+  card oracle "2fcb1c1c-6157-4955-b899-e8a8b337d188" as $citizen { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; }
+}
+
+actions {
+  B cast $citizen hold;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $created_ability_1;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.FRA.mindseeker-oculus";
+case = "The first Oculus creates a blue Jace token with four loyalty, its minus three draws a card, a second Oculus adds four loyalty to the same token and its minus one surveils next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Mindseeker Oculus"];
+covers = ["603.2", "603.6a", "606.3", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "aa9547b3-e4e4-4557-9dd1-3aa9a7cb9937" as $card { owner = A; zone = hand; }
+  card oracle "aa9547b3-e4e4-4557-9dd1-3aa9a7cb9937" as $other { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A activate $created_token_1 ability printed 2;
+  A cast $other;
+  A choose for $other choice 0 = $created_token_1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1;
+  A choose for $created_token_1 choice 0 = $a2;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/conjuring-a-card-while-attackers-are-declared-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/conjuring-a-card-while-attackers-are-declared-stops",
+   "kind": "engine",
+   "card": "ca927d6b-77f7-49fa-a686-12fa981a8bd4",
+   "name": "Ruby Collector",
+   "case": "set.MBC.ruby-collector-hold",
+   "task": "B877",
+   "kit": "B28",
+   "catalog_hash": "09a5166aaa84974105d8d07eda8526751c3bf7b1ac9f3ec7f791c56cb51e3fab",
+   "boundary": "both",
+   "rule": "603.3",
+   "note": "Attacking with three creatures must trigger Ruby Collector once and conjure a Mox Ruby; the engine faults with event_apply at the attack declaration. Two attackers and the pump pass (ruby-collector-pump); ruby-collector holds the once-only proof for after a repair.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "3e148d77898e77bd",
+   "mtg_sha": "3629f04808743a23",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MBC.ruby-collector-hold",
+  "mtg": "compliance = 5;\nid = \"set.MBC.ruby-collector-hold\";\ncase = \"Three attackers conjure one Mox Ruby when the trigger resolves\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MBC\", \"Ruby Collector\"];\ncovers = [\"508.1m\", \"603.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"ca927d6b-77f7-49fa-a686-12fa981a8bd4\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$card, $b1, $b2] at B hold;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$created_conjured_1.name = \"Mox Ruby\";\n$created_conjured_1.zone = A.hand;\nstack.objects = [];\n"
+ }
+}

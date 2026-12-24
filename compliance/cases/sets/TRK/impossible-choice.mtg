@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.impossible-choice";
+case = "One copy destroys a creature of the opponent who gets two Officer tokens, the other draws two and makes each player lose two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Impossible Choice"];
+covers = ["700.2a", "701.8a", "111.2", "121.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "e277ed07-2113-4465-a45c-a64490814c1d" as $card { owner = A; zone = hand; }
+  card oracle "e277ed07-2113-4465-a45c-a64490814c1d" as $two { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$theirs]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; };
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FRA.hapatra-the-desert-frost";
+case = "For each of two opponents one creature is tapped with a stun counter, the first untap removes the counter, the second untaps, and the ability also untaps another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Hapatra, the Desert Frost"];
+covers = ["603.3d", "122.1d", "701.26a", "701.26b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = { blue: 5, colorless: 11 };
+  mana B = {};
+  mana C = {};
+  card oracle "ac0f161a-e5ec-4a95-9f37-305bdf1ac900" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $foe2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe3 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$foe];
+  A choose for $card choice 1 = [$foe2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A activate $card ability printed 2 targeting $foe;
+  A activate $card ability printed 2 targeting $foe2;
+  A activate $card ability printed 2 targeting $foe2;
+  A activate $card ability printed 2 targeting $own;
+}

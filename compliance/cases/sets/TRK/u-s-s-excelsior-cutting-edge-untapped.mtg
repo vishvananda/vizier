@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.u-s-s-excelsior-cutting-edge-untapped";
+case = "An untapped creature of the opponent cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "U.S.S. Excelsior, Cutting Edge"];
+covers = ["115.1", "601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9f4ae54b-f77d-43df-87d5-792ac0905058" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tap { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $up { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $up;
+}

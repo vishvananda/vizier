@@ -1,0 +1,15 @@
+legal;
+turn.active_player = A;
+$card.zone = battlefield;
+$card.damage = 0;
+$mem.zone = B.graveyard;
+B.life = 16;
+A.life = 18;
+$created_conjured_1.name = "Storm Crow";
+$created_conjured_2.name = "Storm Crow";
+$created_conjured_3.name = "Storm Crow";
+$created_conjured_1.controller = A;
+battlefield.objects = [$card, $i1, $i2, $m1, $m2, $created_conjured_1, $created_conjured_2, $created_conjured_3];
+$i1.tapped = true;
+$i2.tapped = true;
+stack.objects = [];

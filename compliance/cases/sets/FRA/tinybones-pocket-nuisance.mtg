@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.tinybones-pocket-nuisance";
+case = "Only the opponent discards one card as Tinybones enters, and each discard by either player deals one damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Tinybones, Pocket Nuisance"];
+covers = ["603.6a", "603.2", "701.9a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  
+  card oracle "97dcf9fb-3f2f-4aa6-959a-e3c4889c1673" as $card { owner = A; zone = hand;  }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$b1];
+  A activate $tribe ability printed 1 choosing { discard = $own; };
+}

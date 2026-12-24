@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.screaming-swarm-return";
+case = "Returned second from the top, the card is the second of two cards drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Screaming Swarm"];
+covers = ["113.6m", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 2 };
+  mana B = {};
+  card oracle "5ea5d171-a7b8-4269-9405-d2f4ccf0cbcb" as $card { owner = A; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $m1;
+  A cast $m2;
+}

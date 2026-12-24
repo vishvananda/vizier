@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NAU.calmwater-mentor";
+case = "One Calmwater Mentor declines the search, the other one finds two creature cards with power 2 and power 1, reveals them, takes them and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NAU", "Calmwater Mentor"];
+covers = ["603.6a", "701.23a", "701.24a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 4 };
+  mana B = {};
+  card oracle "eebefab5-1a8f-40d1-989f-0267a101d39d" as $first { owner = A; zone = hand; }
+  card oracle "eebefab5-1a8f-40d1-989f-0267a101d39d" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two; card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $one; card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $three; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = false;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = [$two, $one];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MBC.uugguu-the-omniplasm-two";
+case = "One other Ooze that dies leaves exactly two copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Uugguu, the Omniplasm"];
+covers = ["603.6c", "707.2", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "df9bb1fc-135d-4efb-b143-81950fc95a27" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "856245a6-c697-4f03-90be-77d8eb2d274e" as $ooze { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $ooze;
+}

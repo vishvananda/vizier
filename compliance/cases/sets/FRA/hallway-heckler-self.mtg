@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.hallway-heckler-self";
+case = "Vicious Verse of Hallway Heckler targets only an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Hallway Heckler // Vicious Verse"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d1af8018-35b5-4b6f-93c8-1ed6bd8c92b1" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting A;
+}

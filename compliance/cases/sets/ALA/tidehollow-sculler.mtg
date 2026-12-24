@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ALA.tidehollow-sculler";
+case = "Sculler exiles the nonland card of the opponent and gives it back to the hand when it is returned to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Tidehollow Sculler"];
+covers = ["603.6a", "701.20a", "406.2", "603.6c", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, blue: 1 };
+  mana B = {};
+  card oracle "51b55057-8b14-4277-894b-4813b4f7eb39" as $card { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_land { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 1;
+  A cast $unsummon targeting $card;
+}

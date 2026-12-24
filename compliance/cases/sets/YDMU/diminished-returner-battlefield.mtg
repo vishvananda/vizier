@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.YDMU.diminished-returner-battlefield";
+case = "The ability of Diminished Returner cannot be activated on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YDMU", "Diminished Returner"];
+covers = ["602.5b", "113.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "d8ef2c24-1620-42a4-a2ba-884623e089a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8ef2c24-1620-42a4-a2ba-884623e089a4" as $twin { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

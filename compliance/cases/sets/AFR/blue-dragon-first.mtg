@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.blue-dragon-first";
+case = "The first target of Blue Dragon can be a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Blue Dragon"];
+covers = ["603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "1d00e54a-5897-43dc-9c38-a0e2ce6a7433" as $card { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $scion;
+  A choose for $card choice 1 = [];
+  A choose for $card choice 2 = [];
+}

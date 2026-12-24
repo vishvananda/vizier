@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH3.junk-diver";
+case = "Junk Diver flies over Tremor and, when Shock kills it, returns the other artifact card from its controller graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Junk Diver"];
+covers = ["702.9a", "603.6c", "115.1", "400.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "08c595da-9305-42a9-b72f-5ccc546edc01" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirs { owner = B; zone = graveyard; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $tremor;
+  B cast $shock targeting $card;
+  A choose for $card choice 0 = $dead;
+  B pass priority;
+  A pass priority;
+}

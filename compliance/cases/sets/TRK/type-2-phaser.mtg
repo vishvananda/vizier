@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.type-2-phaser";
+case = "Entering it taps and stuns a creature of the opponent, and equip for three gives plus three power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Type-2 Phaser"];
+covers = ["603.6a", "122.1d", "702.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "9d4d3682-e904-412d-b8ae-734962865dfb" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A activate $card ability printed 3 targeting $host;
+}

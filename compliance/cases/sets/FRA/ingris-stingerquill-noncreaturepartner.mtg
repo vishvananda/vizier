@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FRA.ingris-stingerquill-noncreaturepartner";
+case = "The same artifact that was there before the turn becomes a creature and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Ingris Stingerquill"];
+covers = ["302.6", "702.10b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "bda098cb-31ec-41a1-a9d7-122877cc69d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mimic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $mimic ability printed 2;
+  A attack [$mimic] at B hold;
+}

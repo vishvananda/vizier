@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.diviner-of-victory-three";
+case = "Unwind History takes only a creature of an opponent with mana value three or less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Diviner of Victory // Unwind History"];
+covers = ["115.1", "202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "e7b78acd-5288-4528-97a8-a5b43de90bf5" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s1; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting $ogre;
+  A choose for $created_copy_1 choice 0 = [];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRK.stray-from-history-three";
+case = "The first mode cannot return three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Stray from History"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "adbbb968-5721-427c-a15a-320d49ab4c3e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "320ed2ec-ef06-41fb-ac8a-72579f11544c" as $ship { owner = A; zone = graveyard; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $g3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g4 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$g1, $ship, $g4]; };
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.test-of-identity";
+case = "The target Klingon gets +1/+1 and double strike and hits twice, and the other copy discards one card and draws two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Test of Identity"];
+covers = ["700.2a", "702.4b", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "8cb700bb-daa5-4a26-bb84-e22bc11bdaff" as $card { owner = A; zone = hand; }
+  card oracle "8cb700bb-daa5-4a26-bb84-e22bc11bdaff" as $two { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  card oracle "d55977f8-1655-4d97-adbf-ef6cb979ea55" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$k]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; };
+  A choose for $two choice 0 = $junk;
+  A attack [$k] at B;
+}

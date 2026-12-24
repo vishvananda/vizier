@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TRK.romulan-bird-of-prey";
+case = "Only your noncreature spell adds two charge counters while the Spacecraft is no creature, station adds the power of the tapped creature, and at eight it is a 4/4 creature that gets no more counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Romulan Bird-of-Prey"];
+covers = ["702.184a", "603.4", "721.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "e614f97b-da8e-4569-9bdd-f76371c66836" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $cub;
+  A cast $shock targeting B;
+  A pass priority;
+  B cast $theirs targeting A;
+  A activate $card ability printed 3 choosing { sacrifice = $crew; };
+  A cast $shock2 targeting B;
+}

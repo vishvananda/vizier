@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LRW.thieving-sprite-partner";
+case = "The caster chooses one of the two revealed cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Thieving Sprite"];
+covers = ["701.20a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4c5b2be9-5d48-4e62-ae67-d61f3708bb4f" as $card { owner = A; zone = hand; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $h1 { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $h2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = [$h1, $h2];
+  A choose for $card choice 0 = $h1;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.u-s-s-enterprise-e-sovereign";
+case = "Entering, the Enterprise destroys the tapped creatures of both players and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "U.S.S. Enterprise-E, Sovereign"];
+covers = ["603.6a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, white: 2 };
+  mana B = {};
+  card oracle "fa667031-25cf-45c4-97ff-19a73cb30018" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mytapped { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $myup { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirtapped { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirup { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+}

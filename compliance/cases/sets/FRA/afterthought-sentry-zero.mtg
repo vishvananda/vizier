@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRA.afterthought-sentry-zero";
+case = "The attack trigger may target no card, and every card stays in its graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Afterthought Sentry"];
+covers = ["603.3d", "115.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f0c533a2-751a-4c5a-8cec-b83da3c8c62f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $gy { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $gy2 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

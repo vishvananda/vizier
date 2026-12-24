@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.tablet-of-discovery-instant";
+case = "The two restricted red mana cast an instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Tablet of Discovery"];
+covers = ["106.6", "601.2h", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "19cf5798-4600-4a66-b1c7-de77bde157d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $spell { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell targeting $stone;
+}

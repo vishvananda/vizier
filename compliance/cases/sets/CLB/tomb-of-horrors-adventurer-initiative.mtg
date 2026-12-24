@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.tomb-of-horrors-adventurer-initiative";
+case = "Entering takes the initiative which ventures into the first Undercity room and finds a basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Tomb of Horrors Adventurer"];
+covers = ["603.6a", "726.2", "701.49d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "4f429b99-6aca-409f-9d2e-5743d81f1f22" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = dungeon "Undercity";
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = $l2;
+}

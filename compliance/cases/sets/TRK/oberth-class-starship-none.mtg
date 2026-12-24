@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRK.oberth-class-starship-none";
+case = "A library with only a nonbasic Plains and a Forest gives nothing to find and is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Oberth-Class Starship"];
+covers = ["701.23a", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fb5e53cf-e12e-469b-b9ea-9debc967e77e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fo; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLB.junkblade-bruiser-three";
+case = "Three mana do not trigger it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Junkblade Bruiser"];
+covers = ["700.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0a2fbdd3-4940-4bbf-ae19-f6d00d7ff294" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1, red: 1, colorless: 1 };
+  mana B = {};
+}
+
+actions {
+  A cast $one;
+  A cast $shock targeting B;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$blocker: 1, B: 3];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.isolinear-processor-artifact";
+case = "The restricted mana pays for an artifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Isolinear Processor"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ef5d7b38-b782-4fb0-b6cd-3da36995ab39" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.essence-burn-white";
+case = "A white creature is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Essence Burn"];
+covers = ["105.2", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f1216f36-00fd-4d03-85c1-f4910a02d4d0" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $white;
+}

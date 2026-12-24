@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MBC.arzakon";
+case = "Arzakon's plus two deals three damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Arzakon"];
+covers = ["606.4", "120.3e", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a95d29b9-c30b-4e63-afcb-dec7ed522c5a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $them { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $them;
+}

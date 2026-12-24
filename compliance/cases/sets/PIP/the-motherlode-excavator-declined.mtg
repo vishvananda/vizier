@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.PIP.the-motherlode-excavator-declined";
+case = "When the energy is not paid no land is destroyed and a ground creature can block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "The Motherlode, Excavator"];
+covers = ["603.12", "509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+player A { counters = {"energy": 4}; }
+  card oracle "5ae50388-7e36-4a83-a618-0148944c5099" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $g4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A cancel decision;
+  B block [$bear -> $card];
+}

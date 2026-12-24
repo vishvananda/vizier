@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HBG.klement-nature-acolyte";
+case = "Klement returns to hand and its controller gets one 4/4 green Ox token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HBG", "Klement, Nature Acolyte"];
+covers = ["603.6c", "603.10a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "dd1960ae-7e67-42aa-a2eb-59205126aa11" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $unsummon targeting $card;
+}

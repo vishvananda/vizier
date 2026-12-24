@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.YTDM.illuminating-lash-creature";
+case = "A creature spell of its controller and a noncreature spell of the opponent draw nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YTDM", "Illuminating Lash"];
+covers = ["603.2", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = { red: 1 };
+  card oracle "9b1048f8-0d56-424f-a7a1-40d91d681956" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $m;
+  A pass priority;
+  B cast $bs targeting A;
+}

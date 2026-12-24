@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.YECL.topsoil-turner-battlefield";
+case = "A Treefolk that was already on the battlefield gets no ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YECL", "Topsoil Turner"];
+covers = ["400.3", "113.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "b59d08c3-5606-4b43-ab26-e631ebf54af4" as $card { owner = A; zone = hand; }
+  card oracle "2cdebbc2-2e0b-4d26-bb7f-4736f0318ca7" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A play $f;
+  A activate $old ability printed 1;
+}

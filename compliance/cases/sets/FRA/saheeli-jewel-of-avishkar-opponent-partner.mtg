@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.saheeli-jewel-of-avishkar-opponent-partner";
+case = "The Thopter has haste when its controller has Saheeli";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Saheeli, Jewel of Avishkar"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "83705258-1f42-41db-a32e-de99ffd759eb" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $att { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $att;
+  B attack [$att] at A hold;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.YBLB.bramblearmor-brawler-later";
+case = "The bonus stays in a later turn and in another zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YBLB", "Bramblearmor Brawler"];
+covers = ["611.2a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  card oracle "e942ac2b-eba2-46b2-b6c6-6f07883a3965" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s targeting A;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GPT.souls-of-the-faultless-one";
+case = "One combat damage gives and takes one life, and the damage of a Shock does neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Souls of the Faultless"];
+covers = ["603.2", "119.3", "120.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "5a12e989-d6bc-441e-88dd-779e68a9fee3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $card;
+  B attack [$trader] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $trader];
+}

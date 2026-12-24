@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.navigation-orb";
+case = "Navigation Orb finds a basic Forest and a Gate, puts the Forest onto the battlefield tapped and the Gate into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Navigation Orb"];
+covers = ["602.2b", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "ba7a46f1-c2a5-42d3-93eb-4dcea7186e5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $gate; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = [$forest, $gate];
+  A choose for $card choice 0 = $forest;
+}

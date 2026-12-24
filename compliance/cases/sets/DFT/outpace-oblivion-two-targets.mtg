@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DFT.outpace-oblivion-two-targets";
+case = "The enters trigger cannot take two targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Outpace Oblivion"];
+covers = ["115.1b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4d92f48d-c851-4b71-b7fa-916459928d59" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$crab, $jace];
+}

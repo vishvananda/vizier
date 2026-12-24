@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSH.wakandan-royal-guard";
+case = "Another Hero gets two counters and the entering Guard itself only one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Wakandan Royal Guard"];
+covers = ["603.6a", "122.1a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, colorless: 8};
+  mana B = {};
+  card oracle "4ae15bd1-e0ea-4c1a-a311-dae421381ebc" as $card { owner = A; zone = hand; }
+  card oracle "4ae15bd1-e0ea-4c1a-a311-dae421381ebc" as $second { owner = A; zone = hand; }
+  card oracle "4ae15bd1-e0ea-4c1a-a311-dae421381ebc" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $hero;
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $second;
+  A pass priority; B pass priority;
+  A attack [$old] at B;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOC.thorin-king-of-durin-s-folk-other-tokens";
+case = "Tokens that are no artifacts do not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Thorin, King of Durin's Folk"];
+covers = ["111.1", "205.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6aabead3-3c81-40b8-8a8d-8f817094d84d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dwarf;
+  A cast $alarm;
+}

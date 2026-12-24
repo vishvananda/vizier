@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.M12.vengeful-pharaoh-twice";
+case = "Damage to A and to A's planeswalker triggers twice, and the second trigger does nothing because the Pharaoh has left the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Vengeful Pharaoh"];
+covers = ["603.4", "608.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7e465cfe-d2ee-4420-87f4-945728f58f87" as $card { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+}
+
+actions {
+  B attack [$giant, $second -> $jace] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $created_ability_1 choice 0 = $second;
+  A choose for $created_ability_2 choice 0 = $giant;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

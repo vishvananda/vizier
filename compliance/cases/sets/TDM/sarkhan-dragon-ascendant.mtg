@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.TDM.sarkhan-dragon-ascendant";
+case = "Beholding a Dragon makes a Treasure, and only A's Dragon entering gives Sarkhan a counter, the Dragon type and flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sarkhan, Dragon Ascendant"];
+covers = ["603.6a", "701.4a", "111.10a", "611.2a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "71cb48e2-2328-471c-a04a-7b6461f378f4" as $card { owner = A; zone = hand; }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $dev { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $theirs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = A; controller = A; zone = battlefield;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m5 { owner = A; controller = A; zone = battlefield;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm1 { owner = B; controller = B; zone = battlefield;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm2 { owner = B; controller = B; zone = battlefield;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+}
+
+actions {
+  A cast $mem;
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $dev;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $theirs choosing { variable x = 1; };
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $dev choosing { variable x = 1; };
+  A pass priority; B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

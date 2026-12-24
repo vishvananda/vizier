@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/an-optional-clash-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-optional-clash-stops",
+   "kind": "engine",
+   "card": "1b2e0a60-844e-4db7-91fd-323497ab3cbf",
+   "name": "Sentry Oak",
+   "case": "set.LRW.sentry-oak",
+   "task": "B902",
+   "kit": "B28",
+   "catalog_hash": "4e9f508ac6d056343e23fe5fb3e780c3ad505f64b585468ecd2544664628bb3b",
+   "boundary": "both",
+   "rule": "701.30a",
+   "note": "Answering yes to 'you may clash with an opponent' at the beginning of combat must run the clash (701.30a-d), and a win must give +2/+0 and remove defender so the 3/5 can attack. The engine stops with ENGINE FAULT invalid_in_flight_cursor on the yes answer on both boundaries (other answer forms are refused as not eligible).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_in_flight_cursor\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_in_flight_cursor",
+   "check_sha": "65acb2d201b0690d",
+   "mtg_sha": "c99348ed6487c241",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.LRW.sentry-oak",
+  "mtg": "compliance = 5;\nid = \"set.LRW.sentry-oak\";\ncase = \"Winning the clash gives Sentry Oak two power and lets it attack\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:LRW\", \"Sentry Oak\"];\ncovers = [\"701.30a\", \"702.3b\", \"611.2a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"1b2e0a60-844e-4db7-91fd-323497ab3cbf\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l1; card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $atop; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $btop; }\n}\n\nactions {\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = [];\n  B choose for $card choice 0 = [];\n  A attack [$card] at B;\n}\n",
+  "check": "legal;\nB.life = 15;\n$card.power = 5;\n$card.toughness = 5;\n$card.tapped = true;\n"
+ }
+}

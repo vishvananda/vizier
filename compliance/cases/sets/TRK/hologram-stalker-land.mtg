@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRK.hologram-stalker-land";
+case = "A land card is a permanent card and can be returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Hologram Stalker"];
+covers = ["110.4a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "8f91e7aa-a2d4-42ed-a959-3acd621679a5" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $land;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

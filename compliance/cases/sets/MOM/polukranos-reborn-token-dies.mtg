@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MOM.polukranos-reborn-token-dies";
+case = "Another nontoken Hydra of its controller makes two tokens, and a Bears, an opposing Hydra and a token Hydra make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Polukranos Reborn // Polukranos, Engine of Ruin"];
+covers = ["603.6c", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 10, black: 8 };
+  mana B = {};
+  card oracle "7a9fa906-b43e-4d98-b134-5936d3085851" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6d65fa3-26a9-44b2-a93d-a295bd080729" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6d65fa3-26a9-44b2-a93d-a295bd080729" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m4 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $m1 targeting $bear;
+  A cast $m2 targeting $theirs;
+  A cast $m3 targeting $other;
+  A cast $m4 targeting $created_token_1;
+}

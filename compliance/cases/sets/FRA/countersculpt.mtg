@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRA.countersculpt";
+case = "Countersculpt beholds a Jace card in hand, counters a spell and empowers a new Jace token, then beholds that token and empowers it again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Countersculpt"];
+covers = ["701.4a", "701.6a", "111.4", "122.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4 };
+  mana B = { green: 1, red: 1, colorless: 3 };
+  card oracle "fc3353e9-fe24-4ca7-bff8-9da767f2903a" as $card { owner = A; zone = hand; }
+  card oracle "fc3353e9-fe24-4ca7-bff8-9da767f2903a" as $second { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $held { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$bear]; sacrifice = $held; };
+  A choose for $card choice 0 = $created_token_1;
+  B cast $ogre hold;
+  B pass priority;
+  A cast $second choosing { target_group 1 = [$ogre]; sacrifice = $created_token_1; };
+  A choose for $second choice 0 = $created_token_1;
+}

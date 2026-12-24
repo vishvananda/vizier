@@ -1,0 +1,8 @@
+legal;
+$bear.tapped = true;
+$bear.counter["stun"] = 1;
+$giant.tapped = false;
+$giant.counter["stun"] = absent;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$under.zone = A.library;

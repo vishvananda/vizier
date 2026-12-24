@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.YNEO.fragment-reality-artifact";
+case = "Exiles a noncreature artifact and puts only a creature card with lesser mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YNEO", "Fragment Reality"];
+covers = ["701.13a", "202.3", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "b48f0a55-1110-49c9-bac2-678ca5ef61fb" as $card { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $equal; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $more; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $lesser; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.SNC.reservoir-kraken-each-combat";
+case = "It triggers in the combat of the opponent too and not in a later combat while it is still tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Reservoir Kraken"];
+covers = ["603.2", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42e4d4d8-e4e0-4cf8-a6d0-887a17513280" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x2;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y1;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $y2;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = [$b1];
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

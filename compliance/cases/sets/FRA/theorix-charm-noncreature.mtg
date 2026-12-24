@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.theorix-charm-noncreature";
+case = "The first mode can target a noncreature spell, which stays on the stack when two is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Theorix Charm"];
+covers = ["601.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, black: 1 };
+  mana B = { red: 1 };
+  card oracle "cf527bbd-e898-4aa9-909d-daec2f4b62ad" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$shock]; };
+}

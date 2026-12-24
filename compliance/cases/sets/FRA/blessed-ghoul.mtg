@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRA.blessed-ghoul";
+case = "Blessed Ghoul attacks with lifelink, and two Ghouls return from the graveyard, one paid with white and one with black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Blessed Ghoul"];
+covers = ["702.15b", "602.2b", "113.6m", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "fe99d90e-4809-4310-a3f7-ceb540511d55" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fe99d90e-4809-4310-a3f7-ceb540511d55" as $g1 { owner = A; zone = graveyard; }
+  card oracle "fe99d90e-4809-4310-a3f7-ceb540511d55" as $g2 { owner = A; zone = graveyard; }
+  card oracle "fe99d90e-4809-4310-a3f7-ceb540511d55" as $stays { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $g1 ability printed 2;
+  A activate $g2 ability printed 2;
+  A attack [$card] at B;
+}

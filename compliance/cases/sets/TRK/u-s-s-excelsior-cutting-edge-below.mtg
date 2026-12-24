@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRK.u-s-s-excelsior-cutting-edge-below";
+case = "With seven charge counters Excelsior is only an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "U.S.S. Excelsior, Cutting Edge"];
+covers = ["721.2a", "721.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9f4ae54b-f77d-43df-87d5-792ac0905058" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $crew1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $crew1; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MKM.steamcore-scholar-decline";
+case = "Declining to discard an instant means two cards of the players choice are discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Steamcore Scholar"];
+covers = ["118.12a", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0fb9a928-9adb-4dc1-9761-857df7e6c643" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 3;
+  A choose for $card choice 0 = $held;
+  A choose for $card choice 0 = $d2;
+}

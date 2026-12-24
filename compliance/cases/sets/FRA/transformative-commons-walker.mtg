@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.transformative-commons-walker";
+case = "With a planeswalker Transformative Commons enters untapped, and two copies add each of its colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Transformative Commons"];
+covers = ["614.1c", "605.1a", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8ec56e2a-380f-4de7-9fb7-52de803008fc" as $card { owner = A; zone = hand; }
+  card oracle "8ec56e2a-380f-4de7-9fb7-52de803008fc" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A play $card;
+  A activate $card ability printed 2 producing green;
+  A activate $other ability printed 2 producing blue;
+}

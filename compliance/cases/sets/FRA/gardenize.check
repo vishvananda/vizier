@@ -1,0 +1,11 @@
+legal;
+turn.number = 3;
+turn.active_player = A;
+turn.phase = precombat_main;
+$mine.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$card.counter["charge"] = 2;
+$card.counter["time"] = 3;
+A.mana[0].kind = green;
+A.mana[0].amount = 2;
+stack.objects = [];

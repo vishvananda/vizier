@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RNA.domri-s-nodorog";
+case = "Domri's Nodorog finds Domri, City Smasher in the library, puts it into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Domri's Nodorog"];
+covers = ["603.6a", "701.23a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3992209a-0a28-449d-8ba5-f75e861a79b4" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "d8fe9672-0ead-4f47-abd8-e1ee133c5c60" as $domri; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $domri;
+}

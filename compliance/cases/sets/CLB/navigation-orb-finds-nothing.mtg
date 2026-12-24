@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.navigation-orb-finds-nothing";
+case = "Navigation Orb finds no land that is neither basic nor a Gate and no creature, and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Navigation Orb"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "ba7a46f1-c2a5-42d3-93eb-4dcea7186e5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $lx; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

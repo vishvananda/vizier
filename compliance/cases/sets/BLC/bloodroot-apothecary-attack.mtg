@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.bloodroot-apothecary-attack";
+case = "Combat damage of the Apothecary gives two poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Bloodroot Apothecary"];
+covers = ["702.164c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "09ecb8df-2a17-4e5a-814c-474bce54794d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

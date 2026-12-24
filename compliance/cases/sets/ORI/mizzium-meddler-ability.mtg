@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ORI.mizzium-meddler-ability";
+case = "Meddler changes the target of Prodigal Sorcerer's ability to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Mizzium Meddler"];
+covers = ["603.6a", "115.7b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "48a909b6-e6ee-4148-8b50-b35f11bc065f" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $tim ability printed 1 targeting A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $created_ability_1;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = A;
+  B pass priority;
+  A pass priority;
+}

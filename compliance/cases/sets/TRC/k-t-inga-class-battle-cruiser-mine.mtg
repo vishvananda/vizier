@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRC.k-t-inga-class-battle-cruiser-mine";
+case = "The own Klingon can be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "K't'inga-Class Battle Cruiser"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "8ea8ee52-30e1-415c-af52-66b209f05f0a" as $card { owner = A; zone = hand; }
+  card oracle "d55977f8-1655-4d97-adbf-ef6cb979ea55" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d55977f8-1655-4d97-adbf-ef6cb979ea55" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$k];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,9 @@
+legal;
+$card.name = "Polukranos, Engine of Ruin";
+A.life = 20;
+$bear.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$other.zone = A.graveyard;
+battlefield.objects = [$card, $created_token_1];
+$created_token_1.subtypes = ["Phyrexian", "Hydra"];
+stack.objects = [];

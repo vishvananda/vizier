@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.rok-tahk-budding-scientist-opponent";
+case = "A creature of the opponent has no mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Rok-Tahk, Budding Scientist"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ef919269-043f-45ab-a5da-403cdaa4da23" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $bear ability printed 1;
+  A pass priority;
+  B activate $theirs ability printed 1;
+}

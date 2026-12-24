@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J21.reckless-ringleader";
+case = "The chosen creature card perpetually gains haste and attacks with the hasty Ringleader the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J21", "Reckless Ringleader"];
+covers = ["702.10b", "603.6a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "bc9cb8d1-9bbb-4b3f-82ef-ea0cd7e44e35" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chosen { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $chosen;
+  A attack [$card, $chosen] at B;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.FRA.divining-duelist";
+case = "Divining Duelist is flashed in on the opponent's turn three times: it taps, untaps and loots";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Divining Duelist"];
+covers = ["702.8a", "603.3c", "701.26a", "701.26b", "701.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3, colorless: 6 };
+  mana B = {};
+  card oracle "d0ce03fa-2284-4217-85b2-4db6b8a88c94" as $c1 { owner = A; zone = hand; }
+  card oracle "d0ce03fa-2284-4217-85b2-4db6b8a88c94" as $c2 { owner = A; zone = hand; }
+  card oracle "d0ce03fa-2284-4217-85b2-4db6b8a88c94" as $c3 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $junk { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tapped { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  B pass priority;
+  A cast $c1;
+  A choose for $c1 choice 0 = 1;
+  A choose for $c1 choice 0 = $foe;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $c2;
+  A choose for $c2 choice 0 = 2;
+  A choose for $c2 choice 0 = $tapped;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $c3;
+  A choose for $c3 choice 0 = 3;
+  B pass priority; A pass priority;
+  A choose for $c3 choice 0 = $junk;
+}

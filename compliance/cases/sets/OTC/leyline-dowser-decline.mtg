@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTC.leyline-dowser-decline";
+case = "The controller may leave the milled instant in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Leyline Dowser"];
+covers = ["608.2d", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "2ea2ac09-690d-4cd2-8e3a-fc01ecd7c132" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = false;
+}

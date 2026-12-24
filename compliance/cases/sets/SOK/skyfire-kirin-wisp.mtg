@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOK.skyfire-kirin-wisp";
+case = "For a Spirit spell with mana value 1 Skyfire Kirin can target the creature with that mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Skyfire Kirin"];
+covers = ["603.3d", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "169c468e-0e17-450b-8954-df47d78ad8f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $wisp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wisp;
+  A choose for $card choice 0 = $sprite;
+}

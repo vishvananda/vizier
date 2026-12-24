@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSC.captain-america-liberator-attack";
+case = "Attacking with two Equipment attached makes two Soldiers and Equipment elsewhere adds none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Captain America, Liberator"];
+covers = ["508.1", "603.2", "111.4", "301.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  
+  card oracle "26e92eb8-7a23-4e7e-be83-244bb6078606" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $split { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $machete { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $card;
+  A activate $split ability printed 2 targeting $card;
+  A activate $machete ability printed 2 targeting $bear;
+  A attack [$card] at B;
+}

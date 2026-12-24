@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ISD.full-moon-s-rise";
+case = "An attacking Werewolf of A gets +1/+0 and tramples over its blocker, and other creatures get nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Full Moon's Rise"];
+covers = ["613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3aef097b-711a-4463-a59c-831e4dd5e69a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02847b0d-03a1-4e30-902e-60bdf6952c58" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02847b0d-03a1-4e30-902e-60bdf6952c58" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$wolf] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $wolf];
+  A assign combat_damage from $wolf = [$blocker: 2, B: 1];
+}

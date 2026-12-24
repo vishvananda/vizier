@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.YMID.ravenous-pursuit";
+case = "Six damage to a two toughness creature is four excess, and the chosen creature card in hand gets plus four plus four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YMID", "Ravenous Pursuit"];
+covers = ["120.10", "608.2c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c28ffe4e-671d-41f0-b1cf-f3c8e5ac4c03" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+  A choose for $card choice 0 = 1;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.YMID.sap-vitality-kinds";
+case = "Each copy deals three damage, to a creature and to a planeswalker, and gives one chosen creature card in hand plus three plus zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YMID", "Sap Vitality"];
+covers = ["120.3e", "120.3c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4 };
+  mana B = {};
+  card oracle "b4cfcb3e-6f62-424f-b7c5-f9ba456e47c5" as $card { owner = A; zone = hand; }
+  card oracle "b4cfcb3e-6f62-424f-b7c5-f9ba456e47c5" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $h2 { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $h3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a0 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+  A choose for $card choice 0 = 1;
+  A cast $second targeting $walker;
+  A choose for $second choice 0 = $h2;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLA.sandbender-scavengers-noncreature";
+case = "An artifact card is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Sandbender Scavengers"];
+covers = ["603.12", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0feacc7c-b93e-4322-bc8b-b3c19006128e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = graveyard; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $split { owner = A; zone = graveyard; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $altar ability printed 1 choosing { sacrifice = $card; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $split;
+}

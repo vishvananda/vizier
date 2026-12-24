@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.greenhouse-propagator";
+case = "The other creature of its player gives one life to each Propagator that sees it, the Propagator itself and the creatures of the opponent give none, and it taps for green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Greenhouse Propagator"];
+covers = ["603.6a", "603.2", "605.3b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "b6b77cb9-49a5-4d1a-ae2d-02ae176dc1fa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6b77cb9-49a5-4d1a-ae2d-02ae176dc1fa" as $second { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $second;
+  A cast $elf;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B cast $reinf;
+}

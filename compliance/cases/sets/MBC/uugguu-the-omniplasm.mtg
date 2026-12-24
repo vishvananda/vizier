@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MBC.uugguu-the-omniplasm";
+case = "Only the death of another nontoken Ooze creature of its controller makes two nonlegendary 2/2 copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Uugguu, the Omniplasm"];
+covers = ["603.6c", "603.10a", "707.2", "707.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "df9bb1fc-135d-4efb-b143-81950fc95a27" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "856245a6-c697-4f03-90be-77d8eb2d274e" as $ooze { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a11b4ed-430d-4ef8-b0c1-6a022f12448c" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $ooze;
+  A cast $s1 targeting $created_token_1;
+  A cast $s2 targeting $foe;
+  A cast $s3 targeting $bear;
+  A cast $m2 targeting $card;
+}

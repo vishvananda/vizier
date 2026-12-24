@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRA.countersculpt-permanent";
+case = "Two blue mana are enough when a Jace permanent is beheld, and it is not a token to empower";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Countersculpt"];
+covers = ["701.4a", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "fc3353e9-fe24-4ca7-bff8-9da767f2903a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $pw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$bear]; sacrifice = $pw; };
+  A choose for $card choice 0 = $created_token_1;
+}

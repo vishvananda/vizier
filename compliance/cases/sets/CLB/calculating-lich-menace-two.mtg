@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.calculating-lich-menace-two";
+case = "Calculating Lich is blocked by two creatures and deals its damage to them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Calculating Lich"];
+covers = ["702.111b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7264d3b3-fd46-4ea3-a85d-f0b068c331ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $card, $c2 -> $card];
+  A assign combat_damage from $card = [$c1: 3, $c2: 2];
+}

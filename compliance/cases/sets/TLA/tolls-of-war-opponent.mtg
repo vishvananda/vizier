@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TLA.tolls-of-war-opponent";
+case = "A sacrifice of the opponent in your turn makes no Ally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Tolls of War"];
+covers = ["603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5d1d9914-3ef2-45c5-b1cb-cb85d2f7394c" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, black: 1 };
+  mana B = {};
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B activate $theirs ability printed 1 targeting A;
+}

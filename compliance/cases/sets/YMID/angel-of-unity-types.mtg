@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.YMID.angel-of-unity-types";
+case = "Clerics, Rogues and Warriors are party spells and party cards too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YMID", "Angel of Unity"];
+covers = ["700.8", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b7416785-651a-403b-ae64-8bc7251b5d3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $cleric { owner = A; zone = hand; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $warrior { owner = A; zone = hand; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $last { owner = A; zone = hand; }
+  mana A = { white: 1, black: 1, red: 1, colorless: 2 };
+  mana B = {};
+}
+
+actions {
+  A cast $cleric;
+  A choose for $card choice 0 = $rogue;
+  A pass priority; B pass priority;
+  A cast $rogue;
+  A choose for $card choice 0 = $warrior;
+  A pass priority; B pass priority;
+  A cast $warrior;
+  A choose for $card choice 0 = $last;
+  A pass priority; B pass priority;
+}

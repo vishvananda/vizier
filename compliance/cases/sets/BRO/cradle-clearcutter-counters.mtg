@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRO.cradle-clearcutter-counters";
+case = "The full-size card with two counters taps for five green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Cradle Clearcutter"];
+covers = ["605.1a", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "225f53ef-da42-47a0-b773-d2aad3338c72" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

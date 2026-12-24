@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBC.gustha-ebbasdotter-red";
+case = "A red spell cannot target Gustha";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Gustha Ebbasdotter"];
+covers = ["702.16b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "a0a8c04e-3ce7-4945-a6af-7e40a990c82c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bm { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bm;
+  B cast $s targeting $card;
+}

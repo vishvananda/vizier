@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/only-one-token-of-several-is-copied",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/only-one-token-of-several-is-copied",
+   "kind": "engine",
+   "card": "619e0686-e88c-4238-8364-75395e733533",
+   "name": "Kambal, Profiteering Mayor",
+   "case": "set.OTJ.kambal-profiteering-mayor-copies",
+   "task": "B901",
+   "kit": "B28",
+   "catalog_hash": "ffc66854488ac9dd121a74d074e345941a364465d923eaf67d2c450c9e957096",
+   "boundary": "both",
+   "rule": "111.1",
+   "note": "Two Soldier tokens of the opponent enter at once: Kambal must create one tapped copy for EACH of them (two copies, tokens 3 and 4 under A). The engine creates only one copy ($created_token_4 does not exist).",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='created_token_4', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='created_token_4', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='created_token_4', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='created_token_4', key=None); ",
+   "check_sha": "f543aa62f9f2c869",
+   "mtg_sha": "0a7cf64de4ee784a",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.OTJ.kambal-profiteering-mayor-copies",
+  "mtg": "compliance = 5;\nid = \"set.OTJ.kambal-profiteering-mayor-copies\";\ncase = \"Two tokens that enter for the opponent give two tapped copies and one drain\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:OTJ\", \"Kambal, Profiteering Mayor\"];\ncovers = [\"603.2c\", \"707.2\", \"111.1\", \"119.3\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = { white: 1, colorless: 1 };\n  \n  card oracle \"619e0686-e88c-4238-8364-75395e733533\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"5b2364d7-a811-4595-a1b4-224c70555ffa\" as $r1 { owner = B; zone = hand;  }\n}\n\nactions {\n  A pass priority;\n  B cast $r1;\n}\n",
+  "check": "legal;\nA.life = 21;\nB.life = 19;\n$created_token_1.controller = B;\n$created_token_1.tapped = false;\n$created_token_2.controller = B;\n$created_token_2.tapped = false;\n$created_token_3.controller = A;\n$created_token_3.tapped = true;\n$created_token_4.controller = A;\n$created_token_4.tapped = true;\n$created_token_5.zone = absent;\nstack.objects = [];\n"
+ }
+}

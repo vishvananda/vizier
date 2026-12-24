@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GN2.highcliff-felidar";
+case = "The entering Felidar destroys one of the tied strongest creatures of the opponent, while an older Felidar attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GN2", "Highcliff Felidar"];
+covers = ["702.20b", "603.6a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 5};
+  mana B = {};
+  card oracle "43296f8b-58d9-446e-a538-1c4921552c41" as $card { owner = A; zone = hand; }
+  card oracle "43296f8b-58d9-446e-a538-1c4921552c41" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A attack [$old] at B;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AFR.icingdeath-frost-tyrant";
+case = "Icingdeath dies and leaves the legendary Frost Tongue, which gives plus two power and taps a defending creature when its bearer attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Icingdeath, Frost Tyrant"];
+covers = ["603.6c", "111.4", "702.6a", "613.4c", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "1dc2c213-72f6-4112-96a8-bf6ad553c707" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand;  }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card;
+  A activate $created_token_1 ability printed 3 targeting $bearer;
+  A attack [$bearer] at B hold;
+  A choose for $created_token_1 choice 0 = $target;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+}

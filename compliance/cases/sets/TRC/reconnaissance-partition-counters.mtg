@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRC.reconnaissance-partition-counters";
+case = "The creature that was cast has two charge counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Reconnaissance Partition"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "c52e4704-6edb-477f-b80c-ea8146d4385f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

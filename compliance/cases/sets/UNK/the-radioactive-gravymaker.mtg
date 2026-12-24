@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.UNK.the-radioactive-gravymaker";
+case = "Entering puts a gravy counter on one permanent of each player, proliferate adds one, and each dying marked permanent gives its controller that many rad counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNK", "The Radioactive Gravymaker"];
+covers = ["603.6a", "701.34a", "603.10a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 2, red: 3 };
+  mana B = {};
+  card oracle "95a3b0ec-02b8-4615-ac2f-54f967043474" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $k1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $k2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $k3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$mine];
+  A choose for $card choice 1 = [$theirs];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$mine, $theirs];
+  A cast $k1 targeting $their2;
+  A cast $k2 targeting $theirs;
+  A cast $k3 targeting $mine;
+}

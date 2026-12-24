@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRC.spock-logical-choice-vigilance";
+case = "Attacking does not tap Spock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Spock, Logical Choice"];
+covers = ["702.20b", "508.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a877820f-8999-4dfe-a50d-09f63c885ce3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

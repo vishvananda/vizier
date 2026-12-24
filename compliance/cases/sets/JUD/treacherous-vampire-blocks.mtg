@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.JUD.treacherous-vampire-blocks";
+case = "A blocking Vampire is kept by exiling a card from its graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Treacherous Vampire"];
+covers = ["509.1", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d33d49f-ba12-4bf6-878b-04cee5d5b48d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $theirs { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $g1 { owner = A; zone = graveyard; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $attacker];
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = [$g1];
+}

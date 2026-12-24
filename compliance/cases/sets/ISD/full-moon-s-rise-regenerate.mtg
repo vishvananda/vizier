@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ISD.full-moon-s-rise-regenerate";
+case = "Sacrificing it in response to a sweeper regenerates each Werewolf of A and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Full Moon's Rise"];
+covers = ["602.2b", "701.19a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 2 };
+  card oracle "3aef097b-711a-4463-a59c-831e4dd5e69a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02847b0d-03a1-4e30-902e-60bdf6952c58" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "485e1d84-2867-4c66-a399-cdc2a22f6fc9" as $mash { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02847b0d-03a1-4e30-902e-60bdf6952c58" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eeb6f5eb-0e16-468e-9dfe-6ec8d8172f86" as $wrath { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $wrath hold;
+  B pass priority;
+  A activate $card ability printed 2;
+}

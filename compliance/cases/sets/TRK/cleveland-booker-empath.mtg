@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TRK.cleveland-booker-empath";
+case = "Only a land of A makes a Worm, and the eight-mana ability gives only the creatures of A plus two power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Cleveland Booker, Empath"];
+covers = ["603.6a", "111.4", "602.2b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "b80879d3-5abd-47e5-8b8c-61db120854e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A play $forest;
+  A pass priority; B pass priority;
+  A cast $memnite;
+  A pass priority;
+  B activate $scout ability printed 1;
+  B choose for $scout choice 0 = true;
+  B choose for $scout choice 0 = $theirs;
+  A activate $card ability printed 2;
+}

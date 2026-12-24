@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TRK.u-s-s-excelsior-cutting-edge";
+case = "Entering, Excelsior destroys a tapped creature of the opponent, and stationed to eight it is a flying 4/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "U.S.S. Excelsior, Cutting Edge"];
+covers = ["603.6a", "701.8a", "702.184a", "721.2b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9f4ae54b-f77d-43df-87d5-792ac0905058" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tap { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $up { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $crew1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $crew2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tr { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $tap;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2 choosing { sacrifice = $crew1; };
+  A activate $card ability printed 2 choosing { sacrifice = $crew2; };
+  A cast $tr;
+}

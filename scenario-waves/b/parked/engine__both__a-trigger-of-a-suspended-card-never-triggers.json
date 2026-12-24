@@ -1,6 +1,6 @@
 {
  "key": "engine/both/a-trigger-of-a-suspended-card-never-triggers",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/a-trigger-of-a-suspended-card-never-triggers",
@@ -34,6 +34,23 @@
    "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='time'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='time'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
    "check_sha": "8417b7d6a9cb5a62",
    "mtg_sha": "45e44066923e9498",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-trigger-of-a-suspended-card-never-triggers",
+   "kind": "engine",
+   "card": "54de4a7f-86f4-4029-80f7-bc25d6509cc8",
+   "name": "Deep-Sea Kraken",
+   "case": "set.C14.deep-sea-kraken",
+   "task": "B887",
+   "kit": "B28",
+   "catalog_hash": "6bed79f50e4ef86fd0a84d3389a0ec9c74540e8d8631191d63bc74f2be83c39b",
+   "boundary": "both",
+   "rule": "702.62b",
+   "note": "A card suspended by its own suspend ability (9 time counters in exile) is a suspended card, so when the opponent casts Shock its third ability triggers and removes a counter (8 left). The engine puts no trigger on the stack (the stack holds only the Shock after the cast) and the counter does not become 8. The AST reads right: intervening_if State(Suspended), zones Exile.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='time'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=8); observed TypedValue(kind='integer', value=9); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='time'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=8); observed TypedValue(kind='integer', value=9); ",
+   "check_sha": "7f0ec2ebfa9bbb96",
+   "mtg_sha": "f424ff7d998c15c6",
    "state": "open"
   }
  ],

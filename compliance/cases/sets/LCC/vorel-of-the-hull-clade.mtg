@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCC.vorel-of-the-hull-clade";
+case = "Vorel doubles both kinds of counters on a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Vorel of the Hull Clade"];
+covers = ["602.2b", "122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "3001f971-c4db-4176-89b5-e7f4a8890c0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $x;
+}

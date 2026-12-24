@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.TRC.mccoy-not-a-bricklayer";
+case = "McCoy and a second Doctor give counters to their own creatures, and only countered creatures of A have lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "McCoy, Not a Bricklayer"];
+covers = ["603.6a", "122.1", "702.15b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, white: 2, colorless: 4 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "c71c7e0c-64d8-486a-9e66-1b343868eb0a" as $card { owner = A; zone = hand; }
+  card oracle "686d8449-e132-4478-b4f5-f5cadc8971c8" as $doc { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "e3559565-0512-4525-addb-bf27903bcd13" as $nurse { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A cast $doc;
+  A pass priority;
+  B cast $nurse;
+  A cast $memnite;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$bear, $memnite] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $memnite];
+}

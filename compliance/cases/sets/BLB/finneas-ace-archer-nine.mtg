@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLB.finneas-ace-archer-nine";
+case = "With a total power of nine Finneas gives the counters but draws no card, whatever the opponent controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Finneas, Ace Archer"];
+covers = ["702.20b", "508.1m", "122.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "69924636-138e-4baa-a378-0fd7df5b847d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f5b7f4c-a3d2-4472-80f5-8504562fc7fd" as $rabbit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33fcb05b-246d-4b82-8b0f-44d5f891b612" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $alarm;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.YDFT.deviant-skytech";
+case = "Deviant Skytech makes two flying Thopters when it enters and two more when it is sacrificed at max speed, and Tremor misses all four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YDFT", "Deviant Skytech"];
+covers = ["603.6a", "702.179a", "702.178a", "111.3", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c34ba73f-9c9a-4f54-b0ad-3e3c12a27ea6" as $card { owner = A; zone = hand; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; }
+}
+
+actions {
+  A cast $card;
+  A activate $goblet ability printed 1 choosing { target_group 1 = [B]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $goblet ability printed 1 choosing { target_group 1 = [B]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $goblet ability printed 1 choosing { target_group 1 = [B]; };
+  A activate $card ability printed 3;
+  A cast $tremor;
+}

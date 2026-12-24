@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.YBRO.sylvan-smite-second";
+case = "A player who is not the starting player adds a counter first and deals three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YBRO", "Sylvan Smite"];
+covers = ["103.1", "122.1a", "120.3e"];
+
+state {
+  turn { number = 1; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ebcd03ea-04b2-415f-a2d1-afe442e4d014" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$bear]; target_group 2 = [$crab]; };
+}

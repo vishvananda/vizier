@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.bloodroot-apothecary-treasures";
+case = "Entering, the Apothecary gives its controller and the target opponent one Treasure each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Bloodroot Apothecary"];
+covers = ["603.6a", "111.10a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, green: 1 };
+  mana B = {};
+  card oracle "09ecb8df-2a17-4e5a-814c-474bce54794d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

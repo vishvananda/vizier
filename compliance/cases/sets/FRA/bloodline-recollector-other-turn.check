@@ -1,0 +1,10 @@
+legal;
+turn.active_player = B;
+turn.phase = ending;
+A.cards_drawn = 3;
+A.life = 17;
+B.life = 20;
+$l3.zone = A.hand;
+$l4.zone = A.library;
+$sw.tapped = true;
+stack.objects = [];

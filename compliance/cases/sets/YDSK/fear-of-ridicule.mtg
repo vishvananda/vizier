@@ -1,0 +1,63 @@
+compliance = 5;
+id = "set.YDSK.fear-of-ridicule";
+case = "Two enchantment creatures of A deal damage together and make one 1/1 enchantment creature copy; other creatures do not trigger it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YDSK", "Fear of Ridicule"];
+covers = ["603.2c", "510.2", "707.9b", "702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "826ecbcf-ce78-46b0-9320-0db9f23ed7e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $mar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bmem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "48cc79b8-f7a5-474b-bd88-7cd6ae673086" as $e1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e187d43-ae75-4589-81fc-476ae95ba5b9" as $e2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $x2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $xf; }
+}
+
+actions {
+  A attack [$bear1, $bear2] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bmem -> $bear1];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$e1, $e2] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $e1];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $mar] at B;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.YONE.ghalma-the-shaper";
+case = "Ghalma attacks without tapping, conjures Tempered Steel and creates a Myr token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YONE", "Ghalma the Shaper"];
+covers = ["702.20b", "508.1m", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bac5a457-22f7-457b-a3b6-300092472ff2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

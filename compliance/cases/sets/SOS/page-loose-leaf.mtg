@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.page-loose-leaf";
+case = "Grandeur reveals until the first instant card, puts it into the hand and the rest on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Page, Loose Leaf"];
+covers = ["207.2c", "701.20a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "3bbad38b-7d88-4ff2-9fd3-5081536e7c56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3bbad38b-7d88-4ff2-9fd3-5081536e7c56" as $other { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $next; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hit; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $r2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $r1; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { discard = $other; };
+  A cast $mists;
+}

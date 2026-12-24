@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DOM.hallar-the-firefletcher";
+case = "Only the kicked spell gives Hallar a counter and damage equal to its counters, and Hallar then tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Hallar, the Firefletcher"];
+covers = ["603.4", "702.33d", "122.1a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "04559759-1afd-4785-badc-c3416041f016" as $card { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $kicked { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain;
+  A cast $kicked choosing { choice 0 = 1; };
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$blocker: 2, B: 3];
+}

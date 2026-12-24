@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.LCC.wrathful-raptors";
+case = "Damage to a Dinosaur its controller controls is dealt on to a player, and damage to other creatures is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Wrathful Raptors"];
+covers = ["603.2", "120.3a", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "1ba92b64-d821-4c24-aed6-fc90d0c63c10" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $maw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shockbear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shocktheirs { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shockbear targeting $bear;
+  A cast $shocktheirs targeting $theirs;
+  A cast $bolt targeting $maw;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$blocker: 1, B: 4];
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

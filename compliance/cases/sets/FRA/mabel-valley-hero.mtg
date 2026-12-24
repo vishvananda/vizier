@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FRA.mabel-valley-hero";
+case = "Mabel puts a counter on itself when it enters and one on an opposing token when its controller's Memnite enters, while the opposing tokens and a land trigger nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Mabel, Valley Hero"];
+covers = ["603.2", "603.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "ab56f7cf-9538-45b5-a657-1e2ebef1e92b" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $raise;
+  A play $plains;
+  A cast $memnite;
+  A choose for $card choice 0 = $created_token_1;
+  A pass priority;
+  B pass priority;
+}

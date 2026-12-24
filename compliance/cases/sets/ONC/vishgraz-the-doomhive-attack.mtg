@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.ONC.vishgraz-the-doomhive-attack";
+case = "Vishgraz and one Mite deal combat damage with toxic one, and the two new poison counters make Vishgraz larger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Vishgraz, the Doomhive"];
+covers = ["702.164c", "702.164b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, white: 1, black: 1, green: 1 };
+  mana B = {};
+  player A { counters = {"poison": 3}; }
+  player B { counters = {"poison": 2}; }
+  card oracle "7b1599c0-bb4f-48f8-a358-dc60166b13e7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $al1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $al2; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bl1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bl2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.horta-cycling";
+case = "Basic landcycling discards the card and finds a basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Horta"];
+covers = ["702.29e", "702.29a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "e8ac0742-15f5-4cf0-888f-f1c2c97fc144" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $more; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $land;
+}

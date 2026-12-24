@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FRA.way-of-the-healer-creature-partner";
+case = "The planeswalker beside the creature has the Cadet ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Way of the Healer"];
+covers = ["602.2", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cb27dc83-85ee-4f54-b032-41cd1806d3ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3};}
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A cast $m;
+  A activate $mine ability printed 4;
+  A choose for $mine choice 0 = [];
+}

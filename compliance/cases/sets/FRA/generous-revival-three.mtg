@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.generous-revival-three";
+case = "Mana value three is allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Generous Revival"];
+covers = ["202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f8601f5f-0f7c-4689-9d15-137f1e82c49c" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $ogre;
+}

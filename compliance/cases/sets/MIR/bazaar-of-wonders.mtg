@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MIR.bazaar-of-wonders";
+case = "Bazaar exiles both graveyards, counters a spell that shares a name with a permanent or a graveyard card and lets a spell without a match resolve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Bazaar of Wonders"];
+covers = ["603.6a", "603.2", "701.6a", "201.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 4, red: 1 };
+  mana B = { red: 1 };
+  card oracle "7fca65b8-01fe-4858-97c6-f97ae82cd801" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old_a { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old_b { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their_bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A cast $ashock targeting B;
+  A pass priority;
+  B cast $bshock targeting A;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRC.u-s-s-defiant-tough-little-ship-other-target";
+case = "An opponent can target another creature beside the stationed Defiant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "U.S.S. Defiant, Tough Little Ship"];
+covers = ["702.11b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "87b8fef3-f40e-44a9-afd5-31d3917b1d59" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 5}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $crew;
+}

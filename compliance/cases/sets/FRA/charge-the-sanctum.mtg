@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRA.charge-the-sanctum";
+case = "Charge the Sanctum pumps only its caster's creatures in one mode and one creature with first strike and a counter in the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Charge the Sanctum"];
+covers = ["700.2a", "702.7b", "611.2c", "122.1a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9d835137-584c-46bd-952e-4b2812bba1a3" as $c1 { owner = A; zone = hand; }
+  card oracle "9d835137-584c-46bd-952e-4b2812bba1a3" as $c2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; };
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear1]; };
+  A attack [$bear1] at B hold;
+  A pass priority; B pass priority;
+  B block [$giant -> $bear1];
+}

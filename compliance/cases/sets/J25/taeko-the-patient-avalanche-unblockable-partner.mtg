@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.J25.taeko-the-patient-avalanche-unblockable-partner";
+case = "The paid reflexive trigger makes its target unblockable and no other attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Taeko, the Patient Avalanche"];
+covers = ["603.12", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3d3eb043-8ce6-461a-b8bc-67f0ba6cd580" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A payment activate $land;
+  A payment commit;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $bear];
+}

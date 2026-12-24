@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-reflexive-trigger-of-the-second-event-of-a-trigger-stops",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/a-reflexive-trigger-of-the-second-event-of-a-trigger-stops",
+   "kind": "engine",
+   "card": "4b072fbb-5e61-4009-bcb1-d493eb4a1be4",
+   "name": "Quantum Entanglement",
+   "case": "set.MSC.quantum-entanglement-end-step",
+   "task": "B890",
+   "kit": "B28",
+   "catalog_hash": "31eb9636edb015c7899f17cd76e2b6e819609c2b3e998fed4984d91c2c70dd60",
+   "boundary": "both",
+   "rule": "603.12",
+   "note": "At A's end step the trigger resolves, A may pay {1}{W}, and the reflexive trigger exiles and returns the target creature. The engine stops with ENGINE FAULT ability_definition on the end step trigger when A pays (lands after the passes); declining with payment cancel works, and the same ability paid from the enters event works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; engine fault: ability_definition",
+   "check_sha": "da09cb659487d0ca",
+   "mtg_sha": "c7d241e4c837118d",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-reflexive-trigger-of-the-second-event-of-a-trigger-stops",
+   "kind": "engine",
+   "card": "56679f06-982b-4f33-9e48-ecc64c802393",
+   "name": "Kroxa and Kunoros",
+   "case": "set.MOM.kroxa-and-kunoros-attack",
+   "task": "B898",
+   "kit": "B28",
+   "catalog_hash": "5c7e10e7b3ebd5d9089410147d4e3090940e9214c48a35f59bb4168a88f8f861",
+   "boundary": "both",
+   "rule": "603.12",
+   "note": "Attack trigger: after yes and the list of five graveyard cards the cards must be exiled and the reflexive trigger must return the target creature card; the engine stops with engine fault ability_definition. The same answers work for the enters trigger in the main case.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; engine fault: ability_definition",
+   "check_sha": "d409f7c4d1a26dd2",
+   "mtg_sha": "64bd78ba16ca3b17",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MSC.quantum-entanglement-end-step",
+  "mtg": "compliance = 5;\nid = \"set.MSC.quantum-entanglement-end-step\";\ncase = \"At its controller's end step A pays and the Bear is exiled and returns without its counter\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MSC\", \"Quantum Entanglement\"];\ncovers = [\"513.1\", \"603.12\", \"400.7\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"4b072fbb-5e61-4009-bcb1-d493eb4a1be4\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 1};}\n  card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [] at B;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A payment activate $p1;\n  A payment activate $p2;\n  A payment commit;\n  A choose for $card choice 0 = $mine;\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$mine.zone = battlefield;\n$mine.counter[\"+1/+1\"] = absent;\n$p1.tapped = true;\n$p2.tapped = true;\nstack.objects = [];\n"
+ }
+}

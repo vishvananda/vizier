@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LRW.burrenton-forge-tender";
+case = "The chosen Earthquake deals no damage to anyone, and another red source still does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Burrenton Forge-Tender"];
+covers = ["602.2b", "609.7", "615.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 2 };
+  card oracle "70bb275b-3458-4690-a50f-b231fbf0bccb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $quake hold choosing { variable x = 2; };
+  B pass priority;
+  A activate $card ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 1;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting A;
+}

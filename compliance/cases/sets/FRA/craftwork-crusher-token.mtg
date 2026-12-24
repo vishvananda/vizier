@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRA.craftwork-crusher-token";
+case = "Craftwork Crusher deals 4 damage to a creature and creates a Cadet, without a draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Craftwork Crusher"];
+covers = ["603.3c", "700.2d", "120.3e", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "d25284b9-50e4-4dcb-9aaf-6f6478c4a90a" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1, 2];
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+}

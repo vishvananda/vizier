@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.massacre-girl-most-wanted-itself";
+case = "Massacre Girl's own death drains nobody";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Massacre Girl, Most Wanted"];
+covers = ["603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 2 };
+  mana B = {};
+  
+  card oracle "81f35914-73bf-429f-ba20-32e23ac30159" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $m1 targeting $own;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $m2 targeting $card;
+}

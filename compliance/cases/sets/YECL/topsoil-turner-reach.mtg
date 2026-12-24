@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.YECL.topsoil-turner-reach";
+case = "The Turner blocks a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YECL", "Topsoil Turner"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b59d08c3-5606-4b43-ab26-e631ebf54af4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$hawk] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $hawk];
+}

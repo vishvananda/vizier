@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.GPT.izzet-guildmage-sorcery";
+case = "Izzet Guildmage copies a sorcery with mana value 2 and gives the copy a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Izzet Guildmage"];
+covers = ["602.2b", "707.10", "707.10c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "34778e85-cd02-40c8-855c-4f4529aa458b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting $b1 hold;
+  A activate $card ability printed 2 targeting $spell;
+  A choose for $created_ability_1 choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

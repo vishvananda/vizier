@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ECC.greenwarden-of-murasa-enter";
+case = "The entering Greenwarden returns an instant card, and the declined death ability returns nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Greenwarden of Murasa"];
+covers = ["603.6a", "603.6c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "2facb1b3-4522-4610-a0ab-29ac53ca7fcd" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $shock;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

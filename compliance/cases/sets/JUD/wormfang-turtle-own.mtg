@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JUD.wormfang-turtle-own";
+case = "A Turtle takes no land of the opponent when its controller has none, a second one exiles the only land of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Wormfang Turtle"];
+covers = ["603.6a", "608.2d", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "771f9ba4-6c65-4497-ad48-869994435556" as $card { owner = A; zone = hand; }
+  card oracle "771f9ba4-6c65-4497-ad48-869994435556" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A play $mine;
+  A cast $second;
+  A choose for $second choice 0 = $mine;
+}

@@ -1,0 +1,16 @@
+legal;
+turn.number = 3;
+$card.zone = battlefield;
+$other.zone = battlefield;
+$created_token_1.name = "Jace Token";
+$created_token_1.card_types = ["Planeswalker"];
+$created_token_1.subtypes = ["Jace"];
+$created_token_1.colors = [blue];
+$created_token_1.controller = A;
+$created_token_1.counter["loyalty"] = 4;
+$created_token_2.zone = absent;
+$a4.zone = A.hand;
+$a3.zone = A.hand;
+$a2.zone = A.graveyard;
+$a1.zone = A.library;
+stack.objects = [];

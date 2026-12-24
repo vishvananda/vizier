@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BLB.teapot-slinger-menace-two";
+case = "Teapot Slinger is blocked by two creatures and deals its damage to them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Teapot Slinger"];
+covers = ["702.111b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5ba19dbe-9dbb-4cc9-81a3-18c26f27bd0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $card, $c2 -> $card];
+  A assign combat_damage from $card = [$c1: 2, $c2: 1];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LTR.fiery-inscription";
+case = "The Ring tempts on entry and an instant and a sorcery each deal two damage to the opponent while a creature spell deals none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Fiery Inscription"];
+covers = ["603.6a", "701.54a", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "111889d4-bcca-4b1f-ad48-3077e2f5136f" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $sorc { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $inst targeting $crab;
+  A cast $sorc targeting $crab;
+  A cast $mem;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/a-target-that-only-the-kicked-spell-has-is-always-required",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/a-target-that-only-the-kicked-spell-has-is-always-required",
+   "kind": "grammar",
+   "card": "e6ea1ff2-0cfc-46cb-845c-06faf98cd388",
+   "name": "Nantuko Slicer",
+   "case": "set.YDMU.nantuko-slicer-unkicked",
+   "task": "B881",
+   "kit": "B28",
+   "catalog_hash": "fe558d423d5e5a1891a8dd5ee6c8e39cec065cce73fceab06f573b8eef0f1cb1",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "The second target (card in an opponent's graveyard) is required only if the spell was kicked (702.33g, 601.2c, 603.3d). The AST requires both targets always, so an unkicked Slicer with an empty opposing graveyard loses the whole trigger: the engine asks no choice (the script line 'A choose for $card choice 0 = $mine' is taken out for that reason) and the own card stays in the graveyard instead of returning to hand.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); ",
+   "check_sha": "63d63d1e4cb66b92",
+   "mtg_sha": "8100ec7a308e4268",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.YDMU.nantuko-slicer-unkicked",
+  "mtg": "compliance = 5;\nid = \"set.YDMU.nantuko-slicer-unkicked\";\ncase = \"An unkicked Slicer still returns its controller's card when the opponent's graveyard is empty\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:YDMU\", \"Nantuko Slicer\"];\ncovers = [\"702.33g\", \"601.2c\", \"603.3d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 2, colorless: 2 };\n  mana B = {};\n  card oracle \"e6ea1ff2-0cfc-46cb-845c-06faf98cd388\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; zone = graveyard; }\n}\n\nactions {\n  A cast $card choosing { choice 0 = false; };\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$mine.zone = A.hand;\nstack.objects = [];\n"
+ }
+}

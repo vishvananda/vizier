@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MOR.boldwyr-heavyweights";
+case = "The opponent searches for a creature card, puts it onto the battlefield and shuffles; another Heavyweights tramples over it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Boldwyr Heavyweights"];
+covers = ["603.6a", "701.23a", "701.24a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "6fb45c80-0b6a-4283-a8e6-185b8e4bc756" as $card { owner = A; zone = hand; }
+  card oracle "6fb45c80-0b6a-4283-a8e6-185b8e4bc756" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = $bear;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $old];
+  A assign combat_damage from $old = [$bear: 2, B: 6];
+}

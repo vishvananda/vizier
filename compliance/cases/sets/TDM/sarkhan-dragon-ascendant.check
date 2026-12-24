@@ -1,0 +1,16 @@
+legal;
+$created_token_1.name = "Treasure Token";
+$created_token_1.controller = A;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 3;
+$card.subtypes = ["Human", "Druid", "Dragon"];
+$card.damage = 0;
+$bear.damage = 1;
+$mem.zone = A.graveyard;
+$dev.zone = battlefield;
+$dev.damage = 0;
+A.life = 19;
+B.life = 19;
+$m5.tapped = true;
+stack.objects = [];

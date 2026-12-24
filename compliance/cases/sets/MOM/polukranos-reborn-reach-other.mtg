@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MOM.polukranos-reborn-reach-other";
+case = "The Hydra token without reach cannot block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Polukranos Reborn // Polukranos, Engine of Ruin"];
+covers = ["702.17b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 7, black: 2 };
+  mana B = {};
+  card oracle "7a9fa906-b43e-4d98-b134-5936d3085851" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6d65fa3-26a9-44b2-a93d-a295bd080729" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $m1 targeting $other;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_2 -> $drake];
+}

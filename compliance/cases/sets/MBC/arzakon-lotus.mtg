@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MBC.arzakon-lotus";
+case = "Arzakon's minus three creates a Black Lotus that is sacrificed for three mana of one color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Arzakon"];
+covers = ["606.4", "111.10", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a95d29b9-c30b-4e63-afcb-dec7ed522c5a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $created_token_1 ability printed 1 producing red;
+}

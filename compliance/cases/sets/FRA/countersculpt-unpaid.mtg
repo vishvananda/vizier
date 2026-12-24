@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FRA.countersculpt-unpaid";
+case = "Two blue mana are not enough without a Jace to behold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Countersculpt"];
+covers = ["701.4a", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "fc3353e9-fe24-4ca7-bff8-9da767f2903a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$bear]; };
+}

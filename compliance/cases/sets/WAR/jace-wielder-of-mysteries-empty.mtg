@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WAR.jace-wielder-of-mysteries-empty";
+case = "Drawing from an empty library wins the game instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Jace, Wielder of Mysteries"];
+covers = ["104.2b", "614.1a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5277a68e-1ceb-4b40-8e10-3d0564f5d7be" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

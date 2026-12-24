@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSH.wakandan-royal-guard-no-hero";
+case = "A creature that is no Hero gets one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Wakandan Royal Guard"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4ae15bd1-e0ea-4c1a-a311-dae421381ebc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ae15bd1-e0ea-4c1a-a311-dae421381ebc" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+}

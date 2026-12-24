@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.HOB.bard-s-company-no-human-partner";
+case = "The Company has flash only while its controller has a Human";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Bard's Company"];
+covers = ["601.3e", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5c5bfbb2-0e63-4e43-b441-c4878983288f" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card hold;
+}

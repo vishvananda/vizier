@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M19.ajani-s-last-stand-planeswalker";
+case = "A planeswalker of the controller that dies lets the controller sacrifice the enchantment for an Avatar";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Ajani's Last Stand"];
+covers = ["603.6c", "704.5i", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {red: 1};
+  card oracle "17c4807c-158e-4a86-90f1-d8fb2ebe892a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting $jace;
+  A choose for $card choice 0 = $card;
+}

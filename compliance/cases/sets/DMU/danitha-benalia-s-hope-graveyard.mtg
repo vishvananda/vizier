@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMU.danitha-benalia-s-hope-graveyard";
+case = "Danitha puts a Short Sword from the graveyard onto the battlefield attached to herself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Danitha, Benalia's Hope"];
+covers = ["603.6a", "301.5c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "43b5dbe9-41f7-4082-944b-ea9d6292c6fd" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $sword;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.YSNC.giant-regrowth-land";
+case = "A returned creature card keeps plus three plus three when cast, and a returned Swamp that Kormus Bell animates is only one one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YSNC", "Giant Regrowth"];
+covers = ["608.2c", "400.7", "613.4b", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5, colorless: 3 };
+  mana B = {};
+  card oracle "ceb575be-c63c-4e2b-8d00-8a7d7c0014e2" as $card { owner = A; zone = hand; }
+  card oracle "ceb575be-c63c-4e2b-8d00-8a7d7c0014e2" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; zone = graveyard; }
+  card oracle "d2d477a5-f055-4d47-a852-26e8239f2a01" as $bell { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $second targeting $swamp;
+  A cast $bear;
+  A play $swamp;
+}

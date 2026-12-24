@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ECC.mass-of-mysteries";
+case = "The other Elemental gains myriad and a copy attacks the third player, while the trample first striker kills its blocker unharmed without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Mass of Mysteries"];
+covers = ["603.2b", "702.116a", "702.7b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { } player B { } player C { }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "3ceffadd-c32d-4508-b307-e03bf3c8e7b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $elem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3912d21e-1ebc-4a81-9dc9-f404248d564a" as $fire { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = $elem;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A attack [$card, $elem] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $elem choice 0 = C;
+  B block [$fire -> $card];
+  A assign combat_damage from $card = [$fire: 4, B: 1];
+}

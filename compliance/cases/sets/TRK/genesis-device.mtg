@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.genesis-device";
+case = "The enters trigger finds a basic land and puts it onto the battlefield tapped, then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Genesis Device"];
+covers = ["603.6a", "701.23a", "701.24a", "305.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, green: 1 };
+  mana B = {};
+  card oracle "bb86849c-fdec-4ca5-a8c0-ed682d921759" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $forest;
+}

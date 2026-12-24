@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.twinned-vision-hand";
+case = "Cast from the hand it draws exactly one card and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Twinned Vision"];
+covers = ["608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fa1cc78f-26bc-4d5d-973b-7cb7d7490973" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; }
+}
+
+actions {
+  A cast $card;
+}

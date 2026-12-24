@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GRN.guild-summit-tapped";
+case = "Only the two chosen untapped Gates of its controller are tapped and two cards are drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Guild Summit"];
+covers = ["603.6a", "701.26a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "38a3e144-93ad-497b-9b29-7040b6f337e1" as $card { owner = A; zone = hand; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $a_foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $g_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $g_wait { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l4; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1, 2];
+}

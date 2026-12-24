@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MBC.boss-uramon-shadow-s-reach-block";
+case = "A creature without shadow cannot block Boss Uramon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Boss Uramon, Shadow's Reach"];
+covers = ["702.28b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "92eeedc6-a331-445f-af56-c91dac69412b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$s1 -> $card];
+}

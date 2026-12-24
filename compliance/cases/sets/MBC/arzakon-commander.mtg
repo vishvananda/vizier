@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MBC.arzakon-commander";
+case = "Arzakon, a planeswalker, is its owner's commander and is cast from the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Arzakon"];
+covers = ["903.3a", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "a95d29b9-c30b-4e63-afcb-dec7ed522c5a" as $card { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $card;
+}

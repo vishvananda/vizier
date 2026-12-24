@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.extended-absence-single";
+case = "One exile gives one damage and one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Extended Absence"];
+covers = ["701.13a", "120.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "973fb1e3-83d5-4763-bea8-799b426a8848" as $card { owner = A; zone = hand; }
+  card oracle "973fb1e3-83d5-4763-bea8-799b426a8848" as $card2 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1efe485e-6874-4f4c-b981-e10f41670865" as $kiora { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $giant;
+}

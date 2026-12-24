@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOM.polukranos-reborn-life";
+case = "The white Phyrexian mana of the transform ability is paid with two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Polukranos Reborn // Polukranos, Engine of Ruin"];
+covers = ["107.4f", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "7a9fa906-b43e-4d98-b134-5936d3085851" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

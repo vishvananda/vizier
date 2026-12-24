@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.STX.thunderous-orator";
+case = "The attacking Orator gains flying, double strike, deathtouch, indestructible, lifelink and trample from its side and stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Thunderous Orator"];
+covers = ["702.20b", "702.4b", "702.2c", "702.12b", "702.15b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7716ad72-9e96-4915-bc1e-e12b4d0f6f9c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3b61b6da-44ed-4766-8134-fca37afd3f2a" as $dt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $ind { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $ll { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ea0d274-564b-4785-801d-b3272a7b6bfa" as $tr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $fly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$envoy -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$envoy: 1, B: 1];
+}

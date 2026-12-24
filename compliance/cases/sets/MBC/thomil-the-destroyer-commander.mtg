@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MBC.thomil-the-destroyer-commander";
+case = "Thomil, a planeswalker, is its owner's commander and is cast from the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Thomil, the Destroyer"];
+covers = ["903.3a", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "fd769cfb-668c-4557-a907-c6c17539c96a" as $card { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $card;
+}

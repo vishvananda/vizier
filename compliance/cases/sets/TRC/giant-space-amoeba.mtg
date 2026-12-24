@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRC.giant-space-amoeba";
+case = "The attack shrinks the chosen defending creature by three power and creates a flying copy, and the Amoeba flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Giant Space Amoeba"];
+covers = ["702.9b", "603.2", "611.2a", "613.4c", "707.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ff9f3d23-a12f-428b-8001-90dafac0c6d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $target;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$sprite -> $card];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRC.ambulatory-reactor-opponent";
+case = "An artifact creature of the opponent does not get the mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Ambulatory Reactor"];
+covers = ["613.1f", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fea853c7-7dc8-45c7-829b-d857c65b6ee8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bmem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $bmem ability printed 1;
+}

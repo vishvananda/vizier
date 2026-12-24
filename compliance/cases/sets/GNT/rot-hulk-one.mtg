@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GNT.rot-hulk-one";
+case = "With one opponent one Zombie card returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GNT", "Rot Hulk"];
+covers = ["603.6a", "601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "36117e99-a2bc-46f9-8e17-bd2e2a9c31f4" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z1 { owner = A; zone = graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z2 { owner = A; zone = graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$z1];
+  A pass priority;
+  B pass priority;
+}

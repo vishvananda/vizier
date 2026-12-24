@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ODY.dirty-wererat";
+case = "Discarding the seventh card regenerates Dirty Wererat through Murder and turns threshold on";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Dirty Wererat"];
+covers = ["602.2b", "701.19a", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "7fbd5f69-f6b4-4ad7-8e9e-47a798324f6c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $ag0 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $ag1 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $ag2 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $ag3 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $ag4 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $ag5 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 1 choosing { discard = $h; };
+}

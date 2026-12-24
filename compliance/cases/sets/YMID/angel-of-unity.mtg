@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.YMID.angel-of-unity";
+case = "Entering and casting a Wizard each give the chosen party card a perpetual plus one, and a Construct spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YMID", "Angel of Unity"];
+covers = ["603.2", "603.6a", "702.15b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b7416785-651a-403b-ae64-8bc7251b5d3a" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; zone = hand;  }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = A; zone = hand;  }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $other { owner = A; zone = hand;  }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A cast $wiz;
+  A choose for $card choice 0 = $sorc;
+  A pass priority; B pass priority;
+  A cast $memnite;
+}

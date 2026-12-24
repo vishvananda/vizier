@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.M3C.disa-the-restless";
+case = "A discarded Lhurgoyf of Disa's controller comes onto the battlefield, but not another card, a Lhurgoyf that dies, or one of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Disa the Restless"];
+covers = ["603.2", "603.6", "400.3", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  
+  card oracle "283bfc53-afd3-4d21-b7d5-5baba4232422" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $btribe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "45900b2f-f6a9-4c42-9642-008f3c1cf6dd" as $goyf { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand;  }
+  card oracle "45900b2f-f6a9-4c42-9642-008f3c1cf6dd" as $dies { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "45900b2f-f6a9-4c42-9642-008f3c1cf6dd" as $theirs { owner = B; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $goyf; };
+  A activate $tribe ability printed 1 choosing { discard = $bear; };
+  A cast $murder targeting $dies;
+  A pass priority;
+  B activate $btribe ability printed 1 choosing { discard = $theirs; };
+}

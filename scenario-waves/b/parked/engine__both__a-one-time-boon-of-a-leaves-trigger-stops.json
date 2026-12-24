@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-one-time-boon-of-a-leaves-trigger-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-one-time-boon-of-a-leaves-trigger-stops",
+   "kind": "engine",
+   "card": "a266e841-429c-4b1d-afa3-acda187c5a0b",
+   "name": "Patchplate Resolute",
+   "case": "set.YBRO.patchplate-resolute-leaves",
+   "task": "B882",
+   "kit": "B28",
+   "catalog_hash": "113e43a6c50e0076262b1c379f79c0d243ff68d01f75c44c5cb5206d1538ff87",
+   "boundary": "both",
+   "rule": "603.6c",
+   "note": "Patchplate is returned to hand (Unsummon): its leaves-the-battlefield trigger must put a one-time boon; the engine stops with engine fault ability_definition. Entering alone works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; engine fault: ability_definition",
+   "check_sha": "25d6dd7b2094a36e",
+   "mtg_sha": "785245b2389ee026",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-one-time-boon-of-a-leaves-trigger-stops",
+   "kind": "engine",
+   "card": "a266e841-429c-4b1d-afa3-acda187c5a0b",
+   "name": "Patchplate Resolute",
+   "case": "set.YBRO.patchplate-resolute-unearth-exile",
+   "task": "B882",
+   "kit": "B28",
+   "catalog_hash": "113e43a6c50e0076262b1c379f79c0d243ff68d01f75c44c5cb5206d1538ff87",
+   "boundary": "both",
+   "rule": "603.6c",
+   "note": "Unearthed Patchplate is exiled at the next end step: it leaves the battlefield, so the second boon must be created (702.84a, 603.6c); the engine stops with engine fault ability_definition.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; engine fault: ability_definition",
+   "check_sha": "4859904c7f02c521",
+   "mtg_sha": "091ebfb77937a8f4",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.YBRO.patchplate-resolute-leaves",
+  "mtg": "compliance = 5;\nid = \"set.YBRO.patchplate-resolute-leaves\";\ncase = \"Only its own leaving gives the boon which the next creature spell uses up\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:YBRO\", \"Patchplate Resolute\"];\ncovers = [\"603.6c\", \"603.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, blue: 1 };\n  mana B = {};\n  card oracle \"a266e841-429c-4b1d-afa3-acda187c5a0b\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = A; zone = hand; }\n  card oracle \"837182db-1bf3-4a2c-bd01-1af9d9873561\" as $uns { owner = A; zone = hand; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m1 { owner = A; zone = hand; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m2 { owner = A; zone = hand; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m3 { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $shock targeting $x;\n  A cast $m1;\n  A cast $uns targeting $card;\n  A cast $m2;\n  A cast $m3;\n}\n",
+  "check": "legal;\n$x.zone = A.graveyard;\n$card.zone = A.hand;\n$m1.counter[\"+1/+1\"] = absent;\n$m2.counter[\"+1/+1\"] = 1;\n$m3.counter[\"+1/+1\"] = absent;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRK.lt-cmdr-geordi-la-forge";
+case = "Stationing with power 3 puts 6 charge counters on an artifact, and a nonartifact land and an artifact of the opponent get only the normal number";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Lt. Cmdr. Geordi La Forge"];
+covers = ["614.1a", "122.6", "702.184a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cb3b4cfe-fd8d-4a26-905e-8ccd30f033a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "320ed2ec-ef06-41fb-ac8a-72579f11544c" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83161d59-2520-4741-9328-e2a4a8b5d5bc" as $evendo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $ship ability printed 2 choosing { sacrifice = $giant; };
+  A activate $evendo ability printed 3 choosing { sacrifice = $bear; };
+}

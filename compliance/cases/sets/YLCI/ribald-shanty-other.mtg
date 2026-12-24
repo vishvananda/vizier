@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.YLCI.ribald-shanty-other";
+case = "A card with intensity that is no Chorus card does not intensify";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YLCI", "Ribald Shanty"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "aab3b43f-dea4-42c6-abaa-55b3a914259a" as $card { owner = A; zone = hand; }
+  card oracle "cdbe8211-1d52-4857-8ed8-134a46095168" as $sd { owner = A; zone = hand; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $mast { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $wall;
+  A cast $sd targeting $mast;
+}

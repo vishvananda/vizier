@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRC.commander-william-riker-vigilance";
+case = "Attacking does not tap Riker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Commander William Riker"];
+covers = ["702.20b", "508.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cef73cb5-88c2-43cd-8648-1baca085b8a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

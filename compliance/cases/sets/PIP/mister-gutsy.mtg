@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PIP.mister-gutsy";
+case = "An Aura spell and an Equipment spell give one counter each, a creature spell gives none, and the dying Gutsy makes two Junk tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Mister Gutsy"];
+covers = ["603.2", "122.1", "603.6c", "603.10a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "09763d9a-056f-49db-a72b-1c7325075789" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $card;
+  A cast $axe;
+  A cast $mem;
+  A cast $murder targeting $card;
+}

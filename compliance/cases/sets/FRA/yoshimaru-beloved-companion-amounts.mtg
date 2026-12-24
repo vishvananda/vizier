@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.yoshimaru-beloved-companion-amounts";
+case = "Two counters become three and three become four, and an opponent's creature gets the plain number";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Yoshimaru, Beloved Companion"];
+covers = ["614.1a", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c00a0be5-d9a9-4263-a87e-7bf2d128ab3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "802ff367-e52e-4f79-aa0f-96c45fe477a0" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth choosing { target_group 1 = [$theirs]; target_group 2 = [$bear]; target_group 3 = [$mem]; };
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MRD.war-elemental";
+case = "War Elemental is sacrificed when only its own player was damaged, stays when an opponent was damaged, and gets counters only for damage to an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "War Elemental"];
+covers = ["603.6a", "608.2c", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 10 };
+  mana B = {};
+  card oracle "07947d01-ebb1-46b7-9bdd-ea00e034805b" as $one { owner = A; zone = hand; }
+  card oracle "07947d01-ebb1-46b7-9bdd-ea00e034805b" as $two { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s_self { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s_opp { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s_late { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s_self targeting A;
+  A cast $one;
+  A cast $bolt targeting B;
+  A cast $two;
+  A cast $s_opp targeting B;
+  A cast $s_late targeting A;
+}

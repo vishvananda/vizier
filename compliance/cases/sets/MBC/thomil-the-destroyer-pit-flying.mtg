@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MBC.thomil-the-destroyer-pit-flying";
+case = "The Lord of the Pit token takes no damage from Fault Line because it flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Thomil, the Destroyer"];
+covers = ["111.10", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "fd769cfb-668c-4557-a907-c6c17539c96a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 6}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $them { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $fault choosing { variable x = 1; };
+}

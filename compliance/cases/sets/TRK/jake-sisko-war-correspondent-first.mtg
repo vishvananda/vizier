@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.jake-sisko-war-correspondent-first";
+case = "The first resolution of the turn gains one life and does not investigate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Jake Sisko, War Correspondent"];
+covers = ["603.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f0c1c97f-b8e1-49ec-b369-3d2694c33f29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $l1;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.IKO.vadrok-apex-of-thunder";
+case = "Mutated Vadrok casts a mana value 3 enchantment for free, flies and strikes first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Vadrok, Apex of Thunder"];
+covers = ["702.140c", "702.140d", "702.9b", "702.7b", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, white: 1, red: 2 };
+  mana B = {};
+  card oracle "775c41fa-2316-43c9-af34-ac9c9b0db7e2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+  A choose for $card choice 0 = 1;
+  A choose for $bear choice 0 = $anthem;
+  A pass priority;
+  B pass priority;
+  A choose for $bear choice 0 = $anthem;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $bear];
+}

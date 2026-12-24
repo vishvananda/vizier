@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TRK.tal-shiar-analyst";
+case = "Two activations around a Shock deal 1 damage to each opponent; a creature spell and an opponent Shock do not untap the Analyst";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Tal Shiar Analyst"];
+covers = ["602.2b", "603.2", "701.26b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "bca4d45d-cae4-46f3-b5ac-22fbac59fe56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $shock targeting B;
+  A activate $card ability printed 1;
+  A cast $memnite;
+  A pass priority;
+  B cast $bshock targeting A;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.YWOE.draconic-debut";
+case = "Four damage, then a creature that is no Dragon costs full mana, the next Dragon costs four less and the Dragon after it costs full mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YWOE", "Draconic Debut"];
+covers = ["107.3a", "120.3a", "601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 13 };
+  mana B = {};
+  card oracle "9c84a583-ee2c-46dc-95fd-6b192252d289" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $d1 { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $d2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; target_group 1 = [B]; };
+  A cast $bear;
+  A cast $d1;
+  A cast $d2;
+}

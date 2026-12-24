@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.captain-america-liberator-aura";
+case = "An Aura attached to him makes no Soldier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Captain America, Liberator"];
+covers = ["301.5", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "26e92eb8-7a23-4e7e-be83-244bb6078606" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+}
+
+actions {
+  A cast $aura targeting $card;
+  A activate $sword ability printed 2 targeting $card;
+  A attack [$card] at B;
+}

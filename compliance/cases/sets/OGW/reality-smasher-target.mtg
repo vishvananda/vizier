@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.OGW.reality-smasher-target";
+case = "An opponent spell that targets the Smasher resolves after a discard and is countered without one; a spell of its controller does not trigger it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Reality Smasher"];
+covers = ["603.2", "118.12", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card oracle "17c651c7-da4e-45e9-9a64-fad3e873123d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spear targeting $card;
+  A pass priority;
+  B cast $s1 targeting $card;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = $h;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting $card;
+  B choose for $card choice 0 = false;
+}

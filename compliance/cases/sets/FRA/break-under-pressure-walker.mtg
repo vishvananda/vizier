@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FRA.break-under-pressure-walker";
+case = "The opponent sacrifices a planeswalker whose mana value is greater than that of each creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Break Under Pressure"];
+covers = ["701.21a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 2};
+  mana B = {};
+  card oracle "8dd23c50-cc84-4064-89cd-8d52fbfbd4ab" as $card { owner = A; zone = hand; }
+  card oracle "a82d855c-50c8-43f2-99ba-a84fe84539c5" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "38a55562-1e2d-4240-9454-219a4a25d38d" as $pw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a82d855c-50c8-43f2-99ba-a84fe84539c5" as $rock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+}

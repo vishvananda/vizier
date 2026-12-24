@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-coin-flip-that-an-opponent-wins-triggers-nothing",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-coin-flip-that-an-opponent-wins-triggers-nothing",
+   "kind": "engine",
+   "card": "502849a6-8e65-40f3-b348-a41c4f939768",
+   "name": "Zndrsplt, Eye of Wisdom",
+   "case": "set.BBD.zndrsplt-eye-of-wisdom-opponent",
+   "task": "B884",
+   "kit": "B28",
+   "catalog_hash": "2d3d8f55a59b752a20ad3eb65f2324d80897719e941a2443f79139e7e00f4ed4",
+   "boundary": "both",
+   "rule": "705.2",
+   "note": "Whenever a player wins a coin flip, draw a card: B wins the flip of Tavern Swindler (B pays 3 and gains 6, B.life = 23), so A must draw one card from Zndrsplt. The engine draws nothing for a flip of the opponent; it does draw for A's own won flips.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='a5', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='a5', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); ",
+   "check_sha": "8fb2cf369e82224e",
+   "mtg_sha": "0d2acb4649cc192a",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.BBD.zndrsplt-eye-of-wisdom-opponent",
+  "mtg": "compliance = 5;\nid = \"set.BBD.zndrsplt-eye-of-wisdom-opponent\";\ncase = \"The opponent wins a flip in their turn and Zndrsplt draws one card, without any flip of its own\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:BBD\", \"Zndrsplt, Eye of Wisdom\"];\nseed = 1;\ncovers = [\"705.2\", \"603.2\", \"121.1\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"502849a6-8e65-40f3-b348-a41c4f939768\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"81674138-08d0-4126-9e6d-27f6e7dd2403\" as $swindler { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a3; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a4; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a5; }\n}\n\nactions {\n  B activate $swindler ability printed 1;\n  B pass priority;\n  A pass priority;\n  B attack [] at A;\n}\n",
+  "check": "legal;\nA.cards_drawn = 1;\n$a5.zone = A.hand;\n$a4.zone = A.library;\nB.life = 23;\n"
+ }
+}

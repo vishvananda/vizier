@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-second-commander-named-by-the-first-is-refused",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-second-commander-named-by-the-first-is-refused",
+   "kind": "engine",
+   "card": "d3f5aa29-6683-4b7e-923f-14c13f6e7125",
+   "name": "Nissa, Pride of Zendikar",
+   "case": "set.PUNK.nissa-pride-of-zendikar",
+   "task": "B858",
+   "kit": "B28",
+   "catalog_hash": "ca4767879de5b31395be07bd17405ee196fa5a0a0800f2b272d792fb27387fd2",
+   "boundary": "both",
+   "rule": "903.3a",
+   "note": "I think this is an engine fault. Nissa's text lets a Chandra card be the second commander when Nissa is commander (903.3a). The state with both as commander is refused before action 1: designated card is not eligible as commander, in either order. Nissa alone as commander is accepted.",
+   "observed": "native: expected legal; adapter returned category 2; designated card is not eligible as commander\nplayer-view: expected legal; adapter returned category 2; designated card is not eligible as commander",
+   "check_sha": "96e65ca1070ff87e",
+   "mtg_sha": "832e3076f28d5bad",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.PUNK.nissa-pride-of-zendikar",
+  "mtg": "compliance = 5;\nid = \"set.PUNK.nissa-pride-of-zendikar\";\ncase = \"Nissa is a commander and a Chandra card is the second commander, and both are cast from the command zone\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:PUNK\", \"Nissa, Pride of Zendikar\"];\ncovers = [\"903.3a\", \"903.8\", \"702.124a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 2, red: 1, colorless: 4 };\n  mana B = {};\n  card oracle \"d3f5aa29-6683-4b7e-923f-14c13f6e7125\" as $card { owner = A; zone = command; commander = A; }\n  card oracle \"882619f7-69b4-4ce0-be4e-1e34e608f925\" as $chan { owner = A; zone = command; commander = A; }\n}\n\nactions {\n  A cast $card;\n  A cast $chan;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$chan.zone = battlefield;\n"
+ }
+}

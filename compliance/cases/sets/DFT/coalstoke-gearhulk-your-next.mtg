@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DFT.coalstoke-gearhulk-your-next";
+case = "A Gearhulk that enters in the turn of B keeps the returned creature past the end step of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Coalstoke Gearhulk"];
+covers = ["603.7a", "603.7b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {black: 2, colorless: 3};
+  mana B = {};
+  card oracle "2cdbaa4e-8907-49dc-9fa9-0df70db3bf23" as $card { owner = A; zone = graveyard; }
+  card oracle "dcfc8c59-d032-414d-9da6-125ebcb1366c" as $adds { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $k1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $k2; }
+}
+
+actions {
+  B pass priority;
+  A cast $adds targeting $card;
+  A choose for $card choice 0 = $giant;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

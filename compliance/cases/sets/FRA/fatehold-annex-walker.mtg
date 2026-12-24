@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.fatehold-annex-walker";
+case = "With a planeswalker Fatehold Annex enters untapped, and two copies add each of its colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Fatehold Annex"];
+covers = ["614.1c", "605.1a", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d35876a3-e891-43d3-a50c-69e8469497e0" as $card { owner = A; zone = hand; }
+  card oracle "d35876a3-e891-43d3-a50c-69e8469497e0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A play $card;
+  A activate $card ability printed 2 producing white;
+  A activate $other ability printed 2 producing blue;
+}

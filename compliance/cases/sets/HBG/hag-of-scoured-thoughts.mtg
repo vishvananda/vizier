@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HBG.hag-of-scoured-thoughts";
+case = "In the upkeep of A the opponent mills five cards and then the whole graveyard of the opponent is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HBG", "Hag of Scoured Thoughts"];
+covers = ["503.1a", "701.17a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e6b3028c-5ad6-4802-a414-3084ec02786e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b8; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b7; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b6; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b4; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

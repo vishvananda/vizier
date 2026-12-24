@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRC.starfleet-communicator-no-land";
+case = "A creature card in the hand cannot be put onto the battlefield, so no question comes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Starfleet Communicator"];
+covers = ["608.2d", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d5560aaa-7459-498f-b3c5-e096d8c75b51" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d5560aaa-7459-498f-b3c5-e096d8c75b51" as $sc2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $host;
+  A activate $sc2 ability printed 3 targeting $mate;
+  A attack [$host] at B;
+}

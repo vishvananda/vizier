@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.oberth-class-starship";
+case = "Entering, the Starship searches for a basic Plains card, puts it into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Oberth-Class Starship"];
+covers = ["603.6a", "701.23a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fb5e53cf-e12e-469b-b9ea-9debc967e77e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fo; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pl;
+}

@@ -1,0 +1,10 @@
+legal;
+$card.zone = battlefield;
+$land.zone = battlefield;
+$land.tapped = true;
+$keep.zone = A.hand;
+$bear.zone = A.library;
+$shock.zone = A.library;
+A.library.identity_epoch = 1;
+$island.tapped = true;
+stack.objects = [];

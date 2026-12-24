@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-duplicate-of-the-destroyed-target-is-not-conjured",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-duplicate-of-the-destroyed-target-is-not-conjured",
+   "kind": "engine",
+   "card": "e78062d2-5e06-40d0-b44e-cb6a7994cc41",
+   "name": "Vona de Iedo, the Antifex",
+   "case": "set.YOTJ.vona-de-iedo-the-antifex",
+   "task": "B902",
+   "kit": "B28",
+   "catalog_hash": "a04abd22d9bd9908ef94086b6bcd5caeb91bebd4db73ccefa7c378861601f0f7",
+   "boundary": "both",
+   "rule": "608.2h",
+   "note": "After the trigger destroys the Bears and A discards a card, A must conjure a duplicate of that permanent into hand, using its last known information (608.2h). The card is discarded and the Bears destroyed, but no conjured card exists on either boundary. The cast of the duplicate with white mana (prismatic) was therefore left out of the script.",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_conjured_1', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='created_conjured_1', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_conjured_1', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='created_conjured_1', key=None); ",
+   "check_sha": "cc7ddeea534c1f8b",
+   "mtg_sha": "d9d661a4ab54dfc3",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.YOTJ.vona-de-iedo-the-antifex",
+  "mtg": "compliance = 5;\nid = \"set.YOTJ.vona-de-iedo-the-antifex\";\ncase = \"Vona destroys an opposing Bears, and after a discard its duplicate is cast with white mana alone\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:YOTJ\", \"Vona de Iedo, the Antifex\"];\ncovers = [\"603.6a\", \"701.8a\", \"601.2h\", \"702.111b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 3, black: 2, colorless: 2 };\n  mana B = {};\n  card oracle \"e78062d2-5e06-40d0-b44e-cb6a7994cc41\" as $card { owner = A; zone = hand; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $junk { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $prey { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = $prey;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = $junk;\n}\n",
+  "check": "legal;\n$prey.zone = B.graveyard;\n$junk.zone = A.graveyard;\n$created_conjured_1.name = \"Grizzly Bears\";\n$created_conjured_1.zone = A.hand;\n"
+ }
+}

@@ -1,0 +1,12 @@
+legal;
+$atk.power = 3;
+$atk.toughness = 3;
+$atk.counter["+1/+1"] = 1;
+$card.counter["+1/+1"] = absent;
+$junk.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+B.life = 16;
+$top.zone = A.graveyard;
+$l2.zone = A.library;
+$m1.tapped = true;
+stack.objects = [];

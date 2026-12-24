@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-card-exiled-with-the-first-ability-does-not-return-with-the-second",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-card-exiled-with-the-first-ability-does-not-return-with-the-second",
+   "kind": "engine",
+   "card": "8284c6ae-d86e-4f72-81da-7d3f9861fd12",
+   "name": "S.S. Botany Bay",
+   "case": "set.TRC.s-s-botany-bay-return",
+   "task": "B875",
+   "kit": "B28",
+   "catalog_hash": "fe082c36f697c6140220adc6c5bf21b175042c7bc03d8c625d3f394ee699461b",
+   "boundary": "both",
+   "rule": "607.2a",
+   "note": "The first ability exiles the controller's creature card (Grizzly Bears), the Spacecraft deals combat damage and its trigger goes on the stack. By 607.2a it must return that card to the battlefield. It resolves and the card does not return.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='mine', key=None); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='mine', key=None); ",
+   "check_sha": "46a7821c0ead1672",
+   "mtg_sha": "3b3ff6569d5ac47a",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-card-exiled-with-the-first-ability-does-not-return-with-the-second",
+   "kind": "engine",
+   "card": "8284c6ae-d86e-4f72-81da-7d3f9861fd12",
+   "name": "S.S. Botany Bay",
+   "case": "set.TRC.s-s-botany-bay",
+   "task": "B875",
+   "kit": "B28",
+   "catalog_hash": "fe082c36f697c6140220adc6c5bf21b175042c7bc03d8c625d3f394ee699461b",
+   "boundary": "both",
+   "rule": "607.2a",
+   "note": "Same fault as s-s-botany-bay-return: after station to 8, two activations and combat damage, the creature card A owns that was exiled with the Spacecraft must return (607.2a). It stays in exile.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='mine', key=None); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='mine', key=None); ",
+   "check_sha": "f5b04f22c753f2c8",
+   "mtg_sha": "d942ae25e487dd75",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TRC.s-s-botany-bay-return",
+  "mtg": "compliance = 5;\nid = \"set.TRC.s-s-botany-bay-return\";\ncase = \"The combat damage trigger returns the creature card of its controller that the Spacecraft exiled and leaves the exiled card of the opponent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TRC\", \"S.S. Botany Bay\"];\ncovers = [\"607.2a\", \"603.2\", \"510.1b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1 };\n  mana B = {};\n  card oracle \"8284c6ae-d86e-4f72-81da-7d3f9861fd12\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"charge\": 8}; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; zone = graveyard; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $theirs { owner = B; zone = graveyard; }\n  card oracle \"773ad2ef-5acc-49ea-8d85-056330e87039\" as $t1 { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $theirland { owner = B; zone = graveyard; }\n}\n\nactions {\n  A activate $card ability printed 1;\n  B choose for $card choice 0 = $theirs;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = $mine;\n  A cast $t1 targeting $card;\n  A choose for $t1 choice 0 = untap;\n  A attack [$card] at B;\n}\n",
+  "check": "legal;\nB.life = 17;\n$mine.zone = battlefield;\n$mine.controller = A;\n$theirs.zone = exile;\nstack.objects = [];\n"
+ }
+}

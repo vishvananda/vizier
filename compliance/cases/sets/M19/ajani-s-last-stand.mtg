@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.M19.ajani-s-last-stand";
+case = "A creature of the opponent does not count, a declined sacrifice makes nothing, and the next creature of the controller that dies gives one flying Avatar";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Ajani's Last Stand"];
+covers = ["603.6c", "701.21a", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {red: 3};
+  card oracle "17c4807c-158e-4a86-90f1-d8fb2ebe892a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $next { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $s1 targeting $theirs;
+  B cast $s2 targeting $mine;
+  A cancel decision;
+  B cast $s3 targeting $next;
+  A choose for $card choice 0 = $card;
+  B attack [$flyer] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $flyer];
+}

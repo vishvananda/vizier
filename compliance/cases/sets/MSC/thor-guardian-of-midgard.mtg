@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.MSC.thor-guardian-of-midgard";
+case = "Noncombat damage of a source of A to the opponent lets A exile that many cards and play them this turn, other damage does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Thor, Guardian of Midgard"];
+covers = ["603.2", "406.2", "601.2a", "305.1", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4 };
+  mana B = { red: 1 };
+  card oracle "74acdcbc-5185-422a-a236-0a126edd2eee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $self { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d7; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d6; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A cast $self targeting A;
+  A pass priority;
+  B cast $theirs targeting B;
+  A cast $bolt targeting B;
+  A choose for $card choice 0 = true;
+  A cast $second targeting B;
+  A choose for $card choice 0 = true;
+  A cast $spear targeting B;
+  A choose for $card choice 0 = false;
+  A play $d1;
+  A cast $d2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

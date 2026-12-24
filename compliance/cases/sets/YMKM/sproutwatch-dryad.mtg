@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.YMKM.sproutwatch-dryad";
+case = "Sproutwatch Dryad gains haste, flying, double strike, vigilance, trample, indestructible, deathtouch and lifelink from a creature of its controller and cards in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YMKM", "Sproutwatch Dryad"];
+covers = ["507.1", "603.2", "702.10b", "702.9b", "702.4b", "702.20b", "702.19b", "702.12b", "702.2c", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "858be62a-0fb0-48ba-ae95-3c583771fed3" as $card { owner = A; zone = hand; }
+  card oracle "7da0e5de-3e4c-420a-8685-991206100b9d" as $zet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $hull { owner = A; zone = hand; }
+  card oracle "63d846e2-4bef-4911-9508-273c75a4a040" as $hound { owner = A; zone = hand; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$widow -> $card];
+  A pass priority;
+  B cast $murder targeting $card hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$widow: 1, B: 2];
+}

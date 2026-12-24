@@ -1,6 +1,6 @@
 {
  "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
@@ -17,6 +17,23 @@
    "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
    "check_sha": "5ccf1eaf7169f6fb",
    "mtg_sha": "622dc93c74ecb67c",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
+   "kind": "grammar",
+   "card": "52b88034-bf0f-4d29-b776-40ce421f1107",
+   "name": "Sylvan Primordial",
+   "case": "set.GTC.sylvan-primordial-one-opponent-skipped",
+   "task": "B895",
+   "kit": "B28",
+   "catalog_hash": "7904301112b8214f0ef67a2899af12d37006b400b2d8c3ebfbba524f6b9f0570",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "The printed text has 'for each opponent, destroy target noncreature permanent that player controls' without 'up to', so A must choose one target for each opponent who has a legal one (601.2c, ruling 2014-02-01). The AST has count UpTo, and the engine accepts a choice that leaves out an opponent.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "d13df1fac0cf7697",
    "state": "open"
   }
  ],

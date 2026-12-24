@@ -1,0 +1,11 @@
+legal;
+$sprite.controller = A;
+$bear.controller = A;
+$giant.controller = B;
+$card.damage = 0;
+$giant.damage = 1;
+$wisp.zone = battlefield;
+$tremor.zone = A.graveyard;
+$top.zone = B.hand;
+A.life = 23;
+stack.objects = [];

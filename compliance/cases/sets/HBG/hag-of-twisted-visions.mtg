@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HBG.hag-of-twisted-visions";
+case = "In the upkeep of A scry two moves the second card to the bottom and A then draws the first card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HBG", "Hag of Twisted Visions"];
+covers = ["503.1a", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c28fcb1c-3234-4a2a-b43c-737b81219dc8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [$b];
+  A pass priority; B pass priority;
+}

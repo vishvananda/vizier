@@ -1,0 +1,16 @@
+legal;
+$bear.zone = B.graveyard;
+$ogre.zone = B.graveyard;
+$card.zone = A.graveyard;
+$second.zone = A.graveyard;
+$held.zone = A.hand;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Jace Token";
+$created_token_1.card_types = ["Planeswalker"];
+$created_token_1.subtypes = ["Jace"];
+$created_token_1.colors = [blue];
+$created_token_1.counter["loyalty"] = 2;
+$created_token_2.zone = absent;
+A.mana[0].amount = absent;
+stack.objects = [];

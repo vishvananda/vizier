@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TRC.optimization-annex-proliferate";
+case = "Its controller proliferates: only the charge counter on an artifact that player controls is increased";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Optimization Annex"];
+covers = ["614.1a", "701.34a", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9f38914f-7870-44bf-887e-ee893e98989c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "320ed2ec-ef06-41fb-ac8a-72579f11544c" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "320ed2ec-ef06-41fb-ac8a-72579f11544c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "83161d59-2520-4741-9328-e2a4a8b5d5bc" as $evendo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $plus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "9fb8cd81-403a-4988-8f1c-b8eccf8abd9c" as $bastion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $bastion ability printed 2;
+  A choose for $bastion choice 0 = [$evendo, $mine, $plus, $theirs];
+}

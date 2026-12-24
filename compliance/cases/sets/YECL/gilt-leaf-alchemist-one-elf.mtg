@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.YECL.gilt-leaf-alchemist-one-elf";
+case = "One Elf card in your graveyard is not enough, whatever the opponent has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YECL", "Gilt-Leaf Alchemist"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c124bb23-5431-49f0-8217-7863856b3f4e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b1 { owner = B; zone = graveyard; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $b2 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $memnite;
+  A activate $card ability printed 2;
+}

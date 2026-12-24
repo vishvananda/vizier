@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.captain-america-liberator-nothing-fits";
+case = "With only an Equipment with mana value five and a creature in the library the search finds nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Captain America, Liberator"];
+covers = ["603.6a", "701.23a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  
+  card oracle "26e92eb8-7a23-4e7e-be83-244bb6078606" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "4cd4c6da-a84e-4cba-893b-799a7cb5c411" as $glider; card oracle "4d1c7f42-19ef-405e-9edc-50a81b78f97c" as $transplanter; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

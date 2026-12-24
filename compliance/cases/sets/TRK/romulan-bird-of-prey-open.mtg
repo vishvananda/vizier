@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.romulan-bird-of-prey-open";
+case = "With eight charge counters it is a creature without hexproof and the opponent can target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Romulan Bird-of-Prey"];
+covers = ["702.11b", "721.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "e614f97b-da8e-4569-9bdd-f76371c66836" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 8}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $smelt targeting $card;
+}

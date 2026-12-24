@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.loki-the-deceiver-target-self";
+case = "The attack trigger needs another Villain as its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Loki, the Deceiver"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  
+  card oracle "17e45fd8-c924-4b42-87ad-189469a8dd18" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "9caa490e-dc28-4069-9ffb-4b1afd8fdd54" as $bob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $card;
+}

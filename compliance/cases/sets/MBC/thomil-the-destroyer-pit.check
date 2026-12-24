@@ -1,0 +1,14 @@
+legal;
+$card.counter["loyalty"] = 1;
+$cub.zone = A.graveyard;
+$wing.zone = B.graveyard;
+B.life = 15;
+turn.active_player = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Lord of the Pit";
+$created_token_1.power = 7;
+$created_token_1.toughness = 7;
+$created_token_1.subtypes = ["Demon"];
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+A.life = 20;

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.emergency-medical-hologram";
+case = "Emergency Medical Hologram enters, puts one +1/+1 counter on the targeted creature of the opponent and its controller gains 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Emergency Medical Hologram"];
+covers = ["603.6a", "603.3d", "122.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "8170dcbb-9879-414c-819d-ea2658ff770c" as $card { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $foe;
+  A pass priority; B pass priority;
+}

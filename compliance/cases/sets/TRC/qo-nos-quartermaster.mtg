@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRC.qo-nos-quartermaster";
+case = "The attack adds one red mana that is still there after combat and pays for Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Qo'noS Quartermaster"];
+covers = ["106.4", "508.1m", "500.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b7115ed6-526c-491d-828f-f60b18437361" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = 4;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A cast $shock targeting B;
+}

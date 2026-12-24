@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRK.assembly-specialist";
+case = "Assembly Specialist enters and its controller gets one 1/1 colorless Borg artifact creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Assembly Specialist"];
+covers = ["603.6a", "111.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "deb26a1b-2b83-4da2-a2e5-31c17a57eb1e" as $card { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

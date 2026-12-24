@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.YECL.topsoil-turner-mountain";
+case = "A Mountain card in the hand gets no ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YECL", "Topsoil Turner"];
+covers = ["205.3i", "113.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "b59d08c3-5606-4b43-ab26-e631ebf54af4" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A play $m;
+  A activate $m ability printed 2;
+}

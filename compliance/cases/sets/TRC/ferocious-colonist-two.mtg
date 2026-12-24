@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRC.ferocious-colonist-two";
+case = "Ferocious Colonist gets +2/+2 when its controller attacks two opponents, one with another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Ferocious Colonist"];
+covers = ["702.121a", "802.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "fd549938-8919-45ac-bf52-92492d9d1d49" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card -> B, $m -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

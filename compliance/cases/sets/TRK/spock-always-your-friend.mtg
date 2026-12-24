@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.spock-always-your-friend";
+case = "Spock looks at exactly four cards, takes the instant past a creature and a land, and puts the other three on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Spock, Always Your Friend"];
+covers = ["603.6a", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = {};
+  card oracle "bdfe5809-17d4-4239-a9ee-6accdef99035" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $z_bottom; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $a_fifth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_land; card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $n_stone; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m_shock; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = ordered [$a_bear, $a_land, $n_stone];
+}

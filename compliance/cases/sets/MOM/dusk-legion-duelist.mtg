@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOM.dusk-legion-duelist";
+case = "Two separate counters in one turn draw one card, and the Duelist attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Dusk Legion Duelist"];
+covers = ["702.20b", "603.2c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 4};
+  mana B = {};
+  card oracle "30367a59-a812-41d4-a451-80d9071dd4a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ae15bd1-e0ea-4c1a-a311-dae421381ebc" as $guard { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A activate $t1 ability printed 1 targeting $card;
+  A cast $guard;
+  A choose for $guard choice 0 = $card;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

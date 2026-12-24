@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TRK.genesis-effect-mana";
+case = "After they untap two New Planet tokens make red and green mana that pays for a red spell and a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Genesis Effect"];
+covers = ["106.1a", "111.3", "605.3a", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "ec763f36-3504-4bfe-8481-1a7d0bff8d8e" as $card { owner = A; zone = hand; }
+  card oracle "ec763f36-3504-4bfe-8481-1a7d0bff8d8e" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$theirs]; target_group 2 = [$land]; };
+  A cast $second choosing { target_group 1 = [$theirs2]; target_group 2 = [$land2]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $created_token_1 ability printed 1 producing red;
+  A activate $created_token_2 ability printed 1 producing green;
+  A cast $bolt targeting B;
+  A cast $elf;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FRA.massacre-girl-most-wanted";
+case = "Each death of another own creature or planeswalker drains the opponent and gives a counter; own, combat and opposing events add nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Massacre Girl, Most Wanted"];
+covers = ["603.6c", "115.1", "120.3a", "119.3", "122.1a", "704.5i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 2, red: 2 };
+  mana B = {};
+  
+  card oracle "81f35914-73bf-429f-ba20-32e23ac30159" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $s1 targeting A;
+  A cast $m1 targeting $own;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $s2 targeting $jace;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $m2 targeting $theirs;
+  A attack [$card] at B;
+}

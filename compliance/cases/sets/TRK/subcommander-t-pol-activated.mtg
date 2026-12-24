@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.subcommander-t-pol-activated";
+case = "T'Pol flashes in and counters the activated ability of a sacrificed Seal of Fire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Subcommander T'Pol"];
+covers = ["702.8a", "701.6a", "603.3c", "700.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e6973668-4ea7-4920-82a5-73abfc1c9fd5" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $seal ability printed 1 targeting A hold;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $created_ability_1;
+  A pass priority; B pass priority;
+}

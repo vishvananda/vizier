@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ORI.mizzium-meddler-declined";
+case = "A does not change the target and the Shock hits its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Mizzium Meddler"];
+covers = ["603.5", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "48a909b6-e6ee-4148-8b50-b35f11bc065f" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $shock;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = [];
+  B pass priority;
+  A pass priority;
+}

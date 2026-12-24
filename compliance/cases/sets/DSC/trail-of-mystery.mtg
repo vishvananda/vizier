@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.DSC.trail-of-mystery";
+case = "An own face-down creature fetches a basic land once accepted and once declined, and only an own creature turned face up gets plus two plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Trail of Mystery"];
+covers = ["702.37a", "702.37e", "603.6a", "701.23a", "708.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6 };
+  mana B = { blue: 1 };
+  
+  card oracle "0e09aaba-5c32-4a45-8a07-b69e873510ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $alc { owner = A; zone = hand;  }
+  card oracle "195f4bda-a5b9-4ac7-aa32-9ae5e5b0d374" as $maw { owner = A; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand;  }
+  card oracle "c15c13d2-8db9-4801-a1f0-f087f2551c92" as $scroll { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $theirs { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A activate $alc ability printed 2;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $basic;
+  A activate $maw ability printed 3;
+  A choose for $card choice 0 = false;
+  A cast $memnite;
+  A pass priority;
+  B activate $scroll ability printed 1;
+  B choose for $scroll choice 0 = $theirs;
+  A pass priority;
+  B activate $theirs ability printed 2;
+  B pass priority;
+  A activate $alc ability printed 2;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WAR.soul-diviner";
+case = "Soul Diviner taps and removes a counter from a land of its controller to draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Soul Diviner"];
+covers = ["602.2b", "122.1", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a7c5318f-e579-447e-9109-7d2e4b3d2c17" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c9b82110-7dfd-4617-9399-9510be449043" as $depths { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"ice": 5}; }
+  card oracle "0030578c-afaf-4072-a62b-2510bdceb64a" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"study": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

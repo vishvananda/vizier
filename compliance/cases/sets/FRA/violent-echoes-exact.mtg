@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.violent-echoes-exact";
+case = "Six damage on a creature with six toughness is not excess damage and creates no Jace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Violent Echoes"];
+covers = ["120.4a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e8ecec61-cc47-4051-a599-0e7470764488" as $card { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $six { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $six;
+}

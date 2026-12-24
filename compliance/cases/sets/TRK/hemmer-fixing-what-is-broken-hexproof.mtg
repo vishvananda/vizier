@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.hemmer-fixing-what-is-broken-hexproof";
+case = "In the turn of A the opponent cannot target a Spacecraft of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Hemmer, Fixing What Is Broken"];
+covers = ["702.11b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "83d8e98d-ab97-40b1-820a-2d193a5ed261" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "320ed2ec-ef06-41fb-ac8a-72579f11544c" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "320ed2ec-ef06-41fb-ac8a-72579f11544c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s2 targeting $mine;
+}

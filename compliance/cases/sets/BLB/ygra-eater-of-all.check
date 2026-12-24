@@ -1,0 +1,16 @@
+legal;
+A.life = 23;
+B.life = 23;
+$abear.zone = A.graveyard;
+$bbear.zone = B.graveyard;
+$bauble.zone = A.graveyard;
+$card.counter["+1/+1"] = 4;
+$card.power = 10;
+$card.toughness = 10;
+$card.card_types = ["Creature"];
+$card.subtypes = ["Elemental", "Cat"];
+$crab.card_types = ["Artifact", "Creature"];
+$crab.subtypes = ["Crab", "Food"];
+A.mana[0].amount = absent;
+B.mana[0].amount = absent;
+stack.objects = [];

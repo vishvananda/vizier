@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.clifftop-lookout-reach";
+case = "The Lookout blocks a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Clifftop Lookout"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "446db5a4-21b0-44c1-b12b-d365313dd67a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$hawk] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $hawk];
+}

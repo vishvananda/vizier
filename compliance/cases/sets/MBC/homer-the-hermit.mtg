@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MBC.homer-the-hermit";
+case = "A land of A makes both players mill six for the three Crabs and Starfish of A; a creature and a land of B do not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Homer, the Hermit"];
+covers = ["603.6a", "115.1", "608.2h", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a13aa603-8709-43aa-b69a-ee74de79561f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94a4f70a-8aac-412a-99f0-933e3ff87fe0" as $star { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theircrab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $bs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a8; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a7; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a6; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a4; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b8; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b7; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b6; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b4; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; }
+}
+
+actions {
+  A play $l1;
+  A choose for $card choice 0 = [A, B];
+  A pass priority; B pass priority;
+  A cast $mem;
+  A pass priority;
+  B activate $bs ability printed 1;
+  B choose for $bs choice 0 = true;
+  B choose for $bs choice 0 = $bl;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FRA.fateshaper-aspirant";
+case = "One Aspirant returns a legendary card, the other gives a counter, vigilance and indestructible to an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Fateshaper Aspirant"];
+covers = ["603.3c", "700.2b", "122.1a", "702.20b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 8 };
+  mana B = {};
+  card oracle "bb3996b6-b68d-4ea1-b3dd-1600f8da2f1c" as $c1 { owner = A; zone = hand; }
+  card oracle "bb3996b6-b68d-4ea1-b3dd-1600f8da2f1c" as $c2 { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $c1;
+  A choose for $c1 choice 0 = 1;
+  A choose for $c1 choice 0 = $jace;
+  A pass priority; B pass priority;
+  A cast $c2;
+  A choose for $c2 choice 0 = 2;
+  A choose for $c2 choice 0 = $bear;
+  A pass priority; B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B cast $bolt targeting $bear;
+}

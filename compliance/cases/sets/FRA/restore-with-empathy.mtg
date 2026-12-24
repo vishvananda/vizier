@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.restore-with-empathy";
+case = "A creature card returns from the graveyard to the hand and its controller gains four life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Restore with Empathy"];
+covers = ["115.1", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "cb1e697f-6689-4f0b-8725-61d51432b8dd" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $bear;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TRC.m-ress-crew-coordinator";
+case = "A land of A creates exactly two red Officer tokens; a creature of A and a land of B create none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "M'Ress, Crew Coordinator"];
+covers = ["603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a33f6ec8-5992-43a1-a16c-d8e83c4017fa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $bs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A play $l1;
+  A pass priority; B pass priority;
+  A cast $mem;
+  A pass priority;
+  B activate $bs ability printed 1;
+  B choose for $bs choice 0 = true;
+  B choose for $bs choice 0 = $bl;
+}

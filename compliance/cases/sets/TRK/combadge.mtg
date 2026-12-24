@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRK.combadge";
+case = "Casting Combadge leaves the card and a token copy of it on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Combadge"];
+covers = ["603.2", "707.10", "608.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "ccd0e613-17c1-4a97-b519-de0376d596f0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

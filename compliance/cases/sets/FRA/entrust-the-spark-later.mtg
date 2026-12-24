@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRA.entrust-the-spark-later";
+case = "Without a planeswalker of your own the first copy does nothing, and after you cast one the second copy sacrifices it and searches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Entrust the Spark"];
+covers = ["608.2c", "701.21a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, blue: 4, colorless: 7};
+  mana B = {};
+  card oracle "b796ecc8-a2e8-4ab9-8736-6825b650434d" as $card { owner = A; zone = hand; }
+  card oracle "b796ecc8-a2e8-4ab9-8736-6825b650434d" as $again { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $old { owner = A; zone = hand; }
+  card oracle "38a55562-1e2d-4240-9454-219a4a25d38d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $garruk; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; }
+}
+
+actions {
+  A cast $card;
+  A cast $old;
+  A cast $again;
+  A choose for $again choice 0 = true;
+  A choose for $again choice 0 = $old;
+  A choose for $again choice 0 = $garruk;
+}

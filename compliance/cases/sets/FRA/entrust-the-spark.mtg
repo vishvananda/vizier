@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.entrust-the-spark";
+case = "Sacrificing a planeswalker lets you put a planeswalker card from the library onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Entrust the Spark"];
+covers = ["701.21a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, blue: 1, colorless: 3};
+  mana B = {};
+  card oracle "b796ecc8-a2e8-4ab9-8736-6825b650434d" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "38a55562-1e2d-4240-9454-219a4a25d38d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $garruk; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $garruk;
+}

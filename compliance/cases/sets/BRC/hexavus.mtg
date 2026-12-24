@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BRC.hexavus";
+case = "Hexavus enters with six counters, gives a Bear flying, and moves one counter back from another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Hexavus"];
+covers = ["614.1c", "122.1b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9, red: 2 };
+  mana B = {};
+  card oracle "ba48a1a6-a53f-4e7e-881a-472637a3a007" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $donor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 4;
+  A activate $card ability printed 3 targeting $bear;
+  A cast $fault choosing { variable x = 1; };
+}

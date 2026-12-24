@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MOM.mutagen-connoisseur";
+case = "Mutagen Connoisseur flies, stays untapped and gets +1/+0 for each of its two controlled transformed permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Mutagen Connoisseur"];
+covers = ["702.9b", "702.20b", "701.27a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 8 };
+  mana B = { black: 2, colorless: 6 };
+  card oracle "07b4f5b5-47ef-43a5-af71-51693d775d4b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d" as $e1 { owner = A; zone = hand; }
+  card oracle "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d" as $e2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e1b5ae6-a29d-4f37-a380-eebee6cdcbd2" as $rep { owner = B; zone = hand; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2; }
+}
+
+actions {
+  A cast $e1;
+  A activate $created_token_1 ability printed 1;
+  A cast $e2;
+  A activate $created_token_2 ability printed 1;
+  A pass priority;
+  B cast $rep targeting $mem;
+  A pass priority;
+  B activate $created_token_3 ability printed 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+}

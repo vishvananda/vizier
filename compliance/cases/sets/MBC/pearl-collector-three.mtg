@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MBC.pearl-collector-three";
+case = "Three life from lifelink is not enough and nothing is conjured in the second main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Pearl Collector"];
+covers = ["603.4", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a5ce937f-425f-4c24-a9d3-1bf8a244632b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

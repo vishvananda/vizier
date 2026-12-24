@@ -1,0 +1,17 @@
+legal;
+$ramen.zone = exile;
+$giant.zone = battlefield;
+battlefield.objects = [$giant, $land, $created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Borg"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_2.controller = A;
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+$created_token_2.colors = [];
+$created_token_2.subtypes = ["Borg"];
+$created_token_2.card_types = ["Artifact", "Creature"];
+$card.zone = A.graveyard;

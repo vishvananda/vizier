@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.YDMU.diminished-returner-battlefield-partner";
+case = "The ability of the card in the graveyard can be activated (partner)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YDMU", "Diminished Returner"];
+covers = ["602.5b", "113.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "d8ef2c24-1620-42a4-a2ba-884623e089a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8ef2c24-1620-42a4-a2ba-884623e089a4" as $twin { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $twin ability printed 2;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.YMKM.sproutwatch-dryad-block";
+case = "In the combat of the opponent Sproutwatch Dryad gains reach and first strike from cards in hand and kills a flying attacker without damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YMKM", "Sproutwatch Dryad"];
+covers = ["507.1", "702.17b", "702.7b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "858be62a-0fb0-48ba-ae95-3c583771fed3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = A; zone = hand; }
+  card oracle "534ce8e2-53a1-407c-9881-d3b5347d43c3" as $archer { owner = A; zone = hand; }
+  card oracle "a3be0e16-6063-4cd0-87cb-606591a958c2" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$thopter] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $thopter];
+}

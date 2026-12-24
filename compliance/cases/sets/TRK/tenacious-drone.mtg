@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.tenacious-drone";
+case = "Tenacious Drone dies to a Shock and its controller gets one 1/1 colorless Borg artifact creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Tenacious Drone"];
+covers = ["700.4", "603.6c", "111.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "af6351a9-ac01-4fed-9ea9-a352d21a8312" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRK.cha-dich-investigator";
+case = "Cha'DIch Investigator enters and creates a 2/1 red Klingon Warrior token with haste, which attacks in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Cha'DIch Investigator"];
+covers = ["603.6a", "111.2", "111.4", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "cfdef803-6f7a-4055-8d51-8e8c60953928" as $card { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1] at B;
+}

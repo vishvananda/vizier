@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRK.cardassia-prime";
+case = "Cardassia Prime enters tapped, gains its controller one life, and two other copies pay for one spell of each of its colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Cardassia Prime"];
+covers = ["614.1c", "603.6a", "605.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aff720b4-b8ef-46ea-9a3d-e101999e6526" as $card { owner = A; zone = hand; }
+  card oracle "aff720b4-b8ef-46ea-9a3d-e101999e6526" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aff720b4-b8ef-46ea-9a3d-e101999e6526" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A cast $first;
+  A cast $second;
+}

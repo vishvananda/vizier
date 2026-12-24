@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MBC.valko-indorian-menace";
+case = "One creature cannot block your Phyrexian creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Valko Indorian"];
+covers = ["702.111b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8023d419-8fd2-4b92-b6ea-f25fd67e6410" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3fd2651d-89fb-4bd1-af4a-f7eae7ef9fd2" as $viron { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$viron] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $viron];
+}

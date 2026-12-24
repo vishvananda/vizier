@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.SNC.reservoir-kraken";
+case = "Declined the trigger does nothing and the Kraken tramples over its blocker; on the next turn the opponent taps a creature so the Kraken taps and a blue Fish appears";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Reservoir Kraken"];
+covers = ["603.2", "603.4", "702.19b", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42e4d4d8-e4e0-4cf8-a6d0-887a17513280" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = false;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b2 -> $card];
+  A assign combat_damage from $card = [$b2: 2, B: 4];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = [$b1];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.YNEO.kami-of-bamboo-groves";
+case = "The entering Kami puts a land card onto the battlefield tapped and a discarded one conjures two Forests";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YNEO", "Kami of Bamboo Groves"];
+covers = ["603.6a", "608.2d", "602.2b", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ce2e564d-8b5f-48a0-ae71-777c066de244" as $card { owner = A; zone = hand; }
+  card oracle "ce2e564d-8b5f-48a0-ae71-777c066de244" as $chan { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+  A activate $chan ability printed 2;
+}

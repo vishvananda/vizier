@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.keeper-of-the-quiet-hour";
+case = "The first Keeper creates a blue Jace token with two loyalty and the second puts two more on the same token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Keeper of the Quiet Hour"];
+covers = ["603.6a", "122.1e", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "ecdfee75-15fd-41ea-89d4-4bfc1fa4d032" as $card { owner = A; zone = hand; }
+  card oracle "ecdfee75-15fd-41ea-89d4-4bfc1fa4d032" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A cast $second;
+  A choose for $second choice 0 = $created_token_1;
+}

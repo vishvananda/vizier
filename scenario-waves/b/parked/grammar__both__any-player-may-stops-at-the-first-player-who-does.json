@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/any-player-may-stops-at-the-first-player-who-does",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/any-player-may-stops-at-the-first-player-who-does",
+   "kind": "grammar",
+   "card": "4b78222f-6973-42a3-987e-eb8cc8fd6c76",
+   "name": "Shivan Wumpus",
+   "case": "set.PLC.shivan-wumpus-both",
+   "task": "B897",
+   "kit": "B28",
+   "catalog_hash": "3604d3dc325add4212b64a6cc5b9ecd4253cfa12eb69d96a3a6ef49bb92ea6f2",
+   "boundary": "both",
+   "rule": "101.4",
+   "note": "Ruling 2007-02-01: after one player sacrifices a land, the remaining players still get the option. The AST uses FirstWilling(All): after A sacrifices, B is never asked (the line B choose true / theirs was taken out because no question is pending) and the land of B stays.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='theirs', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='theirs', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "058eb0ff019fcf63",
+   "mtg_sha": "87f7c5073aa8cd17",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.PLC.shivan-wumpus-both",
+  "mtg": "compliance = 5;\nid = \"set.PLC.shivan-wumpus-both\";\ncase = \"After the controller sacrifices a land the opponent still gets the option and sacrifices one too\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:PLC\", \"Shivan Wumpus\"];\ncovers = [\"101.4\", \"701.21a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 3 };\n  mana B = {};\n  card oracle \"4b78222f-6973-42a3-987e-eb8cc8fd6c76\" as $card { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $deep; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = $mine;\n}\n",
+  "check": "legal;\n$card.zone = A.library;\nA.library.objects = [$deep, $card];\n$mine.zone = A.graveyard;\n$theirs.zone = B.graveyard;\n"
+ }
+}

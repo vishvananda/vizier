@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRK.replicator";
+case = "Replicator makes a Food on entering and then a tapped copy of that Food";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Replicator"];
+covers = ["603.6a", "111.10b", "602.2b", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "a91b8eb4-d4f7-4e24-ae49-1f51e610c7ca" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 targeting $created_token_1;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIC.snapcaster-mage";
+case = "Snapcaster Mage is flashed in on the opponent's turn and the Shock in the graveyard is cast for its flashback cost and exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Snapcaster Mage"];
+covers = ["702.8a", "603.6a", "702.34a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "2bb2eda7-3b38-4c56-870f-c3218a1056f5" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $shock;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

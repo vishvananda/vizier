@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FRA.violent-echoes";
+case = "Violent Echoes deals six damage and empowers Jace by the excess damage on a creature and on a planeswalker only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Violent Echoes"];
+covers = ["120.4a", "120.6", "120.3c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 8, colorless: 8 };
+  mana B = {};
+  card oracle "e8ecec61-cc47-4051-a599-0e7470764488" as $c1 { owner = A; zone = hand; }
+  card oracle "e8ecec61-cc47-4051-a599-0e7470764488" as $c2 { owner = A; zone = hand; }
+  card oracle "e8ecec61-cc47-4051-a599-0e7470764488" as $c3 { owner = A; zone = hand; }
+  card oracle "e8ecec61-cc47-4051-a599-0e7470764488" as $c4 { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $six { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $eight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $pw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 2}; }
+}
+
+actions {
+  A cast $c1 targeting $six;
+  A cast $c2 targeting $eight;
+  A cast $c3 targeting $bear;
+  A choose for $c3 choice 0 = $created_token_1;
+  A cast $c4 targeting $pw;
+  A choose for $c4 choice 0 = $created_token_1;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FRA.karn-argent-defender";
+case = "An artifact and a creature that enter trigger nothing for either player, while a land that enters and a creature that dies still trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Karn, Argent Defender"];
+covers = ["603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4, red: 1 };
+  mana B = {};
+  card oracle "aecc621f-67da-41a7-9d47-05ded302ae35" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "be6155de-c5b2-415c-ad83-142f9926462a" as $khalni { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa7c13c0-350b-4ed6-8c16-590d2b988184" as $crawler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $koala;
+  A cast $ramen;
+  A play $land;
+  A pass priority; B pass priority;
+  A choose for $khalni choice 0 = true;
+  A cast $shock targeting $crawler;
+}

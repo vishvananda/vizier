@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M19.ajani-s-last-stand-discard";
+case = "Discarded by an opponent without a Plains and by its own player with a Plains it makes nothing, and the copy on the battlefield still works";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Ajani's Last Stand"];
+covers = ["603.4", "701.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {black: 1, red: 1};
+  card oracle "17c4807c-158e-4a86-90f1-d8fb2ebe892a" as $card { owner = A; zone = hand; }
+  card oracle "17c4807c-158e-4a86-90f1-d8fb2ebe892a" as $field { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spare { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirplains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $crime targeting A;
+  A choose for $crime choice 0 = $card;
+  B cast $s1 targeting $mine;
+  A choose for $field choice 0 = $field;
+}
