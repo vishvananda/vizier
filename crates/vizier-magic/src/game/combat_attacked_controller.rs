@@ -1,5 +1,5 @@
 //! Attack declarations are observed once per creature, including planeswalker defenders.
-use super::{EngineFault, MagicEngine};
+use super::EngineFault;
 use crate::game::triggers::ObservedTrigger;
 use crate::state::{AttackerAssignment, ObjectReference, TypedValue};
 use vizier_content_magic::{AbilityDefinition, TriggerControllerScope};
@@ -7,10 +7,10 @@ use vizier_core::{EventSeq, ObjectId, PlayerId};
 
 type Declaration<'a> = (&'a [ObjectId], PlayerId, &'a [AttackerAssignment]);
 
-pub(super) fn observe(
-    engine: &MagicEngine,
+pub(in crate::game) fn observe(
+    address: crate::state::FlowAddress,
     ability: &AbilityDefinition,
-    source: ObjectId,
+    source: &ObjectReference,
     controller: PlayerId,
     caused_by: EventSeq,
     (attackers, default_defender, assignments): Declaration<'_>,
@@ -29,9 +29,9 @@ pub(super) fn observe(
                 == controller
         })
         .map(|attacker| ObservedTrigger {
-            address: engine.state.active_flow_address(),
+            address,
             ability: ability.clone(),
-            source: ObjectReference::Live(source),
+            source: source.clone(),
             controller,
             caused_by,
             captured: vec![TypedValue::Object(ObjectReference::Live(*attacker))],

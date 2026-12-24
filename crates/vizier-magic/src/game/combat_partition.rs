@@ -146,9 +146,9 @@ pub(super) fn observe_declared_attackers(
             }
             if trigger.subject == TriggerSubject::AttackerAgainstController {
                 observed.extend(attacked_controller::observe(
-                    engine,
+                    engine.state.active_flow_address(),
                     ability,
-                    *source,
+                    &ObjectReference::Live(*source),
                     controller,
                     caused_by,
                     (attackers, defending_player, assignments),

@@ -617,10 +617,13 @@ fn check_watcher(
                     && spec.controller_scope == TriggerControllerScope::Any,
         )
     } else if spec.event == TriggerEventKind::AttackersDeclared {
+        let shaped = described(spec) || grouped(spec);
+        let declaration = declared(spec);
         (
-            zoneless,
-            matches!(captures, [] | [TriggerCapture::DefendingPlayer]),
-            described(spec) || grouped(spec),
+            zoneless && (shaped || spec.observation_condition.is_none()),
+            matches!(captures, [] | [TriggerCapture::DefendingPlayer] if shaped)
+                || captures.is_empty() && declaration,
+            shaped || declaration,
         )
     } else if matches!(
         spec.event,
@@ -682,6 +685,19 @@ fn check_watcher(
         return Ok(());
     };
     Err(refuse(lowering, operation, slot))
+}
+
+/// "Whenever you attack", and "whenever a creature attacks you or a
+/// planeswalker you control". The collector of a declaration tests both.
+fn declared(spec: &crate::TriggerSpec) -> bool {
+    use TriggerControllerScope as Scope;
+    spec.object_filter.is_none()
+        && !spec.exclude_source
+        && (matches!(
+            (spec.subject, spec.controller_scope),
+            (TriggerSubject::Any, Scope::Any | Scope::SourceController)
+        ) || spec.subject == TriggerSubject::AttackerAgainstController
+            && spec.controller_scope == Scope::Any)
 }
 
 /// The shapes of a subject that the collector of a declaration or a tap tests

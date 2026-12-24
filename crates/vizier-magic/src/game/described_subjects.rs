@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 
 use vizier_content_magic::{
     AbilityDefinition, AttackGroupDefenders, TargetObjectDomain, TargetPredicate,
-    TargetPredicateInput, TriggerCapture, TriggerEventKind, TriggerObservationCondition,
-    TriggerSubject,
+    TargetPredicateInput, TriggerCapture, TriggerControllerScope, TriggerEventKind,
+    TriggerObservationCondition, TriggerSubject,
 };
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 use vizier_rules::ObjectPredicate;
@@ -381,8 +381,69 @@ pub(super) fn observe_created_attack(
             caused_by,
             output,
         ) {
-            return Err(EngineFault::TriggerConditionProgramUnhandled);
+            observe_created_declaration(
+                query,
+                &created,
+                (attackers, default_defender, assignments),
+                caused_by,
+                output,
+            )?;
         }
+    }
+    Ok(())
+}
+
+/// A created ability that observes a whole declaration ("whenever you
+/// attack") or each attacker of its controller's side ("attacks you or a
+/// planeswalker you control").
+fn observe_created_declaration(
+    query: RulesQuery<'_>,
+    created: &super::created_watchers::CreatedWatcher<'_>,
+    declaration: (&[ObjectId], PlayerId, &[AttackerAssignment]),
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let trigger = created
+        .ability
+        .trigger
+        .as_ref()
+        .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+    if trigger.observation_condition.is_some() || trigger.object_filter.is_some() {
+        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    }
+    if trigger.subject == TriggerSubject::AttackerAgainstController
+        && trigger.controller_scope == TriggerControllerScope::Any
+    {
+        output.extend(super::combat_partition::attacked_controller::observe(
+            query.address(),
+            created.ability,
+            created.source,
+            created.controller,
+            caused_by,
+            declaration,
+        )?);
+        return Ok(());
+    }
+    let attackers = declaration.0;
+    let attacked = match (trigger.subject, trigger.controller_scope) {
+        (TriggerSubject::Any, TriggerControllerScope::Any) => !attackers.is_empty(),
+        (TriggerSubject::Any, TriggerControllerScope::SourceController) => attackers
+            .iter()
+            .any(|attacker| query.controller(*attacker) == Some(created.controller)),
+        _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
+    };
+    if !trigger.captures.is_empty() {
+        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    }
+    if attacked {
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: created.ability.clone(),
+            source: created.source.clone(),
+            controller: created.controller,
+            caused_by,
+            captured: Vec::new(),
+        });
     }
     Ok(())
 }

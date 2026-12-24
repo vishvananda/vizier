@@ -87,10 +87,30 @@ fn near_misses_still_refuse() {
             "Whenever a creature dies this turn, you gain 1 life. Draw a card.",
             "created trigger before a later instruction",
         ),
+        (
+            "Sorcery",
+            "When you next attack this turn, you gain 1 life.",
+            "created trigger event",
+        ),
     ] {
         let source = probe_source(type_line, text);
         assert!(compiler.compile(&source, &rules).is_err(), "{text}");
         let audit = format!("{:?}", compiler.audit_nodes(&source));
         assert!(audit.contains(slot), "{text}: {audit}");
+    }
+}
+
+#[test]
+fn a_declaration_watcher_is_a_recurring_child() {
+    for text in [
+        "Whenever you attack this turn, you gain 1 life.",
+        "Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -2/-0 until end of turn.",
+    ] {
+        check_created(
+            "Sorcery",
+            text,
+            CREATED_WATCH_LINK_ROLE,
+            TriggerEventKind::AttackersDeclared,
+        );
     }
 }
