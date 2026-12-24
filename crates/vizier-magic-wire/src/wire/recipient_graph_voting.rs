@@ -1,11 +1,23 @@
 //! Public vote histories contain no host identities or evaluator registers.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::{Wired, decode_reference, encode_reference, ids, invalid, nonzero, proto};
+use std::collections::BTreeSet;
 use vizier_core::PlayerId;
 use vizier_magic::{
     AnalysisHandle, SemanticAbilityHandle, SemanticPendingVoting, SemanticSnapshotHandle,
     SemanticVotingSubject,
 };
+
+/// Whether the ballots of each voter stand together: a voter with an
+/// additional vote casts them one after the other (rule 701.38).
+pub(super) fn consecutive(voters: &[PlayerId]) -> bool {
+    let mut seen = BTreeSet::new();
+    let mut previous = None;
+    voters.iter().all(|voter| {
+        let new = previous.replace(voter) != Some(voter);
+        !new || seen.insert(*voter)
+    })
+}
 
 fn check(value: &SemanticPendingVoting) -> Wired<()> {
     if value.voters.is_empty()
@@ -13,11 +25,7 @@ fn check(value: &SemanticPendingVoting) -> Wired<()> {
         || value.voters.len() != value.answers.len()
         || value.historical_objects.len() > value.voters.len()
         || (!value.values.is_empty() && !value.historical_objects.is_empty())
-        || value
-            .voters
-            .iter()
-            .enumerate()
-            .any(|(index, voter)| value.voters[..index].contains(voter))
+        || !consecutive(&value.voters)
         || value
             .answers
             .iter()

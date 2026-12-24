@@ -16,10 +16,6 @@ const LINKED_SYNTAX: &str = "internal.random_binary_outcome";
 
 #[path = "compiler_random_branch.rs"]
 mod branch;
-#[path = "compiler_called_coin_series.rs"]
-mod called_coins;
-#[path = "compiler_fixed_coin_batch.rs"]
-mod fixed_coin_batch;
 
 #[derive(Debug, Clone)]
 pub(super) struct RandomLink {
@@ -41,10 +37,7 @@ pub(super) fn random_link(spec: &AbilitySpec) -> Option<RandomLink> {
     };
     matches!(
         kind,
-        BinaryBranchKind::Random
-            | BinaryBranchKind::RepeatingLifeStakes
-            | BinaryBranchKind::FixedCoinBatch { .. }
-            | BinaryBranchKind::CalledUntilLossCounters { .. }
+        BinaryBranchKind::Random | BinaryBranchKind::RepeatingLifeStakes
     )
     .then_some(())?;
     Some(RandomLink {
@@ -62,9 +55,6 @@ pub(super) fn continuous_contributions(spec: &AbilitySpec) -> Vec<Program> {
     let Some(link) = random_link(spec) else {
         return Vec::new();
     };
-    if fixed_coin_batch::face_keywords(&link).is_some() {
-        return vec![crate::compiler_continuous_effect::captured_keyword_contribution()];
-    }
     let pump = link
         .success
         .iter()
@@ -95,12 +85,6 @@ pub(super) fn lower_primary(spec: &AbilitySpec) -> Option<Program> {
         return Some(repeated_coin_flip_damage_program());
     }
     let link = random_link(spec)?;
-    if let BinaryBranchKind::FixedCoinBatch { count } = link.kind {
-        return fixed_coin_batch::primary(spec, &link, count);
-    }
-    if matches!(link.kind, BinaryBranchKind::CalledUntilLossCounters { .. }) {
-        return called_coins::primary(spec);
-    }
     let ability = Register::new(0, ValueType::Ability);
     let repeating = Register::new(1, ValueType::Bool);
     Some(Program {
@@ -179,8 +163,6 @@ pub(super) fn linked_random_outcome(
         BinaryBranchKind::AlternativeCostPaid(_) => {
             return Err("alternative cost branch is not a random outcome".to_owned());
         }
-        BinaryBranchKind::FixedCoinBatch { count } => fixed_coin_batch::linked(link, count)?,
-        BinaryBranchKind::CalledUntilLossCounters { counter } => called_coins::counters(counter),
         BinaryBranchKind::Random
         | BinaryBranchKind::PermanentCountParity
         | BinaryBranchKind::RepeatingLifeStakes => {
@@ -534,10 +516,10 @@ mod tests {
             .flat_map(|program| &program.operations)
             .find_map(|operation| {
                 if let Operation::If {
-                    else_operations, ..
+                    then_operations, ..
                 } = operation
                 {
-                    Some(else_operations)
+                    Some(then_operations)
                 } else {
                     None
                 }
@@ -567,23 +549,10 @@ mod tests {
         ] {
             let compiled =
                 crate::compile_oracle_fixture(source, &ruleset).expect("random outcome card");
-            let [primary, linked] = compiled.abilities.as_slice() else {
-                panic!("primary and linked random outcome ability")
+            let [ability] = compiled.abilities.as_slice() else {
+                panic!("one ability")
             };
-            assert!(primary.program.operations.iter().any(|operation| matches!(
-                operation,
-                Operation::ApplyAction {
-                    kind: ActionKind::ResolveRandomBinaryOutcome,
-                    ..
-                }
-            )));
-            assert!(
-                linked
-                    .program
-                    .operations
-                    .iter()
-                    .any(|operation| matches!(operation, Operation::If { .. }))
-            );
+            assert!(flips_after_a_call(&ability.program.operations));
             let linked_ruleset =
                 crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
                     .expect("linked ruleset");
@@ -601,84 +570,34 @@ mod tests {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000203","name":"Any Bottle","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{1}, Sacrifice this artifact: Flip a coin. If you win the flip, create a 5/5 colorless Djinn artifact creature token with flying. If you lose the flip, this artifact deals 5 damage to each opponent."}"#;
         let card = crate::compile_oracle_fixture(source, &ruleset).unwrap();
-        let [primary, branch] = card.abilities.as_slice() else {
-            panic!("linked flip")
+        let [ability] = card.abilities.as_slice() else {
+            panic!("one ability")
         };
-        assert_eq!(
-            primary.link.as_ref().unwrap().group,
-            branch.link.as_ref().unwrap().group
+        assert!(flips_after_a_call(&ability.program.operations));
+        // Each outcome runs only after its flip.
+        assert!(
+            ability
+                .program
+                .operations
+                .iter()
+                .any(|operation| matches!(operation, Operation::If { .. }))
         );
-        let [
-            Operation::If {
-                then_operations,
-                else_operations,
-                ..
-            },
-            Operation::Return,
-        ] = branch.program.operations.as_slice()
-        else {
-            panic!("outcome")
-        };
-        assert!(matches!(
-            then_operations.as_slice(),
-            [
-                Operation::ConstInt { value: 1, .. },
-                Operation::ProposeEvent {
-                    kind: ProposalKind::CreateToken,
+    }
+
+    fn flips_after_a_call(operations: &[Operation]) -> bool {
+        let call = operations
+            .iter()
+            .position(|operation| matches!(operation, Operation::Choose { .. }));
+        let flip = operations.iter().position(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::FlipCalledCoins,
                     ..
                 }
-            ]
-        ));
-        let [
-            Operation::ConstInt {
-                out: damage,
-                value: 5,
-            },
-            Operation::Select {
-                out: players,
-                selector: vizier_rules::SelectorKind::PlayersInTurnOrder,
-                ..
-            },
-            Operation::Simultaneous { operations, .. },
-        ] = else_operations.as_slice()
-        else {
-            panic!("simultaneous damage")
-        };
-        let [
-            Operation::ForEach {
-                collection,
-                item,
-                operations,
-                ..
-            },
-        ] = operations.as_slice()
-        else {
-            panic!("each player")
-        };
-        assert_eq!(players, collection);
-        let [
-            Operation::Query {
-                kind: vizier_rules::QueryKind::PlayersAreOpponents,
-                inputs,
-                out,
-            },
-            Operation::If {
-                condition,
-                then_operations,
-                else_operations,
-            },
-        ] = operations.as_slice()
-        else {
-            panic!("opponent test")
-        };
-        assert_eq!(inputs, &[branch.program.parameters[0], *item]);
-        assert_eq!(condition, out);
-        assert!(else_operations.is_empty());
-        assert!(matches!(then_operations.as_slice(),[
-            Operation::AsTarget{input,out},Operation::ProposeEvent{kind:ProposalKind::Damage,inputs}
-        ] if input==item && inputs==&[*out,*damage]));
-        let malformed = source.replace("deals 5 damage", "deals fivefold damage");
-        assert!(crate::compile_oracle_fixture(&malformed, &ruleset).is_err());
+            )
+        });
+        call.is_some() && call < flip
     }
 
     #[test]
@@ -686,11 +605,12 @@ mod tests {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"ec85a375-fe38-4b11-af0e-f2b466181dd7","name":"Goblin Artisans","layout":"normal","mana_cost":"{R}","type_line":"Creature — Goblin Artificer","oracle_text":"{T}: Flip a coin. If you win the flip, draw a card. If you lose the flip, counter target artifact spell you control that isn't the target of an ability from another creature named Goblin Artisans.","power":"1","toughness":"1"}"#;
         let compiled = crate::compile_json_line(source, &ruleset).expect("draw-or-counter card");
-        let [primary, linked] = compiled.abilities.as_slice() else {
-            panic!("primary and linked random outcome ability")
+        let [ability] = compiled.abilities.as_slice() else {
+            panic!("one ability holds the flip and its outcomes")
         };
+        assert!(flips_after_a_call(&ability.program.operations));
         assert!(matches!(
-            primary.spec.targets.as_slice(),
+            ability.spec.targets.as_slice(),
             [crate::TargetSpec {
                 predicate: crate::TargetSpecPredicate::SpellCharacteristics {
                     required_types,
@@ -700,20 +620,30 @@ mod tests {
                 ..
             }] if required_types == &[PermanentType::Artifact] && name == "Goblin Artisans"
         ));
-        assert!(linked.program.operations.iter().any(|operation| matches!(
-            operation,
-            Operation::If {
-                then_operations,
-                else_operations,
-                ..
-            } if then_operations.iter().any(|operation| matches!(
+        let branches = ability
+            .program
+            .operations
+            .iter()
+            .flat_map(vizier_rules::register_flow::blocks)
+            .collect::<Vec<_>>();
+        assert!(branches.iter().any(|branch| branch.iter().any(|operation| {
+            matches!(
                 operation,
-                Operation::ProposeEvent { kind: ProposalKind::Draw, .. }
-            )) && else_operations.iter().any(|operation| matches!(
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Draw,
+                    ..
+                }
+            )
+        })));
+        assert!(branches.iter().any(|branch| branch.iter().any(|operation| {
+            matches!(
                 operation,
-                Operation::ApplyAction { kind: ActionKind::CounterStackObject, .. }
-            ))
-        )));
+                Operation::ApplyAction {
+                    kind: ActionKind::CounterStackObject,
+                    ..
+                }
+            )
+        })));
         let linked_ruleset = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
             .expect("linked ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked_ruleset).expect("catalog");

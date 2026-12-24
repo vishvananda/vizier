@@ -145,6 +145,8 @@ impl ProgramAction for ActionKind {
             // The descriptions that the objects of one answer stand for.
             Self::PlayersObjectSelection => &[ValueType::ObjectSet],
             Self::ConditionalEntry => &[ValueType::ObjectSet, ValueType::Int],
+            // The call of each coin, true for heads.
+            Self::FlipCalledCoins => &[ValueType::Bool],
             _ => &[],
         }
     }

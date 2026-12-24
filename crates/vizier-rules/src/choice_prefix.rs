@@ -1752,7 +1752,9 @@ fn answers(operation: &Operation, register: Register) -> bool {
             | Operation::ChooseOutsideCard { .. }
             | Operation::ForEach { .. }
             | Operation::ApplyAction {
-                kind: ActionKind::ObjectSelection | ActionKind::PlayersObjectSelection,
+                kind: ActionKind::ObjectSelection
+                    | ActionKind::PlayersObjectSelection
+                    | ActionKind::BindLibrarySelection,
                 ..
             }
     ) && suspends(operation)

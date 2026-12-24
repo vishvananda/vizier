@@ -2,7 +2,7 @@
 //! own library into the ante (rule 407). Payment is a choice by the
 //! announced opponent. Its declined continuation is lowered separately.
 
-use super::{Lowered, Lowering, NodeCapability, Payment, Resolution, Scope};
+use super::{Lowered, Lowering, Payment, Resolution, Scope};
 use crate::oracle_node::{body, objects};
 use oracle_ir_grammar::model::ir;
 
@@ -47,12 +47,7 @@ pub(in crate::oracle_node) fn supports(scope: &Scope, targets: &[crate::TargetSp
         && scope.controller_sacrifice.is_none()
         && scope.continuous.is_empty()
         && scope.payment_alternate.is_none()
-        && scope.scheduled.as_ref().is_some_and(|part| {
-            matches!(
-                part.role,
-                crate::oracle_node::group::PartRole::RandomOutcome
-            )
-        })
+        && scope.scheduled.is_none()
         && scope.payment.as_ref().is_some_and(|payment| {
             payment.payer == (crate::TriggerPlayer::TargetPlayer { target_group: 1 })
                 && matches!(
@@ -101,15 +96,5 @@ pub(super) fn lower(
         preparation_effects: Vec::new(),
         alternate_effects: Vec::new(),
     });
-    Some(lowering.field("declined", |l| {
-        body::lower_sequence(l, scope, declined)?;
-        if scope.scheduled.is_none() || scope.called_flip.is_some() {
-            return Err(l.refuse(
-                "Program",
-                declined,
-                NodeCapability::Binding("declined payment outcome"),
-            ));
-        }
-        Ok(())
-    }))
+    Some(lowering.field("declined", |l| body::lower_sequence(l, scope, declined)))
 }

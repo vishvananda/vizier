@@ -442,7 +442,6 @@ impl LibraryMillWalk {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CalledCoinSeriesInstruction {
     pub player: PlayerId,
-    pub primary: vizier_content_magic::AbilityDefId,
     pub wins: u64,
     /// The latest authenticated native win; reconstructed roots already received
     /// its projected proof from the enclosing `PlayerView` delivery.

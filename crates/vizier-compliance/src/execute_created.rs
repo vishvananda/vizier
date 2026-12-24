@@ -40,6 +40,28 @@ pub(super) fn register(
     Ok(())
 }
 
+impl super::Driver {
+    /// Names the token of a suspended activation after the choice that let
+    /// its resolution create it.
+    pub(super) fn bind_pending_created(
+        &mut self,
+        engine: &MagicEngine,
+    ) -> Result<(), ComplianceError> {
+        let Some((alias, before)) = &self.pending_created else {
+            return Ok(());
+        };
+        if token_lineages(engine)
+            .iter()
+            .all(|lineage| before.contains(lineage))
+        {
+            return Ok(());
+        }
+        register(&mut self.lineages, engine, alias, before)?;
+        self.pending_created = None;
+        Ok(())
+    }
+}
+
 pub(super) fn register_stack_ability(
     lineages: &mut BTreeMap<String, ObjectLineageId>,
     engine: &MagicEngine,

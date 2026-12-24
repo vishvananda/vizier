@@ -64,10 +64,10 @@ fn combat_membership_program_preserves_kind_and_history_selection() {
         .flat_map(|program| &program.operations)
         .find_map(|operation| {
             if let Operation::If {
-                else_operations, ..
+                then_operations, ..
             } = operation
             {
-                Some(else_operations)
+                Some(then_operations)
             } else {
                 None
             }

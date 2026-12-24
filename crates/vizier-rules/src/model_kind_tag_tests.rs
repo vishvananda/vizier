@@ -55,6 +55,7 @@ fn merged_action_tags_preserve_target_meanings_and_operands() {
         (RestrictionKind::MorphCostIncrease, 91, 1),
         (RestrictionKind::CanBlockOnlyFlying, 99, 0),
         (RestrictionKind::OpponentsMustChooseFlagbearer, 135, 0),
+        (RestrictionKind::AdditionalVote, 129, 1),
         (RestrictionKind::CantAttackSourceController, 136, 0),
         (
             RestrictionKind::CantAttackSourceControllerOrPlaneswalkers,

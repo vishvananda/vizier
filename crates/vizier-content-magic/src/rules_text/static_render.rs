@@ -1465,6 +1465,7 @@ fn render_evasion_restriction(
         | StaticRestriction::GraveyardCardsCantBeTargeted
         | StaticRestriction::KeepsUnspentMana { .. }
         | StaticRestriction::UnspentManaBecomes { .. }
+        | StaticRestriction::AdditionalVote { .. }
         | StaticRestriction::CantLoseForLifeTotal
         // Its sentence is the printed one; no words come from the restriction.
         | StaticRestriction::ReplaceGameLossWithBody

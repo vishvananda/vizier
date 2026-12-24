@@ -1,5 +1,6 @@
-//! Shroud of a player and the two rules about unspent mana (rules 106.4,
-//! 500.5 and 702.18a). Each is one restriction with integer operands.
+//! Shroud of a player, an additional vote and the two rules about unspent
+//! mana (rules 106.4, 500.5, 701.38 and 702.18a). Each is one restriction
+//! with integer operands.
 //!
 //! Work: one pass over the named mana types.
 
@@ -34,6 +35,11 @@ pub(super) fn rule(
     let players = i64::from(everyone);
     if let ir::PlayerRule::GrantKeyword(ir::PlayerKeyword::Shroud) = rule {
         controller.then(|| (RestrictionKind::ControllerHasShroud, Vec::new()))
+    } else if let ir::PlayerRule::AdditionalVote { optional } = rule {
+        controller.then(|| {
+            let optional = i64::from(*optional);
+            (RestrictionKind::AdditionalVote, vec![optional])
+        })
     } else if let ir::PlayerRule::RetainMana { colors } = rule {
         let types = if let Some(colors) = colors {
             let mut types = 0;

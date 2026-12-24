@@ -219,8 +219,6 @@ pub(super) fn valid(
         || catalog_event::valid(ability, catalog, values)
         || delayed_observer::valid(ability, catalog, values)
         || registered::valid(ability, catalog, values)
-        || (matches!(values, [TypedValue::Object(_)])
-            && super::resolution_evaluation::called_coins::source_counter_series(ability, catalog))
     {
         return true;
     }

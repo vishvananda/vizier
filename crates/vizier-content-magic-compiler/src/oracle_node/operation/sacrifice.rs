@@ -40,26 +40,6 @@ pub(super) fn sacrifice(
         );
         return Ok(());
     }
-    if scope.delayed_coin_target
-        && matches!(
-            players,
-            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
-        )
-        && choose.is_none()
-        && let ir::ObjectSet::One(object) = objects
-    {
-        let target = lowering.field("objects", |lowering| {
-            objects::lower_object(lowering, scope, object)
-        })?;
-        if scope.delayed_coin_sacrifice.replace(target).is_some() {
-            return Err(lowering.refuse(
-                "Operation",
-                operation,
-                NodeCapability::Binding("coin sacrifice"),
-            ));
-        }
-        return Ok(());
-    }
     // Bind the sacrifice receipt independently of the later shortfall test.
     // The deployed selection continuation consumes this fact only as a whole
     // damage-triggered body.

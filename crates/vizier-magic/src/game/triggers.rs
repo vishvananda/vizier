@@ -1296,9 +1296,6 @@ fn repeated_optional_destruction(
     })
 }
 
-#[path = "triggers_fixed_coin_batch.rs"]
-mod fixed_coin_batch;
-
 include!("triggers_random_outcomes.rs");
 
 fn resolve_standalone_trigger_effect(

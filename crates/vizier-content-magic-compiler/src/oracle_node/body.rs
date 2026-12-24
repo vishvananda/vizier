@@ -3,9 +3,6 @@
 #[path = "draw_settlement.rs"]
 pub(super) mod draw_settlement;
 
-#[path = "called_flip.rs"]
-pub(super) mod called_flip;
-
 #[path = "paid_untap.rs"]
 mod paid_untap;
 
@@ -525,48 +522,6 @@ fn check_receipt_consumer(
         scope.attached_artifact_copy = None;
         refused = true;
     }
-    if scope.fixed_coins.is_some() && !matches!(instruction, ir::Instruction::If { .. }) {
-        lowering.at(PathStep::Index(position), |l| {
-            l.refuse(
-                "Instruction",
-                instruction,
-                NodeCapability::Binding("fixed coin count consumer"),
-            )
-        });
-        scope.fixed_coins = None;
-        refused = true;
-    }
-    if scope.called_flip.is_some() && !matches!(instruction, ir::Instruction::If { .. }) {
-        lowering.at(PathStep::Index(position), |l| {
-            l.refuse(
-                "Instruction",
-                instruction,
-                NodeCapability::Binding("called coin consumer"),
-            )
-        });
-        scope.called_flip = None;
-        refused = true;
-    }
-    if scope.called_series.is_some()
-        && !matches!(
-            instruction,
-            ir::Instruction::Effect {
-                operation: ir::Operation::PutCounters { .. },
-                ..
-            }
-        )
-    {
-        lowering.at(PathStep::Index(position), |lowering| {
-            lowering.refuse(
-                "Instruction",
-                instruction,
-                NodeCapability::Binding("called coin series payoff"),
-            );
-        });
-        scope.called_series = None;
-        refused = true;
-    }
-
     // A candidate grant is optional; a consumed skip, however, must
     // be completed by the next instruction in the deployed contract.
     if scope.source_untap == Some(super::bindings::SourceUntapFact::Shroud)
@@ -1080,7 +1035,6 @@ pub(super) fn lower_sequence(
             }
             lowering.follows = outer_follows || position + 1 < instructions.len();
             check_sequence_position(lowering, scope, sequence, instructions, position)?;
-            scope.coins.observe(current, &instructions[position + 1..]);
             let outer_final = scope.final_step;
             scope.final_step = scope.extent == Extent::Whole && position + 1 == instructions.len();
             let spent_x = super::flow::payment::spent_x_instruction(lowering, scope, current);
@@ -2043,8 +1997,8 @@ fn individual_counts_use_the_player_inside_each_visit() {
 }
 
 #[test]
-fn coin_flip_links_the_announced_ability_to_the_sampled_result() {
-    use vizier_rules::{ActionKind, Operation, ProposalKind, ValueType};
+fn the_outcomes_of_a_coin_flip_are_branches_of_its_program() {
+    use vizier_rules::{Operation, ProposalKind};
 
     let source = super::tests::probe_source(
         "Artifact",
@@ -2052,56 +2006,30 @@ fn coin_flip_links_the_announced_ability_to_the_sampled_result() {
     );
     let grammar = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
-    {
-        let (path, compiled) = grammar.compile_with_path(&source, &rules);
-        assert_eq!(path, super::CompilePath::Node, "{compiled:?}");
-        let card = compiled.unwrap();
-        let [primary, outcome] = card.abilities.as_slice() else {
-            panic!("coin flip requires a primary and a linked outcome")
-        };
-        let primary_link = primary.link.as_ref().unwrap();
-        let outcome_link = outcome.link.as_ref().unwrap();
-        assert_eq!(primary_link.group, outcome_link.group);
-        assert_eq!(primary_link.role, crate::AbilityLinkRole::LinkedReference);
-        assert_eq!(outcome_link.role, crate::AbilityLinkRole::Pair);
-        assert!(primary.program.operations.iter().any(|operation| matches!(
-            operation,
-            Operation::ApplyAction {
-                kind: ActionKind::ResolveRandomBinaryOutcome,
-                ..
-            }
-        )));
-        let [
-            Operation::If {
-                condition,
-                then_operations,
-                else_operations,
-            },
-            Operation::Return,
-        ] = outcome.program.operations.as_slice()
-        else {
-            panic!("linked outcome must branch on the sampled result")
-        };
-        assert_eq!(condition.value_type, ValueType::Bool);
-        assert!(outcome.program.parameters.contains(condition));
-        assert!(then_operations.iter().any(|operation| matches!(
-            operation,
-            Operation::ProposeEvent {
-                kind: ProposalKind::CreateToken,
-                ..
-            }
-        )));
-        assert!(else_operations.iter().any(|operation| matches!(
-            operation,
-            Operation::ProposeEvent {
-                kind: ProposalKind::Damage,
-                ..
-            }
-        )));
-        let linked_rules = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
-        let catalog = crate::build_catalog(vec![card], &linked_rules).unwrap();
-        vizier_content_magic::validate_catalog(&catalog, &linked_rules).unwrap();
+    let (path, compiled) = grammar.compile_with_path(&source, &rules);
+    assert_eq!(path, super::CompilePath::Node, "{compiled:?}");
+    let card = compiled.unwrap();
+    let [ability] = card.abilities.as_slice() else {
+        panic!("one ability holds the flip and its outcomes")
+    };
+    assert!(ability.link.is_none());
+    let branches = ability
+        .program
+        .operations
+        .iter()
+        .flat_map(vizier_rules::register_flow::blocks)
+        .collect::<Vec<_>>();
+    for wanted in [ProposalKind::CreateToken, ProposalKind::Damage] {
+        assert!(
+            branches.iter().any(|branch| branch.iter().any(
+                |operation| matches!(operation, Operation::ProposeEvent { kind, .. } if *kind == wanted)
+            )),
+            "{wanted:?}"
+        );
     }
+    let linked_rules = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked_rules).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked_rules).unwrap();
 }
 
 #[test]
@@ -2184,8 +2112,8 @@ fn individual_damage_amounts_share_one_simultaneous_batch() {
 }
 
 #[test]
-fn called_flip_combat_source_lowers_and_links_catalog() {
-    use vizier_rules::{ActionKind, CombatMembershipKind, Operation, ValueType};
+fn a_called_flip_asks_before_it_flips() {
+    use vizier_rules::{ActionKind, DecisionKind, Operation};
 
     let source: crate::CardSource = serde_json::from_value(serde_json::json!({
         "oracle_id":"61bebdfa-5df0-4952-abf9-dc5e0e4f57ea",
@@ -2198,57 +2126,25 @@ fn called_flip_combat_source_lowers_and_links_catalog() {
     let (path, result) = compiler.compile_with_path(&source, &rules);
     assert_eq!(path, super::CompilePath::Node, "{result:?}");
     let card = result.unwrap();
-    let [primary, linked] = card.abilities.as_slice() else {
-        panic!("linked random outcome")
+    let [ability] = card.abilities.as_slice() else {
+        panic!("one ability")
     };
-    assert_eq!(
-        primary.link.as_ref().unwrap().role,
-        crate::AbilityLinkRole::LinkedReference
-    );
-    assert_eq!(
-        linked.link.as_ref().unwrap().role,
-        crate::AbilityLinkRole::Pair
-    );
-    assert_eq!(
-        primary.link.as_ref().unwrap().group,
-        linked.link.as_ref().unwrap().group
-    );
-    assert!(primary.program.operations.iter().any(|op| matches!(
-        op,
-        Operation::ApplyAction {
-            kind: ActionKind::ResolveRandomBinaryOutcome,
-            ..
-        }
-    )));
-    let [
-        Operation::If {
-            condition,
-            then_operations,
-            else_operations,
-        },
-        Operation::Return,
-    ] = linked.program.operations.as_slice()
-    else {
-        panic!("random outcome")
-    };
-    assert_eq!(condition.value_type, ValueType::Bool);
-    assert!(linked.program.parameters.contains(condition));
-    assert!(then_operations.is_empty());
-    assert!(else_operations.iter().any(|op| matches!(
-        op,
-        Operation::ConstCombatMembership {
-            value: CombatMembershipKind::Remove,
-            ..
-        }
-    )));
-    for kind in [
-        ActionKind::ChangeCombatMembership,
-        ActionKind::SetObjectTapped,
-    ] {
-        assert!(else_operations.iter().any(
-            |op| matches!(op, Operation::ApplyAction { kind: actual, .. } if *actual == kind)
-        ));
-    }
+    let order =
+        |wanted: &dyn Fn(&Operation) -> bool| ability.program.operations.iter().position(wanted);
+    let call = order(&|op| {
+        matches!(
+            op,
+            Operation::Choose {
+                kind: DecisionKind::Boolean,
+                ..
+            }
+        )
+    });
+    let flip = order(&|op| {
+        matches!(op, Operation::ApplyAction { kind: ActionKind::FlipCalledCoins, inputs, .. }
+            if inputs.len() == 3)
+    });
+    assert!(call.is_some() && call < flip);
     let linked_rules = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked_rules).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked_rules).unwrap();

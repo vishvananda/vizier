@@ -1063,20 +1063,10 @@ impl RulesTextRenderer<'_> {
                 };
                 self.render_action(canonical, ability, renderer)
             }
-            "random.called_until_loss_counters" => self.render_action(
-                canonical,
-                ability,
-                super::super::called_coin_series_render::render,
-            ),
             "random.uncalled_object_coins" => self.render_action(
                 canonical,
                 ability,
                 super::super::object_coin_flips_render::render,
-            ),
-            "random.fixed_coin_batch" => self.render_action(
-                canonical,
-                ability,
-                super::super::fixed_coin_batch_render::render,
             ),
             "random.binary_outcome" => self.render_action(
                 canonical,

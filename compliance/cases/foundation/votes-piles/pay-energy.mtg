@@ -14,7 +14,7 @@ state {
 }
 
 actions {
-  A cast $spell hold targeting $bear;
+  A cast $spell targeting $bear hold;
   A pass priority;
   B pass priority;
   checkpoint;

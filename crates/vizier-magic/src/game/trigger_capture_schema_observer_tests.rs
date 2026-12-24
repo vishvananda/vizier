@@ -3,8 +3,6 @@ use super::*;
 
 fn pack() -> crate::CardPack {
     let names = [
-        "Mijae Djinn",
-        "Ydwen Efreet",
         "Goblin Flotilla",
         "Krovikan Vampire",
         "Seraph",
@@ -40,13 +38,7 @@ fn linked_observer_sources_keep_the_native_event_payload() {
     let pack = pack();
     let object = TypedValue::Object(ObjectReference::Live(ObjectId::from_parts(1, 1)));
     let player = TypedValue::Player(PlayerId(1));
-    for name in [
-        "Mijae Djinn",
-        "Ydwen Efreet",
-        "Goblin Flotilla",
-        "Krovikan Vampire",
-        "Seraph",
-    ] {
+    for name in ["Goblin Flotilla", "Krovikan Vampire", "Seraph"] {
         let ability = source(&pack, name);
         let values = match name {
             "Goblin Flotilla" => vec![player.clone()],
@@ -103,7 +95,7 @@ fn linked_observer_sources_keep_the_native_event_payload() {
 #[test]
 fn linked_observers_require_their_own_pinned_pair() {
     let pack = pack();
-    let ability = source(&pack, "Mijae Djinn");
+    let ability = source(&pack, "Goblin Flotilla");
     let foreign_owner = pack.abilities(pack.id_for_name("Time Elemental").unwrap())[0].owner;
     let mut malformed = ability.clone();
     malformed.owner = foreign_owner;

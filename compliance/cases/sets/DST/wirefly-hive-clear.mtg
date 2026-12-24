@@ -24,12 +24,17 @@ state {
 actions {
   A pass priority;
   B activate $hb ability printed 1;
+  B choose for $hb choice 0 = true;
   A attack [$anc] at B hold;
   A pass priority;
   B pass priority;
   B block [$created_token_1 -> $anc];
-  A pass priority; B pass priority;
-  A pass priority; B pass priority;
-  A pass priority; B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
   A activate $h2 ability printed 1;
+  A choose for $h2 choice 0 = true;
 }

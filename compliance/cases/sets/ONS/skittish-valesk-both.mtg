@@ -18,8 +18,13 @@ state {
 }
 
 actions {
-  B pass priority; A pass priority;
+  B pass priority;
+  A pass priority;
   A choose for $card choice 0 = ordered [1, 2];
-  A pass priority; B pass priority;
-  A pass priority; B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
 }

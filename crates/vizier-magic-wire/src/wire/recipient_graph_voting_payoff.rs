@@ -9,11 +9,7 @@ fn validate(value: &SemanticVotingPayoff) -> Wired<()> {
         || value.voters.len() != value.answers.len()
         || value.voters.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
         || value.answers.iter().any(|answer| *answer > 1)
-        || value
-            .voters
-            .iter()
-            .enumerate()
-            .any(|(i, v)| value.voters[..i].contains(v))
+        || !super::voting::consecutive(&value.voters)
         || value.index as usize >= value.voters.len()
     {
         return Err(invalid("graph.voting_payoff"));

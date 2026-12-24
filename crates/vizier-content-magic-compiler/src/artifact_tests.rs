@@ -879,8 +879,21 @@ mod tests {
         assert_eq!(encode_cardpack(&loaded).expect("re-encoded"), artifact);
     }
 
+    /// Every operation of a program with those of its branches.
+    fn all_operations(program: &[vizier_rules::Operation]) -> Vec<&vizier_rules::Operation> {
+        let mut blocks = vec![program];
+        let mut all = Vec::new();
+        while let Some(block) = blocks.pop() {
+            for operation in block {
+                all.push(operation);
+                blocks.extend(vizier_rules::register_flow::blocks(operation));
+            }
+        }
+        all
+    }
+
     #[test]
-    fn artifact_round_trip_preserves_linked_random_outcome_programs() {
+    fn artifact_round_trip_preserves_the_outcomes_of_a_called_coin() {
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000201","name":"Any Bottle","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{1}, Sacrifice this artifact: Flip a coin. If you win the flip, create a 5/5 colorless Djinn artifact creature token with flying. If you lose the flip, this artifact deals 5 damage to you."}"#;
         let ruleset = default_ruleset().expect("ruleset");
         let card =
@@ -888,32 +901,35 @@ mod tests {
         let evidence = draft_evidence(std::slice::from_ref(&card)).expect("evidence");
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
-        let primary = &loaded.catalog.abilities[0];
-        let linked = loaded
-            .catalog
-            .linked_ability_pair(primary.id)
-            .and_then(|id| loaded.catalog.ability(id))
-            .expect("linked outcome program");
-
-        assert!(loaded.catalog.programs.iter().any(|program| {
-            program.operations.iter().any(|operation| {
-                matches!(
+        let mut abilities = loaded.catalog.abilities.iter();
+        let (Some(ability), None) = (abilities.next(), abilities.next()) else {
+            panic!("one ability holds the flip and its outcomes")
+        };
+        let program = ability
+            .programs
+            .resolution
+            .and_then(|program| loaded.catalog.program(program))
+            .expect("resolution program");
+        let operations = all_operations(&program.operations);
+        assert!(operations.iter().any(|operation| matches!(
+            operation,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::FlipCalledCoins,
+                ..
+            }
+        )));
+        for wanted in [
+            vizier_rules::ProposalKind::CreateToken,
+            vizier_rules::ProposalKind::Damage,
+        ] {
+            assert!(
+                operations.iter().any(|operation| matches!(
                     operation,
-                    vizier_rules::Operation::ApplyAction {
-                        kind: vizier_rules::ActionKind::ResolveRandomBinaryOutcome,
-                        ..
-                    }
-                )
-            })
-        }));
-        assert!(linked.programs.resolution.is_some_and(|program| {
-            loaded.catalog.program(program).is_some_and(|program| {
-                program
-                    .operations
-                    .iter()
-                    .any(|operation| matches!(operation, vizier_rules::Operation::If { .. }))
-            })
-        }));
+                    vizier_rules::Operation::ProposeEvent { kind, .. } if *kind == wanted
+                )),
+                "{wanted:?}"
+            );
+        }
         assert_eq!(encode_cardpack(&loaded).expect("re-encoded"), artifact);
     }
 
@@ -936,54 +952,37 @@ mod tests {
                 card.abilities[0].spec.trigger.as_ref().unwrap().event,
                 event
             );
-            let [primary, outcome] = card.abilities.as_slice() else {
-                panic!("linked random outcome")
+            let [ability] = card.abilities.as_slice() else {
+                panic!("one ability holds the flip and its outcome")
             };
-            assert!(primary.program.operations.iter().any(|op| matches!(
-                op,
-                Operation::ApplyAction {
-                    kind: ActionKind::ResolveRandomBinaryOutcome,
-                    ..
-                }
-            )));
-            let [
-                Operation::If {
-                    then_operations,
-                    else_operations,
-                    ..
-                },
-                Operation::Return,
-            ] = outcome.program.operations.as_slice()
-            else {
-                panic!("random branch")
-            };
-            assert!(then_operations.is_empty());
-            let actions = else_operations
-                .iter()
-                .filter_map(|op| {
-                    if let Operation::ApplyAction { kind, .. } = op {
-                        Some(*kind)
-                    } else {
-                        None
-                    }
-                })
-                .collect::<Vec<_>>();
-            assert_eq!(
-                actions,
-                [
-                    ActionKind::ChangeCombatMembership,
-                    ActionKind::SetObjectTapped
-                ]
-            );
-            assert!(else_operations.iter().any(|op| matches!(
+            let operations = all_operations(&ability.program.operations);
+            for wanted in [
+                ActionKind::FlipCalledCoins,
+                ActionKind::ChangeCombatMembership,
+            ] {
+                assert!(
+                    operations.iter().any(
+                        |op| matches!(op, Operation::ApplyAction { kind, .. } if *kind == wanted)
+                    ),
+                    "{wanted:?}"
+                );
+            }
+            assert!(operations.iter().any(|op| matches!(
                 op,
                 Operation::ConstCombatMembership {
                     value: vizier_rules::CombatMembershipKind::Remove,
                     ..
                 }
             )));
+            assert!(operations.iter().any(|op| matches!(
+                op,
+                Operation::ProposeEvent {
+                    kind: vizier_rules::ProposalKind::TapState,
+                    ..
+                }
+            )));
             assert!(
-                else_operations
+                operations
                     .iter()
                     .any(|op| matches!(op, Operation::ConstBool { value: true, .. }))
             );
@@ -1004,7 +1003,9 @@ mod tests {
                 crate::compile_oracle_fixture(&source.replace("tap it.", "untap it."), &ruleset)
                     .unwrap();
             assert!(
-                matches!(&untap.abilities[1].program.operations[0],Operation::If{else_operations,..} if else_operations.iter().any(|op|matches!(op,Operation::ConstBool{value:false,..})))
+                all_operations(&untap.abilities[0].program.operations)
+                    .iter()
+                    .any(|op| matches!(op, Operation::ConstBool { value: false, .. }))
             );
         }
     }

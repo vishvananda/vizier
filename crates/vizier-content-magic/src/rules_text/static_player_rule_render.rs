@@ -15,6 +15,12 @@ pub(super) fn render(
         StaticRestriction::GraveyardCardsCantBeTargeted => {
             "Cards in graveyards can't be the targets of spells or abilities."
         }
+        StaticRestriction::AdditionalVote { optional: false } => {
+            "While voting, you get an additional vote."
+        }
+        StaticRestriction::AdditionalVote { optional: true } => {
+            "While voting, you may vote an additional time."
+        }
         StaticRestriction::KeepsUnspentMana { players, types } => {
             return Ok(vec![RulesTextToken::Text(render_kept_mana(
                 *players, *types,

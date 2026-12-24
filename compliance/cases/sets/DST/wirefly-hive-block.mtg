@@ -19,6 +19,7 @@ state {
 actions {
   B pass priority;
   A activate $card ability printed 1;
+  A choose for $card choice 0 = true;
   B attack [$orni] at A hold;
   B pass priority;
   A pass priority;

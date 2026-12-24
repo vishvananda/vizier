@@ -17,5 +17,7 @@ state {
 
 actions {
   A activate $captain ability printed 1 targeting $loser;
+  A choose for $captain choice 0 = true;
   A activate $captain ability printed 1 targeting $winner;
+  A choose for $captain choice 0 = true;
 }

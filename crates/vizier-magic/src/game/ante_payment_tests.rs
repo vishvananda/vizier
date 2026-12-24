@@ -371,6 +371,20 @@ fn source_ante_success_moves_owned_ante_cards_then_draws() {
             panic!("target opponent ante choice");
         };
         submit(&mut declined, PlayerId(2), &mut command, choice.cancel());
+        // The player whose ability flips the coin calls it (rule 705.2).
+        let call = declined.pending_value_decision().expect("coin call");
+        assert_eq!(call.player, PlayerId(1));
+        let mut resumed = declined.pending_command_id().expect("pending command").0;
+        submit(
+            &mut declined,
+            PlayerId(1),
+            &mut resumed,
+            MagicCommand::ChooseValue {
+                decision_id: call.id,
+                decision_revision: call.expected_revision,
+                value: crate::state::DecisionValue::Bool(true),
+            },
+        );
         let events = declined
             .batches()
             .iter()
@@ -382,7 +396,7 @@ fn source_ante_success_moves_owned_ante_cards_then_draws() {
         let flips = events
             .iter()
             .filter_map(|event| match event {
-                MagicEventKind::RandomOutcome(outcome) => Some(outcome.draw),
+                MagicEventKind::CalledCoinFlip(flip) => Some(flip.random.draw),
                 _ => None,
             })
             .collect::<Vec<_>>();

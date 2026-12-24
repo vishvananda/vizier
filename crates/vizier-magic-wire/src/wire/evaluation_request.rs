@@ -222,7 +222,6 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
                 private::evaluation_request::Kind::CalledCoinSeries(
                     private::EvaluationCalledCoinSeries {
                         player: Some(encode_player(request.player)),
-                        primary: request.primary.index(),
                         wins: request.wins,
                         last_win: request.last_win.map(|event| event.0),
                     },
@@ -530,7 +529,6 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
             }
             EvaluationRequest::CalledCoinSeries(crate::state::CalledCoinSeriesInstruction {
                 player: decode_player(required(request.player, "called_coin_series.player")?),
-                primary: vizier_content_magic::AbilityDefId::from_index(request.primary),
                 wins: request.wins,
                 last_win: request.last_win.map(vizier_core::EventSeq),
             })

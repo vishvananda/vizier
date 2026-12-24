@@ -12,7 +12,6 @@ use crate::{
 };
 use std::collections::BTreeMap;
 use vizier_core::{ObjectId, PlayerId};
-use vizier_engine::voting::Voting;
 
 pub(super) fn restore(
     engine: &mut MagicEngine,
@@ -51,12 +50,7 @@ pub(super) fn restore(
                 .ok_or(Error)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let values = if request.domain == vizier_rules::VoteDomain::Objects {
-        Vec::new()
-    } else {
-        crate::game::resolution_evaluation::voting::values(&request).map_err(|_| Error)?
-    };
-    if expected_objects != objects || choice.values != values {
+    if expected_objects != objects {
         return Err(Error);
     }
     request.historical_objects = choice
@@ -75,7 +69,15 @@ pub(super) fn restore(
                 .ok_or(Error),
         })
         .collect::<Result<_, _>>()?;
-    request.ballots = Some(restore_ballots(engine, &request, choice)?);
+    restore_ballots(engine, &request, choice)?.install(&mut request);
+    let values = if request.domain == vizier_rules::VoteDomain::Objects {
+        Vec::new()
+    } else {
+        crate::game::resolution_evaluation::voting::values(&request).map_err(|_| Error)?
+    };
+    if choice.values != values {
+        return Err(Error);
+    }
     let stage = if request.domain == vizier_rules::VoteDomain::Objects {
         let (_, group) =
             crate::game::resolution_evaluation::voting::group(object, &request).ok_or(Error)?;
@@ -157,7 +159,7 @@ fn restore_ballots(
     engine: &MagicEngine,
     request: &VotingInstruction,
     choice: &SemanticPendingVoting,
-) -> Result<Voting<PlayerId, VoteChoice>, SimulationError> {
+) -> Result<crate::game::resolution_evaluation::voting::Schedule, SimulationError> {
     use SimulationError::InvalidObservation as Error;
     if choice.voters.len() != choice.answers.len() {
         return Err(Error);
@@ -177,12 +179,19 @@ fn restore_ballots(
         .zip(&choice.answers[..boundary])
         .map(|(voter, answer)| {
             let index = usize::from(answer.ok_or(Error)?);
-            Ok((*voter, alternatives.get(index).ok_or(Error)?.clone()))
+            // The empty ballot follows the printed alternatives.
+            let answer = if index == alternatives.len() {
+                VoteChoice::Abstain
+            } else {
+                alternatives.get(index).ok_or(Error)?.clone()
+            };
+            Ok((*voter, answer))
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let ballots =
+    let schedule =
         crate::game::resolution_evaluation::voting::rebind_ballots(engine, request, &history)
             .map_err(|_| Error)?;
+    let ballots = &schedule.ballots;
     if ballots.next_voter() != Some(&choice.decision_player)
         || ballots
             .ballots()
@@ -191,5 +200,5 @@ fn restore_ballots(
     {
         return Err(Error);
     }
-    Ok(ballots)
+    Ok(schedule)
 }

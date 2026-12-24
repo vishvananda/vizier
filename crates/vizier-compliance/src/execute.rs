@@ -383,6 +383,9 @@ struct Driver {
     next_command: u64,
     staged_target_choices: Option<(vizier_core::DecisionId, Vec<vizier_magic::TargetSelection>)>,
     settle_after_target_choice: bool,
+    /// The `creating` alias of an activation whose resolution waits for a
+    /// decision, with the tokens that existed before it.
+    pending_created: Option<(String, Vec<vizier_magic::state::ObjectLineageId>)>,
     /// The sources and floating mana a case has named for the pending
     /// payment, by its decision: sent as one payment when the case commits.
     staged_payment: Option<(vizier_core::DecisionId, vizier_magic::PaymentSelection)>,
@@ -408,6 +411,7 @@ impl Driver {
             next_command: 1,
             staged_target_choices: None,
             settle_after_target_choice: false,
+            pending_created: None,
             staged_payment: None,
             settle_after_payment: false,
             next_payment: None,
@@ -557,7 +561,13 @@ impl Driver {
             proto::action::Kind::ChooseVariables(action) => {
                 self.choose_variables(engine, actor, action, next)
             }
-            proto::action::Kind::Choose(action) => self.choose(engine, actor, action, next),
+            proto::action::Kind::Choose(action) => {
+                let status = self.choose(engine, actor, action, next)?;
+                if matches!(status, ActionStatus::Committed) {
+                    self.bind_pending_created(engine)?;
+                }
+                Ok(status)
+            }
             proto::action::Kind::CancelDecision(_) => self.cancel_decision(engine, actor, next),
             proto::action::Kind::ChooseTargets(_) => Err(ComplianceError::unsupported(
                 "typed action is not executable in the initial adapter slice",
@@ -736,6 +746,7 @@ impl Driver {
         let tokens_before = (!action.hold && action.created_alias.is_some())
             .then(|| created::token_lineages(engine));
         let source = self.object(engine, &action.source)?;
+        self.pending_created = action.created_alias.clone().zip(tokens_before.clone());
         let kind = action
             .ability
             .as_ref()
@@ -877,6 +888,7 @@ impl Driver {
                     && let Some(before) = tokens_before.as_deref()
                 {
                     created::register(&mut self.lineages, engine, alias, before)?;
+                    self.pending_created = None;
                 }
                 Ok(ActionStatus::Committed)
             }

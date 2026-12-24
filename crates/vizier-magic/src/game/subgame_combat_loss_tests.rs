@@ -78,8 +78,13 @@ fn child_combat_loss_keeps_combat_and_blocking_restrictions_out_of_the_parent() 
         next_command: driver.next_command,
         ..Driver::new()
     };
-    driver.pass_window(&mut engine);
-    replay_driver.pass_window(&mut restored);
+    for (driver, engine) in [
+        (&mut driver, &mut engine),
+        (&mut replay_driver, &mut restored),
+    ] {
+        driver.pass_window(engine);
+        driver.call_heads(engine);
+    }
     assert_eq!(
         restored.serialization_record(),
         engine.serialization_record()

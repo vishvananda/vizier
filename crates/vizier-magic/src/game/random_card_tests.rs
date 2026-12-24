@@ -159,12 +159,13 @@ fn goblin_artisans_random_branches_draw_or_counter_the_selected_artifact_spell()
             .len();
         let spell = cast_and_activate(&mut engine, &mut driver, artisans[0], artifact);
         driver.pass_window(&mut engine);
+        driver.call_heads(&mut engine);
         let recorded = engine
             .batches()
             .iter()
             .flat_map(|batch| &batch.events)
             .find_map(|event| match &event.kind {
-                MagicEventKind::RandomOutcome(outcome) => Some(outcome.draw.result),
+                MagicEventKind::CalledCoinFlip(flip) => Some(flip.random.draw.result),
                 _ => None,
             })
             .expect("random result event");

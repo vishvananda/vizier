@@ -227,12 +227,10 @@ impl<'a> Queries<'a> {
             | ProgramEffect::ExchangeLifeTotals { .. }
             | ProgramEffect::DrawRevealDiscardUnlessCardTypes { .. }
             | ProgramEffect::ResolveRandomBinaryOutcome { .. }
-            | ProgramEffect::SampleFixedCoinBatch { .. }
             | ProgramEffect::RollDie { .. }
             | ProgramEffect::RollDice { .. }
             | ProgramEffect::FlipCoins { .. }
             | ProgramEffect::SampleUncalledCoinsPerObject { .. }
-            | ProgramEffect::StartCalledCoinSeries { .. }
             | ProgramEffect::RequireSourceAttackAtRandomOpponent { .. }
             | ProgramEffect::PlaceRandomMissingCounter { .. }
             | ProgramEffect::CoinFlipTargetSacrifice { .. }

@@ -26,4 +26,7 @@ actions {
   A pass priority;
   B pass priority;
   B block [$blk1 -> $att1, $blk2 -> $att2];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
 }

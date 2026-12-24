@@ -23,7 +23,9 @@ pub(super) fn assert_contract() {
     assert_eq!(tapped.tag(), 125);
     assert_eq!(RestrictionKind::from_tag(125), Some(tapped));
     assert_eq!(tapped.inputs(), &[ValueType::Int]);
-    assert_eq!(RestrictionKind::from_tag(129), None);
+    let vote = RestrictionKind::AdditionalVote;
+    assert_eq!(vote.tag(), 129);
+    assert_eq!(RestrictionKind::from_tag(129), Some(vote));
 
     let assignment = RestrictionKind::MayAssignCombatDamageAsUnblocked;
     assert_eq!(assignment.tag(), 126);

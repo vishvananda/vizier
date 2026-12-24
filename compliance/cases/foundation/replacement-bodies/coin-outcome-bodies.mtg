@@ -17,6 +17,8 @@ state {
 
 actions {
   A activate $first ability printed 1;
+  A choose for $first choice 0 = true;
   checkpoint;
   A activate $second ability printed 1;
+  A choose for $second choice 0 = true;
 }

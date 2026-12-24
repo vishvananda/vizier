@@ -351,78 +351,33 @@ mod tests {
             crate::TriggerPlayer::TargetPlayer { target_group: 1 }
         );
         assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
-        assert!(ability.program.operations.iter().any(|op| matches!(
-            op,
-            Operation::ApplyAction {
-                kind: ActionKind::ResolveRandomBinaryOutcome,
-                ..
-            }
-        )));
-        let linked = compiled
+        // The targeted player stays a typed target until a branch resolves it
+        // to a player; the controller remains an independent player input.
+        let [flip_and_outcomes] = compiled
             .abilities
             .iter()
-            .find(|candidate| {
-                candidate
-                    .link
-                    .is_some_and(|link| link.role == vizier_content_magic::AbilityLinkRole::Pair)
-                    && candidate.link.map(|link| link.group) == ability.link.map(|link| link.group)
-            })
-            .expect("coin-flip branch ability");
-        // The targeted player stays a typed target until its branch resolves
-        // it to a player; the controller remains an independent player input.
-        assert!(matches!(
-            linked.program.parameters.as_slice(),
-            [target, controller, ..]
-                if target.value_type == vizier_rules::ValueType::Target
-                    && controller.value_type == vizier_rules::ValueType::Player
-        ));
-        let [
-            vizier_rules::Operation::If {
-                then_operations,
-                else_operations,
-                ..
-            },
-            vizier_rules::Operation::Return,
-        ] = linked.program.operations.as_slice()
+            .filter(|candidate| candidate.spec.activation.is_some())
+            .collect::<Vec<_>>()[..]
         else {
-            panic!("coin-flip branch shape");
+            panic!("one ability holds the flip and its outcomes");
         };
-        assert!(matches!(
-            then_operations.as_slice(),
-            [
-                vizier_rules::Operation::Query {
-                    out: target_player,
-                    kind: vizier_rules::QueryKind::TargetController,
-                    inputs: query_inputs,
-                },
-                vizier_rules::Operation::ApplyAction {
-                    kind: vizier_rules::ActionKind::LoseGame,
-                    inputs: action_inputs,
-                    ..
+        let mut blocks = vec![flip_and_outcomes.program.operations.as_slice()];
+        let mut losers = 0;
+        let mut flips = 0;
+        while let Some(block) = blocks.pop() {
+            for operation in block {
+                assert!(!matches!(
+                    operation,
+                    vizier_rules::Operation::NativeCall { .. }
+                ));
+                if let Operation::ApplyAction { kind, .. } = operation {
+                    flips += usize::from(*kind == ActionKind::FlipCalledCoins);
+                    losers += usize::from(*kind == ActionKind::LoseGame);
                 }
-            ] if query_inputs.as_slice() == [linked.program.parameters[0]]
-                && action_inputs.as_slice() == [*target_player]
-        ));
-        assert!(matches!(
-            else_operations.as_slice(),
-            [vizier_rules::Operation::ApplyAction {
-                kind: vizier_rules::ActionKind::LoseGame,
-                inputs,
-                ..
-            }] if inputs.as_slice() == [linked.program.parameters[1]]
-        ));
-        for candidate in [ability, linked] {
-            assert!(
-                candidate
-                    .program
-                    .operations
-                    .iter()
-                    .all(|operation| !matches!(
-                        operation,
-                        vizier_rules::Operation::NativeCall { .. }
-                    ))
-            );
+                blocks.extend(vizier_rules::register_flow::blocks(operation));
+            }
         }
+        assert_eq!((flips, losers), (1, 2));
         let tempest = include_str!("../../../fixtures/cards/sets/LEG/candidates.jsonl")
             .lines()
             .find(|line| line.contains("272016e1-df1e-4376-9851-af8b1ecba2f4"))

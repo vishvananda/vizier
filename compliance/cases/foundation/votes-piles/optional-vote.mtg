@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.votes_piles.optional_vote";
+case = "A player leaves the optional additional ballot empty and the tie stands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:votes-piles-optional-vote", "voting", "trigger"];
+covers = ["608.2c", "701.38a"];
+
+state {
+  card oracle "e8df915f-f509-4c6c-9261-a5a16c3f06c5" as $broker { owner = A; zone = battlefield; }
+  card oracle "0429d146-332f-4fb0-8273-c73679ca6d47" as $magister { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  mana A = { white: 1, black: 1, colorless: 4 };
+}
+
+actions {
+  A cast $magister;
+  A choose for $magister choice 0 = 1;
+  checkpoint;
+  A choose for $magister choice 0 = false;
+  B choose for $magister choice 0 = 2;
+}

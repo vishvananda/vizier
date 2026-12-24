@@ -669,12 +669,6 @@ fn lower_instruction(
             if scope.coin_process.is_some() {
                 return super::coin::conditional(lowering, scope, condition, then, otherwise);
             }
-            if scope.fixed_coins.is_some() {
-                return super::coin::fixed_condition(lowering, scope, condition, then, otherwise);
-            }
-            if scope.called_flip.is_some() {
-                return body::called_flip::conditional(lowering, scope, condition, then, otherwise);
-            }
             if (sole || matches!(lowering.meld, Some(super::meld::Stage::ControllerGained)))
                 && let Some(result) =
                     super::meld::guarded(lowering, scope, condition, then, otherwise)

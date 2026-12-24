@@ -33,8 +33,8 @@ fn amulet_optional_ante_and_declined_coin_flip_execute_end_to_end() {
     let flips = events
         .iter()
         .filter_map(|event| match event {
-            vizier_magic::state::MagicEventKind::RandomOutcome(outcome) => {
-                Some(outcome.draw.result)
+            vizier_magic::state::MagicEventKind::CalledCoinFlip(flip) => {
+                Some(flip.random.draw.result)
             }
             _ => None,
         })

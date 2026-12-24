@@ -1,11 +1,9 @@
 //! Coin flips as receipts (rule 705). One engine action flips the coins and
-//! captures the number of heads; a later condition or amount reads that value,
-//! so a flip needs no special place among the instructions. A flip that a
-//! player calls is an action of its own: it records the winner, and the player
-//! wins on heads, because no call changes the chance.
-//!
-//! The linked resolution of `called_flip` keeps the one form it owns: the
-//! first and last flip of an ability, whose outcomes need no decision.
+//! captures the number of heads, or of flips won; a later condition or amount
+//! reads that value, so a flip needs no special place among the instructions.
+//! A player who wins or loses a flip calls it first (rule 705.2), by one
+//! question for each coin. A series that ends at a lost flip asks before each
+//! of its flips.
 //!
 //! Work: one draw for each coin, at most the item bound.
 #![forbid(clippy::wildcard_enum_match_arm)]
@@ -26,10 +24,6 @@ use super::context::{Lowered, Lowering, NodeCapability};
 pub(super) struct Receipts {
     flips: BTreeMap<u32, Flip>,
     latest: Option<u32>,
-    /// The next instruction is the whole payoff of the flip being lowered.
-    final_payoff: bool,
-    /// The whole payoff of the series being lowered puts counters.
-    counter_series: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -38,62 +32,6 @@ struct Flip {
     coins: Register,
     single: bool,
     called: bool,
-}
-
-impl Receipts {
-    /// Note whether the rest of the sequence is one final branch on this flip
-    /// that holds only effects. The linked resolution can run only that.
-    pub(super) fn observe(&mut self, current: &ir::Instruction, rest: &[ir::Instruction]) {
-        self.counter_series = matches!(
-            rest,
-            [ir::Instruction::Effect {
-                operation: ir::Operation::PutCounters { .. },
-                ..
-            }]
-        );
-        let ir::Instruction::Effect { result, .. } = current else {
-            self.final_payoff = false;
-            return;
-        };
-        self.final_payoff = matches!(
-            rest,
-            [ir::Instruction::If {
-                condition: ir::Condition::CoinFlip { result: read, .. },
-                then,
-                otherwise,
-            }] if read.0 == result.0
-                && then.instructions.iter().chain(&otherwise.instructions).all(|instruction| {
-                    matches!(
-                        instruction,
-                        ir::Instruction::Effect { operation, .. }
-                            if !matches!(operation, ir::Operation::PayCost { .. })
-                                && !destroys_event_object(operation)
-                    )
-                })
-        );
-    }
-
-    pub(super) fn final_payoff(&self) -> bool {
-        self.final_payoff
-    }
-
-    /// The linked resolution pays counters for the wins of a series. Every
-    /// other series is a receipt that ordinary instructions read.
-    pub(super) fn counter_series(&self) -> bool {
-        self.counter_series
-    }
-}
-
-/// "Destroy that creature": the linked resolution binds its source and one
-/// target only, so it cannot name an object of the event.
-fn destroys_event_object(operation: &ir::Operation) -> bool {
-    matches!(
-        operation,
-        ir::Operation::Destroy {
-            objects: ir::ObjectSet::One(ir::ObjectRef::Damage(..) | ir::ObjectRef::EventSubject),
-            ..
-        }
-    )
 }
 
 /// Flip one coin.
@@ -105,7 +43,8 @@ pub(super) fn one(
 ) -> Lowered<()> {
     let player = super::players::lower_player(lowering, scope, player)?;
     let coins = scope.emitter.constant(1);
-    flip(scope, (player, coins), protocol, true);
+    let calls = calls(scope, player, protocol, 1);
+    flip(scope, (player, coins), calls, true);
     Ok(())
 }
 
@@ -128,19 +67,47 @@ pub(super) fn several(
             NodeCapability::Engine("no batch of this many coins"),
         ));
     }
+    let fixed = match count {
+        ir::Expr::Constant(value) => u16::try_from(*value).ok(),
+        _ => None,
+    };
+    if matches!(protocol, ir::CoinProtocol::Called) && fixed.is_none() {
+        return Err(lowering.refuse(
+            "Expr",
+            count,
+            NodeCapability::Engine("no call of a computed number of coins"),
+        ));
+    }
     let coins = super::values::lower_int(lowering, scope, count)?;
-    flip(scope, (player, coins), protocol, single);
+    let calls = calls(scope, player, protocol, fixed.unwrap_or(0));
+    flip(scope, (player, coins), calls, single);
     Ok(())
 }
 
-/// "Flip a coin until you lose a flip" (rule 705). The player calls each flip
-/// and wins it on heads. The capture is the number of flips won.
+/// "Flip a coin until you lose a flip" (rule 705). The player calls each
+/// flip, and the capture is the number of flips won.
 pub(super) fn until_loss(
     lowering: &mut Lowering,
     scope: &mut Scope,
+    operation: &ir::Operation,
     players: &ir::PlayerSet,
 ) -> Lowered<()> {
     let player = super::players::lower_single_player(lowering, scope, players)?;
+    // The pause before a flip is found again from the program, so nothing
+    // that changes the game can come before the series.
+    if !scope.emitter.at_root()
+        || !scope
+            .emitter
+            .current_block()
+            .iter()
+            .all(vizier_rules::choice_prefix::read_only)
+    {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("no coin series after another instruction"),
+        ));
+    }
     super::operation::apply(
         scope,
         ActionKind::FlipUntilLoss,
@@ -148,6 +115,7 @@ pub(super) fn until_loss(
         MAXIMUM_BOUNDED_ITEMS,
     );
     let wins = captured(scope);
+    // A series without a number is still the latest one.
     let Some(result) = scope.result else {
         return Ok(());
     };
@@ -187,21 +155,40 @@ fn captured(scope: &mut Scope) -> Register {
     heads
 }
 
+/// Ask the player for the call of each coin.
+fn calls(
+    scope: &mut Scope,
+    player: Register,
+    protocol: ir::CoinProtocol,
+    count: u16,
+) -> Option<Vec<Register>> {
+    match protocol {
+        ir::CoinProtocol::Called => Some(
+            (0..count)
+                .map(|_| super::flow::accepted_payment::ask(scope, player))
+                .collect(),
+        ),
+        ir::CoinProtocol::Uncalled => None,
+    }
+}
+
 /// A flip without a result has no later reader. It still happens, and its
 /// winner is recorded (rule 705.2).
 fn flip(
     scope: &mut Scope,
     (player, coins): (Register, Register),
-    protocol: ir::CoinProtocol,
+    calls: Option<Vec<Register>>,
     single: bool,
 ) {
-    let called = matches!(protocol, ir::CoinProtocol::Called);
+    let called = calls.is_some();
     let kind = if called {
         ActionKind::FlipCalledCoins
     } else {
         ActionKind::FlipCoins
     };
-    super::operation::apply(scope, kind, vec![player, coins], MAXIMUM_BOUNDED_ITEMS);
+    let mut inputs = vec![player, coins];
+    inputs.extend(calls.into_iter().flatten());
+    super::operation::apply(scope, kind, inputs, MAXIMUM_BOUNDED_ITEMS);
     let heads = captured(scope);
     // A flip that no later text names by number has the largest number. A
     // later "for each flip you win" reads it as the latest flip.

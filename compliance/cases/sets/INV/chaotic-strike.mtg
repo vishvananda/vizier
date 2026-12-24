@@ -26,4 +26,6 @@ actions {
   B pass priority;
   B block [$wall -> $att];
   A cast $card targeting $att;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
 }

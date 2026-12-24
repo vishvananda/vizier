@@ -812,22 +812,10 @@ fn evaluate_special_action(
                 Ok(())
             }))
         }
-        (ActionKind::SampleFixedCoinBatch, [ability, amount]) => Some((|| {
-            let ability = ability_value(registers, ability.index)?;
-            let amount = int_value(registers, amount.index)?;
-            let count = u16::try_from(amount)
-                .ok()
-                .filter(|count| (1..=item_bound).contains(count))
-                .ok_or(EvaluationError::InvalidActionCount(amount))?;
-            effects.push(ProgramEffect::SampleFixedCoinBatch { ability, count });
-            Ok(())
-        })()),
-        (ActionKind::StartCalledCoinSeries, [ability]) => {
-            Some(ability_value(registers, ability.index).map(|ability| {
-                effects.push(ProgramEffect::StartCalledCoinSeries { ability });
-            }))
-        }
-        (kind @ (ActionKind::FlipCoins | ActionKind::FlipCalledCoins), [player, count]) => {
+        (
+            kind @ (ActionKind::FlipCoins | ActionKind::FlipCalledCoins),
+            [player, count, calls @ ..],
+        ) => {
             Some((|| {
                 // The flipper does not change the draws.
                 let player = player_value(registers, player.index)?;
@@ -837,9 +825,24 @@ fn evaluate_special_action(
                     .filter(|count| *count <= item_bound)
                     .ok_or(EvaluationError::InvalidActionCount(count))?;
                 let caller = (kind == ActionKind::FlipCalledCoins).then_some(player);
+                // A called flip has one call for each coin, and no other
+                // flip has one.
+                let called = if caller.is_some() {
+                    usize::from(count)
+                } else {
+                    0
+                };
+                if calls.len() != called {
+                    return Err(EvaluationError::InvalidActionCount(i64::from(count)));
+                }
+                let calls = calls
+                    .iter()
+                    .map(|call| bool_value(registers, call.index))
+                    .collect::<Result<_, _>>()?;
                 effects.push(ProgramEffect::FlipCoins {
                     count,
                     caller,
+                    calls,
                     until_loss: false,
                 });
                 Ok(())
@@ -849,6 +852,7 @@ fn evaluate_special_action(
             effects.push(ProgramEffect::FlipCoins {
                 count: item_bound,
                 caller: Some(player_value(registers, player.index)?),
+                calls: Vec::new(),
                 until_loss: true,
             });
             Ok(())

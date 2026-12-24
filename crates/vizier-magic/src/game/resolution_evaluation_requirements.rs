@@ -8,8 +8,7 @@ use vizier_rules::{
 pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
     matches!(
         kind,
-        ActionKind::StartCalledCoinSeries
-            | ActionKind::SampleUncalledCoinsPerObject
+        ActionKind::SampleUncalledCoinsPerObject
             | ActionKind::ObjectSelection
             | ActionKind::BindLibrarySelection
             | ActionKind::ConductVote

@@ -684,10 +684,6 @@ pub(in crate::oracle_node) fn has_choice(operation: &Operation) -> bool {
     )
 }
 
-/// The conditional discard and draw, optional or not (rules 701.9 and
-/// 118.12): the engine decodes and resumes these two canonical programs, so
-/// the decisions they hold are not a sequence it cannot resume.
-/// The kinds of the actions the program invokes, in order.
 /// Whether any block of the program names the battlefield as a region. Work
 /// is linear in the program.
 fn reaches_the_battlefield(program: &Program) -> bool {
@@ -709,6 +705,10 @@ fn reaches_the_battlefield(program: &Program) -> bool {
     false
 }
 
+/// The conditional discard and draw, optional or not (rules 701.9 and
+/// 118.12): the engine decodes and resumes these two canonical programs, so
+/// the decisions they hold are not a sequence it cannot resume.
+/// The kinds of the actions the program invokes, in order.
 pub(super) fn action_kinds(program: &Program) -> Vec<ActionKind> {
     vizier_rules::inspect_invocations(program)
         .actions

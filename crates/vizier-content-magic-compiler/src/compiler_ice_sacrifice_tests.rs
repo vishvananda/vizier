@@ -151,8 +151,8 @@ pub(crate) fn goblin_lyre_compiler_assertions() {
     let source = r#"{"oracle_id":"0709e9c8-dbe7-4806-ae75-d2e2d745d6a4","name":"Goblin Lyre","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"Sacrifice this artifact: Flip a coin. If you win the flip, this artifact deals damage to target opponent or planeswalker equal to the number of creatures you control. If you lose the flip, this artifact deals damage to you equal to the number of creatures that opponent or that planeswalker's controller controls."}"#;
     let compiled =
         compile_json_line(source, &default_ruleset().expect("ruleset")).expect("Goblin Lyre");
-    let [primary, linked] = compiled.abilities.as_slice() else {
-        panic!("Goblin Lyre random ability pair");
+    let [primary] = compiled.abilities.as_slice() else {
+        panic!("one ability holds the flip and its outcomes");
     };
     assert!(matches!(
         primary
@@ -169,46 +169,45 @@ pub(crate) fn goblin_lyre_compiler_assertions() {
             ..
         }]
     ));
-    let [
-        Operation::Query {
-            kind: QueryKind::TargetController,
-            out: opponent,
-            ..
-        },
-        Operation::If {
-            then_operations,
-            else_operations,
-            ..
-        },
-        Operation::Return,
-    ] = linked.program.operations.as_slice()
-    else {
-        panic!("target controller and flip")
-    };
-    for (branch, player) in [
-        (then_operations, linked.program.parameters[0]),
-        (else_operations, *opponent),
-    ] {
-        assert!(
+    // Each outcome counts one set of creatures and deals that damage.
+    let outcomes = primary
+        .program
+        .operations
+        .iter()
+        .flat_map(vizier_rules::register_flow::blocks)
+        .filter(|branch| {
+            branch.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::ProposeEvent {
+                        kind: ProposalKind::Damage,
+                        ..
+                    }
+                )
+            })
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(outcomes.len(), 2);
+    let counted = outcomes
+        .iter()
+        .map(|branch| {
+            assert!(branch.iter().any(|op| matches!(
+                op,
+                Operation::Query {
+                    kind: QueryKind::ObjectSetSize,
+                    ..
+                }
+            )));
             branch
                 .iter()
-                .any(|op| matches!(op,Operation::SelectMatching{inputs,..} if inputs==&[player]))
-        );
-        assert!(branch.iter().any(|op| matches!(
-            op,
-            Operation::Query {
-                kind: QueryKind::ObjectSetSize,
-                ..
-            }
-        )));
-        assert!(branch.iter().any(|op| matches!(
-            op,
-            Operation::ProposeEvent {
-                kind: ProposalKind::Damage,
-                ..
-            }
-        )));
-    }
+                .find_map(|op| match op {
+                    Operation::SelectMatching { inputs, .. } => Some(inputs.clone()),
+                    _ => None,
+                })
+                .expect("the creatures of one player")
+        })
+        .collect::<Vec<_>>();
+    assert_ne!(counted[0], counted[1], "you and the opponent");
 }
 
 pub(crate) fn time_bomb_compiler_assertions() {

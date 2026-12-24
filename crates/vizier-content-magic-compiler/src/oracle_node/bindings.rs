@@ -393,15 +393,9 @@ pub struct Scope {
     pub(super) optional_target_hand_move: bool,
     /// Owned graveyard cards awaiting the shuffle that makes their library order immaterial.
     pub(super) library_transfer: Option<super::library_transfer::LibraryTransfer>,
-    /// Exact receipt of a called flip awaiting its conditional.
-    pub(super) called_flip: Option<u32>,
     pub(super) draw_settlement: Option<super::body::draw_settlement::Stage>,
     /// Candidates sampled by an uncalled per-object coin series.
     pub(super) object_coins: Option<Register>,
-    /// Fixed uncalled batch and the independently lowered count consumers.
-    pub(super) fixed_coins: Option<super::coin::FixedBatch>,
-    /// A called series waiting for its win-count payoff.
-    pub(super) called_series: Option<u32>,
     pub(super) repeated_choice: Option<super::body::repeated_choice::State>,
     pub(super) in_repeated_choice: bool,
     /// Facts collected from one repeating uncalled-coin process.
@@ -851,8 +845,6 @@ pub struct Scope {
     pub(super) pending_registration: bool,
     /// This body executes as a separately linked step-boundary trigger.
     pub(super) delayed_boundary_payload: bool,
-    /// The scheduler supplies one previously captured target to a coin payoff.
-    pub(super) delayed_coin_target: bool,
     /// A delayed payload that reads an object of its creator. It acts on
     /// that object only while it is the same object (rule 603.7c).
     pub(super) delayed_captured: bool,
@@ -871,7 +863,6 @@ pub struct Scope {
     pub(super) schedule_parent: super::delayed::general::Parent,
     /// In a delayed body, the creator's event subject is the captured source.
     pub(super) scheduled_source_subject: bool,
-    pub(super) delayed_coin_sacrifice: Option<Register>,
     /// The result number of the instruction being lowered.
     pub result: Option<u32>,
     /// The die results of earlier instructions.

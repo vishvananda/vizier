@@ -50,6 +50,7 @@ fn encode_choice(choice: &VoteChoice) -> proto::VoteChoice {
             }
             VoteChoice::Color(color) => Kind::Color(encode_color(*color)),
             VoteChoice::Option(index) => Kind::Option(u32::from(*index)),
+            VoteChoice::Abstain => Kind::Abstain(true),
         }),
     }
 }
@@ -63,6 +64,8 @@ fn decode_choice(choice: proto::VoteChoice) -> Result<VoteChoice, WireError> {
             crate::state::LastKnownId::from_index(snapshot.value),
         )),
         Kind::Color(color) => VoteChoice::Color(decode_color(color)?),
+        Kind::Abstain(true) => VoteChoice::Abstain,
+        Kind::Abstain(false) => return Err(invalid()),
         Kind::Option(index) => VoteChoice::Option(
             u16::try_from(index)
                 .ok()
@@ -83,6 +86,7 @@ pub(super) fn encode(request: &VotingInstruction) -> proto::EvaluationVote {
             .iter()
             .map(encode_reference)
             .collect(),
+        optional_ballots: request.optional_ballots.clone(),
         ballots: request.ballots.as_ref().map(|ballots| proto::VoteBallots {
             values: ballots
                 .ballots()
@@ -96,6 +100,15 @@ pub(super) fn encode(request: &VotingInstruction) -> proto::EvaluationVote {
 }
 pub(super) fn decode(request: proto::EvaluationVote) -> Result<VotingInstruction, WireError> {
     super::evaluation::bounded_items(request.historical_objects.len())?;
+    super::evaluation::bounded_items(request.optional_ballots.len())?;
+    // Strictly ascending, so a schedule has one encoding.
+    if !request
+        .optional_ballots
+        .windows(2)
+        .all(|pair| pair[0] < pair[1])
+    {
+        return Err(invalid());
+    }
     let mut result = VotingInstruction {
         controller: decode_player(required(request.controller, "vote.controller")?),
         domain: decode_domain(required(request.domain, "vote.domain")?)?,
@@ -109,6 +122,7 @@ pub(super) fn decode(request: proto::EvaluationVote) -> Result<VotingInstruction
             .into_iter()
             .map(decode_reference)
             .collect::<Result<_, _>>()?,
+        optional_ballots: request.optional_ballots,
         ballots: None,
     };
     if let Some(ballots) = request.ballots {

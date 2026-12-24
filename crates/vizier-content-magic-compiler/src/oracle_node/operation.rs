@@ -552,9 +552,6 @@ fn dispatch_operation(
         ir::Operation::FlipCoins { .. }
         | ir::Operation::FlipCoin { .. }
         | ir::Operation::FlipCoinSeries { .. } => flip_coins(lowering, scope, operation),
-        ir::Operation::PutCounters { placements } if scope.called_series.is_some() => {
-            super::body::called_flip::series_counters(lowering, scope, operation, placements)
-        }
         ir::Operation::GiveControl {
             objects,
             players,
@@ -825,17 +822,11 @@ fn flip_coins(
         protocol,
     } = operation
     {
-        return if super::coin::takes_batch(scope, players, count, *protocol) {
-            super::coin::fixed_batch(lowering, scope, operation, count)
-        } else {
-            super::coin_receipt::several(lowering, scope, players, count, *protocol)
-        };
+        return super::coin_receipt::several(lowering, scope, players, count, *protocol);
     }
     if let ir::Operation::FlipCoin { player, protocol } = operation {
         return if scope.coin_process.is_some() {
             super::coin::flip(lowering, scope, operation, player, *protocol)
-        } else if super::body::called_flip::takes(scope, player, *protocol) {
-            super::body::called_flip::flip(lowering, scope, operation, player, *protocol)
         } else {
             super::coin_receipt::one(lowering, scope, player, *protocol)
         };
@@ -899,16 +890,17 @@ fn coin_series(
     };
     if matches!(repetition, ir::CoinRepetition::Until(ir::CoinStop::Lose))
         && matches!(protocol, ir::CoinProtocol::Called)
-        && !scope.coins.counter_series()
     {
-        return super::coin_receipt::until_loss(lowering, scope, players);
+        return super::coin_receipt::until_loss(lowering, scope, operation, players);
     }
-    let lower = if matches!(repetition, ir::CoinRepetition::EachObject(_)) {
-        super::coin::series
-    } else {
-        super::body::called_flip::series
-    };
-    lower(lowering, scope, operation, players, *protocol, repetition)
+    if matches!(repetition, ir::CoinRepetition::EachObject(_)) {
+        return super::coin::series(lowering, scope, operation, players, *protocol, repetition);
+    }
+    Err(lowering.refuse(
+        "Operation",
+        operation,
+        NodeCapability::Engine("no series of these coins"),
+    ))
 }
 
 fn lower_look(
@@ -1419,33 +1411,6 @@ fn move_by_shape(
         return lowered;
     }
     movement::lower_set_or_object(lowering, scope, objects, destination)
-}
-
-/// A linked outcome receives the exact source as an object parameter.
-pub(super) fn set_coin_source_tapped(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    tapped: bool,
-) -> Lowered<()> {
-    let source = scope.source_object().ok_or_else(|| {
-        lowering.refuse(
-            "ObjectRef",
-            &ir::ObjectRef::Source,
-            NodeCapability::Binding("coin source"),
-        )
-    })?;
-    let target = scope.emitter.register(ValueType::Target);
-    scope.emitter.push(Operation::AsTarget {
-        out: target,
-        input: source,
-    });
-    let state = scope.emitter.register(ValueType::Bool);
-    scope.emitter.push(Operation::ConstBool {
-        out: state,
-        value: tapped,
-    });
-    apply(scope, ActionKind::SetObjectTapped, vec![target, state], 1);
-    Ok(())
 }
 
 fn set_tapped(

@@ -1372,9 +1372,7 @@ impl MagicEngine {
                 | ProgramEffect::CipherEncode
                 | ProgramEffect::CipherCastCopy
                 | ProgramEffect::ResolveRandomBinaryOutcome { .. }
-                | ProgramEffect::SampleFixedCoinBatch { .. }
                 | ProgramEffect::SampleUncalledCoinsPerObject { .. }
-                | ProgramEffect::StartCalledCoinSeries { .. }
                 | ProgramEffect::RequireSourceAttackAtRandomOpponent { .. }
                 | ProgramEffect::PlaceRandomMissingCounter { .. }
                 | ProgramEffect::CoinFlipTargetSacrifice { .. }

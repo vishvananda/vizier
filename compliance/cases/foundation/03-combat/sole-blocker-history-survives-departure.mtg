@@ -29,4 +29,5 @@ actions {
   A attack [$attacker] at B hold;
   B block [$efreet -> $attacker, $other -> $attacker];
   A cast "Murder" as $destroy targeting $other;
+  B choose for $efreet choice 0 = true;
 }

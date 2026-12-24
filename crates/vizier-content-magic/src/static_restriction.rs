@@ -414,6 +414,11 @@ pub enum StaticRestriction {
         players: vizier_rules::ProhibitedPlayers,
         mana_type: u8,
     },
+    /// The controller of the source gets one more ballot in each vote (rule
+    /// 701.38). An optional one may be left empty.
+    AdditionalVote {
+        optional: bool,
+    },
     CantLoseForLifeTotal,
     /// "If you would lose the game, instead ...": the event body of the
     /// ability runs in place of the loss (rule 614.1a).
@@ -622,6 +627,9 @@ pub fn decode_static_restriction(
     }
     if let Some(restriction) = decode_empty_restriction(&program.operations) {
         return Ok(restriction);
+    }
+    if let Some(restriction) = crate::static_additional_vote::restriction(&program.operations) {
+        return restriction;
     }
     if let Some(restriction) = crate::static_unspent_mana::restriction(&program.operations) {
         return restriction;

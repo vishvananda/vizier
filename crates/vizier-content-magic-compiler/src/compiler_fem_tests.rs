@@ -32,15 +32,18 @@ fn random_pump_and_combat_payment_keep_typed_capture_contracts() {
             .expect("Orcish Captain rules text"),
         orcish_text,
     );
+    // One ability holds the flip and its outcomes, so nothing links to it.
     let primary = orcish
         .abilities
         .iter()
-        .find(|ability| {
-            ability
-                .link
-                .is_some_and(|link| link.role == crate::AbilityLinkRole::LinkedReference)
-        })
-        .expect("random primary ability");
+        .find(|ability| ability.activation.is_some())
+        .expect("the ability that flips");
+    assert!(
+        orcish
+            .abilities
+            .iter()
+            .all(|ability| ability.link.is_none())
+    );
     assert!(primary.programs.continuous.iter().any(|program| {
         matches!(
             orcish.program(*program).map(crate::decode_static_operation),
@@ -51,24 +54,16 @@ fn random_pump_and_combat_payment_keep_typed_capture_contracts() {
             }))
         )
     }));
-    assert_eq!(
-        primary.captures,
-        crate::compiler_continuous_captures::effect_captures(),
+    let effect = crate::compiler_continuous_captures::effect_captures();
+    assert!(
+        effect
+            .iter()
+            .all(|capture| primary.captures.contains(capture))
     );
-    let branch = orcish
-        .abilities
-        .iter()
-        .find(|ability| {
-            ability
-                .link
-                .is_some_and(|link| link.role == crate::AbilityLinkRole::Pair)
-        })
-        .and_then(|ability| ability.programs.resolution)
-        .and_then(|program| orcish.program(program))
-        .expect("random branch program");
     assert_eq!(
-        branch.captures,
-        crate::compiler_continuous_captures::effect_captures(),
+        primary.captures.len(),
+        effect.len() + 1,
+        "and the result of the flip"
     );
 
     let tidal_text = "{U}{U}: For each attacking creature without flying, its controller may pay {1}. If that player doesn't, creatures you control blocking that creature gain first strike until end of turn.";

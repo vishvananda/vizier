@@ -251,6 +251,7 @@ fn combat_coin_loss_composes_unblocking_and_duration_without_tapping() {
             assert_eq!(restored.state, engine.state);
             let before = engine.batches().len();
             driver.pass_window(&mut engine);
+            driver.call_heads(&mut engine);
             let combat = engine.active_flow().combat.as_ref().unwrap();
             assert_eq!(combat.blockers.len(), usize::from(win));
             for attacker in &combat.attackers {
@@ -270,7 +271,8 @@ fn combat_coin_loss_composes_unblocking_and_duration_without_tapping() {
                     .flat_map(|batch| &batch.events)
                     .filter(|event| matches!(event.kind, MagicEventKind::CombatChanged { .. }))
                     .count(),
-                usize::from(!win)
+                // The removal and the unblocking are two instructions.
+                if win { 0 } else { 2 }
             );
             if count == 1 {
                 driver.finish_turn(&mut engine);
@@ -423,6 +425,7 @@ fn combat_coin_loss_preserves_prior_blockers_and_departed_source_information() {
         assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
         driver.next_command += 1;
         driver.pass_window(&mut engine);
+        driver.call_heads(&mut engine);
         let combat = engine.active_flow().combat.as_ref().unwrap();
         assert_eq!(
             combat.attackers[0].block_status == crate::state::BlockStatus::Unblocked,
@@ -487,6 +490,7 @@ fn combat_coin_loss_uses_information_from_before_source_phased_out() {
         .unwrap();
         assert_eq!(restored.state, engine.state);
         driver.pass_window(&mut engine);
+        driver.call_heads(&mut engine);
         assert_eq!(
             engine.active_flow().combat.as_ref().unwrap().attackers[0].block_status
                 == crate::state::BlockStatus::Unblocked,
@@ -653,6 +657,7 @@ fn combat_coin_loss_does_not_restrict_a_returned_source_incarnation() {
     );
     assert_ne!(returned, blockers[0]);
     driver.pass_window(&mut engine);
+    driver.call_heads(&mut engine);
     assert_eq!(
         engine.active_flow().combat.as_ref().unwrap().attackers[0].block_status,
         crate::state::BlockStatus::Unblocked
@@ -720,6 +725,7 @@ fn combat_coin_loss_uses_current_relations_after_source_control_changes() {
             .is_empty()
     );
     driver.pass_window(&mut engine);
+    driver.call_heads(&mut engine);
     assert_ne!(
         engine.active_flow().combat.as_ref().unwrap().attackers[0].block_status,
         crate::state::BlockStatus::Unblocked

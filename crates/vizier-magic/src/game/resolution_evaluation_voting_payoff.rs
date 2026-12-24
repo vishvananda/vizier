@@ -87,10 +87,13 @@ pub(in crate::game) fn recover(
         voters: ballots.ballots().map(|(v, _)| *v).collect(),
         answers: ballots
             .ballots()
-            .map(|(_, answer)| match answer {
-                Some(crate::state::VoteChoice::Option(index)) => Ok(*index),
-                Some(crate::state::VoteChoice::Object(_) | crate::state::VoteChoice::Color(_))
-                | None => Err(EngineFault::InvalidInFlightCursor),
+            .map(|(_, answer)| {
+                ballots
+                    .alternatives()
+                    .iter()
+                    .position(|candidate| Some(candidate) == answer)
+                    .and_then(|index| u16::try_from(index).ok())
+                    .ok_or(EngineFault::InvalidInFlightCursor)
             })
             .collect::<Result<_, _>>()?,
         index,
@@ -272,7 +275,9 @@ fn restore_ballots(
     vote: &mut VotingInstruction,
     progress: &SemanticVotingPayoff,
 ) -> Result<(), EngineFault> {
-    let mut ballots = super::voting::fresh(engine, vote)?;
+    let schedule = super::voting::fresh(engine, vote)?;
+    let mut ballots = schedule.ballots;
+    vote.optional_ballots = schedule.optional_ballots;
     if progress.voters.len() != progress.answers.len()
         || ballots
             .ballots()
@@ -282,8 +287,13 @@ fn restore_ballots(
         return Err(EngineFault::InvalidInFlightChoices);
     }
     for (voter, answer) in progress.voters.iter().zip(&progress.answers) {
+        let choice = ballots
+            .alternatives()
+            .get(usize::from(*answer))
+            .cloned()
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
         ballots
-            .cast(voter, crate::state::VoteChoice::Option(*answer))
+            .cast(voter, choice)
             .map_err(|_| EngineFault::InvalidInFlightChoices)?;
     }
     if !ballots.is_complete() {

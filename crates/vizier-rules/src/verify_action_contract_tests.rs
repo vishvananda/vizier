@@ -55,7 +55,6 @@ pub(super) fn assert_core_action_contracts() {
                 kind,
                 ActionKind::BoundedPlayerDraws
                     | ActionKind::SampleUncalledCoinsPerObject
-                    | ActionKind::StartCalledCoinSeries
                     | ActionKind::MillUntilAndReanimate
             ),
             "{kind:?}",

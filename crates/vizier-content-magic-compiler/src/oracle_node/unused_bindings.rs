@@ -34,11 +34,6 @@ pub(super) fn check(lowering: &mut Lowering, scope: &mut Scope, program: &ir::Pr
             scope.source_counter_choice.take().is_some(),
             "unconsumed source counter choice",
         ),
-        (scope.called_flip.take().is_some(), "unconsumed called coin"),
-        (
-            scope.called_series.take().is_some(),
-            "unconsumed called coin series",
-        ),
         (
             scope.extent == Extent::Whole && scope.spent_x_face_down.take().is_some(),
             "unfinished spent X face-down choice",
@@ -142,14 +137,6 @@ pub(super) fn check(lowering: &mut Lowering, scope: &mut Scope, program: &ir::Pr
             NodeCapability::Binding("unused random opponent"),
         );
         scope.random_opponent = false;
-        refused = true;
-    }
-    if scope.fixed_coins.take().is_some() {
-        lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Binding("unfinished fixed coin batch"),
-        );
         refused = true;
     }
     if matches!(

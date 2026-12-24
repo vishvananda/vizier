@@ -98,6 +98,20 @@ fn admit(
     CardPack::from_compiled_catalog(catalog, pack.ruleset().clone(), hash)
 }
 
+/// Admits a changed copy of a published release, whose tables keep the IDs of
+/// retired definitions.
+fn admit_release(
+    pack: &CardPack,
+    catalog: DefinitionCatalog,
+    program: ProgramId,
+) -> Result<CardPack, CardPackError> {
+    pack.ruleset()
+        .verify(catalog.program(program).unwrap())
+        .expect("verified whole-effect test program");
+    let hash = catalog.canonical_hash();
+    CardPack::from_release_catalog(catalog, pack.ruleset().clone(), hash)
+}
+
 fn extra_life(program: &mut Program, before: bool) {
     let player = Register::new(40, ValueType::Player);
     let amount = Register::new(41, ValueType::Int);
@@ -338,7 +352,7 @@ fn chosen_discard_retains_its_sacrifice_trigger_owner() {
             ),
         }
         assert!(
-            matches!(admit(&pack, catalog, program),
+            matches!(admit_release(&pack, catalog, program),
             Err(CardPackError::UnsupportedResolutionInvocation { ability: found, program: id })
                 if found == ability && id == program),
             "sacrifice mutation {mutation}"

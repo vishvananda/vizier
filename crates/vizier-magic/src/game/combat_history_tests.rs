@@ -450,12 +450,13 @@ fn source_blocks_trigger_fires_once_for_multiple_blocking_pairs() {
             .unwrap();
     assert_eq!(restored.state, engine.state);
     driver.pass_window(&mut engine);
+    driver.call_heads(&mut engine);
     assert_eq!(
         engine
             .batches()
             .iter()
             .flat_map(|batch| &batch.events)
-            .filter(|event| matches!(event.kind, MagicEventKind::RandomOutcome(_)))
+            .filter(|event| matches!(event.kind, MagicEventKind::CalledCoinFlip(_)))
             .count(),
         1
     );

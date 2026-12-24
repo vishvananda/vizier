@@ -237,9 +237,8 @@ impl CanonicalEncode for super::EvaluationRequest {
                 hash.i64(request.remaining);
             }
             Self::CalledCoinSeries(request) => {
-                hash.bytes(b"resolution-called-coins-v1");
+                hash.bytes(b"resolution-called-coins-v2");
                 hash.value(&request.player);
-                hash.u32(request.primary.index());
                 hash.u64(request.wins);
                 if let Some(event) = request.last_win {
                     hash.tag(1);

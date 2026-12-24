@@ -333,6 +333,7 @@ pub(super) fn lower(
         } else if program
             .required_capabilities
             .contains(&Capability::PlayerDecision)
+            && !asks_only_coin_calls(&program)
             || program
                 .required_capabilities
                 .contains(&Capability::CostPayment)
@@ -428,6 +429,33 @@ pub(super) fn lower(
     scope.scheduled = Some(Box::new(scheduled));
     register(scope, boundary);
     Ok(())
+}
+
+/// Whether the only decisions of a delayed body are the calls of its coins
+/// (rule 705.2), and the body can be rebuilt at each of them.
+fn asks_only_coin_calls(program: &Program) -> bool {
+    let mut calls = Vec::new();
+    let mut asked = Vec::new();
+    let mut pending = vec![program.operations.as_slice()];
+    while let Some(operations) = pending.pop() {
+        for operation in operations {
+            if let Operation::ApplyAction {
+                kind: ActionKind::FlipCalledCoins,
+                inputs,
+                ..
+            } = operation
+            {
+                calls.extend(inputs.iter().skip(2).map(|call| call.index));
+            }
+            if let Operation::Choose { out, .. } = operation {
+                asked.push(out.index);
+            }
+            pending.extend(vizier_rules::register_flow::blocks(operation));
+        }
+    }
+    !asked.is_empty()
+        && asked.iter().all(|register| calls.contains(register))
+        && vizier_rules::choice_prefix::staged_sequence(program)
 }
 
 /// Whether the payments of a delayed body are all required mana payments, and

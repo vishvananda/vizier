@@ -198,3 +198,45 @@ fn a_paid_amount_is_one_choice_that_later_instructions_read() {
          gets -1/-1 until end of turn for each {E} paid this way.",
     );
 }
+
+#[test]
+fn an_additional_vote_is_a_rule_of_its_controller() {
+    assert_node(
+        "Creature — Human",
+        "While voting, you get an additional vote. (The votes can be for different choices or \
+         for the same choice.)",
+    );
+    assert_node(
+        "Creature — Human",
+        "While voting, you may vote an additional time. (The votes can be for different choices \
+         or for the same choice.)",
+    );
+}
+
+#[test]
+fn unblocking_the_attackers_needs_the_bound_source_of_a_combat_trigger() {
+    use crate::oracle_node::bindings::{Bindings, Resolution, Scope};
+    use crate::oracle_node::context::Lowering;
+
+    let operation: oracle_ir_grammar::model::ir::Operation =
+        serde_json::from_value(serde_json::json!({"kind":"Keyword","args":{
+            "actor":{"kind":"One","args":{"kind":"AbilityController"}},
+            "action":{"RemoveFromCombatUnblocking":{"object":{"kind":"Source"}}}
+        }}))
+        .unwrap();
+    for (resolution, source_event) in [
+        (Resolution::Activated, true),
+        (Resolution::Triggered, false),
+    ] {
+        let mut scope = Scope {
+            resolution,
+            source_event,
+            bindings: Bindings::with_source(),
+            ..Scope::default()
+        };
+        assert!(
+            super::operation::lower_operation(&mut Lowering::default(), &mut scope, &operation)
+                .is_err()
+        );
+    }
+}

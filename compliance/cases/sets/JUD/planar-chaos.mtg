@@ -22,9 +22,15 @@ state {
 }
 
 actions {
-  B pass priority; A pass priority;
-  A pass priority; B pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
   A cast $sa targeting B;
+  A choose for $card choice 0 = true;
   A pass priority;
   B cast $sb targeting A;
+  B choose for $card choice 0 = true;
+  A pass priority; B pass priority;
 }

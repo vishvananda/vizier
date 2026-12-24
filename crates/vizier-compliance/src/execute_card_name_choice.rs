@@ -40,6 +40,14 @@ impl Driver {
                 .ok()
                 .and_then(|value| value.checked_sub(1))
                 .map(vizier_magic::state::DecisionValue::VoteOption),
+            // An optional ballot that its player does not cast.
+            (
+                Some(
+                    vizier_magic::state::DecisionValue::VoteOption(_)
+                    | vizier_magic::state::DecisionValue::Color(_),
+                ),
+                Some(proto::value::Kind::Boolean(false)),
+            ) => Some(vizier_magic::state::DecisionValue::Bool(false)),
             (
                 Some(vizier_magic::state::DecisionValue::BasicLandType(_)),
                 Some(proto::value::Kind::RuleKey(name)),

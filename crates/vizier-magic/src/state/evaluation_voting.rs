@@ -8,6 +8,8 @@ pub enum VoteChoice {
     Object(ObjectReference),
     Color(Color),
     Option(u16),
+    /// A ballot that its voter may leave empty, left empty.
+    Abstain,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VotingInstruction {
@@ -16,12 +18,15 @@ pub struct VotingInstruction {
     /// Earlier votes on objects that are no longer eligible for new ballots.
     pub historical_objects: Vec<ObjectReference>,
     pub domain: VoteDomain,
+    /// The ballots, by their place in the schedule, that a voter may leave
+    /// empty, in order.
+    pub optional_ballots: Vec<u32>,
     pub ballots: Option<Voting<PlayerId, VoteChoice>>,
 }
 impl VotingInstruction {
     #[must_use]
     pub fn alternatives(&self) -> Option<Vec<VoteChoice>> {
-        Some(match &self.domain {
+        let mut alternatives: Vec<VoteChoice> = match &self.domain {
             VoteDomain::Objects => self
                 .objects
                 .iter()
@@ -39,6 +44,22 @@ impl VotingInstruction {
             VoteDomain::Named(names) => (0..names.len())
                 .map(|index| u16::try_from(index).ok().map(VoteChoice::Option))
                 .collect::<Option<_>>()?,
+        };
+        if !self.optional_ballots.is_empty() {
+            alternatives.push(VoteChoice::Abstain);
+        }
+        Some(alternatives)
+    }
+
+    /// Whether the voter who is next may leave the ballot empty.
+    #[must_use]
+    pub fn next_ballot_is_optional(&self) -> bool {
+        self.ballots.as_ref().is_some_and(|ballots| {
+            let cast = ballots
+                .ballots()
+                .take_while(|(_, answer)| answer.is_some())
+                .count();
+            u32::try_from(cast).is_ok_and(|next| self.optional_ballots.binary_search(&next).is_ok())
         })
     }
 }
@@ -57,6 +78,7 @@ impl vizier_core::CanonicalEncode for VoteChoice {
                 hash.tag(3);
                 hash.u32(u32::from(*index));
             }
+            Self::Abstain => hash.tag(4),
         }
     }
 }
@@ -86,6 +108,13 @@ impl vizier_core::CanonicalEncode for VotingInstruction {
             }
         } else {
             hash.tag(0);
+        }
+        // Absent from a vote without such a ballot, so its hash is unchanged.
+        if !self.optional_ballots.is_empty() {
+            hash.u64(self.optional_ballots.len() as u64);
+            for ballot in &self.optional_ballots {
+                hash.u32(*ballot);
+            }
         }
     }
 }

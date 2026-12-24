@@ -1165,7 +1165,7 @@ impl TriggerDefinition {
             && self.controller_scope == TriggerControllerScope::Any
             && !self.exclude_source
             && (self.observation_condition.is_none()
-                // The tap collector tests the declaration itself.
+                // The observer of the tap tests this one (rule 508.1f).
                 || self.event == TriggerEventKind::PermanentTapped
                     && self.observation_condition
                         == Some(TriggerObservationCondition::NotDeclaredAsAttacker)

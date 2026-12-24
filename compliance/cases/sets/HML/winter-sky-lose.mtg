@@ -22,4 +22,5 @@ state {
 
 actions {
   A cast $card;
+  A choose for $card choice 0 = true;
 }

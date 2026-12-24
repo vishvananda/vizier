@@ -416,6 +416,7 @@ impl MagicEngine {
                     | StaticRestriction::GraveyardCardsCantBeTargeted
                     | StaticRestriction::KeepsUnspentMana { .. }
                     | StaticRestriction::UnspentManaBecomes { .. }
+                    | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
                 | StaticRestriction::ReplaceGameLossWithBody
                     | StaticRestriction::PlayersCantGainLife
@@ -691,6 +692,7 @@ impl MagicEngine {
                 | StaticRestriction::GraveyardCardsCantBeTargeted
                 | StaticRestriction::KeepsUnspentMana { .. }
                 | StaticRestriction::UnspentManaBecomes { .. }
+                | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
                 | StaticRestriction::ReplaceGameLossWithBody
                 | StaticRestriction::PlayersCantGainLife

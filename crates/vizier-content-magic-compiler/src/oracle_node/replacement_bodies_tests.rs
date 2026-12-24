@@ -153,13 +153,9 @@ fn coin_outcomes_use_the_ordinary_owners() {
         "Creature — Goblin Artificer",
         "{R}, {T}: Flip a coin. If you win the flip, destroy target artifact and untap this creature. If you lose the flip, sacrifice this creature.",
     );
-    // A chosen sacrifice pauses, which an outcome cannot do.
-    let compiler = crate::OracleGrammarCompiler::shared().expect("grammar");
-    let ruleset = crate::default_ruleset().expect("ruleset");
-    let chosen = "{R}: Flip a coin. If you lose the flip, sacrifice a land.";
-    assert!(
-        compiler
-            .compile(&probe("Creature — Fish", chosen), &ruleset)
-            .is_err()
+    // An outcome is a branch of the resolution, so it can ask a choice.
+    compiles(
+        "Creature — Fish",
+        "{R}: Flip a coin. If you lose the flip, sacrifice a land.",
     );
 }

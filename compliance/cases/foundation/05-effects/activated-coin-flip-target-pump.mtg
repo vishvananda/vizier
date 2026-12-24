@@ -26,5 +26,7 @@ state {
 
 actions {
   A activate $subject ability printed %{position} targeting $loss;
+  A choose for $subject choice 0 = true;
   A activate $subject ability printed %{position} targeting $win;
+  A choose for $subject choice 0 = true;
 }

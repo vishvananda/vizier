@@ -563,7 +563,6 @@ fn captured_target_boundary(
         let mut later = Scope {
             resolution: Resolution::Triggered,
             bindings: super::bindings::Bindings::with_source(),
-            delayed_coin_target: true,
             ..Scope::default()
         };
         let captured = later.emitter.parameter(ValueType::Target);

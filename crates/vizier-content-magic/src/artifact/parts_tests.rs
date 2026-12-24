@@ -95,7 +95,11 @@ fn match_loads_only_declared_closure_with_original_ids_and_global_names() {
             .finish()
             .is_err()
     );
-    let admitted = super::super::AdmittedCatalog::new(&pack.catalog, &pack.ruleset).unwrap();
+    // The supported release keeps the IDs of retired definitions, so only the
+    // vertical slice is sure to have dense tables.
+    let slice = crate::test_packs::slice();
+    assert!(slice.catalog.has_dense_tables());
+    let admitted = super::super::AdmittedCatalog::new(&slice.catalog, &slice.ruleset).unwrap();
     assert!(
         admitted
             .validate_extension(

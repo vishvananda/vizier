@@ -68,9 +68,7 @@ fn merged_action_and_restriction_tags_remain_stable() {
         (277, ActionKind::RequireSourceAttackAtRandomOpponent),
         (278, ActionKind::InspectedLibraryCardToHand),
         (279, ActionKind::ExchangeLifeTotals),
-        (280, ActionKind::SampleFixedCoinBatch),
         (282, ActionKind::SampleUncalledCoinsPerObject),
-        (284, ActionKind::StartCalledCoinSeries),
         (285, ActionKind::PlaceRandomMissingCounter),
         (286, ActionKind::PlaceTargetAtLibraryBottom),
         (287, ActionKind::MillUntilAndReanimate),
@@ -194,9 +192,7 @@ fn merged_action_and_restriction_tags_remain_stable() {
         RestrictionKind::from_tag(115),
         Some(RestrictionKind::PlayersPlayWithTopCardsRevealed)
     );
-    for retired in [123, 129] {
-        assert_eq!(RestrictionKind::from_tag(retired), None);
-    }
+    assert_eq!(RestrictionKind::from_tag(123), None);
     assert_eq!(RestrictionKind::SelfSpellCostReductionByCount.tag(), 159);
     assert_eq!(
         RestrictionKind::SelfSpellCostReductionByCountOfFlashback.tag(),

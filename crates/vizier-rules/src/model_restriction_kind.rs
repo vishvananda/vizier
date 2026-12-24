@@ -144,6 +144,9 @@ tagged_kinds! {
         MayAssignCombatDamageAsUnblocked = 126,
         FlashWithCleanupSacrifice = 127,
         PlayLandsFromGraveyard = 128,
+        /// The controller gets one more ballot in each vote, which the operand
+        /// 1 lets that player leave empty.
+        AdditionalVote = 129,
         IncreaseLifeGain = 130,
         CantBeBlockedExceptByThreeOrMore = 131,
         PlayersCantGainLife = 132,
@@ -290,6 +293,7 @@ impl RestrictionKind {
             | Self::OwnTurnLimitedGraveyardPermanentCast
             | Self::AdditionalBlockCapacity
             | Self::AdditionalLandPlays
+            | Self::AdditionalVote
             | Self::CantAttackUnlessDefenderControlsBasicLand
             | Self::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast
             | Self::CantBlockAttackerPowerAtLeast

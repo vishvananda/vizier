@@ -315,16 +315,6 @@ fn hash_batch_effect(hash: &mut CanonicalHasher, effect: &crate::EffectSpec) -> 
                 crate::BinaryBranchKind::RepeatingLifeStakes => {
                     hash.tag(crate::semantic_tag::procedures::EFFECT_COIN_FLIP_LIFE_STAKES);
                 }
-                crate::BinaryBranchKind::CalledUntilLossCounters { counter } => {
-                    hash.extended_tag(
-                        crate::semantic_tag::procedures::EFFECT_CALLED_UNTIL_LOSS_COUNTERS,
-                    );
-                    hash.i64(counter.runtime_tag());
-                }
-                crate::BinaryBranchKind::FixedCoinBatch { count } => {
-                    hash.extended_tag(crate::semantic_tag::procedures::EFFECT_FIXED_COIN_BATCH);
-                    hash.u32(u32::from(*count));
-                }
             }
             hash_len(hash, success.len());
             for effect in success {

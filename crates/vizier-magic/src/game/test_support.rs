@@ -248,6 +248,22 @@ impl Driver {
         self.next_command += 1;
     }
 
+    /// Call heads for the coin that the pending resolution flips (rule
+    /// 705.2), so that a drawn 1 wins the flip.
+    pub(in crate::game) fn call_heads(&mut self, engine: &mut MagicEngine) {
+        let call = engine.pending_value_decision().expect("coin call");
+        let command = MagicCommand::ChooseValue {
+            decision_id: call.id,
+            decision_revision: call.expected_revision,
+            value: crate::state::DecisionValue::Bool(true),
+        };
+        // The answer resumes the command whose resolution asked.
+        let next = self.next_command;
+        self.next_command = engine.pending_command_id().expect("pending command").0;
+        self.commit(engine, call.authority, command);
+        self.next_command = next;
+    }
+
     pub(in crate::game) fn rejected(
         &mut self,
         engine: &mut MagicEngine,

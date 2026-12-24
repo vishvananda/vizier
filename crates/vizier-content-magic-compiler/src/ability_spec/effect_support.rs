@@ -97,8 +97,6 @@ pub enum BinaryBranchKind {
     Random,
     PermanentCountParity,
     RepeatingLifeStakes,
-    FixedCoinBatch { count: u16 },
-    CalledUntilLossCounters { counter: crate::CounterKind },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -364,6 +364,7 @@ mod static_prohibition;
 mod static_restriction;
 mod static_spell_rule;
 mod static_unspent_mana;
+mod static_additional_vote;
 mod total_power_cost;
 mod trigger_rule;
 pub use total_power_cost::TotalPowerCost;

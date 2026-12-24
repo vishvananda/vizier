@@ -1079,7 +1079,7 @@ tagged_kinds! {
         RequireSourceAttackAtRandomOpponent = 277 => effect_action_contract::contract(kind),
         InspectedLibraryCardToHand = 278 => ordered_zone_contract(kind),
         ExchangeLifeTotals = 279 => effect_action_contract::contract(kind),
-        SampleFixedCoinBatch = 280 => simple_action_contract(kind),
+        // Tag 280 belonged to the retired fixed coin batch; do not reuse.
         SampleUncalledCoinsPerObject = 282 => ActionContract {
             inputs: &[ValueType::ObjectSet, ValueType::Bool],
             required_capabilities: &[Capability::StateQuery, Capability::ZoneMoveProposal],
@@ -1111,16 +1111,7 @@ tagged_kinds! {
         PerpetualSubtype = 606 => crate::perpetual_action_contract::contract(kind),
         PerpetualAbility = 607 => crate::perpetual_action_contract::contract(kind),
         // Tag 283 belonged to the retired one-card named conjure; do not reuse.
-        /// Start a linked series that requests a call before each flip and ends on loss.
-        StartCalledCoinSeries = 284 => ActionContract {
-            inputs: &[ValueType::Ability],
-            required_capabilities: &[],
-            allowed_program_kinds: &[ProgramKind::TriggerResolution],
-            visibility: ActionVisibility::Public,
-            suspension: ActionSuspension::Never,
-            base_work: 1,
-            per_item_work: 0,
-        },
+        // Tag 284 belonged to the retired linked coin series; do not reuse.
         PlaceRandomMissingCounter = 285 => effect_action_contract::contract(kind),
         /// "Repeat this process": the resolution goes back to the start of the
         /// program, which reads the state again (rule 608.2c). The program

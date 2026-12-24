@@ -19,19 +19,14 @@ pub(super) fn permitted(engine: &MagicEngine, id: AbilityDefId) -> bool {
         return false;
     };
     let hideaway = hideaway(definition, program);
-    let called_coins = crate::game::resolution_evaluation::called_coins::source_counter_series(
-        definition,
-        engine.pack.catalog(),
-    );
-    source_only(definition, hideaway || called_coins)
+    source_only(definition, hideaway)
         && program.kind == ProgramKind::TriggerResolution
         && program.captures.is_empty()
-        && (called_coins
-            || program.parameters.iter().all(|parameter| {
-                parameter.value_type == ValueType::Target
-                    || (hideaway && parameter.value_type == ValueType::Player)
-            }))
-        && (called_coins || hideaway || operations(&program.operations))
+        && program.parameters.iter().all(|parameter| {
+            parameter.value_type == ValueType::Target
+                || (hideaway && parameter.value_type == ValueType::Player)
+        })
+        && (hideaway || operations(&program.operations))
 }
 
 // The default source-only trigger binds its Target inputs to the public

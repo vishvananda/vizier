@@ -37,9 +37,9 @@ semantic_tags! {
     extended {
         // 7061 belonged to the retired one-card named conjure; do not reuse.
         EFFECT_REPLACE_TOP_EXILE_GRANT = 7066;
-        EFFECT_FIXED_COIN_BATCH = 7057;
+        // 7057 belonged to the retired fixed coin batch; do not reuse.
         EFFECT_UNCALLED_OBJECT_COINS = 7060;
-        EFFECT_CALLED_UNTIL_LOSS_COUNTERS = 7063;
+        // 7063 belonged to the retired linked coin series; do not reuse.
         EFFECT_MILL_UNTIL_AND_REANIMATE = 7065;
         EFFECT_MILL_ALL_AND_CHOOSE_EVEN_CREATURE = 7121;
         EFFECT_BOUNDED_PLAYER_DRAWS = 7049;

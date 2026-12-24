@@ -907,20 +907,15 @@ pub(in crate::game) enum ProgramEffect {
         ability: AbilityDefId,
         repeating_life_stakes: bool,
     },
-    SampleFixedCoinBatch {
-        ability: AbilityDefId,
-        count: u16,
-    },
-    StartCalledCoinSeries {
-        ability: AbilityDefId,
-    },
     /// Flip this many coins and capture the number of heads (rule 705).
     /// `caller` is the player who calls each flip, and wins it on heads. An
-    /// uncalled flip has none (rule 705.2). With `until_loss` the flips stop
-    /// at the first one that the caller loses, and `count` is their bound.
+    /// uncalled flip has none (rule 705.2). `calls` holds the call of each
+    /// flip, true for heads. With `until_loss` the caller is asked before
+    /// each flip and the first loss ends the series.
     FlipCoins {
         count: u16,
         caller: Option<PlayerId>,
+        calls: Vec<bool>,
         until_loss: bool,
     },
     /// Roll one die and capture the result (rule 706).

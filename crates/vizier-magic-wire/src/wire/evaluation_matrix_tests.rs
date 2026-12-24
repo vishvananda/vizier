@@ -412,6 +412,7 @@ fn vote() -> EvaluationRequest {
         objects: vec![candidate],
         historical_objects: vec![retired],
         domain: vizier_rules::VoteDomain::Objects,
+        optional_ballots: Vec::new(),
         ballots: Some(ballots),
     }))
 }
@@ -813,7 +814,6 @@ fn program_evaluation() -> ProgramEvaluation {
     requests.push_back(EvaluationRequest::CalledCoinSeries(
         crate::state::CalledCoinSeriesInstruction {
             player: PlayerId(1),
-            primary: AbilityDefId::from_index(30),
             wins: 2,
             last_win: Some(vizier_core::EventSeq(3)),
         },

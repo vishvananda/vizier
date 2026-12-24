@@ -54,17 +54,6 @@ fn expand_random_outcomes(
             )?;
             continue;
         }
-        if let ProgramEffect::SampleFixedCoinBatch {
-            ability: primary,
-            count,
-        } = effect
-        {
-            let batch = fixed_coin_batch::resolve(engine, ability, primary, count, rng)?;
-            rng = batch.rng;
-            mutations.extend(batch.events);
-            expanded.extend(batch.effects);
-            continue;
-        }
         let ProgramEffect::ResolveRandomBinaryOutcome {
             ability: primary,
             repeating_life_stakes: false,
@@ -119,9 +108,7 @@ fn expand_random_outcomes(
             matches!(
                 effect,
                 ProgramEffect::ResolveRandomBinaryOutcome { .. }
-                    | ProgramEffect::SampleFixedCoinBatch { .. }
                     | ProgramEffect::SampleUncalledCoinsPerObject { .. }
-                    | ProgramEffect::StartCalledCoinSeries { .. }
                     | ProgramEffect::PlaceRandomMissingCounter { .. }
             )
         }) {

@@ -214,7 +214,6 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(ActionKind::Clash));
         builder.provide_capability(Capability::CoreAction(ActionKind::ConductVote));
         builder.provide_capability(Capability::CoreAction(ActionKind::ObjectSelection));
-        builder.provide_capability(Capability::CoreAction(ActionKind::StartCalledCoinSeries));
         builder.provide_capability(Capability::CoreAction(
             ActionKind::SampleUncalledCoinsPerObject,
         ));

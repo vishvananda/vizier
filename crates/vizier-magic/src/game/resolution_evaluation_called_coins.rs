@@ -1,21 +1,21 @@
-//! Ask for the call before each draw and hand the first loss's exact count to the payoff.
+//! Ask for the call before each flip of a series that ends at the first loss
+//! (rules 705.1 and 608.2c). Each flip is committed with its call. The loss
+//! leaves the number of flips won in the capture that later instructions read.
+//!
+//! The series is the first instruction of its program, so the position of a
+//! pause is rebuilt from the program and the number of wins.
 
-use vizier_content_magic::{
-    AbilityDefId, AbilityDefinition, AbilityKind, AbilityLinkRole, AbilityZone, DefinitionCatalog,
-    TriggerEventKind, TriggerSubject,
-};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ActionKind, Operation, Program, ProgramKind, ProposalKind, ValueType};
+use vizier_rules::{ActionKind, DIE_RESULT_CAPTURE, Operation, Program, choice_prefix::read_only};
 
 use super::{Step, context::Context, resolution_prefix, run, stage_prepared};
 use crate::game::command::{BoundaryPlan, faulted};
-use crate::game::evaluator::{ProgramEffect, RuntimeValue};
+use crate::game::evaluator::ProgramEffect;
 use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use crate::game::{EngineFault, MagicEngine, MagicOutcome, random_outcome};
 use crate::state::{
     CalledCoinFlipEvent, CalledCoinSeriesInstruction, CauseRef, DecisionValue, EvaluationRequest,
-    MagicEventKind, ObjectReference, ObjectRole, ProgramEvaluation, RulesSource, StackAbilityState,
-    TargetRef,
+    EvaluationValue, MagicEventKind, ObjectReference, ProgramEvaluation, RulesSource,
 };
 
 const INVALID: EngineFault = EngineFault::InvalidInFlightCursor;
@@ -35,117 +35,45 @@ pub(super) fn pending(engine: &MagicEngine) -> bool {
     engine.in_flight.as_ref().and_then(current).is_some()
 }
 
+/// The place of the series among the top-level operations, if only reads
+/// come before it.
+fn series_position(program: &Program) -> Option<usize> {
+    let position = program
+        .operations
+        .iter()
+        .position(|operation| !read_only(operation))?;
+    matches!(
+        program.operations.get(position),
+        Some(Operation::ApplyAction {
+            kind: ActionKind::FlipUntilLoss,
+            ..
+        })
+    )
+    .then_some(position)
+}
+
 pub(super) fn instruction(
     engine: &MagicEngine,
-    object: ObjectId,
     evaluation: &ProgramEvaluation,
-    primary: AbilityDefId,
+    player: PlayerId,
 ) -> Result<CalledCoinSeriesInstruction, EngineFault> {
-    let ability = triggered(engine, object)?;
-    let program = engine
+    let position = engine
         .pack
         .catalog()
         .program(evaluation.program)
+        .and_then(series_position)
         .ok_or(INVALID)?;
-    if ability.definition != primary
-        || evaluation.program != ability.program
-        || evaluation.continuation.cursor.root_next != 1
-        || !evaluation.continuation.cursor.frames.is_empty()
-        || !producer_program(program)
+    let cursor = &evaluation.continuation.cursor;
+    if usize::try_from(cursor.root_next).ok() != position.checked_add(1)
+        || !cursor.frames.is_empty()
     {
         return Err(INVALID);
     }
-    verified_counter_payoff(engine.pack.catalog(), primary)
-        .ok_or(EngineFault::AbilityDefinition)?;
     Ok(CalledCoinSeriesInstruction {
-        player: ability.controller,
-        primary,
+        player,
         wins: 0,
         last_win: None,
     })
-}
-
-fn triggered(engine: &MagicEngine, object: ObjectId) -> Result<&StackAbilityState, EngineFault> {
-    let Some(ObjectRole::StackAbility(ability)) = engine
-        .state
-        .active_object(object)
-        .map(|object| &object.role)
-    else {
-        return Err(INVALID);
-    };
-    if !matches!(
-        ability.kind,
-        crate::state::StackAbilityKind::Triggered { .. }
-    ) {
-        return Err(INVALID);
-    }
-    Ok(ability)
-}
-
-fn producer_program(program: &Program) -> bool {
-    let [ability] = program.parameters.as_slice() else {
-        return false;
-    };
-    program.kind == ProgramKind::TriggerResolution
-        && ability.value_type == ValueType::Ability
-        && program.captures.is_empty()
-        && matches!(
-            program.operations.as_slice(),
-            [Operation::ApplyAction {
-                kind: ActionKind::StartCalledCoinSeries,
-                inputs,
-                continuation_slot: None,
-                item_bound: 1,
-            }, Operation::Return] if inputs.as_slice() == [*ability]
-        )
-}
-
-fn verified_counter_payoff(
-    catalog: &DefinitionCatalog,
-    primary: AbilityDefId,
-) -> Option<&AbilityDefinition> {
-    let linked = catalog.ability(catalog.linked_ability_pair(primary)?)?;
-    let program = catalog.program(linked.programs.resolution?)?;
-    let [wins, source] = program.parameters.as_slice() else {
-        return None;
-    };
-    (program.kind == ProgramKind::TriggerResolution
-        && program.captures.is_empty()
-        && (wins.value_type, source.value_type) == (ValueType::Int, ValueType::Target)
-        && matches!(
-            program.operations.as_slice(),
-            [Operation::ConstInt { out: kind, value }, Operation::ProposeEvent {
-                kind: ProposalKind::CounterChange,
-                inputs,
-            }, Operation::Return] if inputs.as_slice() == [*source, *kind, *wins]
-                && vizier_content_magic::CounterKind::from_runtime_tag(*value).is_some()
-        ))
-    .then_some(linked)
-}
-
-pub(in crate::game) fn source_counter_series(
-    ability: &AbilityDefinition,
-    catalog: &DefinitionCatalog,
-) -> bool {
-    ability
-        .link
-        .is_some_and(|link| link.role == AbilityLinkRole::LinkedReference)
-        && ability.kind == AbilityKind::Triggered
-        && ability.targets.is_empty()
-        && ability.trigger.as_ref().is_some_and(|trigger| {
-            trigger.event == TriggerEventKind::ZoneChange
-                && trigger.additional_events.is_empty()
-                && trigger.subject == TriggerSubject::Source
-                && trigger.from_zone.is_none()
-                && trigger.to_zone == Some(AbilityZone::Battlefield)
-                && trigger.captures.is_empty()
-        })
-        && ability
-            .programs
-            .resolution
-            .and_then(|id| catalog.program(id))
-            .is_some_and(producer_program)
-        && verified_counter_payoff(catalog, ability.id).is_some()
 }
 
 pub(super) fn validate(
@@ -160,8 +88,8 @@ pub(super) fn validate(
         return Err(INVALID);
     };
     let evaluation = cursor.evaluation.as_ref().ok_or(INVALID)?;
-    let expected = instruction(engine, object, evaluation, request.primary)?;
-    if request.player != expected.player
+    let expected = instruction(engine, evaluation, request.player)?;
+    if !engine.rules_query().is_resolving_object(object)
         || cursor.decision_player != expected.player
         || candidates != CALLS
         || evaluation.requests.len() != 1
@@ -226,7 +154,6 @@ fn plan_call(
     };
     let mut request = current(cursor).ok_or(INVALID)?;
     validate(engine, cursor, request)?;
-    let object = cursor.subject.object();
     let mut evaluation = cursor.evaluation.clone().ok_or(INVALID)?;
     let ordinal = request
         .wins
@@ -250,55 +177,17 @@ fn plan_call(
         BoundaryPlan::default()
     } else {
         evaluation.requests.pop_front();
-        let context = Context::load(engine.rules_query(), object)?;
-        let effects = payoff(engine, object, request)?;
-        context.plan_evaluation(engine, object, &evaluation, effects, false)?
+        let wins = i64::try_from(request.wins).map_err(|_| EngineFault::ProgramEvaluation)?;
+        let continuation = &mut evaluation.continuation.state;
+        continuation.invalid_captures.remove(&DIE_RESULT_CAPTURE);
+        continuation
+            .captures
+            .insert(DIE_RESULT_CAPTURE, EvaluationValue::Int(wins));
+        BoundaryPlan::default()
     };
     plan.before
         .insert(0, MagicEventKind::CalledCoinFlip(settled));
     Ok((evaluation, plan))
-}
-
-fn payoff(
-    engine: &MagicEngine,
-    object: ObjectId,
-    request: CalledCoinSeriesInstruction,
-) -> Result<Vec<ProgramEffect>, EngineFault> {
-    let ability = triggered(engine, object)?;
-    let linked = verified_counter_payoff(engine.pack.catalog(), request.primary)
-        .ok_or(EngineFault::AbilityDefinition)?;
-    let program_id = linked
-        .programs
-        .resolution
-        .ok_or(EngineFault::AbilityProgram)?;
-    let (program, report) = engine
-        .pack
-        .verified_program(program_id)
-        .ok_or(EngineFault::AbilityProgram)?;
-    let ObjectReference::Live(source) = ability.source else {
-        return Ok(Vec::new());
-    };
-    if request.wins == 0 || !engine.state.active_object(source).is_some_and(|object| {
-        matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
-    }) {
-        return Ok(Vec::new());
-    }
-    let mut linked_state = ability.clone();
-    linked_state.definition = linked.id;
-    linked_state.program = program_id;
-    let count = i64::try_from(request.wins).map_err(|_| EngineFault::ProgramEvaluation)?;
-    super::super::triggers::evaluate_stack_program(
-        engine.rules_query(),
-        &linked_state,
-        linked,
-        program,
-        report,
-        vec![
-            RuntimeValue::Int(count),
-            RuntimeValue::Target(TargetRef::Object(source)),
-        ],
-    )
-    .map_err(|_| EngineFault::ProgramEvaluation)
 }
 
 pub(in crate::game) fn verify_committed(
@@ -358,13 +247,20 @@ pub(in crate::game) fn rebuild(
     let context = Context::load(query, object)?;
     let mut evaluation = context.new_evaluation(query)?;
     let chunk = context.resume(query, object, &mut evaluation, u64::MAX)?;
-    let [ProgramEffect::StartCalledCoinSeries { ability }] = chunk.effects.as_slice() else {
+    let [
+        ProgramEffect::FlipCoins {
+            caller: Some(caller),
+            until_loss: true,
+            ..
+        },
+    ] = chunk.effects.as_slice()
+    else {
         return Err(INVALID);
     };
-    let mut request = instruction(engine, object, &evaluation, *ability)?;
-    if request.player != player {
+    if *caller != player {
         return Err(INVALID);
     }
+    let mut request = instruction(engine, &evaluation, player)?;
     request.wins = wins;
     evaluation
         .requests

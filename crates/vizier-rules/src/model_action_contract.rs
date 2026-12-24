@@ -171,13 +171,6 @@ pub(super) const fn simple_action_contract(kind: ActionKind) -> ActionContract {
             ActionVisibility::Public,
             ActionSuspension::Never,
         ),
-        ActionKind::SampleFixedCoinBatch => (
-            &[ValueType::Ability, ValueType::Int],
-            &[],
-            &[ProgramKind::TriggerResolution],
-            ActionVisibility::Public,
-            ActionSuspension::Never,
-        ),
         ActionKind::ResolveCoinFlipLifeStakes => (
             &[ValueType::Target],
             &[],

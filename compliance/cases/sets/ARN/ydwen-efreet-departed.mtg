@@ -26,4 +26,7 @@ actions {
   A attack [$attacker] at B hold;
   B block [$efreet -> $attacker];
   A cast "Bilbo's Deadly Slice" as $destroy targeting $efreet;
+  B choose for $efreet choice 0 = true;
+  A pass priority;
+  B pass priority;
 }

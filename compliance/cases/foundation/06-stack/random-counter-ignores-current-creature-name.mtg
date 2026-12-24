@@ -20,5 +20,10 @@ state {
 actions {
   A cast $relic hold;
   A activate $first ability printed 2 targeting $relic hold;
-  A activate $second ability printed 2 targeting $relic;
+  A activate $second ability printed 2 targeting $relic hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = true;
+  A pass priority;
+  B pass priority;
 }

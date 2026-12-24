@@ -72,46 +72,6 @@ pub(super) fn previous_controller_count(amount: &ir::Expr, result: u32, binding:
         && parts.iter().any(|part| matches!(part, ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::Bound(id))) if id.0 == binding))
 }
 
-/// Count a specific fixed uncalled batch in heads, converting a tails count.
-pub(super) fn fixed_coin_heads(
-    expr: &ir::Expr,
-    receipt: u32,
-    count: u16,
-    value: i64,
-) -> Option<i64> {
-    let ir::Expr::CountCoinOutcomes {
-        source: ir::CoinCountSource::Receipt(id),
-        outcome,
-    } = expr
-    else {
-        return None;
-    };
-    if id.0 != receipt || !(0..=i64::from(count)).contains(&value) {
-        return None;
-    }
-    match outcome {
-        ir::CoinOutcome::Heads => Some(value),
-        ir::CoinOutcome::Tails => Some(i64::from(count) - value),
-        ir::CoinOutcome::Won | ir::CoinOutcome::Lost => None,
-    }
-}
-
-/// Whether this expression reads the wins of the bound latest coin series.
-pub(super) fn called_series_wins(expr: &ir::Expr, result: u32) -> bool {
-    if let ir::Expr::CountCoinOutcomes {
-        source,
-        outcome: ir::CoinOutcome::Won,
-    } = expr
-    {
-        match source {
-            ir::CoinCountSource::Latest => true,
-            ir::CoinCountSource::Receipt(id) => id.0 == result,
-        }
-    } else {
-        false
-    }
-}
-
 pub(super) fn observed_creature_count(expr: &ir::Expr) -> Option<u32> {
     let ir::Expr::CountObjects(objects) = expr else {
         return None;

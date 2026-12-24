@@ -392,29 +392,6 @@ pub(super) fn check_coin_source(
     trigger: &trigger::NodeTrigger,
     body: &NodeBody,
 ) -> Lowered<()> {
-    if body
-        .program
-        .required_capabilities
-        .contains(&vizier_rules::Capability::CoreAction(
-            vizier_rules::ActionKind::StartCalledCoinSeries,
-        ))
-        && (trigger.spec.event != crate::TriggerEventKind::ZoneChange
-            || trigger.spec.subject != crate::TriggerSubject::Source
-            || trigger.spec.from_zone.is_some()
-            || trigger.spec.to_zone != Some(crate::AbilityZone::Battlefield)
-            || !trigger.spec.additional_events.is_empty()
-            || !trigger.alternatives.is_empty()
-            || trigger
-                .captures
-                .as_ref()
-                .is_some_and(|captures| !captures.is_empty()))
-    {
-        return Err(lowering.refuse(
-            TYPE,
-            ability,
-            NodeCapability::Engine("called coin series trigger"),
-        ));
-    }
     // Random source actions receive a source object parameter. Other event
     // object captures could otherwise occupy that parameter at resolution.
     let random_source_action = body.scheduled.as_ref().is_some_and(|part| {

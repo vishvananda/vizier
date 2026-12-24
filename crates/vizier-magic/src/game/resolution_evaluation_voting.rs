@@ -14,8 +14,8 @@ use vizier_rules::{VOTE_OBJECTS_CAPTURE, VOTE_OPTIONS_CAPTURE, VoteDomain};
 pub(super) mod captures;
 #[path = "resolution_evaluation_voting_history.rs"]
 mod history;
-pub(in crate::game) use history::rebind_ballots;
 pub(in crate::game) use history::refresh_after_departure;
+pub(in crate::game) use history::{Schedule, rebind_ballots};
 
 pub(super) fn evaluated_request(
     effects: &[crate::game::evaluator::ProgramEffect],
@@ -45,6 +45,7 @@ pub(super) fn evaluated_request(
         objects,
         historical_objects: Vec::new(),
         domain: domain.clone(),
+        optional_ballots: Vec::new(),
         ballots: None,
     })))
 }
@@ -69,7 +70,7 @@ fn alternatives(request: &VotingInstruction) -> Result<Vec<VoteChoice>, EngineFa
 pub(in crate::game) fn fresh(
     engine: &MagicEngine,
     request: &VotingInstruction,
-) -> Result<Voting<PlayerId, VoteChoice>, EngineFault> {
+) -> Result<history::Schedule, EngineFault> {
     rebind_ballots(engine, request, &[])
 }
 pub(super) fn validate_instruction(
@@ -84,10 +85,9 @@ pub(super) fn validate_instruction(
         .as_ref()
         .map_or_else(Vec::new, history::answers);
     let expected = rebind_ballots(engine, request, &answered)?;
-    if request
-        .ballots
-        .as_ref()
-        .is_some_and(|ballots| *ballots != expected)
+    if request.ballots.as_ref().is_some_and(|ballots| {
+        *ballots != expected.ballots || request.optional_ballots != expected.optional_ballots
+    }) || request.ballots.is_none() && !request.optional_ballots.is_empty()
     {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -96,11 +96,14 @@ pub(super) fn validate_instruction(
 pub(in crate::game) fn values(
     request: &VotingInstruction,
 ) -> Result<Vec<DecisionValue>, EngineFault> {
+    let optional = request.next_ballot_is_optional();
     alternatives(request)?
         .into_iter()
+        .filter(|choice| optional || *choice != VoteChoice::Abstain)
         .map(|choice| match choice {
             VoteChoice::Color(color) => Ok(DecisionValue::Color(color)),
             VoteChoice::Option(index) => Ok(DecisionValue::VoteOption(index)),
+            VoteChoice::Abstain => Ok(DecisionValue::Bool(false)),
             VoteChoice::Object(_) => Err(EngineFault::InvalidInFlightChoices),
         })
         .collect()
@@ -118,7 +121,7 @@ pub(in crate::game) fn group(
         ObjectGroupChoiceSpec {
             source: Some(object),
             kind: ObjectGroupChoiceKind::LibrarySelection,
-            minimum: 1,
+            minimum: u32::from(!request.next_ballot_is_optional()),
             maximum: 1,
             ordered: false,
             candidates: request
@@ -188,7 +191,7 @@ pub(super) fn step(
     let mut retained = request(evaluation)?.clone();
     validate_instruction(view, &retained)?;
     if retained.ballots.is_none() {
-        retained.ballots = Some(fresh(view, &retained)?);
+        fresh(view, &retained)?.install(&mut retained);
     }
     let ballots = retained
         .ballots
@@ -220,7 +223,13 @@ pub(super) fn step(
             .map_err(|_| EngineFault::InvalidInFlightChoices)?;
         let mut objects = Vec::new();
         let mut mask = 0_i64;
-        for choice in tally.leaders() {
+        // An empty ballot is no vote (rule 701.38).
+        let votes = tally
+            .counts()
+            .iter()
+            .filter(|(choice, _)| **choice != VoteChoice::Abstain);
+        let most = votes.clone().map(|(_, count)| *count).max();
+        for (choice, _) in votes.filter(|(_, count)| *count > 0 && Some(*count) == most) {
             match choice {
                 VoteChoice::Object(ObjectReference::Live(object)) => {
                     objects.push(ObjectReference::Live(*object));
@@ -234,6 +243,7 @@ pub(super) fn step(
                             .ok_or(EngineFault::InvalidInFlightChoices)?;
                 }
                 VoteChoice::Option(index) => mask |= 1 << index,
+                VoteChoice::Abstain => {}
             }
         }
         if retained.domain == VoteDomain::Objects {
@@ -292,6 +302,9 @@ fn cast(evaluation: &mut ProgramEvaluation, choice: VoteChoice) -> Result<(), En
     let Some(EvaluationRequest::Vote(request)) = evaluation.requests.front_mut() else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
+    if choice == VoteChoice::Abstain && !request.next_ballot_is_optional() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
     let ballots = request
         .ballots
         .as_mut()
@@ -307,16 +320,15 @@ pub(super) fn apply_objects(
     evaluation: &mut ProgramEvaluation,
     objects: &[ObjectId],
 ) -> Result<(), EngineFault> {
-    let [object] = objects else {
-        return Err(EngineFault::InvalidInFlightChoices);
+    let choice = match objects {
+        [] => VoteChoice::Abstain,
+        [object] => VoteChoice::Object(ObjectReference::Live(*object)),
+        [_, _, ..] => return Err(EngineFault::InvalidInFlightChoices),
     };
     if request(evaluation)?.domain != VoteDomain::Objects {
         return Err(EngineFault::InvalidInFlightChoices);
     }
-    cast(
-        evaluation,
-        VoteChoice::Object(ObjectReference::Live(*object)),
-    )
+    cast(evaluation, choice)
 }
 pub(super) fn resume_value(
     engine: &mut MagicEngine,
@@ -332,8 +344,9 @@ pub(super) fn resume_value(
         let choice = match selected {
             DecisionValue::Color(color) => VoteChoice::Color(color),
             DecisionValue::VoteOption(index) => VoteChoice::Option(index),
+            DecisionValue::Bool(false) => VoteChoice::Abstain,
             DecisionValue::CardName(_)
-            | DecisionValue::Bool(_)
+            | DecisionValue::Bool(true)
             | DecisionValue::BasicLandType(_)
             | DecisionValue::CreatureType(_)
             | DecisionValue::CounterKind(_)

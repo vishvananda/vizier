@@ -1680,11 +1680,19 @@ fn stage_public_action(
         super::evaluator::ProgramEffect::FlipCoins {
             count,
             caller,
+            calls,
             until_loss,
         },
     ] = effects
     {
-        let flips = (*count, *caller, *until_loss);
+        if let (Some(player), true) = (caller, *until_loss) {
+            let request = called_coins::instruction(view, evaluation, *player)?;
+            evaluation
+                .requests
+                .push_back(crate::state::EvaluationRequest::CalledCoinSeries(request));
+            return called_coins::step(view, object, cause, request).map(Some);
+        }
+        let flips = (*count, *caller, calls.as_slice());
         return coins::step(view, object, evaluation, cause, flips).map(Some);
     }
     if let [
@@ -1913,15 +1921,6 @@ fn evaluate_step(
             .requests
             .push_back(crate::state::EvaluationRequest::CounterPayment(payment));
         return request::step(view, object, context, evaluation, cause);
-    }
-    if let [super::evaluator::ProgramEffect::StartCalledCoinSeries { ability }] =
-        chunk.effects.as_slice()
-    {
-        let request = called_coins::instruction(view, object, evaluation, *ability)?;
-        evaluation
-            .requests
-            .push_back(crate::state::EvaluationRequest::CalledCoinSeries(request));
-        return called_coins::step(view, object, cause, request);
     }
     if let [
         super::evaluator::ProgramEffect::SampleUncalledCoinsPerObject {

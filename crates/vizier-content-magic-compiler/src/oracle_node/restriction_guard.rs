@@ -384,6 +384,7 @@ fn restriction_place(
         R::KeepsUnspentMana { .. } | R::UnspentManaBecomes { .. } => {
             Err("guarded unspent mana rule")
         }
+        R::AdditionalVote { .. } => Err("guarded voting rule"),
         R::Dredge { .. }
         | R::AuraSacrificeForIndestructible
         | R::EnchantedCreatureWouldDieReturnToHand

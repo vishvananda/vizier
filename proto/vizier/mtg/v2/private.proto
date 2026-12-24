@@ -1075,7 +1075,7 @@ message EvaluationRequest {
 
 message EvaluationCalledCoinSeries {
   vizier.core.v1.PlayerId player = 1;
-  uint32 primary = 2;
+  reserved 2;
   uint64 wins = 3;
   optional uint64 last_win = 4;
 }
@@ -1887,6 +1887,8 @@ message VoteChoice {
     vizier.mtg.v2.Color color = 2;
     uint32 option = 3;
     vizier.mtg.v2.LastKnownId historical_object = 4;
+    // A ballot that its voter may leave empty, left empty. Always true.
+    bool abstain = 5;
   }
 }
 message VoteBallot {
@@ -1900,4 +1902,6 @@ message EvaluationVote {
   VoteDomain domain = 3;
   VoteBallots ballots = 4;
   repeated vizier.mtg.v2.ObjectReference historical_objects = 5;
+  // The ballots that a voter may leave empty, by their place in the schedule.
+  repeated uint32 optional_ballots = 6;
 }

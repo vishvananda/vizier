@@ -66,6 +66,11 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
                     let direction = if *value { "Put" } else { "Remove" };
                     format!("{direction} one {} counter", counter_name(kind))
                 }
+                DecisionValue::Bool(false)
+                    if super::resolution_evaluation::voting::pending(engine) =>
+                {
+                    "No vote".to_owned()
+                }
                 DecisionValue::Bool(value) => {
                     super::resolution_evaluation::public_library_piles::label(engine, *value)
                         .unwrap_or_else(|| if *value { "Yes" } else { "No" }.to_owned())
