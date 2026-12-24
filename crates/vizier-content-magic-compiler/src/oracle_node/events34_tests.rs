@@ -298,3 +298,12 @@ fn excess_damage_of_the_turn_stays_refused() {
     let text = "At the beginning of your end step, if an opponent was dealt excess noncombat damage this turn, draw a card.";
     assert!(compile("Enchantment", text).is_err(), "{text}");
 }
+
+/// Rules 113.6k and 603.2: a card in a graveyard counts the acts of the turn.
+#[test]
+fn a_card_in_a_graveyard_sees_the_first_act_of_a_turn() {
+    admitted(
+        "Creature — Skeleton Knight",
+        "When you gain life for the first time each turn, return this card from your graveyard to your hand.",
+    );
+}

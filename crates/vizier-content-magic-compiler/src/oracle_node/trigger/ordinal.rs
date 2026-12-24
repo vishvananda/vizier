@@ -301,7 +301,8 @@ fn history_ordinal(
             )
         }));
     }
-    if !lowering.battlefield_only() {
+    // A card in a graveyard watches each counted act too (rule 113.6k).
+    if !lowering.battlefield_only() && !lowering.graveyard_only() {
         return Err(lowering.refuse(
             TYPE,
             counted,
