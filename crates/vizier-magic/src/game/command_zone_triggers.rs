@@ -100,7 +100,7 @@ pub(super) fn collect_boundary_zone_triggers(
             event,
         )?;
         collect_player_actions(transaction, context, event, &mut events)?;
-        apply_trigger_rules(transaction, context, observed)?;
+        apply_trigger_rules(transaction, context, event, observed)?;
         return Ok(events);
     }
     if super::super::class_level::observes_event(&event.kind) {
@@ -112,7 +112,7 @@ pub(super) fn collect_boundary_zone_triggers(
     }
     // The zone collectors apply the rules to their own triggers, member by
     // member.
-    apply_trigger_rules(transaction, context, observed)?;
+    apply_trigger_rules(transaction, context, event, observed)?;
     let mut events = if let Some((batch, drawing_player)) = zone_trigger_input(&event.kind) {
         crate::game::triggers::collect_zone_triggers(
             transaction.state(),
@@ -137,7 +137,7 @@ pub(super) fn collect_boundary_zone_triggers(
     };
     let collected = context.observed_triggers.len();
     collect_player_actions(transaction, context, event, &mut events)?;
-    apply_trigger_rules(transaction, context, collected)?;
+    apply_trigger_rules(transaction, context, event, collected)?;
     Ok(events)
 }
 
@@ -166,6 +166,7 @@ fn face_change(
 fn apply_trigger_rules(
     transaction: &EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
     from: usize,
 ) -> Result<(), EngineFault> {
     if !context.pack.has_trigger_rules() || context.observed_triggers.len() <= from {
@@ -176,7 +177,13 @@ fn apply_trigger_rules(
         .queries
         .for_flow(state, state.active_flow_address())
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
-    crate::game::trigger_rule::apply_uncaused(query, context.observed_triggers, from)
+    let cause = crate::game::trigger_rule::Cause::of_event(&event.kind);
+    crate::game::trigger_rule::apply_caused(
+        query,
+        context.observed_triggers,
+        from,
+        cause.as_slice(),
+    )
 }
 
 fn collect_player_actions(

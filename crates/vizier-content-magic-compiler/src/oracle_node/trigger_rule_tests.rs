@@ -51,8 +51,12 @@ fn an_entry_that_causes_a_trigger_adds_a_time() {
 }
 
 #[test]
-fn a_death_and_an_attack_are_causes() {
+fn a_death_an_attack_and_a_draw_are_causes() {
     for (text, event) in [
+        (
+            "If a player drawing a card causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
+            TriggerCauseEvent::Draws,
+        ),
         (
             "If a creature dying causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
             TriggerCauseEvent::Dies,
@@ -122,7 +126,6 @@ fn entering_and_dying_are_two_prohibitions() {
 #[test]
 fn causes_and_abilities_the_engine_cannot_read_refuse() {
     for text in [
-        "If a player drawing a card causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
         // The triggers of one declaration do not name their attacker.
         "If a legendary creature attacking causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
         "If a creature you control dealing combat damage to a player causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",

@@ -197,11 +197,100 @@ fn trigger_cause(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<Trig
         }
         return caused(lowering, "Attack", TriggerCauseEvent::Attacks, attackers);
     }
+    if let ir::EventSpec::Object {
+        event: ir::ObjectEvent::TurnsFaceUp,
+        objects,
+    } = event
+    {
+        // "Turning a face-down permanent face up": the rule reads the
+        // permanent after the turn, so the printed state before it is not
+        // a test.
+        let face_down = |filter: &ir::ObjectFilter| {
+            matches!(filter, ir::ObjectFilter::State(ir::ObjectState::FaceDown))
+        };
+        if face_down(objects) {
+            return Ok(TriggerCauseSpec {
+                event: TriggerCauseEvent::TurnsFaceUp,
+                object: None,
+            });
+        }
+        if let ir::ObjectFilter::AllOf(parts) = objects {
+            let rest = parts.iter().filter(|part| !face_down(part)).cloned();
+            let rest = ir::ObjectFilter::AllOf(rest.collect());
+            return caused(lowering, "Object", TriggerCauseEvent::TurnsFaceUp, &rest);
+        }
+        return caused(lowering, "Object", TriggerCauseEvent::TurnsFaceUp, objects);
+    }
+    if let ir::EventSpec::Player {
+        event: player_event,
+        players,
+        objects: None,
+    } = event
+    {
+        if matches!(
+            player_event,
+            ir::PlayerEvent::Draws | ir::PlayerEvent::DrawsCard
+        ) && matches!(players, ir::PlayerSet::All)
+        {
+            return Ok(TriggerCauseSpec {
+                event: TriggerCauseEvent::Draws,
+                object: None,
+            });
+        }
+        if matches!(player_event, ir::PlayerEvent::GainsLife) && you(players) {
+            return Ok(TriggerCauseSpec {
+                event: TriggerCauseEvent::ControllerGainsLife,
+                object: None,
+            });
+        }
+    }
+    if let Some(spells) = cast_or_copy(event) {
+        // "You casting or copying": the spell is one that you control.
+        let spells = ir::ObjectFilter::AllOf(vec![
+            spells.clone(),
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+        ]);
+        return caused(lowering, "Spell", TriggerCauseEvent::CastsOrCopies, &spells);
+    }
     Err(lowering.refuse(
         "EventSpec",
         event,
         NodeCapability::Engine("cause event that a trigger rule does not hold"),
     ))
+}
+
+fn you(players: &ir::PlayerSet) -> bool {
+    matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    )
+}
+
+/// The spells of "you cast or copy": both events of one description. A cast
+/// alone is not this cause, since a copy would count too.
+fn cast_or_copy(event: &ir::EventSpec) -> Option<&ir::ObjectFilter> {
+    let ir::EventSpec::AnyOf(events) = event else {
+        return None;
+    };
+    let [
+        ir::EventSpec::Spell {
+            event: ir::SpellEvent::Cast,
+            players: casters,
+            spells: cast,
+            ..
+        },
+        ir::EventSpec::Spell {
+            event: ir::SpellEvent::Copy,
+            players: copiers,
+            spells: copied,
+            ..
+        },
+    ] = events.as_slice()
+    else {
+        return None;
+    };
+    // The description has no equality, so its written form is compared.
+    (you(casters) && you(copiers) && format!("{cast:?}") == format!("{copied:?}")).then_some(cast)
 }
 
 fn caused(

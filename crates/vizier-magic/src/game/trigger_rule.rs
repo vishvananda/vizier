@@ -23,7 +23,7 @@ use super::query::{RulesQuery, bound_predicate_holds};
 use super::query_environment::RulesEnvironment;
 use super::triggers::ObservedTrigger;
 use crate::state::{
-    FlowAddress, MagicState, ObjectReference, ObjectRole, ZoneChangeBatch, ZoneKind,
+    FlowAddress, MagicEventKind, MagicState, ObjectReference, ObjectRole, ZoneChangeBatch, ZoneKind,
 };
 
 /// What one object did in the event that abilities observe.
@@ -35,6 +35,11 @@ pub(super) struct Cause {
     left: Option<ObjectReference>,
     died: bool,
     attacked: Option<ObjectReference>,
+    /// The spell that was cast or copied.
+    spell: Option<ObjectReference>,
+    turned_face_up: Option<ObjectReference>,
+    drew: bool,
+    gained_life: Option<PlayerId>,
 }
 
 impl Cause {
@@ -53,7 +58,7 @@ impl Cause {
             entered,
             died: left.is_some() && to == Some(AbilityZone::Graveyard),
             left,
-            attacked: None,
+            ..Self::default()
         }
     }
 
@@ -64,12 +69,79 @@ impl Cause {
         }
     }
 
+    pub(super) fn cast_or_copy(spell: ObjectReference) -> Self {
+        Self {
+            spell: Some(spell),
+            ..Self::default()
+        }
+    }
+
+    /// What an event other than a zone change did.
+    pub(super) fn of_event(kind: &MagicEventKind) -> Option<Self> {
+        if let MagicEventKind::FaceStateChanged {
+            object,
+            before,
+            after,
+        } = kind
+        {
+            return (before.face_down.is_some() && after.face_down.is_none()).then(|| Self {
+                turned_face_up: Some(ObjectReference::Live(*object)),
+                ..Self::default()
+            });
+        }
+        if let MagicEventKind::CardsDrawn { .. } = kind {
+            return Some(Self {
+                drew: true,
+                ..Self::default()
+            });
+        }
+        if let MagicEventKind::LifeChanged {
+            player,
+            before,
+            after,
+            ..
+        } = kind
+            && after > before
+        {
+            return Some(Self {
+                gained_life: Some(*player),
+                ..Self::default()
+            });
+        }
+        None
+    }
+
+    /// Whether this is an event that `event` names for a rule of `controller`:
+    /// the object that the rule's filter reads, or none for an event of a
+    /// player.
+    fn named(
+        &self,
+        event: TriggerCauseEvent,
+        controller: PlayerId,
+    ) -> Option<Option<&ObjectReference>> {
+        match event {
+            TriggerCauseEvent::Draws => self.drew.then_some(None),
+            TriggerCauseEvent::ControllerGainsLife => {
+                (self.gained_life == Some(controller)).then_some(None)
+            }
+            TriggerCauseEvent::CastsOrCopies => self.spell.as_ref().map(Some),
+            TriggerCauseEvent::TurnsFaceUp => self.turned_face_up.as_ref().map(Some),
+            TriggerCauseEvent::Enters
+            | TriggerCauseEvent::Dies
+            | TriggerCauseEvent::LeavesBattlefield
+            | TriggerCauseEvent::Attacks => self.object(event).map(Some),
+        }
+    }
+
     fn object(&self, event: TriggerCauseEvent) -> Option<&ObjectReference> {
         match event {
             TriggerCauseEvent::Enters => self.entered.as_ref(),
             TriggerCauseEvent::Dies => self.left.as_ref().filter(|_| self.died),
             TriggerCauseEvent::LeavesBattlefield => self.left.as_ref(),
             TriggerCauseEvent::Attacks => self.attacked.as_ref(),
+            TriggerCauseEvent::CastsOrCopies => self.spell.as_ref(),
+            TriggerCauseEvent::TurnsFaceUp => self.turned_face_up.as_ref(),
+            TriggerCauseEvent::Draws | TriggerCauseEvent::ControllerGainsLife => None,
         }
     }
 }
@@ -200,10 +272,20 @@ pub(super) fn apply_uncaused(
     triggers: &mut Vec<ObservedTrigger>,
     from: usize,
 ) -> Result<(), EngineFault> {
+    apply_caused(query, triggers, from, &[])
+}
+
+/// Apply the rules to the new triggers from `from`, which `causes` made.
+pub(super) fn apply_caused(
+    query: RulesQuery<'_>,
+    triggers: &mut Vec<ObservedTrigger>,
+    from: usize,
+    causes: &[Cause],
+) -> Result<(), EngineFault> {
     if !query.pack.has_trigger_rules() || triggers.len() <= from {
         return Ok(());
     }
-    Rules::current(query)?.apply(query, triggers, from, &[]);
+    Rules::current(query)?.apply(query, triggers, from, causes);
     Ok(())
 }
 
@@ -352,12 +434,11 @@ fn caused(
         return true;
     };
     cause
-        .and_then(|cause| cause.object(named.event))
+        .and_then(|cause| cause.named(named.event, rule.controller))
         .is_some_and(|object| {
-            named
-                .object
-                .as_ref()
-                .is_none_or(|filter| matches_filter(query, rule, filter, object))
+            named.object.as_ref().is_none_or(|filter| {
+                object.is_some_and(|object| matches_filter(query, rule, filter, object))
+            })
         })
 }
 

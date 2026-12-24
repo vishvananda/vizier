@@ -30,6 +30,14 @@ pub enum TriggerCauseEvent {
     LeavesBattlefield,
     /// Creatures are declared as attackers.
     Attacks,
+    /// A spell is cast or copied. The rule reads the spell.
+    CastsOrCopies,
+    /// A face-down permanent turns face up.
+    TurnsFaceUp,
+    /// A player draws a card. No object.
+    Draws,
+    /// The controller of the rule gains life. No object.
+    ControllerGainsLife,
 }
 
 /// A predicate on one object. Its inputs name the source of the rule, the

@@ -23,6 +23,10 @@ pub(super) fn hash(hash: &mut CanonicalHasher, rule: &TriggerRuleDefinition) {
                 TriggerCauseEvent::Dies => 2,
                 TriggerCauseEvent::LeavesBattlefield => 3,
                 TriggerCauseEvent::Attacks => 4,
+                TriggerCauseEvent::CastsOrCopies => 5,
+                TriggerCauseEvent::TurnsFaceUp => 6,
+                TriggerCauseEvent::Draws => 7,
+                TriggerCauseEvent::ControllerGainsLife => 8,
             });
             hash_filter(hash, cause.object.as_ref());
         }

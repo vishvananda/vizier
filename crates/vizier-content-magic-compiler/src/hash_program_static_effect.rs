@@ -51,6 +51,10 @@ fn hash_trigger_rule(hash: &mut CanonicalHasher, rule: &crate::TriggerRuleSpec) 
                 TriggerCauseEvent::Dies => 2,
                 TriggerCauseEvent::LeavesBattlefield => 3,
                 TriggerCauseEvent::Attacks => 4,
+                TriggerCauseEvent::CastsOrCopies => 5,
+                TriggerCauseEvent::TurnsFaceUp => 6,
+                TriggerCauseEvent::Draws => 7,
+                TriggerCauseEvent::ControllerGainsLife => 8,
             });
             filter(hash, cause.object.as_ref());
         }

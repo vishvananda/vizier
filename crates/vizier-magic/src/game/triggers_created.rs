@@ -33,7 +33,14 @@ pub(in crate::game) fn collect_created_triggers(
                 .map_err(|_| EngineFault::ZoneTriggerRegion)?;
             let copied = output.len();
             spell_copy::collect(query, created, caused_by, output)?;
-            crate::game::trigger_rule::apply_uncaused(query, output, copied)?;
+            crate::game::trigger_rule::apply_caused(
+                query,
+                output,
+                copied,
+                &[crate::game::trigger_rule::Cause::cast_or_copy(
+                    crate::state::ObjectReference::Live(created),
+                )],
+            )?;
             super::super::token_creation_reflexive::collect(query, created, caused_by, output)?;
             if let Some(observed) = observation::created_observation(query, created)? {
                 let empty = ZoneChangeBatch {

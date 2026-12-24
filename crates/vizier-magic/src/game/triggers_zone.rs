@@ -116,6 +116,9 @@ fn graveyard_casts_possible(query: RulesQuery<'_>, batch: &ZoneChangeBatch) -> b
 
 /// What a zone change did, as a rule about triggers reads it.
 fn rule_cause(change: &observation::ObservedZoneChange) -> Cause {
+    if observation::is_spell_cast(change) {
+        return Cause::cast_or_copy(change.reference.clone());
+    }
     Cause::zone_change(
         change.from,
         change.to,

@@ -22,6 +22,10 @@ pub(super) fn encode(
             TriggerCauseEvent::Dies => 2,
             TriggerCauseEvent::LeavesBattlefield => 3,
             TriggerCauseEvent::Attacks => 4,
+            TriggerCauseEvent::CastsOrCopies => 5,
+            TriggerCauseEvent::TurnsFaceUp => 6,
+            TriggerCauseEvent::Draws => 7,
+            TriggerCauseEvent::ControllerGainsLife => 8,
         });
         encoder.option(cause.object.as_ref(), encode_filter)
     })
@@ -40,6 +44,10 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerRuleDefinition,
             2 => TriggerCauseEvent::Dies,
             3 => TriggerCauseEvent::LeavesBattlefield,
             4 => TriggerCauseEvent::Attacks,
+            5 => TriggerCauseEvent::CastsOrCopies,
+            6 => TriggerCauseEvent::TurnsFaceUp,
+            7 => TriggerCauseEvent::Draws,
+            8 => TriggerCauseEvent::ControllerGainsLife,
             tag => return Err(unknown("trigger cause event", tag)),
         };
         Ok(TriggerCause {
