@@ -88,6 +88,12 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
      | `leaves` ("Whenever ... **leaves the battlefield**") | an object that goes to exile or to a hand (Swords to Plowshares, Unsummon), not only one that dies |
      | `alone` ("attacks **alone**") | two creatures attack (or block), and nothing happens |
      | `count-owner` ("X is the number of Dragons **you control**", "for each Elf **you control**") | the opponent has such an object too when the number is counted, and it does not count. The **kind** also: you control an object of another kind (a Bear beside the Dragons, a Forest beside the Loci), and it does not count |
+     | not in `./scn show`: "the number of green **permanents** you control", "for each **card** in" | one counted object that is no creature, for example an enchantment of the color |
+     | not in `./scn show`: "**in addition to** paying their other costs", "as an additional cost" | the spell has a mana cost above {0}, and both costs are paid: `A.mana[0].amount = absent;` and the life |
+     | not in `./scn show`: "creatures **attacking you**" | your own creature attacks the opponent and stays without the effect, in a script that also shows the effect |
+     | not in `./scn show`: "your **devotion to black**" | you control a permanent of another color too, at the number where one more symbol would change the result |
+     | not in `./scn show`: encore, "attacks that opponent this turn if able" | an attack without the token (`A attack [] at B hold;`) is refused, with a legal partner in which the token attacks |
+     | not in `./scn show`: "each opponent **sacrifices a creature**", "you may sacrifice a creature" on resolution | the player also controls a permanent of another kind whose variable name comes first, and the answer is a number (`choice 0 = [1];`) |
      | `your-next` ("at the beginning of **your** next upkeep") | the upkeep of the other player passes first and nothing happens there: stop in that turn after its upkeep, or change something (a land leaves) so that the later result differs |
      | `effect-if` ("You may pay {W}. **If you do**, create a token") | the player declines, and the end shows it: there is no token, the card is still in the graveyard. A token that appears after the last fact proves nothing |
      | the same after a cost ("{1}{R}: **If this creature is a Scout**, it becomes ...") | the ability is activated when the condition is false, for **each** of the abilities that has one; nothing changes |
@@ -125,6 +131,21 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
      word (`[white]`). A reflexive trigger or several cards into a graveyard can need their own `choose` line.
    - Each `run` takes seconds. A command that takes longer than a minute hangs: most often a `cat > FILE` without `<<'EOF'`, which waits for input forever.
      Do not wait for it with `sleep`; stop it and write the file again.
+   **What readers send back most often** (wave 13: nearly each card that came back had one of these gaps). Look at this list before you write the proof line:
+
+   1. The **kind** of a card or permanent that a search, a choice or a sacrifice on resolution may take ("basic land", "creature card", "nonland", "with the same name"): put an object that does
+      not fit into the game, give it the variable name that is first in the alphabet (`$a0`), and answer with a number (`choice 0 = 1;`, or `[1]` for a list). Without the word the number takes `$a0`.
+   2. The same for a **cost** ("sacrifice another creature"): one refused case with an object of another kind, one with `$card` itself.
+   3. A **count** of permanents, cards or devotion needs a counted object that is no creature; "instant or sorcery" needs one of each. A count of one kind needs objects outside each word
+      of the text, in a case that is one too few without them.
+   4. "**All** cards with", "each creature with": two objects that fit.
+   5. An **amount** that is equal to a mana value, a power, a toughness, the life gained or the number of something: two cases with different amounts, and the three numbers of the object differ.
+      If the amount is the same in all cases, a fixed number passes. "Mana spent" needs a spell whose mana spent is not its mana value (flashback of *Geistflame*, {3}{R} for mana value 1).
+      "The greatest" needs a second object above 0, else a total gives the same number.
+   6. "**If you do**": the player declines, and a fact shows that the second part did not come.
+   7. A **condition** is false one time, and nothing else stops the effect in this case.
+   8. "Once each turn" with a kind ("one artifact spell from your graveyard"): the card of the wrong kind is tried **first**. After the first use each card is refused.
+
 4. Find other cards with `./scn helper WORD...` (name, type, text word, `2/2`, `{R}`). Only the wave's cards and these helpers exist.
    Find syntax with `./scn like WORD...`: it prints verified scripts, for example `like flashback`, `like split mode`,
    `like adventure`, `like divisions`. They are old: they use names and `compliance = 3`. You use Oracle IDs and 5.
@@ -281,8 +302,6 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Several searched cards "on top" ("then shuffle and put those cards on top in any order"): two lines, first `= [$a, $b, $c];` for the search, then
   `= ordered [$a, $b, $c];` for the order; the first one named is the top card. Several cards that go to the **graveyard** by one choice ("search for any number ... and put them into
   your graveyard") take one line with `ordered [$x, $y]`; a plain list is refused ("object-group ordering does not match the request").
-- "Search your library and/or graveyard for a card named X" (*Angrath's Fury*): two yes or no lines before the card. The first one is the search itself, the second one the library: `true`, `false`, then the card
-  searches only the graveyard, and there is no shuffle.
 - "Look at the top four cards, then put them **back** in any order" (Sage of Epityr): card by card, one line for each except the last; the first one named is the top card.
   `= ordered [...]` is refused there.
 - "Reveal the top seven cards, then put **those cards** on the bottom in any order" (no card goes elsewhere): one line `= ordered [$a, $b, ...];` with **all** cards; the first one named
@@ -370,7 +389,9 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   keywords (Squirrelanoids with deathtouch, a token with flying or changeling) the granted ability, or the token's own activated one, is `printed 1`. `./scn trace` does not show the number. Some have it as `printed 1` all the same (Emrakul's Messenger with Path of Annihilation,
   Turtleshell Changeling with Spectral Sliver): if a number is refused as `unknown_ability`, take the other one.
   A paragraph that only gives the ability ("As long as ..., this creature has "{T}: ..."") may take the number itself: Mul Daya Channelers uses `printed 3`. Run a **legal**
-  case with the number first, because an illegal case with a wrong number is refused too.
+  case with the number first, because an illegal case with a wrong number is refused too. Ghired, Mirror of the Wilds and Trazyn the Infinite use `printed 1` too.
+- Unleash: the answer is a number, `choice 0 = 1;` with the counter and `choice 0 = 0;` without it.
+- Exploit: show one time that the player declines (`choice 0 = [];`), and nothing happens.
 - "During your turn ..." and other effects that go on and off: show both in **one** case (attack with the bonus, then the turn of B). A case that shows only "off" passes
   without the text (`C1-blank`).
 - A case whose point is that a player cannot pay (a cost reduction that does not apply; the card itself as the payment for "sacrifice **another** creature"): write `cannot pay` in its proof line, else `C5-payment` rejects it.
@@ -706,6 +727,8 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Discarding down to the maximum hand size in the cleanup step: `B choose for $card choice 0 = [$b1, $b2];` after the two passes of the end step.
 - An optional cost with a card, on resolution: "you may exile a card" is one line, `A choose for $card choice 0 = [$land];`, without a yes before it, also with "If you do" and for a cost that moves an exiled card of an opponent. `A cancel decision;` declines when `[]` is refused. "You may reveal a card" is two lines: `= true;`, then the card.
 - A ward payment: `B payment auto;` often gives `C3-action`, because the engine pays without the line too. Pay with named lands (`B payment activate $p2; ... B payment commit;`) and state which are tapped.
+- A tax on attackers (Propaganda, Windborn Muse): the engine pays it by itself from untapped lands when the attack is declared. Write the attack without `hold` and without payment lines, and state which lands are tapped. With one land too few the attack is illegal.
+- "Remove **all** counters from this" as a cost (Torture Chamber): `choosing { variable x = N; }` with the number of the counters. A smaller number is refused, which proves "all".
 - An ability that **gives** shroud or hexproof needs a legal case too: use it in response to a Shock (`hold`), and the damage is 0. The refused Shock alone leaves `C2-point`.
 - "Play with the top card of your library revealed", "with their hands revealed": no fact shows a revealed card. When the card has nothing else, park it as `harness` at once.
 - A card that only forbids something (shroud, hexproof, "can't cast"): a long legal case of "this still works" fails `C1-blank`. Put these facts into the legal partners of the illegal cases from the start.
@@ -806,6 +829,21 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   `$x.counter["+1/+1"]`, `$x.controller`, `$x.name`, `$x.subtypes`, `A.cards_drawn`, `stack.objects = []`.
   For the turn: `turn.number = 4;`, `turn.active_player = B;`, `turn.phase = postcombat_main;` (there is no `turn.active` in a `.check`).
   An absent counter is `absent`, not 0. After a transform, check `.name`.
+
+- A filter land ("{G/W}, {T}: Add {G}{G}, {G}{W}, or {W}{W}"): `A activate $x ability printed 2 choosing { mode_group 1 = [mode N]; };`. Two mana of one kind can be two entries of 1 in the pool.
+- Join forces: cast with `hold`, both players pass, then each player pays: `A payment activate $l1; A payment commit;`, the same for B (or only `commit`), then one search line for each player.
+- "Cast any number of spells from among them": one line for each spell, and `choice 0 = [];` at the end (*Kotis*).
+- "Unless you pay {R}{R} or 2 life" and other costs with an "or": `choice 0 = 1`, `2`, and the number after the last one declines.
+- One single card to the bottom of a library still needs `ordered [$x]`.
+- "Put two cards from your hand on top of your library in any order" (*Hidetsugu and Kairi*): one line with the list, then one with `ordered [...]`.
+- "You may pay {X}. X can't be greater than ..." (*Mortarion*, *Shanna, Purifying Blade*): no number is asked. The payment lines come at once, and the mana that is paid is X. In the refused case one more land pays, the refused action is
+  `A payment commit;`, and the proof line says that the player cannot pay this X. `A payment cancel;` declines.
+- A Saga chapter with a target asks for it as soon as the lore counter is there: one pair of passes less than for a chapter without a target.
+- Hideaway of a land: both players pass, then the `choose` line for the card. A case with fewer cards in the library than the number does not show the number.
+- No fact shows who is the monarch. The card that the monarch draws in the end step does. *Entourage of Trest* makes a monarch; `A cast` resolves its trigger too.
+- An attacker without trample takes no `assign combat_damage` line when it has one blocker.
+- *Firdoch Core* is a card of every creature type that is no creature card. "No mana was spent": *Mogg Alarm* with `choosing { mode_group 1 = [mode 2]; sacrifice = $m1; sacrifice = $m2; }`.
+- A conjured card is `$created_conjured_1`: state its `.name`. While a conjured card exists, pay by hand with named lands (automatic payment fails with the player view, known fault).
 
 **Usual errors:** a sorcery outside a main phase, a missing `choosing` value, the wrong mana, a creature that came this turn, an
 illegal target, a missing pass, a wrong form of `choose`.
@@ -1023,7 +1061,7 @@ line, each parked case with one sentence, each skip, each changed fact, and what
 - Several equal triggers of tokens that attack together: first `ordered [1, 2]`, then their targets.
 - "You may choose new targets for the copy" takes only the target as the answer, no `true` before it.
 - A land of the **opponent** that enters in your own turn ("a land you control enters"): kill their *Viridian Emissary* with *Spark Spray*; B answers `choice 0 = true;`, then the basic land.
-- Day and night: *Firmament Sage* makes it day.
+- Day and night: *Firmament Sage* makes it day. A turn without a spell of its player makes it night in the next turn, and two spells of the active player in one turn at night make it day again (731.2). "Whenever day becomes night **or** night becomes day": show both. "If it's neither day nor night": a second copy enters at night, and it stays night.
 - After `attack [...] at B hold;` and the passes a `B block [];` is needed also when B has no creature.
 - A new case never gets the name of a case that you moved away.
 - "You may put a card ... onto the battlefield": answer `choice 0 = true;` first, then `choice 0 = $land;`. If `true` is refused, the card alone is the answer (Explorer's Scope: `= $top;`).

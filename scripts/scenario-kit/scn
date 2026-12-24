@@ -335,7 +335,7 @@ def waits_for(acts, n, code, payload):
     if not code or n >= len(acts):
         return None
     text = E.diagnostic(payload)
-    if "payment" in E.words(acts[n])[:2] and (WAITING.search(text) or re.search(r"^cannot_pay$|^illegal_payment_decision$|ChoosePayment", text)):
+    if "payment" in E.words(acts[n])[:2] and (WAITING.search(text) or re.search(r"^cannot_pay$|^illegal_payment_decision$|ChoosePayment|auto payment does not keep named sources", text)):
         return "payment"
     return "choice" if WAITING.search(text) else None
 

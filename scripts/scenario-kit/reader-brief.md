@@ -216,7 +216,8 @@ output of the tool.
 - A creature without `controlled_since` can attack. `payment commit` spends the mana that is named before it.
 - A color as a choice is a number: 1 white, 2 blue, 3 black, 4 red, 5 green. The permanents that are tapped as a cost stand after `sacrifice =`.
 - An answer that names more cards or objects than a search or a choice on resolution allows ("up to X", "for each land destroyed this way") is an error of the script and not `illegal;`. No case can show this
-  upper limit: name it in the sentence of an `ok` verdict. The kind of the card that a search may find ("basic", "creature") can be shown.
+  upper limit: name it in the sentence of an `ok` verdict. The kind of the card that a search or a choice may take ("basic land", "creature card", "with the same name") can be shown: if no case would fail without this word, the verdict is `problem`.
+  The same holds for a count of "permanents" or "cards" in which every counted object is a creature, and for an additional cost that is only shown with a mana cost of {0}.
 - "Partner with NAME" is a real ability (702.124j) and needs a fact. Plain "Partner" is a deck rule.
 - A trigger that an `attack` with `hold`, a `block` that is not the last line, or a step causes waits on the stack. Its `choose` line only sets the target or the
   answer; the two passes after it resolve it. After an `attack` without `hold` a trigger that needs no choice resolves by itself, and the script
