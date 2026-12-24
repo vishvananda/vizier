@@ -1111,6 +1111,15 @@ fn disjoint_from_sacrifice(sacrifice: &TriggerSpec, other: &TriggerSpec) -> bool
                 ))
 }
 
+/// The side of damage that the body names, where each event says the same.
+fn shared_damage_side(events: &[NodeTrigger]) -> Option<ir::DamageSubject> {
+    let side = events.first()?.damage_subject?;
+    events
+        .iter()
+        .all(|event| event.damage_subject == Some(side))
+        .then_some(side)
+}
+
 fn alternatives(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
@@ -1175,6 +1184,7 @@ fn alternatives(
             NodeCapability::Engine("the activating player beside other events"),
         ));
     }
+    let damage_subject = shared_damage_side(&lowered);
     let mut reads_source = true;
     let mut specs: Vec<TriggerSpec> = Vec::new();
     for next in lowered {
@@ -1371,7 +1381,7 @@ fn alternatives(
         captures: None,
         optional_resolution: false,
         reads_source,
-        damage_subject: None,
+        damage_subject,
     })
 }
 

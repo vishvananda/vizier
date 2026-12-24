@@ -428,6 +428,12 @@ impl ObservedPermanent {
             && spec.additional_events.is_empty()
             && (spec.subject == TriggerSubject::DamageRecipientAttachedObject
                 || matches!(spec.subject, TriggerSubject::MatchingDamage(_)));
+        // Watches of damage to players and to permanents each keep the dealer.
+        if announcement.targets.is_empty()
+            && let Some(dealer) = Self::alternative_dealer(trigger)
+        {
+            return Some(dealer);
+        }
         // Several events whose observers each keep the permanent they saw
         // share the one parameter of the body.
         if !trigger.alternatives.is_empty() {
@@ -562,6 +568,35 @@ impl ObservedPermanent {
             return Some(Self::Departure);
         }
         None
+    }
+
+    /// The dealer that each alternative watch of damage keeps, where the text
+    /// names the dealer (rules 120.2 and 603.2c).
+    fn alternative_dealer(trigger: &NodeTrigger) -> Option<Self> {
+        if trigger.alternatives.is_empty()
+            || trigger.captures.is_some()
+            || trigger.damage_subject != Some(ir::DamageSubject::Source)
+        {
+            return None;
+        }
+        let dealer = |spec: &crate::TriggerSpec| {
+            let crate::TriggerSubject::MatchingDamage(watch) = spec.subject else {
+                return None;
+            };
+            (spec.event == crate::TriggerEventKind::Damage
+                && spec.additional_events.is_empty()
+                && watch.stores_dealer())
+            .then_some(match watch.dealer {
+                DamageDealer::Permanent | DamageDealer::AttachedHost => Self::DealingPermanent,
+                DamageDealer::Object | DamageDealer::Spell => Self::DealingSource,
+            })
+        };
+        let first = dealer(&trigger.spec)?;
+        trigger
+            .alternatives
+            .iter()
+            .all(|other| dealer(other) == Some(first))
+            .then_some(first)
     }
 
     /// The side that the text names, when each observation of the watch has
