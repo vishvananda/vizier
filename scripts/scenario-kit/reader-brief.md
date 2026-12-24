@@ -199,6 +199,11 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - `scn check` ran each case again with one mana less of each declared kind, and it refuses a case that still passes. So a mana cost that is paid with declared mana
   is proved, also if no fact shows the mana.
 - Declared mana goes away at the end of the step (rule 500.5). If a script pays with declared mana in a later step, the action is refused.
+- Clash: `[$top]` puts the revealed card on the bottom, `[]` leaves it on top. Exploit: `[]` sacrifices nothing. Fabricate and endure: `true` puts the counters, `false` makes the token.
+- "You may choose not to untap": `tap` keeps it tapped, `untap` untaps it. "Choose a number", "put up to X counters": the number is the count itself.
+- *Camouflage*: one line for each creature of a pile, `[]` closes the pile. Blight as a cost and station name the creature after `sacrifice =`, and it is not sacrificed.
+- A refusal can have another reason than the limit that it shall show: a target with protection from a color of the spell, with hexproof or with shroud. Then the verdict is `problem`.
+
 ## When you finish a task
 
 Your message to the lead: how many cards agree at the first answer, each disagreement and each `problem` in one sentence with the rule, and what was not clear in the

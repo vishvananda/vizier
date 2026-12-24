@@ -818,6 +818,34 @@ then becomes legal and the cases together prove each `must` point. A card that *
 Trest, Hellspur Posse Boss) is different: without its text the refused case stays illegal. There the partner must use the permission once itself, else
 `C1-blank` refuses it.
 
+**Forms of older cards and of rare keywords** (all of them stand in accepted cases)
+
+- Clash: `choice 0 = [$top];` puts the revealed card on the bottom, `choice 0 = [];` leaves it on top. One line for each player.
+- Exploit: `choice 0 = $x;`, or `[]` to sacrifice nothing. Fabricate and endure: `true` puts the counters, `false` makes the token. Station: `choosing { sacrifice = $crew; }`. Blight as a cost: `choosing { sacrifice = $creature; }`.
+- Freerunning: `mode_group 1 = [mode 2]` pays the freerunning cost. The refused partner is an attack by a creature that is no Assassin.
+- "You may choose not to untap": `choice 0 = tap;` keeps it tapped, `choice 0 = untap;` untaps it.
+- "Choose a number between 0 and 7", "put up to X counters", "create up to N tokens": `choice 0 = N;` is the number itself. `cancel decision;` declines a "you may choose". (Only "remove up to N counters" may have a list that starts with zero.)
+- "Sacrifices two lands or takes 5 damage" (*Worms of the Earth*): `[]` takes the damage, `cancel decision;` does neither.
+- *Camouflage*: one `choose` line for each creature of a pile, `[]` closes the pile, one pile for each attacker.
+- Several prevention effects at once: one `choose for $source choice 0 = 1;` for each source.
+- Reconfigure: attach and unattach have two ability numbers. The pump of a prototype card can be `ability printed 2`.
+- Two blockers and no trample: `assign combat_damage` names both blockers, also the one that gets 0. A trampler whose power is exactly the lethal damage has no `assign` line.
+- "When you control no Islands, sacrifice this creature" (a state trigger): add a case in which the condition holds from the start, and give the passes one by one. Otherwise `C2-point` reports the sacrifice.
+- An end-step exile (dash, unearth) after `block []` needs five pairs of passes. First strike, and the draw trigger of the monarch (725), need one more pair each.
+- A creature with echo: cast it with lands, because spare declared mana pays the echo too (`C6-spare`).
+- A deck with a card that is played for ante needs a card in the zone `ante` in every case.
+- A state with a companion: all cards of the starting deck that are no lands must meet the companion's condition.
+
+**Proofs that look right and prove nothing** (such scripts passed every check of the tool)
+
+- "Nonwhite", "nonblack": the refused target must not have protection from a color of the spell, hexproof or shroud. White Knight and Black Knight are refused for their protection. Take a white or black creature without such a text.
+- Shroud: refuse a spell of the creature's **own** controller too. If only the opponent is refused, hexproof would pass.
+- Flying with a sweeper that spares flyers (Tremor): the damage must kill a creature without flying, or a fact must read it on both creatures.
+- "Another", "other", "each other": the source itself must fit the rest of the text, or its own result shows nothing.
+- "When you control no Islands": in the case of the sacrifice the player keeps a land of another type. Without one, "when you control no lands" would pass too.
+- "If no creatures are on the battlefield": one case in which only the opponent has a creature.
+- Mountaincycling and the like search for a kind of card: the library holds another land too, with the first name in the alphabet (`$a0`), and the answer is a number (`choice 0 = 1;`).
+
 ## Example 1: a permanent with a trigger and an activated ability
 
 *Tibalt's Rager*, {1}{R}, 1/2. "When this creature dies, it deals 1 damage to any target. / {1}{R}: This creature gets +2/+0

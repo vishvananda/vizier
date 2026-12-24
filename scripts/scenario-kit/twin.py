@@ -579,7 +579,7 @@ def amounts(para):
     head = re.match(r"[^\"]*?: ", plain) if re.match(r"[^.\"]*(?:\{[^}]+\}|Sacrifice|Discard|Pay|Tap|Remove)[^.\"]*: ", plain) else None
     start = head.end() if head else 0
     for name, pattern in (
-        ("damage", r"deals (\d+) damage"), ("life", r"(?:gains?|loses?) (\d+) life"),
+        ("damage", r"deals (\d+) damage"), ("prevent", r"[Pp]revent the next (\d+) "), ("life", r"(?:gains?|loses?) (\d+) life"),
         ("stat", r"[+-](\d+)/[+-]\d+(?! counter)"), ("toughness", r"[+-]\d+/[+-]([1-9]\d*)(?! counter)"), ("draw", r"[Dd]raws? (a card|two cards|three cards)"),
         ("count", r"\b(two|three|four|five|six) (?!or more|or less|or fewer|target)\w"),
         ("counter", r"\b(a|two|three) [+-]\d/[+-]\d counters?\b"),

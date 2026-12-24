@@ -777,6 +777,8 @@ actions {
         expect("copy", "the copy has no hybrid cost, so its explanation goes", twin.rename("({U/R} can be paid with either {U} or {R}.)\nDraw a card.", {"name": "X", "type_line": "Instant"}), "Draw a card.", absent=("can be paid",))
         expect("copy", "a hybrid cost becomes each plain cost", " ".join(twin.plain_costs({"mana_cost": "{X}{G/U}{G/U}"})), "{G}{G}{X} {G}{U}{X} {U}{U}{X}")
         expect("targets", "one more target than the printed number", " / ".join(left for key, left in twin.amounts("Tap up to two target creatures.") if key == "targets"), "Tap up to three target creatures.")
+        expect("prevent", "a shield that prevents one more damage", " / ".join(left for key, left in twin.amounts("{R}: Prevent the next 1 damage that would be dealt to this creature this turn.") if key == "prevent"),
+               "Prevent the next 2 damage")
 
         # the folder for temporary files comes from host.json, unless TMPDIR is set
         settings, keep = temp / "host.json", os.environ.pop("TMPDIR", None)

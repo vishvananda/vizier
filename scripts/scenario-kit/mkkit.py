@@ -112,7 +112,8 @@ def main():
     by_name = {r["name"]: o for o, r in verified.items()}
     use, taken, scripts = collections.Counter(), [], collections.defaultdict(list)
     for r in map(json.loads, open(sys.argv[5]) if len(sys.argv) > 5 else case_texts(tree)):
-        taken.append(r["id"] + " " + hashlib.sha256(r["mtg"].encode()).hexdigest())
+        for name in sorted({r["id"], r.get("file", r["id"])}):    # an old case can have a file name that differs from its id
+            taken.append(name + " " + hashlib.sha256(r["mtg"].encode()).hexdigest())
         subject = by_name.get((re.search(r'(?m)^\s*card (?:"([^"]+)"|oracle "([^"]+)")', r["mtg"]) or [None, None])[1])
         slugs_in = r["id"].split(".", 2)[-1].replace("_", "-")
         for n in re.findall(r'"([^"\n]+)"', r["mtg"]):
@@ -324,7 +325,8 @@ def find_similar(wanted, sources, verified, scripts):
 def case_texts(tree):
     for path in sorted((tree / "compliance/cases/sets").rglob("*.mtg")):
         text = path.read_text()
-        yield json.dumps({"id": re.search(r'\bid\s*=\s*"([^"]+)"', text)[1], "mtg": text, "check": path.with_suffix(".check").read_text()})
+        yield json.dumps({"id": re.search(r'\bid\s*=\s*"([^"]+)"', text)[1], "file": f"set.{path.parent.name}.{path.stem}", "mtg": text,
+                          "check": path.with_suffix(".check").read_text()})
 
 
 if __name__ == "__main__":

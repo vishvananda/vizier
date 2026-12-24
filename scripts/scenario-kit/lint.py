@@ -35,7 +35,7 @@ def lint_case(kit, card, case, path):
     if case.case_id != f"set.{code}.{path.stem}" or path.parent.name != code or not (path.stem == slug or path.stem.startswith(slug + "-")):
         say("L2-name", f"the file is cases/sets/{code}/{slug}[-WHAT].mtg and the id is set.{code}.<file name>")
     if kit["taken"].get(case.case_id, sha256(case.source).hexdigest()) != sha256(case.source).hexdigest():
-        say("L2-taken", "the corpus has another case with this id")    # the same text is a landed card that gets one more case
+        say("L2-taken", "the corpus has another case with this id or file name")    # the same text is a landed card that gets one more case
     if f"set:{code}" not in case.tags:
         say("L2-tag", f'tags must have "set:{code}"')
     covers = case.input_document.header.get("covers", ())
