@@ -743,7 +743,7 @@ fn evaluate_distribute_counters(
     }
     let counter_kind = int_value(registers, counter_kind.index)?;
     let total = int_value(registers, total.index)?;
-    if total < 0 {
+    if total < 0 && total != vizier_content_magic::COUNTED_DIVISION_TOTAL {
         return Err(EvaluationError::InvalidActionCount(total));
     }
     let group_value = int_value(registers, target_group.index)?;

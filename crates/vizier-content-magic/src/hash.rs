@@ -1138,6 +1138,7 @@ const fn ability_trait_tag(value: AbilityTrait) -> u8 {
         AbilityTrait::CardNameSelfReference => 12,
         AbilityTrait::ChosenXEqualsOpponentGraveyardArtifactOrCreatureCount => 13,
         AbilityTrait::DistributesChosenXAmongTargets => 14,
+        AbilityTrait::DistributesCountAmongTargets => 26,
         AbilityTrait::OptionalResolution => 15,
         AbilityTrait::ChooseModesOnResolution => 22,
         AbilityTrait::ClassLevel(_) => 17,

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.filters34.counted_damage_division";
+case = "The number of creatures is divided as the spell is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["601.2d", "120.1"];
+
+state {
+  mana A = { red: 2, colorless: 4 };
+  card oracle "baa85b14-1c9f-4a19-9f07-93e3192c597d" as $wind { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $wind choosing {
+    target_group 1 = [$two, $three];
+    divisions 1 = [2, 1];
+  };
+}

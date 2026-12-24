@@ -99,6 +99,15 @@ pub(super) fn divided_bounds(count: &ir::Count, total: &ir::Expr) -> Option<(u16
     (minimum <= maximum && maximum > 0 && shared).then_some((minimum, maximum))
 }
 
+/// Whether the total is a number that the game counts, over a group that
+/// only the total bounds.
+pub(super) fn counted_total(count: &ir::Count, total: &ir::Expr) -> bool {
+    !matches!(total, ir::Expr::Constant(_) | ir::Expr::AnnouncedX)
+        && (matches!(count, ir::Count::AnyNumber)
+            || matches!(count, ir::Count::UpTo(maximum)
+                if format!("{maximum:?}") == format!("{total:?}")))
+}
+
 /// Each chosen target must receive at least one. The number available
 /// for distribution is also the upper bound on the number of targets.
 fn same_total(bound: &ir::Expr, total: &ir::Expr) -> bool {
@@ -124,7 +133,9 @@ pub(super) fn division(
 ) -> Lowered<Division> {
     // Outside a spell or an entry trigger, the announcement divides a
     // printed total: it reads no X of another object.
-    let announced = scope.resolution == super::bindings::Resolution::Spell
+    let counted = counted_total(&target.count, total);
+    let announced = counted
+        || scope.resolution == super::bindings::Resolution::Spell
         || scope.source_entry
         || matches!(total, ir::Expr::Constant(_));
     if target.slot.0 != 0
@@ -137,7 +148,13 @@ pub(super) fn division(
         return Err(lowering.refuse("TargetSpec", target, gap));
     }
     let ability = scope.ability();
-    let total = super::values::lower_int(lowering, scope, total)?;
+    let total = if counted {
+        scope
+            .emitter
+            .constant(vizier_content_magic::COUNTED_DIVISION_TOTAL)
+    } else {
+        super::values::lower_int(lowering, scope, total)?
+    };
     let (group, targets) = legal_targets(scope, 1, vizier_rules::MAXIMUM_BOUNDED_ITEMS);
     Ok(Division {
         ability,

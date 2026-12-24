@@ -1561,7 +1561,7 @@ fn announced_share(
     let total = queries
         .selected_target_division_total(ability, group)
         .ok_or(EvaluationError::MissingTargetDivision)?;
-    if total != expected {
+    if expected != vizier_content_magic::COUNTED_DIVISION_TOTAL && total != expected {
         return Err(EvaluationError::InvalidTargetDivision {
             expected,
             actual: total,

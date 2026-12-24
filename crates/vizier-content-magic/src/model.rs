@@ -701,6 +701,10 @@ pub enum AbilityTrait {
     /// Divides the chosen X among the targets of its first target group, using
     /// the division its controller announced with the spell.
     DistributesChosenXAmongTargets,
+    /// Divides a number that the game counts as the ability is announced.
+    /// It is the computed bound of the group that it is divided among, and
+    /// the announced shares record it (rule 601.2d).
+    DistributesCountAmongTargets,
     /// Attaches the permanent chosen in its first target group to the
     /// permanent chosen in its second, which must differ from the current
     /// host (CR 701.3d).

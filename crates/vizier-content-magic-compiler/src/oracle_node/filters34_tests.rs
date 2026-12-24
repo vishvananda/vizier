@@ -418,3 +418,25 @@ fn an_opponent_does_not_choose_a_target_of_a_spell() {
     let text = "Gain control of target creature of an opponent's choice they control.";
     assert!(!refusals("Sorcery", text).is_empty());
 }
+
+/// Rule 601.2d: a number that the game counts as the spell or ability is
+/// announced is divided among its targets.
+#[test]
+fn a_counted_number_is_divided_among_targets() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "Test Card deals X damage divided as you choose among any number of target creatures, where X is the number of creatures on the battlefield as you cast this spell.",
+        ),
+        (
+            "Creature — Demon",
+            "When Test Card dies, it deals damage equal to its power divided as you choose among any number of targets.",
+        ),
+        (
+            "Sorcery",
+            "Distribute X +1/+1 counters among any number of target creatures you control, where X is the number of creature cards in your graveyard as you cast this spell.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

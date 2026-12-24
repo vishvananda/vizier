@@ -1523,6 +1523,50 @@ fn trigger_definition(
         .transpose()
 }
 
+/// Whether a division of the program states that its total was counted as
+/// the ability was announced.
+fn divides_a_count(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::Operation;
+    fn totals(operations: &[Operation], out: &mut Vec<vizier_rules::Register>) {
+        for operation in operations {
+            if let Operation::Simultaneous { operations, .. }
+            | Operation::ForEach { operations, .. } = operation
+            {
+                totals(operations, out);
+            } else if let Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::Damage,
+                inputs,
+            } = operation
+                && let [_, _, _, total] = inputs.as_slice()
+            {
+                out.push(*total);
+            } else if let Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::DistributeCounters,
+                inputs,
+                ..
+            } = operation
+                && let Some(total) = inputs.get(2)
+            {
+                out.push(*total);
+            } else if let Operation::Query {
+                kind: vizier_rules::QueryKind::AnnouncedShare,
+                inputs,
+                ..
+            } = operation
+                && let [_, _, _, total] = inputs.as_slice()
+            {
+                out.push(*total);
+            }
+        }
+    }
+    let mut divided = Vec::new();
+    totals(&program.operations, &mut divided);
+    program.operations.iter().any(|operation| {
+        matches!(operation, Operation::ConstInt { out, value }
+            if *value == vizier_content_magic::COUNTED_DIVISION_TOTAL && divided.contains(out))
+    })
+}
+
 fn static_condition(
     ability: &CompiledAbility,
     program: Option<ProgramId>,
@@ -1711,6 +1755,9 @@ fn ability_shape_from_spec(
         )
     }) {
         traits.insert(AbilityTrait::DistributesChosenXAmongTargets);
+    }
+    if divides_a_count(&ability.program) {
+        traits.insert(AbilityTrait::DistributesCountAmongTargets);
     }
     if spec.effects.as_slice() == [EffectSpec::AttachTargetToTarget] && spec.targets.len() == 2 {
         traits.insert(AbilityTrait::AttachesTargetToTarget);

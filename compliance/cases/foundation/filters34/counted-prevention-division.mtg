@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.filters34.counted_prevention_division";
+case = "The verse counters are divided among the protected targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["601.2d", "615.7"];
+
+state {
+  mana B = { red: 1 };
+  card oracle "66a3ffde-4c81-4798-b99b-a6cc3a93c3e3" as $hymn { counters = {"verse": 2}; owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $hymn ability printed 2 hold choosing {
+    target_group 1 = [$one, A];
+    divisions 1 = [1, 1];
+  };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting $one;
+}

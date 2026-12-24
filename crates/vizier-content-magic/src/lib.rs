@@ -670,3 +670,7 @@ pub mod attachment_return_program;
 pub mod attached_controller_return;
 
 pub mod combat_pair_keyword;
+
+/// The total that a program states for a division of a number that the game
+/// counted as the ability was announced: the announced shares hold it.
+pub const COUNTED_DIVISION_TOTAL: i64 = -1;

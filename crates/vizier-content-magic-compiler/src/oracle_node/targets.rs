@@ -917,6 +917,18 @@ fn target_count(
         if let Some((minimum, maximum)) = divided_bounds(&target.count, total) {
             return Ok((minimum, maximum, TargetCountBinding::Fixed));
         }
+        // A number that the game counts bounds the group, and so it is
+        // the number that the announcement divides.
+        if super::target_division::counted_total(&target.count, total)
+            && let Some(input) = lowering.trial(|lowering| count_input(lowering, scope, total))
+        {
+            *limit = Some(input);
+            return Ok((
+                0,
+                vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+                TargetCountBinding::Fixed,
+            ));
+        }
         return Err(lowering.refuse(
             "Count",
             &target.count,

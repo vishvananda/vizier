@@ -127,6 +127,11 @@ impl ProgramDecoder<'_> {
                 "divided-damage group id",
             ))?;
         let amount = self.number_expression(amount)?;
+        if amount == NumberExpr::Constant(crate::COUNTED_DIVISION_TOTAL) {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "division of a counted number",
+            ));
+        }
         Ok((group_id, amount))
     }
 

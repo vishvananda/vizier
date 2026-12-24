@@ -1331,6 +1331,19 @@ impl MagicEngine {
                 .ok_or(EngineFault::InvalidInFlightChoices)?
                 .get();
             (total, false)
+        } else if ability
+            .traits
+            .contains(&vizier_content_magic::AbilityTrait::DistributesCountAmongTargets)
+        {
+            // The group offers at most as many targets as the counted
+            // number, which is the number that is divided.
+            let total = self
+                .legal_target_groups_for_subject_with_choices(subject, choices)
+                .iter()
+                .find(|group| u64::from(group.id) == DIVIDED_TARGET_GROUP)
+                .map(|group| i64::from(group.maximum))
+                .ok_or(EngineFault::InvalidInFlightChoices)?;
+            (total, true)
         } else if let Some(amount) =
             vizier_content_magic::announced_division_total(self.pack.catalog(), ability)
         {
