@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.acts34.a_paid_hit_deals_damage_for_the_cards_of_the_chosen_color";
+case = "The player who was hit takes damage for each card of the chosen color in their hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["510.2", "608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain0 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain1 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain2 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "6cbafa7b-4448-4ad4-b4f2-0ab6e7c95b0b" as $dragon { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombies { owner = B; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $more { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$dragon] at B;
+  A payment auto;
+  A choose for $dragon choice 0 = 3;
+}

@@ -224,3 +224,13 @@ fn a_resolution_choice_offers_hand_and_graveyard_options_that_are_possible() {
         compile(type_line, text).expect(text);
     }
 }
+
+#[test]
+fn the_controller_may_pay_beside_the_player_who_was_hit() {
+    for text in [
+        "Whenever this creature deals combat damage to a player, you may pay {2}. If you do, search that player's library for a card and exile it, then the player shuffles.",
+        "Flying\nWhenever this creature deals combat damage to a player, you may pay {2}{B}. If you do, choose a color, then that player reveals their hand and discards all cards of that color.",
+    ] {
+        compile("Creature", text).expect(text);
+    }
+}

@@ -284,9 +284,9 @@ fn finish_event_player(
                 || body.payment.as_ref().is_some_and(|payment| {
                     payment.payer != crate::TriggerPlayer::SubjectController
                         && !(payment.payer == crate::TriggerPlayer::AbilityController
-                            && reflexive
-                            && body.payment_alternate.is_none()
-                            && body.payment_branches.is_none())
+                            && (!reflexive
+                                || (body.payment_alternate.is_none()
+                                    && body.payment_branches.is_none())))
                         && !(payment.payer == crate::TriggerPlayer::ActivePlayer
                             && body.payment_alternate.is_some())
                 })
