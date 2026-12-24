@@ -135,6 +135,8 @@ pub(super) fn hash_ability_spec(hash: &mut CanonicalHasher, value: &crate::Abili
             crate::TriggerActivationKindFilter::Mana => 2,
             crate::TriggerActivationKindFilter::NonMana => 3,
             crate::TriggerActivationKindFilter::Loyalty => 4,
+            crate::TriggerActivationKindFilter::Exhaust => 5,
+            crate::TriggerActivationKindFilter::PowerUp => 6,
         });
         trigger_condition::hash(hash, trigger.intervening_condition.as_ref());
         hash_option_ability_zone(hash, trigger.from_zone);

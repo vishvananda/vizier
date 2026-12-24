@@ -155,3 +155,27 @@ fn a_condition_finds_a_pair_that_shares_a_quality() {
         Vec::<String>::new()
     );
 }
+
+/// Rules 702.177a and 702.193: an observer of an activation reads which
+/// keyword ability was activated.
+#[test]
+fn an_observer_names_exhaust_and_power_up_abilities() {
+    for text in [
+        "Whenever you activate an exhaust ability, draw a card.",
+        "Whenever you activate a power-up ability, draw a card.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Human", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // No record says that an ability is a boast ability.
+    assert!(
+        !refusals(
+            "Creature — Human",
+            "Whenever you activate a boast ability, draw a card."
+        )
+        .is_empty()
+    );
+}

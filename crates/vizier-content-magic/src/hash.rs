@@ -395,6 +395,8 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                     crate::TriggerActivationKindFilter::Mana => 2,
                     crate::TriggerActivationKindFilter::NonMana => 3,
                     crate::TriggerActivationKindFilter::Loyalty => 4,
+                    crate::TriggerActivationKindFilter::Exhaust => 5,
+                    crate::TriggerActivationKindFilter::PowerUp => 6,
                 });
                 hash_option_dense_id(hash, trigger.condition_program);
                 hash_trigger_condition(hash, trigger.intervening_condition.as_ref());

@@ -50,13 +50,10 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
         spec.object_filter = source;
         return Ok(NodeTrigger::single(spec, true));
     }
-    if matches!(
-        abilities,
-        ir::ObjectFilter::OnStack(ir::StackTrait::Loyalty)
-    ) {
+    if let Some(kind) = named_kind(abilities) {
         let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
         spec.controller_scope = controller_scope;
-        spec.activation_kind_filter = TriggerActivationKindFilter::Loyalty;
+        spec.activation_kind_filter = kind;
         return Ok(NodeTrigger::single(spec, true));
     }
     if !matches!(abilities, ir::ObjectFilter::Not(filter) if matches!(filter.as_ref(), ir::ObjectFilter::OnStack(ir::StackTrait::Mana)))
@@ -73,6 +70,23 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
     spec.controller_scope = controller_scope;
     spec.activation_kind_filter = TriggerActivationKindFilter::NonMana;
     Ok(NodeTrigger::single(spec, true))
+}
+
+/// The kinds of ability that a description names alone. A keyword ability
+/// keeps its kind also where it is a mana ability.
+fn named_kind(filter: &ir::ObjectFilter) -> Option<TriggerActivationKindFilter> {
+    let ir::ObjectFilter::OnStack(named) = filter else {
+        return None;
+    };
+    if matches!(named, ir::StackTrait::Loyalty) {
+        Some(TriggerActivationKindFilter::Loyalty)
+    } else if matches!(named, ir::StackTrait::Keyword(ir::AbilityKeyword::Exhaust)) {
+        Some(TriggerActivationKindFilter::Exhaust)
+    } else if matches!(named, ir::StackTrait::Keyword(ir::AbilityKeyword::PowerUp)) {
+        Some(TriggerActivationKindFilter::PowerUp)
+    } else {
+        None
+    }
 }
 
 /// "Whenever you activate an ability, if it isn't a mana ability": whether

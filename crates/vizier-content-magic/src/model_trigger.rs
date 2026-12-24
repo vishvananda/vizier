@@ -520,6 +520,10 @@ pub enum TriggerActivationKindFilter {
     NonMana,
     /// A loyalty ability (rule 606.1), which is never a mana ability.
     Loyalty,
+    /// An exhaust ability (rule 702.177a).
+    Exhaust,
+    /// A power-up ability (rule 702.193).
+    PowerUp,
 }
 
 /// Shared step vocabulary for triggers and activation windows.

@@ -1,8 +1,8 @@
 use std::{collections::BTreeSet, num::NonZeroU32, sync::Arc};
 use vizier_content_magic::{
-    AbilityDefinition, AbilityKind, AbilityTrait, SourceTapCondition, TargetObjectDomain,
-    TargetPredicate, TriggerActivationCostFilter, TriggerActivationKindFilter, TriggerCapture,
-    TriggerControllerScope, TriggerSubject,
+    AbilityDefinition, AbilityKind, AbilityTrait, ActivationTracking, SourceTapCondition,
+    TargetObjectDomain, TargetPredicate, TriggerActivationCostFilter, TriggerActivationKindFilter,
+    TriggerCapture, TriggerControllerScope, TriggerSubject,
 };
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
@@ -43,7 +43,7 @@ pub(super) fn collect(
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
         let reference = activation_reference(query, events, observation.activation.source)
             .ok_or(EngineFault::Characteristics)?;
-        let (activated, taps_source, is_mana_ability) =
+        let (activated, taps_source, is_mana_ability, tracking) =
             activation_shape(query, observation.activation, &reference)?;
         let Some(caused_by) = activation_event(
             events,
@@ -64,6 +64,7 @@ pub(super) fn collect(
                 is_mana_ability,
                 // A mana ability is no loyalty ability (rule 605.1a).
                 is_loyalty_ability: false,
+                tracking,
                 characteristics: activated,
                 of_permanent: is_permanent(query, &reference),
                 caused_by,
@@ -115,6 +116,7 @@ pub(super) fn collect(
                 taps_source: activation.taps_source,
                 is_mana_ability: activation.is_mana_ability,
                 is_loyalty_ability: activation.loyalty_cost.is_some(),
+                tracking: activation.tracking,
                 characteristics: activation_characteristics(query, &reference)?,
                 of_permanent: is_permanent(query, &reference),
                 caused_by: event.sequence,
@@ -137,6 +139,9 @@ struct ActivationObservation {
     is_mana_ability: bool,
     /// The cost changes loyalty, so it is a loyalty ability (rule 606.1).
     is_loyalty_ability: bool,
+    /// How the activations of the ability are counted, which names an
+    /// exhaust or a power-up ability (rules 702.177 and 702.193).
+    tracking: ActivationTracking,
     characteristics: Arc<CurrentCharacteristics>,
     /// The source of the ability was a permanent as it was activated.
     of_permanent: bool,
@@ -493,7 +498,7 @@ fn triggered_mana_matches(
     if !has_activation_trigger_sources(query) {
         return Ok(Vec::new());
     }
-    let (characteristics, taps_source, is_mana_ability) =
+    let (characteristics, taps_source, is_mana_ability, tracking) =
         activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
     // Each trigger tests the tapped permanent, which need not be a land
     // (rule 106.12).
@@ -510,6 +515,7 @@ fn triggered_mana_matches(
             is_mana_ability,
             // A mana ability is no loyalty ability (rule 605.1a).
             is_loyalty_ability: false,
+            tracking,
             characteristics,
             of_permanent: is_permanent(query, &ObjectReference::Live(activation.source)),
             caused_by,
@@ -525,7 +531,7 @@ pub(super) fn apply_mana_production_modifications(
     let Some(produced_by) = units.first().map(|unit| unit.produced_by) else {
         return Ok(units);
     };
-    let (characteristics, taps_source, _) =
+    let (characteristics, taps_source, _, _) =
         activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
     let Some(land) = query.pack.land_type() else {
         return Ok(units);
@@ -644,7 +650,7 @@ pub(super) fn prospective_triggers(
     activation: ManaAbilityActivation,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    let (characteristics, taps_source, is_mana_ability) =
+    let (characteristics, taps_source, is_mana_ability, tracking) =
         activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
     collect_observation(
         query,
@@ -658,6 +664,7 @@ pub(super) fn prospective_triggers(
             is_mana_ability,
             // A mana ability is no loyalty ability (rule 605.1a).
             is_loyalty_ability: false,
+            tracking,
             characteristics,
             of_permanent: is_permanent(query, &ObjectReference::Live(activation.source)),
             caused_by: query.next_event(),
@@ -745,7 +752,7 @@ fn activation_shape(
     query: RulesQuery<'_>,
     activation: ManaAbilityActivation,
     reference: &ObjectReference,
-) -> Result<(Arc<CurrentCharacteristics>, bool, bool), EngineFault> {
+) -> Result<(Arc<CurrentCharacteristics>, bool, bool, ActivationTracking), EngineFault> {
     let current = activation_characteristics(query, reference)?;
     let source = query
         .reference_object(reference)
@@ -770,7 +777,12 @@ fn activation_shape(
     else {
         return Err(EngineFault::ManaAbilityShape);
     };
-    Ok((current.clone(), cost.taps_source, cost.is_mana_ability))
+    Ok((
+        current.clone(),
+        cost.taps_source,
+        cost.is_mana_ability,
+        cost.tracking,
+    ))
 }
 
 fn activation_reference(
@@ -977,6 +989,8 @@ fn matches_activation(
         TriggerActivationKindFilter::Mana => observation.is_mana_ability,
         TriggerActivationKindFilter::NonMana => !observation.is_mana_ability,
         TriggerActivationKindFilter::Loyalty => observation.is_loyalty_ability,
+        TriggerActivationKindFilter::Exhaust => observation.tracking == ActivationTracking::Exhaust,
+        TriggerActivationKindFilter::PowerUp => observation.tracking == ActivationTracking::PowerUp,
     };
     let controller_matches = match trigger.controller_scope {
         TriggerControllerScope::Any => true,

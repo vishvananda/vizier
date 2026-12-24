@@ -185,6 +185,8 @@ pub(super) fn encode_trigger(
         crate::TriggerActivationKindFilter::Mana => 2,
         crate::TriggerActivationKindFilter::NonMana => 3,
         crate::TriggerActivationKindFilter::Loyalty => 4,
+        crate::TriggerActivationKindFilter::Exhaust => 5,
+        crate::TriggerActivationKindFilter::PowerUp => 6,
     });
     encode_option_id(encoder, trigger.condition_program)?;
     encoder.option(
@@ -290,6 +292,8 @@ pub(super) fn decode_trigger(
             2 => crate::TriggerActivationKindFilter::Mana,
             3 => crate::TriggerActivationKindFilter::NonMana,
             4 => crate::TriggerActivationKindFilter::Loyalty,
+            5 => crate::TriggerActivationKindFilter::Exhaust,
+            6 => crate::TriggerActivationKindFilter::PowerUp,
             tag => return Err(unknown("trigger activation kind filter", tag)),
         },
         condition_program: decode_option_id(decoder)?,
