@@ -131,8 +131,7 @@ fn emblem_abilities_that_the_command_zone_cannot_run_refuse() {
     let grammar = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
     for text in [
-        // No collector of these events reads the command zone.
-        "−8: You get an emblem with \"Whenever a creature you control deals combat damage to a player, draw a card.\"",
+        // No collector of this event reads the command zone.
         "−8: You get an emblem with \"Whenever you gain life, target opponent loses that much life.\"",
         // An emblem has no characteristics to read (114.3).
         "−8: You get an emblem with \"At the beginning of your upkeep, sacrifice this emblem.\"",

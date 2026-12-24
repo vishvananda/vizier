@@ -51,7 +51,8 @@ fn source_in_exile_reads_the_source_and_filters_its_incarnation() {
         })),
         zone: ir::EventZone::Exile,
     };
-    assert!(objects::lower_objects(&mut Lowering::default(), &mut bound, &non_source).is_err());
+    // A set of one target is filtered by the zone that holds it.
+    assert!(objects::lower_objects(&mut Lowering::default(), &mut bound, &non_source).is_ok());
 }
 
 #[test]

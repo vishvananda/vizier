@@ -259,7 +259,7 @@ fn catalog_compilation_keeps_synthetic_rendering_policy_explicit() {
         error
             .diagnostics
             .iter()
-            .any(|entry| entry.detail.contains("Adventure subtype"))
+            .any(|entry| entry.detail.contains("Adventure or Omen subtype"))
     );
 }
 

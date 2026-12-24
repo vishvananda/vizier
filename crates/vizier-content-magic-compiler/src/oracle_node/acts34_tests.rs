@@ -200,7 +200,7 @@ fn a_payment_moves_the_discarded_card_and_names_it_in_exile() {
     // One trigger for a whole batch of discards keeps none of its cards.
     let error = compile(
         "Creature",
-        "Whenever you discard one or more cards, you may exile one of them from your graveyard. If you do, you may cast it this turn.",
+        "Whenever you discard one or more nonland cards, you may exile one of them from your graveyard. If you do, you may cast it this turn.",
     )
     .expect_err("a batch of discarded cards");
     assert!(

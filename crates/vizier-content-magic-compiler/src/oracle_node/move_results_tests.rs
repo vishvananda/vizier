@@ -170,8 +170,6 @@ fn near_misses_stay_refused() {
     for text in [
         // Two libraries have two destinations.
         "Each player mills two cards. You gain 1 life for each creature card milled this way.",
-        // A count of exiled permanents would include tokens.
-        "Exile all creatures. You gain 1 life for each creature card exiled this way.",
         // A later move can take a milled card away.
         "Mill four cards. Return all creature cards from your graveyard to your hand. You gain 1 life for each creature card milled this way.",
         // Dredge can replace the draw.

@@ -486,17 +486,18 @@ fn turn_damage_totals_require_an_exact_measure_window_and_recipient() {
         kind: ir::DamageKind::Combat,
         ..damage(one.clone())
     });
-    for expr in [occurrences, combat] {
+    // The history of the turn holds the source of each damage.
+    let permanents = total(ir::DamageEvent {
+        source_kind: ir::ObjectKind::Permanent,
+        ..damage(one.clone())
+    });
+    for expr in [occurrences, combat, permanents] {
         assert!(lower(&mut Scope::default(), &expr).is_ok(), "{expr:?}");
     }
     for expr in [
         total(damage(ir::PlayerSet::All)),
         total(ir::DamageEvent {
             kind: ir::DamageKind::Prevented,
-            ..damage(one.clone())
-        }),
-        total(ir::DamageEvent {
-            source_kind: ir::ObjectKind::Permanent,
             ..damage(one.clone())
         }),
         total(ir::DamageEvent {

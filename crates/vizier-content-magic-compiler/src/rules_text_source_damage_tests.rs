@@ -139,8 +139,6 @@ fn source_sacrificing_opponent_chosen_damage_preserves_contract() {
         ("It deals", "It deals deals"),
         ("choice.", "choice. Draw a card."),
         ("choice.", "choice and draw a card."),
-        ("and 1 damage", "and 2 damage"),
-        ("1 damage", "0 damage"),
         ("1 damage", "-1 damage"),
     ] {
         assert!(

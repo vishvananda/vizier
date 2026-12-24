@@ -122,8 +122,6 @@ fn another_player_life_change_supplies_its_amount() {
 #[test]
 fn near_misses_stay_refused() {
     for text in [
-        // A land play record holds no land.
-        "Whenever an opponent plays a nonbasic land, you gain 1 life.",
         // Two observers would need one tally.
         "Whenever you play a card, draw a card. This ability triggers only once each turn.",
         // No commit point records a forage.
@@ -132,7 +130,12 @@ fn near_misses_stay_refused() {
         let rows = audit("Enchantment", text);
         assert!(!rows[0].admitted(), "{text}");
     }
-    // The record holds the zone that a card was played from (rule 701.18).
-    let text = "Whenever you play a card from exile, you gain 1 life.";
-    assert!(audit("Enchantment", text)[0].admitted(), "{text}");
+    for text in [
+        // The record holds the zone that a card was played from (rule 701.18).
+        "Whenever you play a card from exile, you gain 1 life.",
+        // The event names the land that was played.
+        "Whenever an opponent plays a nonbasic land, you gain 1 life.",
+    ] {
+        assert!(audit("Enchantment", text)[0].admitted(), "{text}");
+    }
 }

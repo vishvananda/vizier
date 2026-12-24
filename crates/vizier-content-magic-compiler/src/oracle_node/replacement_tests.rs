@@ -975,8 +975,8 @@ fn replacements_the_frame_cannot_lower_are_refused() {
     let (type_line, text, form, capability) = (
         "Creature — Bear",
         "This creature enters with two +1/+1 counters on it if it wasn't cast or no mana was spent to cast it.",
-        "Condition::ObjectMatches",
-        NodeCapability::Engine("an entry condition cannot read the entering permanent"),
+        "Expr::ManaSpent",
+        NodeCapability::Engine("casting payment outside a frame of one ability"),
     );
     {
         let audits = compiler

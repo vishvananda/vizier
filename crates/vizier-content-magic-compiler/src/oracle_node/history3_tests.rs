@@ -79,11 +79,10 @@ fn a_block_event_cannot_read_the_blocks_that_are_not_recorded() {
 }
 
 #[test]
-fn an_attack_condition_on_the_defending_player_names_its_gap() {
-    refuses(
+fn an_attack_condition_reads_the_defending_player() {
+    lowers(
         "Artifact — Vehicle",
         "Whenever this Vehicle attacks, if defending player controls more lands than you, draw a card.",
-        "defending player",
     );
 }
 

@@ -50,7 +50,7 @@ pub(crate) fn stable_tag_grants_targets_and_near_miss_share_one_keyword() {
         crate::GrantedKeyword::from_runtime_tag(38),
         Some(crate::GrantedKeyword::Flash)
     );
-    assert_eq!(crate::GrantedKeyword::from_runtime_tag(39), None);
+    assert_eq!(crate::GrantedKeyword::from_runtime_tag(40), None);
     assert_eq!(
         crate::GrantedKeyword::from_runtime_tag(29),
         Some(crate::GrantedKeyword::Wither)

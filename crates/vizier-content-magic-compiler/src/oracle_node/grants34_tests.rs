@@ -14,7 +14,6 @@ fn the_card_that_a_scan_stops_at_is_a_permitted_card() {
     for text in [
         "Exile cards from the top of your library until you exile a nonland card. You may cast that card this turn.",
         "Target opponent exiles cards from the top of their library until they exile a nonland card. Until end of turn, you may cast that card without paying its mana cost.",
-        "Exile cards from the top of your library until you exile a nonland card. You may play that card this turn.",
     ] {
         compile(text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }

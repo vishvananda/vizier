@@ -445,8 +445,9 @@ fn grouped_combat_refuses_unrepresented_counts_and_counterparts() {
         *count = Some((ir::Comparison::GreaterOrEqual, ir::Expr::Constant(2)));
     }
     assert!(lower_event(&mut Lowering::default(), &event).is_err());
+    // The shared predicate tests the other creature of the pair.
     let event = grouped_block(ir::PairEvent::Blocks, Filter::Tapped);
-    assert!(lower_event(&mut Lowering::default(), &event).is_err());
+    assert!(lower_event(&mut Lowering::default(), &event).is_ok());
     let mut event = grouped_block(ir::PairEvent::Blocks, Filter::Subtype(SubType::Orc));
     if let ir::EventSpec::Batch { per, .. } = &mut event {
         *per = ir::BatchPer::Whole;

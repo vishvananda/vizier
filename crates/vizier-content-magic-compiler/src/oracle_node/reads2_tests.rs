@@ -99,9 +99,10 @@ fn a_target_card_that_left_for_a_hand_keeps_its_power() {
         "Sorcery",
         "Return target creature card from your graveyard to your hand. You gain life equal to that card's power.",
     );
-    refused(
+    // The number is read before the card is exiled.
+    accepted(
         "Sorcery",
-        &["Exile target creature card from a graveyard. You gain life equal to that card's power."],
+        "Exile target creature card from a graveyard. You gain life equal to that card's power.",
     );
 }
 

@@ -812,11 +812,11 @@ fn opponent_chosen_target_group_compiles_without_card_identity_dispatch() {
             .count(),
         2
     );
-    let unsupported = source.replace(
+    let unequal = source.replace(
         "and 1 damage to any target of an opponent's choice",
         "and 2 damage to any target of an opponent's choice",
     );
-    assert!(crate::compile_oracle_fixture(&unsupported, &ruleset).is_err());
+    assert!(crate::compile_oracle_fixture(&unequal, &ruleset).is_ok());
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000401","name":"Any Text Shaman","layout":"normal","mana_cost":"{U}","type_line":"Creature — Human Wizard","oracle_text":"{T}: Change the text of target white enchantment you control that doesn't have cumulative upkeep by replacing all instances of one color word with another. That enchantment gains \"Cumulative upkeep {1}.\"","power":"1","toughness":"1"}"#;
     let compiled = crate::compile_oracle_fixture(source, &default_ruleset().expect("ruleset"))
         .expect("text-changing ability");

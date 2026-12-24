@@ -52,7 +52,7 @@ pub(crate) fn stable_tag_grants_targets_and_near_miss_share_one_keyword() {
     assert_eq!(keyword.oracle_name(), "Intimidate");
     assert_eq!(keyword.runtime_tag(), 30);
     assert_eq!(crate::GrantedKeyword::from_runtime_tag(30), Some(keyword));
-    assert_eq!(crate::GrantedKeyword::from_runtime_tag(39), None);
+    assert_eq!(crate::GrantedKeyword::from_runtime_tag(40), None);
     assert_eq!(
         crate::GrantedKeyword::from_runtime_tag(29),
         Some(crate::GrantedKeyword::Wither)

@@ -229,12 +229,13 @@ fn an_offer_tests_the_face_that_is_cast() {
 }
 
 /// Rules 120.3 and 608.2c: a condition about the tested object reads the
-/// damage record; a total of the damage that it dealt stays refused.
+/// damage record, also a total of the damage that it dealt to one player.
 #[test]
 fn a_condition_about_one_object_reads_its_damage() {
     for text in [
         "This creature has hexproof as long as it hasn't dealt damage yet.",
         "When this creature dies, if 4 or more damage was dealt to it this turn, draw three cards.",
+        "Whenever this creature deals damage to a player, if it has dealt 10 or more damage to that player this turn, they lose the game.",
     ] {
         assert_eq!(
             refusals("Creature — Spirit", text),
@@ -242,8 +243,6 @@ fn a_condition_about_one_object_reads_its_damage() {
             "{text}"
         );
     }
-    let total = "Whenever this creature deals damage to a player, if it has dealt 10 or more damage to that player this turn, they lose the game.";
-    assert!(!refusals("Creature — Spirit", total).is_empty());
 }
 
 /// Rules 509.3a and 509.3d: the other creature of a block pair is tested by
@@ -309,8 +308,8 @@ fn an_attack_trigger_reads_its_defending_player() {
 #[test]
 fn an_entry_condition_reads_the_cast_of_the_entering_card() {
     for text in [
-        "Entry Probe enters with X +1/+1 counters on it. If X is 5 or more, it enters with an additional X +1/+1 counters on it.",
-        "Entry Probe enters with six +1/+1 counters on it. It escapes with twelve +1/+1 counters on it instead.",
+        "Node Probe enters with X +1/+1 counters on it. If X is 5 or more, it enters with an additional X +1/+1 counters on it.",
+        "Node Probe enters with six +1/+1 counters on it. It escapes with twelve +1/+1 counters on it instead.",
     ] {
         assert_eq!(
             refusals("Creature — Elf", text),
@@ -426,11 +425,11 @@ fn a_counted_number_is_divided_among_targets() {
     for (type_line, text) in [
         (
             "Sorcery",
-            "Test Card deals X damage divided as you choose among any number of target creatures, where X is the number of creatures on the battlefield as you cast this spell.",
+            "Node Probe deals X damage divided as you choose among any number of target creatures, where X is the number of creatures on the battlefield as you cast this spell.",
         ),
         (
             "Creature — Demon",
-            "When Test Card dies, it deals damage equal to its power divided as you choose among any number of targets.",
+            "When Node Probe dies, it deals damage equal to its power divided as you choose among any number of targets.",
         ),
         (
             "Sorcery",

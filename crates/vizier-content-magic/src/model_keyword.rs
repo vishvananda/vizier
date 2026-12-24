@@ -218,7 +218,7 @@ mod tests {
             assert_eq!(keyword.runtime_tag(), tag);
             assert_eq!(GrantedKeyword::from_runtime_tag(tag), Some(keyword));
         }
-        assert_eq!(GrantedKeyword::from_runtime_tag(39), None);
+        assert_eq!(GrantedKeyword::from_runtime_tag(40), None);
         for (event, tag) in [
             (crate::TriggerEventKind::ClassLevel(0), 19),
             (crate::TriggerEventKind::DrawCard, 20),

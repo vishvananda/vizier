@@ -84,6 +84,6 @@ pub(crate) mod tests {
                 assert_eq!(quality.matches(colors), expected);
             }
         }
-        assert_eq!(GrantedKeyword::from_runtime_tag(39), None);
+        assert_eq!(GrantedKeyword::from_runtime_tag(40), None);
     }
 }

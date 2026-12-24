@@ -92,7 +92,7 @@ fn a_battle_names_the_missing_engine_rules() {
         "When this Siege enters, draw a card.",
         &["Transform"],
     );
-    assert!(detail.contains("Siege defeat"), "{detail}");
+    assert!(detail.contains("only a Siege with a back face"), "{detail}");
 }
 
 const LEAVE: &str = "When this creature leaves the battlefield, return the exiled card to the battlefield under its owner's control.";

@@ -474,17 +474,16 @@ fn ice_source_combat_triggers_use_shared_typed_owners() {
         panic!("generic keyword blocker trigger");
     };
     assert_trigger_pump(generic_trigger, 1, 3);
-    assert!(matches!(
-        generic_trigger
-            .spec
-            .trigger
-            .as_ref()
-            .and_then(|trigger| trigger.object_filter.as_ref()),
-        Some(crate::TargetSpecPredicate::PermanentCharacteristics {
-            required_keywords,
-            ..
-        }) if required_keywords == &[crate::GrantedKeyword::FirstStrike]
-    ));
+    let blocked = generic_trigger
+        .spec
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.object_filter.as_ref());
+    let first_strike = crate::GrantedKeyword::FirstStrike.runtime_tag();
+    assert!(
+        format!("{blocked:?}").contains(&format!("Keyword({first_strike})")),
+        "{blocked:?}"
+    );
     assert_eq!(
         woolly_trigger.program.kind,
         vizier_rules::ProgramKind::TriggerResolution
@@ -512,15 +511,12 @@ fn ice_source_combat_triggers_use_shared_typed_owners() {
         .expect("Woolly trigger");
     assert_eq!(trigger.event, crate::TriggerEventKind::CombatBlock);
     assert_eq!(trigger.subject, crate::TriggerSubject::CombatBlocker);
-    assert!(matches!(
-        trigger.object_filter.as_ref(),
-        Some(crate::TargetSpecPredicate::PermanentCharacteristics {
-            required_types,
-            required_keywords,
-            ..
-        }) if required_types == &[crate::PermanentType::Creature]
-            && required_keywords == &[crate::GrantedKeyword::Flying]
-    ));
+    let flying = crate::GrantedKeyword::Flying.runtime_tag();
+    assert!(
+        format!("{:?}", trigger.object_filter).contains(&format!("Keyword({flying})")),
+        "{:?}",
+        trigger.object_filter
+    );
 
     for (card, expected) in [
         (

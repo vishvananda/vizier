@@ -145,11 +145,11 @@ fn token_counts_take_any_supported_number() {
             "Join forces — Starting with you, each player may pay any amount of mana. Each player creates X 1/1 white Soldier creature tokens, where X is the total amount of mana paid this way.",
             true,
         ),
-        // No record holds whom a player attacked.
+        // The turn history holds whom a player attacked.
         (
             "Creature — Bear",
             "When this creature enters, create a 1/1 white Soldier creature token for each opponent you attacked this turn.",
-            false,
+            true,
         ),
     ] {
         let (_, node) = compiler.compile_with_path(&probe(type_line, text), &ruleset);

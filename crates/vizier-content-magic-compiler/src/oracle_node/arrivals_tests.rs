@@ -86,12 +86,9 @@ fn an_entry_condition_reads_how_the_card_was_cast() {
     for text in [
         "This creature enters with two -1/-1 counters on it if you cast it from your hand.",
         "This creature enters with three +1/+1 counters on it if you didn't cast it from your hand.",
+        // The value of X of the spell that became the permanent.
+        "This creature enters with X +1/+1 counters on it. If X is 5 or more, it enters with an additional X +1/+1 counters on it.",
     ] {
         lowers("Creature \u{2014} Spirit", text);
     }
-    // The value of X of the spell is not a fact of the cast record.
-    refuses(
-        "Creature \u{2014} Hydra",
-        "This creature enters with X +1/+1 counters on it. If X is 5 or more, it enters with an additional X +1/+1 counters on it.",
-    );
 }
