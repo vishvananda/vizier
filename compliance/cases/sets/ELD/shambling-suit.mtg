@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ELD.shambling-suit";
+case = "Shambling Suit counts itself, an artifact and an enchantment of its controller, and loses one power when the enchantment is gone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Shambling Suit"];
+covers = ["604.3", "208.2a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "862b777a-4816-4a3e-be8d-ddfcb72268e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $ench ability printed 1 targeting B;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C15.ohran-viper";
+case = "The blocked Viper destroys its blocker at end of combat and the unblocked one lets A draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Ohran Viper"];
+covers = ["603.2", "603.7a", "511.2", "120.3a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "879fdcd8-62ea-4d39-abd4-44e6d82adf4d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "879fdcd8-62ea-4d39-abd4-44e6d82adf4d" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority; B pass priority;
+  B block [$crab -> $card];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

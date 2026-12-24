@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLS.meteor-crater";
+case = "Two Meteor Craters make green and red mana, the colors of permanents their controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Meteor Crater"];
+covers = ["605.1a", "106.4", "105.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ebddf68c-1b22-4313-83e1-13a5c1aec19e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ebddf68c-1b22-4313-83e1-13a5c1aec19e" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94190aaf-db91-4a3c-a2a7-e90868e856ff" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 producing green;
+  A activate $second ability printed 1 producing red;
+}

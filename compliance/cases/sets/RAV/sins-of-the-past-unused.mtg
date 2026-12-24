@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RAV.sins-of-the-past-unused";
+case = "A card that is not cast stays in the graveyard and can no longer be cast after the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Sins of the Past"];
+covers = ["514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9059a940-ac28-4322-a11b-af1d107b2edd" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card targeting $shock;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

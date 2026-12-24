@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FDN.wildwood-scourge";
+case = "It enters with X counters and gets one counter only when another non-Hydra creature of its controller gets counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Wildwood Scourge"];
+covers = ["107.3m", "614.1c", "603.2", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 10 };
+  mana B = {};
+  card oracle "b9dec104-c636-4770-a7fc-7a3331face15" as $card { owner = A; zone = hand; }
+  card oracle "21f1c6d7-8289-44b2-b88f-c09e202be200" as $fert { owner = A; zone = hand; }
+  card oracle "b9dec104-c636-4770-a7fc-7a3331face15" as $hydra { owner = A; zone = hand; }
+  card oracle "e0e6938b-7abf-4f69-a3d6-82a58912bff4" as $arm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A cast $fert;
+  A cast $hydra choosing { variable x = 1; };
+  A cast $arm choosing { mode_group 1 = [mode 1]; };
+  A choose for $arm choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

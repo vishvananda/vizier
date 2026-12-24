@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ODY.cephalid-shrine";
+case = "A spell is countered unless its caster pays one mana for each card of its name in all graveyards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Cephalid Shrine"];
+covers = ["603.2", "118.12", "107.3", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "95f05f77-bdc3-4799-910b-5ca7ffadffe3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old1 { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other1 { owner = A; zone = A.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old2 { owner = B; zone = B.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other2 { owner = B; zone = B.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s1 targeting $crab;
+  A payment cancel;
+  A pass priority;
+  B cast $s2 targeting $crab;
+  B payment activate $m1;
+  B payment activate $m2;
+  B payment activate $m3;
+  B payment commit;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ROE.khalni-hydra";
+case = "Khalni Hydra costs one green less for each of your two green creatures only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Khalni Hydra"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 6 };
+  mana B = {};
+  card oracle "d4649dd8-9a30-4f7e-8b9d-8edee8b2dbd7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DST.scrounge";
+case = "The opponent chooses an artifact card in their graveyard and it enters under the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Scrounge"];
+covers = ["608.2c", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e6f0d7a9-41bd-4297-a07a-b81554a30262" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $mine { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $left { owner = B; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $chosen { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = $chosen;
+}

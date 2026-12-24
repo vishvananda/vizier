@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MSC.graviton-fundamental-force-blocked";
+case = "A creature without flying cannot block the creature that gained flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Graviton, Fundamental Force"];
+covers = ["702.9b", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "eab391d2-ccdd-401c-8f10-69aac4619213" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $one { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $two { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1; }
+}
+
+actions {
+  A cast $one;
+  A cast $two;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $mine];
+}

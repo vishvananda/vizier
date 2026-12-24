@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.interface-ace-turn";
+case = "On the turn of the opponent it crews and stays tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Interface Ace"];
+covers = ["702.122a", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c4272676-a38a-4b23-988e-9cdb2feb46c1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $ship ability printed 1 choosing { sacrifice = $card; };
+}

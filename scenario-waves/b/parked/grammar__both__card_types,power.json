@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/card_types,power",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/card_types,power",
+   "kind": "grammar",
+   "card": "d08b8dd6-3a44-4e86-8ce8-2d0a014a9aa8",
+   "name": "Opal Acrolith",
+   "case": "set.USG.opal-acrolith-enchantment",
+   "task": "B665",
+   "kit": "B18",
+   "catalog_hash": "71712e36f3460deececb48ee1c92b7a71d674612443c90fb1f9351ac5d6cbe9a",
+   "boundary": "both",
+   "rule": "205.1a",
+   "note": "{0} 'This permanent becomes an enchantment' sets the card types (205.1a): it must end as an enchantment only, no creature, no Soldier, no power. The AST has AddCardType(Enchantment) instead of SetCardTypes([Enchantment]), so it stays a creature too.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_CARD_TYPES: 'CHARACTERISTICS_FACT_KIND_CARD_TYPES'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Enchantment'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Creature'), TypedValue(kind='string', value='Enchantment')), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_CARD_TYPES: 'CHARACTERISTICS_FACT_KIND_CARD_TYPES'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Enchantment'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Creature'), TypedValue(kind='string', value='Enchantment')), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "a7139348f75d5ea5",
+   "mtg_sha": "e221517d79869313",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.USG.opal-acrolith-enchantment",
+  "mtg": "compliance = 5;\nid = \"set.USG.opal-acrolith-enchantment\";\ncase = \"The zero ability turns the creature back into an enchantment that is no creature\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:USG\", \"Opal Acrolith\"];\ncovers = [\"205.1a\", \"613.1d\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"d08b8dd6-3a44-4e86-8ce8-2d0a014a9aa8\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $first { owner = B; zone = hand; }\n}\n\nactions {\n  B cast $first;\n  B pass priority;\n  A activate $card ability printed 2;\n}\n",
+  "check": "legal;\n$card.card_types = [\"Enchantment\"];\n$card.power = absent;\n$card.zone = battlefield;\nstack.objects = [];\n"
+ }
+}

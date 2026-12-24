@@ -1,0 +1,62 @@
+{
+ "key": "engine/both/a-delayed-sacrifice-for-the-creature-that-blocks",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-delayed-sacrifice-for-the-creature-that-blocks",
+   "kind": "engine",
+   "card": "9155f78e-0ccc-4e08-ae79-ef5b2db1183f",
+   "name": "Basalt Golem",
+   "case": "set.MIR.basalt-golem",
+   "task": "B668",
+   "kit": "B18",
+   "catalog_hash": "353bc646d54f5a0ed42e157e1e582d04eb6cec27389962ceac5730cb7676cbc9",
+   "boundary": "both",
+   "rule": "509.1h",
+   "note": "A non-artifact creature may block Basalt Golem (509.1b); the Golem becomes blocked and its trigger sets a delayed sacrifice at end of combat (603.2, 603.7a). The engine stops at the block line with engine fault program_evaluation on both boundaries.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "6cc2a743adf11e73",
+   "mtg_sha": "93762ffe29698eeb",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-delayed-sacrifice-for-the-creature-that-blocks",
+   "kind": "engine",
+   "card": "9155f78e-0ccc-4e08-ae79-ef5b2db1183f",
+   "name": "Basalt Golem",
+   "case": "set.MIR.basalt-golem-dies",
+   "task": "B668",
+   "kit": "B18",
+   "catalog_hash": "353bc646d54f5a0ed42e157e1e582d04eb6cec27389962ceac5730cb7676cbc9",
+   "boundary": "both",
+   "rule": "509.1h",
+   "note": "A non-artifact creature may block Basalt Golem (509.1b); the Golem becomes blocked and its trigger sets a delayed sacrifice at end of combat (603.2, 603.7a). The engine stops at the block line with engine fault program_evaluation on both boundaries.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "975afcf158e60efd",
+   "mtg_sha": "a8b85281179d47d6",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-delayed-sacrifice-for-the-creature-that-blocks",
+   "kind": "engine",
+   "card": "9155f78e-0ccc-4e08-ae79-ef5b2db1183f",
+   "name": "Basalt Golem",
+   "case": "set.MIR.basalt-golem-artifact-partner",
+   "task": "B668",
+   "kit": "B18",
+   "catalog_hash": "353bc646d54f5a0ed42e157e1e582d04eb6cec27389962ceac5730cb7676cbc9",
+   "boundary": "both",
+   "rule": "509.1h",
+   "note": "A non-artifact creature may block Basalt Golem (509.1b); the Golem becomes blocked and its trigger sets a delayed sacrifice at end of combat (603.2, 603.7a). The engine stops at the block line with engine fault program_evaluation on both boundaries.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "9167517a87aa9e2b",
+   "mtg_sha": "88417587ce16385a",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MIR.basalt-golem",
+  "mtg": "compliance = 5;\nid = \"set.MIR.basalt-golem\";\ncase = \"A surviving blocker is sacrificed by its controller at end of combat, who gets a colorless Wall artifact creature token\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MIR\", \"Basalt Golem\"];\ncovers = [\"509.1h\", \"603.2\", \"603.7a\", \"701.21a\", \"111.4\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"9155f78e-0ccc-4e08-ae79-ef5b2db1183f\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$card] at B hold;\n  A pass priority;\n  B pass priority;\n  B block [$blocker -> $card];\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$card.damage = 1;\n$blocker.zone = B.graveyard;\n$created_token_1.zone = battlefield;\n$created_token_1.controller = B;\n$created_token_1.subtypes = [\"Wall\"];\n$created_token_1.card_types = [\"Artifact\", \"Creature\"];\n$created_token_1.colors = [];\n$created_token_1.power = 0;\n$created_token_1.toughness = 2;\n"
+ }
+}

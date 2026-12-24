@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AKH.lay-bare-the-heart";
+case = "The caster can take only a nonlegendary nonland card: the land and the legendary card stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Lay Bare the Heart"];
+covers = ["608.2c", "701.9a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "910f4339-9125-45b7-929f-57e1adb6ac3c" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_land { owner = B; zone = hand; }
+  card oracle "c0d20e66-deb6-4a20-a2c1-8a79514e3792" as $a_legend { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c_shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = 1;
+}

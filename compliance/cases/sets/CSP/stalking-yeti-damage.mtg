@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CSP.stalking-yeti-damage";
+case = "The Yeti takes damage equal to the power of the targeted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Stalking Yeti"];
+covers = ["603.6a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e79e67db-3f2e-4002-9e6c-8f06ca9d8af4" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $foe;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.queen-of-ice";
+case = "Rage of Winter taps a creature that then misses its untap step, and the card is cast later from exile as Queen of Ice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Queen of Ice // Rage of Winter"];
+covers = ["715.3d", "502.3", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "f5511802-56fe-4922-83d2-ae723e1beab7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

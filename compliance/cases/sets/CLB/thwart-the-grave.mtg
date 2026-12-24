@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CLB.thwart-the-grave";
+case = "A party of three lowers the cost by three, and a creature card and a Rogue card return to the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Thwart the Grave"];
+covers = ["700.8", "601.2f", "608.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "b545e26f-2034-409c-80cc-51b72e75e6e4" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big { owner = A; zone = graveyard; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $party { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $other { owner = A; zone = graveyard; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cleric { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $cleric_b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$big]; target_group 2 = [$party]; };
+}

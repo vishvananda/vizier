@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSC.imperial-cosmographer";
+case = "Only a creature of its controller that leaves without dying gives the Cosmographer two counters, and it attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Imperial Cosmographer"];
+covers = ["603.2", "603.10a", "700.4", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1 };
+  mana B = {};
+  card oracle "b2aa052c-08b7-4334-9ea7-e78da57ff9ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2aa052c-08b7-4334-9ea7-e78da57ff9ea" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dies { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u1 { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $u1 targeting $second;
+  A cast $u2 targeting $theirs;
+  A cast $shock targeting $dies;
+  A attack [$card] at B;
+}

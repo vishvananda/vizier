@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KTK.briber-s-purse-attack-other";
+case = "When another creature is targeted the first one attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Briber's Purse"];
+covers = ["508.1c", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "bb2cc0f4-6abd-48d6-b442-76eafbfd2309" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"gem": 2}; }
+  card oracle "5314e57b-107c-4478-9cdb-51d1732f9468" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2 targeting $other;
+  B attack [$att] at A;
+}

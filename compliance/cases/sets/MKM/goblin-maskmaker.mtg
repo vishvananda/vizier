@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.goblin-maskmaker";
+case = "After Maskmaker attacks a face-down spell costs one less and a face-up spell has its full cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Goblin Maskmaker"];
+covers = ["508.1m", "601.2f", "702.37a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ff4b9723-d5f1-40d2-aa35-fa3d2a6f4b5c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $alch { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $alch ability printed 2;
+  A cast $bear;
+}

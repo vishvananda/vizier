@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.syr-elenora-the-discerning";
+case = "Elenora draws on entering, has power equal to the cards in hand, and B pays two more to Shock her while A pays nothing more to Twiddle her";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Syr Elenora, the Discerning"];
+covers = ["604.3", "613.4b", "603.6a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 3 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "8f6a3dcf-32e0-48c7-9265-0e298df4a5e4" as $card { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $mine { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A cast $mine targeting $card;
+  A choose for $mine choice 0 = decline;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

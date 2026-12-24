@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KHM.axgard-armory";
+case = "Axgard Armory is sacrificed to find an Aura and an Equipment and put them into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Axgard Armory"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "bce30fd0-ed1e-495d-9149-6a4c81c45c7b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura; card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $eq; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$aura];
+  A choose for $card choice 0 = [$eq];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.thwart-the-grave-party-target";
+case = "The second target may be a Rogue card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Thwart the Grave"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "b545e26f-2034-409c-80cc-51b72e75e6e4" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big { owner = A; zone = graveyard; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $party { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$big]; target_group 2 = [$party]; };
+}

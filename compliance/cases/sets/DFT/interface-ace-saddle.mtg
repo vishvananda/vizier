@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.interface-ace-saddle";
+case = "It saddles a Mount with its toughness, untaps, and the saddled Mount gets its bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Interface Ace"];
+covers = ["702.171a", "603.2e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c4272676-a38a-4b23-988e-9cdb2feb46c1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "caeb4ec1-a8ba-4ac4-ad32-edbc671e5a39" as $mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mount ability printed 3 choosing { sacrifice = $card; };
+  A attack [$mount] at B;
+}

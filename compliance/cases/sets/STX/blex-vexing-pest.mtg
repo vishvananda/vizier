@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.STX.blex-vexing-pest";
+case = "Blex cast as a creature gives its controller other Pests, Bats, Insects, Snakes and Spiders plus one and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Blex, Vexing Pest // Search for Blex"];
+covers = ["601.3e", "712.11b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b2c53124-e422-4786-8135-67c350d71a36" as $card { owner = A; zone = hand; }
+  card oracle "e7572317-6bec-4fb0-81ac-76aec04f14ad" as $pest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cf9190e0-6f53-44fb-8afa-c16f5bf9829e" as $bat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $insect { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af786a0-0851-4f87-ad0d-36b40527700c" as $snake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "169429d8-aa98-46a8-8681-521c65dafbb4" as $spider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af786a0-0851-4f87-ad0d-36b40527700c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

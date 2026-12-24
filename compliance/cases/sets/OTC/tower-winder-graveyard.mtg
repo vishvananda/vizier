@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.tower-winder-graveyard";
+case = "Taking Command Tower from the graveyard without searching the library shuffles nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Tower Winder"];
+covers = ["701.23", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c1aecc8a-db3a-4158-b1f1-bfe06d782482" as $card { owner = A; zone = hand; }
+  card oracle "0895c9b7-ae7d-4bb3-af17-3b75deb50a25" as $tower { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $tower;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.bonny-pall-clearcutter-hand";
+case = "An attack lets Bonny Pall put a land card from the hand onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Bonny Pall, Clearcutter"];
+covers = ["603.6a", "508.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fcb811a8-c6e6-4bc4-b64b-8963a7183669" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $held;
+}

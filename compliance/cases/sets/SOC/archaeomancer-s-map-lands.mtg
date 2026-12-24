@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOC.archaeomancer-s-map-lands";
+case = "Only an opponent's land that gives them more lands than you lets you put a land from your hand onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Archaeomancer's Map"];
+covers = ["603.4", "603.2", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ef833546-f755-4ac5-867a-3926984e68a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+}
+
+actions {
+  B play $m1;
+  B play $m2;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $p1;
+  B play $m3;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = false;
+  B cast $memnite;
+}

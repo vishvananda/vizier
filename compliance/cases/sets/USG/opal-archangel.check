@@ -1,0 +1,13 @@
+legal;
+$spare.zone = A.graveyard;
+$card.zone = battlefield;
+$card.card_types = ["Creature"];
+$card.subtypes = ["Angel"];
+$card.power = 5;
+$card.toughness = 5;
+$card.tapped = false;
+B.life = 15;
+$first.zone = battlefield;
+$plains.tapped = true;
+$draw.zone = B.hand;
+stack.objects = [$late];

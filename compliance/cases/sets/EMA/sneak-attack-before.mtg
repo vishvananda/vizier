@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EMA.sneak-attack-before";
+case = "Before the end step the creature put in by Sneak Attack is still on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Sneak Attack"];
+covers = ["602.2b", "603.7a", "702.10b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e7aee670-e6ac-4b3a-b3d1-7b7013db8f3d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $beast { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $beast;
+  A attack [$beast] at B;
+}

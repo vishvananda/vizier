@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDM.dispelling-exhale-declined";
+case = "Without a Dragon a declined payment counters the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Dispelling Exhale"];
+covers = ["118.12a", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "dd3a4b64-0987-4e9b-a18d-c54365438857" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $saved { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $saved targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$saved]; };
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

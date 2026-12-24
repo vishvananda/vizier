@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EMN.incendiary-flow-player";
+case = "Incendiary Flow deals three damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Incendiary Flow"];
+covers = ["120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "91b2ffe8-155d-4b9f-82dd-868cc895856b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

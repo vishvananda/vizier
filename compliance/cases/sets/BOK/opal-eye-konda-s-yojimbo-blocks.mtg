@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BOK.opal-eye-konda-s-yojimbo-blocks";
+case = "Opal-Eye blocks and gets plus one plus one from bushido";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Opal-Eye, Konda's Yojimbo"];
+covers = ["702.45a", "509.3a", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e4acac65-112b-48fc-bea3-44747c1389a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "31426e08-bfd1-44f1-8473-5e982cb8e841" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$ogre] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $ogre];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CN2.crown-hunter-hireling-nomonarch";
+case = "It cannot attack while nobody is the monarch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Crown-Hunter Hireling"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fece36a3-deb6-4fef-a456-b6514056bfd2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m;
+  A attack [$card] at B;
+}

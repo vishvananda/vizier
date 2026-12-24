@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WOE.raging-battle-mouse-one";
+case = "With one permanent of yours and two tokens of the opponent the second spell is cheaper but there is no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Raging Battle Mouse"];
+covers = ["603.4", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2, blue: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "9ffe4d90-b46c-4606-89cb-1b724104f6ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $vet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA4; }
+}
+
+actions {
+  A cast $bear;
+  A cast $div;
+  A pass priority;
+  B cast $alarm;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

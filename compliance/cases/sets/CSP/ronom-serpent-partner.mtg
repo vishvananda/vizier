@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CSP.ronom-serpent-partner";
+case = "With a snow land the defending player can be attacked after a Memnite is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Ronom Serpent"];
+covers = ["508.1c", "205.4g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ff35e480-8ea2-47bb-bb2a-24cefe9c2139" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m;
+  A attack [$card] at B;
+}

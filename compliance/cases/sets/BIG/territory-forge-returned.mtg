@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BIG.territory-forge-returned";
+case = "A Forge that Sharuum returns was not cast and exiles nothing, while a second Forge that is cast exiles the Goblet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Territory Forge"];
+covers = ["603.4", "603.6a", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "037e7fc9-3aa6-484c-a2c8-43009e45f1d8" as $sh { owner = A; zone = hand; }
+  card oracle "a14d89b6-23eb-4337-8dee-93c39b0efbf1" as $card { owner = A; zone = graveyard; }
+  card oracle "a14d89b6-23eb-4337-8dee-93c39b0efbf1" as $second { owner = A; zone = hand; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $sh;
+  A choose for $sh choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A choose for $sh choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $goblet;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 3 targeting B;
+}

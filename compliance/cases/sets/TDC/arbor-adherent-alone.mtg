@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TDC.arbor-adherent-alone";
+case = "Alone, the Adherent still pays one green mana with its first ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Arbor Adherent"];
+covers = ["605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9640225a-8f31-495f-b9de-53ed348ff24b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

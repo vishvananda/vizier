@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$elf.zone = exile;
+$created_token_1.controller = A;
+$created_token_1.colors = [green, blue];
+$created_token_1.subtypes = ["Fractal"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.counter["+1/+1"] = 3;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M21.see-the-truth-cascade";
+case = "See the Truth cast from exile by cascade puts all three cards into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "See the Truth"];
+covers = ["608.2c", "702.85a", "701.20e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 5 };
+  mana B = {};
+  card oracle "0623c51a-e829-413f-a3a0-817c0902821e" as $call { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; card oracle "b23c1f40-291d-43b3-971d-97ded8b367cb" as $card; }
+}
+
+actions {
+  A cast $call hold;
+  A choose for $call choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $call choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

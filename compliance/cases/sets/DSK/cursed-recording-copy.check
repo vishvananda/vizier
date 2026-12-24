@@ -1,0 +1,9 @@
+legal;
+B.life = 16;
+A.life = 20;
+$mem.zone = B.graveyard;
+$card.tapped = true;
+$card.counter["time"] = 2;
+$bear.zone = battlefield;
+battlefield.objects = [$card, $bear];
+stack.objects = [];

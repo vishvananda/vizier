@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M14.devout-invocation-own";
+case = "Devout Invocation offers no creature of the opponent and counts only the creature tapped by it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Devout Invocation"];
+covers = ["608.2c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 12 };
+  mana B = {};
+  card oracle "fab491b0-b820-4027-996f-390c97df1e96" as $first { owner = A; zone = hand; }
+  card oracle "fab491b0-b820-4027-996f-390c97df1e96" as $second { owner = A; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tapped { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A play $arbor;
+  A cast $second;
+  A choose for $second choice 0 = [$arbor];
+}

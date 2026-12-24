@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JUD.wormfang-newt-own";
+case = "Newt takes no land of the opponent when its controller has none and then exiles the only land of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Wormfang Newt"];
+covers = ["603.6a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "be014a79-5550-4f79-8789-b4d6783d7ec8" as $card { owner = A; zone = hand; }
+  card oracle "be014a79-5550-4f79-8789-b4d6783d7ec8" as $second { owner = A; zone = hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $mine { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A play $mine;
+  A cast $second;
+  A choose for $second choice 0 = $mine;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M11.bloodcrazed-goblin";
+case = "After the opponent is dealt damage the Goblin can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Bloodcrazed Goblin"];
+covers = ["508.1c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "a10e5b31-c9c1-45ca-85cc-4a50ed8c4946" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A attack [$card] at B;
+}

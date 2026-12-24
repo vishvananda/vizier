@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C16.armory-automaton";
+case = "Entering attaches two targeted Equipment of both players, which keep their controllers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Armory Automaton"];
+covers = ["603.6a", "701.3a", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "fa3335be-80b1-49d7-9809-5bef13be79f4" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$sword, $splitter];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

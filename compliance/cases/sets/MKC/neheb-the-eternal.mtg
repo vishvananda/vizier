@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MKC.neheb-the-eternal";
+case = "Afflict takes three life from the blocking player and the postcombat main phase adds one red mana for each life the opponent lost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Neheb, the Eternal"];
+covers = ["702.130a", "505.1", "603.2b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "b0d3fd57-1420-4dd1-8410-9d659655287f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $kami { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA4; }
+}
+
+actions {
+  A cast $shock targeting A;
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$kami -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.EVE.mirror-sheen";
+case = "Mirror Sheen copies a sorcery and then an instant that target its controller and gives each copy the opponent as its new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Mirror Sheen"];
+covers = ["602.2b", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, red: 2, colorless: 2 };
+  mana B = { black: 1, red: 1 };
+  card oracle "d6494704-54b2-4c80-acb4-184c9815c5f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $crime targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $crime hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  B choose for $created_copy_1 choice 0 = $b1;
+  B pass priority;
+  A pass priority;
+  A choose for $crime choice 0 = $a1;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $shock hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ONE.monument-to-perfection";
+case = "Three Monuments search for a basic land, a Sphere and a Locus, shuffling each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Monument to Perfection"];
+covers = ["701.23a", "701.24a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "df4bb104-d939-434f-8a1c-e89beda27c90" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df4bb104-d939-434f-8a1c-e89beda27c90" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df4bb104-d939-434f-8a1c-e89beda27c90" as $c3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p9 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; card oracle "8110fe69-c66c-4e2c-86ee-dcc8dc9a13d1" as $sphere; card oracle "f705c0eb-9c6c-4315-a860-208ed0c5d93e" as $locus; }
+}
+
+actions {
+  A activate $c1 ability printed 1;
+  A choose for $c1 choice 0 = $basic;
+  A activate $c2 ability printed 1;
+  A choose for $c2 choice 0 = $sphere;
+  A activate $c3 ability printed 1;
+  A choose for $c3 choice 0 = $locus;
+}

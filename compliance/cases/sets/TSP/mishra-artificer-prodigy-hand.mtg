@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TSP.mishra-artificer-prodigy-hand";
+case = "A card in the hand can be found too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Mishra, Artificer Prodigy"];
+covers = ["701.23a", "601.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b38adaac-3714-4348-9fec-cb2e2ad518b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $deadcrypt { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $deadbauble { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $libchalice; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $handchalice { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $chalice;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $handchalice;
+  A pass priority; B pass priority;
+}

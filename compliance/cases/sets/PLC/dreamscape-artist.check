@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$junk.zone = A.graveyard;
+$sacked.zone = A.graveyard;
+$forest.zone = battlefield;
+$forest.tapped = false;
+$island.zone = battlefield;
+$island.tapped = false;
+$dual.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

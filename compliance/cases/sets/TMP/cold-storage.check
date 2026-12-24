@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$bear.zone = battlefield;
+$bear.controller = A;
+$stolen.zone = battlefield;
+$stolen.controller = A;
+$other.zone = exile;
+A.mana[0].amount = absent;
+stack.objects = [];

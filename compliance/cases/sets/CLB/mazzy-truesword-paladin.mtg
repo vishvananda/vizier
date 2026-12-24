@@ -1,0 +1,64 @@
+compliance = 5;
+id = "set.CLB.mazzy-truesword-paladin";
+case = "An enchanted attacker gets +2/+0 and trample, and only an own Aura that leaves the battlefield for the graveyard is exiled and cast again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Mazzy, Truesword Paladin"];
+covers = ["603.2", "702.19b", "603.6c", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "9fa75b3c-a512-4318-9c03-e2d958acb6ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura2 { owner = A; zone = hand; }
+  card oracle "c910c1c0-2b78-4e0f-bb55-e0581b2e07e8" as $disc { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $lent { owner = B; controller = A; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $borrowed { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $aura targeting $bear;
+  A attack [$bear, $plain] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $bear];
+  A assign combat_damage from $bear = [$blocker: 1, B: 4];
+  A pass priority;
+  B cast $disc targeting $other;
+  A cast $shock targeting $other hold;
+  A payment activate $m;
+  A payment commit;
+  A pass priority; B pass priority;
+  A cast $crime targeting A hold;
+  A payment activate $s1;
+  A payment commit;
+  A pass priority; B pass priority;
+  A choose for $crime choice 0 = $aura2;
+  A cast $murder targeting $bear hold;
+  A payment activate $s2;
+  A payment activate $s3;
+  A payment activate $s4;
+  A payment commit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $aura targeting $plain hold;
+  A payment activate $w;
+  A payment commit;
+  A pass priority; B pass priority;
+}

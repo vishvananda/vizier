@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MOC.strionic-resonator";
+case = "Resonator copies the death trigger of Tibalt's Rager and the copy takes a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Strionic Resonator"];
+covers = ["602.2b", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d7d8f4f-abf3-408b-a289-1dd6a3ebdbf6" as $rager { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $rager;
+  A choose for $rager choice 0 = B;
+  A activate $card ability printed 1 targeting $created_ability_1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $elf;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

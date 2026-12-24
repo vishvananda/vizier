@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EOE.cosmogrand-zenith";
+case = "The second spell of the turn puts one counter on each creature you control, and the first and third do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Cosmogrand Zenith"];
+covers = ["603.2", "700.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "e2cd65f6-7cbc-497c-bdc9-698ff17da31e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting B;
+  A cast $second targeting B;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $third targeting B;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MKM.call-a-surprise-witness";
+case = "The creature card with mana value three returns with a flying counter and is a Spirit in addition to an Ogre";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Call a Surprise Witness"];
+covers = ["122.1b", "205.1b", "608.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9038a457-ce01-4f6d-9e2b-5220f08b4290" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $t { owner = A; zone = graveyard; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $big { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $t;
+}

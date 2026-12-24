@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.OTJ.selvala-eager-trailblazer";
+case = "Only your creature spell makes a Mercenary; Selvala attacks with vigilance and then taps for three blue mana from the powers 4, 2 and 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Selvala, Eager Trailblazer"];
+covers = ["603.2", "111.4", "702.20b", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "95b20721-1af9-4f3f-a39b-7cd1d4ce0b20" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $think { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  A cast $cadet;
+  A cast $think;
+  A pass priority;
+  B cast $sailor;
+  A attack [$card] at B;
+  A activate $card ability printed 3 producing blue;
+}

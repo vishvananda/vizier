@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ECC.hapatra-vizier-of-poisons";
+case = "Combat damage lets Hapatra put one counter on a creature, which creates a deathtouch Snake that later kills a large attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Hapatra, Vizier of Poisons"];
+covers = ["603.2", "122.1a", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8ddea1c-8d80-49c1-a5b4-630d5e51d66e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $w;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$w] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $w];
+}

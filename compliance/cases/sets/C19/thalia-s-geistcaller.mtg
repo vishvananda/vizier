@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.C19.thalia-s-geistcaller";
+case = "Flashback casts make flying Spirit tokens, a hand cast and an opposing flashback make none, a sacrificed Spirit gives indestructible, and the attack gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Thalia's Geistcaller"];
+covers = ["702.34a", "603.2", "702.9b", "702.12b", "702.15b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 6, red: 2 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "ee8cf4b4-2e23-4f01-a9fc-7b47ddda31b7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $t1 { owner = A; zone = A.graveyard; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $t2 { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $bt { owner = B; zone = B.graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a4; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A cast $t1;
+  A cast $t2;
+  A cast $t2;
+  A pass priority;
+  B cast $bt;
+  A cast $fault hold choosing { variable x = 1; };
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_1; };
+  A attack [$card] at B;
+}

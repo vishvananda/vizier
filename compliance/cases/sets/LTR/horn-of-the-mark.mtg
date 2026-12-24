@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.LTR.horn-of-the-mark";
+case = "One attacker of yours and two of the opponent trigger nothing; two of yours look at five cards, take the fifth, and the sixth is on top afterwards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Horn of the Mark"];
+covers = ["508.1m", "603.2c", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9b836c32-84f0-41ae-b7d9-67b92c743c60" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a_sixth; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_fifth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c_four; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d_three; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e_two; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f_top; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g_draw; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+}
+
+actions {
+  A attack [$one] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$t1, $t2] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$one, $two] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $mists;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BFZ.conduit-of-ruin-small";
+case = "A search with only a colorless creature of mana value six and a green one of higher value finds nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Conduit of Ruin"];
+covers = ["701.23a", "701.23b", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "cd3d79e9-c72e-4321-bca1-54505d51331a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $six; card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $wurm; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

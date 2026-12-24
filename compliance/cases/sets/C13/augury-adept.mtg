@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C13.augury-adept";
+case = "Combat damage to a player puts the top card into the hand without drawing and gains life equal to its mana value 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Augury Adept"];
+covers = ["510.2", "701.20a", "119.3", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be5a65fd-0d06-4771-bee7-0e42cc9871da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $top; }
+}
+
+actions {
+  A attack [$card] at B;
+}

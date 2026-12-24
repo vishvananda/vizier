@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C15.noble-quarry";
+case = "Bestowed Noble Quarry gives its creature +1/+1 and every able creature must block that creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Noble Quarry"];
+covers = ["702.103b", "509.1c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "d549abd0-fea5-417f-93f9-255cb87ec989" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+  A attack [$bear, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $bear, $b2 -> $bear];
+  A assign combat_damage from $bear = [$b1: 2, $b2: 1];
+}

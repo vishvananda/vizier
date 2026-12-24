@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C17.leonin-relic-warder";
+case = "One Warder exiles an artifact and a second one an enchantment, which returns when that Warder is bounced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Leonin Relic-Warder"];
+covers = ["603.6a", "603.6c", "607.2a", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, blue: 1 };
+  mana B = {};
+  card oracle "8e720216-a980-4a34-8aef-62ac3ef15a6e" as $card { owner = A; zone = hand; }
+  card oracle "8e720216-a980-4a34-8aef-62ac3ef15a6e" as $second { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $rock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $rock;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $seal;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = true;
+  A cast $u targeting $second;
+}

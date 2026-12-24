@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BIG.territory-forge";
+case = "The cast Forge exiles an artifact of the opponent and uses its activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Territory Forge"];
+covers = ["603.4", "603.6a", "607.2a", "113.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a14d89b6-23eb-4337-8dee-93c39b0efbf1" as $card { owner = A; zone = hand; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $goblet;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 3 targeting B;
+}

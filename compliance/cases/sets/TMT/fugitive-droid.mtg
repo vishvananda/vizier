@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.TMT.fugitive-droid";
+case = "Two Droids counter a spell that targets a creature and one that targets an artifact, and a third is blocked in a turn without a new artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Fugitive Droid"];
+covers = ["602.2b", "701.6a", "701.21a", "509.1b", "608.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = { red: 2 };
+  card oracle "c04d4fd4-e5aa-431d-824b-8bc94245f103" as $d1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c04d4fd4-e5aa-431d-824b-8bc94245f103" as $d2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c04d4fd4-e5aa-431d-824b-8bc94245f103" as $d3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib2; }
+}
+
+actions {
+  B cast $shock hold targeting $bear;
+  B pass priority;
+  A activate $d2 ability printed 2 targeting $shock;
+  B cast $smelt hold targeting $bauble;
+  B pass priority;
+  A activate $d3 ability printed 2 targeting $smelt;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$d1] at B hold;
+  A pass priority; B pass priority;
+  B block [$wall -> $d1];
+}

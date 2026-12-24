@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DGM.morgue-burst";
+case = "Morgue Burst returns a creature card with power one and mana value four and deals one damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Morgue Burst"];
+covers = ["115.1a", "608.2h", "120.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "ee3b72ac-35b6-45d0-bb50-5a5899b291b1" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$c1]; target_group 2 = [B]; };
+}

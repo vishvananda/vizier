@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BIG.ancient-cornucopia";
+case = "A two-color spell gains 2 life once; a colorless spell before it and a red spell after it give nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Ancient Cornucopia"];
+covers = ["603.2", "603.5", "605.1a", "105.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "f0950c95-a297-489d-b166-74bba6af5376" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $zero { owner = A; zone = hand; }
+  card oracle "9d14c7bd-7802-401c-b02b-c7f3c51b007f" as $gold { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $zero;
+  A cast $gold;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A cast $shock targeting B;
+}

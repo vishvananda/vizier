@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMM.morophon-the-boundless";
+case = "With Elemental chosen Fusion Elemental is free, Air Elemental keeps its generic cost and other Elementals of its controller grow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Morophon, the Boundless"];
+covers = ["614.12", "601.2f", "613.4c", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 10 };
+  mana B = {};
+  card oracle "bf418a2f-e639-4e52-9cad-5a0713a1829b" as $card { owner = A; zone = hand; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $fusion { owner = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $tal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Elemental;
+  A cast $fusion;
+  A cast $air;
+}

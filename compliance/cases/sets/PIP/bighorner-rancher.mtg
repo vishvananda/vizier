@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.PIP.bighorner-rancher";
+case = "Bighorner Rancher stays untapped after attacking, adds green equal to the greatest power of its controller and gains the greatest other toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Bighorner Rancher"];
+covers = ["702.20b", "605.1a", "106.4", "602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "826e6a6f-3b66-4225-87ee-04e345e047b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+  A activate $card ability printed 3;
+}

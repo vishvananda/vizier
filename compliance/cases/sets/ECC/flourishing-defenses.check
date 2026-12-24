@@ -1,0 +1,9 @@
+legal;
+$bonder.counter["-1/-1"] = 2;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Elf", "Warrior"];
+$created_token_1.card_types = ["Creature"];
+battlefield.objects = [$card, $bonder, $created_token_1];
+stack.objects = [];

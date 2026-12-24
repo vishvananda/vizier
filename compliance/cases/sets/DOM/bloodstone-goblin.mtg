@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DOM.bloodstone-goblin";
+case = "A kicked spell gives the Goblin +1/+1 until end of turn, an unkicked one does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Bloodstone Goblin"];
+covers = ["603.4", "702.33d", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 1 };
+  mana B = {};
+  card oracle "ec17b9db-dd80-4b46-a1b5-215f26bf6498" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $plain { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $kicked { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = 0; };
+  A cast $kicked choosing { choice 0 = 1; };
+  A attack [$card] at B;
+}

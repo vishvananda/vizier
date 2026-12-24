@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C20.unexpectedly-absent";
+case = "With X of two the artifact goes just beneath the top two cards of the library of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Unexpectedly Absent"];
+covers = ["107.3a", "401.7", "400.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e8d78a83-c932-4b55-8f75-7094c672c3a9" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l4; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$thopter]; };
+}

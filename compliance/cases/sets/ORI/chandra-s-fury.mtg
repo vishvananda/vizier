@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ORI.chandra-s-fury";
+case = "Aimed at a player and then at a planeswalker, it deals four to it and one to each creature of that player or controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Chandra's Fury"];
+covers = ["120.3a", "120.3c", "120.3e", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "eb16f188-fe12-4a13-9947-d43cd6ce270c" as $card { owner = A; zone = hand; }
+  card oracle "eb16f188-fe12-4a13-9947-d43cd6ce270c" as $second { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $second targeting $jace;
+}

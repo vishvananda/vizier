@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTC.stonehewer-giant-theirs-refused";
+case = "The Equipment cannot be attached to a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Stonehewer Giant"];
+covers = ["701.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b3d99ea0-d61f-4394-8913-b4057c38ff3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $junk; card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $blade; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $blade;
+  A choose for $card choice 0 = $theirs;
+}

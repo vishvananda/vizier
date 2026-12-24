@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.feywild-trickster";
+case = "Rolling a die creates a 1/1 blue flying Faerie Dragon that Fault Line does not damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Feywild Trickster"];
+covers = ["603.2", "706.2", "111.4", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "b385edc3-c897-48e3-b251-242c77159fa0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $veg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $veg ability printed 2;
+  A cast $fault choosing { variable x = 1; };
+}

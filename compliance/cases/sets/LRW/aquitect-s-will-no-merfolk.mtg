@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.aquitect-s-will-no-merfolk";
+case = "Without a Merfolk of the caster no card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Aquitect's Will"];
+covers = ["608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "d02befcb-3e2c-4cfe-a913-9bb648e5bb2c" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $card targeting $land;
+}

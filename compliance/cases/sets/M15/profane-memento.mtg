@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.M15.profane-memento";
+case = "A creature card of the opponent that dies and one that is discarded give one life each; your creature, their token and their land do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Profane Memento"];
+covers = ["603.6c", "603.10a", "111.6", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, black: 2 };
+  mana B = { green: 1 };
+  card oracle "c81d1890-e741-49ec-a6ce-86c27fd4d502" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b3 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c1 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c2 { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $b1 targeting $theirs;
+  A cast $b2 targeting $mine;
+  A cast $c1 targeting B;
+  B choose for $c1 choice 0 = $held;
+  A pass priority; B pass priority;
+  A cast $c2 targeting B;
+  B choose for $c2 choice 0 = $land;
+  A pass priority;
+  B cast $sprout;
+  A cast $b3 targeting $created_token_1;
+}

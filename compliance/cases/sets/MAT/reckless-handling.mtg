@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MAT.reckless-handling";
+case = "Reckless Handling searches an artifact, discards it at random as the only card and deals 2 damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Reckless Handling"];
+seed = 1;
+covers = ["701.23a", "701.24a", "701.9b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f1ea7dc5-01cb-4780-947c-08ea9324c52f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bauble;
+}

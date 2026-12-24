@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BBD.stadium-vendors";
+case = "Stadium Vendors lets the chosen opponent add exactly two mana of one color that the opponent picks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Stadium Vendors"];
+covers = ["603.6a", "106.4", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "84904dd3-8987-47c2-b508-f87519157b00" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  B choose for $card choice 0 = 5;
+}

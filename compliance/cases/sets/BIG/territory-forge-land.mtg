@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BIG.territory-forge-land";
+case = "The cast Forge exiles a land and pays for a spell with the mana ability of that land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Territory Forge"];
+covers = ["603.4", "605.1a", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a14d89b6-23eb-4337-8dee-93c39b0efbf1" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $m;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

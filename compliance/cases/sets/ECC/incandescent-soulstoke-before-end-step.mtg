@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECC.incandescent-soulstoke-before-end-step";
+case = "Before the next end step the Elemental is still on the battlefield with the anthem";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Incandescent Soulstoke"];
+covers = ["603.7a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "934bd9f9-937b-4c6b-a849-012ae6bd3321" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a6e8369-241f-4ddc-b4cd-a974d6b689a7" as $el { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $handbear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $el;
+}

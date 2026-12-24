@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C21.digsite-engineer";
+case = "An artifact spell lets its controller pay {2} for a Construct that grows with each artifact they control, the payment may be declined and another spell does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Digsite Engineer"];
+covers = ["603.2", "118.12", "111.4", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e57025ed-3de6-4b2f-92bd-5481fd33b7f1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $crypt;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast $bauble;
+  A payment auto;
+  A pass priority; B pass priority;
+  A cast $bear;
+}

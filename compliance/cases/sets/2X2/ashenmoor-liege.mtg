@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.2X2.ashenmoor-liege";
+case = "Only other black and red creatures of A get one, and an ability and a spell of B that target the Liege cost B four each while A's spell costs nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Ashenmoor Liege"];
+covers = ["613.4c", "604.3", "603.2", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f779754a-3de9-4621-b190-cf32949da0e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $bblack { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $bred { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "63ec5617-0da6-4534-b502-34304b1ea02b" as $drifter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twid { owner = B; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $mine { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mine targeting $card;
+  A choose for $mine choice 0 = decline;
+  A pass priority;
+  B activate $drifter ability printed 2 targeting $card;
+  A pass priority;
+  B cast $twid targeting $card;
+  B choose for $twid choice 0 = decline;
+}

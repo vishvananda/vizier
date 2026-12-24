@@ -1,0 +1,9 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 2;
+$card.toughness = 2;
+$top.zone = A.hand;
+$junk.zone = A.graveyard;
+$deep.zone = A.library;
+A.mana[0].amount = absent;
+stack.objects = [];

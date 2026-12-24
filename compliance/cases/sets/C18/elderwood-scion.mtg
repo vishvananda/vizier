@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C18.elderwood-scion";
+case = "Control Magic and an opponent's Shock on Elderwood Scion cost two less and two more, and the Scion tramples over a blocker with lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Elderwood Scion"];
+covers = ["601.2f", "702.19b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "99c8647f-e08d-4217-b637-3f8f2bffdaa3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $aura { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $card;
+  A pass priority;
+  B cast $sh targeting $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+  A assign combat_damage from $card = [$blk: 1, B: 3];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.cragganwick-cremator-noncreature";
+case = "Cragganwick Cremator deals no damage when the discarded card is not a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Cragganwick Cremator"];
+covers = ["603.6a", "701.9b", "608.2c", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f8ea46e2-84ca-4dcb-b675-a2374bc967bc" as $card { owner = A; zone = hand; }
+  card oracle "d94144b0-8967-4904-bb6b-44b0022d1f19" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

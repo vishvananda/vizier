@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RAV.lore-broker";
+case = "Lore Broker makes each player draw one card and then discard one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Lore Broker"];
+covers = ["602.2b", "121.2", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e60a9e8d-0be4-4d08-a03a-af9f9e2be65b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held_a { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held_b { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under_a; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top_a; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under_b; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top_b; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $held_a;
+  B choose for $card choice 0 = $held_b;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MRD.arc-slogger";
+case = "Arc-Slogger pays red and exiles ten cards to deal two damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Arc-Slogger"];
+covers = ["602.2b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "a28fc506-a98c-4b4d-a0f4-7d971489ccbb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c10; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c9; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c8; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $foe;
+}

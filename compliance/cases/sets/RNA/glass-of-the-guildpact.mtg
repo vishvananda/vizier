@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RNA.glass-of-the-guildpact";
+case = "Only the multicolored creature of the controller gets +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Glass of the Guildpact"];
+covers = ["611.3a", "613.4c", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a967921c-cfd4-422c-a08b-42cdd80f89c0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4cd9b48e-5774-4a1c-857f-9f4a92db9b41" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mono { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $colorless { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b6fa658-a344-4202-866b-e19997e32ff2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$mine] at B;
+}

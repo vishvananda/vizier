@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.daring-waverider-five";
+case = "A sorcery with mana value five is not a legal target for Daring Waverider";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Daring Waverider"];
+covers = ["115.1", "202.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "e4d52559-7624-48b2-96ba-e52ada6c507a" as $card { owner = A; zone = hand; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $five { owner = A; zone = graveyard; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $sorcery { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $five;
+}

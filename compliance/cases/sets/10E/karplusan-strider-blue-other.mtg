@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.10E.karplusan-strider-blue-other";
+case = "A red spell and an ability of a blue source target the Strider, and the blue spell returns another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Karplusan Strider"];
+covers = ["115.4", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, blue: 1 };
+  card oracle "f2074c37-6e76-4460-9666-010c7f38ae66" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting $card;
+  A pass priority;
+  B cast $spell targeting $bear;
+}

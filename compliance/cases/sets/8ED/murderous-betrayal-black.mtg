@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.8ED.murderous-betrayal-black";
+case = "Murderous Betrayal cannot target a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Murderous Betrayal"];
+covers = ["115.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  player A { life = 15; }
+  card oracle "a2fe1e2b-b621-4406-b5e0-f2eebd12c2ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 8; target_group 1 = [$knight]; };
+}

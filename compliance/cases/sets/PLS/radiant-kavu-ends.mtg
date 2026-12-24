@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.PLS.radiant-kavu-ends";
+case = "The shield stops the damage of a black attacker of A in the turn of its activation and has ended on the next turn.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Radiant Kavu"];
+covers = ["615.1", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1 };
+  mana B = {};
+  card oracle "ab46b957-5206-4390-a2f6-aba2e8d1debe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$mine] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$theirs] at A;
+}

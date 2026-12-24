@@ -1,6 +1,6 @@
 {
  "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-InvalidObservation-native",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-InvalidObservation-native",
@@ -17,6 +17,23 @@
    "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 19: Graph(InvalidObservation); native stage: Some((ResolutionAbility(EntityId { slot: 11, generation: 3 }), ObjectChoice { candidates: [EntityId { slot: 8, generation: 2 }], chosen: [] }, [])); context: None",
    "check_sha": "fd16daf3a67a0545",
    "mtg_sha": "399dd1bc696576f0",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-InvalidObservation-native",
+   "kind": "engine",
+   "card": "f398a742-22c1-4da9-9d49-fdce2eb93d01",
+   "name": "Doom Reigns Supreme",
+   "case": "set.MSH.doom-reigns-supreme",
+   "task": "B674",
+   "kit": "B18",
+   "catalog_hash": "a3a82d1de2997e06968faacc0e7786658a8924d8a873cae7e741c78be968e2fd",
+   "boundary": "player",
+   "rule": "608.2g",
+   "note": "By 608.2g A casts up to two of the exiled spells during the resolution of the reflexive trigger. Native plays it, but the player view stops with PlayerView export Graph(InvalidObservation) at the second card choice, after the first spell is on the stack.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 23: Graph(InvalidObservation); native stage: Some((ResolutionAbility(EntityId { slot: 16, generation: 4 }), ObjectChoice { candidates: [EntityId { slot: 7, generation: 2 }, EntityId { slot: 8, generation: 2 }], chosen: [] }, [])); context: None",
+   "check_sha": "9f6fe058c4303299",
+   "mtg_sha": "0b2a360f78e577e6",
    "state": "open"
   }
  ],

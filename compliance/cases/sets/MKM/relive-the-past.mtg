@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKM.relive-the-past";
+case = "Relive the Past returns an artifact, a land and a non-Aura enchantment from its caster's graveyard as 5/5 Elemental creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Relive the Past"];
+covers = ["115.1a", "608.2c", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "dcc51bcb-a61e-471f-8a01-7fcbc069fcba" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+  card oracle "238b270c-152a-48e5-a955-65f5cb80c174" as $ench { owner = A; zone = graveyard; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$jar]; target_group 2 = [$land]; target_group 3 = [$ench]; };
+}

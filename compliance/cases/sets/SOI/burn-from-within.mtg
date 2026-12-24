@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOI.burn-from-within";
+case = "The damaged indestructible creature dies and is exiled; an undamaged one keeps indestructible and another creature dies normally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Burn from Within"];
+covers = ["702.12b", "613.1f", "614.1a", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 4, colorless: 3 };
+  mana B = {};
+  card oracle "8a1ccbdb-3d89-42fb-a731-6db4241acf24" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $hit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $safe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$hit]; variable x = 1; };
+  A cast $m1 targeting $safe;
+  A cast $m2 targeting $bear;
+}

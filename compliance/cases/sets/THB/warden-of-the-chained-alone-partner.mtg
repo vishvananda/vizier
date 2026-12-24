@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.THB.warden-of-the-chained-alone-partner";
+case = "With one other large creature the Warden attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Warden of the Chained"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d2f33d3a-afc6-4d15-9049-ecd33f85eb94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c497c4f2-62c5-44fc-b485-f8d40868d8dc" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

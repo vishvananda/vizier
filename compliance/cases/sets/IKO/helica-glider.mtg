@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.IKO.helica-glider";
+case = "One Glider takes a flying counter and blocks a flier, the other takes a first strike counter and kills a Bear unharmed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Helica Glider"];
+covers = ["614.1c", "122.1b", "702.9b", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "8bcdb107-3827-4280-9e5e-7f1e771ef0c5" as $g1 { owner = A; zone = hand; }
+  card oracle "8bcdb107-3827-4280-9e5e-7f1e771ef0c5" as $g2 { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mid { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $next; }
+}
+
+actions {
+  A cast $g1;
+  A choose for $g1 choice 0 = 0;
+  A cast $g2;
+  A choose for $g2 choice 0 = 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$big, $mid] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$g1 -> $big, $g2 -> $mid];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GRN.blood-operative-declined";
+case = "A declined payment leaves Operative in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Blood Operative"];
+covers = ["603.4", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ef75da10-1b33-4066-bd42-1111b5a94f75" as $card { owner = A; zone = graveyard; }
+  card oracle "4c9bcba6-87b5-4fb3-97ee-6fe5b739337d" as $c1 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; }
+}
+
+actions {
+  A cast $c1;
+  A choose for $c1 choice 0 = [];
+  A pass priority; B pass priority;
+  A payment cancel;
+}

@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.DMU.silverback-elder";
+case = "Creature spells destroy an artifact and an enchantment and gain four life, and a noncreature spell does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Silverback Elder"];
+covers = ["603.2", "700.2", "701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 3, colorless: 3 };
+  mana B = {};
+  card oracle "b1a0ae56-77aa-43ad-9aa8-dc1ab779e9d9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a66c35fc-d5db-4cfd-9b85-d70b001d83d3" as $lance { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $first;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $lance;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $saga;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $third;
+  A choose for $card choice 0 = 3;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

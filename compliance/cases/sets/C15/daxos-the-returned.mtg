@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C15.daxos-the-returned";
+case = "Two enchantment spells give two experience, a Shock gives none, and the Spirit token's size follows a third one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Daxos the Returned"];
+covers = ["603.2", "122.1", "602.2b", "111.4", "604.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 1, white: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8a9e8f60-eb13-4ae8-82df-d4c46da74451" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $a { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $b { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $c { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $a targeting $f1;
+  A cast $shock targeting B;
+  A cast $b targeting $f2;
+  A activate $card ability printed 2;
+  A cast $c targeting $f3;
+}

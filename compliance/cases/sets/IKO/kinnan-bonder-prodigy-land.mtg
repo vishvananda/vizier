@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.IKO.kinnan-bonder-prodigy-land";
+case = "A Forest tapped for mana is a land and gets no extra mana from Kinnan";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Kinnan, Bonder Prodigy"];
+covers = ["605.1b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d11aa49-d4cd-48b1-aa0f-8548fa733416" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $w { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $w;
+}

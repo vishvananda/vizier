@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MID.silver-bolt";
+case = "One Silver Bolt destroys a Werewolf with toughness four and another only deals three damage to a Spider";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Silver Bolt"];
+covers = ["602.2b", "120.3e", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "b29a0686-2246-47a9-974d-4425e8a5546c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b29a0686-2246-47a9-974d-4425e8a5546c" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02847b0d-03a1-4e30-902e-60bdf6952c58" as $wolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $wolf;
+  A activate $second ability printed 1 targeting $spider;
+}

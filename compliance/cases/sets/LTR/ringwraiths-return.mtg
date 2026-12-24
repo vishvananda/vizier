@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTR.ringwraiths-return";
+case = "When the Ring tempts its owner, Ringwraiths returns from the graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Ringwraiths"];
+covers = ["701.54a", "113.6k"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f09278dc-1e67-4cd8-977d-4b3b94430aac" as $card { owner = A; zone = graveyard; }
+  card oracle "bd9f4f20-cdef-4a20-b4cb-4f25c137a786" as $storm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $storm targeting $theirs;
+}

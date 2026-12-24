@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AER.crackdown-construct";
+case = "An artifact ability and a creature ability each give +1/+1, while a mana ability, an enchantment ability and an opponent's ability give nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Crackdown Construct"];
+covers = ["602.2", "605.1a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bccbd5ae-4e3f-43ee-a51b-d0ec2c645238" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pyro { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $chalice ability printed 1;
+  A activate $pyro ability printed 1 targeting B;
+  A activate $sol ability printed 1;
+  A activate $seal ability printed 1 targeting B;
+  A pass priority;
+  B activate $theirs ability printed 1 targeting A;
+}

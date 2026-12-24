@@ -1,0 +1,62 @@
+{
+ "key": "engine/both/last-known-information-after-the-object-left",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/last-known-information-after-the-object-left",
+   "kind": "engine",
+   "card": "88188cc1-3211-4bf8-a591-613b66192695",
+   "name": "Kodama of the Center Tree",
+   "case": "set.BOK.kodama-of-the-center-tree-soulshift",
+   "task": "B653",
+   "kit": "B18",
+   "catalog_hash": "70f8deb2de82d79a58ba375b3d26fb413a829614d0a8fb26b06901c7260799b1",
+   "boundary": "both",
+   "rule": "603.10a",
+   "note": "Soulshift X is the number of Spirits you control as Kodama last existed on the battlefield, so 3 with two other Spirits (ruling 2005-02-01). The engine counts after it left (X=2): the mana value 3 Spirit card is no target and no trigger is asked. Missing lines: A choose for $card choice 0 = $mass; A pass priority; B pass priority; A choose for $card choice 0 = true;",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mass', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mass', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); ",
+   "check_sha": "5665211ec6ef8b11",
+   "mtg_sha": "ccf9090743afe68e",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/last-known-information-after-the-object-left",
+   "kind": "engine",
+   "card": "df7500e8-76b4-49b3-a427-9a28ffa14637",
+   "name": "Faller's Faithful",
+   "case": "set.EOE.faller-s-faithful-one",
+   "task": "B655",
+   "kit": "B18",
+   "catalog_hash": "852556e03b9fcac3c3f3f0fecc55d0e4460209d4a26a6f1516877629f85b68b3",
+   "boundary": "both",
+   "rule": "608.2h",
+   "note": "By 608.2h the ability uses the last known information of the destroyed creature. It was not dealt damage this turn, so its controller draws two cards. The engine destroys it and nobody draws; with an indestructible target that stays, the two cards are drawn.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); ",
+   "check_sha": "3d5f099e68c39446",
+   "mtg_sha": "6da9376713edf0f8",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/last-known-information-after-the-object-left",
+   "kind": "engine",
+   "card": "df7500e8-76b4-49b3-a427-9a28ffa14637",
+   "name": "Faller's Faithful",
+   "case": "set.EOE.faller-s-faithful",
+   "task": "B655",
+   "kit": "B18",
+   "catalog_hash": "852556e03b9fcac3c3f3f0fecc55d0e4460209d4a26a6f1516877629f85b68b3",
+   "boundary": "both",
+   "rule": "608.2h",
+   "note": "By 608.2h the ability uses the last known information of the destroyed creature. It was not dealt damage this turn, so its controller draws two cards. The engine destroys it and nobody draws; with an indestructible target that stays, the two cards are drawn.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); ",
+   "check_sha": "0ea6e92f100f4432",
+   "mtg_sha": "7745ac8adc6883cf",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.BOK.kodama-of-the-center-tree-soulshift",
+  "mtg": "compliance = 5;\nid = \"set.BOK.kodama-of-the-center-tree-soulshift\";\ncase = \"Kodama dies and soulshift 3 returns a Spirit card with mana value 3\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:BOK\", \"Kodama of the Center Tree\"];\ncovers = [\"702.46a\", \"603.10a\", \"601.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"88188cc1-3211-4bf8-a591-613b66192695\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73\" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"468658bc-19d8-464a-ab8e-d36281680273\" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73\" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"468658bc-19d8-464a-ab8e-d36281680273\" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $murder { owner = A; zone = hand; }\n  card oracle \"18202185-f9d4-446a-b34e-fae9800240f9\" as $mass { owner = A; zone = graveyard; }\n  card oracle \"575d08b2-3150-47d2-8f83-e8bb1f184c0f\" as $big { owner = A; zone = graveyard; }\n}\n\nactions {\n  A cast $murder targeting $card;\n}\n",
+  "check": "legal;\n$card.zone = A.graveyard;\n$mass.zone = A.hand;\n$big.zone = A.graveyard;\nstack.objects = [];\n"
+ }
+}

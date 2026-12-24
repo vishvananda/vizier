@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMT.donatello-mutant-mechanic-robot";
+case = "A noncreature artifact becomes a 0/0 Robot creature with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Donatello, Mutant Mechanic"];
+covers = ["602.2b", "613.4b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f6a7838d-380f-4752-a647-c55c2a0eb6e2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $crypt;
+}

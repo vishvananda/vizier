@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MB2.nomads-en-kor-twice";
+case = "Two activations of Nomads en-Kor move both damage of a Shock and the Nomads survive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Nomads en-Kor"];
+covers = ["602.2b", "614.9", "120.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "b8d395a3-0bfe-45c3-bb3a-820d4f235b88" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f4bc6674-8586-4dd9-ad3a-87ba704fda7a" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $other hold;
+  A activate $card ability printed 1 targeting $other;
+}

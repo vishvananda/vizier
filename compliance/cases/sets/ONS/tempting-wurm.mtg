@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONS.tempting-wurm";
+case = "The opponent puts an artifact, a creature, an enchantment and a land from the hand onto the battlefield, an instant and the cards of the Wurm controller stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Tempting Wurm"];
+covers = ["603.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a2976426-108b-43a6-ab04-f71afac79893" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "d2d477a5-f055-4d47-a852-26e8239f2a01" as $bell { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "238b270c-152a-48e5-a955-65f5cb80c174" as $bloom { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$bell, $bear, $bloom, $forest];
+}

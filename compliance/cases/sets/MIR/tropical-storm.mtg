@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MIR.tropical-storm";
+case = "Tropical Storm with X of 2 deals two to creatures with flying and one more to blue creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Tropical Storm"];
+covers = ["107.3a", "120.3e", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9b3b0bef-cdbb-41c2-b8f1-ddda9903b43a" as $card { owner = A; zone = hand; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $blueflyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ce176172-6c7b-40b0-a6d0-68e9c32b3402" as $blueground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

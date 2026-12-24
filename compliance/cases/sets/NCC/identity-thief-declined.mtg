@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NCC.identity-thief-declined";
+case = "A declined exile leaves the Giant in play and copies nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Identity Thief"];
+covers = ["608.2d", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a200daec-983c-4ea6-ae98-1c963b50fbb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $giant;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

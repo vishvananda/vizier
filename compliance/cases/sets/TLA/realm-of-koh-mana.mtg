@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TLA.realm-of-koh-mana";
+case = "Realm of Koh adds black mana that casts a black spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Realm of Koh"];
+covers = ["605.1a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bb9ce416-eef1-49e8-89a0-2b6837505070" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $q { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $q choosing { choice 0 = 0; };
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TMC.casey-jones-back-alley-brute-two-blockers";
+case = "Two creatures can block Casey Jones together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Casey Jones, Back Alley Brute"];
+covers = ["702.111b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ab9ff8e9-0ffa-4ccf-a4bf-8505079616f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  B block [$b1 -> $card, $b2 -> $card];
+  A assign combat_damage from $card = [$b1: 3, $b2: 2];
+}

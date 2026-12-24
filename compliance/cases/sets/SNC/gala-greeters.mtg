@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.SNC.gala-greeters";
+case = "Each other creature of the controller gives one mode not yet chosen this turn, and the choice is open again on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Gala Greeters"];
+covers = ["603.2", "700.2", "111.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "cce081eb-8820-415a-a7b2-3c5b9d4a2601" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t1 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t2 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t3 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t4 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t5 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A cast $t1;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A cast $t2;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+  A cast $t3;
+  A choose for $card choice 0 = 3;
+  A pass priority; B pass priority;
+  A cast $t4;
+  A pass priority;
+  B cast $alarm;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $t5;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+}

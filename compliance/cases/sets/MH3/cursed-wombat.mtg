@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MH3.cursed-wombat";
+case = "Adapt gives two counters and one more, a later counter on the Wombat adds nothing, a creature of A gets one more and a creature of B does not.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Cursed Wombat"];
+covers = ["701.46a", "603.2h", "113.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 8, white: 3 };
+  mana B = {};
+  card oracle "fd077d1a-f395-41c2-b1df-dd5e2f723abf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "79c90a68-1c31-4e16-be53-1304132da80f" as $s1 { owner = A; zone = hand; }
+  card oracle "79c90a68-1c31-4e16-be53-1304132da80f" as $s2 { owner = A; zone = hand; }
+  card oracle "79c90a68-1c31-4e16-be53-1304132da80f" as $s3 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $s1;
+  A choose for $s1 choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A cast $s2;
+  A choose for $s2 choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $s3;
+  A choose for $s3 choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+}

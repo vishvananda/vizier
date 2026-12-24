@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSH.super-adaptoid";
+case = "Super-Adaptoid entering copies every listed keyword of another creature as counters and counts only your legendary creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Super-Adaptoid"];
+covers = ["603.6a", "122.1b", "604.3", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "f93fa6ec-1f13-4109-aa60-11e148f7ba88" as $card { owner = A; zone = hand; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $vet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"haste": 1, "flying": 1, "first strike": 1, "double strike": 1, "deathtouch": 1, "indestructible": 1, "lifelink": 1, "menace": 1, "reach": 1, "trample": 1, "vigilance": 1}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+}

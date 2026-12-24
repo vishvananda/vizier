@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.gnarlbark-elm";
+case = "Gnarlbark Elm enters with two counters and removes both to give a creature -2/-2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Gnarlbark Elm"];
+covers = ["614.1c", "602.2b", "611.2a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "a848ea46-347d-49c7-85c8-023cf836d0b3" as $card { owner = A; zone = hand; }
+  card oracle "e0965cd1-18fa-4ccc-8c5f-1414c6567d67" as $rider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 targeting $rider;
+}

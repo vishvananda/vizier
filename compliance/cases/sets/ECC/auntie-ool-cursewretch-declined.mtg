@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECC.auntie-ool-cursewretch-declined";
+case = "An opponent who does not blight has the spell countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Auntie Ool, Cursewretch"];
+covers = ["702.21a", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "e3cd53c1-86bd-4177-adb0-a1fa693b44c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA4; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+}

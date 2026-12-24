@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.OTC.sand-scout-once";
+case = "With equal lands Sand Scout does not search and two lands discarded in one turn make one Sand Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Sand Scout"];
+covers = ["603.4", "603.2h", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1, black: 2 };
+  mana B = {};
+  card oracle "ca9f9017-c952-4e89-b284-02396e6be0af" as $card { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c1 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h1 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $d; }
+}
+
+actions {
+  A cast $card;
+  A cast $c1 targeting A;
+  A choose for $c1 choice 0 = $h1;
+  A pass priority; B pass priority;
+  A cast $c2 targeting A;
+  A choose for $c2 choice 0 = $h2;
+}

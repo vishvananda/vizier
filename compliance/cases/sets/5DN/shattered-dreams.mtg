@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.5DN.shattered-dreams";
+case = "The caster can take only an artifact card from the revealed hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Shattered Dreams"];
+covers = ["608.2c", "701.9a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "91c2f488-2b49-4499-8d5d-c1aff73a4b57" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_land { owner = B; zone = hand; }
+  card oracle "b29a0686-2246-47a9-974d-4425e8a5546c" as $b_artifact { owner = B; zone = hand; }
+  card oracle "b29a0686-2246-47a9-974d-4425e8a5546c" as $c_artifact { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = 1;
+}

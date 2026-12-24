@@ -1,0 +1,13 @@
+legal;
+$bear.zone = battlefield;
+$giant.zone = battlefield;
+A.life = 18;
+battlefield.objects = [$card, $bear, $giant, $m1, $m2, $m3, $m4, $m5, $created_token_1];
+$created_token_1.controller = B;
+$created_token_1.subtypes = ["Reflection"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.colors = [white];
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_2.zone = absent;
+stack.objects = [];

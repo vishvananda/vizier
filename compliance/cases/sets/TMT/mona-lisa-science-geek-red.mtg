@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMT.mona-lisa-science-geek-red";
+case = "Mona Lisa with power 3 taps for three red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Mona Lisa, Science Geek"];
+covers = ["605.1a", "605.3b", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e6490e98-37a9-4a8b-a04c-cceeb22b0c35" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2 producing red;
+}

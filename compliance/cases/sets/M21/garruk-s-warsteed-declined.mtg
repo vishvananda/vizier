@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M21.garruk-s-warsteed-declined";
+case = "The controller declines the search, so Garruk stays in the library and another copy attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Garruk's Warsteed"];
+covers = ["603.6a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "d4911e00-eed1-4c8c-8779-8a3f9406ead7" as $card { owner = A; zone = hand; }
+  card oracle "d4911e00-eed1-4c8c-8779-8a3f9406ead7" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "fc762e40-84c1-4762-82f7-a0fc4f6fd522" as $savage; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A attack [$old] at B;
+}

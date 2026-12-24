@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M19.tezzeret-s-gatebreaker";
+case = "Each Gatebreaker looks at five cards, one takes an artifact card and the other a blue card, and the rest go to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Tezzeret's Gatebreaker"];
+covers = ["603.6a", "701.20a", "608.2c", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "eb35d7e5-eddd-4e02-99ac-1a42cd575041" as $card { owner = A; zone = hand; }
+  card oracle "eb35d7e5-eddd-4e02-99ac-1a42cd575041" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $last; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; card oracle "03ce2235-50d9-4f67-b588-166b9b37c664" as $blue; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $second;
+  A choose for $second choice 0 = 1;
+}

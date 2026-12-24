@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DOM.healing-grace-spell";
+case = "Healing Grace prevents the damage of a chosen spell only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Healing Grace"];
+covers = ["615.7", "615.11", "119.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = { red: 2 };
+  card oracle "e3b22777-4d5b-4f6c-a339-24d204bd007e" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock hold targeting A;
+  B pass priority;
+  A cast $card hold targeting A;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $shock;
+  B pass priority;
+  A pass priority;
+  B cast $bolt targeting A;
+}

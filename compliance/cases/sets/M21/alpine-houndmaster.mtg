@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M21.alpine-houndmaster";
+case = "Houndmaster searches for a Watchdog and an Igneous Cur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Alpine Houndmaster"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1 };
+  mana B = {};
+  card oracle "88939cb3-5f61-4857-95cb-9446c6c1f1aa" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "6a0419c3-4bfa-46c1-932b-fe10f2fa2ad7" as $dog; card oracle "0d899095-cef7-43d2-aaf7-eb73b62f5ec8" as $cur; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $dog;
+  A choose for $card choice 0 = $cur;
+}

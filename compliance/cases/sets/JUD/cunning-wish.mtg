@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JUD.cunning-wish";
+case = "Cunning Wish reveals a card of each printed kind from outside the game, puts it into the hand and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Cunning Wish"];
+covers = ["400.11b", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  player A { outside_game = [oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d", oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5"]; }
+  card oracle "bdf80a55-b524-4d17-9be8-a0005403a0e7" as $card1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card1;
+  A choose for $card1 choice 0 = true;
+  A choose for $card1 choice 0 = component "Shock";
+}

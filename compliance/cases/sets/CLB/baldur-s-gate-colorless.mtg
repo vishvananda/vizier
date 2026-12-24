@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CLB.baldur-s-gate-colorless";
+case = "Baldurs Gate taps for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Baldur's Gate"];
+covers = ["106.1b", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "da307ea2-4df7-4d6b-be0f-9dc6ac93db61" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

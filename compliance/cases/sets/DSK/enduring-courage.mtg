@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.DSK.enduring-courage";
+case = "Only another creature of its controller gets +2/+0 and haste, and Courage returns as an enchantment until it dies as an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Enduring Courage"];
+covers = ["603.2", "611.2a", "603.4", "603.6c", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 3 };
+  mana B = { blue: 1 };
+  card oracle "b3de29cb-7d7d-4566-b5bf-37e571bd5d78" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guard { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demystify { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A pass priority;
+  B cast $guard;
+  A attack [$bear] at B;
+  A cast $murder targeting $card hold;
+  A payment activate $s1;
+  A payment activate $s2;
+  A payment activate $s3;
+  A payment commit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $demystify targeting $card;
+}

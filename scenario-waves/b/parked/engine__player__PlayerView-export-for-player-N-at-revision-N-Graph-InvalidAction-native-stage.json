@@ -1,0 +1,28 @@
+{
+ "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-InvalidAction-native-stage",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-InvalidAction-native-stage",
+   "kind": "engine",
+   "card": "b0e533dd-baf2-482a-b9e1-872eb5e47439",
+   "name": "Lich-Knights' Conquest",
+   "case": "set.WOE.lich-knights-conquest-token",
+   "task": "B639",
+   "kit": "B18",
+   "catalog_hash": "af02377055dfc3bbed73070a181757008989fd7a67f668b2d9e13a72c296be2a",
+   "boundary": "player",
+   "rule": "701.21a",
+   "note": "Sacrificing a token (Raise the Alarm) with Lich-Knights' Conquest must then ask for one creature card from the graveyard and return it (608.2c). Native does, but the player view stops with ENGINE FAULT: PlayerView export Graph(InvalidAction) at the graveyard choice. The same case with a sacrificed nontoken artifact or enchantment passes.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 7: Graph(InvalidAction); native stage: Some((ResolutionAbility(EntityId { slot: 0, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 0, generation: 2 }), kind: LibrarySelection, minimum: 1, maximum: 1, ordered: false, candidates: [EntityId",
+   "check_sha": "baa34a2f8465da4e",
+   "mtg_sha": "2d46efd6a3b5113a",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.WOE.lich-knights-conquest-token",
+  "mtg": "compliance = 5;\nid = \"set.WOE.lich-knights-conquest-token\";\ncase = \"Lich-Knights' Conquest sacrifices a token and returns one creature card\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:WOE\", \"Lich-Knights' Conquest\"];\ncovers = [\"608.2c\", \"701.21a\", \"111.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1, black: 1, colorless: 5 };\n  mana B = {};\n  card oracle \"b0e533dd-baf2-482a-b9e1-872eb5e47439\" as $card { owner = A; zone = hand; }\n  card oracle \"5b2364d7-a811-4595-a1b4-224c70555ffa\" as $raise { owner = A; zone = hand; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $g1 { owner = A; zone = graveyard; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $g2 { owner = A; zone = graveyard; }\n}\n\nactions {\n  A cast $raise;\n  A cast $card;\n  A choose for $card choice 0 = [$created_token_1];\n  A choose for $card choice 0 = [$g1];\n}\n",
+  "check": "legal;\n$g1.zone = battlefield;\n$g2.zone = A.graveyard;\n$created_token_1.subtypes = [\"Soldier\"];\n$created_token_2.zone = absent;\n$card.zone = A.graveyard;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.JMP.sarkhan-s-unsealing";
+case = "Creature spells with power 4, 5 and 6 each make the Unsealing deal four damage, while power 3 and a noncreature spell do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Sarkhan's Unsealing"];
+covers = ["603.2", "120.3a", "120.3e", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, colorless: 17 };
+  mana B = {};
+  card oracle "c27c9514-7b5a-461a-a109-f8abafd83523" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $three { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $four { owner = A; zone = hand; }
+  card oracle "3912d21e-1ebc-4a81-9dc9-f404248d564a" as $five { owner = A; zone = hand; }
+  card oracle "15d460da-9110-4f33-a24f-8582a2bcd96f" as $six { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $three;
+  A cast $boat;
+  A cast $four;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $five;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $six;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

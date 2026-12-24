@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.LCC.merchant-raiders";
+case = "The Raiders and another own Pirate each tap a creature that then does not untap, and a non-Pirate or an opposing Pirate triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Merchant Raiders"];
+covers = ["603.6a", "611.2b", "502.3", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 5 };
+  mana B = { blue: 1 };
+  card oracle "8b388331-eaa7-41aa-99de-4451e51cb221" as $card { owner = A; zone = hand; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $pirate { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$first];
+  A pass priority;
+  B pass priority;
+  A cast $pirate;
+  A choose for $card choice 0 = [$second];
+  A pass priority;
+  B pass priority;
+  A cast $bear;
+  A pass priority;
+  B cast $sailor;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

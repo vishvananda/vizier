@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.USG.hidden-ancients";
+case = "Hidden Ancients ignores a creature spell of B and an enchantment spell of A, becomes a 5/5 Treefolk for an enchantment spell of B and does not trigger again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Hidden Ancients"];
+covers = ["603.2", "603.4", "205.1a", "613.4b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, green: 1, colorless: 2 };
+  mana B = { green: 2, red: 2 };
+  card oracle "dc430e1b-d57f-4035-b518-9bc2e26a6c04" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc430e1b-d57f-4035-b518-9bc2e26a6c04" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15934a19-a29e-4728-816f-20b610eec377" as $own { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demy { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $late { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bears;
+  B pass priority;
+  A cast $own;
+  B pass priority;
+  A cast $demy targeting $spare;
+  B cast $seal;
+  B cast $late hold;
+}

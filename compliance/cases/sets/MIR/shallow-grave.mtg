@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MIR.shallow-grave";
+case = "Shallow Grave returns the top creature card of its caster's graveyard with haste and exiles it at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Shallow Grave"];
+covers = ["608.2c", "702.10b", "603.7a", "404.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9843d8a6-bcbf-40c2-8c41-316e97db9c62" as $card { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top {
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $deep;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+  zone B.graveyard bottom_to_top {
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [$top] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

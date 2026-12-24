@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.plaza-of-heroes";
+case = "Plaza of Heroes adds colored mana that casts a legendary spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Plaza of Heroes"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9c58d241-4d9f-4b46-b8ee-f4587f9acfd6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $sp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sp;
+}

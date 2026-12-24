@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MBS.myr-turbine";
+case = "Myr Turbine taps to create a 1/1 colorless Myr artifact creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Myr Turbine"];
+covers = ["602.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b9043dcd-234f-4144-80db-1cb903c009ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

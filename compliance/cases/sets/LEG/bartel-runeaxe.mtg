@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LEG.bartel-runeaxe";
+case = "Bartel Runeaxe attacks without tapping and a spell that is no Aura can target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Bartel Runeaxe"];
+covers = ["702.20b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "9beccf09-c024-408b-9f84-fe2c7462babb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card;
+  A attack [$card] at B;
+}

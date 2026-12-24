@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MMQ.spiritual-focus";
+case = "A discard caused by an opposing spell gains two life and offers one draw, but a discard for the player's own cost does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Spiritual Focus"];
+covers = ["603.2", "701.9a", "119.3", "121.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "da350f46-6d6e-4257-8f4f-77769c442d0c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $j1 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $j2 { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $j3 { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c1 { owner = B; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c2 { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  B cast $c1 targeting A;
+  A choose for $c1 choice 0 = $j1;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  B cast $c2 targeting A;
+  A choose for $c2 choice 0 = $j2;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = false;
+  B pass priority;
+  A activate $tribe ability printed 1 choosing { discard = $j3; };
+}

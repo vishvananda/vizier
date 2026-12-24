@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.J25.goblin-dark-dwellers";
+case = "The entering Dwellers cast an instant with mana value one and a sorcery with mana value three for free from the graveyard, and both are exiled afterwards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Goblin Dark-Dwellers"];
+covers = ["601.3", "608.2g", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 6 };
+  mana B = {};
+  card oracle "bab0ab8d-74d2-49a3-b258-b93d19925d99" as $g1 { owner = A; zone = hand; }
+  card oracle "bab0ab8d-74d2-49a3-b258-b93d19925d99" as $g2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $g1;
+  A choose for $g1 choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  A choose for $g1 choice 0 = $shock;
+  A choose for $shock choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $g2;
+  A choose for $g2 choice 0 = $div;
+  A pass priority;
+  B pass priority;
+  A choose for $g2 choice 0 = $div;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HOB.goblin-plate-mail";
+case = "Goblin Plate Mail entering makes a black Goblin Army with one counter and attaches to it for plus one power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Goblin Plate Mail"];
+covers = ["601.2b", "107.4e", "603.6a", "701.47a", "701.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "eda99a16-6a7c-4f39-8a6b-a284e6afd3fc" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

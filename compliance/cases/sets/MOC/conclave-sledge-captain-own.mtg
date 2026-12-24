@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOC.conclave-sledge-captain-own";
+case = "The Captain tramples over a blocker and gets as many counters as the damage it deals to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Conclave Sledge-Captain"];
+covers = ["702.19b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e09e7bb8-2665-4081-b75a-628a8bc0a3cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$cadet -> $card];
+  A assign combat_damage from $card = [$cadet: 1, B: 3];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.LTC.galadriel-light-of-valinor";
+case = "Three other creatures give counters to each creature of the controller, a scry 2 with a draw, and three green mana, and a fourth gives nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Galadriel, Light of Valinor"];
+covers = ["603.2", "700.2", "122.1", "701.22a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, blue: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "faf44683-339d-4fc0-8029-1e867c69de0e" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t1 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t2 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t3 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t4 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A cast $t1;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+  A cast $t2;
+  A choose for $card choice 0 = 3;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [$top, $second];
+  A cast $t3;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A cast $t4;
+  A pass priority;
+  B cast $alarm;
+}

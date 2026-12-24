@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AVR.angel-s-tomb";
+case = "A creature of the opponent does not trigger the Tomb, and your creature lets it become a flying white 3/3 Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Angel's Tomb"];
+covers = ["603.6a", "603.2", "611.2c", "613.1d", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "de3ed52e-7cc2-49ea-96d9-4254aac46168" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $inv { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $inv;
+  A cast $m1;
+  A choose for $card choice 0 = true;
+  A cast $fault choosing { variable x = 1; };
+}

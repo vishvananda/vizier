@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.the-dawning-archaic-cost";
+case = "An instant and a sorcery in A's graveyard make the Archaic cost eight; a creature card and B's instant do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "The Dawning Archaic"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "a3e10b9b-9349-4b44-a46c-c825293dbd05" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bg { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

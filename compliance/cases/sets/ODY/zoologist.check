@@ -1,0 +1,10 @@
+legal;
+$card.tapped = true;
+$two.tapped = true;
+$beast.zone = battlefield;
+$beast.controller = A;
+$land.zone = A.graveyard;
+$under.zone = A.library;
+A.cards_drawn = 0;
+A.mana[0].amount = absent;
+stack.objects = [];

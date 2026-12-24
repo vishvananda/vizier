@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.forge-devil";
+case = "The entering Forge Devil deals one damage to the target creature and one damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Forge Devil"];
+covers = ["603.6a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "be7a38a3-c27f-4917-a59c-763d0b36e427" as $card { owner = A; zone = hand; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $wraith;
+  A pass priority; B pass priority;
+}

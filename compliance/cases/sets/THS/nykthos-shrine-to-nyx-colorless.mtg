@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.THS.nykthos-shrine-to-nyx-colorless";
+case = "Nykthos taps for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Nykthos, Shrine to Nyx"];
+covers = ["106.1b", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "84dc18f0-8225-4b40-a165-b10321e41769" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZNR.pelakka-predation-caverns";
+case = "Pelakka Caverns is played as a land that enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Pelakka Predation // Pelakka Caverns"];
+covers = ["712.12", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b0fd6889-20b4-439b-aa97-2e90aca1675a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+}

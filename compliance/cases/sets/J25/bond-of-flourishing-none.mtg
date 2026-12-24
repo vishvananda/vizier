@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.bond-of-flourishing-none";
+case = "With no permanent card among the top three nothing is taken and the controller still gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Bond of Flourishing"];
+covers = ["608.2c", "110.4a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e9c9e730-3b73-48e3-845b-1b7f2d16050c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth; card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $t3; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $t2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$t3, $t1, $t2];
+}

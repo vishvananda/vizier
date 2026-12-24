@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.TSP.mishra-artificer-prodigy";
+case = "An artifact spell lets its controller fetch a card of the same name from library or graveyard, shuffling only after a library search, or decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Mishra, Artificer Prodigy"];
+covers = ["603.2", "701.23a", "701.24a", "608.2d", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b38adaac-3714-4348-9fec-cb2e2ad518b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $deadcrypt { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $deadbauble { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $libchalice; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear; }
+}
+
+actions {
+  A cast $chalice;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $libchalice;
+  A pass priority; B pass priority;
+  A cast $crypt;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $deadcrypt;
+  A pass priority; B pass priority;
+  A cast $bauble;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A cast $bear;
+}

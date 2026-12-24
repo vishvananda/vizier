@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.J25.entomber-exarch";
+case = "One Exarch returns a creature card and the other makes the opponent discard the chosen noncreature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Entomber Exarch"];
+covers = ["603.6a", "700.2", "701.9a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "e820296a-81b0-401f-959c-7aed8abefce1" as $card { owner = A; zone = hand; }
+  card oracle "e820296a-81b0-401f-959c-7aed8abefce1" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $beast { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = 2;
+  A choose for $second choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = [$spell];
+}

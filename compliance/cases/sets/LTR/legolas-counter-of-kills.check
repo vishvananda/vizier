@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$mine.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+A.cards_drawn = 3;
+stack.objects = [];

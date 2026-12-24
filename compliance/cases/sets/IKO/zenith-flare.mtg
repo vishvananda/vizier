@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.IKO.zenith-flare";
+case = "With three cycling cards in its caster's graveyard Zenith Flare deals three damage and gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Zenith Flare"];
+covers = ["608.2h", "702.29a", "120.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ae005f00-3817-40ca-b8be-069a4085cfee" as $card { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $g1 { owner = A; zone = graveyard; }
+  card oracle "30fce201-03a8-4afc-a1ad-7a9b3fd59836" as $g2 { owner = A; zone = graveyard; }
+  card oracle "e48aa13b-7488-4644-9080-6c342a8ac463" as $g3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g4 { owner = A; zone = graveyard; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting B;
+}

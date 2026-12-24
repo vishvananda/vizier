@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-mode-chosen-by-another-trigger-this-turn-is-offered-again",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-mode-chosen-by-another-trigger-this-turn-is-offered-again",
+   "kind": "engine",
+   "card": "a2281c99-3f45-441b-8e78-7f1f29bf1dcd",
+   "name": "The Fantastic Four",
+   "case": "set.MSC.the-fantastic-four-again",
+   "task": "B637",
+   "kit": "B18",
+   "catalog_hash": "3a797e883d7f5462af175b66dc3fae72ac3adf0a024604e4e0d2416f7d0e692d",
+   "boundary": "both",
+   "rule": "700.2",
+   "note": "The enters trigger chose the Wall mode; the trigger of a mana value 4 spell in the same turn must not offer it again (chosen this turn). The engine accepts the choice and makes a second Wall. Two spell triggers in a turn refuse a repeat correctly (case the-fantastic-four-spell-twice), so only the choice of the enters trigger is not counted.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "32ca25c3c5787fb6",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MSC.the-fantastic-four-again",
+  "mtg": "compliance = 5;\nid = \"set.MSC.the-fantastic-four-again\";\ncase = \"A mode that was chosen this turn cannot be chosen again\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MSC\", \"The Fantastic Four\"];\ncovers = [\"700.2\", \"603.3c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 2, green: 2, white: 2, blue: 1, black: 1, colorless: 9 };\n  mana B = {};\n  card oracle \"a2281c99-3f45-441b-8e78-7f1f29bf1dcd\" as $card { owner = A; zone = hand; }\n  card oracle \"3a51485b-31b2-4fa5-824a-a919f9d28ca8\" as $boil { owner = A; zone = hand; }\n  card oracle \"e1e67a2f-61b6-49c5-8bcf-5d2b3f0df35d\" as $tatters { owner = A; zone = hand; }\n  card oracle \"468658bc-19d8-464a-ab8e-d36281680273\" as $guard { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bears { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $second; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $top; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = 1;\n  A pass priority;\n  B pass priority;\n  A cast $boil;\n  A choose for $card choice 0 = 1;\n}\n",
+  "check": "illegal;\n"
+ }
+}

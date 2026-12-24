@@ -1,0 +1,24 @@
+legal;
+$card.tapped = true;
+$junk.zone = A.graveyard;
+$top.zone = battlefield;
+$top.tapped = false;
+$lent.zone = battlefield;
+$lent.controller = A;
+$snow.zone = A.graveyard;
+$ice.zone = A.graveyard;
+$draw.zone = A.hand;
+$bear.zone = battlefield;
+
+$created_token_1.subtypes = ["Wolf"];
+$created_token_1.colors = [green];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+
+$created_token_2.subtypes = ["Wolf"];
+$created_token_2.colors = [green];
+$created_token_2.power = 2;
+$created_token_2.toughness = 2;
+$created_token_3.zone = absent;
+B.life = 18;
+stack.objects = [];

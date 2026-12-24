@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOU.avid-reclaimer";
+case = "With a Nissa planeswalker two Avid Reclaimers make green and blue and gain two life each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Avid Reclaimer"];
+covers = ["605.1a", "106.4", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a94bb381-74e2-488f-896d-a017a2b568ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a94bb381-74e2-488f-896d-a017a2b568ab" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b0f36bf7-bdde-4576-9eca-ec02d41326ab" as $nissa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A activate $card ability printed 1 producing green;
+  A activate $second ability printed 1 producing blue;
+}

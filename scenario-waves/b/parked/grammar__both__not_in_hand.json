@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/not_in_hand",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/not_in_hand",
+   "kind": "grammar",
+   "card": "e4d2dcbb-9910-482e-9e46-dfed2097509b",
+   "name": "Caves of Chaos Adventurer",
+   "case": "set.CLB.caves-of-chaos-adventurer-completed",
+   "task": "B685",
+   "kit": "B18",
+   "catalog_hash": "5ab53f424b29369ca7a9bc6a31cb926777d981b66bf4c1d49b3d89fb27961e37",
+   "boundary": "both",
+   "rule": "611.2a",
+   "note": "Printed: after a completed dungeon you may play that card this turn without paying its mana cost, a permission that lasts the turn (timing rules apply, so an exiled land is played in a main phase). The AST instead casts or plays the card during resolution of the attack trigger (PlayCards in the then branch, not a PlayPermission with duration EndOfTurn). The script needs a cancel decision line to decline that wrong offer; after it the exiled Forest cannot be played in the second main phase (not_in_hand).",
+   "observed": "native: expected legal; adapter returned category 1; not_in_hand\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PlayLand { object: EntityId { slot: 8, generation: 2 } })",
+   "check_sha": "525bf5ef850a5c1d",
+   "mtg_sha": "f931843dd81e3535",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CLB.caves-of-chaos-adventurer-completed",
+  "mtg": "compliance = 5;\nid = \"set.CLB.caves-of-chaos-adventurer-completed\";\ncase = \"After a completed dungeon the exiled land card can still be played later in the same turn, in the second main phase\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CLB\", \"Caves of Chaos Adventurer\"];\ncovers = [\"309.7\", \"305.1\", \"611.2a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 3, colorless: 12 };\n  mana B = {};\n  card oracle \"e4d2dcbb-9910-482e-9e46-dfed2097509b\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a53baf90-8d0c-4900-9f24-893ad31628ec\" as $door { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $junk { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $d2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $top; }\n}\n\nactions {\n  A activate $door ability printed 2 hold;\n  A pass priority; B pass priority;\n  A choose for $door choice 0 = dungeon \"Tomb of Annihilation\";\n  A pass priority; B pass priority;\n  A activate $door ability printed 2 hold;\n  A pass priority; B pass priority;\n  A choose for $door choice 0 = 1;\n  A pass priority; B pass priority;\n  A choose for $created_ability_1 choice 0 = [$junk];\n  A choose for $created_ability_1 choice 0 = [$m];\n  A choose for $created_ability_1 choice 0 = [$bear];\n  A choose for $created_ability_1 choice 0 = [$w];\n  A activate $door ability printed 2 hold;\n  A pass priority; B pass priority;\n  A choose for $door choice 0 = 0;\n  A pass priority; B pass priority;\n  A attack [$card] at B hold;\n  A pass priority; B pass priority;\n  A cancel decision;\n  B block [];\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A play $top;\n}\n",
+  "check": "legal;\nB.life = 14;\n$top.zone = battlefield;\n$d2.zone = A.library;\n"
+ }
+}

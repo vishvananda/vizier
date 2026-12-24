@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOS.great-hall-of-the-biblioplex-colorless";
+case = "The Great Hall adds colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Great Hall of the Biblioplex"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8c70dab-1e27-4a9c-bd2d-910d5720d02d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ODY.dwarven-shrine";
+case = "Each caster takes twice as much damage as there are cards with the name of the spell in all graveyards, and none for an unseen name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Dwarven Shrine"];
+covers = ["603.2", "120.3a", "201.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "ecf613a7-a3df-4da6-b3db-4626b5ae8df6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old1 { owner = A; zone = A.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old2 { owner = B; zone = B.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $crab;
+  A pass priority;
+  B cast $s2 targeting $crab;
+  A cast $bear;
+}

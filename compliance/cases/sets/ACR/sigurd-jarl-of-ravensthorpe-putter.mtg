@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ACR.sigurd-jarl-of-ravensthorpe-putter";
+case = "Sigurd triggers only for a lore counter that its controller puts on a Saga of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Sigurd, Jarl of Ravensthorpe"];
+covers = ["603.2", "701.34a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "eedd74c4-42d1-41ba-9051-dc518e45ebbb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x2; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "d2145ad3-fe7e-459b-b155-1b3ed089e936" as $mine_prog { owner = A; zone = hand; }
+  card oracle "d2145ad3-fe7e-459b-b155-1b3ed089e936" as $their_prog { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine_prog;
+  A choose for $mine_prog choice 0 = [$saga, $theirs];
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $mate;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $their_prog;
+  B choose for $their_prog choice 0 = [$saga];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

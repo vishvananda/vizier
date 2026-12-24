@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.USG.sanctum-guardian";
+case = "Sanctum Guardian prevents the next damage of the chosen Shock and not the damage of a second Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Sanctum Guardian"];
+covers = ["602.2b", "608.2c", "615.1a", "609.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "eb7fe094-2237-40c8-b831-93498c93b768" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $first targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting A;
+  A choose for $card choice 0 = $first;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $second targeting A;
+}

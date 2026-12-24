@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CHK.night-dealings";
+case = "Night Dealings counts damage that your sources deal to the other player only, and three counters find a card with mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Night Dealings"];
+covers = ["603.2", "120.3a", "602.2b", "107.3a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 2 };
+  card oracle "9d52641e-b9ad-4781-a374-1d2868eb32a8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small; }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A cast $s2 targeting A;
+  A pass priority;
+  B cast $s3 targeting A;
+  A pass priority;
+  B cast $s4 targeting B;
+  A attack [$att] at B;
+  A activate $card ability printed 2 choosing { variable x = 3; };
+  A choose for $card choice 0 = $div;
+}

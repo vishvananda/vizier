@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FUT.grove-of-the-burnwillows-pays";
+case = "Groves paying red and green each give the opponent one life; tapping one for colorless gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Grove of the Burnwillows"];
+covers = ["605.1a", "605.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d33c3fbb-8306-4c2d-b0dd-88f12639da94" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d33c3fbb-8306-4c2d-b0dd-88f12639da94" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d33c3fbb-8306-4c2d-b0dd-88f12639da94" as $g3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $red { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $green { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $g1 ability printed 1;
+  A cast $red;
+  A cast $green;
+}

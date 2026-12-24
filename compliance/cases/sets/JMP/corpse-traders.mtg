@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JMP.corpse-traders";
+case = "Corpse Traders sacrifices a creature and its controller picks the card that the opponent discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Corpse Traders"];
+covers = ["602.2b", "701.9a", "701.20a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e94297af-1236-4c9a-860f-2ee6a0d12e5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $pick { owner = B; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $keep { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [B]; sacrifice = $fodder; };
+  A choose for $card choice 0 = $pick;
+}

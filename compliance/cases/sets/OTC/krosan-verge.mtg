@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTC.krosan-verge";
+case = "Krosan Verge is sacrificed to put a Forest and a Plains onto the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Krosan Verge"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d9a10971-f32b-4978-952d-fed0a5bc9e36" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$f];
+  A choose for $card choice 0 = [$p];
+}

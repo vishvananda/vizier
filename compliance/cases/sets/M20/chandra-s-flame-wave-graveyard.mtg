@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M20.chandra-s-flame-wave-graveyard";
+case = "Searching only the graveyard finds the named Chandra there and does not shuffle the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Chandra's Flame Wave"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "9f84fc91-8647-4cc8-9b57-d23a83f85ab1" as $card { owner = A; zone = hand; }
+  card oracle "408966d2-08c0-4531-a3b4-e666840ee95c" as $fury { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $lib;
+  }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $fury;
+}

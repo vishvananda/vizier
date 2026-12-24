@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.silverback-elder-second";
+case = "The second card from the top can be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Silverback Elder"];
+covers = ["603.2", "700.2", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b1a0ae56-77aa-43ad-9aa8-dc1ab779e9d9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $sixth; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fifth; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $fourth; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pick; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $top; }
+}
+
+actions {
+  A cast $first;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $pick;
+}

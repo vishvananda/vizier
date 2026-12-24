@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CHK.myojin-of-life-s-web";
+case = "Cast from hand, the Myojin survives Murder, then puts two creature cards from the hand of its controller onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Myojin of Life's Web"];
+covers = ["614.1c", "122.1", "702.12b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 6 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "8e3eafd7-5823-4cc1-bdb8-c456580e395a" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $d { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $m1 targeting $card;
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$b, $d];
+}

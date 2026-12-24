@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLB.daring-waverider";
+case = "Daring Waverider casts an instant with mana value four from the graveyard for free and it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Daring Waverider"];
+covers = ["603.6a", "608.2g", "118.9", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "e4d52559-7624-48b2-96ba-e52ada6c507a" as $card { owner = A; zone = hand; }
+  card oracle "aad9f9f2-4c6b-48d0-80bd-77b73a9ea5f1" as $jbolt { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $jbolt;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $jbolt;
+  A choose for $jbolt choice 0 = $crab;
+  A pass priority; B pass priority;
+}

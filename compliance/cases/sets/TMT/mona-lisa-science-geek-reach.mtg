@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.mona-lisa-science-geek-reach";
+case = "Mona Lisa blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Mona Lisa, Science Geek"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e6490e98-37a9-4a8b-a04c-cceeb22b0c35" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $drake];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.morophon-the-boundless-bear-paid";
+case = "A spell of another type is not reduced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Morophon, the Boundless"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8, green: 1 };
+  mana B = {};
+  card oracle "bf418a2f-e639-4e52-9cad-5a0713a1829b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Elemental;
+  A cast $bear;
+}

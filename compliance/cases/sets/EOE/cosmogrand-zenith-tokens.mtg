@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EOE.cosmogrand-zenith-tokens";
+case = "Cast after Zenith itself, the second spell creates two Human Soldier tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Cosmogrand Zenith"];
+covers = ["603.2", "700.2", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e2cd65f6-7cbc-497c-bdc9-698ff17da31e" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $second targeting B;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

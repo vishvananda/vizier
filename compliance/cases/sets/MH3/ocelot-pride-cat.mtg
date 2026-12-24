@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.ocelot-pride-cat";
+case = "After life gained by lifelink the end step creates one white Cat creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Ocelot Pride"];
+covers = ["702.15b", "513.1", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b4ce2c8f-a19c-461e-8a2e-0ec2bd3ebca3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

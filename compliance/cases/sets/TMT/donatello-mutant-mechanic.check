@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$bear.counter["+1/+1"] = 3;
+$bear.power = 5;
+$relic.counter["+1/+1"] = 2;
+$relic.card_types = ["Artifact"];
+$empty.zone = A.graveyard;
+$foe.zone = B.graveyard;
+$dead.zone = A.graveyard;
+$mem.zone = A.graveyard;
+stack.objects = [];

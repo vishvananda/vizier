@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ECC.wickersmith-s-tools-white";
+case = "The ability gives a second color too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Wickersmith's Tools"];
+covers = ["605.3b", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "c89cd328-b4cc-4760-8b6c-59e82eed8dac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 producing white;
+}

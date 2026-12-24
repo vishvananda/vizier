@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDC.myr-battlesphere-declines";
+case = "The controller taps no Myr, so the Battlesphere gets no bonus and deals no extra damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Myr Battlesphere"];
+covers = ["608.2d", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c53ba31a-ba27-4e17-9a92-311acb1cab29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  B block [];
+}

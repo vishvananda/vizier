@@ -1,0 +1,10 @@
+legal;
+ $card.tapped = false;
+ $card.counter["+1/+1"] = 1;
+ $ctr.counter["+1/+1"] = 1;
+ $foe.counter["+1/+1"] = absent;
+ $blocker.zone = B.graveyard;
+ $top.zone = A.hand;
+ $a1.zone = A.library;
+ A.life = 18;
+ B.life = 15;

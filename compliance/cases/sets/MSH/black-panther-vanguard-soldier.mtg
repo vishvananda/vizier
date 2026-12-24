@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSH.black-panther-vanguard-soldier";
+case = "A nontoken Hero entering creates one white Soldier token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Black Panther, Vanguard"];
+covers = ["111.3", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b0bf1964-c543-4c53-9f09-0dd7c608d5c5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $widow { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $widow;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

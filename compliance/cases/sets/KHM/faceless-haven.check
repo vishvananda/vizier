@@ -1,0 +1,12 @@
+legal;
+$card.power = 5;
+$card.toughness = 4;
+$card.card_types = ["Land", "Creature"];
+$card.tapped = false;
+$s1.tapped = true;
+$s2.tapped = true;
+$s3.tapped = true;
+$card2.tapped = true;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;
+B.life = 15;

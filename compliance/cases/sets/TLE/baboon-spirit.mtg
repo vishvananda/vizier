@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.TLE.baboon-spirit";
+case = "Only other nontoken Spirits of its controller make tokens, and a blinked Spirit returns at the end step and makes another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Baboon Spirit"];
+covers = ["603.2", "111.3", "603.7a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, white: 2, green: 1, colorless: 7 };
+  mana B = { blue: 1 };
+  card oracle "eb036e02-f43e-46a2-90f1-931579467c9b" as $card { owner = A; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $ones { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $summon { owner = A; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $ones;
+  A cast $bear;
+  A cast $summon;
+  A pass priority;
+  B cast $theirs;
+  A activate $card ability printed 2 targeting $ones;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

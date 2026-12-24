@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CNS.syphon-soul";
+case = "Syphon Soul deals two damage to each of two other players and its controller gains four life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Syphon Soul"];
+covers = ["120.3a", "119.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d47e55a6-7a16-4ed9-a94b-f1575588ee9e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CSP.stalking-yeti-gone";
+case = "A Yeti that has left the battlefield before the trigger resolves deals and takes no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Stalking Yeti"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "e79e67db-3f2e-4002-9e6c-8f06ca9d8af4" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $foe;
+  A cast $uns targeting $card;
+  A pass priority;
+  B pass priority;
+}

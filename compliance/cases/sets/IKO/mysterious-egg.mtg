@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.IKO.mysterious-egg";
+case = "Mutating under the Egg puts exactly one +1/+1 counter on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Mysterious Egg"];
+covers = ["702.140a", "702.140e", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "d3b62851-6013-49e5-8808-fa61b1bdfe98" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de83b309-ac31-4a57-95e6-ccd3659e6c1f" as $beast { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $beast choosing { mode_group 1 = [mode 2]; target_group 1 = [$card]; };
+  A choose for $beast choice 0 = 2;
+  A pass priority;
+  B pass priority;
+}

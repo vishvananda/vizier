@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ZNR.relic-amulet";
+case = "Relic Amulet gets a counter for an instant, a sorcery and a Wizard spell of yours only and deals that much damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Relic Amulet"];
+covers = ["603.2", "122.1", "602.2b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 2, green: 1, colorless: 5 };
+  mana B = { red: 1 };
+  card oracle "b3998d9c-56b1-486c-818c-a6882e999d54" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $kami { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $div;
+  A cast $wiz;
+  A cast $bear;
+  A pass priority;
+  B cast $theirs targeting A;
+  A activate $card ability printed 2 choosing { variable x = 3; target_group 1 = [$kami]; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.relive-the-past-aura-partner";
+case = "Relive the Past cannot target an Aura card; the enchantment that is not an Aura is returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Relive the Past"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "dcc51bcb-a61e-471f-8a01-7fcbc069fcba" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+  card oracle "238b270c-152a-48e5-a955-65f5cb80c174" as $ench { owner = A; zone = graveyard; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; target_group 2 = []; target_group 3 = [$ench]; };
+}

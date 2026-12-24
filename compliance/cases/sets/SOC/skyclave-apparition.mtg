@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOC.skyclave-apparition";
+case = "Apparition exiles a permanent with mana value four and its owner gets a blue four by four Illusion when the Apparition is bounced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Skyclave Apparition"];
+covers = ["603.6a", "603.6c", "607.2a", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "d90af00a-d322-4265-9954-7b1e80702e18" as $card { owner = A; zone = hand; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d41b2a4f-e137-4e61-99eb-6261ab3edd03" as $five { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $four;
+  A pass priority; B pass priority;
+  A cast $u targeting $card;
+}

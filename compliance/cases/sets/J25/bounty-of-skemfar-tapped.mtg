@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.bounty-of-skemfar-tapped";
+case = "The land that Bounty of Skemfar puts onto the battlefield enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Bounty of Skemfar"];
+covers = ["608.2c", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e4bfe005-7c4e-4178-ae41-a28eb2352ad1" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $seventh;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $elf_two;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest];
+  A choose for $card choice 0 = [$elf];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LRW.ceaseless-searblades";
+case = "Searblades gets +1/+0 for each ability of an Elemental that its controller activates, not for other abilities or those of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Ceaseless Searblades"];
+covers = ["603.2", "602.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "bbed284c-987a-4765-b3a8-4f18a228ad0e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d899095-cef7-43d2-aaf7-eb73b62f5ec8" as $cur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d899095-cef7-43d2-aaf7-eb73b62f5ec8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $cur ability printed 1;
+  A activate $cur ability printed 1;
+  A activate $chalice ability printed 1;
+  A pass priority;
+  B activate $theirs ability printed 1;
+}

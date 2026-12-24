@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.training-compound-played";
+case = "A Training Compound that entered this turn pays a green cost without any basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Training Compound"];
+covers = ["602.5b", "605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99c70f4e-de8a-426d-99aa-17b2f87625ba" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A cast $spell;
+}

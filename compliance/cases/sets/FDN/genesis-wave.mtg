@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FDN.genesis-wave";
+case = "Genesis Wave for five reveals five cards, puts the chosen permanent cards onto the battlefield and the rest into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Genesis Wave"];
+covers = ["107.3a", "608.2c", "701.20a", "110.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 5 };
+  mana B = {};
+  card oracle "e2487868-f386-438e-a73f-b494f6d35fac" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $sixth;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 5; };
+  A choose for $card choice 0 = [$bard, $forest];
+}

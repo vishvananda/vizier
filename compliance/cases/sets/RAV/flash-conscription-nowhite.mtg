@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RAV.flash-conscription-nowhite";
+case = "Without white mana the stolen creature attacks with haste and its controller gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Flash Conscription"];
+covers = ["601.2h", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "a2019c23-09b8-4b0f-8b91-d8137804cb95" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+}

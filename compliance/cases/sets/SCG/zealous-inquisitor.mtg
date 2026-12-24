@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SCG.zealous-inquisitor";
+case = "Only one of the two damage from Shock is dealt to the targeted creature instead of Zealous Inquisitor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Zealous Inquisitor"];
+covers = ["602.2b", "614.9", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "e85f6251-8801-414b-adc9-5488794e7456" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $other;
+  A pass priority;
+  B cast $shock targeting $card;
+}

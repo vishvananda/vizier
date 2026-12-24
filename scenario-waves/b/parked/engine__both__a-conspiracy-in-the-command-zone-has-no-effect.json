@@ -1,0 +1,79 @@
+{
+ "key": "engine/both/a-conspiracy-in-the-command-zone-has-no-effect",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-conspiracy-in-the-command-zone-has-no-effect",
+   "kind": "engine",
+   "card": "dfa62414-48c6-4e5c-8609-1ce507b41505",
+   "name": "Hymn of the Wilds",
+   "case": "set.CN2.hymn-of-the-wilds-instant",
+   "task": "B652",
+   "kit": "B18",
+   "catalog_hash": "4505054f9680e2255db2dc773228001a64eb95d738027ec5c8fee6c92b90c739",
+   "boundary": "both",
+   "rule": "315.5",
+   "note": "A face-up conspiracy in the command zone must keep its controller from casting an instant. The engine accepts the Shock.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "d2fac6e82c684ffd",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-conspiracy-in-the-command-zone-has-no-effect",
+   "kind": "engine",
+   "card": "dfa62414-48c6-4e5c-8609-1ce507b41505",
+   "name": "Hymn of the Wilds",
+   "case": "set.CN2.hymn-of-the-wilds-sorcery",
+   "task": "B652",
+   "kit": "B18",
+   "catalog_hash": "4505054f9680e2255db2dc773228001a64eb95d738027ec5c8fee6c92b90c739",
+   "boundary": "both",
+   "rule": "315.5",
+   "note": "A face-up conspiracy in the command zone must keep its controller from casting a sorcery. The engine accepts Scorching Spear.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "a584598cfc7481ef",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-conspiracy-in-the-command-zone-has-no-effect",
+   "kind": "engine",
+   "card": "dfa62414-48c6-4e5c-8609-1ce507b41505",
+   "name": "Hymn of the Wilds",
+   "case": "set.CN2.hymn-of-the-wilds-second-paid",
+   "task": "B652",
+   "kit": "B18",
+   "catalog_hash": "4505054f9680e2255db2dc773228001a64eb95d738027ec5c8fee6c92b90c739",
+   "boundary": "both",
+   "rule": "315.5",
+   "note": "The first creature spell must cost one less, so two Grizzly Bears cost three mana. The engine charges the first one in full and refuses the second.",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 1, generation: 1 } })",
+   "check_sha": "0222386c5213c3be",
+   "mtg_sha": "68ea355346d2d3a3",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-conspiracy-in-the-command-zone-has-no-effect",
+   "kind": "engine",
+   "card": "dfa62414-48c6-4e5c-8609-1ce507b41505",
+   "name": "Hymn of the Wilds",
+   "case": "set.CN2.hymn-of-the-wilds",
+   "task": "B652",
+   "kit": "B18",
+   "catalog_hash": "4505054f9680e2255db2dc773228001a64eb95d738027ec5c8fee6c92b90c739",
+   "boundary": "both",
+   "rule": "315.5",
+   "note": "The first creature spell of each turn must cost one less. The engine applies nothing of the conspiracy in the command zone: the first Bears costs full price, so one land cannot later cover the discounted cast.",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 2, generation: 1 } })",
+   "check_sha": "fc40c11f25fc9074",
+   "mtg_sha": "7aa25d634b41db4d",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CN2.hymn-of-the-wilds-instant",
+  "mtg": "compliance = 5;\nid = \"set.CN2.hymn-of-the-wilds-instant\";\ncase = \"The controller of the conspiracy cannot cast the instant spell\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CN2\", \"Hymn of the Wilds\"];\ncovers = [\"101.2\", \"601.3\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"dfa62414-48c6-4e5c-8609-1ce507b41505\" as $card { owner = A; zone = command; }\n  card oracle \"1a8072c9-e2b8-4173-af88-ed0dd64d10fe\" as $mog { owner = A; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $spell { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $mog;\n  A cast $spell targeting B;\n}\n",
+  "check": "illegal;\n"
+ }
+}

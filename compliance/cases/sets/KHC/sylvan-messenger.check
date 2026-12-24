@@ -1,0 +1,11 @@
+legal;
+$elf1.zone = A.hand;
+$elf2.zone = A.hand;
+$bear.zone = A.library;
+$land.zone = A.library;
+$fifth.zone = A.library;
+A.library.objects = [$land, $bear, $deep, $fifth];
+A.cards_drawn = 0;
+B.life = 19;
+$blocker.zone = B.graveyard;
+stack.objects = [];

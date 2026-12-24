@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.J25.zada-hedron-grinder";
+case = "An instant or sorcery of its controller that targets only Zada is copied for each other creature that player controls, other spells are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Zada, Hedron Grinder"];
+covers = ["603.2", "707.10", "707.10c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, black: 1, white: 1 };
+  mana B = { green: 1 };
+  card oracle "9f7d5e1c-bf5b-4ab9-bd6e-2627b4d22b36" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $single { owner = A; zone = hand; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $haze { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $foreign { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c4; }
+}
+
+actions {
+  A cast $growth targeting $card;
+  A choose for $card choice 0 = [$one, $two];
+  A cast $single targeting $one;
+  A cast $haze targeting $card;
+  A choose for $card choice 0 = [$one, $two];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $aura targeting $card;
+  A pass priority;
+  B cast $foreign targeting $card;
+}

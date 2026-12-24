@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.JMP.sarkhan-s-unsealing-seven";
+case = "A creature spell with power 7 makes the Unsealing deal four damage to the opponent and each creature and planeswalker of the opponent, and a noncreature spell with power 7 does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Sarkhan's Unsealing"];
+covers = ["603.2", "120.3a", "120.3c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 10 };
+  mana B = {};
+  card oracle "c27c9514-7b5a-461a-a109-f8abafd83523" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f14d336-71ef-4e3f-b8e0-42585af8db40" as $seven { owner = A; zone = hand; }
+  card oracle "20932bca-52be-4288-9c7d-4154650c5ec9" as $mono { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mono;
+  A cast $seven;
+}

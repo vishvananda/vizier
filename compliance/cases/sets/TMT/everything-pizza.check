@@ -1,0 +1,15 @@
+legal;
+$card.zone = A.graveyard;
+$basic.zone = A.hand;
+A.library.identity_epoch = 1;
+A.life = 23;
+B.life = 17;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+$h1.zone = B.graveyard;
+$h2.zone = B.hand;
+$bear.counter["+1/+1"] = 3;
+$bear.power = 5;
+$bear.toughness = 5;
+A.mana[0].amount = absent;
+stack.objects = [];

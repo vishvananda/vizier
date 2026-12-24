@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSC.wiccan-young-avenger";
+case = "Wiccan exiles the top card for each noncreature spell of its controller, and the card may be played, also a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Wiccan, Young Avenger"];
+covers = ["603.2", "406.3", "601.2a", "305.1", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 2 };
+  mana B = { red: 1 };
+  card oracle "a317d5f4-a998-4f72-b080-5345bc7cc668" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $top; }
+}
+
+actions {
+  A cast $bear;
+  A cast $shock targeting B;
+  A cast $top targeting B;
+  A play $land;
+  A pass priority;
+  B cast $theirs targeting A;
+}

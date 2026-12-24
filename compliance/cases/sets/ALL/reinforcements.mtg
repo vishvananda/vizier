@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ALL.reinforcements";
+case = "Three creature cards go from your graveyard on top of your library and the next four draws take them and the old top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Reinforcements"];
+covers = ["601.2c", "401.1", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "ff27ff96-afd2-45df-b799-3046179e27c6" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $study { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $c2 { owner = A; zone = graveyard; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $c3 { owner = A; zone = graveyard; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $c4 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $old; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$c1, $c2, $c3]; };
+  A choose for $card choice 0 = ordered [$c1, $c2, $c3];
+  A cast $div;
+  A cast $study;
+}

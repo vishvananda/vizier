@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MMQ.rishadan-footpad";
+case = "The opponent declines to pay for the first Footpad and sacrifices a permanent, pays two for the second one and keeps the rest, and the controller loses nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Rishadan Footpad"];
+covers = ["603.6a", "118.12", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = { colorless: 2 };
+  card oracle "a59f147b-3e03-4e82-aa34-48c220ea32e6" as $card { owner = A; zone = hand; }
+  card oracle "a59f147b-3e03-4e82-aa34-48c220ea32e6" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  B payment cancel;
+  B choose for $card choice 0 = $b1;
+  A cast $second;
+}

@@ -1,6 +1,6 @@
 {
  "key": "engine/both/cost-chosen-among-several-creatures-with-counters",
- "cards": 1,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/cost-chosen-among-several-creatures-with-counters",
@@ -17,6 +17,40 @@
    "observed": "native: expected legal; adapter returned category 1; chosen object cannot pay the additional cost\nplayer-view: expected legal; adapter returned category 1; chosen object cannot pay the additional cost",
    "check_sha": "fbd6f2cc5811b453",
    "mtg_sha": "8f26cafd86a32981",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/cost-chosen-among-several-creatures-with-counters",
+   "kind": "engine",
+   "card": "ed0fc294-de9b-4c64-b97d-e3a41fd2f46a",
+   "name": "O'aka, Traveling Merchant",
+   "case": "set.FIC.o-aka-traveling-merchant-two",
+   "task": "B651",
+   "kit": "B18",
+   "catalog_hash": "cd68b24e70147e6ea2c6b24808e328741518ab9cef7accc0d4c8b440eb364bb4",
+   "boundary": "both",
+   "rule": "602.2b",
+   "note": "With two permanents of the controller that can lose a counter, the player chooses one while paying (602.2b, 601.2h) and draws. The engine refuses the activation: without a choice it says cannot_pay, with sacrifice = the permanent it says chosen object cannot pay. With one candidate it pays by itself.",
+   "observed": "native: expected legal; adapter returned category 1; chosen object cannot pay the additional cost\nplayer-view: expected legal; adapter returned category 1; chosen object cannot pay the additional cost",
+   "check_sha": "b2f87bb6031e2fb9",
+   "mtg_sha": "ba6a0848d7449813",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/cost-chosen-among-several-creatures-with-counters",
+   "kind": "engine",
+   "card": "a7c5318f-e579-447e-9109-7d2e4b3d2c17",
+   "name": "Soul Diviner",
+   "case": "set.WAR.soul-diviner-two",
+   "task": "B651",
+   "kit": "B18",
+   "catalog_hash": "a773cbce499735c17956c47305a8d7b9a2670ef08b8870490d2f5a7c055cf69c",
+   "boundary": "both",
+   "rule": "602.2b",
+   "note": "With two permanents of the controller that can lose a counter, the player chooses one while paying (602.2b, 601.2h) and draws. The engine refuses the activation: without a choice it says cannot_pay, with sacrifice = the permanent it says chosen object cannot pay. With one candidate it pays by itself.",
+   "observed": "native: expected legal; adapter returned category 1; chosen object cannot pay the additional cost\nplayer-view: expected legal; adapter returned category 1; chosen object cannot pay the additional cost",
+   "check_sha": "d4c5f439c86941b2",
+   "mtg_sha": "639774ac1e6b30bb",
    "state": "open"
   }
  ],

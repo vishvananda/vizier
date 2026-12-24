@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTJ.forsaken-miner";
+case = "A crime lets the owner pay black to return the Miner, and declining leaves it in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Forsaken Miner"];
+covers = ["700.13", "603.2", "608.2c", "113.6k"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 1 };
+  mana B = {};
+  card oracle "d37e0127-6f68-438e-8b9e-a71bb3c34733" as $card { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting B hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast $s2 targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

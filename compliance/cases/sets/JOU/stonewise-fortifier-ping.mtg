@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JOU.stonewise-fortifier-ping";
+case = "Stonewise Fortifier prevents noncombat damage from the targeted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Stonewise Fortifier"];
+covers = ["602.2b", "615.1a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "ecfa6791-938a-4159-92bf-ff2b0ce69523" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $pinger;
+  A pass priority;
+  B activate $pinger ability printed 1 targeting $card;
+}

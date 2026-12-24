@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CSP.martyr-of-sands";
+case = "Martyr of Sands reveals two white cards and is sacrificed to gain six life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Martyr of Sands"];
+covers = ["602.2b", "107.3a", "701.20a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "f2048140-b691-4753-8239-1aa75059e389" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $w1 { owner = A; zone = hand; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $w2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 2; sacrifice = $w1; sacrifice = $w2; };
+}

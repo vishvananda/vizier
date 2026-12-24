@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GS1.journey-for-the-elixir-swap";
+case = "Journey for the Elixir takes a basic land card from the library and Jiang Yanggu from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GS1", "Journey for the Elixir"];
+covers = ["701.23a", "701.24a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e87606d5-5a23-4507-aece-8fdd044e7185" as $card { owner = A; zone = hand; }
+  card oracle "b15c8f43-685d-4901-9cad-47bc6dc6346f" as $jiang { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$land];
+  A choose for $card choice 0 = [$jiang];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOS.great-hall-of-the-biblioplex-instant";
+case = "Mana of the Great Hall casts an instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Great Hall of the Biblioplex"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8c70dab-1e27-4a9c-bd2d-910d5720d02d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sp targeting B;
+}

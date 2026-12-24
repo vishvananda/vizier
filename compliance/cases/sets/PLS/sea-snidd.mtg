@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PLS.sea-snidd";
+case = "Sea Snidd makes a Mountain of the opponent a Forest that taps for green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Sea Snidd"];
+covers = ["602.2b", "305.7", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c5fdcbc9-e7da-4a88-95cf-c526f10ad96e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $land hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = Forest;
+  A pass priority;
+  B activate $land ability printed 1;
+}

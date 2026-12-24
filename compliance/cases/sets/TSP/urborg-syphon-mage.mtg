@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TSP.urborg-syphon-mage";
+case = "Urborg Syphon-Mage makes the opponent lose 2 life and its controller gain the same amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Urborg Syphon-Mage"];
+covers = ["602.2b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d6608efe-b014-4b4d-a995-0be5047567c5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $junk { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $junk; };
+}

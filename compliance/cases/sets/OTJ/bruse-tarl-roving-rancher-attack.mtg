@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OTJ.bruse-tarl-roving-rancher-attack";
+case = "Attacking exiles a nonland card that its controller casts on their next turn, without a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Bruse Tarl, Roving Rancher"];
+covers = ["508.1m", "603.2", "611.2a", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c22589e1-1721-43a3-897e-990af6ebcffa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $unused { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bolt targeting B;
+}

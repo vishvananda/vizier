@@ -1,0 +1,16 @@
+legal;
+$forest.zone = battlefield;
+$forest.controller = B;
+$forest.tapped = true;
+$land.zone = battlefield;
+$land.controller = A;
+$land.tapped = true;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 1;
+$ring.counter["+1/+1"] = 2;
+$bear.counter["+1/+1"] = 2;
+$bear.power = 4;
+$bear.toughness = 4;
+$card.zone = A.graveyard;
+$second.zone = A.graveyard;
+B.life = 20;

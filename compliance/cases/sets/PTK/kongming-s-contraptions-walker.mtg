@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PTK.kongming-s-contraptions-walker";
+case = "Contraptions cannot be activated when only your planeswalker is attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Kongming's Contraptions"];
+covers = ["508.6", "602.5b", "120.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c3327ffe-f47f-4f5b-b929-a7706ef4932d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$att -> $walker] at A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $att;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKM.vengeful-tracker";
+case = "Only an opponent's sacrifice of an artifact makes the Tracker deal two damage to that opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Vengeful Tracker"];
+covers = ["701.21a", "603.2", "120.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fe540a23-0357-44fa-8e1c-0a5c2a04cb01" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mine ability printed 1 choosing { target_group 1 = [B]; };
+  A pass priority;
+  B activate $theirs ability printed 1 choosing { target_group 1 = [A]; };
+  A pass priority;
+  B activate $seal ability printed 1 choosing { target_group 1 = [A]; };
+}

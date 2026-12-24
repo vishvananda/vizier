@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LGN.corpse-harvester";
+case = "Corpse Harvester sacrifices a creature and takes a Zombie card and a Swamp card from the library into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Corpse Harvester"];
+covers = ["602.2b", "701.21a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f02ad6fa-7a82-471a-979e-0bb9ba866ef6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $zombie; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $fodder; };
+  A choose for $card choice 0 = $zombie;
+  A choose for $card choice 0 = $swamp;
+}

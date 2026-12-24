@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$aforest.zone = battlefield;
+$aforest.controller = A;
+$aplains.zone = battlefield;
+$amount.zone = A.library;
+$atrop.zone = A.library;
+$bforest.zone = battlefield;
+$bforest.controller = B;
+$bmount.zone = B.library;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 1;
+stack.objects = [];

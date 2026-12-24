@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCC.oathsworn-vampire-own-life";
+case = "Life that its owner gained lets the Vampire be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Oathsworn Vampire"];
+covers = ["601.3", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e1fb696f-1df8-4571-9710-0d79001326d3" as $card { owner = A; zone = graveyard; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $card;
+}

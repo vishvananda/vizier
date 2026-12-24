@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.satsuki-the-living-lore-tap";
+case = "The lore ability taps Satsuki and adds one lore counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Satsuki, the Living Lore"];
+covers = ["602.2b", "714.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e41be9ad-3717-4f25-a8e0-c9947a2a0227" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

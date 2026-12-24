@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CMR.golem-artisan";
+case = "Golem Artisan gives itself plus one plus one and trample, and gives a new artifact creature haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Golem Artisan"];
+covers = ["602.2b", "611.2a", "702.19b", "702.10b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "8537fc2c-c027-4440-bff4-d046fc198428" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $new { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $new;
+  A activate $card ability printed 1 targeting $card;
+  A activate $card ability printed 2 targeting $card;
+  A choose for $card choice 0 = 2;
+  A activate $card ability printed 2 targeting $new;
+  A choose for $card choice 0 = 3;
+  A attack [$card, $new] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bears -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bears: 2, B: 2];
+}

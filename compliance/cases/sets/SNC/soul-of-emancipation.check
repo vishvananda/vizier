@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$seal.zone = A.graveyard;
+$bear.zone = B.graveyard;
+$myr.zone = battlefield;
+$spare.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_2.controller = B;
+$created_token_3.controller = B;
+$created_token_4.zone = absent;
+$created_token_2.power = 3;
+$created_token_2.toughness = 3;
+$created_token_2.colors = [white];
+$created_token_2.subtypes = ["Angel"];
+$created_token_2.damage = 2;
+$drake.zone = A.graveyard;
+B.life = 20;

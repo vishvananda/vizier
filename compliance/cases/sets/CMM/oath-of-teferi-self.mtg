@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.oath-of-teferi-self";
+case = "Oath of Teferi cannot exile itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Oath of Teferi"];
+covers = ["115.1d", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ee00a42d-6ee4-4e46-92d6-62e8e5910880" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $card;
+}

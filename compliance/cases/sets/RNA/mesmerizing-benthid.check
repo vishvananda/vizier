@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+battlefield.objects = [$card, $bear, $created_token_1, $created_token_2];
+$created_token_1.power = 0;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Illusion"];
+$created_token_2.subtypes = ["Illusion"];
+$created_token_2.colors = [blue];
+$bear.tapped = true;
+turn.number = 5;
+turn.active_player = B;

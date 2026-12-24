@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMT.donatello-mutant-mechanic-creature";
+case = "A creature artifact keeps its own base size and type and gets three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Donatello, Mutant Mechanic"];
+covers = ["608.2c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f6a7838d-380f-4752-a647-c55c2a0eb6e2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $mem;
+}

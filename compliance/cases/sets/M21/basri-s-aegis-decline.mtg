@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M21.basri-s-aegis-decline";
+case = "The search for Basri is optional";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Basri's Aegis"];
+covers = ["608.2d", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "9825dab8-ca1a-44ea-b1d7-77c66f00351f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other; card oracle "1601e553-31c2-4e04-9f0c-bc17e49eeff7" as $basri; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$bear, $crab]; };
+  A choose for $card choice 0 = false;
+}

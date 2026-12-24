@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BLB.driftgloom-coyote";
+case = "A Coyote that exiles a power two creature gets a counter, one that exiles a power three creature gets none, and that creature returns when its Coyote dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Driftgloom Coyote"];
+covers = ["603.6a", "610.3", "122.1a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, black: 2, colorless: 7 };
+  mana B = {};
+  card oracle "f76a86f3-568a-40b3-8e2c-f84db4141293" as $card { owner = A; zone = hand; }
+  card oracle "f76a86f3-568a-40b3-8e2c-f84db4141293" as $second { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $wraith;
+  A pass priority; B pass priority;
+  A cast $murder targeting $second;
+}

@@ -1,0 +1,14 @@
+legal;
+$card.zone = A.hand;
+$mine.zone = battlefield;
+$mine.tapped = true;
+$mine.controller = A;
+$theirs.zone = battlefield;
+$theirs.tapped = true;
+$theirs.controller = B;
+$stolen.zone = battlefield;
+$stolen.tapped = true;
+$stolen.controller = B;
+$rock.zone = battlefield;
+$rock.tapped = false;
+stack.objects = [];

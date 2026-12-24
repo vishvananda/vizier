@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LTR.mount-doom-red";
+case = "Mount Doom costs one life and adds red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Mount Doom"];
+covers = ["605.1a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "995c8dac-fd27-468a-abd4-02372cf0c850" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 producing red;
+}

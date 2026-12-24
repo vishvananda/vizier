@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMC.primevals-glorious-rebirth-legend";
+case = "With a legendary creature the legendary sorcery can be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Primevals' Glorious Rebirth"];
+covers = ["205.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "8de8027b-072a-474b-b76b-dc49c417cc55" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

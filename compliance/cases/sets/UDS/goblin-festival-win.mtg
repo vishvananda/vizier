@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.UDS.goblin-festival-win";
+case = "Goblin Festival deals 1 damage and then the coin flip is a win for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["set:UDS", "Goblin Festival"];
+covers = ["602.2b", "705.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "de21b90f-a268-46d6-b977-d5b0856176f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

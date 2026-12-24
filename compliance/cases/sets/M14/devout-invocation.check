@@ -1,0 +1,18 @@
+legal;
+$a.tapped = true;
+$b.tapped = true;
+$c.tapped = false;
+$theirs.tapped = false;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Angel"];
+$created_token_1.controller = A;
+$created_token_2.power = 4;
+$created_token_2.toughness = 4;
+$created_token_2.colors = [white];
+$created_token_2.subtypes = ["Angel"];
+$created_token_2.controller = A;
+battlefield.objects = [$a, $b, $c, $tapped, $theirs, $created_token_1, $created_token_2];
+$card.zone = A.graveyard;
+stack.objects = [];

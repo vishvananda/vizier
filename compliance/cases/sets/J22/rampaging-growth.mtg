@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J22.rampaging-growth";
+case = "The land that Rampaging Growth finds enters untapped as a 4/3 Insect land creature and attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Rampaging Growth"];
+covers = ["701.23a", "701.24a", "613.1d", "702.10b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "acd81d2c-e438-44db-86eb-32fc9cb3fd8f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $land;
+  A attack [$land] at B;
+}

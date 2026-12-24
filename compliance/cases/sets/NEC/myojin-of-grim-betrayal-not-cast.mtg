@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEC.myojin-of-grim-betrayal-not-cast";
+case = "A Myojin returned from the graveyard has no counter and its ability cannot be paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Myojin of Grim Betrayal"];
+covers = ["614.1c", "602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "896fc91a-1f57-45e2-b135-37bc9c2c80a7" as $card { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $zombify targeting $card;
+  A activate $card ability printed 2;
+}

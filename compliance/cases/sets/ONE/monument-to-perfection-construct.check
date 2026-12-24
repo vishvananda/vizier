@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$card.power = 9;
+$card.toughness = 9;
+$card.card_types = ["Artifact", "Creature"];
+$card.subtypes = ["Phyrexian", "Construct"];
+B.life = 11;
+B.counter["poison"] = 9;
+$smelt.zone = B.graveyard;

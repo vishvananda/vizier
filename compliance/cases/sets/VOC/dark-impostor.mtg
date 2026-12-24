@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOC.dark-impostor";
+case = "The Impostor exiles a creature, gets a counter and uses the activated ability of the exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Dark Impostor"];
+covers = ["602.2b", "406.6", "607.2a", "613.1f", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "96e25887-e556-423a-8a69-0cd148216f6a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d899095-cef7-43d2-aaf7-eb73b62f5ec8" as $cur { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $cur;
+  A activate $card ability printed 3;
+}

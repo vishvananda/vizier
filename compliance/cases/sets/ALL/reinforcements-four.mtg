@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ALL.reinforcements-four";
+case = "Reinforcements cannot take a fourth target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Reinforcements"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "ff27ff96-afd2-45df-b799-3046179e27c6" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $c2 { owner = A; zone = graveyard; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $c3 { owner = A; zone = graveyard; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $c4 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$c1, $c2, $c3, $c4]; };
+}

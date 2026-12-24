@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.TSP.opal-guardian";
+case = "Opal Guardian ignores a noncreature spell of B and a creature spell of A, becomes a 3/4 Gargoyle for a red creature spell of B, takes no damage from a red attacker and does not trigger again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Opal Guardian"];
+covers = ["603.2", "603.4", "205.1a", "613.4b", "702.16e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2 };
+  mana B = { blue: 1, red: 1 };
+  card oracle "b7c2c174-668d-4094-9aef-8b60c504b9b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7c2c174-668d-4094-9aef-8b60c504b9b4" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $own { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demy { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = B; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw;
+  }
+}
+
+actions {
+  B pass priority;
+  A cast $own;
+  B cast $mists;
+  B pass priority;
+  A cast $demy targeting $spare;
+  B cast $trader;
+  B attack [$ogre] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $ogre];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $late hold;
+}

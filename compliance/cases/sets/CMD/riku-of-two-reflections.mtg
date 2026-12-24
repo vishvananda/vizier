@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.CMD.riku-of-two-reflections";
+case = "Riku copies a paid instant and sorcery and copies only another nontoken creature of its controller when paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Riku of Two Reflections"];
+covers = ["603.2", "707.10", "707.10c", "707.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, blue: 4, red: 6, colorless: 4 };
+  mana B = { blue: 1 };
+  card oracle "f697c78d-7e4f-4320-bfc6-2a25e6d7dc94" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guard { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting B;
+  A payment auto;
+  A choose for $card choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $spear targeting B;
+  A payment auto;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $shock2 targeting B;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast $bear;
+  A payment auto;
+  A cast $bear2;
+  A payment cancel;
+  A pass priority;
+  B cast $guard;
+}

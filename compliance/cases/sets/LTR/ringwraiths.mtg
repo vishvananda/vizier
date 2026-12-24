@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LTR.ringwraiths";
+case = "The legendary target gets minus three and its controller loses three life, the other target only gets minus three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Ringwraiths"];
+covers = ["603.6a", "611.2a", "205.4a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 8 };
+  mana B = {};
+  card oracle "f09278dc-1e67-4cd8-977d-4b3b94430aac" as $card { owner = A; zone = hand; }
+  card oracle "f09278dc-1e67-4cd8-977d-4b3b94430aac" as $second { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $legend { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $legend;
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $wall;
+  A pass priority; B pass priority;
+}

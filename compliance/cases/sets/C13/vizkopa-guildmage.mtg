@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C13.vizkopa-guildmage";
+case = "Vizkopa Guildmage gives a Bear lifelink and makes only the opponent lose the life that its controller gains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Vizkopa Guildmage"];
+covers = ["602.2b", "611.2c", "702.15b", "603.7a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f19e7c5c-67fa-4ae4-89b8-afa0e08a6c48" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $bear;
+  A activate $card ability printed 2;
+  A attack [$bear] at B;
+}

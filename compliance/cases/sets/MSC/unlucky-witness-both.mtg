@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSC.unlucky-witness-both";
+case = "The permission of Unlucky Witness covers only one of the two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Unlucky Witness"];
+covers = ["603.6c", "611.2a", "601.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8ff7c8af-de9a-45f8-a9ba-98209a746891" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $keep;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell;
+  }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $card;
+  A play $land;
+  A cast $spell targeting B;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C18.elderwood-scion-self-target";
+case = "A spell that targets Elderwood Scion costs two less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Elderwood Scion"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "99c8647f-e08d-4217-b637-3f8f2bffdaa3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $card;
+}

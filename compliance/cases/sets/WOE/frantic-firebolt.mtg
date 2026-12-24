@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WOE.frantic-firebolt";
+case = "Damage is two plus one each for an instant, a sorcery and an Adventure card in your graveyard, not a plain creature card or the cards of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Frantic Firebolt"];
+covers = ["120.3e", "608.2h", "715.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f1882cc8-c81a-4131-b639-1bd6e083f8ba" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "f5511802-56fe-4922-83d2-ae723e1beab7" as $adventure { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $hit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $hit;
+}

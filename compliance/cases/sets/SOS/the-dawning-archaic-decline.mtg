@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOS.the-dawning-archaic-decline";
+case = "A declines to cast the targeted Shock, which stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "The Dawning Archaic"];
+covers = ["603.2", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3e10b9b-9349-4b44-a46c-c825293dbd05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $spell;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+  B block [];
+}

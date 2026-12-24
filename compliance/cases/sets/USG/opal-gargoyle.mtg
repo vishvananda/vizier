@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.USG.opal-gargoyle";
+case = "Opal Gargoyle ignores a noncreature spell of B and a creature spell of A, becomes a 2/2 flying Gargoyle for a creature spell of B and does not trigger again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Opal Gargoyle"];
+covers = ["603.2", "603.4", "205.1a", "613.4b", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, red: 3 };
+  mana B = { blue: 1, green: 2 };
+  card oracle "efef2d33-5354-4fce-880e-cb91fa60f730" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "efef2d33-5354-4fce-880e-cb91fa60f730" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $own { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demy { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw;
+  }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $own;
+  B cast $mists;
+  B pass priority;
+  A cast $demy targeting $spare;
+  B cast $bears;
+  B pass priority;
+  A cast $fault choosing { variable x = 1; };
+  B cast $late hold;
+}

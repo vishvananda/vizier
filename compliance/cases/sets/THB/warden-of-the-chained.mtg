@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.THB.warden-of-the-chained";
+case = "With another creature of power four the Warden attacks and tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Warden of the Chained"];
+covers = ["508.1c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d2f33d3a-afc6-4d15-9049-ecd33f85eb94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c497c4f2-62c5-44fc-b485-f8d40868d8dc" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$e1 -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$e1: 1, B: 3];
+}

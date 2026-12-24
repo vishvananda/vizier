@@ -1,0 +1,15 @@
+legal;
+$spare.zone = A.graveyard;
+$card.zone = battlefield;
+$card.card_types = ["Creature"];
+$card.subtypes = ["Gargoyle"];
+$card.power = 2;
+$card.toughness = 2;
+$bears.zone = battlefield;
+$draw.zone = B.hand;
+$card.damage = 0;
+$bears.damage = 1;
+$own.zone = A.graveyard;
+A.life = 19;
+B.life = 19;
+stack.objects = [$late];

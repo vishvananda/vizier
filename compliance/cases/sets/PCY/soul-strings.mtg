@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.PCY.soul-strings";
+case = "Nobody pays for the first Soul Strings and two creature cards return, then the opponent pays two for the second one and nothing returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Soul Strings"];
+covers = ["107.3a", "118.12a", "608.2c", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = { colorless: 2 };
+  card oracle "fac310c7-c1e5-42f9-8140-17472be21d0d" as $card { owner = A; zone = hand; }
+  card oracle "fac310c7-c1e5-42f9-8140-17472be21d0d" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $c2 { owner = A; zone = graveyard; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $c3 { owner = A; zone = graveyard; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $c4 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$c1, $c2]; };
+  A payment cancel;
+  B payment cancel;
+  A cast $second choosing { variable x = 2; target_group 1 = [$c3, $c4]; };
+  B payment auto;
+}

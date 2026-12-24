@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.LGN.root-sliver";
+case = "Counterspell stops neither Root Sliver nor a later Sliver spell but does stop a Bear spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Root Sliver"];
+covers = ["101.2", "701.6a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = { blue: 6 };
+  card oracle "cb752313-dc7f-47fc-9077-9e3298e8f5fb" as $card { owner = A; zone = hand; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $metal { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c1 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c2 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $c1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $metal hold;
+  A pass priority;
+  B cast $c2 targeting $metal hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bear hold;
+  A pass priority;
+  B cast $c3 targeting $bear hold;
+  B pass priority;
+  A pass priority;
+}

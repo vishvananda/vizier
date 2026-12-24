@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C13.azorius-herald";
+case = "Cast with blue mana the Herald gains four and stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Azorius Herald"];
+covers = ["603.6a", "608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a0476da9-51b1-4cd3-90c4-ad01d0e4c3d6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

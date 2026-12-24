@@ -1,0 +1,11 @@
+legal;
+$bear.zone = battlefield;
+$card.name = "Wind Drake";
+$card.power = 2;
+$card.toughness = 2;
+$card.tapped = true;
+$drake.tapped = false;
+B.life = 18;
+C.life = 16;
+battlefield.objects = [$card, $drake, $bear, $crab];
+stack.objects = [];

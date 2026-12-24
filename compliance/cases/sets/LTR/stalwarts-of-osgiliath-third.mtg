@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LTR.stalwarts-of-osgiliath-third";
+case = "Three cards drawn one by one give exactly one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Stalwarts of Osgiliath"];
+covers = ["603.2", "701.54a", "121.1", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 3, colorless: 4 };
+  mana B = {};
+  card oracle "d41b2a4f-e137-4e61-99eb-6261ab3edd03" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r2 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $r1;
+  A cast $r2;
+  A cast $r3;
+}

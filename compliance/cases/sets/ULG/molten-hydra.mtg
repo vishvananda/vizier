@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ULG.molten-hydra";
+case = "The Hydra gets a third counter, then removes all three to deal 3 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Molten Hydra"];
+covers = ["602.2b", "122.1a", "120.3a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "cd5bc95d-4915-4c5a-9b57-2730adf69797" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 2 choosing { variable x = 3; target_group 1 = [B]; };
+}

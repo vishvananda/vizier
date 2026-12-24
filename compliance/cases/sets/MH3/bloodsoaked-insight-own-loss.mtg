@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH3.bloodsoaked-insight-own-loss";
+case = "Life lost by the caster reduces nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Bloodsoaked Insight // Sanguine Morass"];
+covers = ["601.2f", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 5 };
+  mana B = {};
+  card oracle "c52fc8a1-43c6-41f8-b010-03be7c89ef1d" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $self { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $third; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; }
+}
+
+actions {
+  A cast $self targeting A;
+  A cast $card targeting B;
+}

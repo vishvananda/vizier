@@ -1,0 +1,13 @@
+legal;
+A.counter["experience"] = 2;
+$bear.zone = battlefield;
+$dier.zone = A.graveyard;
+$theirs.zone = B.hand;
+$second.zone = A.hand;
+$created_token_1.subtypes = ["Ally"];
+$created_token_1.colors = [white];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.subtypes = ["Ally"];
+battlefield.objects = [$card, $bear, $created_token_1, $created_token_2];
+turn.active_player = A;

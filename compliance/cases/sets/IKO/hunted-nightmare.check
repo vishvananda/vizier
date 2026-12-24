@@ -1,0 +1,10 @@
+legal;
+turn.active_player = B;
+$b2.counter["deathtouch"] = 1;
+$b1.counter["deathtouch"] = absent;
+$mine.counter["deathtouch"] = absent;
+$card.zone = A.graveyard;
+$b2.zone = battlefield;
+$b2.damage = 4;
+$b1.damage = 0;
+A.life = 20;

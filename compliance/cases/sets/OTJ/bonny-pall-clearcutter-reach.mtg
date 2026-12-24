@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.bonny-pall-clearcutter-reach";
+case = "Bonny Pall blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Bonny Pall, Clearcutter"];
+covers = ["702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fcb811a8-c6e6-4bc4-b64b-8963a7183669" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $drake];
+}

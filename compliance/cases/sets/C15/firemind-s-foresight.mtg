@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C15.firemind-s-foresight";
+case = "Firemind's Foresight finds instant cards with mana values 3, 2 and 1 and leaves the others";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Firemind's Foresight"];
+covers = ["701.23a", "701.20a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "bf5765e0-def0-4ddf-9cd7-083feae71660" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $three;
+    card oracle "9d8fe3f8-5027-4f9e-999e-e277caa96478" as $two;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $one;
+    card oracle "431b2e52-1290-47b1-920d-2c1817553d96" as $four;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $three;
+  A choose for $card choice 0 = $two;
+  A choose for $card choice 0 = $one;
+}

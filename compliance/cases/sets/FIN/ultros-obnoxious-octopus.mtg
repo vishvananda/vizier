@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FIN.ultros-obnoxious-octopus";
+case = "Four mana taps and stuns a creature of B, three mana and a creature spell of eight mana do nothing, and eight mana also adds eight counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ultros, Obnoxious Octopus"];
+covers = ["603.4", "122.1d", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 1, colorless: 19 };
+  mana B = {};
+  card oracle "b6f4b524-1081-4263-b7e4-9aee93131b31" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $u { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $low { owner = A; zone = hand; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $four { owner = A; zone = hand; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $wurm { owner = A; zone = hand; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $eight { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $low targeting B choosing { variable x = 2; };
+  A cast $four targeting B choosing { variable x = 3; };
+  A choose for $card choice 0 = $t;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $wurm;
+  A cast $eight targeting B choosing { variable x = 7; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $u;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

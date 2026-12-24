@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.IKO.boot-nipper";
+case = "One Nipper takes a deathtouch counter and kills a 6/7, the other takes a lifelink counter and gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Boot Nipper"];
+covers = ["614.1c", "122.1b", "702.2b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e6337404-2978-47a8-a5ae-4a70add2df69" as $n1 { owner = A; zone = hand; }
+  card oracle "e6337404-2978-47a8-a5ae-4a70add2df69" as $n2 { owner = A; zone = hand; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $mid { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $next; }
+}
+
+actions {
+  A cast $n1;
+  A choose for $n1 choice 0 = 0;
+  A cast $n2;
+  A choose for $n2 choice 0 = 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$big, $mid] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$n1 -> $big, $n2 -> $mid];
+}

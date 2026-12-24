@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.IKO.zagoth-mamba";
+case = "Mutating under the Mamba gives the chosen creature of the opponent -2/-2 and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Zagoth Mamba"];
+covers = ["702.140a", "702.140e", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "aad05e4e-28cf-4dfe-bf5b-277a50d183ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de83b309-ac31-4a57-95e6-ccd3659e6c1f" as $beast { owner = A; zone = hand; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $beast choosing { mode_group 1 = [mode 2]; target_group 1 = [$card]; };
+  A choose for $beast choice 0 = 2;
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

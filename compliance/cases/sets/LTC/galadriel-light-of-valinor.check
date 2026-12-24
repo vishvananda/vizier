@@ -1,0 +1,14 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 4;
+$card.toughness = 4;
+$t1.counter["+1/+1"] = 1;
+$t2.counter["+1/+1"] = absent;
+$t3.counter["+1/+1"] = absent;
+$third.zone = A.hand;
+$top.zone = A.library;
+$second.zone = A.library;
+A.cards_drawn = 1;
+A.mana[0].kind = green;
+A.mana[0].amount = 3;
+stack.objects = [];

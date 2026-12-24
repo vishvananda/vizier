@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ZEN.kor-outfitter";
+case = "Kor Outfitter attaches the chosen Equipment to the chosen creature, and a second Outfitter may decline to move it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Kor Outfitter"];
+covers = ["603.6a", "603.5", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  mana B = {};
+  card oracle "8ae3562f-28b7-4462-96ed-be0cf7052ccc" as $card { owner = A; zone = hand; }
+  card oracle "8ae3562f-28b7-4462-96ed-be0cf7052ccc" as $second { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $sword;
+  A choose for $card choice 1 = $bear;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $sword;
+  A choose for $second choice 1 = $giant;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = false;
+}

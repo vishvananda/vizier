@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.STX.accomplished-alchemist-gain";
+case = "After gaining five life the Alchemist pays for a five mana red spell; life the opponent gained does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Accomplished Alchemist"];
+covers = ["119.3", "605.1a", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "97e18a8d-9068-4782-a744-280d28c68228" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $soul { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bless;
+  A pass priority;
+  B activate $soul ability printed 1;
+  A cast $line choosing { variable x = 3;
+  };
+}

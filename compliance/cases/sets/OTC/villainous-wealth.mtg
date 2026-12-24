@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTC.villainous-wealth";
+case = "With X three the caster casts a Bolt and a Bear from the three exiled cards of the opponent for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Villainous Wealth"];
+covers = ["608.2g", "107.3a", "118.9", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f2fae95d-074b-4c0c-99cd-f9385a424c05" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $below; card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $big; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [B]; };
+  A choose for $card choice 0 = $bolt;
+  A choose for $bolt choice 0 = B;
+  A choose for $card choice 0 = $bear;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

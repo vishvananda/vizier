@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOS.the-dawning-archaic-sorcery";
+case = "The attacking Archaic casts a sorcery from the graveyard for free and it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "The Dawning Archaic"];
+covers = ["603.2", "608.2g", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3e10b9b-9349-4b44-a46c-c825293dbd05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $spell;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $spell;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

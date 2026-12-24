@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.giant-ox";
+case = "Giant Ox alone crews a Vehicle with crew 3 by its toughness although its power is 0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Giant Ox"];
+covers = ["702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b42bdf54-9055-405c-87e6-0912dbe2bd68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $ship ability printed 1 choosing { sacrifice = $card; };
+  A attack [$ship] at B;
+}

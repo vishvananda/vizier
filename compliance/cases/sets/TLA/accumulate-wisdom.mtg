@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TLA.accumulate-wisdom";
+case = "Accumulate Wisdom takes one card with two Lessons in the graveyard and all three with three Lessons";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Accumulate Wisdom"];
+covers = ["608.2c", "401.4", "205.3k"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "a63eb744-71c4-447d-9372-c3a734f022c5" as $card { owner = A; zone = hand; }
+  card oracle "a63eb744-71c4-447d-9372-c3a734f022c5" as $second { owner = A; zone = hand; }
+  card oracle "9ae1fded-2e77-498a-98e7-4a4908447175" as $lesson1 { owner = A; zone = graveyard; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $lesson2 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $t4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $t2;
+  A choose for $card choice 0 = $t1;
+  A cast $second;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSC.selfless-police-captain";
+case = "It enters with one counter and gives all its counters to a creature of its controller when it is returned to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Selfless Police Captain"];
+covers = ["614.1c", "603.6c", "603.10a", "122.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "ece77a64-8d99-430e-8407-bdb321828d63" as $card { owner = A; zone = hand; }
+  card oracle "e0e6938b-7abf-4f69-a3d6-82a58912bff4" as $arm { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $arm choosing { mode_group 1 = [mode 1]; };
+  A choose for $arm choice 0 = $card;
+  A pass priority; B pass priority;
+  A cast $uns targeting $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+}

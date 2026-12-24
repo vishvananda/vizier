@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZNR.spikefield-hazard-cave";
+case = "Spikefield Cave is played as a land and enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Spikefield Hazard // Spikefield Cave"];
+covers = ["712.12", "614.1d", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "81036c9f-fe0a-45a7-bcd5-0d344f31055a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MOM.oracle-of-tragedy";
+case = "Entering draws then discards, and dying shuffles four cards of mana value three or more back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Oracle of Tragedy"];
+covers = ["603.6a", "603.6c", "700.2", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, black: 2 };
+  mana B = {};
+  card oracle "f88e1616-a7c7-4122-b626-bfa799cccaa4" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $junk { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $three { owner = A; zone = graveyard; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $four { owner = A; zone = graveyard; }
+  card oracle "3a51485b-31b2-4fa5-824a-a919f9d28ca8" as $five { owner = A; zone = graveyard; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $seven { owner = A; zone = graveyard; }
+  card oracle "aad9f9f2-4c6b-48d0-80bd-77b73a9ea5f1" as $extra { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $junk;
+  A cast $kill targeting $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$three, $four, $five, $seven];
+  A pass priority;
+  B pass priority;
+}

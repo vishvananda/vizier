@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSK.enduring-courage-another";
+case = "Courage gives itself nothing when it enters, and the creature that enters after it gets +2/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Enduring Courage"];
+covers = ["603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b3de29cb-7d7d-4566-b5bf-37e571bd5d78" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+}

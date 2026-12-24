@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.2X2.emiel-the-blessed";
+case = "Emiel pays for two counters on a returning Unicorn, pays nothing for a bear, ignores itself and returns a borrowed creature to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Emiel the Blessed"];
+covers = ["603.2", "118.12", "400.7", "122.1a", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, green: 2, colorless: 11 };
+  mana B = {};
+  card oracle "b11c250c-f191-4c52-ba02-a9176f163447" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $uni { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A payment cancel;
+  A cast $uni;
+  A payment auto;
+  A activate $card ability printed 1 targeting $uni;
+  A payment auto;
+  A activate $card ability printed 1 targeting $borrowed;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.WHO.auton-soldier";
+case = "Auton enters as a nonlegendary artifact copy of Isamaru with myriad, and a second Auton that copies nothing dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Auton Soldier"];
+covers = ["707.9b", "702.116a", "614.12a", "704.5j", "704.5f"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 4, red: 1, colorless: 8 };
+  mana B = {};
+  mana C = {};
+  card oracle "94357494-4ccc-43d4-b2d4-351581cbf9b6" as $card { owner = A; zone = hand; }
+  card oracle "94357494-4ccc-43d4-b2d4-351581cbf9b6" as $plain { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $speed { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $isa;
+  A cast $speed targeting $card;
+  A cast $plain;
+  A cancel decision;
+  A attack [$card] at B;
+  A choose for $card choice 0 = C;
+  B block [];
+}

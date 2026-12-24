@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/phyrexian-mana-in-a-cost-with-X-cannot-be-paid-with-life",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/phyrexian-mana-in-a-cost-with-X-cannot-be-paid-with-life",
+   "kind": "engine",
+   "card": "aacd1aae-1bf0-43e4-99f4-c6d738af812c",
+   "name": "Postmortem Lunge",
+   "case": "set.NPH.postmortem-lunge-life",
+   "task": "B645",
+   "kit": "B18",
+   "catalog_hash": "5e7295dab6ccb9de41ae2010190554fb088425648b285656460817057f0e545a",
+   "boundary": "both",
+   "rule": "107.4f",
+   "note": "The {B/P} symbol may be paid with 2 life, so three colorless mana and 2 life pay X of three. The engine refuses the cast with cannot_pay (also refused with four colorless and with X of 0 and no mana).",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 0, generation: 1 } })",
+   "check_sha": "543502ae4abdd60c",
+   "mtg_sha": "51f1d5d8e38fb2d9",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.NPH.postmortem-lunge-life",
+  "mtg": "compliance = 5;\nid = \"set.NPH.postmortem-lunge-life\";\ncase = \"The Phyrexian black symbol is paid with two life, so three colorless mana cast the spell with X of three\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NPH\", \"Postmortem Lunge\"];\ncovers = [\"107.4f\", \"118.3b\", \"601.2h\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 3 };\n  mana B = {};\n  card oracle \"aacd1aae-1bf0-43e4-99f4-c6d738af812c\" as $card { owner = A; zone = hand; }\n  card oracle \"83c8a3a6-2e1a-4e26-8847-6d066f42d906\" as $t { owner = A; zone = graveyard; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $other { owner = A; zone = graveyard; }\n}\n\nactions {\n  A cast $card choosing { variable x = 3; target_group 1 = [$t]; };\n}\n",
+  "check": "legal;\nA.life = 18;\n$t.zone = battlefield;\nA.mana[0].amount = absent;\n"
+ }
+}

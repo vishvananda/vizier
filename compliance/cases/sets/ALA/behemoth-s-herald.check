@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$red.zone = A.graveyard;
+$green.zone = A.graveyard;
+$white.zone = A.graveyard;
+$blue.zone = battlefield;
+$theirs.zone = battlefield;
+$big.zone = battlefield;
+$big.controller = A;
+$top.zone = A.library;
+$under.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

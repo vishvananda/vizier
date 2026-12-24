@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMD.riku-of-two-reflections-tokens";
+case = "A copied Raise the Alarm makes four Soldier tokens and none of them is copied again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Riku of Two Reflections"];
+covers = ["603.2", "707.10", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f697c78d-7e4f-4320-bfc6-2a25e6d7dc94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

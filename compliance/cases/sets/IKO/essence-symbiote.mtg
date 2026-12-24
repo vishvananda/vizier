@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.IKO.essence-symbiote";
+case = "A mutating creature of the opponent does nothing, and your mutating creature gets one counter and you gain two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Essence Symbiote"];
+covers = ["702.140a", "702.140c", "603.2", "122.1", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, blue: 1 };
+  card oracle "9875cb1b-d67e-4ac4-8c16-164f28d4e4d4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de83b309-ac31-4a57-95e6-ccd3659e6c1f" as $p1 { owner = A; zone = hand; }
+  card oracle "de83b309-ac31-4a57-95e6-ccd3659e6c1f" as $p2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; }
+}
+
+actions {
+  B cast $p2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$theirs]; };
+  B choose for $p2 choice 0 = 1;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $p1 choosing { mode_group 1 = [mode 2]; target_group 1 = [$mine]; };
+  A choose for $p1 choice 0 = 1;
+  A pass priority; B pass priority;
+}

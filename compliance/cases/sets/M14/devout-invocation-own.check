@@ -1,0 +1,11 @@
+legal;
+$arbor.tapped = true;
+$theirs.tapped = false;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Angel"];
+$created_token_1.controller = A;
+battlefield.objects = [$arbor, $tapped, $theirs, $created_token_1];
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;

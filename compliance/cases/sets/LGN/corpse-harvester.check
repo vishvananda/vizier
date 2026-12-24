@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$fodder.zone = A.graveyard;
+$keep.zone = battlefield;
+$zombie.zone = A.hand;
+$swamp.zone = A.hand;
+$top.zone = A.library;
+$under.zone = A.library;
+A.cards_drawn = 0;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

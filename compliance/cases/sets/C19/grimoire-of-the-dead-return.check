@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+$mine.zone = battlefield;
+$mine.controller = A;
+$mine.colors = [black, green];
+$mine.subtypes = ["Bear", "Zombie"];
+$theirs.zone = battlefield;
+$theirs.controller = A;
+$theirs.colors = [blue, black];
+$theirs.subtypes = ["Elemental", "Zombie"];
+$spell.zone = A.graveyard;
+stack.objects = [];

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ELD.rowan-s-stalwarts";
+case = "A search of the graveyard alone finds the named card, puts it into the hand and does not shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Rowan's Stalwarts"];
+covers = ["603.6a", "701.23a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "9171248e-045e-4ed4-aa06-eea3ae3d8df0" as $card { owner = A; zone = hand; }
+  card oracle "cd83f886-c651-4ad7-82ca-2446c60c8f94" as $hero { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $decoy;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $hero;
+}

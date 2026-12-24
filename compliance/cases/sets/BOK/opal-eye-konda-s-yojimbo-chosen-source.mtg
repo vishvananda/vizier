@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BOK.opal-eye-konda-s-yojimbo-chosen-source";
+case = "Only the damage of the chosen source moves to Opal-Eye";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Opal-Eye, Konda's Yojimbo"];
+covers = ["609.7", "614.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "e4acac65-112b-48fc-bea3-44747c1389a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $later { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $bears hold;
+  B cast $later targeting $second hold;
+  B pass priority;
+  A activate $card ability printed 3 hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $shock;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

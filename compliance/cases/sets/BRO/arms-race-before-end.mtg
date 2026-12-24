@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BRO.arms-race-before-end";
+case = "Before the next end step the artifact that Arms Race put onto the battlefield has attacked with haste and is still there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Arms Race"];
+covers = ["602.2b", "702.10b", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "e801c5bd-68e6-4a74-bed3-addd18db3b2b" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $con { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $myr;
+  A activate $card ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A attack [$myr] at B;
+}

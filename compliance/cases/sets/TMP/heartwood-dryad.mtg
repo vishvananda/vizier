@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TMP.heartwood-dryad";
+case = "One Heartwood Dryad blocks a shadow creature and another blocks a creature without shadow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Heartwood Dryad"];
+covers = ["702.28b", "509.1b", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "976968c5-7ef4-4451-86ff-03a011bbcca7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "976968c5-7ef4-4451-86ff-03a011bbcca7" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ca65b908-e6fe-4ca3-8ecd-247df957aa0f" as $shade { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$shade, $plain] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $shade, $second -> $plain];
+}

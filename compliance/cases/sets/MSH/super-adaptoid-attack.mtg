@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.super-adaptoid-attack";
+case = "Attacking, Super-Adaptoid takes only the keywords it does not have yet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Super-Adaptoid"];
+covers = ["508.1m", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f93fa6ec-1f13-4109-aa60-11e148f7ba88" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"flying": 1}; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $vet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"flying": 1, "trample": 1}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $vet;
+  A pass priority; B pass priority;
+}

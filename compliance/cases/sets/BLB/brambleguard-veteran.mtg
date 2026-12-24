@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLB.brambleguard-veteran";
+case = "Spending the fourth mana on spells gives only the Raccoons of the controller +1/+1 and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Brambleguard Veteran"];
+covers = ["603.2", "700.14", "611.2c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "bc9c7e1a-5155-431a-be21-fcbd18718980" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50c038a4-6546-4a15-a117-176849edaa3d" as $rac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e0d877c-6ce3-462b-9746-7fc921c93be9" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $n1;
+  A cast $n2;
+  A attack [$card, $rac, $other] at B;
+}

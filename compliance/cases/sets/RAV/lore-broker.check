@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+A.cards_drawn = 1;
+B.cards_drawn = 1;
+$held_a.zone = A.graveyard;
+$held_b.zone = B.graveyard;
+$top_a.zone = A.hand;
+$top_b.zone = B.hand;
+$under_a.zone = A.library;
+$under_b.zone = B.library;
+stack.objects = [];

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ISD.graveyard-shovel";
+case = "The targeted player exiles a creature card (2 life) with one Shovel and a noncreature card (no life) with another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Graveyard Shovel"];
+covers = ["602.2b", "608.2c", "406.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "868b5315-da38-4918-b8e4-70762811605b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "868b5315-da38-4918-b8e4-70762811605b" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = B.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  B choose for $card choice 0 = $bear;
+  A activate $other ability printed 1 targeting B;
+  B choose for $other choice 0 = $shock;
+}
