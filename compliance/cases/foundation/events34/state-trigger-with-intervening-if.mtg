@@ -4,7 +4,7 @@ case = "Veiled Crocodile becomes a creature once when a player has no cards in h
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
-tags = ["foundation:5", "events34-two-conditions"];
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-two-conditions", "persistence:events34-state-trigger-intervening-if"];
 covers = ["603.4", "603.8"];
 
 state {
@@ -19,6 +19,7 @@ state {
 
 actions {
   A cast $growth targeting $bears hold;
+  checkpoint;
   A pass priority;
   B pass priority;
   A pass priority;
