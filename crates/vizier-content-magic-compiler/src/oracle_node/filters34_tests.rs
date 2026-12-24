@@ -245,3 +245,21 @@ fn a_condition_about_one_object_reads_its_damage() {
     let total = "Whenever this creature deals damage to a player, if it has dealt 10 or more damage to that player this turn, they lose the game.";
     assert!(!refusals("Creature — Spirit", total).is_empty());
 }
+
+/// Rules 509.3a and 509.3d: the other creature of a block pair is tested by
+/// the shared predicate. A test of the block itself stays refused.
+#[test]
+fn a_block_trigger_describes_the_other_creature() {
+    for text in [
+        "Whenever this creature becomes blocked by an artifact creature, this creature gets +3/+3 until end of turn.",
+        "Whenever this creature blocks a creature without flying, this creature gets +1/+0 until end of turn.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Wolf", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    let blocking = "Whenever this creature blocks a blocked creature, draw a card.";
+    assert!(!refusals("Creature — Wolf", blocking).is_empty());
+}

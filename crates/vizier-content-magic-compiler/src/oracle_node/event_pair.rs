@@ -1,11 +1,15 @@
 //! The opposite creature in a declared block pair (509.3a, 509.3d).
 
-use super::vocabulary;
+use super::bindings::Scope;
+use super::context::{Lowering, NodeCapability};
+use super::{filter, targets, vocabulary};
 use crate::compiler_triggers::{color_predicate, creature_excluding_black};
 use crate::{
     PermanentType, TargetSpecControllerRelation, TargetSpecPredicate, TriggerEventKind,
     TriggerSubject,
 };
+use vizier_content_magic::TargetObjectDomain;
+
 use oracle_ir_grammar::model::{
     ir,
     mtg_types::{CardType, SubType},
@@ -16,13 +20,16 @@ use oracle_ir_grammar::model::{
 pub(crate) fn observation(
     parent: &ir::EventSpec,
     attached_creature: bool,
+    other: &mut dyn FnMut(&ir::ObjectFilter) -> Option<TargetSpecPredicate>,
 ) -> Option<(TriggerEventKind, TriggerSubject, TargetSpecPredicate)> {
     if let ir::EventSpec::AnyOf(events) = parent {
         let [left, right] = events.as_slice() else {
             return None;
         };
-        let (left_subject, left_filter, left_blocks) = block_pair(left)?;
-        let (right_subject, right_filter, right_blocks) = block_pair(right)?;
+        // Both directions of another test are two events of one source,
+        // which the merge of those events states.
+        let (left_subject, left_filter, left_blocks) = block_pair(left, &mut counterpart)?;
+        let (right_subject, right_filter, right_blocks) = block_pair(right, &mut counterpart)?;
         if left_subject != right_subject
             || left_filter != right_filter
             || left_blocks == right_blocks
@@ -36,7 +43,7 @@ pub(crate) fn observation(
         };
         Some((TriggerEventKind::CombatBlock, subject, left_filter))
     } else {
-        let (attached, filter, blocks) = block_pair(parent)?;
+        let (attached, filter, blocks) = block_pair(parent, other)?;
         // The collector of an attached creature tells "blocks" from both
         // directions by the event kind; it has no "becomes blocked by" one.
         if attached {
@@ -59,7 +66,7 @@ pub(crate) fn observation(
 /// source/creature pair, once for each declared pair.
 pub(super) fn created_source_creature_pair(event: &ir::EventSpec) -> bool {
     matches!(event, ir::EventSpec::AnyOf(_))
-        && observation(event, false)
+        && observation(event, false, &mut counterpart)
             == Some((
                 TriggerEventKind::CombatBlock,
                 TriggerSubject::Any,
@@ -67,7 +74,10 @@ pub(super) fn created_source_creature_pair(event: &ir::EventSpec) -> bool {
             ))
 }
 
-fn block_pair(event: &ir::EventSpec) -> Option<(bool, TargetSpecPredicate, bool)> {
+fn block_pair(
+    event: &ir::EventSpec,
+    other: &mut dyn FnMut(&ir::ObjectFilter) -> Option<TargetSpecPredicate>,
+) -> Option<(bool, TargetSpecPredicate, bool)> {
     let ir::EventSpec::Pair {
         event,
         objects: ir::ObjectFilter::SameObject(subject),
@@ -91,7 +101,43 @@ fn block_pair(event: &ir::EventSpec) -> Option<(bool, TargetSpecPredicate, bool)
     } else {
         return None;
     };
-    Some((attached, counterpart(others)?, blocks))
+    Some((attached, other(others)?, blocks))
+}
+
+/// The test of the other creature: a form of the trigger vocabulary, or else
+/// the shared object predicate, which the collector asks about that creature
+/// (rules 509.3a and 509.3d).
+pub(super) fn described_counterpart(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+) -> Option<TargetSpecPredicate> {
+    if let Some(named) = counterpart(filter) {
+        return Some(named);
+    }
+    lowering.trial(|lowering| {
+        // The collector gives no source and runs before the block commits.
+        let reads = filter::Reads {
+            names: true,
+            ..filter::Reads::default()
+        };
+        let lowered = filter::lower_reading(lowering, &mut Scope::default(), reads, filter)?;
+        let described = lowered
+            .predicate
+            .as_ref()
+            .is_some_and(|predicate| !super::group_trigger::reads_block_state(predicate))
+            && lowered.inputs.is_empty();
+        described
+            .then(|| targets::matching(TargetObjectDomain::Permanent, lowered))
+            .flatten()
+            .map(|(_, predicate)| predicate)
+            .ok_or_else(|| {
+                lowering.refuse(
+                    "ObjectFilter",
+                    filter,
+                    NodeCapability::Slot("block counterpart"),
+                )
+            })
+    })
 }
 
 pub(super) fn counterpart(filter: &ir::ObjectFilter) -> Option<TargetSpecPredicate> {
@@ -187,10 +233,7 @@ pub(super) fn schedule_attack_restriction(
     subject: &ir::ObjectRef,
     player: &ir::PlayerRef,
 ) -> bool {
-    use super::{
-        bindings::{Extent, Scope},
-        group, trigger,
-    };
+    use super::{bindings::Extent, group, trigger};
     use vizier_rules::{
         CapturedRuleKind, DurationKind, ProgramKind, ScheduleBoundaryKind, ScheduleStep, ValueType,
     };

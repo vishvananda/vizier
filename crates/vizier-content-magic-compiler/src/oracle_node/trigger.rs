@@ -638,8 +638,11 @@ pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Low
 }
 
 fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
+    let host = lowering.host_type() == Some(PermanentType::Creature);
     if let Some((kind, subject, predicate)) =
-        super::event_pair::observation(event, lowering.host_type() == Some(PermanentType::Creature))
+        super::event_pair::observation(event, host, &mut |others| {
+            super::event_pair::described_counterpart(lowering, others)
+        })
     {
         let mut pair = spec(kind, subject);
         pair.object_filter = Some(predicate);
@@ -919,7 +922,7 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
                     ));
                 }
             };
-            let predicate = super::event_pair::counterpart(others);
+            let predicate = super::event_pair::described_counterpart(lowering, others);
             let mut predicate = predicate.ok_or_else(|| {
                 lowering.field("others", |lowering| refuse_subject(lowering, others))
             })?;

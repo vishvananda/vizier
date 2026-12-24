@@ -554,7 +554,9 @@ fn a_block_pair_cannot_schedule_the_wrong_role_or_unify_distinct_filters() {
         pair(ir::PairEvent::Blocks, creature),
         pair(ir::PairEvent::BecomesBlockedBy, wall),
     ] {
-        assert!(observation(&ir::EventSpec::AnyOf(vec![blocks.clone(), other]), false).is_none());
+        let mut fixed = super::event_pair::counterpart;
+        let pair = ir::EventSpec::AnyOf(vec![blocks.clone(), other]);
+        assert!(observation(&pair, false, &mut fixed).is_none());
     }
 }
 

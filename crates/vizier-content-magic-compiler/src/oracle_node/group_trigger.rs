@@ -81,7 +81,7 @@ pub(super) fn lower(
     Ok(NodeTrigger::single(spec, true))
 }
 
-fn reads_block_state(predicate: &ObjectPredicate) -> bool {
+pub(super) fn reads_block_state(predicate: &ObjectPredicate) -> bool {
     matches!(
         predicate,
         ObjectPredicate::Blocking
