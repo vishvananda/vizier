@@ -118,6 +118,24 @@ pub(super) fn distinct_values(
     objects: &ir::ObjectSet,
     quality: ObjectQuality,
 ) -> Lowered<Register> {
+    quality_reduction(
+        lowering,
+        scope,
+        objects,
+        quality,
+        ObjectReduction::CountDistinct,
+    )
+}
+
+/// The distinct count of a quality, or the size of the largest group of the
+/// selection that has one of its values in common.
+pub(super) fn quality_reduction(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    quality: ObjectQuality,
+    reduction: ObjectReduction,
+) -> Lowered<Register> {
     let selected = lowering.field("objects", |lowering| {
         if scope.loop_player.is_some() || scope.acting_player.is_some() {
             return Err(lowering.refuse(
@@ -144,10 +162,53 @@ pub(super) fn distinct_values(
         out,
         objects: selected,
         measure: ObjectMeasure::Quality(quality),
-        reduction: ObjectReduction::CountDistinct,
+        reduction,
         maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
     });
     Ok(out)
+}
+
+/// The most objects of a set that have a name, a type or a color in common.
+pub(super) fn largest_group(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    objects: &ir::ObjectSet,
+    property: &ir::DistinctProperty,
+) -> Lowered<Register> {
+    use ir::DistinctProperty as Property;
+    let quality = match property {
+        Property::Names => ObjectQuality::Name,
+        Property::CardTypes => ObjectQuality::CardType,
+        Property::CreatureTypes => ObjectQuality::CreatureType,
+        Property::Colors => ObjectQuality::Color,
+        Property::CounterTypes
+        | Property::ManaValues
+        | Property::Toughness
+        | Property::Powers
+        | Property::BasicLandTypes
+        | Property::PermanentTypes
+        | Property::ColorPairs
+        | Property::LandTypes
+        | Property::PlaneswalkerTypes
+        | Property::UnlockedDoorNames
+        | Property::Owners
+        | Property::Controllers
+        | Property::ManaCosts => {
+            return Err(lowering.refuse(
+                "Expr",
+                expr,
+                NodeCapability::Engine("size of the largest group with a shared value"),
+            ));
+        }
+    };
+    quality_reduction(
+        lowering,
+        scope,
+        objects,
+        quality,
+        ObjectReduction::LargestGroup,
+    )
 }
 
 /// The counters on all objects of a set together (rule 122.1). The set is the

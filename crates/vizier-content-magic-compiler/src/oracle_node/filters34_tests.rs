@@ -440,3 +440,25 @@ fn a_counted_number_is_divided_among_targets() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+/// Rule 608.2h: the most objects of a set that have one name or type in
+/// common is a number that a resolution and a condition read.
+#[test]
+fn the_largest_group_with_a_shared_value_is_a_number() {
+    for (type_line, text) in [
+        (
+            "Creature — Giant",
+            "When this creature enters, it deals X damage to any target, where X is the greatest number of creatures you control that have a creature type in common.",
+        ),
+        (
+            "Artifact",
+            "{2}, {T}: Draw a card. Activate only if you control three or more lands with the same name.",
+        ),
+        (
+            "Sorcery",
+            "This spell costs {2} less to cast if you control at least two creatures that share a creature type.\nDraw a card.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

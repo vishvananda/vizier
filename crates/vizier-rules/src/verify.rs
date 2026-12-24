@@ -666,12 +666,14 @@ fn verify_aggregate<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             "an independent object aggregate must precede the loop",
         ));
     }
+    let grouped = reduction == crate::ObjectReduction::LargestGroup;
     if matches!(measure, crate::ObjectMeasure::Quality(_))
-        && reduction != crate::ObjectReduction::CountDistinct
+        != (grouped || reduction == crate::ObjectReduction::CountDistinct)
+        && (grouped || matches!(measure, crate::ObjectMeasure::Quality(_)))
     {
         return Err(VerificationError::new(
             VerificationErrorKind::InvalidSemanticValue,
-            "only a distinct count reads the values of a quality",
+            "the values of a quality are counted, and only they are grouped",
         ));
     }
     if matches!(measure, crate::ObjectMeasure::Counters(_))

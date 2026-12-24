@@ -132,8 +132,13 @@ pub(super) fn aggregate(
         Error::Overflow => EvaluationError::IntegerOverflow,
         Error::Query(error) => error,
     };
+    if let ObjectMeasure::Quality(quality) = measure
+        && reduction == ObjectReduction::LargestGroup
+    {
+        return largest_group(queries, objects, quality, maximum).map(RuntimeValue::Int);
+    }
     if let ObjectMeasure::Quality(quality) = measure {
-        // The verifier admits only a distinct count of a quality.
+        // The verifier admits a distinct count or the largest group.
         return vizier_engine::query_distinct::count_all(objects, bound, |object| {
             queries
                 .object_qualities(object, quality)
@@ -164,9 +169,41 @@ pub(super) fn aggregate(
         ObjectReduction::CountDistinct => {
             vizier_engine::query_distinct::count(objects, bound, read)
         }
+        // The verifier admits a largest group only of a quality.
+        ObjectReduction::LargestGroup => return Err(EvaluationError::MissingPredicateQuery),
     }
     .map(RuntimeValue::Int)
     .map_err(oversized)
+}
+
+/// The most objects of the selection that have one value of `quality` in
+/// common. An object counts once for each of its values, and no value of any
+/// object gives zero. One read of the qualities of each object.
+fn largest_group(
+    queries: &dyn RuntimeQueries,
+    objects: &[ObjectReference],
+    quality: vizier_rules::ObjectQuality,
+    maximum: u16,
+) -> Result<i64, EvaluationError> {
+    if objects.len() > usize::from(maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: objects.len(),
+            maximum,
+        });
+    }
+    let mut sizes = std::collections::BTreeMap::new();
+    for object in objects {
+        let values = queries
+            .object_qualities(object, quality)
+            .ok_or(EvaluationError::MissingPredicateQuery)?;
+        for value in values
+            .into_iter()
+            .collect::<std::collections::BTreeSet<_>>()
+        {
+            *sizes.entry(value).or_insert(0_i64) += 1;
+        }
+    }
+    Ok(sizes.into_values().max().unwrap_or(0))
 }
 
 pub(super) fn select(

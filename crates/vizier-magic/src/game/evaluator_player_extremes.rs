@@ -103,6 +103,6 @@ fn reduce(values: &[i64], reduction: ObjectReduction) -> Option<i64> {
             .try_fold(0_i64, |total, value| total.checked_add(*value)),
         ObjectReduction::Maximum => Some(values.iter().copied().max().unwrap_or(0)),
         ObjectReduction::Minimum => Some(values.iter().copied().min().unwrap_or(0)),
-        ObjectReduction::CountDistinct => None,
+        ObjectReduction::CountDistinct | ObjectReduction::LargestGroup => None,
     }
 }

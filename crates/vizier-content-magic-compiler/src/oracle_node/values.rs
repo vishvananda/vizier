@@ -795,6 +795,9 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         ir::Expr::CountDistinct { objects, property } => {
             count_distinct(lowering, scope, expr, objects, property)
         }
+        ir::Expr::LargestSharedGroup { objects, property } => {
+            super::aggregate::largest_group(lowering, scope, expr, objects, property)
+        }
         ir::Expr::CountManaSymbols { objects, colors } => lowering
             .field("CountManaSymbols", |lowering| {
                 mana_symbols(lowering, scope, expr, objects, colors)
@@ -878,7 +881,6 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         ir::Expr::DistributedShare(..)
         | ir::Expr::EventHistory { .. }
         | ir::Expr::Primitive { .. }
-        | ir::Expr::LargestSharedGroup { .. }
         | ir::Expr::ManaSpentFrom { .. }
         | ir::Expr::AsOf { .. }
         | ir::Expr::TurnNumber

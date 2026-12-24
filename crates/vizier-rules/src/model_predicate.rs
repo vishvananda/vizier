@@ -47,6 +47,8 @@ pub enum ObjectReduction {
     Maximum,
     Minimum,
     CountDistinct,
+    /// The most objects that have one value of the quality in common.
+    LargestGroup,
 }
 
 impl ObjectReduction {
@@ -57,6 +59,7 @@ impl ObjectReduction {
             Self::Maximum => 2,
             Self::Minimum => 3,
             Self::CountDistinct => 4,
+            Self::LargestGroup => 5,
         }
     }
 
@@ -67,6 +70,7 @@ impl ObjectReduction {
             2 => Some(Self::Maximum),
             3 => Some(Self::Minimum),
             4 => Some(Self::CountDistinct),
+            5 => Some(Self::LargestGroup),
             _ => None,
         }
     }

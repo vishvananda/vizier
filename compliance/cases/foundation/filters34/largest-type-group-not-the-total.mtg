@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.filters34.largest_type_group_not_the_total";
+case = "Creatures with no type in common are not added together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["608.2h"];
+
+state {
+  mana A = { red: 1, colorless: 3 };
+  card oracle "980c32ff-c154-4ac9-adc2-ed3a85c8d71c" as $new { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $new;
+  A choose for $new choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

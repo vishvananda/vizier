@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.filters34.same_name_group_makes_the_token";
+case = "Two nonland permanents with one name meet the condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["201.2", "603.4"];
+
+state {
+  mana A = { colorless: 5 };
+  card oracle "f379fa0b-e9fc-4307-a574-a0c95e5e7f72" as $new { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $new;
+}
