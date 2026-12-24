@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 from dataclasses import replace
+import gc
 from pathlib import Path
 import shutil
 import tempfile
@@ -60,6 +61,10 @@ class CorpusTests(unittest.TestCase):
         cls.portable_corpus, cls.portable_failures = check_corpus(cls.portable_root)
         if cls.portable_corpus is None:
             raise AssertionError(cls.portable_failures)
+        # Both corpora live until the process ends, and one step of the collector
+        # can follow all of their links: seconds, charged to whichever test runs.
+        gc.collect()
+        gc.freeze()
 
     @classmethod
     def tearDownClass(cls) -> None:
