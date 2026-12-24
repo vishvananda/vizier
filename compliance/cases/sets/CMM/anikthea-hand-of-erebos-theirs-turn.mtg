@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.CMM.anikthea-hand-of-erebos-theirs-turn";
+case = "An opponent's enchantment creature gets no menace and is blocked by one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Anikthea, Hand of Erebos"];
+covers = ["702.111b", "509.1b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "991fd651-0cba-41ee-855a-d01a1a7c8f60" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $g { owner = A; zone = A.graveyard;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$bears -> $theirs];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $g;
+  A pass priority;
+  B pass priority;
+}

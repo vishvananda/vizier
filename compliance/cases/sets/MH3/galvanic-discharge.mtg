@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.galvanic-discharge";
+case = "Three energy is gained each time, and 4 paid energy damages a creature and 2 paid energy a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Galvanic Discharge"];
+covers = ["115.1", "107.14", "122.1", "608.2c", "120.3c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "ef0f06f1-3991-4897-bf62-d4cab7ec79a0" as $first { owner = A; zone = hand; }
+  card oracle "ef0f06f1-3991-4897-bf62-d4cab7ec79a0" as $second { owner = A; zone = hand; }
+  player A { counters = {"energy": 2}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $first targeting $crab;
+  A choose for $first choice 0 = 5;
+  A cast $second targeting $jace;
+  A choose for $second choice 0 = 3;
+}

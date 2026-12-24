@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.BLC.wildsear-scouring-maw";
+case = "An enchantment cast from hand cascades, a creature spell and the cascaded enchantment do not, and Wildsear tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Wildsear, Scouring Maw"];
+covers = ["702.85a", "702.19b", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9ceac4c6-e62e-4445-852c-b2c621e4a83b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $under; card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $hit; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $anthem hold;
+  A pass priority;
+  B pass priority;
+  A choose for $anthem choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $mine;
+  A attack [$card] at B hold;
+  A pass priority;
+  B block [$bbear -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bbear: 2, B: 5];
+}

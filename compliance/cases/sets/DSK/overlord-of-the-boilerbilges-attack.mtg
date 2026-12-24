@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSK.overlord-of-the-boilerbilges-attack";
+case = "The attacking Overlord deals four damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Overlord of the Boilerbilges"];
+covers = ["603.2", "508.1m", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c2db05e0-879b-43e4-9009-37a95fd848dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $lady;
+  A pass priority; B pass priority;
+  B block [];
+}

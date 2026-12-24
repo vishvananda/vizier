@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DMC.atla-palani-nest-tender";
+case = "Only your own Egg that dies triggers: the first creature card enters and the revealed land goes to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Atla Palani, Nest Tender"];
+covers = ["603.2", "701.20a", "401.4", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b56cebe0-3752-4ce5-afbd-911543784015" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16dfd80a-9847-45b8-954f-2af9b7cfa21d" as $roc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $night { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $bolt targeting $roc;
+  A cast $s1 targeting $bear;
+  A cast $s2 targeting $created_token_1;
+  A cast $night targeting $card;
+}

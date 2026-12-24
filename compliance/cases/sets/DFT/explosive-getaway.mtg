@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DFT.explosive-getaway";
+case = "The exiled creature misses the four damage and returns under its owner's control at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Explosive Getaway"];
+covers = ["603.7a", "120.3e", "406.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c844cc98-b8b9-447d-92ee-64f4a4906e7c" as $card { owner = A; zone = hand;  }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $mine { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

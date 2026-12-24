@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DMC.the-peregrine-dynamo";
+case = "The Peregrine Dynamo, with haste, taps the turn it is cast to copy an ability of another legendary creature and gives the copy a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "The Peregrine Dynamo"];
+covers = ["702.10b", "602.2b", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "da21f1a7-65d0-46d0-8ad1-f84a387ba753" as $card { owner = A; zone = hand; }
+  card oracle "0b6fa658-a344-4202-866b-e19997e32ff2" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $t ability printed 2 targeting $a hold creating $q;
+  A activate $card ability printed 2 targeting $q hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $b;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

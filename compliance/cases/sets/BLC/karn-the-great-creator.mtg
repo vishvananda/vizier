@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.karn-the-great-creator";
+case = "An artifact of the opponent cannot use its activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Karn, the Great Creator"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a20dd48d-d344-4db1-b0e9-a2b71c3cc9d1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $tc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A pass priority;
+  B activate $tc ability printed 1 targeting A;
+}

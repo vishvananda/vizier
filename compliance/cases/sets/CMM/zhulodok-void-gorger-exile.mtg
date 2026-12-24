@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMM.zhulodok-void-gorger-exile";
+case = "A colorless spell with mana value 7 cast from exile gets no cascade";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Zhulodok, Void Gorger"];
+covers = ["702.85a", "601.2i", "702.85c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 8};
+  mana B = {};
+  card oracle "ec726c54-987b-48ed-8ffa-ec73a5e35333" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $rest; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second; card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $golem; }
+  card oracle "bc08ac66-969c-4905-a2d6-16ff565be475" as $eight { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $eight;
+  A choose for $eight choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $eight choice 0 = $golem;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $eight choice 0 = $second;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

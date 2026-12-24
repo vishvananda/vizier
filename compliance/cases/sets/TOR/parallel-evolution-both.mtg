@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TOR.parallel-evolution-both";
+case = "Each player's creature token is copied for that player, and the Treasure token and the Innkeeper are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Parallel Evolution"];
+covers = ["111.2", "707.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 4 };
+  mana B = { green: 1 };
+  card oracle "963cfdbe-775c-4267-a617-66f10e9d7f4f" as $card { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sproutA { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sproutB { owner = B; zone = hand; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $keeper { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $keeper;
+  A cast $sproutA;
+  A pass priority;
+  B cast $sproutB;
+  A cast $card;
+}

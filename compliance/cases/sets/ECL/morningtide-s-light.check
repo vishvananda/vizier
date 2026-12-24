@@ -1,0 +1,11 @@
+legal;
+$mine.zone = battlefield;
+$mine.tapped = true;
+$mine.controller = A;
+$borrowed.zone = battlefield;
+$borrowed.tapped = true;
+$borrowed.controller = B;
+$stays.zone = B.graveyard;
+A.life = 20;
+$card.zone = exile;
+turn.number = 2;

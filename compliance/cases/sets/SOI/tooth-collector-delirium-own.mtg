@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.SOI.tooth-collector-delirium-own";
+case = "A creature of its controller is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Tooth Collector"];
+covers = ["115.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b7c165a4-53a2-4117-a452-b9a8fe309c09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $x { owner = B; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $y { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = A; zone = graveyard; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $g4 { owner = A; zone = graveyard; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $mine;
+}

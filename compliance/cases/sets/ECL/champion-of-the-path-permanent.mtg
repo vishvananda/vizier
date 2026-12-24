@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.champion-of-the-path-permanent";
+case = "A permanent on the battlefield can be exiled for the cost too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Champion of the Path"];
+covers = ["701.4a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 3};
+  mana B = {};
+  card oracle "b326ccd5-8ad2-441c-9d73-82ee6390dd36" as $card { owner = A; zone = hand;  }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $air; };
+}

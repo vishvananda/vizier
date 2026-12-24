@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ECL.shadow-urchin";
+case = "Only an own creature with counters that dies exiles that many cards from the top, and they may be played";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Shadow Urchin"];
+covers = ["603.6c", "603.10a", "400.7i", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "86bd332f-ba61-49a4-ad31-de4d7e3638c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ctr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+}
+
+actions {
+  A cast $s1 targeting $theirs;
+  A cast $s2 targeting $plain;
+  A cast $s3 targeting $ctr;
+  A play $first;
+  A cast $second;
+}

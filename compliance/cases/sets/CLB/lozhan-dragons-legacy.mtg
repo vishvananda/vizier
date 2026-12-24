@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLB.lozhan-dragons-legacy";
+case = "An Adventure spell and a Dragon spell each make Lozhan deal their mana value, and another creature spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Lozhan, Dragons' Legacy"];
+covers = ["603.2", "202.3", "715.3b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "be2075af-1cd8-42fe-a29b-a0fd2b047a44" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "af6438b9-3fde-45c9-af69-dff686c1e0de" as $virtue { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = hand; }
+  card oracle "bacedc99-46d9-4757-8a27-8df77d7c2f02" as $intruder { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $virtue hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$wurm]; };
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $dragon hold;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $intruder choosing { mode_group 1 = [mode 1]; };
+}

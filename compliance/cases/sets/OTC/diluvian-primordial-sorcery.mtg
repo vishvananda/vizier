@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTC.diluvian-primordial-sorcery";
+case = "Diluvian Primordial casts a sorcery from the opponent graveyard for free and exiles it, while a normally cast spell goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Diluvian Primordial"];
+covers = ["603.6a", "608.2g", "614.6", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "f21ce158-2925-4658-ab7b-b73718d31965" as $card { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $spell { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $normal { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$spell];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $spell;
+  A pass priority; B pass priority;
+  A cast $normal targeting $wurm;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.LCI.zoyowa-lava-tongue";
+case = "Zoyowa does nothing at an end step without descending, and after descending deals three damage to an opponent who neither discards nor sacrifices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Zoyowa Lava-Tongue"];
+covers = ["513.1a", "603.4", "702.2b", "700.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e90f298f-c54b-4fe8-82db-5b9153a57712" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bh { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$crab -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $seal ability printed 1 targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = false;
+}

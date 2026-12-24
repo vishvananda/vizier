@@ -1,0 +1,11 @@
+legal;
+$card.zone = exile;
+$card.counter["time"] = 3;
+$idle.zone = exile;
+$idle.counter["time"] = absent;
+$l1.zone = B.graveyard;
+$b1.zone = battlefield;
+$mine.zone = battlefield;
+stack.objects = [];
+turn.active_player = A;
+turn.step = upkeep;

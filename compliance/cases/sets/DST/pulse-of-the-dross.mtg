@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DST.pulse-of-the-dross";
+case = "The target reveals three of four cards, discards the one the caster chooses, and keeps more cards than the caster so the Pulse returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Pulse of the Dross"];
+covers = ["701.20a", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "95846070-7b35-4689-a56c-5b32b6264013" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $r1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $r2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $r3 { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hidden { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = [$r1, $r2, $r3];
+  A choose for $card choice 0 = $r2;
+}

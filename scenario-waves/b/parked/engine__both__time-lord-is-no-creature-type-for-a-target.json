@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/time-lord-is-no-creature-type-for-a-target",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/time-lord-is-no-creature-type-for-a-target",
+   "kind": "engine",
+   "card": "a9a17d40-1675-49d9-9cbd-f6fe1b075d0c",
+   "name": "Time Lord Regeneration",
+   "case": "set.WHO.time-lord-regeneration",
+   "task": "B756",
+   "kit": "B22",
+   "catalog_hash": "6d2cac410160a718ff5b8bf9bbc175470732f8e592b50cd6e80fe54bd5f7de8f",
+   "boundary": "both",
+   "rule": "205.3m",
+   "note": "Time Lord is one creature type (205.3m), and The Thirteenth Doctor, The Third Doctor and The Fifth Doctor controlled by A are legal targets for 'target Time Lord you control'. The engine refuses the cast with no_legal_targets for each of the three (probed one by one), so no object matches Subtype(TimeLord).",
+   "observed": "native: expected legal; adapter returned category 1; no_legal_targets\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 0, generation: 1 } })",
+   "check_sha": "3161132a5a75197a",
+   "mtg_sha": "d6c6b0929393a0b1",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.WHO.time-lord-regeneration",
+  "mtg": "compliance = 5;\nid = \"set.WHO.time-lord-regeneration\";\ncase = \"The Time Lord that dies after Time Lord Regeneration puts the first Time Lord creature card from the library onto the battlefield and the other revealed cards on the bottom\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:WHO\", \"Time Lord Regeneration\"];\ncovers = [\"611.2a\", \"603.6c\", \"701.20a\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {blue: 2};\n  mana B = {black: 2, colorless: 1};\n  card oracle \"a9a17d40-1675-49d9-9cbd-f6fe1b075d0c\" as $card { owner = A; zone = hand; }\n  card oracle \"c81ca8ff-92f3-481e-82f7-0673b6c74ea0\" as $mists { owner = A; zone = hand; }\n  card oracle \"3778e06c-62c7-4b8f-90ff-b2fc2d2e213c\" as $doc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"2a73db99-5e31-49a8-91e7-b28b3434585d\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $murder { owner = B; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $deep; card oracle \"992ddd9f-e0db-4383-909c-6dacca41d188\" as $found; card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $x2; card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $x1; }\n}\n\nactions {\n  A cast $card targeting $doc;\n  A pass priority;\n  B cast $murder targeting $doc;\n  A cast $mists;\n}\n",
+  "check": "legal;\n$doc.zone = A.graveyard;\n$found.zone = battlefield;\n$found.controller = A;\n$x1.zone = A.library;\n$x2.zone = A.library;\n$deep.zone = A.hand;\nA.library.identity_epoch = 1;\n$theirs.zone = battlefield;\n$card.zone = A.graveyard;\n$murder.zone = B.graveyard;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DSC.kardur-doomscourge-blocker";
+case = "A blocking creature that dies drains nobody, an attacking creature of the controller that dies does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Kardur, Doomscourge"];
+covers = ["603.6c", "506.3", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc14356c-3a1a-47af-9a6e-2b449de0331f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a_att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_att2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b_blk2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a_att, $a_att2] at B hold;
+  A pass priority; B pass priority;
+  B block [$b_blk -> $a_att, $b_blk2 -> $a_att2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

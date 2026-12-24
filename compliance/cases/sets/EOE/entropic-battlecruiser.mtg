@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.EOE.entropic-battlecruiser";
+case = "Stationing to eight charge counters animates the Battlecruiser whose attack makes one opponent discard and lose three life and the other with an empty hand lose three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Entropic Battlecruiser"];
+covers = ["702.184a", "702.2b", "603.2", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  player C {}
+  card oracle "90c5ea2b-d004-4219-b60c-d51bc1a5ee6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $akeep { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bcard { owner = B; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana C = {};
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $crew; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $card choice 0 = [$bcard];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [$spider -> $card];
+}

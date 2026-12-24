@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ALA.skill-borrower-creature-top";
+case = "The creature card on top gives the Borrower its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Skill Borrower"];
+covers = ["604.2", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9e862e4a-254d-4d39-b2cf-4beed6db761f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $low; card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $top; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting B;
+}

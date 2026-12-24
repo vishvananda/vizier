@@ -1,0 +1,28 @@
+{
+ "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-InvalidAction-native-stage",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-InvalidAction-native-stage",
+   "kind": "engine",
+   "card": "a5852994-d816-4e62-8a03-254223714544",
+   "name": "Final Parting",
+   "case": "set.CMM.final-parting",
+   "task": "B748",
+   "kit": "B22",
+   "catalog_hash": "8de2082da09370f2d7326ff5dade61f47313a6046a9d76aa129d06a047c9982b",
+   "boundary": "player",
+   "rule": "608.2d",
+   "note": "By 701.23 and 608.2d, A searches for two cards, chooses one for the hand, the other goes to the graveyard, then shuffles. The native boundary does this; the player view faults at the choice between the two found cards (PlayerView export: Graph(InvalidAction)). The cards are searched without reveal.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(InvalidAction); native stage: Some((ResolutionAbility(EntityId { slot: 2, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 2, generation: 2 }), kind: LibrarySelection, minimum: 1, maximum: 1, ordered: false, candidates: [EntityId",
+   "check_sha": "228d74717c87bc9c",
+   "mtg_sha": "8525da6c5ba49c18",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CMM.final-parting",
+  "mtg": "compliance = 5;\nid = \"set.CMM.final-parting\";\ncase = \"One of the two found cards goes to the hand and the other to the graveyard, then the library is shuffled\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CMM\", \"Final Parting\"];\ncovers = [\"701.23\", \"608.2d\", \"701.24\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, colorless: 3 };\n  mana B = {};\n  card oracle \"a5852994-d816-4e62-8a03-254223714544\" as $card { owner = A; zone = hand; }\n  zone A.library bottom_to_top {\n    card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $d;\n    card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b;\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a;\n  }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = [$a, $b];\n  A choose for $card choice 0 = $b;\n}\n",
+  "check": "legal;\n$b.zone = A.hand;\n$a.zone = A.graveyard;\n$d.zone = A.library;\nA.library.identity_epoch = 1;\n$card.zone = A.graveyard;\n"
+ }
+}

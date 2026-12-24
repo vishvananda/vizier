@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMR.jeska-thrice-reborn-one";
+case = "Jeska cast once as the only commander enters with one loyalty counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Jeska, Thrice Reborn"];
+covers = ["614.1c", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b1fbfcf3-6921-4417-a58e-0f5e5d34a105" as $card { owner = A; commander = A; zone = command; }
+}
+
+actions {
+  A cast $card;
+}

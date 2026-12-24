@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.galvanic-discharge-player";
+case = "A player is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Galvanic Discharge"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "ef0f06f1-3991-4897-bf62-d4cab7ec79a0" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting B;
+}

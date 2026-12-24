@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.C16.curse-of-vengeance";
+case = "Two spells of the enchanted player give two counters, and that player's loss gives two life and two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Curse of Vengeance"];
+covers = ["603.2", "122.1", "104.5", "603.10a", "800.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 2; }
+  player C { life = 20; }
+  mana A = { black: 1, red: 1 };
+  mana B = { red: 2 };
+  mana C = { red: 1 };
+  card oracle "b9b1c644-041a-4b61-9d6d-bc73a3a95bb8" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $kill { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c1 { owner = C; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; }
+}
+
+actions {
+  A cast $card targeting B;
+  A pass priority;
+  B cast $b1 targeting C;
+  A pass priority;
+  B cast $b2 targeting C;
+  A pass priority; B pass priority;
+  C cast $c1 targeting C;
+  A cast $kill targeting B;
+}

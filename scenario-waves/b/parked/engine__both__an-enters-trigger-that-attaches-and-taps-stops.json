@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/an-enters-trigger-that-attaches-and-taps-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-enters-trigger-that-attaches-and-taps-stops",
+   "kind": "engine",
+   "card": "85d06533-3c0b-46a8-8fdb-379db9ae7e2e",
+   "name": "Assassin Gauntlet",
+   "case": "set.ACR.assassin-gauntlet",
+   "task": "B739",
+   "kit": "B22",
+   "catalog_hash": "c2d4dd0abf4a2df4cc1f9ce5a2b202e5e674168b1b07339176a1db47b6acc1b7",
+   "boundary": "both",
+   "rule": "608.2",
+   "note": "The enters ability must attach the Gauntlet to the chosen creature and tap all creatures of the target opponent. The engine stops with ENGINE FAULT program_evaluation when the trigger resolves.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "156acb3a200526a8",
+   "mtg_sha": "540182371e7eef31",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ACR.assassin-gauntlet",
+  "mtg": "compliance = 5;\nid = \"set.ACR.assassin-gauntlet\";\ncase = \"The Gauntlet enters attached and taps the opponent's creatures, the creature loots on combat damage, and equip moves it\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ACR\", \"Assassin Gauntlet\"];\ncovers = [\"603.6a\", \"701.3a\", \"613.4c\", \"603.2\", \"702.6a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, colorless: 4 };\n  mana B = {};\n  card oracle \"85d06533-3c0b-46a8-8fdb-379db9ae7e2e\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $next { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $junk { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a3; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = $bear;\n  A choose for $card choice 1 = B;\n  A pass priority; B pass priority;\n  A attack [$bear] at B hold;\n  A pass priority;\n  B pass priority;\n  B block [];\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A choose for $bear choice 0 = $junk;\n  A activate $card ability printed 3 targeting $next;\n}\n",
+  "check": "legal;\nB.life = 17;\nA.cards_drawn = 1;\n$junk.zone = A.graveyard;\n$a3.zone = A.hand;\n$wall.tapped = true;\n$other.tapped = true;\n$next.tapped = false;\n$next.power = 3;\n$next.toughness = 3;\n$bear.power = 2;\n$bear.toughness = 2;\n"
+ }
+}

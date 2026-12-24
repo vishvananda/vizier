@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.PIP.gunner-conscript-both";
+case = "A Gunner Conscript that was enchanted and equipped leaves two Junk tokens when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Gunner Conscript"];
+covers = ["603.4", "603.6c", "603.10a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "f3d3ed94-f32c-4a67-8e2a-765e454a80df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield;  }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $machete { owner = A; controller = A; zone = battlefield;  }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $card;
+  A activate $machete ability printed 2 targeting $bears;
+  A cast $holy targeting $card;
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

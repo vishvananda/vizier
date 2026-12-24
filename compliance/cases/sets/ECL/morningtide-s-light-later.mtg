@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECL.morningtide-s-light-later";
+case = "Before the next end step the targeted creatures are still in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Morningtide's Light"];
+covers = ["603.7a", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a25bcf65-4417-45e9-a4b1-94e0ea78af63" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine, $borrowed]; };
+}

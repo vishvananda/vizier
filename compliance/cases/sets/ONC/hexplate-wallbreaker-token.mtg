@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ONC.hexplate-wallbreaker-token";
+case = "For Mirrodin creates a red Rebel token and attaches the Equipment, so the token is 4/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Hexplate Wallbreaker"];
+covers = ["702.163a", "613.4c", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "f7f78825-10d6-441a-ae26-51b77cc271cd" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

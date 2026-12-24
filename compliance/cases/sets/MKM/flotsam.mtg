@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.flotsam";
+case = "Two casts of Flotsam, paid with green and with blue, each mill three cards and create a Clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Flotsam // Jetsam"];
+covers = ["709.3a", "701.17a", "701.16a", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b0c28b2b-a2dd-4b76-bb1c-cec55a0a6784" as $card { owner = A; zone = hand; }
+  card oracle "b0c28b2b-a2dd-4b76-bb1c-cec55a0a6784" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A cast $second choosing { mode_group 1 = [mode 1]; };
+}

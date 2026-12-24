@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DFT.guidelight-pathmaker-decline";
+case = "A player who does not search does not shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Guidelight Pathmaker"];
+covers = ["603.6a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, blue: 1, colorless: 4};
+  mana B = {};
+  card oracle "f8103865-5086-4f16-a35a-a56acdab1547" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "c640654c-487e-4a2c-aced-126ed835b78f" as $small;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

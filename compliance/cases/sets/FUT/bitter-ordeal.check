@@ -1,0 +1,15 @@
+legal;
+$a1.zone = exile;
+$a2.zone = A.library;
+$b1.zone = exile;
+$b2.zone = exile;
+$b3.zone = B.library;
+$b4.zone = B.library;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 2;
+$victim.zone = B.graveyard;
+$fire.zone = A.graveyard;
+$zap.zone = A.graveyard;
+$card.zone = A.graveyard;
+stack.objects = [];
+B.life = 18;

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MID.outland-liberator-enchantment";
+case = "Outland Liberator pays one and sacrifices itself to destroy an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Outland Liberator // Frenzied Trapbreaker"];
+covers = ["602.2b", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  
+  card oracle "9545f126-062f-4410-a362-e16255a128d6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $ench;
+}

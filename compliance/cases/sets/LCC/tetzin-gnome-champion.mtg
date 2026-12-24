@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.LCC.tetzin-gnome-champion";
+case = "Tetzin mills three when it or another double-faced artifact of its controller enters, and not for a plain artifact, a double-faced creature or an opponent's double-faced artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Tetzin, Gnome Champion // The Golden-Gear Colossus"];
+covers = ["603.2", "603.6a", "701.17a", "712.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  
+  card oracle "e12b38e5-621b-4b2c-8c04-c15c41d4fc70" as $card { owner = A; zone = hand; }
+  card oracle "cf812f1e-f48a-4375-8d2c-f6e3cb82e067" as $flame { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $plain { owner = A; zone = hand; }
+  card oracle "aa5b06a4-90c3-45e7-ab83-cb5c96ded21d" as $norman { owner = A; zone = hand; }
+  card oracle "cf812f1e-f48a-4375-8d2c-f6e3cb82e067" as $theirs { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bsw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bmt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $got; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $got;
+  A cast $flame;
+  A choose for $card choice 0 = false;
+  A cast $plain;
+  A cast $norman;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $theirs face back;
+}

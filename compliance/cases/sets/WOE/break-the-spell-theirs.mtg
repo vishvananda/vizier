@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.break-the-spell-theirs";
+case = "Destroying a nontoken enchantment of the opponent draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Break the Spell"];
+covers = ["701.8a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "b9d51e07-851f-4b7b-bffe-7c1efff0714c" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $e { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card targeting $e;
+}

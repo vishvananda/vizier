@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EMA.quiet-speculation";
+case = "Quiet Speculation puts three flashback cards of the target player into that graveyard and that player shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Quiet Speculation"];
+covers = ["701.23a", "701.24a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "938f48a9-766e-41d3-a425-9c3a6adf675b" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $c1; card oracle "75d667ec-86f4-4850-a3b6-e7a9fc7053b0" as $c2; card oracle "02e2dbde-2373-4f29-bd9d-787f1805b061" as $c3; card oracle "ebb445f7-75da-4af4-9153-93d419c838e0" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5; }
+  zone A.library bottom_to_top { card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $own; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = [$c1, $c2, $c3];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECC.kindred-summons";
+case = "With two Elves of its own Kindred Summons puts the first two Elf cards onto the battlefield and shuffles the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Kindred Summons"];
+covers = ["608.2c", "701.20a", "701.24a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "b488e75f-af9c-43e2-8aca-f269fa2c720e" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $e2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mybear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $third; card oracle "dd0da475-55d0-462e-bfac-6eeb5d39a099" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $first; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Elf;
+}

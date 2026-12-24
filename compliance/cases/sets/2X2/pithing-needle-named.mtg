@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.pithing-needle-named";
+case = "Pithing Needle naming Mimic stops the opponent's Mimic from using its other activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Pithing Needle"];
+covers = ["614.12", "602.5", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 1};
+  mana B = {colorless: 2};
+  card oracle "a188fe7e-68de-4c7c-806c-bfe8fc7b44bf" as $card { owner = A; zone = hand; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mimic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Mimic";
+  A pass priority;
+  B activate $mimic ability printed 2;
+}

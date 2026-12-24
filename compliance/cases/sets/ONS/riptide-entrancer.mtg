@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ONS.riptide-entrancer";
+case = "Riptide Entrancer is sacrificed after combat damage and its controller keeps the creature into the next turn, and a second one is cast face down and turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Riptide Entrancer"];
+covers = ["603.2", "701.21a", "611.2a", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "d0bf59a2-347c-4c3e-85cf-b27a2af77192" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d0bf59a2-347c-4c3e-85cf-b27a2af77192" as $hidden { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A activate $hidden ability printed 2;
+  A activate $hidden ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

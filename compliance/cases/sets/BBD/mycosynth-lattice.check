@@ -1,0 +1,13 @@
+legal;
+$theirs.power = 5;
+$theirs.card_types = ["Artifact", "Creature"];
+$theirs.colors = [];
+$land.card_types = ["Artifact", "Land"];
+$spell.zone = stack;
+$spell.colors = [];
+$spell.card_types = ["Creature"];
+$held.colors = [];
+$held.card_types = ["Creature"];
+$dead.colors = [];
+$dead.card_types = ["Creature"];
+A.mana[0].amount = absent;

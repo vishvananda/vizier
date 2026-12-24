@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.solemn-doomguide-their-grave";
+case = "A Cleric card in the opponent's graveyard has no unearth";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Solemn Doomguide"];
+covers = ["613.1f", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {red: 1, black: 1, colorless: 1};
+  card oracle "c3e4a6ce-4a36-43a4-8e80-3c16a9101b79" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $dead { owner = B; zone = B.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A;
+  B activate $dead ability printed 1;
+}

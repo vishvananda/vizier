@@ -1,0 +1,11 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$b1.counter["+1/+1"] = 1;
+$b2.counter["+1/+1"] = 1;
+$b3.counter["+1/+1"] = absent;
+$card.tapped = false;
+$b1.tapped = true;
+$b1.zone = battlefield;
+$murder.zone = B.graveyard;
+B.life = 19;
+turn.number = 4;

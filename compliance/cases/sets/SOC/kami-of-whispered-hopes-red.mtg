@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOC.kami-of-whispered-hopes-red";
+case = "A Kami with two counters taps for three red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Kami of Whispered Hopes"];
+covers = ["106.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f122624f-f30d-444e-a62a-939829241045" as $card { counters = {"+1/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 producing red;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CMM.deflecting-swat-ability";
+case = "Without a commander Deflecting Swat is paid and gives an ability a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Deflecting Swat"];
+covers = ["601.2b", "115.7d", "113.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ae120613-97d6-4393-b39d-c3e6c076f5d6" as $card { owner = A; zone = hand;  }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A pass priority;
+  B activate $pinger ability printed 1 targeting $mine hold;
+  B pass priority;
+  A cast $card hold choosing { target_group 1 = [$created_ability_1]; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+}

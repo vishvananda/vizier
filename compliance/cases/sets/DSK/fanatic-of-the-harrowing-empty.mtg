@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.fanatic-of-the-harrowing-empty";
+case = "A controller with an empty hand discards nothing and draws nothing while the opponent still discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Fanatic of the Harrowing"];
+covers = ["603.6a", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "878e5e0d-beb9-4f8d-a640-62140c907e52" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$b1];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSK.miasma-demon-flight";
+case = "Miasma Demon has flying, so Fault Line for one does not damage it but damages a creature without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Miasma Demon"];
+covers = ["702.9a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "b1df6475-e1e8-4ef3-a7b2-919d5f121c57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fault choosing { variable x = 1; };
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.JUD.krosan-reclamation";
+case = "Krosan Reclamation shuffles two target cards of the target player into that library, and its flashback shuffles one and exiles the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Krosan Reclamation"];
+covers = ["701.24a", "702.34a", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e69252a6-8c27-4af9-8cbe-11eb416a6a46" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g3 { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $m1 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; target_group 2 = [$g1, $g2]; };
+  A cast $card choosing { target_group 1 = [A]; target_group 2 = [$m1]; };
+}

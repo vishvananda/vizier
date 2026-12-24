@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLS.planeswalker-s-mirth";
+case = "Planeswalker's Mirth has the opponent reveal a random card and its controller gains life equal to the mana value of that card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Planeswalker's Mirth"];
+seed = 1;
+covers = ["602.2b", "701.20a", "119.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {  };
+  card oracle "cebc1e6d-ab14-4e54-9906-e8a7cf4c2043" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $seven { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; zone = hand; }
+  card oracle "a3122c6a-20be-4bb3-ab2f-928143378ea6" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

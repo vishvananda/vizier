@@ -1,0 +1,62 @@
+{
+ "key": "engine/both/engine-fault-event_apply",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/engine-fault-event_apply",
+   "kind": "engine",
+   "card": "fdfac093-a5c0-47b4-9052-e0af517d83cf",
+   "name": "Dance of the Manse",
+   "case": "set.NEC.dance-of-the-manse",
+   "task": "B755",
+   "kit": "B22",
+   "catalog_hash": "2673ff51f942e296e4a6c07520e35d2063731eecc63267e1e377cd1cc3ba6c2f",
+   "boundary": "both",
+   "rule": "613.4b",
+   "note": "With X 6 and two or more targets (Sol Ring with Seal of Fire or Arachnoid) all must return as 4/4 creatures; the cast stops with engine fault event_apply. Each single target works, and X 5 with two targets is checked in a probe.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "61a32c45ecb1623d",
+   "mtg_sha": "75c256e84315d954",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-event_apply",
+   "kind": "engine",
+   "card": "9df60bb7-2dd4-4d22-b814-f52145356424",
+   "name": "Gríma, Saruman's Footman",
+   "case": "set.LTC.gr-ma-saruman-s-footman",
+   "task": "B772",
+   "kit": "B22",
+   "catalog_hash": "434caf6e61f709ee8a860d9078f6d50761728e09b53291d187e1e95acd9e6ac7",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "After the free cast the exiled card that was not cast (the Mountain) must go to the bottom of B's library (B draws the Island next turn). The engine stops with ENGINE FAULT event_apply when the free cast is answered. The same case with the instant or sorcery on top (nothing left to put back) passes; declining the cast (decline case) faults the same way.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "81b280430c274220",
+   "mtg_sha": "4ccc6fce4bef65d0",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-event_apply",
+   "kind": "engine",
+   "card": "9df60bb7-2dd4-4d22-b814-f52145356424",
+   "name": "Gríma, Saruman's Footman",
+   "case": "set.LTC.gr-ma-saruman-s-footman-decline",
+   "task": "B772",
+   "kit": "B22",
+   "catalog_hash": "434caf6e61f709ee8a860d9078f6d50761728e09b53291d187e1e95acd9e6ac7",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Declining the free cast must put all exiled cards on the bottom of B's library. The engine stops with ENGINE FAULT event_apply at the answer [].",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "345ab7e062fe1495",
+   "mtg_sha": "5dcae30778ed0fc0",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.NEC.dance-of-the-manse",
+  "mtg": "compliance = 5;\nid = \"set.NEC.dance-of-the-manse\";\ncase = \"Dance of the Manse with X six returns an artifact, an enchantment and a mana value six artifact creature as 4/4 creatures\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NEC\", \"Dance of the Manse\"];\ncovers = [\"601.2b\", \"601.2c\", \"613.1d\", \"613.4b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1, blue: 1, colorless: 6 };\n  mana B = {};\n  card oracle \"fdfac093-a5c0-47b4-9052-e0af517d83cf\" as $card { owner = A; zone = hand; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring { owner = A; zone = graveyard; }\n  card oracle \"348a345e-4639-41ca-b015-a5d43459eb64\" as $seal { owner = A; zone = graveyard; }\n  card oracle \"7116db6d-82ea-4675-a0cd-73aaf94be43f\" as $spider { owner = A; zone = graveyard; }\n  card oracle \"9357de36-f8be-4f49-b2c8-9fe9eaf82b07\" as $aura { owner = A; zone = graveyard; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; zone = graveyard; }\n}\n\nactions {\n  A cast $card choosing { variable x = 6; target_group 1 = [$ring, $seal, $spider]; };\n}\n",
+  "check": "legal;\n$ring.zone = battlefield;\n$ring.card_types = [\"Artifact\", \"Creature\"];\n$ring.power = 4;\n$ring.toughness = 4;\n$seal.zone = battlefield;\n$seal.card_types = [\"Enchantment\", \"Creature\"];\n$seal.power = 4;\n$seal.toughness = 4;\n$spider.zone = battlefield;\n$spider.power = 4;\n$spider.toughness = 4;\n$aura.zone = A.graveyard;\n$bear.zone = A.graveyard;\n$card.zone = A.graveyard;\nA.mana[0].amount = absent;\n"
+ }
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LRW.makeshift-mannequin";
+case = "The creature card returns with one mannequin counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Makeshift Mannequin"];
+covers = ["122.1", "608.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d9dfdbbb-75b3-43d3-8ed6-371cb98a0124" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $giant;
+}

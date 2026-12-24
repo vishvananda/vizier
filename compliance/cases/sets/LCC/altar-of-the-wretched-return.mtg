@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCC.altar-of-the-wretched-return";
+case = "The Altar returns from the graveyard to the hand for two and black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Altar of the Wretched // Wretched Bonemass"];
+covers = ["602.2b", "113.6m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  
+  card oracle "c551f007-9740-4a2a-8ef5-7be1a7afe14b" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

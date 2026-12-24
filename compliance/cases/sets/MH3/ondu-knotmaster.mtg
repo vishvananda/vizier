@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MH3.ondu-knotmaster";
+case = "Throw a Line gives two creatures a counter each, only the death of an own modified creature gives Ondu Knotmaster two counters, its damage has lifelink, and the second card is cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Ondu Knotmaster // Throw a Line"];
+covers = ["715.3", "601.2d", "700.9", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "dc69a130-967a-4d9f-992f-db7fad2fcd6d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc69a130-967a-4d9f-992f-db7fad2fcd6d" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear1, $bear2]; divisions 1 = [1, 1]; };
+  A cast $b1 targeting $foe;
+  A cast $b2 targeting $plain;
+  A cast $b3 targeting $bear1;
+  A cast $card2;
+  A attack [$card] at B;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.rotisserie-elemental-keep";
+case = "The controller keeps the Elemental with its new skewer counter and no card is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Rotisserie Elemental"];
+covers = ["510.1b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e33c1744-843f-438f-a8c3-2d9f60120776" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

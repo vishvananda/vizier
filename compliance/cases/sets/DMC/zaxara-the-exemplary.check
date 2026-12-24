@@ -1,0 +1,17 @@
+legal;
+$card.tapped = true;
+$w1.tapped = true;
+$w2.tapped = true;
+$w3.tapped = true;
+$created_token_1.subtypes = ["Hydra"];
+$created_token_1.colors = [green];
+$created_token_1.counter["+1/+1"] = 3;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_1.controller = A;
+$created_token_2.zone = absent;
+A.cards_drawn = 3;
+B.life = 22;
+A.life = 20;
+$cascade.zone = B.graveyard;
+stack.objects = [];

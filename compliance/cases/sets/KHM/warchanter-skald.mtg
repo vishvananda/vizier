@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KHM.warchanter-skald";
+case = "Of two attacking Skalds only the enchanted one creates a Dwarf Berserker token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Warchanter Skald"];
+covers = ["603.4", "508.1f", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "dc7e259a-d965-4e25-8145-81ab3087f718" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc7e259a-d965-4e25-8145-81ab3087f718" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $holy targeting $card;
+  A attack [$card, $plain] at B;
+}

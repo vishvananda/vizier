@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.THB.callaphe-beloved-of-the-sea";
+case = "Devotion counts only the blue symbols of its controller and opponents pay one more to target a creature or enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Callaphe, Beloved of the Sea"];
+covers = ["604.3", "700.5", "601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {red: 2, white: 1, colorless: 3};
+  card oracle "faf081dc-1fb2-47ac-a9c7-8001b4904120" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $own targeting $theirs;
+  A pass priority;
+  B cast $s1 targeting $card;
+  A pass priority;
+  B cast $dis targeting $seal;
+  A pass priority;
+  B cast $s2 targeting $drake;
+}

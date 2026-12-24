@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BFZ.march-from-the-tomb";
+case = "Four Ally cards with total mana value eight return to the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "March from the Tomb"];
+covers = ["115.1", "601.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9d2b9f3b-9ba1-4f28-8cd9-490803190e24" as $card { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy { owner = A; zone = graveyard; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $guard { owner = A; zone = graveyard; }
+  card oracle "841b1010-a7d3-415e-b76d-7b50fea909cb" as $puma { owner = A; zone = graveyard; }
+  card oracle "9f980829-90c1-43e2-a103-915f38317ed0" as $aero { owner = A; zone = graveyard; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $extra { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$envoy, $guard, $puma, $aero]; };
+}

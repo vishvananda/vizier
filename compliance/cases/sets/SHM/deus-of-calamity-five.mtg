@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SHM.deus-of-calamity-five";
+case = "With one point of lethal damage on a blocker, the five that trample over do not trigger the ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Deus of Calamity"];
+covers = ["702.19b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f263f9d0-2ca9-4d3f-9b41-c67bdc73281a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$memnite -> $card];
+  A assign combat_damage from $card = [$memnite: 1, B: 5];
+}

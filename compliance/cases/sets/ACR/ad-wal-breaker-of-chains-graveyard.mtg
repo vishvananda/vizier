@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.ACR.ad-wal-breaker-of-chains-graveyard";
+case = "In the graveyard it ignores a Bear of its owner and a Vehicle of the opponent, and returns when a Vehicle of its owner deals combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Adéwalé, Breaker of Chains"];
+covers = ["603.2", "113.6", "510.1b", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e30d9e08-cf88-4e2d-95e1-7144d8fea5c7" as $card { owner = A; zone = graveyard; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $sch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirmem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A attack [$bear] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B activate $theirs ability printed 1 choosing { sacrifice = $theirmem; };
+  B attack [$theirs] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $sch ability printed 1 choosing { sacrifice = $mem; };
+  A attack [$sch] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

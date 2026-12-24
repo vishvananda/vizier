@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOM.onakke-javelineer-reach";
+case = "Onakke Javelineer with reach blocks a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Onakke Javelineer"];
+covers = ["702.17b", "509.1b", "510.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e834b281-279f-4df3-9c0e-764502b809c5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$d] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $d];
+}

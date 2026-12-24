@@ -1,0 +1,12 @@
+legal;
+$mine.zone = battlefield;
+$card.zone = exile;
+$created_token_1.controller = B;
+$created_token_2.controller = B;
+$created_token_3.controller = B;
+$created_token_4.controller = B;
+$created_token_1.subtypes = ["Saproling"];
+$created_token_4.subtypes = ["Saproling"];
+battlefield.objects = [$mine, $created_token_1, $created_token_2, $created_token_3, $created_token_4];
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.NEO.boseiju-who-endures";
+case = "Three channels destroy an artifact, an enchantment and a nonbasic land of the opponent for one green each with a legendary creature, and the owner may search twice and declines once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Boseiju, Who Endures"];
+covers = ["602.2b", "601.2f", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "bf1341dd-41a3-49f6-87ec-63170dde4324" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bf1341dd-41a3-49f6-87ec-63170dde4324" as $c1 { owner = A; zone = hand; }
+  card oracle "bf1341dd-41a3-49f6-87ec-63170dde4324" as $c2 { owner = A; zone = hand; }
+  card oracle "bf1341dd-41a3-49f6-87ec-63170dde4324" as $c3 { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $maze { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A activate $c1 ability printed 2 targeting $art;
+  B choose for $c1 choice 0 = true;
+  B choose for $c1 choice 0 = $forest;
+  A activate $c2 ability printed 2 targeting $ench;
+  B choose for $c2 choice 0 = true;
+  B choose for $c2 choice 0 = $trop;
+  A activate $c3 ability printed 2 targeting $maze;
+  B choose for $c3 choice 0 = false;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OGW.oath-of-nissa-walker";
+case = "Oath of Nissa takes a planeswalker card from the top three cards and puts the others on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Oath of Nissa"];
+covers = ["603.6a", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "c4efdbab-711d-4269-9b24-b05d36f7e5c7" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fourth; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $j2; card oracle "f5d9be71-91d0-4166-ba58-cbbf5d490c40" as $pick; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $j1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pick;
+  A choose for $card choice 0 = $j1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

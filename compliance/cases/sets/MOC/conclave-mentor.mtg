@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOC.conclave-mentor";
+case = "A counter on a creature of its controller becomes two, and the Mentor's death gains life equal to its power with those counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Conclave Mentor"];
+covers = ["614.1a", "603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+    mana A = { black: 2, colorless: 4 };
+  mana B = { colorless: 3 };
+  card oracle "a2fe5937-212c-4e71-8d6e-f408b38100aa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $otter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $theirotter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $transmog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $otter ability printed 1 hold;
+  A pass priority;
+  B activate $theirotter ability printed 1;
+  A activate $transmog ability printed 1 targeting $card;
+  A cast $m1 targeting $card;
+}

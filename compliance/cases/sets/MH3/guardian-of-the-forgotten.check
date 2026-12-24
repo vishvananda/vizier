@@ -1,0 +1,13 @@
+legal;
+$card.tapped = false;
+B.life = 16;
+$mod.zone = A.graveyard;
+$plain.zone = A.graveyard;
+$foe.zone = B.graveyard;
+$top.zone = battlefield;
+$top.controller = A;
+$top.face_down = true;
+$top.power = 2;
+$top.toughness = 2;
+$second.zone = A.library;
+stack.objects = [];

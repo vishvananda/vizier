@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.LTR.sting-the-glinting-dagger";
+case = "The new creature attacks at once and strikes first against a Goblin and later, untapped again, against an Orc";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Sting, the Glinting Dagger"];
+covers = ["702.10b", "702.7b", "503.1a", "613.4c", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "973c49a1-8425-40b9-8bdc-2c2434222314" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $gob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "933a1811-7e1a-4173-b1c9-34b2c858ba68" as $orc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $m;
+  A activate $card ability printed 4 targeting $m;
+  A attack [$m] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$gob -> $m];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$orc] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$m -> $orc];
+}

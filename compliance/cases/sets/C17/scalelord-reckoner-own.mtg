@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C17.scalelord-reckoner-own";
+case = "A permanent of its controller is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Scalelord Reckoner"];
+covers = ["115.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {red: 1};
+  card oracle "9da65d66-71f0-4e17-a1f9-6da6cd1cfa8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bshock targeting $card hold;
+  A choose for $card choice 0 = $bear;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PLS.nightscape-battlemage-blue";
+case = "Kicked only with the blue cost, it returns one chosen creature and destroys no land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Nightscape Battlemage"];
+covers = ["702.33c", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "e96e68b4-cb32-4b75-a885-e1781f4b74ab" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; choice 1 = false; };
+  A choose for $card choice 0 = [$theirs];
+  A pass priority; B pass priority;
+}

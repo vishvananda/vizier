@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SNC.jetmir-s-fixer";
+case = "Jetmir's Fixer gets a counter and no pump for an activation paid with Treasure mana and gets the pump for a later activation paid with land mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Jetmir's Fixer"];
+covers = ["602.2b", "608.2c", "106.3", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {  };
+  card oracle "f87df7d4-99e2-4340-9d0a-b96c397555db" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mimic { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $mimic ability printed 1 producing red;
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+}

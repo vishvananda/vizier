@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.C18.genesis-storm";
+case = "After two commander casts two copies are made, each of the three resolutions reveals to a nonland permanent and may put it onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Genesis Storm"];
+covers = ["903.8", "603.2", "707.10", "701.20a", "401.4", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, black: 2, green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; zone = command; commander = A; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "80e72437-0c17-44c0-b0a7-eab075a64569" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1;
+  }
+}
+
+actions {
+  A cast $cmd;
+  A cast $murder targeting $cmd;
+  A choose for $cmd choice 0 = [$cmd];
+  A cast $cmd;
+  A cast $card;
+  A choose for $card choice 0 = $b;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $m;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

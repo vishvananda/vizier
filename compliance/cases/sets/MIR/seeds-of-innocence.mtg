@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MIR.seeds-of-innocence";
+case = "All artifacts are destroyed despite a regeneration shield and each controller gains their total mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Seeds of Innocence"];
+covers = ["701.8a", "701.19c", "202.3", "119.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = { green: 1 };
+  card oracle "f5ebad5c-9675-4a37-b76c-760416083939" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = A; zone = battlefield; tapped = true; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $sliver { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3172ac0-213c-4da4-8b7a-8f84bc237cde" as $touch { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $touch targeting $sliver hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

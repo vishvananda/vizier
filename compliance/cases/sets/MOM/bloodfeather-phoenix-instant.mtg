@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOM.bloodfeather-phoenix-instant";
+case = "An instant of its controller that damages the opponent lets the Phoenix be paid back with haste, one that damages its controller or comes from the opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Bloodfeather Phoenix"];
+covers = ["603.2", "603.10", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = { red: 1 };
+  card oracle "f4490b09-dc55-47ed-a573-4ae0b95725b1" as $card { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bshock targeting B;
+  A cast $shock targeting A;
+  A cast $bolt targeting B;
+  A attack [$card] at B;
+}

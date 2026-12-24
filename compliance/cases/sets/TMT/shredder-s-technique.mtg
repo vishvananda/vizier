@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMT.shredder-s-technique";
+case = "Cast for its sneak cost, the spell destroys an enchantment and its controller loses two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Shredder's Technique"];
+covers = ["702.190a", "702.190b", "701.8a", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d92714c0-4e22-47f9-a4d4-405894e734d0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$ench]; sacrifice = $attacker; };
+}

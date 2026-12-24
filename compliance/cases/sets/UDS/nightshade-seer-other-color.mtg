@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UDS.nightshade-seer-other-color";
+case = "A card of another color cannot be revealed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Nightshade Seer"];
+covers = ["608.2d", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9bcf66d0-8a4d-4c57-b4de-4cc35399465e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $c1 { owner = A; zone = hand; }
+  card oracle "72e9a207-dad9-4c51-8040-e90a36bd35e6" as $c2 { owner = A; zone = hand; }
+  card oracle "a3122c6a-20be-4bb3-ab2f-928143378ea6" as $kept { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $off { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $t { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $t;
+  A choose for $card choice 0 = [$c1, $off];
+}

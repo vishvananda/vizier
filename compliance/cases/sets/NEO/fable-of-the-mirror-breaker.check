@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$card.name = "Reflection of Kiki-Jiki";
+$giant.zone = A.graveyard;
+$goblin.zone = A.graveyard;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Goblin", "Shaman"];
+$created_token_2.subtypes = ["Treasure"];
+B.life = 16;
+$card.tapped = true;
+battlefield.objects = [$card, $m1, $m2, $m3, $m4, $bears, $lady, $theirs, $created_token_1, $created_token_2];

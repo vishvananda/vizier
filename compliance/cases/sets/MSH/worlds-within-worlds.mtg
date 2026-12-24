@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.worlds-within-worlds";
+case = "All creatures are exiled, each player puts chosen creature cards from hand onto the battlefield, the exiled cards go to their owners and the spell exiles itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Worlds Within Worlds"];
+covers = ["608.2c", "400.7", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "e25062ba-7176-4d59-ac3e-26d19b26f02a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $earlier { owner = A; zone = exile; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $ha { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $keep { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $hb { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$ha];
+  B choose for $card choice 0 = [$hb];
+}

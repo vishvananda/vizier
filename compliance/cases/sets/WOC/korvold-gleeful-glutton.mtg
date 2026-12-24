@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.WOC.korvold-gleeful-glutton";
+case = "Korvold costs three less after an artifact creature and an enchantment were sacrificed, attacks at once, tramples over a flyer and counts four permanent types in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOC", "Korvold, Gleeful Glutton"];
+covers = ["601.2f", "702.10b", "702.19b", "603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "99e89098-bc55-4297-9407-ab9256b609da" as $card { owner = A; zone = hand; }
+  card oracle "933a1811-7e1a-4173-b1c9-34b2c858ba68" as $vandal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gyland { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gyshock { owner = A; zone = graveyard; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+}
+
+actions {
+  A activate $vandal ability printed 1 choosing { target_group 1 = [B]; sacrifice = $mem; };
+  A activate $seal ability printed 1 targeting B;
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$drake -> $card];
+  A assign combat_damage from $card = [$drake: 2, B: 2];
+}

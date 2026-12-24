@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.STX.silverquill-silencer-land";
+case = "The name of a land card is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Silverquill Silencer"];
+covers = ["201.4", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+    mana A = { white: 1, black: 1 };
+  mana B = {};
+  card oracle "df9ab83c-850a-4be7-89cd-5122353081f6" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Forest";
+}

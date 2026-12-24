@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.disruptor-flute-mana";
+case = "With Strip Mine named its mana ability still works";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Disruptor Flute"];
+covers = ["605.1a", "602.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $strip { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6c46906-1339-4440-8cd0-2bb9890d4975" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = "Strip Mine";
+  B cast $bear;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SLD.the-fifteenth-doctor-four";
+case = "Mana value four is too high";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "The Fifteenth Doctor"];
+covers = ["202.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "90aa8344-ffc7-4a1a-a02a-80eceb1babe5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $four; card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $four;
+}

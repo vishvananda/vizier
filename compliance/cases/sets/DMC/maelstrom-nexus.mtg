@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.DMC.maelstrom-nexus";
+case = "The first spell of A in each turn cascades, the second one does not and the spell of B does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Maelstrom Nexus"];
+covers = ["702.85a", "613.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4 };
+  mana B = {};
+  card oracle "b1c346a4-fc9b-474a-9d51-cac168e363fa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $two { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $later { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bm; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $am { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bmt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one;
+  A choose for $one choice 0 = $m1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $two;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $theirs targeting A;
+  B pass priority;
+  A cast $later targeting B;
+  A choose for $later choice 0 = $m2;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

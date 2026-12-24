@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/the-damage-does-not-count-what-the-same-ability-tapped",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/the-damage-does-not-count-what-the-same-ability-tapped",
+   "kind": "engine",
+   "card": "f497e9a5-0ad3-4aec-8422-14be8e0dba4c",
+   "name": "Mjölnir, Storm Hammer",
+   "case": "set.ACR.mj-lnir-storm-hammer",
+   "task": "B740",
+   "kit": "B22",
+   "catalog_hash": "ffa5a5e0ab79c8bee71348850b02eb384202e1ee4d2cece00bb7b996b12579f5",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Instructions are followed in order (608.2c): the target is tapped and stunned first, then the damage counts the tapped creatures of the opponent, the newly tapped one included. The engine does not count the creature that this ability itself tapped: B.life differs, while the case -already, with a target that was tapped before, passes.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=15); observed TypedValue(kind='integer', value=16); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=15); observed TypedValue(kind='integer', value=16); ",
+   "check_sha": "82f5e4f015ea77ba",
+   "mtg_sha": "2fe67aed7020410d",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-damage-does-not-count-what-the-same-ability-tapped",
+   "kind": "engine",
+   "card": "f497e9a5-0ad3-4aec-8422-14be8e0dba4c",
+   "name": "Mjölnir, Storm Hammer",
+   "case": "set.ACR.mj-lnir-storm-hammer-equip",
+   "task": "B740",
+   "kit": "B22",
+   "catalog_hash": "ffa5a5e0ab79c8bee71348850b02eb384202e1ee4d2cece00bb7b996b12579f5",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Instructions are followed in order (608.2c): the target is tapped and stunned first, then the damage counts the tapped creatures of the opponent, the newly tapped one included. The engine does not count the creature that this ability itself tapped: B.life differs, while the case -already, with a target that was tapped before, passes.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=19); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=19); observed TypedValue(kind='integer', value=20); ",
+   "check_sha": "603a7b5a174ca360",
+   "mtg_sha": "77280efbb6ee8caa",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ACR.mj-lnir-storm-hammer",
+  "mtg": "compliance = 5;\nid = \"set.ACR.mj-lnir-storm-hammer\";\ncase = \"Mjölnir attaches to the legendary creature, whose attack taps and stuns a creature and deals damage for the three tapped creatures of the opponent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ACR\", \"Mjölnir, Storm Hammer\"];\ncovers = [\"603.6a\", \"508.1m\", \"122.1d\", \"120.3a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 4 };\n  mana B = {};\n  card oracle \"f497e9a5-0ad3-4aec-8422-14be8e0dba4c\" as $card { owner = A; zone = hand; }\n  card oracle \"cfb756dd-6fe1-430a-8f04-8b10cac62a86\" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $up { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = $dog;\n  A pass priority;\n  B pass priority;\n  A attack [$dog] at B hold;\n  A choose for $card choice 0 = $t;\n  A pass priority;\n  B pass priority;\n  B block [];\n}\n",
+  "check": "legal;\n$t.tapped = true;\n$t.counter[\"stun\"] = 1;\n$up.tapped = false;\n$up.counter[\"stun\"] = absent;\nB.life = 15;\nA.life = 20;\n$dog.power = 2;\nA.mana[0].amount = absent;\n"
+ }
+}

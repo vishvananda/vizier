@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTR.frodo-baggins-self";
+case = "Frodo entering makes the Ring tempt, and the chosen Bear becomes legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Frodo Baggins"];
+covers = ["603.6a", "701.54a", "701.54e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+    mana A = { green: 1, white: 1 };
+  mana B = {};
+  card oracle "d4dd6edf-1e9e-46fa-92b5-5df9aa0e4338" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+}

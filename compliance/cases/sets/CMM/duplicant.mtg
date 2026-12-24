@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.duplicant";
+case = "Duplicant exiles a creature and takes its power, toughness and creature type while staying a Shapeshifter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Duplicant"];
+covers = ["603.2", "607.2a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "ea86abfa-6cab-4ef0-8463-34136fc25b59" as $card { owner = A; zone = hand; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $lady;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

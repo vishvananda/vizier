@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DGM.catch-release";
+case = "Release makes each player sacrifice one permanent of each of the five types of their choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Catch // Release"];
+covers = ["709.3a", "701.21a", "101.4", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a7df5dc0-2564-4288-bc53-59affd896f79" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $aart { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $acre { owner = A; controller = A; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $aench { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aland { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $apw { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 3}; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $bart { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bcre { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bkeep { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $bench { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $bpw { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  B choose for $card choice 0 = [$bart, $bcre, $bench, $bland, $bpw];
+}

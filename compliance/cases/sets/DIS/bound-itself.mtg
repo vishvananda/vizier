@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DIS.bound-itself";
+case = "Determined itself can be countered, and then no card is drawn and the other spell can be countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Bound // Determined"];
+covers = ["701.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = { blue: 2 };
+  card oracle "df39fbee-6ddc-4733-a32e-cdaf369ecccf" as $card { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B cast $c1 targeting $card;
+}

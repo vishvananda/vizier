@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOT.flamewar-brash-veteran-itself";
+case = "Flamewar cannot sacrifice itself for its own ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Flamewar, Brash Veteran // Flamewar, Streetwise Operative"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  
+  card oracle "cf812f1e-f48a-4375-8d2c-f6e3cb82e067" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $card; };
+}

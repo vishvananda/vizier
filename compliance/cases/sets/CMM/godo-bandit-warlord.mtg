@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.godo-bandit-warlord";
+case = "Entering it may fetch an Equipment onto the battlefield and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Godo, Bandit Warlord"];
+covers = ["603.6a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "f890d51a-dc90-4179-8423-4738a72a527c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $blade; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $blade;
+}

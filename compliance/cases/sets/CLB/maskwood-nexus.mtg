@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.maskwood-nexus";
+case = "Maskwood Nexus makes its controller's Bears and graveyard creature card Goblins and creates a 2/2 blue creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Maskwood Nexus"];
+covers = ["205.3m", "613.1d", "602.2b", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9b2cdbed-c733-409b-b0e4-2c8960c25111" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "030e9e3e-ce78-4c3b-bd83-969c07c70459" as $rite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rite targeting $dead;
+  A activate $card ability printed 2;
+}

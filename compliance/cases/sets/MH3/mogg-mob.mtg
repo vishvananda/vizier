@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.mogg-mob";
+case = "Sacrificing Mogg Mob deals one damage to each of three targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Mogg Mob"];
+covers = ["602.2b", "601.2d", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fb7171f8-60a0-4309-93ff-113e1f62113c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $spare { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$x, $y, B]; divisions 1 = [1, 1, 1]; };
+}

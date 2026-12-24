@@ -1,0 +1,28 @@
+{
+ "key": "lowering/both/illegal_target_decision",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "lowering/both/illegal_target_decision",
+   "kind": "lowering",
+   "card": "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9",
+   "name": "Quandrix Command",
+   "case": "set.SOC.quandrix-command-enchantment",
+   "task": "B745",
+   "kit": "B22",
+   "catalog_hash": "694820d27e05533ca32eff52b0564794503e10e9a3e8c2176f87aa29a89451ee",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "Modes 2 and 4 together must be castable with cards from the target player's graveyard; instead illegal_target_decision. With modes 1+4 and 3+4 it works, and with zero cards it works, so the card filter seems to read the first target of the whole spell (the opponent's spell) as the target player.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "9fc646cc3afed122",
+   "mtg_sha": "2a748c166c60e358",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.SOC.quandrix-command-enchantment",
+  "mtg": "compliance = 5;\nid = \"set.SOC.quandrix-command-enchantment\";\ncase = \"Quandrix Command counters an enchantment spell and shuffles three cards from the graveyard into the library\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SOC\", \"Quandrix Command\"];\ncovers = [\"700.2\", \"701.6a\", \"701.24a\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = { green: 1, blue: 1, colorless: 1 };\n  mana B = { white: 2, colorless: 1 };\n  card oracle \"9c0f7cdc-9095-40ae-bf83-75a5ffda72b9\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g1 { owner = A; zone = graveyard; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $g2 { owner = A; zone = graveyard; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $g3 { owner = A; zone = graveyard; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $g4 { owner = A; zone = graveyard; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $top; }\n  card oracle \"e3886fe8-9b76-4613-8891-4ec74657c087\" as $anthem { owner = B; zone = hand; }\n}\n\nactions {\n  B cast $anthem hold;\n  B pass priority;\n  A cast $card choosing { mode_group 1 = [mode 2, mode 4]; target_group 1 = [$anthem]; target_group 2 = [A]; target_group 3 = [$g1, $g2, $g3]; };\n}\n",
+  "check": "legal;\n$anthem.zone = B.graveyard;\n$g1.zone = A.library;\n$g2.zone = A.library;\n$g3.zone = A.library;\n$g4.zone = A.graveyard;\nA.library.identity_epoch = 1;\n$card.zone = A.graveyard;\nstack.objects = [];\n"
+ }
+}

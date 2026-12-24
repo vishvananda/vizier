@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMM.titan-s-presence";
+case = "A revealed colorless 3/3 lets the spell exile a creature of power 3 and not one of power 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Titan's Presence"];
+covers = ["601.2b", "601.2h", "701.20a", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "b011d6b2-8930-4192-aa94-82869faa991b" as $first { owner = A; zone = hand; }
+  card oracle "b011d6b2-8930-4192-aa94-82869faa991b" as $second { owner = A; zone = hand; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $shown { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $equal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $bigger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { target_group 1 = [$equal]; sacrifice = $shown; };
+  A cast $second choosing { target_group 1 = [$bigger]; sacrifice = $shown; };
+}

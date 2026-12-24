@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AFR.magic-missile";
+case = "Magic Missile is not countered by Counterspell and deals 1 damage to each of two creatures and a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Magic Missile"];
+covers = ["101.2", "601.2d", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 1};
+  mana B = {blue: 2};
+  card oracle "e48b8d78-3f8b-4bf8-853a-76c435bc31f0" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$c1, $c2, B]; divisions 1 = [1, 1, 1]; };
+  A pass priority;
+  B cast $cs targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

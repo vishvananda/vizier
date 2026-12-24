@@ -1,0 +1,55 @@
+compliance = 5;
+id = "set.MAT.urborg-scavengers-many";
+case = "Haste, flying, double strike, trample, vigilance, deathtouch and indestructible come from three exiled cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Urborg Scavengers"];
+covers = ["702.10b", "702.4b", "702.19b", "702.20b", "702.2c", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d27f3338-4900-49eb-9d8b-994afd524abe" as $card { owner = A; zone = hand;  }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; zone = graveyard; }
+  card oracle "7da0e5de-3e4c-420a-8685-991206100b9d" as $zeta { owner = A; zone = graveyard; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $carver { owner = A; zone = graveyard; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ad1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ad2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $goblin;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $zeta;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$sprite -> $card];
+  A assign combat_damage from $card = [$sprite: 1, B: 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $carver;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$big -> $card];
+  A assign combat_damage from $card = [$big: 1, B: 4];
+  A pass priority;
+  B cast $kill targeting $card;
+}

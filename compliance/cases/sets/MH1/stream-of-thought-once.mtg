@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH1.stream-of-thought-once";
+case = "Without replicate there is no copy: the opponent mills four and the caster shuffles one chosen card back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Stream of Thought"];
+covers = ["702.56a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "e5b29094-0bb4-4c18-ad47-dce4d4379a4f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 0; target_group 1 = [B]; };
+  A choose for $card choice 0 = [$g1];
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.M10.ignite-disorder";
+case = "Ignite Disorder divides 3 damage among a blue creature and a white creature, and a second copy divides it among three creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Ignite Disorder"];
+covers = ["601.2c", "601.2d", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 2};
+  mana B = {};
+  card oracle "8f66317c-06fe-4320-9d98-eaedaef67c85" as $card { owner = A; zone = hand; }
+  card oracle "8f66317c-06fe-4320-9d98-eaedaef67c85" as $card2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $red { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$blue, $white]; divisions 1 = [2, 1]; };
+  A cast $card2 choosing { target_group 1 = [$c2, $c3, $w2]; divisions 1 = [1, 1, 1]; };
+}

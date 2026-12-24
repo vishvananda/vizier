@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOC.determined-iteration";
+case = "Determined Iteration populates a Soldier that attacks with haste and is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Determined Iteration"];
+covers = ["701.36a", "702.10b", "603.7", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e4ed7935-0263-4cde-8118-ac18fffce3ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $created_token_1;
+  A attack [$created_token_3] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

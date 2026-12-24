@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PIP.agility-bobblehead-block";
+case = "A creature without haste cannot block a creature that Agility Bobblehead affected";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Agility Bobblehead"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "83a3897c-c245-4fad-b253-3f8bbe6445fb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16e6bd4b-fbf1-4bbe-9271-a74f59320e0d" as $i { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bd0e22d1-4789-406d-9293-3ade30365b32" as $s { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09aeea91-b1dc-443f-a509-4758f052c0a7" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa86bce1-9cde-44d8-9455-24502221f31d" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $n;
+  A activate $card ability printed 2 choosing { target_group 1 = [$n, $o]; };
+  A attack [$n, $o] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$g -> $o];
+}

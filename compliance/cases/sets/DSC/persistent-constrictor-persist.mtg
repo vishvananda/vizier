@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSC.persistent-constrictor-persist";
+case = "Persistent Constrictor returns with a -1/-1 counter when it dies, and stays dead when it dies with that counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Persistent Constrictor"];
+covers = ["702.79a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "bf0ee9da-6071-440c-9149-d441f730fcfb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $m1 targeting $card;
+}

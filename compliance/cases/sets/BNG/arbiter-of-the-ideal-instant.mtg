@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.BNG.arbiter-of-the-ideal-instant";
+case = "A revealed instant stays on top and is drawn; the next untap reveals the creature card below, which enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Arbiter of the Ideal"];
+covers = ["608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4 };
+  mana B = {};
+  card oracle "a6cefecd-459e-439a-a62c-689c2919b689" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tw { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t2 { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t3 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tw choosing { target_group 1 = [$card]; };
+  A choose for $tw choice 0 = untap;
+  A pass priority;
+  B pass priority;
+  A cast $r;
+  A cast $t2 choosing { target_group 1 = [$card]; };
+  A choose for $t2 choice 0 = tap;
+  A cast $t3 choosing { target_group 1 = [$card]; };
+  A choose for $t3 choice 0 = untap;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

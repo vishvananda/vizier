@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.disruptor-flute";
+case = "Flute is cast at instant speed, names Shock, and Shock then costs three more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Disruptor Flute"];
+covers = ["702.8a", "614.12", "601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1, colorless: 3 };
+  card oracle "d6c46906-1339-4440-8cd0-2bb9890d4975" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = "Shock";
+  B cast $shock targeting A;
+}

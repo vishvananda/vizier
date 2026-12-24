@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSH.ultron-artificial-malevolence";
+case = "Ultron and a Treasure token ask nothing, and a paid copy of a noncreature artifact becomes a 2/2 Robot Villain creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Ultron, Artificial Malevolence"];
+covers = ["603.6a", "118.12", "707.2", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "a8f25e67-2112-4355-9298-363ed04a5cb8" as $card { owner = A; zone = hand; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $inn;
+  A activate $created_token_1 ability printed 1 producing white;
+  A cast $sword;
+}

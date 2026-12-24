@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.LRW.makeshift-mannequin-removed";
+case = "After the mannequin counter has moved to another permanent, a spell that targets the creature does not cause a sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Makeshift Mannequin"];
+covers = ["611.2b", "122.5", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 8 };
+  mana B = { red: 1 };
+  card oracle "d9dfdbbb-75b3-43d3-8ed6-371cb98a0124" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+  card oracle "fcc38b0b-d54a-4ecf-96f7-e09709227735" as $sister { owner = A; zone = hand; }
+  card oracle "d27bb97d-286b-4947-8d7b-443e4df93319" as $grounds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A activate $grounds ability printed 2 hold choosing { target_group 1 = [$giant]; target_group 2 = [$bear]; };
+  A cast $sister hold;
+  A pass priority;
+  B pass priority;
+  A choose for $sister choice 0 = $created_ability_2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $grounds choice 0 = mannequin;
+  A pass priority;
+  B cast $shock targeting $giant;
+}

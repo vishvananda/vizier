@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.LTC.in-the-darkness-bind-them-two-opponents";
+case = "Chapter IV takes one creature of each opponent, untaps both and gives both haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "In the Darkness Bind Them"];
+covers = ["714.2b", "702.10b"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { }
+  player B { }
+  player C { }
+  card oracle "c8689a83-cefa-4ef3-8ec1-58b4c64e332b" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 3}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $d choice 0 = [$theirs];
+  A choose for $d choice 1 = [$giant];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $d choice 0 = $bearer;
+  A attack [$theirs -> B, $giant -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  C block [];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KTK.horde-ambusher";
+case = "A blocking Ambusher deals one damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Horde Ambusher"];
+covers = ["509.3a", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fb7f45eb-c134-4493-af05-e3b14d80e48c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bear];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH2.chatterfang-squirrel-general-token";
+case = "The Treasure of the Paladin comes with a green 1/1 Squirrel, which stays after the Treasure is spent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Chatterfang, Squirrel General"];
+covers = ["614.1a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f15b3b76-d38a-48db-bb44-3296183c8641" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d3564614-4463-4683-83f0-07561ab3431c" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $p ability printed 2;
+  A cast $sh targeting B;
+}

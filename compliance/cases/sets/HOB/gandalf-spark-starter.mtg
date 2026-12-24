@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.HOB.gandalf-spark-starter";
+case = "Gandalf enters and deals three damage, one each to two creatures and a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Gandalf, Spark Starter"];
+covers = ["603.6a", "601.2d", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "cd1a9d87-4c91-4456-8d88-19e0d6e0b200" as $card { owner = A; zone = hand; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = division [$m1: 1, $m2: 1, B: 1];
+  A pass priority;
+  B pass priority;
+}

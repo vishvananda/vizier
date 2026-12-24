@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONC.glissa-s-retriever";
+case = "Glissa's Retriever attacks with haste and gives three poison counters with its six damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Glissa's Retriever"];
+covers = ["702.10b", "702.164c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "d099be2e-1879-4bb0-a27d-a386308387c0" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

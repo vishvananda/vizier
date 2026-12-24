@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CMM.zhulodok-void-gorger";
+case = "A colorless spell of mana value 7 cascades twice; one of mana value 6 and a red one of mana value 7 do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Zhulodok, Void Gorger"];
+covers = ["702.85a", "702.85c", "613.11", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 19, red: 1 };
+  mana B = {};
+  card oracle "ec726c54-987b-48ed-8ffa-ec73a5e35333" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $seven { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $six { owner = A; zone = hand; }
+  card oracle "c7971968-c4ee-4437-92ec-1238bce1935f" as $red { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $rest; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first; }
+}
+
+actions {
+  A cast $seven;
+  A choose for $seven choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $seven choice 0 = $first;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $seven choice 0 = $second;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $six;
+  A cast $red targeting B;
+}

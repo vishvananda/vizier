@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MOM.ayara-widow-of-the-realm-queen";
+case = "At the beginning of combat on its controllers turn only, the Queen returns a creature card with haste and exiles it at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Ayara, Widow of the Realm // Ayara, Furnace Queen"];
+covers = ["507.1", "603.2", "702.10b", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "f9ef90b9-a2b4-4a5b-92fb-2268ea7d709f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$g];
+  A pass priority; B pass priority;
+  A attack [$g] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+}

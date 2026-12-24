@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFR.chaos-channeler-high";
+case = "Chaos Channeler attacks and on 20 exiles three cards that may be played this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Chaos Channeler"];
+seed = 356;
+covers = ["706.2", "706.3a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ea9031de-6169-4b1c-9390-7fdaf876c7cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a; }
+}
+
+actions {
+  A attack [$card] at B;
+  A play $a;
+  A cast $b targeting B;
+  A cast $c;
+}

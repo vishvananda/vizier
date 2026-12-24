@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.IKO.kogla-the-titan-ape-artifact";
+case = "Attacking Kogla destroys the defending player's artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Kogla, the Titan Ape"];
+covers = ["508.1m", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8b21062e-97b0-4967-96df-30e8309f4fba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3aa0e73f-ac88-47a5-9cc5-0c941a939eae" as $relic { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $relic;
+  A pass priority;
+  B pass priority;
+}

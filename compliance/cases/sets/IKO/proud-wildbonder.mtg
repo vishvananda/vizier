@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.IKO.proud-wildbonder";
+case = "Trample creatures may assign as unblocked and the Wildbonder still tramples over a small blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Proud Wildbonder"];
+covers = ["702.19b", "510.1c", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e72f995e-288f-4d32-b067-ae73eea87e67" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e72f995e-288f-4d32-b067-ae73eea87e67" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ea0d274-564b-4785-801d-b3272a7b6bfa" as $satyr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $wall1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $wall2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $satyr, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall1 -> $card, $wall2 -> $satyr, $small -> $second];
+  A assign combat_damage from $card = [B: 4];
+  A assign combat_damage from $satyr = [B: 2];
+  A assign combat_damage from $second = [$small: 1, B: 3];
+}

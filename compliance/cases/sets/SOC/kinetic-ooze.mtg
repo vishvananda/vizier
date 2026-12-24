@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOC.kinetic-ooze";
+case = "With X of ten the Ooze destroys an artifact, its controller draws one card, and the counters on the chosen other creatures double";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Kinetic Ooze"];
+covers = ["107.3m", "614.1c", "701.8a", "701.10e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 10 };
+  mana B = {};
+  card oracle "ab74c6b1-2099-4429-94b7-a5656ac04db3" as $card { owner = A; zone = hand;  }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $aura { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card choosing { variable x = 10; };
+  A choose for $card choice 0 = [$stone];
+  A choose for $card choice 1 = [$mine, $foe];
+  A pass priority; B pass priority;
+}

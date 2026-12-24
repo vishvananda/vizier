@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.rosheen-meanderer-ability";
+case = "The mana can also pay the X in the cost of an activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Rosheen Meanderer"];
+covers = ["106.6", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "892d318e-34bd-4fca-a2a1-0c3534c68068" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a588f047-02b4-4c6b-bce2-6e4d564296ec" as $whip { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $whip ability printed 2 targeting $bear;
+  A activate $whip ability printed 1 choosing { variable x = 4; };
+}

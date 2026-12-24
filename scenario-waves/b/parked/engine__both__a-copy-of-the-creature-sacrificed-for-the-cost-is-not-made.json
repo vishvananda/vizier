@@ -1,0 +1,79 @@
+{
+ "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
+   "kind": "engine",
+   "card": "9fa66e03-7b20-43f6-8c53-1ce18169c382",
+   "name": "Cleaver Skaab",
+   "case": "set.MIC.cleaver-skaab",
+   "task": "B734",
+   "kit": "B22",
+   "catalog_hash": "f31538c3dc919ccb3dd0a9ce4a74b50b52c52d618a5e4dff4ffc7afb42eaa987",
+   "boundary": "both",
+   "rule": "707.2",
+   "note": "By 707.2 and 111.3 two tokens that are copies of the sacrificed Zombie (Rotting Mastodon) must be created. The activation resolves and no token exists (a probe with created_token_1.zone = absent passed).",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_2', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_2', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_2', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_2', key=None); ",
+   "check_sha": "329e21edb8733188",
+   "mtg_sha": "6373fcda4b08a74d",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
+   "kind": "engine",
+   "card": "bda0468f-1c72-4d3d-ad94-15d446c75313",
+   "name": "The Ever-Changing 'Dane",
+   "case": "set.DMC.the-ever-changing-dane-other",
+   "task": "B734",
+   "kit": "B22",
+   "catalog_hash": "cdfd7ca2d0178e29e19834fbfdfb9b394f75841b5660902dc513b114c6793203",
+   "boundary": "both",
+   "rule": "707.2",
+   "note": "Sacrificing Wind Drake must make the Dane a copy named Wind Drake. The activation resolves, the Drake is sacrificed, and the Dane stays itself (a probe with name The Ever-Changing 'Dane and 3/3 passed).",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Wind Drake'); observed TypedValue(kind='string', value=\"The Ever-Changing 'Dane\"); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Wind Drake'); observed TypedValue(kind='string', value=\"The Ever-Changing 'Dane\"); ",
+   "check_sha": "dd80c5940220c03e",
+   "mtg_sha": "c4d127fd49493035",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
+   "kind": "engine",
+   "card": "9fa66e03-7b20-43f6-8c53-1ce18169c382",
+   "name": "Cleaver Skaab",
+   "case": "set.MIC.cleaver-skaab-zombie",
+   "task": "B734",
+   "kit": "B22",
+   "catalog_hash": "f31538c3dc919ccb3dd0a9ce4a74b50b52c52d618a5e4dff4ffc7afb42eaa987",
+   "boundary": "both",
+   "rule": "707.2",
+   "note": "Sacrificing Rotting Mastodon must make token copies named Rotting Mastodon; no token is created.",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); ",
+   "check_sha": "d72c504e4aba5f8c",
+   "mtg_sha": "98ba7e3e6598380a",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
+   "kind": "engine",
+   "card": "bda0468f-1c72-4d3d-ad94-15d446c75313",
+   "name": "The Ever-Changing 'Dane",
+   "case": "set.DMC.the-ever-changing-dane",
+   "task": "B734",
+   "kit": "B22",
+   "catalog_hash": "cdfd7ca2d0178e29e19834fbfdfb9b394f75841b5660902dc513b114c6793203",
+   "boundary": "both",
+   "rule": "707.2",
+   "note": "By 707.2 and 707.9a the Dane must become a copy of the sacrificed creature and keep the ability. The activation resolves and the Dane stays The Ever-Changing 'Dane 3/3, so the second activation (printed 2) is refused as unknown_ability.",
+   "observed": "native: expected legal; adapter returned category 1; unknown_ability\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(ActivateAbility { activation: AbilityActivation { source: EntityId { slot: 0, generation: 1 }, ability_ordinal: 1 } })",
+   "check_sha": "2501461986382aad",
+   "mtg_sha": "852727e23c7f6477",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MIC.cleaver-skaab",
+  "mtg": "compliance = 5;\nid = \"set.MIC.cleaver-skaab\";\ncase = \"Sacrificing another Zombie makes exactly two copies of it\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MIC\", \"Cleaver Skaab\"];\ncovers = [\"602.2b\", \"707.2\", \"111.3\", \"701.21a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 3 };\n  mana B = {};\n  card oracle \"9fa66e03-7b20-43f6-8c53-1ce18169c382\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d6e90e75-ef12-49d0-8dd8-0c6cb718ce28\" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 1 choosing { sacrifice = $z; };\n}\n",
+  "check": "legal;\n$card.tapped = true;\n$z.zone = A.graveyard;\n$created_token_1.name = \"Rotting Mastodon\";\n$created_token_1.toughness = 8;\n$created_token_2.name = \"Rotting Mastodon\";\n$created_token_2.toughness = 8;\n$created_token_3.zone = absent;\nA.mana[0].amount = absent;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ALA.carrion-thrash";
+case = "A declined payment returns nothing and a paid one returns the targeted creature card when a second Carrion Thrash dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Carrion Thrash"];
+covers = ["603.3d", "603.6c", "608.2c", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "89599a64-19fc-47ad-a116-3ce0a10fa546" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "89599a64-19fc-47ad-a116-3ce0a10fa546" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $t1;
+  A choose for $t1 choice 0 = $bear;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A cast $m2 targeting $t2;
+  A choose for $t2 choice 0 = $bear;
+  A pass priority; B pass priority;
+}

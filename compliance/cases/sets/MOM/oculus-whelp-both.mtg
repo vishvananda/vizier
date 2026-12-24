@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MOM.oculus-whelp-both";
+case = "A Whelp that dies before the Incubator transforms draws nothing, one that dies afterwards draws one card, and a third flies over Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Oculus Whelp"];
+covers = ["702.9b", "701.27g", "603.6c", "604.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 4 };
+  mana B = { black: 4, colorless: 2 };
+  card oracle "89ff1b0a-0cf3-455e-a381-1d93ef86a41b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "89ff1b0a-0cf3-455e-a381-1d93ef86a41b" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "89ff1b0a-0cf3-455e-a381-1d93ef86a41b" as $card3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d" as $eyes { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+}
+
+actions {
+  A cast $eyes;
+  A cast $tremor;
+  A pass priority;
+  B cast $murder targeting $card;
+  A activate $created_token_1 ability printed 1;
+  A pass priority;
+  B cast $murder2 targeting $card2;
+}

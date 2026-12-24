@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFC.bag-of-tricks";
+case = "Bag of Tricks rolls a three and puts the first creature card with mana value three onto the battlefield and the other revealed cards on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Bag of Tricks"];
+seed = 1;
+covers = ["602.2b", "706.2", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 4 };
+  mana B = {  };
+  card oracle "f14ce7d7-6cfa-4f88-a381-d6e912c18b5d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a3122c6a-20be-4bb3-ab2f-928143378ea6" as $hit; card oracle "cebc1e6d-ab14-4e54-9906-e8a7cf4c2043" as $ench; card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $big; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $mists;
+}

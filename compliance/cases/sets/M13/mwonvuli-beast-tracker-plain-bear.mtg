@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M13.mwonvuli-beast-tracker-plain-bear";
+case = "A creature card with none of the four keywords cannot be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Mwonvuli Beast Tracker"];
+covers = ["701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $found; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $filler; }
+  card oracle "b6265654-84c3-469b-9afa-f752fd64abe0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ACR.ballad-of-the-black-flag";
+case = "Chapters one to three each mill three cards and may take one historic card among them: an artifact, a legendary card and a Saga";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Ballad of the Black Flag"];
+covers = ["714.2b", "701.17a", "700.6"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e8e15ab4-e4c7-4faf-b469-288451ddee02" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e8e15ab4-e4c7-4faf-b469-288451ddee02" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "e8e15ab4-e4c7-4faf-b469-288451ddee02" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $a choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A choose for $c choice 0 = true;
+  A choose for $c choice 0 = $ship;
+  A pass priority; B pass priority;
+  A choose for $b choice 0 = true;
+  A choose for $b choice 0 = $dog;
+  A pass priority; B pass priority;
+  A choose for $a choice 0 = true;
+  A choose for $a choice 0 = $saga;
+}

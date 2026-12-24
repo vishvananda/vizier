@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ZNR.verazol-the-split-current-new-target";
+case = "The copy of a kicked Aura spell gets a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Verazol, the Split Current"];
+covers = ["707.10c", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, colorless: 7};
+  mana B = {};
+  card oracle "d85e5398-fa97-4bcd-8b93-008f3f435e22" as $card { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 4}; controlled_since = before_current_turn; }
+  card oracle "d9e1bae6-2d56-45d1-bdac-2431a18aab3e" as $giga { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $giga targeting $one choosing { choice 0 = true; };
+  A choose for $card choice 0 = $card;
+  A choose for $created_ability_1 choice 0 = $two;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

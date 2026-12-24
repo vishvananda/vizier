@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.verdeloth-the-ancient";
+case = "Kicked with X three, Verdeloth makes three green Saprolings that get the bonus, as does the opposing Treefolk, but not Verdeloth or a Bear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Verdeloth the Ancient"];
+covers = ["702.33a", "603.4", "613.4c", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "8222321f-b74d-4f74-9ee7-79455433345a" as $card { owner = A; zone = hand;  }
+  card oracle "dbcbdf37-c40f-4068-b4a7-a849cab1056c" as $six { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; variable x = 3; };
+}

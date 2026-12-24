@@ -1,0 +1,11 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 3;
+$giant.zone = battlefield;
+$giant.controller = A;
+$big.zone = A.graveyard;
+$land.zone = A.graveyard;
+$top.zone = A.library;
+A.mana[0].amount = absent;
+stack.objects = [];

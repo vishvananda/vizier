@@ -1,0 +1,12 @@
+legal;
+A.life = 18;
+A.cards_drawn = 0;
+B.cards_drawn = 2;
+$a1.zone = A.hand;
+$a2.zone = A.library;
+$b3.zone = B.library;
+$card.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = B;
+$created_token_1.subtypes = ["Treasure"];
+stack.objects = [];

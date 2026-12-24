@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C20.manascape-refractor";
+case = "Refractor uses the abilities of the opponent's lands, and red mana pays for the black and green activation cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Manascape Refractor"];
+covers = ["613.1f", "605.1a", "609.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, colorless: 1 };
+  mana B = {};
+  card oracle "ae3517db-bb96-4c29-91dc-5bd68683dced" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a34a70b8-02e5-4e8c-a9e7-b21c5a11dddf" as $svog { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 5;
+  A cast $bear;
+}

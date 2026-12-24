@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/connive-after-another-instruction-does-nothing",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/connive-after-another-instruction-does-nothing",
+   "kind": "engine",
+   "card": "b0672aa3-3207-4ff8-af8f-bdabacbb4d04",
+   "name": "Mechanical Mobster",
+   "case": "set.SPM.mechanical-mobster",
+   "task": "B769",
+   "kit": "B22",
+   "catalog_hash": "842bd4363367f0b793794fcdfe8af223153e9eef84304551e211e57f572a05e4",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Last script line left out: A choose for card choice 0 = the drawn Murder (the discard). By 608.2c and 701.50a the chosen creature connives after the graveyard card is exiled: A draws, discards the Murder and puts a +1/+1 counter on the Bears. The engine exiles the card and then never draws or asks for a discard; with no card chosen for exile the connive works.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='top', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='bears', key='+1/+1'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='bears', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='top', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='bears', key='+1/+1'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='bears', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "aaa7b2ee302bdce0",
+   "mtg_sha": "c56743f08f408a3f",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.SPM.mechanical-mobster",
+  "mtg": "compliance = 5;\nid = \"set.SPM.mechanical-mobster\";\ncase = \"Mechanical Mobster exiles a card from a graveyard and the targeted creature connives, getting a counter for a discarded nonland card\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SPM\", \"Mechanical Mobster\"];\ncovers = [\"603.6a\", \"701.50a\", \"122.1a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 3 };\n  mana B = {};\n  card oracle \"b0672aa3-3207-4ff8-af8f-bdabacbb4d04\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = A; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $dead { owner = B; zone = graveyard; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $stays { owner = B; zone = graveyard; }\n  zone A.library bottom_to_top {\n    card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $deep;\n    card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $top;\n  }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = $dead;\n  A choose for $card choice 1 = $bears;\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$dead.zone = exile;\n$stays.zone = B.graveyard;\n$top.zone = A.graveyard;\n$land.zone = A.hand;\nA.cards_drawn = 1;\n$bears.counter[\"+1/+1\"] = 1;\n$bears.power = 3;\n$card.counter[\"+1/+1\"] = absent;\nstack.objects = [];\n"
+ }
+}

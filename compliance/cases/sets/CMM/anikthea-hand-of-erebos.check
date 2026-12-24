@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+$card.power = 5;
+$card.toughness = 5;
+$anthem.zone = exile;
+$aura.zone = A.graveyard;
+$created_token_1.name = "Glorious Anthem";
+$created_token_1.card_types = ["Enchantment", "Creature"];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.colors = [black];
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

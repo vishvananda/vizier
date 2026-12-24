@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEM.parallax-inhibitor";
+case = "Each fading permanent of the controller gets one fade counter and no other permanent does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Parallax Inhibitor"];
+covers = ["602.2b", "122.1", "702.32a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "b8944199-9d33-4126-b529-b52e9f0116ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "34a160bc-5d7e-483c-b24c-ab30b7d313b0" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fade": 1}; }
+  card oracle "c1ebe189-db71-47cd-a763-8cb8c305383a" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fade": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "34a160bc-5d7e-483c-b24c-ab30b7d313b0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"fade": 1}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

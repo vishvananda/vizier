@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFR.jaded-sell-sword-treasure";
+case = "Cast with Treasure mana, Jaded Sell-Sword can attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Jaded Sell-Sword"];
+covers = ["603.4", "508.1a", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "f666a990-bd9c-4160-9770-4758fd40ca92" as $card { owner = A; zone = hand; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mimic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mimic ability printed 1 producing red;
+  A cast $card;
+  A attack [$card] at B;
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.DST.death-mask-duplicant";
+case = "A Death-Mask Duplicant cast this turn imprints haste, double strike and trample cards and tramples over its blocker in two damage steps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Death-Mask Duplicant"];
+covers = ["602.2b", "702.10b", "702.4b", "702.19b", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = {};
+  card oracle "8bdaa661-861b-4f91-83ea-467e34e11cc3" as $card { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $haste { owner = A; zone = graveyard; }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $double { owner = A; zone = graveyard; }
+  card oracle "6ea0d274-564b-4785-801d-b3272a7b6bfa" as $trample { owner = A; zone = graveyard; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $stale { owner = A; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 1 targeting $haste;
+  A activate $card ability printed 1 targeting $double;
+  A activate $card ability printed 1 targeting $trample;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bear: 2, B: 3];
+}

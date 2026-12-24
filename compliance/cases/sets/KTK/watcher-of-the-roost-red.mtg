@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KTK.watcher-of-the-roost-red";
+case = "Turning face up by revealing a red card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Watcher of the Roost"];
+covers = ["702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "92cf18ab-dd7b-4bc8-8b85-a81b8cb5192c" as $card { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $white { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2 choosing { sacrifice = $red; };
+}

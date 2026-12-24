@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PC2.arc-trail";
+case = "Arc Trail deals 2 damage to a creature and 1 damage to a player as the other target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PC2", "Arc Trail"];
+covers = ["115.3", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f1c26b25-371e-4fbf-a43d-7fd59a364d3a" as $card { owner = A; zone = hand; }
+  card oracle "84122d1e-7657-42fa-8724-c4a3a19729a6" as $carp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$carp]; target_group 2 = [B]; };
+}

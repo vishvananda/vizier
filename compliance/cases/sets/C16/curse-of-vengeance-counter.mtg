@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C16.curse-of-vengeance-counter";
+case = "Only spells of the enchanted player put a spite counter on the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Curse of Vengeance"];
+covers = ["603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = { red: 1 };
+  card oracle "b9b1c644-041a-4b61-9d6d-bc73a3a95bb8" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b1 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $a1 targeting A;
+  A pass priority;
+  B cast $b1 targeting A;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.NPH.arm-with-aether";
+case = "After Arm with Aether a damaging creature of A returns a creature of B to hand, and a damaging creature of B returns nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Arm with Aether"];
+covers = ["611.2a", "603.2", "120.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 2};
+  mana B = {};
+  card oracle "e6479195-cbdf-4d2b-9f45-5fd0a6ab4a77" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $stay { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B activate $tim ability printed 1 targeting A;
+  A attack [$a] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $a choice 0 = $g;
+  A pass priority;
+  B pass priority;
+  A choose for $a choice 0 = true;
+}

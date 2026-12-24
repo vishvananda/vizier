@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.skarrgan-hellkite-haste";
+case = "Riot gives haste instead of a counter and the flying Dragon attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Skarrgan Hellkite"];
+covers = ["702.136a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "bfbe28a2-b656-4575-8b7e-9dbc22f8d4bc" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 0;
+  A attack [$card] at B;
+}

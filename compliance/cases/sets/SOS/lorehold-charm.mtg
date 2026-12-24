@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.lorehold-charm";
+case = "The opponent sacrifices a nontoken artifact, and keeps its artifact token; the caster keeps its own artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Lorehold Charm"];
+covers = ["700.2", "701.21a", "111.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, white: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "a5729f11-6cde-4830-b882-ab4c5251c1a9" as $card { owner = A; zone = hand; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = B; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $bsword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $asword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $inn;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

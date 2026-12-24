@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH1.dregscape-sliver-their-graveyard";
+case = "A Sliver card in the graveyard of the opponent has no unearth";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Dregscape Sliver"];
+covers = ["109.5", "702.84a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {colorless: 2};
+  card oracle "d1678eed-a335-454c-9fa1-749317500a36" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  B activate $dead ability printed 1;
+}

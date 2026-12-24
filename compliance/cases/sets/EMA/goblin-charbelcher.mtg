@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EMA.goblin-charbelcher";
+case = "Two Goblin Charbelcher activations deal three damage after a Forest and twice two damage after a Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Goblin Charbelcher"];
+covers = ["602.2b", "701.20a", "401.4", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6 };
+  mana B = {  };
+  card oracle "c9b1557b-70b1-44f2-9fc2-7aa0b035b187" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c9b1557b-70b1-44f2-9fc2-7aa0b035b187" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $foe { owner = B; controller = B; zone = battlefield; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mount; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n5; card oracle "a3122c6a-20be-4bb3-ab2f-928143378ea6" as $n4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n3; card oracle "a3122c6a-20be-4bb3-ab2f-928143378ea6" as $n2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n1; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A choose for $card choice 0 = ordered [$n1, $n2, $n3, $land];
+  A activate $second ability printed 1 targeting $foe;
+  A choose for $second choice 0 = ordered [$n4, $n5, $mount];
+  A cast $mists;
+}

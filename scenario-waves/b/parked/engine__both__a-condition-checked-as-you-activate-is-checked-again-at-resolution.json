@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-condition-checked-as-you-activate-is-checked-again-at-resolution",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/a-condition-checked-as-you-activate-is-checked-again-at-resolution",
+   "kind": "engine",
+   "card": "86dcdffd-c14f-4e06-a74f-d2c727f55b1c",
+   "name": "Keeper of the Beasts",
+   "case": "set.EXO.keeper-of-the-beasts-response",
+   "task": "B734",
+   "kit": "B22",
+   "catalog_hash": "2767c3ad6534c11cb16dd4c87670ac05c77dbf3fdcf23c5bb4cb7b37b4f4ee57",
+   "boundary": "both",
+   "rule": "608.2b",
+   "note": "The ability is activated while the condition is true; then it stops being true in response. By the text (\"as you activate this ability\") and the ruling of 2009-10-01 the ability still resolves normally. The engine checks the condition again as part of the target filter on resolution and the ability does nothing.",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='created_token_1', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='created_token_1', key=None); ",
+   "check_sha": "6d93c5b18089f9e5",
+   "mtg_sha": "1905f368b8f1715a",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-condition-checked-as-you-activate-is-checked-again-at-resolution",
+   "kind": "engine",
+   "card": "8cf12b01-7c0a-488f-9527-404a545c70c4",
+   "name": "Keeper of the Flame",
+   "case": "set.EXO.keeper-of-the-flame-response",
+   "task": "B735",
+   "kit": "B22",
+   "catalog_hash": "4f6a703ff81e477f94dc226543702b1c33ad1e6fe8751c32784b23b6199a9ef4",
+   "boundary": "both",
+   "rule": "608.2b",
+   "note": "The ability is activated while the condition is true; then it stops being true in response. By the text (\"as you activate this ability\") and the ruling of 2009-10-01 the ability still resolves normally. The engine checks the condition again as part of the target filter on resolution and the ability does nothing.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=12); observed TypedValue(kind='integer', value=14); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=12); observed TypedValue(kind='integer', value=14); ",
+   "check_sha": "7baff46bd0f7bc47",
+   "mtg_sha": "6ee8205dfe41a8d1",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.EXO.keeper-of-the-beasts-response",
+  "mtg": "compliance = 5;\nid = \"set.EXO.keeper-of-the-beasts-response\";\ncase = \"The number of creatures counts only as the ability is activated: B loses one in response and the Beast still comes\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:EXO\", \"Keeper of the Beasts\"];\ncovers = [\"602.2b\", \"608.2b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1 };\n  mana B = {red: 1};\n  card oracle \"86dcdffd-c14f-4e06-a74f-d2c727f55b1c\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = B; zone = hand; }\n}\n\nactions {\n  A activate $card ability printed 1 targeting B hold;\n  A pass priority;\n  B cast $shock targeting $t2;\n}\n",
+  "check": "legal;\n$t2.zone = B.graveyard;\n$t1.zone = battlefield;\n$created_token_1.power = 2;\n$created_token_1.controller = A;\n$created_token_2.zone = absent;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AFR.forsworn-paladin";
+case = "The Paladin makes a Treasure for mana, a tap and 1 life, and Treasure mana gives the pumped creature +2/+0 and deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Forsworn Paladin"];
+covers = ["602.2b", "111.10a", "702.2b", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d3564614-4463-4683-83f0-07561ab3431c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $sp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $created_token_1 ability printed 1 producing black;
+  A activate $card ability printed 3 targeting $mem;
+  A attack [$mem] at B hold;
+  A pass priority; B pass priority;
+  B block [$sp -> $mem];
+}

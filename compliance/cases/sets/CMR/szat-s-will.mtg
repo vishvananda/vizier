@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMR.szat-s-will";
+case = "Without a commander the first mode makes the opponent sacrifice its creature with the greatest power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Szat's Will"];
+covers = ["700.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "f0d8bde1-76db-4bd2-ae90-3e3a3418de0b" as $card { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deadbear { owner = B; zone = graveyard; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $mygrave { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  B choose for $card choice 0 = [$big];
+}

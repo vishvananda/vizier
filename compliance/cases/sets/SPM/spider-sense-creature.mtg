@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SPM.spider-sense-creature";
+case = "A creature spell cannot be countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Spider-Sense"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "c4485bf9-e7ff-48b5-a983-02900939ee9d" as $card { owner = A; zone = hand; }
+  card oracle "3faab84f-7055-4554-b948-181928d8d4e2" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 7021881]; target_group 1 = [$spell]; };
+}

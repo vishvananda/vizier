@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMM.anikthea-hand-of-erebos-single";
+case = "Anikthea has menace, so one creature cannot block her";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Anikthea, Hand of Erebos"];
+covers = ["702.111b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "991fd651-0cba-41ee-855a-d01a1a7c8f60" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  B block [$m1 -> $card];
+}

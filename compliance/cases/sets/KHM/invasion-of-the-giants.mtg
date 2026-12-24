@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KHM.invasion-of-the-giants";
+case = "Chapter one scries two, so the second card can go to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Invasion of the Giants"];
+covers = ["714.2b", "701.22a"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "807e35c0-8ea1-44a5-abac-51fd516aad03" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [$second];
+}

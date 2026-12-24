@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.2X2.jodah-archmage-eternal";
+case = "Thopter Assembly is cast for one mana of each color and Jodah attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Jodah, Archmage Eternal"];
+covers = ["118.9", "601.2b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "8be4745e-36d8-430f-945e-c8a7fde9b4f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "007c110d-4364-41e5-a8bc-6ac05ecbbd00" as $big { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $big choosing { mode_group 1 = [mode 701600]; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B block [];
+}

@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/a-targeted-player-without-a-chosen-card-does-not-shuffle",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/a-targeted-player-without-a-chosen-card-does-not-shuffle",
+   "kind": "grammar",
+   "card": "cf7352bf-3971-4bb7-88b9-65ab9a219289",
+   "name": "Loaming Shaman",
+   "case": "set.C15.loaming-shaman-none",
+   "task": "B766",
+   "kit": "B22",
+   "catalog_hash": "33681b2f6ab2cdd3cf31813ad04b4f98c72e1974d4415a7d7c06b27bfbdc8e0e",
+   "boundary": "both",
+   "rule": "701.24d",
+   "note": "The player is a target and shuffles even when no card is a target. The AST only moves Targets(1) into a shuffled library and names no player, so with choice 1 = [] the library of B is not shuffled (identity_epoch stays 0 instead of 1).",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); ",
+   "check_sha": "0b415efeca5aa5d4",
+   "mtg_sha": "c6bb4370f5f8e24d",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.C15.loaming-shaman-none",
+  "mtg": "compliance = 5;\nid = \"set.C15.loaming-shaman-none\";\ncase = \"The player shuffles although no card is a target\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:C15\", \"Loaming Shaman\"];\ncovers = [\"701.24d\", \"115.1c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1, colorless: 2 };\n  mana B = {};\n  zone B.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $filler; }\n  card oracle \"cf7352bf-3971-4bb7-88b9-65ab9a219289\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b1 { owner = B; zone = graveyard; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $b2 { owner = B; zone = graveyard; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $b3 { owner = B; zone = graveyard; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $mine { owner = A; zone = graveyard; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = B;\n  A choose for $card choice 1 = [];\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$b1.zone = B.graveyard;\nB.library.identity_epoch = 1;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MIR.delirium-not-theirs";
+case = "A creature that the active opponent does not control is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Delirium"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "a00e5eb6-b916-4cd6-8ff2-c02f4929abc7" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ping { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $ping targeting B hold;
+  A cast $card targeting $mine;
+}

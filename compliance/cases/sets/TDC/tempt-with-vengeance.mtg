@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.tempt-with-vengeance";
+case = "The opponent accepts and gets two hasty Elementals while the caster gets four, which attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Tempt with Vengeance"];
+covers = ["608.2c", "702.10b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8e356df5-ca92-4be2-871e-8965c2510fbe" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  B choose for $card choice 0 = true;
+  A attack [$created_token_1, $created_token_2, $created_token_5, $created_token_6] at B;
+}

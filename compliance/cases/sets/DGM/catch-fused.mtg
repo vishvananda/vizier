@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DGM.catch-fused";
+case = "Fused, Catch first takes the only creature of the opponent and Release then makes its new controller sacrifice it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Catch // Release"];
+covers = ["702.102a", "702.102d", "709.4d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2, white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "a7df5dc0-2564-4288-bc53-59affd896f79" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $x { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3]; target_group 1 = [$x]; };
+}

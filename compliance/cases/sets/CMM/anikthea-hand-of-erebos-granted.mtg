@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMM.anikthea-hand-of-erebos-granted";
+case = "Another enchantment creature of Anikthea's controller has menace, so one creature cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Anikthea, Hand of Erebos"];
+covers = ["702.111b", "509.1b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "991fd651-0cba-41ee-855a-d01a1a7c8f60" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield;  }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $ec { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $g { owner = A; zone = A.graveyard;  }
+}
+
+actions {
+  A attack [$ec, $card] at B hold;
+  A choose for $card choice 0 = $g;
+  A pass priority;
+  B pass priority;
+  B block [$m1 -> $ec];
+}

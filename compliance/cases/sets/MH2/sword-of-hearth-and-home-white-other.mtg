@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.sword-of-hearth-and-home-white-other";
+case = "The same white spell can target the creature without the Sword";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Sword of Hearth and Home"];
+covers = ["702.16b", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, white: 1 };
+  mana B = {};
+  card oracle "913e6182-706a-4872-8c8a-e146b0ae0738" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A cast $spell targeting $other;
+}

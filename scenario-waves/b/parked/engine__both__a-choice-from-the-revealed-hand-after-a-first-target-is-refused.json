@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-choice-from-the-revealed-hand-after-a-first-target-is-refused",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-choice-from-the-revealed-hand-after-a-first-target-is-refused",
+   "kind": "engine",
+   "card": "f671583f-bd22-4d3e-bf19-fb740c607f8f",
+   "name": "River's Grasp",
+   "case": "set.SHM.river-s-grasp",
+   "task": "B754",
+   "kit": "B22",
+   "catalog_hash": "9d49a214b8a1a4124e3b0ce2e4af52c573669a8661f453dfaed198b86bf6fc8f",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "With a creature target chosen and blue and black spent, the creature returns and A then chooses a nonland card from the revealed hand of B, which B discards. The engine refuses the card choice: object-group choice authority or occurrence is invalid.",
+   "observed": "native: expected legal; adapter returned category 1; object-group choice authority or occurrence is invalid\nplayer-view: expected legal; adapter returned category 1; object-group choice authority or occurrence is invalid",
+   "check_sha": "141db441a625ba40",
+   "mtg_sha": "b591739549aa0802",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-choice-from-the-revealed-hand-after-a-first-target-is-refused",
+   "kind": "engine",
+   "card": "f671583f-bd22-4d3e-bf19-fb740c607f8f",
+   "name": "River's Grasp",
+   "case": "set.SHM.river-s-grasp-black",
+   "task": "B754",
+   "kit": "B22",
+   "catalog_hash": "9d49a214b8a1a4124e3b0ce2e4af52c573669a8661f453dfaed198b86bf6fc8f",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "With only black spent and a creature target chosen, A must choose a nonland card from the revealed hand. The engine refuses the choice (object-group choice authority or occurrence is invalid). The same script with no creature target passes.",
+   "observed": "native: expected legal; adapter returned category 1; object-group choice authority or occurrence is invalid\nplayer-view: expected legal; adapter returned category 1; object-group choice authority or occurrence is invalid",
+   "check_sha": "66fba41212c50d6d",
+   "mtg_sha": "8469de7aafc681f7",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.SHM.river-s-grasp",
+  "mtg": "compliance = 5;\nid = \"set.SHM.river-s-grasp\";\ncase = \"Paying with blue and black returns the creature first, and then that card can be chosen from the revealed hand and discarded\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SHM\", \"River's Grasp\"];\ncovers = [\"601.2h\", \"608.2c\", \"701.9a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, black: 1, colorless: 2 };\n  mana B = {};\n  card oracle \"f671583f-bd22-4d3e-bf19-fb740c607f8f\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = B; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = B; zone = hand; }\n}\n\nactions {\n  A cast $card choosing { target_group 1 = [$bear]; target_group 2 = [B]; };\n  A choose for $card choice 0 = [$bear];\n}\n",
+  "check": "legal;\n$bear.zone = B.graveyard;\n$shock.zone = B.hand;\n$land.zone = B.hand;\n$card.zone = A.graveyard;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,15 @@
+legal;
+$orn.power = 1;
+$orn.toughness = 3;
+$born.power = 0;
+$born.toughness = 2;
+$mem.zone = A.graveyard;
+$card.damage = 1;
+$created_token_1.subtypes = ["Thopter"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.colors = [];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.damage = 0;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $orn, $born, $m1, $m2, $created_token_1];

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.IKO.jubilant-skybonder-short";
+case = "Shock at the Skybonder itself needs two more mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Jubilant Skybonder"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {red: 1, colorless: 1};
+  card oracle "aab55af7-8084-47b6-910f-75a75a6313a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $card;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.5DN.ferropede-charge";
+case = "Ferropede deals combat damage and removes one charge counter from a noncreature permanent of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Ferropede"];
+covers = ["603.2", "510.1b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9ade7c7b-7d28-4d79-94b8-20c9c5b8369a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $mind { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $mind;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = charge;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.bloodfeather-phoenix-decline";
+case = "Without the payment of one red mana the Phoenix stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Bloodfeather Phoenix"];
+covers = ["118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "f4490b09-dc55-47ed-a573-4ae0b95725b1" as $card { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A payment cancel;
+}

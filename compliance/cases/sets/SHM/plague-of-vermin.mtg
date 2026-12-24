@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SHM.plague-of-vermin";
+case = "Both players pay life over two rounds starting with the caster and each life paid becomes a black Rat token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Plague of Vermin"];
+covers = ["119.4", "608.2c", "608.2d", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "efc12acf-ffef-40a6-b2ce-fe93e89ad840" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 3;
+  B choose for $card choice 0 = 5;
+  A choose for $card choice 0 = 2;
+  B choose for $card choice 0 = 1;
+  A choose for $card choice 0 = 1;
+  B choose for $card choice 0 = 1;
+}

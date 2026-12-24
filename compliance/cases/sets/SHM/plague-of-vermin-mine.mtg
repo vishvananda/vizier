@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.plague-of-vermin-mine";
+case = "Only the caster pays three life and owns three Rats";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Plague of Vermin"];
+covers = ["119.4", "608.2c", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "efc12acf-ffef-40a6-b2ce-fe93e89ad840" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 4;
+  B choose for $card choice 0 = 1;
+  A choose for $card choice 0 = 1;
+  B choose for $card choice 0 = 1;
+}

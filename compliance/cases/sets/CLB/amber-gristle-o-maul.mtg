@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLB.amber-gristle-o-maul";
+case = "Amber Gristle attacks with haste while a second player is attacked, discards the hand and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Amber Gristle O'Maul"];
+covers = ["702.10b", "508.1m", "603.2", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  player A {}
+  player B {}
+  player C {}
+  mana C = {};
+  card oracle "d1435f7b-a694-4c7f-a0f2-34c4c646e04b" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $h1 { owner = A; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $h2 { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card -> B, $bears -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = true;
+}

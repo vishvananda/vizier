@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DST.death-mask-duplicant-unimprinted";
+case = "A flying card in exile that the Duplicant did not exile does not let it block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Death-Mask Duplicant"];
+covers = ["702.9b", "607.2a", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "8bdaa661-861b-4f91-83ea-467e34e11cc3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $stale { owner = A; zone = exile; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $flyer { owner = A; zone = graveyard; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A block [$card -> $attacker];
+}

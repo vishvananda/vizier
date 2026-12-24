@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.THS.underworld-cerberus-ability";
+case = "An ability of the opponent cannot target a creature card in a graveyard beside Underworld Cerberus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Underworld Cerberus"];
+covers = ["115.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 1 };
+  card oracle "a36c2b76-d595-42ba-b8c2-bb8f02639981" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bg { owner = B; zone = graveyard; }
+  card oracle "647ca69e-cc01-4b2b-b376-bee2a98331e8" as $rec { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $rec ability printed 1 targeting $bg;
+}

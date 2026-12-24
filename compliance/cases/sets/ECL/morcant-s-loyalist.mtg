@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECL.morcant-s-loyalist";
+case = "When Morcant's Loyalist dies another Elf card from its controller's graveyard returns to their hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Morcant's Loyalist"];
+covers = ["603.6c", "603.10a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+    mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "b2c30683-cc7f-4341-add1-b08cb9b93eeb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deadbear { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $card;
+  A choose for $card choice 0 = $warrior;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.WHO.judoon-enforcers-suspend";
+case = "The last time counter of a suspended Judoon Enforcers lets its owner cast it, and it has haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Judoon Enforcers"];
+covers = ["702.62a", "702.62d", "702.10b"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ca04089c-24b6-465e-9303-ea28c0d6f3c7" as $card { owner = A; zone = exile; counters = {"time": 1}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $la1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

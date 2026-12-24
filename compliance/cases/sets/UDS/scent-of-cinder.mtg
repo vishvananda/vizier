@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.UDS.scent-of-cinder";
+case = "Scent of Cinder deals damage equal to the number of red cards its caster chooses to reveal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Scent of Cinder"];
+covers = ["701.20a", "608.2c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ff50d002-834e-4b5e-8db0-b0c8b4efb21f" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $r1 { owner = A; zone = hand; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $r2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $r3 { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $hidden { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $blue { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = [$r1, $r2, $r3];
+}

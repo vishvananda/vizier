@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFC.bucknard-s-everfull-purse";
+case = "The Purse rolls a three, its controller gets three Treasures and the player on the right gains control of the tapped Purse";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Bucknard's Everfull Purse"];
+seed = 5;
+covers = ["602.2b", "706.2", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C]; }
+  player C { life = 20; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "f70b9eee-3874-4391-8df8-e10bbd19307e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

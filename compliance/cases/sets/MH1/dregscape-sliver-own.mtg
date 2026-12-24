@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH1.dregscape-sliver-own";
+case = "Dregscape Sliver unearths itself, attacks with haste and is exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Dregscape Sliver"];
+covers = ["702.84a", "702.10b", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d1678eed-a335-454c-9fa1-749317500a36" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

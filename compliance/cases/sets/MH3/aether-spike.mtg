@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MH3.aether-spike";
+case = "Aether Spike adds two energy to one; three paid asks three mana, which is paid, and one paid for a second spell is declined and counters it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Aether Spike"];
+covers = ["122.1", "118.12a", "701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 2 };
+  player A { counters = {"energy": 1}; }
+  card oracle "e4a85647-0b8c-40b2-a5d5-43c78877ce36" as $card { owner = A; zone = hand; }
+  card oracle "e4a85647-0b8c-40b2-a5d5-43c78877ce36" as $card2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A cast $card targeting $s1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 4;
+  B payment activate $n1;
+  B payment activate $n2;
+  B payment activate $n3;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting A hold;
+  B pass priority;
+  A cast $card2 targeting $s2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card2 choice 0 = 2;
+  B payment cancel;
+}

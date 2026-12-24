@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LTR.sharkey-tyrant-of-the-shire-free";
+case = "With Sharkey in a hand the opponent may activate the land ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Sharkey, Tyrant of the Shire"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, green: 1, colorless: 3 };
+  card oracle "93a476c0-c77e-43b0-8695-ada40368a002" as $card { owner = A; zone = hand; }
+  card oracle "a34a70b8-02e5-4e8c-a9e7-b21c5a11dddf" as $svog { tapped = true; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = B; zone = graveyard; }
+}
+
+actions {
+  B activate $svog ability printed 2;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WTH.harvest-wurm";
+case = "The first Harvest Wurm returns a basic land card and stays, the second finds only a nonbasic land card and is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Harvest Wurm"];
+covers = ["603.6a", "608.2d", "701.21a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "cd539212-ef7b-4f78-8d62-c42289aedc51" as $card { owner = A; zone = hand; }
+  card oracle "cd539212-ef7b-4f78-8d62-c42289aedc51" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic { owner = A; zone = graveyard; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$basic];
+  A cast $second;
+}

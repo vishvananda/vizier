@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEM.divining-witch";
+case = "Divining Witch exiles six cards, then reveals until the named card, takes it and exiles the others revealed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Divining Witch"];
+covers = ["602.2b", "201.4", "701.20a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ebd77c52-97ea-421f-99eb-c6e2263cdecf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ebd77c52-97ea-421f-99eb-c6e2263cdecf" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $j1 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $j2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $q8; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $q7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $q6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $q5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $q4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $q3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $q2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $q1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $p7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $p6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $p5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $p4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $p3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $p2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $p1; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $j1; };
+  A choose for $card choice 0 = "Grizzly Bears";
+  A activate $second ability printed 1 choosing { discard = $j2; };
+  A choose for $second choice 0 = "Shock";
+}

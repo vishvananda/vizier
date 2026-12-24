@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SPM.spider-sense-instant-target";
+case = "An instant spell can be countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Spider-Sense"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "c4485bf9-e7ff-48b5-a983-02900939ee9d" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell targeting A hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 7021881]; target_group 1 = [$spell]; };
+}

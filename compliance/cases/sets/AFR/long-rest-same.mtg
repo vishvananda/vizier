@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AFR.long-rest-same";
+case = "Two cards with the same mana value cannot be targeted together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Long Rest"];
+covers = ["601.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 2 };
+  mana B = {};
+  player A { life = 5; }
+  player B { life = 20; }
+  card oracle "fc8df5c8-fda6-454c-a1ac-21c6e3d75b9c" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m0 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m2 { owner = A; zone = graveyard; }
+  card oracle "841b1010-a7d3-415e-b76d-7b50fea909cb" as $m3 { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $m4 { owner = A; zone = graveyard; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $m5 { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $m6 { owner = A; zone = graveyard; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $m7 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $twin { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$m2, $twin]; };
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOS.dina-s-guidance";
+case = "One copy puts the found creature card into the hand and a second copy puts one into the graveyard, shuffling each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Dina's Guidance"];
+covers = ["701.23", "701.20a", "608.2d", "701.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "a9abed25-9256-4fc7-8afb-edb4286e18f4" as $card { owner = A; zone = hand; }
+  card oracle "a9abed25-9256-4fc7-8afb-edb4286e18f4" as $card2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $b;
+  A choose for $card choice 0 = 1;
+  A cast $card2;
+  A choose for $card2 choice 0 = $g;
+  A choose for $card2 choice 0 = 2;
+}

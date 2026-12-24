@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.rushed-rebirth";
+case = "When the creature of B dies, a creature card with lesser mana value enters tapped under A and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Rushed Rebirth"];
+covers = ["603.7a", "603.7c", "701.23a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, red: 1 };
+  mana B = {};
+  card oracle "8ee64f9d-54c4-4a75-a8ac-6bb0a060b960" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $ping { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $dies { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_shock; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a_twin; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_small; }
+}
+
+actions {
+  A cast $card targeting $dies;
+  A cast $ping targeting $dies;
+  A choose for $card choice 0 = 1;
+}

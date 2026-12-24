@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.LTR.war-of-the-last-alliance";
+case = "Chapters one and two each find a legendary creature card, chapter three gives only your creatures double strike and tempts you";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "War of the Last Alliance"];
+covers = ["714.2b", "714.3c", "701.23a", "702.4b", "701.54a"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e376702a-f56e-4e47-aa8c-3f80384d12a9" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e376702a-f56e-4e47-aa8c-3f80384d12a9" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "e376702a-f56e-4e47-aa8c-3f80384d12a9" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4bbc5df9-60d7-46c1-8856-91c9c74abf18" as $octopus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog; card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $beard; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  
+  A choose for $one choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  
+  A choose for $two choice 0 = $beard;
+  A pass priority; B pass priority;
+  
+  A choose for $three choice 0 = $bear;
+  A pass priority; B pass priority;
+  
+  A choose for $one choice 0 = $dog;
+  A attack [$bear, $octopus] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $octopus];
+}

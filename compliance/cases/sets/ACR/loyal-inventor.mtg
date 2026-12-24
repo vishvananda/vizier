@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ACR.loyal-inventor";
+case = "Without an Assassin of its own the found artifact goes on top of the library and is the next card drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Loyal Inventor"];
+covers = ["603.6a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "eff22b28-88b8-4251-937f-4c06b6ca7bd2" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $found;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $found;
+  A cast $mists;
+}

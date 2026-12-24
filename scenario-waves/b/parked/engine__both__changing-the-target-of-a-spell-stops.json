@@ -1,0 +1,79 @@
+{
+ "key": "engine/both/changing-the-target-of-a-spell-stops",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/changing-the-target-of-a-spell-stops",
+   "kind": "engine",
+   "card": "8088d110-2314-45c3-b6ee-3f55d1f388e4",
+   "name": "Insidious Will",
+   "case": "set.KLD.insidious-will-retarget",
+   "task": "B745",
+   "kit": "B22",
+   "catalog_hash": "be95854ef2193b4299fb8dfc63501ad976a8988eb8a9cff0f15d1f314ec116fe",
+   "boundary": "both",
+   "rule": "115.7d",
+   "note": "Mode 2 must let the caster change the target of the Shock as the spell resolves; instead resolution stops with engine fault invalid_resolution_effect.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect",
+   "check_sha": "a2788113af8df9c4",
+   "mtg_sha": "d3f01591ffcae79a",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/changing-the-target-of-a-spell-stops",
+   "kind": "engine",
+   "card": "8088d110-2314-45c3-b6ee-3f55d1f388e4",
+   "name": "Insidious Will",
+   "case": "set.KLD.insidious-will-instant",
+   "task": "B745",
+   "kit": "B22",
+   "catalog_hash": "be95854ef2193b4299fb8dfc63501ad976a8988eb8a9cff0f15d1f314ec116fe",
+   "boundary": "both",
+   "rule": "707.10c",
+   "note": "Mode 3 must copy the Shock and allow a new target; instead resolution stops with engine fault invalid_resolution_effect.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect",
+   "check_sha": "aedd297ff34acf35",
+   "mtg_sha": "7bb556958357ad28",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/changing-the-target-of-a-spell-stops",
+   "kind": "engine",
+   "card": "8088d110-2314-45c3-b6ee-3f55d1f388e4",
+   "name": "Insidious Will",
+   "case": "set.KLD.insidious-will-sorcery",
+   "task": "B745",
+   "kit": "B22",
+   "catalog_hash": "be95854ef2193b4299fb8dfc63501ad976a8988eb8a9cff0f15d1f314ec116fe",
+   "boundary": "both",
+   "rule": "707.10",
+   "note": "Mode 3 must copy the sorcery and allow a new target; instead resolution stops with engine fault invalid_resolution_effect.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect",
+   "check_sha": "23a5aa39b86c616c",
+   "mtg_sha": "afda11db23fb4244",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/changing-the-target-of-a-spell-stops",
+   "kind": "engine",
+   "card": "f9701c1f-66c7-4ac7-8106-074d6f557ad6",
+   "name": "Quicksilver Dragon",
+   "case": "set.ONS.quicksilver-dragon",
+   "task": "B786",
+   "kit": "B22",
+   "catalog_hash": "57da4e3b917421c35769f70d151402ecbf3152bbbe0826c3e49d8954bee05cdd",
+   "boundary": "both",
+   "rule": "115.7a",
+   "note": "The ability resolves and its controller chooses another creature for the Shock that targets only the Dragon; the Shock then hits that creature. The engine stops with engine fault program_evaluation when the ability resolves (both boundaries). With a Shock on another creature (false condition, case -elsewhere) the ability resolves.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "17784f7ec9bd3b16",
+   "mtg_sha": "980acaf1992688cf",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.KLD.insidious-will-retarget",
+  "mtg": "compliance = 5;\nid = \"set.KLD.insidious-will-retarget\";\ncase = \"Insidious Will gives a Shock of the opponent a new target chosen by its caster\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:KLD\", \"Insidious Will\"];\ncovers = [\"115.7d\", \"700.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 2, colorless: 2 };\n  mana B = { red: 1 };\n  card oracle \"8088d110-2314-45c3-b6ee-3f55d1f388e4\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"32c10a3e-85b0-49af-9b23-81d0b7e407df\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = B; zone = hand; }\n}\n\nactions {\n  A pass priority;\n  B cast $shock targeting $mine hold;\n  B pass priority;\n  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$shock]; };\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = $theirs;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$theirs.zone = B.graveyard;\n$mine.zone = battlefield;\n$mine.damage = 0;\n$shock.zone = B.graveyard;\n$card.zone = A.graveyard;\n"
+ }
+}

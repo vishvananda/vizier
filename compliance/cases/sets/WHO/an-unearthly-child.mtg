@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WHO.an-unearthly-child";
+case = "Each chapter reveals until a Doctor card, a doctor's companion or a Vehicle, takes it and puts the rest on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "An Unearthly Child"];
+covers = ["714.2b", "701.20a", "702.124a", "401.4"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9527d2dc-d2e2-4259-aefe-2342ea07bc63" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9527d2dc-d2e2-4259-aefe-2342ea07bc63" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "9527d2dc-d2e2-4259-aefe-2342ea07bc63" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $below; card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $r3; card oracle "93637599-d9b4-4f7e-a5c0-5a92656e941e" as $yaz; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $r2; card oracle "c51da69b-7fd7-43a3-be29-c44fc0c36130" as $healer; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $r1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $a choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

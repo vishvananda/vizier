@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TLE.solid-ground";
+case = "Solid Ground earthbends a Forest with one extra counter, and adds no counter to a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Solid Ground"];
+covers = ["701.66a", "614.1a", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = {};
+  card oracle "8609ed1a-f202-483e-9299-408ef6e84ad6" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { tapped = true; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dd6d15c0-c294-42c9-a6cf-57b0b5d40823" as $drone { counters = {"+1/+1": 3}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $forest;
+  A pass priority; B pass priority;
+  A activate $drone ability printed 2 targeting $theirs;
+  A activate $drone ability printed 2 targeting $mine;
+}

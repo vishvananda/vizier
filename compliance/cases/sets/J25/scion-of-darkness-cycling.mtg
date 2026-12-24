@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.scion-of-darkness-cycling";
+case = "Scion of Darkness is cycled from the hand for three to draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Scion of Darkness"];
+covers = ["702.29a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "bd940cab-d23a-44bf-ab96-8aa1dcd3f0ff" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

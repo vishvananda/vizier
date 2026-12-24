@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.JOU.ajani-mentor-of-heroes-life";
+case = "The last ability gains one hundred life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Ajani, Mentor of Heroes"];
+covers = ["119.3", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a612bd38-069f-4bdc-9aa6-c172435e3841" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

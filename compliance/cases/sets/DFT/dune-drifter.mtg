@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DFT.dune-drifter";
+case = "Dune Drifter with X one returns an artifact card, a second one with X two returns a creature card, which crews it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Dune Drifter"];
+covers = ["107.3m", "603.6a", "115.1", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, black: 2, colorless: 3};
+  mana B = {};
+  card oracle "b32649cb-bf5c-45fa-86f0-8bf4e8555f06" as $card { owner = A; zone = hand; }
+  card oracle "b32649cb-bf5c-45fa-86f0-8bf4e8555f06" as $card2 { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $art { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 1; };
+  A choose for $card choice 0 = $art;
+  A pass priority; B pass priority;
+  A cast $card2 choosing { variable x = 2; };
+  A choose for $card2 choice 0 = $bear;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2 choosing { sacrifice = $bear; };
+}

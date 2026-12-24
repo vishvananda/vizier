@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WWK.agadeem-occultist";
+case = "With two Allies of its controller Agadeem Occultist takes a card of mana value two and not one of mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Agadeem Occultist"];
+covers = ["602.2b", "608.2c", "202.3", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9c462cd8-36f9-4e39-adf3-310ad4d76051" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9c462cd8-36f9-4e39-adf3-310ad4d76051" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "841b1010-a7d3-415e-b76d-7b50fea909cb" as $big { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $big;
+  A activate $second ability printed 1 targeting $small;
+}

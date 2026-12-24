@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TMC.high-score";
+case = "A counter on the controller's creature becomes two, the opponent's does not, and a tie for the greatest power draws one card at the controller's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "High Score"];
+covers = ["614.1a", "513.1", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+    mana A = { colorless: 3 };
+  mana B = { colorless: 3 };
+  card oracle "d81fc181-ecb0-43a5-88e8-c61aca3428d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $otter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $theirotter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "092f2c34-1f75-4998-b219-2cf1ca73656d" as $ranger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A activate $otter ability printed 1 hold;
+  A pass priority;
+  B activate $theirotter ability printed 1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

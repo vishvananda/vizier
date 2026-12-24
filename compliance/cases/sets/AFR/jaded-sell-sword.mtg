@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.jaded-sell-sword";
+case = "Cast with Treasure mana, Jaded Sell-Sword attacks at once and kills its blocker with first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Jaded Sell-Sword"];
+covers = ["603.4", "702.10b", "702.7b", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "f666a990-bd9c-4160-9770-4758fd40ca92" as $card { owner = A; zone = hand; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mimic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mimic ability printed 1 producing red;
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$giant -> $card];
+}

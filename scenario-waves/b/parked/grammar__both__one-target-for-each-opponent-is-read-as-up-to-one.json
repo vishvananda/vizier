@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
+   "kind": "grammar",
+   "card": "8bb51dd2-cc62-48ea-ae8e-52351073a8c9",
+   "name": "Blatant Thievery",
+   "case": "set.C15.blatant-thievery-none",
+   "task": "B753",
+   "kit": "B22",
+   "catalog_hash": "93755725acf9d75558ad03d631d1e1bfb4e7a451f56a28b091e30f5ff09d1cf4",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "For each opponent the spell requires one target permanent of that player (not up to one). B controls a Forest, so a cast without a target must be refused; the engine accepts it. The AST has count UpTo CountPlayers.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "622dc93c74ecb67c",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.C15.blatant-thievery-none",
+  "mtg": "compliance = 5;\nid = \"set.C15.blatant-thievery-none\";\ncase = \"A target permanent is required while the opponent controls one\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:C15\", \"Blatant Thievery\"];\ncovers = [\"601.2c\", \"115.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 3, colorless: 4 };\n  mana B = {};\n  card oracle \"8bb51dd2-cc62-48ea-ae8e-52351073a8c9\" as $card { owner = A; zone = hand;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n}\n\nactions {\n  A cast $card choosing { target_group 1 = []; };\n}\n",
+  "check": "illegal;\n"
+ }
+}

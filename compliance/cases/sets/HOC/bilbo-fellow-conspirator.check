@@ -1,0 +1,10 @@
+legal;
+$ham.zone = battlefield;
+$keeper.zone = battlefield;
+battlefield.objects = [$card, $ham, $keeper, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.subtypes = ["Food"];
+$created_token_2.subtypes = ["Treasure"];
+$created_token_3.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+stack.objects = [];

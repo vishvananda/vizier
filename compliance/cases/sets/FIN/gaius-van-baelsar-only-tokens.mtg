@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIN.gaius-van-baelsar-only-tokens";
+case = "In the second mode a player who has only tokens sacrifices nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Gaius van Baelsar"];
+covers = ["701.21a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3, black: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "86d2a45a-e452-4241-8ab4-28a2bb808ffa" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $ra { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $rb { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $ra;
+  A pass priority;
+  B cast $rb;
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bears;
+}

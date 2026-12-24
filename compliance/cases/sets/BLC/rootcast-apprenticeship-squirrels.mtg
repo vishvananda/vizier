@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BLC.rootcast-apprenticeship-squirrels";
+case = "The third mode chosen three times gives the targeted player three 1/1 green Squirrels";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Rootcast Apprenticeship"];
+covers = ["700.2d", "111.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ffe13100-99dd-41e3-82ba-eaead6fd0113" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3, mode 3, mode 3]; target_group 1 = [B]; target_group 2 = [B]; target_group 3 = [B]; };
+}

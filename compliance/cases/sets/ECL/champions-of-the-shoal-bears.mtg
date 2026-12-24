@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.champions-of-the-shoal-bears";
+case = "A creature card that is no Merfolk cannot pay the behold cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Champions of the Shoal"];
+covers = ["601.2b", "601.2h", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "fc76ec95-f001-44df-89b2-b0f1b10c8e11" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card hold choosing { sacrifice = $x; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BRO.gixian-puppeteer-dies";
+case = "When the Puppeteer dies a creature card with mana value 3 returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Gixian Puppeteer"];
+covers = ["603.6c", "603.10a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "9d6a9a37-a245-4503-baeb-9488553798ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $three { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = $three;
+  A pass priority; B pass priority;
+}

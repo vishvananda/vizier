@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.MIC.curse-of-clinging-webs";
+case = "A nontoken creature of the enchanted player is exiled for a Spider with reach, and other deaths do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Curse of Clinging Webs"];
+covers = ["603.6c", "603.10a", "111.2", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2, red: 3 };
+  mana B = { green: 1 };
+  card oracle "d063f1d4-eb6b-40fa-97b7-f15ea53397fb" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $prey { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $bird { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf2; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af1; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $s1 targeting $prey;
+  A cast $s2 targeting $mine;
+  A pass priority;
+  B cast $sprout;
+  A cast $tremor;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$bird] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $bird];
+}

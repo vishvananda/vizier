@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.J25.gornog-the-red-reaper";
+case = "Gornog attacks with haste, makes a Coward, pumps only its controller's attacking Warriors by the two opposing Cowards and triggers for no other attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Gornog, the Red Reaper"];
+covers = ["702.10b", "508.1a", "603.2c", "613.4c", "509.1b", "205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "adfd6c2d-a7f8-4f5c-bc31-d65c8150ed49" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3cd13364-3ee8-4a00-986a-489b0ccf90c7" as $ah { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $anc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3cd13364-3ee8-4a00-986a-489b0ccf90c7" as $hulk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $bw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $piker, $bear] at B hold;
+  A choose for $card choice 0 = $anc;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$anc -> $bear];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$bw] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$ah] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RIX.bishop-of-binding-leaves";
+case = "The exiled creature returns when the Bishop leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Bishop of Binding"];
+covers = ["603.6a", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "c2dd6c78-e482-4a3c-ad9c-7dd71b3e34d2" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $giant;
+  A pass priority; B pass priority;
+  A cast $murder targeting $card;
+}

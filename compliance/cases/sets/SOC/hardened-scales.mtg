@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOC.hardened-scales";
+case = "A creature of A gets that many plus one +1/+1 counters, both as it enters and from an ability, and a creature of B does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Hardened Scales"];
+covers = ["614.1a", "614.1c", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = { colorless: 3 };
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d7fcf43a-191f-4f44-aade-0cf89079a0c5" as $worker { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $worker;
+  A activate $mine ability printed 1;
+  A pass priority;
+  B activate $theirs ability printed 1;
+}

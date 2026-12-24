@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KTK.ruthless-ripper";
+case = "Cast face down and turned face up by revealing a black card, Ruthless Ripper makes the chosen player lose two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Ruthless Ripper"];
+covers = ["702.37a", "702.37e", "708.8", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "cfbcd70b-d3a9-47e9-a8b3-b8134d00dff8" as $card { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $blk { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2 choosing { sacrifice = $blk; };
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PLS.thornscape-battlemage-red";
+case = "Kicked only with red, it deals two damage and destroys no artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Thornscape Battlemage"];
+covers = ["702.33c", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8d4d6806-cb01-49e3-91cc-fb0e7f7a8684" as $card { owner = A; zone = hand;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; choice 1 = false; };
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

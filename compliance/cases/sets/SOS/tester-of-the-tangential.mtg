@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOS.tester-of-the-tangential";
+case = "Increment grows the Tester for the first two-mana spell only, and at combat X of one moves the counter to another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Tester of the Tangential"];
+covers = ["603.2", "603.12", "122.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "a30a2b96-4a8c-4d18-b276-5005b8aff7ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $b1;
+  A cast $b2;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment activate $forest; A payment commit;
+  A choose for $card choice 0 = $b1;
+  A pass priority; B pass priority;
+}

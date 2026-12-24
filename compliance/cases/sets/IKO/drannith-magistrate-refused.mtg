@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.IKO.drannith-magistrate-refused";
+case = "After the controller has cast from the graveyard, the opponent cannot do the same";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Drannith Magistrate"];
+covers = ["101.2", "601.3", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "aadd10d0-6dd0-4bdc-8d93-ff08e29a5863" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $mine { owner = A; zone = graveyard; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+    }
+  zone B.library bottom_to_top {
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+    }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+}

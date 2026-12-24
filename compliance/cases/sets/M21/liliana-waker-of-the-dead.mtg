@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M21.liliana-waker-of-the-dead";
+case = "An opponent without a card cannot discard and loses three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Liliana, Waker of the Dead"];
+covers = ["701.9a", "119.3", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e0df8e2a-96d2-4e4d-b065-aa2e162abbfe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $mine;
+}

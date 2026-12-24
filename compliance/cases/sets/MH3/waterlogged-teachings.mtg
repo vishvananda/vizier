@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.waterlogged-teachings";
+case = "One Teachings finds an instant and one a creature with flash, each revealed, taken and followed by a shuffle; a creature without flash and a sorcery stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Waterlogged Teachings // Inundated Archive"];
+covers = ["701.23a", "701.20a", "701.24a", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 6 };
+  mana B = {};
+  
+  card oracle "e6ad1be9-f13d-4590-b3db-e2d0fff46f03" as $card { owner = A; zone = hand; }
+  card oracle "e6ad1be9-f13d-4590-b3db-e2d0fff46f03" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $knight; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorcery; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $shock;
+  A cast $second;
+  A choose for $second choice 0 = $knight;
+}

@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.C17.scalelord-reckoner";
+case = "An opponent spell and an opponent ability that target a Dragon of A each destroy a nonland permanent; other targetings do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Scalelord Reckoner"];
+covers = ["603.2", "701.8a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card oracle "9da65d66-71f0-4e17-a1f9-6da6cd1cfa8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $adragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $bdragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $ashock targeting $adragon;
+  A pass priority;
+  B activate $seal ability printed 1 targeting $bear;
+  A pass priority;
+  B cast $own targeting $bdragon;
+  A pass priority;
+  B cast $bshock targeting $card hold;
+  A choose for $card choice 0 = $t1;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting $adragon hold;
+  A choose for $card choice 0 = $t2;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

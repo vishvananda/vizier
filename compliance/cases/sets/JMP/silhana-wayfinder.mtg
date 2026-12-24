@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JMP.silhana-wayfinder";
+case = "Silhana Wayfinder puts a creature card from the top four on top and the rest below the fifth card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Silhana Wayfinder"];
+covers = ["603.6a", "608.2c", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, blue: 2 };
+  mana B = {};
+  card oracle "dc858fc1-d97a-4cc5-af31-2c33d9639e1b" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $low; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $fifth; card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $d; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $m1;
+  A cast $m2;
+}

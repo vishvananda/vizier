@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH3.kaalia-of-the-vast-third";
+case = "The Angel attacks the same opponent as Kaalia";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Kaalia of the Vast"];
+covers = ["508.4", "508.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = {};
+  mana B = {};
+  card oracle "cb8d80c9-ed58-4f2d-aa8c-c383370c7f1a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "176eeafd-0482-4fa4-9174-10f8b9494d9b" as $big { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card -> C] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $big;
+  C block [];
+}

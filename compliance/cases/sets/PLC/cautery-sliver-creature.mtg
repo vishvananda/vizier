@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PLC.cautery-sliver-creature";
+case = "The prevention ability stops one of the two damage that Shock deals to a Sliver creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Cautery Sliver"];
+covers = ["615.7", "602.2b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 1};
+  mana B = {red: 1};
+  card oracle "93a9423c-2b1b-41ce-80f4-157140c684ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $sliver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54d65915-3833-4e4d-a066-37ae9507846f" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $big hold;
+  B pass priority;
+  A activate $sliver ability printed 2 targeting $big hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

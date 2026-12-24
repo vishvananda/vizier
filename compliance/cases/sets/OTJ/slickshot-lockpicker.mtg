@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.slickshot-lockpicker";
+case = "Slickshot Lockpicker gives an instant in the graveyard flashback for its mana cost, and the card is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Slickshot Lockpicker"];
+covers = ["702.34a", "603.6a", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e6e4ad3c-079d-429b-9f29-b9e42a1a236f" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $shock;
+  A pass priority; B pass priority;
+  A cast $shock targeting $crab;
+}

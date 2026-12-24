@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/only-creatures-tapped-this-way-is-not-checked",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/only-creatures-tapped-this-way-is-not-checked",
+   "kind": "engine",
+   "card": "b592568b-11b0-4081-90a7-30cfb9c1ba80",
+   "name": "Suppression Ray // Orderly Plaza",
+   "case": "set.MH3.suppression-ray-already-tapped",
+   "task": "B744",
+   "kit": "B22",
+   "catalog_hash": "ae05737f753e31ed1d1e3770998e08f843a8daae66360390d4a8c54ea64ee637",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Only creatures that the Ray tapped may be chosen, so naming the creature that was already tapped must be refused. The native boundary accepts it; the player view stops with PlayerView export Graph(IncompleteKnowledge).",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 4; PlayerView export for player 1 at revision 4: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 0, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 0, generation: 2 }), kind: LibrarySelection, minimum: 0, maximum: 1, ordered: false, candidates: [En",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "303291d210bb38c6",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MH3.suppression-ray-already-tapped",
+  "mtg": "compliance = 5;\nid = \"set.MH3.suppression-ray-already-tapped\";\ncase = \"A creature that was tapped before the Ray resolved cannot get a stun counter\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MH3\", \"Suppression Ray // Orderly Plaza\"];\ncovers = [\"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 2, colorless: 3 };\n  mana B = {};\n  player A { counters = {\"energy\": 3}; }\n  card oracle \"b592568b-11b0-4081-90a7-30cfb9c1ba80\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $was { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n}\n\nactions {\n  A cast $card targeting B;\n  A choose for $card choice 0 = 2;\n  A choose for $card choice 0 = [$was];\n}\n",
+  "check": "illegal;\n"
+ }
+}

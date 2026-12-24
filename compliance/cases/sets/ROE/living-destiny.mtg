@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ROE.living-destiny";
+case = "Living Destiny reveals a creature card of mana value six, which stays in hand, and its caster gains six life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Living Destiny"];
+covers = ["601.2b", "601.2h", "701.20a", "119.3", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ba7be3e9-d240-4fed-943d-a405409b13b5" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $wurm; };
+}

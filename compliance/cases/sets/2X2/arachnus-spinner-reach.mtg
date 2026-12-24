@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.arachnus-spinner-reach";
+case = "Arachnus Spinner with reach blocks a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Arachnus Spinner"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8fea91ee-5849-4c46-8198-fd383d9a55e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$d] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $d];
+}

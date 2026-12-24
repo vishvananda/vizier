@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ECC.cavalier-of-thorns";
+case = "Cavalier of Thorns puts one of five revealed cards, a land, onto the battlefield, and its death puts another card on top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Cavalier of Thorns"];
+covers = ["603.6a", "701.20a", "603.6c", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, black: 2, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "96b909ab-55f1-4cde-a675-2504de3da772" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $seven; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $six; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $l2;
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = $old;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $mists;
+}

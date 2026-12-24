@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.diluvian-primordial-two";
+case = "Two cards of one opponent cannot both be targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Diluvian Primordial"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "f21ce158-2925-4658-ab7b-b73718d31965" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = graveyard; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $s2 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$s1, $s2];
+}

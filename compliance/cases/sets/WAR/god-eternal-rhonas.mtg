@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WAR.god-eternal-rhonas";
+case = "God-Eternal Rhonas doubles the power of the other creature of A, which gets vigilance, and nothing else is doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "God-Eternal Rhonas"];
+covers = ["603.6a", "701.10b", "702.20b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "fc4f2cdb-966c-4576-8b37-b3d138f5710e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$mine] at B;
+}

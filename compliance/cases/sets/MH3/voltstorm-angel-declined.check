@@ -1,0 +1,9 @@
+legal;
+A.counter["energy"] = 2;
+$card.tapped = true;
+$mine.power = 2;
+A.life = 20;
+B.life = 16;
+turn.active_player = B;
+turn.phase = postcombat_main;
+$top.zone = B.hand;

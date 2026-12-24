@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMC.high-score-smaller";
+case = "When only the opponent controls the creature with the greatest power, no card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "High Score"];
+covers = ["614.1a", "513.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+    mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "d81fc181-ecb0-43a5-88e8-c61aca3428d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $otter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $gigas { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A activate $otter ability printed 1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

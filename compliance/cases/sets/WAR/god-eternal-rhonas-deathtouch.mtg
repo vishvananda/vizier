@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.god-eternal-rhonas-deathtouch";
+case = "Deathtouch kills a creature with toughness seven, and the dead God may stay in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "God-Eternal Rhonas"];
+covers = ["702.2b", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fc4f2cdb-966c-4576-8b37-b3d138f5710e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9330a7b-8a65-4e04-a777-bf6512332850" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$big -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

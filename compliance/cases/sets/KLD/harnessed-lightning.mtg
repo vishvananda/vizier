@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KLD.harnessed-lightning";
+case = "Three energy is gained, 4 of 5 are paid, and the creature takes 4 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Harnessed Lightning"];
+covers = ["107.14", "122.1", "608.2c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d8dd7e7f-0053-44bb-bac0-1a08843d4c49" as $card { owner = A; zone = hand; }
+  player A { counters = {"energy": 2}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A choose for $card choice 0 = 5;
+}

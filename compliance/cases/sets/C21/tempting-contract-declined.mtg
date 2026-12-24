@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.C21.tempting-contract-declined";
+case = "When the opponent declines the Treasure, the controller of Tempting Contract gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Tempting Contract"];
+covers = ["603.2b", "101.4", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cc4f1023-09e4-4f27-8712-be72e9694a80" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $la1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = false;
+}

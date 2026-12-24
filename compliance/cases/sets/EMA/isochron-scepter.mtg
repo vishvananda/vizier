@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EMA.isochron-scepter";
+case = "The Scepter imprints an instant of mana value 2 and casts a free copy of it while the card stays in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Isochron Scepter"];
+covers = ["603.6a", "707.12", "601.2b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "ddd649f4-dbaf-48ec-8ff7-95581257772d" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $raise;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+}

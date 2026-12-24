@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/engine-fault-program_evaluation-when-the-enchanted-creature-of-an-aura-dies",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/engine-fault-program_evaluation-when-the-enchanted-creature-of-an-aura-dies",
+   "kind": "engine",
+   "card": "e5fdd6fd-6492-47ec-8b74-9ff22ff9849a",
+   "name": "Dead Man's Chest",
+   "case": "set.AFC.dead-man-s-chest",
+   "task": "B739",
+   "kit": "B22",
+   "catalog_hash": "94098058cba84af4ab8edf120b9937d1e753bd3dbf9d2556997a31725fee4ef8",
+   "boundary": "both",
+   "rule": "603.6c",
+   "note": "When the enchanted creature dies, the trigger must exile cards equal to its last power from the top of its owner's library and give permission to cast the spells among them. The engine stops with ENGINE FAULT program_evaluation at the death (also with a Shocked Bear and a library of only Forests).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "9222bcf18d355219",
+   "mtg_sha": "045ab113d769ab8f",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.AFC.dead-man-s-chest",
+  "mtg": "compliance = 5;\nid = \"set.AFC.dead-man-s-chest\";\ncase = \"The dead creature's three power exiles three cards of its owner, and its spells can be cast later with black mana\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:AFC\", \"Dead Man's Chest\"];\ncovers = [\"603.6c\", \"603.10a\", \"406.3\", \"609.4b\", \"601.3\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 7 };\n  mana B = {};\n  card oracle \"e5fdd6fd-6492-47ec-8b74-9ff22ff9849a\" as $card { owner = A; zone = hand; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $murder { owner = A; zone = hand; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone B.library bottom_to_top { card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $kept; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $wood; card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $cub; card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $zap; }\n}\n\nactions {\n  A cast $card targeting $giant;\n  A cast $murder targeting $giant;\n  A cast $cub;\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  B pass priority;\n  A cast $zap targeting B;\n}\n",
+  "check": "legal;\n$giant.zone = B.graveyard;\n$card.zone = A.graveyard;\n$cub.zone = battlefield;\n$cub.controller = A;\n$zap.zone = B.graveyard;\n$wood.zone = exile;\n$kept.zone = B.library;\nB.life = 18;\n$swamp.tapped = true;\nturn.active_player = B;\n"
+ }
+}

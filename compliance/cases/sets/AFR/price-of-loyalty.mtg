@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFR.price-of-loyalty";
+case = "Without Treasure mana the stolen creature is untapped, has haste and attacks for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Price of Loyalty"];
+covers = ["613.1b", "702.10b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f25b97f9-8ca2-40f7-9d55-47fa8bb2054e" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mimic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb2; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $la; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $la2; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+}

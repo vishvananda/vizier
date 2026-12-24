@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PIP.rampaging-yao-guai";
+case = "Yao Guai cast with X of 3 enters with three counters and destroys targets of total mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Rampaging Yao Guai"];
+covers = ["601.2b", "614.12", "107.3m", "601.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 3 };
+  mana B = {};
+  card oracle "d37e8f75-c7cb-4270-bb2f-0125e972ed15" as $card { owner = A; zone = hand;  }
+  card oracle "a66c35fc-d5db-4cfd-9b85-d70b001d83d3" as $lance { owner = B; controller = B; zone = battlefield;  }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $bone { owner = B; controller = B; zone = battlefield;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield;  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = [$lance, $bone];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = false;
+$one.tapped = true;
+$one.counter["stun"] = 1;
+$two.tapped = true;
+$two.counter["stun"] = 1;
+$mind.tapped = false;
+$mind.counter["stun"] = absent;
+$mine.tapped = false;
+$mine.counter["stun"] = absent;
+stack.objects = [];

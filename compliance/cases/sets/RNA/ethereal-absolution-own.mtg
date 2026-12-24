@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RNA.ethereal-absolution-own";
+case = "A card in the own graveyard is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Ethereal Absolution"];
+covers = ["115.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, black: 1, colorless: 2};
+  mana B = {};
+  card oracle "e6f95e3a-61a6-40a9-8070-ffd2767764ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mydead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $mydead;
+}

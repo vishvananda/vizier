@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.DFT.guidelight-pathmaker";
+case = "Guidelight Pathmaker puts an artifact with mana value two onto the battlefield, a second one puts one with mana value three into the hand, and a third one attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Guidelight Pathmaker"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a", "702.20b", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, blue: 2, colorless: 8};
+  mana B = {};
+  card oracle "f8103865-5086-4f16-a35a-a56acdab1547" as $card { owner = A; zone = hand; }
+  card oracle "f8103865-5086-4f16-a35a-a56acdab1547" as $card2 { owner = A; zone = hand; }
+  card oracle "f8103865-5086-4f16-a35a-a56acdab1547" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "c640654c-487e-4a2c-aced-126ed835b78f" as $small;
+    card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $big;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $small;
+  A cast $card2;
+  A choose for $card2 choice 0 = true;
+  A choose for $card2 choice 0 = $big;
+  A activate $old ability printed 3 choosing { sacrifice = $bear; };
+  A attack [$old] at B;
+}

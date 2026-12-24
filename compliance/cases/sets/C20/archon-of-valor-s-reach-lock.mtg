@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C20.archon-of-valor-s-reach-lock";
+case = "With instant chosen the player cannot cast an instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Archon of Valor's Reach"];
+covers = ["601.3", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = { green: 1 }; mana A = { green: 1, white: 1, colorless: 4 };
+  card oracle "baff00b8-b109-4e31-942b-38aeb1e45ab2" as $card { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "instant";
+  A pass priority;
+  B cast $growth targeting $card;
+}

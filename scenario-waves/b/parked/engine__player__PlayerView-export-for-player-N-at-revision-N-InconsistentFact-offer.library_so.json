@@ -1,0 +1,28 @@
+{
+ "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-InconsistentFact-offer.library_so",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-InconsistentFact-offer.library_so",
+   "kind": "engine",
+   "card": "e4d9c9c9-90e4-4397-9a88-9457fc6854fa",
+   "name": "Lantern of Insight",
+   "case": "set.5DN.lantern-of-insight",
+   "task": "B736",
+   "kit": "B22",
+   "catalog_hash": "9a9d74aeab7095489bf5d4c8cfb897393ae1672ffcaeea3fbd2ecb0df5a832e4",
+   "boundary": "player",
+   "rule": "401.5",
+   "note": "Playing with top cards revealed is legal and the ability shuffles B's library. Native passes, but the player view faults at revision 0 with InconsistentFact offer.library_source while Lantern of Insight is on the battlefield.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 0: InconsistentFact(\"offer.library_source\"); native stage: None; context: None",
+   "check_sha": "66e61570fcd4db95",
+   "mtg_sha": "d1d3a614cc5dc0af",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.5DN.lantern-of-insight",
+  "mtg": "compliance = 5;\nid = \"set.5DN.lantern-of-insight\";\ncase = \"Lantern of Insight taps and is sacrificed to shuffle the library of the target player only\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:5DN\", \"Lantern of Insight\"];\ncovers = [\"602.2b\", \"701.24a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"e4d9c9c9-90e4-4397-9a88-9457fc6854fa\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $a1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; }\n  zone B.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $b1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2; }\n}\n\nactions {\n  A activate $card ability printed 2 targeting B;\n}\n",
+  "check": "legal;\n$card.zone = A.graveyard;\nB.library.identity_epoch = 1;\nA.library.identity_epoch = 0;\n$b1.zone = B.library;\n$b2.zone = B.library;\nstack.objects = [];\n"
+ }
+}

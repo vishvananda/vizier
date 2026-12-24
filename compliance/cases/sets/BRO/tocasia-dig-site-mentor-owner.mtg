@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BRO.tocasia-dig-site-mentor-owner";
+case = "A creature of the player who controls Tocasia has the surveil ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Tocasia, Dig Site Mentor"];
+covers = ["602.5", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e790f7e6-45f5-45df-b8e5-bcbda4f69f8a" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+}
+
+actions {
+  A pass priority;
+  B activate $theirs ability printed 1;
+  B choose for $theirs choice 0 = $top;
+}

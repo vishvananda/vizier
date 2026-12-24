@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOC.bilbo-fellow-conspirator";
+case = "A Food token comes with a Treasure token, and a Treasure token alone gets nothing more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Bilbo, Fellow Conspirator"];
+covers = ["614.1a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d273f87d-1271-49d2-a628-2d1bd888f56c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00b50215-e832-417f-9c80-2bc3050b6ebb" as $ham { owner = A; zone = hand; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $keeper { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ham;
+  A cast $keeper;
+}

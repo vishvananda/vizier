@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JUD.death-wish";
+case = "The first Death Wish is declined and the second brings a Hill Giant from outside the game; each halves the life rounded up and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Death Wish"];
+covers = ["608.2c", "119.3", "107.1a", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 2 };
+  mana B = {};
+  player A { life = 15; outside_game = [oracle "342199e0-15b6-4824-83da-25caef2592b3"]; }
+  card oracle "ff0ca1a4-da67-407c-a5c0-998a35eb7d8d" as $card { owner = A; zone = hand; }
+  card oracle "ff0ca1a4-da67-407c-a5c0-998a35eb7d8d" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = component "Hill Giant";
+}

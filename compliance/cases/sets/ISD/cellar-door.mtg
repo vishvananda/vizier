@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ISD.cellar-door";
+case = "One Cellar Door bins a creature card from the bottom and makes a Zombie, the other bins a land and makes nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Cellar Door"];
+covers = ["602.2b", "608.2c", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "a2f79037-86c0-430c-ba91-62ac807a44ce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a2f79037-86c0-430c-ba91-62ac807a44ce" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbot; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $abot; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atop; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A activate $second ability printed 1 targeting A;
+}

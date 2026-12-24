@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ELD.lochmere-serpent-flash";
+case = "Lochmere Serpent is cast on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Lochmere Serpent"];
+covers = ["702.8a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "99422efb-3b44-4025-ad1b-388fc48a669a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+}

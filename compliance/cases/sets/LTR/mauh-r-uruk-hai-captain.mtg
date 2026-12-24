@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LTR.mauh-r-uruk-hai-captain";
+case = "An Army, a Goblin and an Orc of the controller get one counter more; another creature and a Goblin of the opponent do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Mauhúr, Uruk-hai Captain"];
+covers = ["614.1a", "701.47a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9966cac0-331f-4627-be5a-5060a6ac5a32" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $gob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "36652a44-f5bd-4bc0-abfd-fa3688853dfd" as $orc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $bgob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $t3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $t4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f54573d1-9950-46c3-b8f1-cd6f081d62ad" as $adv { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $t1 ability printed 1 targeting $gob;
+  A activate $t2 ability printed 1 targeting $orc;
+  A activate $t3 ability printed 1 targeting $mine;
+  A activate $t4 ability printed 1 targeting $bgob;
+  A cast $adv;
+}

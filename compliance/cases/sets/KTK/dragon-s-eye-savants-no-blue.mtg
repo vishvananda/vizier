@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KTK.dragon-s-eye-savants-no-blue";
+case = "Dragon's Eye Savants cannot be turned face up with only a green card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Dragon's Eye Savants"];
+covers = ["702.37e", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "ca588f4e-4d2f-4aae-84de-be9862e13f1c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $show { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1 choosing { sacrifice = $show; };
+}

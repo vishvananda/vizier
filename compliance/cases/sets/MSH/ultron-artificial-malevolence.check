@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$inn.zone = battlefield;
+$sword.card_types = ["Artifact"];
+$created_token_1.name = "Short Sword";
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Equipment", "Robot", "Villain"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+battlefield.objects = [$card, $inn, $sword, $created_token_1];
+stack.objects = [];

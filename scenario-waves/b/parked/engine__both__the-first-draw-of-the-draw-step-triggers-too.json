@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/the-first-draw-of-the-draw-step-triggers-too",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/the-first-draw-of-the-draw-step-triggers-too",
+   "kind": "engine",
+   "card": "8687948c-456b-495b-9b31-f818c65624b6",
+   "name": "Xyris, the Writhing Storm",
+   "case": "set.DMC.xyris-the-writhing-storm-drawstep",
+   "task": "B784",
+   "kit": "B22",
+   "catalog_hash": "ac67e76110a6231c9fe27716b8c2a8e2d2e2db6df183950706b775072deb1e25",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "The text excepts the first card an opponent draws in each of their draw steps. In the draw step of B, after B draws only the turn card, a triggered ability is on the stack, so Xyris would make a Snake.",
+   "observed": "native: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); \nplayer-view: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); ",
+   "check_sha": "c7acc9e0c50aaf51",
+   "mtg_sha": "f1085ee1b5c07095",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-first-draw-of-the-draw-step-triggers-too",
+   "kind": "engine",
+   "card": "ea5103f5-27e0-4eb1-902c-7f34652d6bf3",
+   "name": "Orcish Bowmasters",
+   "case": "set.LTR.orcish-bowmasters-first-draw",
+   "task": "B782",
+   "kit": "B22",
+   "catalog_hash": "776fe8dc9cf5ee44f30b3fc4d9610e6f8ecd97ae868b3e4dfc14901c0fd81d1c",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "Engine fault: the opponent's first draw in their own draw step must not trigger Bowmasters, but the pass that enters the draw step opens a target question for the trigger (committed command opened targets with no following choice action), so the script cannot express the absence.",
+   "observed": "native: expected legal; adapter returned category 2; committed command opened targets with no following choice action\nplayer-view: expected legal; adapter returned category 2; committed command opened targets with no following choice action",
+   "check_sha": "1ad97a77bd48a8d6",
+   "mtg_sha": "b42cc58e353cd066",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DMC.xyris-the-writhing-storm-drawstep",
+  "mtg": "compliance = 5;\nid = \"set.DMC.xyris-the-writhing-storm-drawstep\";\ncase = \"The draw of the draw step of the opponent makes no Snake, and a draw of the controller makes none\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DMC\", \"Xyris, the Writhing Storm\"];\ncovers = [\"603.2\", \"504.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"8687948c-456b-495b-9b31-f818c65624b6\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"c81ca8ff-92f3-481e-82f7-0673b6c74ea0\" as $bm { owner = B; zone = hand; }\n  card oracle \"c81ca8ff-92f3-481e-82f7-0673b6c74ea0\" as $am { owner = A; zone = hand; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $ia { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b3; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1; }\n}\n\nactions {\n  A cast $am;\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  B pass priority; A pass priority;\n}\n",
+  "check": "legal;\nturn.active_player = B;\n$b1.zone = B.hand;\n$a1.zone = A.hand;\n$created_token_1.zone = absent;\nstack.objects = [];\n"
+ }
+}

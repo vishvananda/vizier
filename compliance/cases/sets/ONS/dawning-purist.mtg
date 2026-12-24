@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ONS.dawning-purist";
+case = "Dawning Purist is cast face down and turned face up, and another one destroys an enchantment of the damaged player after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Dawning Purist"];
+covers = ["510.1b", "603.2", "701.8a", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "9e55cde0-16e6-4d32-8a37-1ef3dc812971" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e55cde0-16e6-4d32-8a37-1ef3dc812971" as $hidden { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $hidden ability printed 2;
+  A activate $hidden ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

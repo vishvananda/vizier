@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECL.champion-of-the-path";
+case = "Champion of the Path exiles an Elemental card, deals the entering Elemental's power to the opponent but nothing for itself or a Bears, and returns the card when bounced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Champion of the Path"];
+covers = ["601.2b", "603.6a", "119.3", "607.2a", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 3, colorless: 7 };
+  mana B = { blue: 1 };
+  card oracle "b326ccd5-8ad2-441c-9d73-82ee6390dd36" as $card { owner = A; zone = hand;  }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand;  }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $moss { owner = A; zone = hand;  }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $air; };
+  A cast $bears;
+  A cast $moss;
+  A pass priority;
+  B cast $un targeting $card;
+}

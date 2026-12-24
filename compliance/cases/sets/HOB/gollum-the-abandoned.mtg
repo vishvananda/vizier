@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.HOB.gollum-the-abandoned";
+case = "Gollum exiles a card of the opponent, drains only the opponent for two, and returns from the graveyard for an artifact or a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Gollum the Abandoned"];
+covers = ["603.6a", "119.3", "602.2b", "113.6m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "8d88facd-cf7e-498e-ab6b-6bd021316162" as $card { owner = A; zone = hand; }
+  card oracle "8d88facd-cf7e-498e-ab6b-6bd021316162" as $g1 { owner = A; zone = graveyard; }
+  card oracle "8d88facd-cf7e-498e-ab6b-6bd021316162" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $dead { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  A activate $g1 ability printed 3 choosing { sacrifice = $bauble; };
+  A activate $g2 ability printed 3 choosing { sacrifice = $bear; };
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.BLB.valley-questcaller";
+case = "Each Bird, Mouse, Rabbit and Bat entering under its controller scries one and gets plus one, while a Bear and the opposing Bird do neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Valley Questcaller"];
+covers = ["603.2", "701.22a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "81c509b2-3164-47e9-94b3-bdba0487d2f1" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; zone = hand; }
+  card oracle "523d075d-b577-4f24-8c14-9a76761a2eaf" as $mouse { owner = A; zone = hand; }
+  card oracle "33fcb05b-246d-4b82-8b0f-44d5f891b612" as $rabbit { owner = A; zone = hand; }
+  card oracle "552dcf9f-ff4a-4057-a93e-62f5527050c9" as $bat { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $foe { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c5; }
+}
+
+actions {
+  A cast $hawk;
+  A choose for $card choice 0 = $c5;
+  A cast $mouse choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = $c4;
+  A cast $rabbit;
+  A choose for $card choice 0 = $c3;
+  A cast $bat;
+  A choose for $card choice 0 = $c2;
+  A cast $bear;
+}

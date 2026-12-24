@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TOR.retraced-image";
+case = "A revealed card with no permanent of its name stays in hand, and one that shares a name with a permanent of the opponent enters the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Retraced Image"];
+covers = ["701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "a97f2f2a-5a8c-4f8a-99d1-83ebc4b0bdba" as $card { owner = A; zone = hand; }
+  card oracle "a97f2f2a-5a8c-4f8a-99d1-83ebc4b0bdba" as $card2 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $no { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $yes { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $no;
+  A cast $card2;
+  A choose for $card2 choice 0 = $yes;
+}

@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$hit.zone = battlefield;
+$hit.controller = A;
+$below.zone = A.hand;
+$deep.zone = A.library;
+$small.zone = A.library;
+$big.zone = A.library;
+$ench.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

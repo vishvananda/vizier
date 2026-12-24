@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.spiritcall-enthusiast";
+case = "Two tokens entering prepare the Enthusiast, and its Scrollboost gives two creatures plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Spiritcall Enthusiast // Scrollboost"];
+covers = ["603.2c", "601.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 4 };
+  mana B = {};
+  card oracle "c77ddcac-ce54-4348-bde2-5d9caf3d5b04" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A cast $raise;
+  A cast prepared $card choosing { target_group 1 = [$card, $crab]; };
+}

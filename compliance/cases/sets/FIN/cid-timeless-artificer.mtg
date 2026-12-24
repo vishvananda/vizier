@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FIN.cid-timeless-artificer";
+case = "Cid pumps artifact creatures and Heroes of A by Artificers of A, and a cycled Cid in the graveyard adds one and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Cid, Timeless Artificer"];
+covers = ["613.4c", "702.29a", "604.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1 };
+  mana B = {};
+  card oracle "87050537-99c9-4993-a770-4329b2e749e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87050537-99c9-4993-a770-4329b2e749e4" as $cyc { owner = A; zone = hand; }
+  card oracle "09373283-a5c1-4d8e-ad25-19cd55b1e869" as $met { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30929713-47dc-40f0-883c-4bd41aa399d5" as $dead1 { owner = A; zone = graveyard; }
+  card oracle "99204279-2a50-4dd6-84ec-f84ba31554cf" as $dead2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead3 { owner = A; zone = graveyard; }
+  card oracle "09373283-a5c1-4d8e-ad25-19cd55b1e869" as $bmet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30929713-47dc-40f0-883c-4bd41aa399d5" as $bdead { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A activate $cyc ability printed 3;
+}

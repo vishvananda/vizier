@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.waterlogged-teachings-tapped";
+case = "The Archive enters the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Waterlogged Teachings // Inundated Archive"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  
+  card oracle "e6ad1be9-f13d-4590-b3db-e2d0fff46f03" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+}

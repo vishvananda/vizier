@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PIP.agility-bobblehead-single-partner";
+case = "With one Bobblehead one target is allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Agility Bobblehead"];
+covers = ["601.2c", "107.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "83a3897c-c245-4fad-b253-3f8bbe6445fb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd0e22d1-4789-406d-9293-3ade30365b32" as $s { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09aeea91-b1dc-443f-a509-4758f052c0a7" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$x]; };
+}

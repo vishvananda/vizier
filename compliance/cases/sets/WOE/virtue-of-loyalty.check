@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+B.life = 18;
+$bear.counter["+1/+1"] = 1;
+$bear.tapped = false;
+$bear.power = 3;
+$created_token_1.counter["+1/+1"] = 1;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Knight"];
+$foe.counter["+1/+1"] = absent;
+$foe.tapped = true;
+$land.tapped = true;
+A.mana[0].amount = absent;
+turn.step = end;
+stack.objects = [];

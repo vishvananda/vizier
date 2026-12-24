@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.disruptor-flute-locked";
+case = "The non-mana ability of the named Strip Mine cannot be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Disruptor Flute"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $strip { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6c46906-1339-4440-8cd0-2bb9890d4975" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = "Strip Mine";
+  B activate $strip ability printed 2 targeting $mountain;
+}

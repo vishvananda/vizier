@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.LTC.in-the-darkness-bind-them";
+case = "Chapters one to three each create a menace Wraith, chapter four takes the tapped creature of the opponent untapped and with haste, and every chapter tempts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "In the Darkness Bind Them"];
+covers = ["714.2b", "714.3c", "111.4", "702.10b", "701.54a"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c8689a83-cefa-4ef3-8ec1-58b4c64e332b" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c8689a83-cefa-4ef3-8ec1-58b4c64e332b" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "c8689a83-cefa-4ef3-8ec1-58b4c64e332b" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "c8689a83-cefa-4ef3-8ec1-58b4c64e332b" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 3}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $a choice 0 = ordered [1, 2, 3, 4];
+  A choose for $d choice 0 = [$theirs];
+  A pass priority; B pass priority;
+  A choose for $d choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A choose for $c choice 0 = $bearer;
+  A pass priority; B pass priority;
+  A choose for $b choice 0 = $bearer;
+  A pass priority; B pass priority;
+  A choose for $a choice 0 = $bearer;
+  A attack [$theirs] at B;
+}

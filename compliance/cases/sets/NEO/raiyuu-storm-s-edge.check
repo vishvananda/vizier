@@ -1,0 +1,9 @@
+legal;
+$card.tapped = false;
+$card.damage = 0;
+$card.zone = battlefield;
+$g.zone = B.graveyard;
+B.life = 17;
+$o.zone = battlefield;
+turn.phase = postcombat_main;
+stack.objects = [];

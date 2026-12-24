@@ -1,0 +1,10 @@
+legal;
+$mem.zone = A.graveyard;
+$bear.zone = battlefield;
+$card.zone = battlefield;
+$shock.zone = A.library;
+$land.zone = A.library;
+$below.zone = A.hand;
+A.library.identity_epoch = 1;
+turn.active_player = A;
+stack.objects = [];

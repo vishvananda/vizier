@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-search-that-may-be-declined-is-not-asked",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-search-that-may-be-declined-is-not-asked",
+   "kind": "engine",
+   "card": "865e569b-6999-4a03-ad02-4bfd595d5820",
+   "name": "Iname as One",
+   "case": "set.SOK.iname-as-one-no-search",
+   "task": "B782",
+   "kit": "B22",
+   "catalog_hash": "8603c61827135eed91ece1394c4fb408ff23d9adda377469e5a7a94cdb1aca15",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "Iname's enters search is optional (you may search): declining must search and shuffle nothing. The engine asks directly for the object list, the empty list still shuffles (identity_epoch 1, expected 0), true/false are refused and cancel decision is 'object-group choice is mandatory'.",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=0); observed TypedValue(kind='integer', value=1); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=0); observed TypedValue(kind='integer', value=1); ",
+   "check_sha": "a1ded64b15f2bfdb",
+   "mtg_sha": "5319042939719453",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.SOK.iname-as-one-no-search",
+  "mtg": "compliance = 5;\nid = \"set.SOK.iname-as-one-no-search\";\ncase = \"The controller may decline the search, and then the library is not shuffled\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SOK\", \"Iname as One\"];\ncovers = [\"603.5\", \"608.2d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, green: 2, colorless: 8 };\n  mana B = {};\n  card oracle \"865e569b-6999-4a03-ad02-4bfd595d5820\" as $card { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73\" as $fetch; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $x; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = [];\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$fetch.zone = A.library;\nA.library.identity_epoch = 0;\nstack.objects = [];\n"
+ }
+}

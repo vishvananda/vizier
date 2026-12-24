@@ -1,0 +1,28 @@
+{
+ "key": "engine/player/PlayerView-autotap-has-no-payment-nodes-N,-candidates-N,-truncated-true",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-autotap-has-no-payment-nodes-N,-candidates-N,-truncated-true",
+   "kind": "engine",
+   "card": "fe83087d-c6c1-40be-9295-baaa1c6b2db1",
+   "name": "Mondrak, Glory Dominus",
+   "case": "set.ONE.mondrak-glory-dominus-life",
+   "task": "B736",
+   "kit": "B22",
+   "catalog_hash": "8696b0de276e2734b6e4dd8dbdab5896b5b526efeb01614e01e353ad55de68fe",
+   "boundary": "player",
+   "rule": "107.4f",
+   "note": "Each {W/P} can be paid with 2 life. With one colorless mana and no white source A pays {1} and 4 life (A.life 16). Native does this, but the player view says autotap has no payment.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap has no payment: nodes=1, candidates=0, truncated=true",
+   "check_sha": "cad62f40a8e29b19",
+   "mtg_sha": "cdbdb61b6d3f2741",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ONE.mondrak-glory-dominus-life",
+  "mtg": "compliance = 5;\nid = \"set.ONE.mondrak-glory-dominus-life\";\ncase = \"Both white Phyrexian symbols can be paid with two life each\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ONE\", \"Mondrak, Glory Dominus\"];\ncovers = [\"107.4f\", \"602.2b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 1 };\n  mana B = {};\n  card oracle \"fe83087d-c6c1-40be-9295-baaa1c6b2db1\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24\" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 2 choosing { sacrifice = $bear; sacrifice = $bauble; };\n}\n",
+  "check": "legal;\n$card.counter[\"indestructible\"] = 1;\n$bear.zone = A.graveyard;\n$bauble.zone = A.graveyard;\nA.life = 16;\nstack.objects = [];\n"
+ }
+}

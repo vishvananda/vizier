@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONS.erratic-explosion";
+case = "Two lands and a card of mana value 4 are revealed, a player takes 4 damage, and the revealed cards go to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Erratic Explosion"];
+covers = ["115.4", "701.20a", "608.2c", "202.3", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8e560a3a-c81b-43b3-b622-5c66ef655647" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $under; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $found; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = ordered [$second, $found, $top];
+}

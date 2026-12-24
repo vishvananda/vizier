@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.raffine-s-guidance";
+case = "Cast from the graveyard for two and a white, the Aura gives the creature plus one plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Raffine's Guidance"];
+covers = ["601.3", "118.9", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ad3bf726-e0c2-4038-a66e-9a9dff439563" as $card { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $crab;
+}

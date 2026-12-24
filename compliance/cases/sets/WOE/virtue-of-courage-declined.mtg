@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.virtue-of-courage-declined";
+case = "The player of Virtue of Courage may decline to exile cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Virtue of Courage // Embereth Blaze"];
+covers = ["608.2c", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "af6438b9-3fde-45c9-af69-dff686c1e0de" as $card { owner = A; zone = hand; }
+  card oracle "af6438b9-3fde-45c9-af69-dff686c1e0de" as $virtue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $c2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A choose for $virtue choice 0 = false;
+}

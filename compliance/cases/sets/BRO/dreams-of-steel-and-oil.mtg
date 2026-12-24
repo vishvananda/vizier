@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BRO.dreams-of-steel-and-oil";
+case = "Two copies exile an artifact from hand with a creature from graveyard, then a creature from hand with an artifact from graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Dreams of Steel and Oil"];
+covers = ["701.20a", "701.13a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "8c308ebf-df5e-4f47-9b97-5c31944fe91c" as $first { owner = A; zone = hand; }
+  card oracle "8c308ebf-df5e-4f47-9b97-5c31944fe91c" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h_art { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h_bear { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h_shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g_bear { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $g_art { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g_shock { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $first targeting B;
+  A choose for $first choice 0 = $h_art;
+  A choose for $first choice 0 = $g_bear;
+  A cast $second targeting B;
+  A choose for $second choice 0 = $h_bear;
+  A choose for $second choice 0 = $g_art;
+}

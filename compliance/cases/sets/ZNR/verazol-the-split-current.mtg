@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ZNR.verazol-the-split-current";
+case = "Verazol gets one counter per mana spent, removes two to copy a kicked creature spell, ignores an unkicked spell and may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Verazol, the Split Current"];
+covers = ["614.1c", "603.2", "707.10", "707.10f", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, black: 4, colorless: 6 };
+  mana B = {};
+  card oracle "d85e5398-fa97-4bcd-8b93-008f3f435e22" as $card { owner = A; zone = hand;  }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $q1 { owner = A; zone = hand;  }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $q2 { owner = A; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; };
+  A cast $q1 choosing { choice 0 = 1; };
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $mem;
+  A cast $q2 choosing { choice 0 = 1; };
+  A cancel decision;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,11 @@
+legal;
+$t.power = 4;
+$t.toughness = 4;
+$card.power = 1;
+$card.tapped = true;
+$c1.zone = A.hand;
+$c2.zone = A.hand;
+$kept.zone = A.hand;
+$off.zone = A.hand;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLB.maskwood-nexus-spell";
+case = "A creature spell that you cast is a Demon spell too, so Herald of Slaanesh makes it cheaper";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Maskwood Nexus"];
+covers = ["205.3m", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1};
+  mana B = {};
+  card oracle "9b2cdbed-c733-409b-b0e4-2c8960c25111" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ea912e4f-c734-4c7b-9e80-8961ca57cdd3" as $herald { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

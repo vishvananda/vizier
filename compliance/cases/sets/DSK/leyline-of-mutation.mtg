@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DSK.leyline-of-mutation";
+case = "Thopter Assembly is cast for one mana of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Leyline of Mutation"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "caab67eb-65e7-4755-b116-6977e97f0844" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "007c110d-4364-41e5-a8bc-6ac05ecbbd00" as $big { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $big choosing { mode_group 1 = [mode 701600]; };
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMT.north-wind-avatar";
+case = "A cast Avatar fetches a card from outside the game, and an Avatar returned from the graveyard does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "North Wind Avatar"];
+covers = ["603.4", "603.6a", "400.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, black: 1, colorless: 5 };
+  mana B = {};
+  player A { outside_game = [oracle "6ad8011d-3471-4369-9d68-b264cc027487", oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27"]; }
+  card oracle "b408c345-b308-4920-8494-4f204d856aa3" as $card { owner = A; zone = hand; }
+  card oracle "b408c345-b308-4920-8494-4f204d856aa3" as $dead { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = component "Sol Ring";
+  A cast $zombify targeting $dead;
+}

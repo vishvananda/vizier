@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.PIP.caesar-legion-s-emperor-damage";
+case = "With Bears attacking, Caesar's damage counts the four creature tokens of its controller and not those of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Caesar, Legion's Emperor"];
+covers = ["603.12", "700.2", "120.3a", "508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "8e62d05a-6efd-4764-bca8-97895e0cb613" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $ra { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $rb { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2;
+  }
+}
+
+actions {
+  A cast $ra;
+  A pass priority;
+  B cast $rb;
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $mem;
+  A choose for $card choice 0 = [1, 3];
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

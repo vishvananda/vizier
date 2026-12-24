@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AFR.orcus-prince-of-undeath-within";
+case = "Orcus with X 3 may return Bears and Goblin with total mana value 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Orcus, Prince of Undeath"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5, black: 1, red: 1 };
+  mana B = {};
+  card oracle "9d02b5e1-bd29-45ad-b11d-f2cd21c48979" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears2 { owner = A; zone = graveyard; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$bears, $gob];
+  A pass priority;
+  B pass priority;
+}

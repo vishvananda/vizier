@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THB.callaphe-beloved-of-the-sea-own";
+case = "A spell of its controller costs no more, a spell of an opponent costs one more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Callaphe, Beloved of the Sea"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1};
+  mana B = {red: 1, colorless: 1};
+  card oracle "faf081dc-1fb2-47ac-a9c7-8001b4904120" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $grow { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $grow targeting $mine;
+  A pass priority; B cast $s1 targeting $mine;
+}

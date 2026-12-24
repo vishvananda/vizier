@@ -1,0 +1,54 @@
+compliance = 5;
+id = "set.AFR.orcus-prince-of-undeath-return";
+case = "Orcus with X 3 returns Bears and Goblin with haste, and later tramples over a flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Orcus, Prince of Undeath"];
+covers = ["601.2c", "702.9b", "702.19b", "702.10b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A]; }
+  mana A = { colorless: 5, black: 1, red: 1 };
+  mana B = {};
+  card oracle "9d02b5e1-bd29-45ad-b11d-f2cd21c48979" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$bears, $gob];
+  A pass priority;
+  B pass priority;
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+  A assign combat_damage from $card = [$sprite: 1, B: 4];
+}

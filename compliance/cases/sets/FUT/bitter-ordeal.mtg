@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FUT.bitter-ordeal";
+case = "After two permanents went to graveyards Bitter Ordeal is copied twice, a copy takes a new target, and each search exiles one card and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Bitter Ordeal"];
+covers = ["702.69a", "707.10c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c02fdb2e-10bb-49fc-bce0-b31b6fad8e38" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $zap { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $fire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b4; }
+}
+
+actions {
+  A cast $zap targeting $victim;
+  A activate $fire ability printed 1 targeting B;
+  A cast $card targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [A];
+  A choose for $card choice 1 = [B];
+  A pass priority; B pass priority;
+  A choose for $created_copy_2 choice 0 = $b1;
+  A pass priority; B pass priority;
+  A choose for $created_copy_1 choice 0 = $a1;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $b2;
+}

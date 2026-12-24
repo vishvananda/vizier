@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-spell-cast-without-mana-is-not-countered",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-spell-cast-without-mana-is-not-countered",
+   "kind": "engine",
+   "card": "d72b57e5-1c6e-4f02-968f-7e2dd24f0d3c",
+   "name": "Boromir, Warden of the Tower",
+   "case": "set.LTR.boromir-warden-of-the-tower-free",
+   "task": "B792",
+   "kit": "B22",
+   "catalog_hash": "52364d4993e36d25ba184e35f023b94694c0cb18d4a21e467491adac2a47284a",
+   "boundary": "both",
+   "rule": "603.4",
+   "note": "Opponent casts Memnite with no mana spent: Boromir's trigger goes on the stack and must counter Memnite (701.6a). It resolves without countering; Memnite does not go to the graveyard.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='free', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='free', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "f1b821aa4746f93c",
+   "mtg_sha": "ac2bb899868c8cd9",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-spell-cast-without-mana-is-not-countered",
+   "kind": "engine",
+   "card": "d72b57e5-1c6e-4f02-968f-7e2dd24f0d3c",
+   "name": "Boromir, Warden of the Tower",
+   "case": "set.LTR.boromir-warden-of-the-tower",
+   "task": "B792",
+   "kit": "B22",
+   "catalog_hash": "52364d4993e36d25ba184e35f023b94694c0cb18d4a21e467491adac2a47284a",
+   "boundary": "both",
+   "rule": "603.4",
+   "note": "Same fault as the -free case: the opponent's Memnite must be countered and is not.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='free', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='free', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "796db0d5f5ebb868",
+   "mtg_sha": "b1e8c60a954b3d65",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.LTR.boromir-warden-of-the-tower-free",
+  "mtg": "compliance = 5;\nid = \"set.LTR.boromir-warden-of-the-tower-free\";\ncase = \"Boromir counters an opponent's spell for which no mana was spent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:LTR\", \"Boromir, Warden of the Tower\"];\ncovers = [\"603.4\", \"701.6a\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"d72b57e5-1c6e-4f02-968f-7e2dd24f0d3c\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $free { owner = B; zone = hand; }\n}\n\nactions {\n  B cast $free;\n}\n",
+  "check": "legal;\n$free.zone = B.graveyard;\nstack.objects = [];\n"
+ }
+}

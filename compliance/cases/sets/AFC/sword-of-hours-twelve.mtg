@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFC.sword-of-hours-twelve";
+case = "A roll of twelve doubles the counters although the damage is thirteen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Sword of Hours"];
+seed = 176;
+covers = ["603.2", "706.2", "701.10e", "702.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  card oracle "abaddcce-9039-4b4e-baf8-fdab304b5c52" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  counters = {"+1/+1": 10};}
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B;
+}

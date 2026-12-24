@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.domri-anarch-of-bolas-fight";
+case = "The second loyalty ability makes the own creature and the other creature fight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Domri, Anarch of Bolas"];
+covers = ["701.14a", "606.4", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "afc2269c-d3b5-487d-9445-800c7a8e526b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "4bbc5df9-60d7-46c1-8856-91c9c74abf18" as $octopus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { target_group 1 = [$octopus]; target_group 2 = [$giant]; };
+}

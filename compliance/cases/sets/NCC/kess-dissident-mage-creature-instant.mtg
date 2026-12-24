@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NCC.kess-dissident-mage-creature-instant";
+case = "The instant beside the creature card can be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Kess, Dissident Mage"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "f5092c14-eec4-472c-999c-ba96c36b2fbb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $gm { owner = A; zone = A.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $g1 targeting B;
+}

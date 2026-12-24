@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.40K.acolyte-hybrid";
+case = "Two Acolyte Hybrids attack, one destroys an artifact whose controller draws one card and the other one fails on an indestructible artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Acolyte Hybrid"];
+covers = ["603.2", "701.8a", "702.12b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "998daf11-c0ed-4801-b013-d8b3136f16d1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "998daf11-c0ed-4801-b013-d8b3136f16d1" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $orni;
+  A choose for $second choice 0 = $myr;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

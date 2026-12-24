@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECC.cavalier-of-thorns-reach";
+case = "Cavalier of Thorns blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Cavalier of Thorns"];
+covers = ["702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "96b909ab-55f1-4cde-a675-2504de3da772" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$t] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $t];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.boseiju-who-endures-legendary-land";
+case = "A legendary land gives no discount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Boseiju, Who Endures"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "bf1341dd-41a3-49f6-87ec-63170dde4324" as $c1 { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bf1341dd-41a3-49f6-87ec-63170dde4324" as $land { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $c1 ability printed 2 targeting $art;
+}

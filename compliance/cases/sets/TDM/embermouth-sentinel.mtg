@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDM.embermouth-sentinel";
+case = "Without a Dragon of its controller the basic land card goes on top of the library and is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Embermouth Sentinel"];
+covers = ["603.6a", "701.23a", "701.24a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $found; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $filler; }
+  card oracle "b5208c2c-b839-42f6-8717-ee4bbaf1385b" as $card { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $their_dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $found;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

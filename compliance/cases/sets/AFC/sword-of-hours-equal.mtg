@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFC.sword-of-hours-equal";
+case = "A roll equal to the damage is not greater, so the counter is not doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Sword of Hours"];
+seed = 244;
+covers = ["706.2", "701.10e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  card oracle "abaddcce-9039-4b4e-baf8-fdab304b5c52" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;}
+}
+
+actions {
+  A activate $card ability printed 3 targeting $orn;
+  A attack [$orn] at B;
+}

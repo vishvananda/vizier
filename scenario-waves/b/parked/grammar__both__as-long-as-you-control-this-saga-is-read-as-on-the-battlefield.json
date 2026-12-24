@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/as-long-as-you-control-this-saga-is-read-as-on-the-battlefield",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/as-long-as-you-control-this-saga-is-read-as-on-the-battlefield",
+   "kind": "grammar",
+   "card": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8",
+   "name": "Welcome to . . . // Jurassic Park",
+   "case": "set.REX.welcome-to-taken",
+   "task": "B787",
+   "kit": "B22",
+   "catalog_hash": "2d589ed15548c01304010bbab7cc6631fda2fc0e24a2b59888b1c09f597bbf1f",
+   "boundary": "both",
+   "rule": "611.2b",
+   "note": "Chapter I lasts for as long as its controller controls this Saga (611.2b). The AST gives the duration WhileOnBattlefield of the Saga, so when B gains control of the Saga with Giant's Grasp the artifact stays a 0/4 Wall creature; it must be a plain artifact again. The other cases of the card pass.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_CARD_TYPES: 'CHARACTERISTICS_FACT_KIND_CARD_TYPES'>, subject='theirs', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Artifact'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Artifact'), TypedValue(kind='string', value='Creature')), False)); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_CARD_TYPES: 'CHARACTERISTICS_FACT_KIND_CARD_TYPES'>, subject='theirs', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Artifact'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Artifact'), TypedValue(kind='string', value='Creature')), False)); ",
+   "check_sha": "b5a534f1f3e81b67",
+   "mtg_sha": "c235f02e5a443881",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.REX.welcome-to-taken",
+  "mtg": "compliance = 5;\nid = \"set.REX.welcome-to-taken\";\ncase = \"The artifact is no creature any more when its controller takes the Saga\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:REX\", \"Welcome to . . . // Jurassic Park\"];\ncovers = [\"611.2b\", \"714.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"a4b37d16-95b3-4143-a0b2-ad9f2aba91f8\" as $card { owner = A; zone = hand; }\n  card oracle \"1573f7f9-672c-421a-b1ac-3d0d8aea59ca\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"1573f7f9-672c-421a-b1ac-3d0d8aea59ca\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"bca3f496-ce2a-4715-ae47-5641c33d629e\" as $grasp { owner = B; zone = hand; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = [$theirs];\n  A pass priority; B pass priority;\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  B pass priority; A pass priority;\n  B pass priority; A pass priority;\n  B cast $grasp targeting $giant;\n  B choose for $grasp choice 0 = $card;\n  B pass priority; A pass priority;\n}\n",
+  "check": "legal;\n$card.controller = B;\n$card.zone = battlefield;\n$theirs.card_types = [\"Artifact\"];\nstack.objects = [];\n"
+ }
+}

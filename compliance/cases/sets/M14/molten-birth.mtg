@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M14.molten-birth";
+case = "A won coin flip returns Molten Birth to its owner hand after two Elemental tokens are made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 3;
+tags = ["set:M14", "Molten Birth"];
+covers = ["111.4", "705.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "aeaae9cc-f30f-4d7e-86f3-3132ef47e987" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

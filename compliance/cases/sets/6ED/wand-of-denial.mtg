@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.6ED.wand-of-denial";
+case = "Wand of Denial bins a nonland card for two life, keeps one when the life is not paid and asks nothing for a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Wand of Denial"];
+covers = ["602.2b", "608.2c", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9d32da71-60e5-4eb3-97ca-ae76e2f5df57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d32da71-60e5-4eb3-97ca-ae76e2f5df57" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d32da71-60e5-4eb3-97ca-ae76e2f5df57" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b1; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A choose for $card choice 0 = true;
+  A activate $second ability printed 1 targeting B;
+  A choose for $second choice 0 = false;
+  A activate $third ability printed 1 targeting A;
+}

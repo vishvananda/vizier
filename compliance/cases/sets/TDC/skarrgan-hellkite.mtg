@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDC.skarrgan-hellkite";
+case = "Riot gives a +1/+1 counter, and the ability divides 2 damage between a player and a creature or puts 2 on one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Skarrgan Hellkite"];
+covers = ["702.136a", "602.2b", "601.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, colorless: 9 };
+  mana B = {};
+  card oracle "bfbe28a2-b656-4575-8b7e-9dbc22f8d4bc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $sp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tr { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A activate $card ability printed 3 choosing { target_group 1 = [B, $b1]; divisions 1 = [1, 1]; };
+  A activate $card ability printed 3 choosing { target_group 1 = [$sp]; divisions 1 = [2]; };
+  A cast $tr;
+}

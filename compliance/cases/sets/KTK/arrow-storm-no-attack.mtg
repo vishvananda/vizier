@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KTK.arrow-storm-no-attack";
+case = "Without an attack of its caster this turn Arrow Storm deals 4 damage and 3 of it can be prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Arrow Storm"];
+covers = ["207.2c", "615.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { white: 1 };
+  card oracle "a0ce2f5a-9c0b-4801-9105-72f84d8a4a1f" as $card { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B hold;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.UDS.jasmine-seer-right-color";
+case = "Cards of the right color can be revealed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Jasmine Seer"];
+covers = ["608.2d", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d934a7f0-eb46-4a2c-b0fd-e3071e23da4a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $c1 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $c2 { owner = A; zone = hand; }
+  card oracle "3773001a-8868-49ec-a406-298cf72359c2" as $kept { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $off { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = [$c1, $c2];
+}

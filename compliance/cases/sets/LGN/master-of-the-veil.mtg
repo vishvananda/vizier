@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LGN.master-of-the-veil";
+case = "Master of the Veil is turned face up and turns a creature with a morph ability face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Master of the Veil"];
+covers = ["702.37e", "603.2", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "ee9104d5-3583-4549-8dd0-5b69274f4b4f" as $card { owner = A; zone = hand; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

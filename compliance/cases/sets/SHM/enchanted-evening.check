@@ -1,0 +1,9 @@
+legal;
+$land.card_types = ["Enchantment", "Land"];
+$ring.card_types = ["Enchantment", "Artifact"];
+$theirs.card_types = ["Enchantment", "Creature"];
+$theirland.card_types = ["Enchantment", "Land"];
+$held.card_types = ["Creature"];
+$held.zone = A.hand;
+$land.zone = battlefield;
+A.life = 20;

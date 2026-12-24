@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.HOB.elven-passage";
+case = "The first Elven Passage beholds an Elf on the battlefield and untaps its land and the second declines so its land stays tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Elven Passage"];
+covers = ["602.2b", "119.4", "701.23a", "701.24a", "701.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "97a2cd39-6b54-496b-b3ac-dab9dfed7edc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "97a2cd39-6b54-496b-b3ac-dab9dfed7edc" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $b1;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $elf;
+  A activate $second ability printed 1;
+  A choose for $second choice 0 = $b2;
+  A choose for $second choice 0 = false;
+}

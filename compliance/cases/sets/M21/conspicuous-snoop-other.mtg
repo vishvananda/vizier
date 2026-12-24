@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M21.conspicuous-snoop-other";
+case = "With a card on top that is no Goblin Snoop does not have its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Conspicuous Snoop"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "f5d1bd3c-0e65-4999-a810-881b2389b40e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $top; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting B;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.starfield-of-nyx-four";
+case = "With four enchantments of its controller and more of the opponent nothing becomes a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Starfield of Nyx"];
+covers = ["603.2b", "604.2"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+    mana A = {};
+  mana B = {};
+  card oracle "922d603e-6623-4455-b91f-fad76f94045a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $expl { owner = A; zone = graveyard; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $theirseal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $expl;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

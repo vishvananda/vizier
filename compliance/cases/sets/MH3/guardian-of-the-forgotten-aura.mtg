@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.guardian-of-the-forgotten-aura";
+case = "A creature with an Aura of its controller is modified";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Guardian of the Forgotten"];
+covers = ["700.9", "603.10a", "701.40a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, white: 1 };
+  mana B = {};
+  card oracle "89b88a6c-92be-43eb-9de4-f79cc75c6d90" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $aura targeting $mod;
+  A cast $k targeting $mod;
+  A pass priority;
+  B pass priority;
+}

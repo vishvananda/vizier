@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCC.altar-of-the-wretched-token";
+case = "A token cannot be the sacrificed creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Altar of the Wretched // Wretched Bonemass"];
+covers = ["701.21a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 3 };
+  mana B = {};
+  
+  card oracle "c551f007-9740-4a2a-8ef5-7be1a7afe14b" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A cast $raise;
+  A cast $card;
+}

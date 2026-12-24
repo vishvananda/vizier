@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.UNF.attempted-murder";
+case = "Three dice with two even results and one odd result give four -1/-1 counters and one flying Storm Crow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Attempted Murder"];
+seed = 11;
+covers = ["107.3a", "706.2", "122.1a", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "89e90361-822f-42b6-9ed9-d94e6d24fb95" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$crab]; };
+  A cast $tremor;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.return-the-past-own-turn";
+case = "A casts the Shock from the graveyard in the own turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Return the Past"];
+covers = ["702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "be2b3954-e4d7-438c-a549-252bd7f4a9bd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $shock targeting B;
+}

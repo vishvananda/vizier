@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKM.behind-the-mask";
+case = "Behind the Mask gives a noncreature artifact base 4/3, and with collected evidence gives a creature base 1/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Behind the Mask"];
+covers = ["701.59a", "205.1b", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "85ac3efc-5e19-4661-b52f-116f57e39581" as $card { owner = A; zone = hand; }
+  card oracle "85ac3efc-5e19-4661-b52f-116f57e39581" as $plain { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $ang { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $plain choosing { variable x = 0; target_group 1 = [$art]; };
+  A cast $card choosing { variable x = 1; exile = $g1; exile = $g2; target_group 1 = [$ang]; };
+}

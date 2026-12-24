@@ -1,0 +1,12 @@
+legal;
+A.cards_drawn = 1;
+B.cards_drawn = 1;
+$a2.zone = A.hand;
+$b2.zone = B.hand;
+$a1.zone = A.library;
+$b1.zone = B.library;
+B.life = 17;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.zone = absent;
+stack.objects = [];

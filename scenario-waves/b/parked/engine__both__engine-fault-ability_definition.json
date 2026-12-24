@@ -1,0 +1,79 @@
+{
+ "key": "engine/both/engine-fault-ability_definition",
+ "cards": 3,
+ "rows": [
+  {
+   "key": "engine/both/engine-fault-ability_definition",
+   "kind": "engine",
+   "card": "b8b51a29-a2be-4b97-a73c-ea512d3d5622",
+   "name": "Norin the Wary",
+   "case": "set.TSP.norin-the-wary",
+   "task": "B764",
+   "kit": "B22",
+   "catalog_hash": "12d7f91159476eaf579d01723c1e3dfa69acf1146464e5715b73d43b1e37c6b1",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "Casting a spell must trigger Norin, exile it and return it at the next end step. Instead any spell cast while Norin is on the battlefield (by either player) stops with engine fault ability_definition. The attack half works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; engine fault: ability_definition",
+   "check_sha": "e146a3ca36b56429",
+   "mtg_sha": "6c081f9b62f17aeb",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-ability_definition",
+   "kind": "engine",
+   "card": "b8b51a29-a2be-4b97-a73c-ea512d3d5622",
+   "name": "Norin the Wary",
+   "case": "set.TSP.norin-the-wary-before",
+   "task": "B764",
+   "kit": "B22",
+   "catalog_hash": "12d7f91159476eaf579d01723c1e3dfa69acf1146464e5715b73d43b1e37c6b1",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "Same fault: a spell cast with Norin on the battlefield must trigger and exile it; the engine stops with engine fault ability_definition.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; engine fault: ability_definition",
+   "check_sha": "3cbf53b5b501ebfd",
+   "mtg_sha": "c5adbe3b7d60f8c5",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-ability_definition",
+   "kind": "engine",
+   "card": "a35e1882-b878-49cf-a06c-be12a06d4977",
+   "name": "Arrogant Bloodlord",
+   "case": "set.ROE.arrogant-bloodlord-blocks",
+   "task": "B768",
+   "kit": "B22",
+   "catalog_hash": "598899230e1cd28bed7518f733dde062723662840592df6aef9940aacb9d3a83",
+   "boundary": "both",
+   "rule": "509.3a",
+   "note": "When the Bloodlord blocks a 1/1, its ability must trigger and destroy it at end of combat. The engine stops at the block with 'engine fault: ability_definition' on both boundaries (the same block of a 2/2 runs, and the becomes-blocked half passes).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; engine fault: ability_definition",
+   "check_sha": "14a5d31f525f2b1e",
+   "mtg_sha": "e03cd985adc3a1a5",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-ability_definition",
+   "kind": "engine",
+   "card": "fd666669-ad23-4e41-b78c-1cd7b82eb8b4",
+   "name": "Felothar, Dawn of the Abzan",
+   "case": "set.TDM.felothar-dawn-of-the-abzan-attack",
+   "task": "B781",
+   "kit": "B22",
+   "catalog_hash": "0344b4e464897a6eb0f77737ab005f79c4832876a7bb480f1f856f31cdf28c99",
+   "boundary": "both",
+   "rule": "603.12",
+   "note": "Felothar attacks, A sacrifices a nonland permanent, and the reflexive trigger must put a +1/+1 counter on each creature of A. The engine faults (ability_definition) at the sacrifice choice. The same sacrifice after the enters trigger works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 7: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 4, generation: 1 }), ObjectGroupChoice { source: None, kind: SacrificePermanents, minimum: 1, maximum: 1, ordered: false, candidates: [EntityId { slot: 0, generation: 1 },",
+   "check_sha": "23c8f430a390f03d",
+   "mtg_sha": "b6a7c882c2272a8f",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TSP.norin-the-wary",
+  "mtg": "compliance = 5;\nid = \"set.TSP.norin-the-wary\";\ncase = \"A spell of the opponent exiles Norin, which returns under its owner's control at the next end step\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TSP\", \"Norin the Wary\"];\ncovers = [\"603.2\", \"603.7a\", \"110.2a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"b8b51a29-a2be-4b97-a73c-ea512d3d5622\" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = B; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1; }\n}\n\nactions {\n  A pass priority;\n  B cast $shock targeting A;\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\nA.life = 18;\n$card.zone = battlefield;\n$card.controller = B;\n$shock.zone = B.graveyard;\nstack.objects = [];\n"
+ }
+}

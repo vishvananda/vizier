@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECL.sygg-wanderwine-wisdom";
+case = "The entering Sygg gives the Bear a draw trigger for combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Sygg, Wanderwine Wisdom // Sygg, Wanderbrine Shield"];
+covers = ["603.6a", "613.1f", "510.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9cc91ac5-6f2b-4fc0-b810-cdc92eebe6de" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $pw { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A attack [$bear -> B] at B;
+}

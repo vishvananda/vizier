@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.STX.silverquill-silencer";
+case = "An opponent casting a spell with the chosen name loses three life and the controller draws one card, not for another name and not for the controller's spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Silverquill Silencer"];
+covers = ["614.12", "603.2", "119.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+    mana A = { white: 1, black: 1, red: 1 };
+  mana B = { red: 2 };
+  card oracle "df9ab83c-850a-4be7-89cd-5122353081f6" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Shock";
+  A pass priority;
+  B cast $theirs targeting A;
+  A pass priority;
+  B cast $other targeting A;
+  A cast $mine targeting B;
+}

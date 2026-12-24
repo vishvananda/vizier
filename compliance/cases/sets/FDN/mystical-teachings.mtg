@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FDN.mystical-teachings";
+case = "Mystical Teachings fetches a creature with flash, then is cast again with flashback for an instant and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Mystical Teachings"];
+covers = ["702.34a", "701.23a", "701.24a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 8 };
+  mana B = {};
+  card oracle "81d72511-88b4-45ec-a5a9-e722caf55577" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $sorcery;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $viper;
+  A cast $card;
+  A choose for $card choice 0 = $shock;
+}

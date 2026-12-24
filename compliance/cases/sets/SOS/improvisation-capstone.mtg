@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.SOS.improvisation-capstone";
+case = "Cards are exiled until their total mana value is four or greater, two of them are cast free, and the paradigm copy does it again in the next precombat main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Improvisation Capstone"];
+covers = ["608.2c", "702.192a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "fd4f0315-567a-4cc5-bc7e-88a9d2cee910" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x2; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $left; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shk; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear1;
+  A choose for $card choice 0 = $shk;
+  A choose for $shk choice 0 = B;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $created_copy_1;
+  A pass priority;
+  B pass priority;
+  A choose for $created_copy_1 choice 0 = $big;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.STX.kianne-dean-of-substance-land";
+case = "Kianne exiles a land from the top and puts it into the hand without a study counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Kianne, Dean of Substance // Imbraham, Dean of Theory"];
+covers = ["602.2b", "608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9eab65ee-e8be-4fa6-9634-fb03582bd745" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

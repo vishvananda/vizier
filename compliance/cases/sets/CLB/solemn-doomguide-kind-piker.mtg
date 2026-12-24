@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.solemn-doomguide-kind-piker";
+case = "A Warrior card in the graveyard has unearth";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Solemn Doomguide"];
+covers = ["613.1f", "702.84a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 2};
+  mana B = {};
+  card oracle "c3e4a6ce-4a36-43a4-8e80-3c16a9101b79" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $first { owner = A; zone = A.graveyard; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $dead { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $first ability printed 1;
+  A activate $dead ability printed 1;
+}

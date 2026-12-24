@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DST.death-mask-duplicant-flying";
+case = "With a flying card imprinted the Duplicant can block a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Death-Mask Duplicant"];
+covers = ["602.2b", "702.9b", "607.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "8bdaa661-861b-4f91-83ea-467e34e11cc3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $stale { owner = A; zone = exile; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $flyer { owner = A; zone = graveyard; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting $flyer;
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A block [$card -> $attacker];
+}

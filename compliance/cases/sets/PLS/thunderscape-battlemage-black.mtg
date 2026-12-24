@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PLS.thunderscape-battlemage-black";
+case = "Kicked only with the black cost, a player discards two cards and the enchantment stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Thunderscape Battlemage"];
+covers = ["702.33c", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9aa66e7d-d5e3-4c48-9c68-b61ff2af0b1a" as $card { owner = A; zone = hand;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; choice 1 = false; };
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = [$h1, $h2];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.kami-of-industry-short";
+case = "The returned artifact is on the battlefield before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Kami of Industry"];
+covers = ["603.6a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b308fa9a-3f69-4e59-9d4b-8007d9a2b1f1" as $card { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three { owner = A; zone = graveyard; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $four { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $three;
+  A pass priority;
+  B pass priority;
+}

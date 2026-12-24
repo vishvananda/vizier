@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AER.siege-modification-artifact";
+case = "Siege Modification cannot enchant an artifact that is no Vehicle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Siege Modification"];
+covers = ["303.4a", "702.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 1};
+  mana B = {};
+  card oracle "ac6cf9a7-732d-4ff0-9e88-aae97a2ff169" as $card { owner = A; zone = hand; }
+  card oracle "b32649cb-bf5c-45fa-86f0-8bf4e8555f06" as $car { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $art;
+}

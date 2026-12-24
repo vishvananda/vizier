@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.contested-game-ball-taken";
+case = "Combat damage gives the tapped Game Ball to the attacking player and untaps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Contested Game Ball"];
+covers = ["603.2", "613.1b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "876c9620-216c-45dd-b8a6-b9e0cba63e3d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A;
+  B pass priority;
+  A pass priority;
+}

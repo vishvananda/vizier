@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C20.odric-lunarch-marshal-skulk";
+case = "Skulk passes to the other creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Odric, Lunarch Marshal"];
+covers = ["702.118b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bad76170-c773-4be5-9457-20dc9f745cb4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6b59ffa2-5c8b-4549-aa09-2f2a5cabc5af" as $gives { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  B block [$foe -> $bear];
+}

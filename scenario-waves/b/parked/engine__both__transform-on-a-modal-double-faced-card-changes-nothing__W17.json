@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
+   "kind": "engine",
+   "card": "aa5b06a4-90c3-45e7-ab83-cb5c96ded21d",
+   "name": "Norman Osborn // Green Goblin",
+   "case": "set.SPM.norman-osborn-transform",
+   "task": "B744",
+   "kit": "B22",
+   "catalog_hash": "65c113cf34044754164aae10032ba3dc889910feee13257e9ca29bfbe30c8e2c",
+   "boundary": "both",
+   "rule": "701.27a",
+   "note": "Norman Osborn is a modal double-faced card with a transform ability (712.3). Paying {1}{U}{B}{R} must turn it to Green Goblin, a 3/3. The ability resolves and nothing changes on both boundaries.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Green Goblin'); observed TypedValue(kind='string', value='Norman Osborn'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=1); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Green Goblin'); observed TypedValue(kind='string', value='Norman Osborn'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=1); ",
+   "check_sha": "06f6519d186bf591",
+   "mtg_sha": "37b797feaae8b01a",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
+   "kind": "engine",
+   "card": "b6c0ee14-2028-4e8b-9acd-ff78821bca9b",
+   "name": "Bruce Banner // The Incredible Hulk",
+   "case": "set.MSH.bruce-banner-transform",
+   "task": "B787",
+   "kit": "B22",
+   "catalog_hash": "29a4212220c68359d2530dc7442c64ef5c61cab88f444421f4b8824e6a64ab66",
+   "boundary": "both",
+   "rule": "712.3",
+   "note": "Bruce Banner's '{2}{R}{R}{G}{G}: Transform' must turn the modal double-faced permanent to The Incredible Hulk (712.3, 701.27a); the cost is paid and nothing happens: it stays Bruce Banner.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='The Incredible Hulk'); observed TypedValue(kind='string', value='Bruce Banner'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=8); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=8); observed TypedValue(kind='integer', value=1); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='The Incredible Hulk'); observed TypedValue(kind='string', value='Bruce Banner'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=8); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=8); observed TypedValue(kind='integer', value=1); ",
+   "check_sha": "9207c1c042aa38d7",
+   "mtg_sha": "81fb4f9793bcafa2",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.SPM.norman-osborn-transform",
+  "mtg": "compliance = 5;\nid = \"set.SPM.norman-osborn-transform\";\ncase = \"Norman Osborn transforms into the Green Goblin\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SPM\", \"Norman Osborn // Green Goblin\"];\ncovers = [\"712.8a\", \"701.27a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, black: 1, red: 1, colorless: 1 };\n  mana B = {};\n  \n  card oracle \"aa5b06a4-90c3-45e7-ab83-cb5c96ded21d\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 3;\n}\n",
+  "check": "legal;\n$card.name = \"Green Goblin\";\n$card.power = 3;\n$card.toughness = 3;\n$card.zone = battlefield;\n"
+ }
+}

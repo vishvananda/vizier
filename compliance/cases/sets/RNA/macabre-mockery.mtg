@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.RNA.macabre-mockery";
+case = "The returned creature attacks for four with haste and is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Macabre Mockery"];
+covers = ["702.10b", "603.7a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d66f7ee7-e9a1-4714-b79c-8c86c6b6d5dc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+  A attack [$theirs] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

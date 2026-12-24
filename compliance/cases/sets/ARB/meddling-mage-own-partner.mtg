@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ARB.meddling-mage-own-partner";
+case = "The controller of the Mage can cast Shock when another card was named";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Meddling Mage"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, blue: 1, red: 1};
+  mana B = {};
+  card oracle "a5d02339-9f6d-486e-87d8-5ec2274cf680" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Scorching Spear";
+  A cast $shock targeting B;
+}

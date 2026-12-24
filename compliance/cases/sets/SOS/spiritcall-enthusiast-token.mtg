@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.spiritcall-enthusiast-token";
+case = "A token that enters prepares the Enthusiast and it boosts itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Spiritcall Enthusiast // Scrollboost"];
+covers = ["603.2", "702.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c77ddcac-ce54-4348-bde2-5d9caf3d5b04" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  A cast prepared $card targeting $card;
+}

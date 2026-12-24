@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.UDS.scent-of-brine";
+case = "Scent of Brine asks one mana per revealed blue card and counters only the unpaid spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Scent of Brine"];
+covers = ["118.12a", "701.20a", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 6 };
+  card oracle "c22b5968-adea-4f74-877d-8ac2ee452769" as $card { owner = A; zone = hand; }
+  card oracle "c22b5968-adea-4f74-877d-8ac2ee452769" as $second { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $twice { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bolt1 targeting A hold;
+  B pass priority;
+  A cast $card targeting $bolt1;
+  A choose for $card choice 0 = [$twice, $drake];
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $bolt2 targeting A hold;
+  B pass priority;
+  A cast $second targeting $bolt2;
+  A choose for $second choice 0 = [$twice, $drake];
+  B payment cancel;
+}

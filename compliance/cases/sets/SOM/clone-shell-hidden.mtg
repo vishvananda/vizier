@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOM.clone-shell-hidden";
+case = "While Clone Shell lives the exiled card stays face down in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Clone Shell"];
+covers = ["406.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  
+  mana B = {};
+  card oracle "94ab7d13-bcd7-419f-9e68-bd8e7ef66d42" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $four; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $three; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $one; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $four;
+  A choose for $card choice 0 = ordered [$one, $two, $three];
+}

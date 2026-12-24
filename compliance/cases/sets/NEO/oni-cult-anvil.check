@@ -1,0 +1,17 @@
+legal;
+$theirs.zone = B.graveyard;
+$bear.zone = A.graveyard;
+$c1.zone = A.graveyard;
+$memnite.zone = A.graveyard;
+$c2.zone = A.graveyard;
+$card.zone = battlefield;
+$card.tapped = true;
+battlefield.objects = [$card, $created_token_1];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Construct"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+B.life = 19;
+A.life = 21;
+stack.objects = [];
