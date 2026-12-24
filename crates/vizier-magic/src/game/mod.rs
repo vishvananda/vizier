@@ -1386,7 +1386,13 @@ impl MagicEngine {
     }
 
     #[doc(hidden)]
-    pub const fn set_execution_mode(&mut self, mode: ExecutionMode) {
+    pub fn set_execution_mode(&mut self, mode: ExecutionMode) {
+        if self.execution_mode == ExecutionMode::Search
+            && mode != ExecutionMode::Search
+            && let Some(in_flight) = &mut self.in_flight
+        {
+            in_flight.materialize_deferred_hashes(&self.state);
+        }
         self.execution_mode = mode;
     }
 

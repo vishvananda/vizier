@@ -84,7 +84,10 @@ impl MagicEngine {
             match_id: self.match_id(),
             revision: self.state.revision,
             state_fence: self.state.canonical_hash(),
-            decision_fence: self.in_flight.as_ref().map(|action| action.resume_hash),
+            decision_fence: self
+                .in_flight
+                .as_ref()
+                .map(super::super::in_flight::InFlightAction::resolved_resume_hash),
             observation: admitted.observation().clone(),
             bindings: exported.bindings,
         })
@@ -142,7 +145,11 @@ impl SimulationRoot {
             || engine.match_id() != self.match_id
             || engine.state.revision != self.revision
             || engine.state.canonical_hash() != self.state_fence
-            || engine.in_flight.as_ref().map(|action| action.resume_hash) != self.decision_fence
+            || engine
+                .in_flight
+                .as_ref()
+                .map(super::super::in_flight::InFlightAction::resolved_resume_hash)
+                != self.decision_fence
             || action.player != self.observation.viewer
             || super::hypothetical::decision_actor(engine) != action.player
         {

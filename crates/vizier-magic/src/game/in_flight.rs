@@ -82,13 +82,15 @@ thread_local! {
     static FENCE_HASHED: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 
-/// Whether a cursor created now records the state hash for its fence. A
-/// search engine checks every fence but the hash, so it records none.
+/// Whether a cursor created or updated now records the state and resume
+/// hashes for its fence. A search engine checks every fence except those
+/// hashes, so it skips computing SHA-256 on every decision and payment step.
 fn fence_hashed() -> bool {
     FENCE_HASHED.with(std::cell::Cell::get)
 }
 
-/// Creates cursors without the state hash while it lives.
+/// Creates and updates cursors without computing state or resume SHA-256
+/// hashes while it lives.
 pub(crate) struct UnhashedFences {
     previous: bool,
 }
@@ -1424,9 +1426,35 @@ impl InFlightAction {
 
     /// Recomputes the resume fence after an intentional edit. Checkpoint tests
     /// use it to reach semantic validation; restore still checks every field.
+    /// Inside an `UnhashedFences` search scope the SHA-256 digest is deferred
+    /// and represented by `Hash256::ZERO` until explicitly requested.
     #[doc(hidden)]
     pub fn refresh_hash(&mut self) {
-        self.resume_hash = self.calculate_hash();
+        self.resume_hash = if fence_hashed() {
+            self.calculate_hash()
+        } else {
+            Hash256::ZERO
+        };
+    }
+
+    /// Returns the canonical resume fence hash, computing it on demand when
+    /// deferred in search mode.
+    #[must_use]
+    pub(crate) fn resolved_resume_hash(&self) -> Hash256 {
+        if self.resume_hash == Hash256::ZERO {
+            self.calculate_hash()
+        } else {
+            self.resume_hash
+        }
+    }
+
+    pub(crate) fn materialize_deferred_hashes(&mut self, state: &MagicState) {
+        if self.base_state_hash == Hash256::ZERO {
+            self.base_state_hash = state.canonical_hash();
+        }
+        if self.resume_hash == Hash256::ZERO {
+            self.resume_hash = self.calculate_hash();
+        }
     }
 
     /// Whether the resume fence covers the cursor as it stands.

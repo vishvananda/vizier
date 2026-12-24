@@ -38,6 +38,8 @@ impl MagicEngine {
         activation: ManaAbilityActivation,
         accepted: Cow<'_, [TriggeredManaSelection]>,
     ) -> Result<(), Refusal> {
+        let _fences = (self.execution_mode == crate::ExecutionMode::Search)
+            .then(super::in_flight::UnhashedFences::enter);
         if !self
             .mana_trigger_elections_valid(activation, &accepted)
             .map_err(Refusal::Faulted)?
@@ -59,6 +61,8 @@ impl MagicEngine {
     /// Adds `part` to the payment in flight, refused when the payment cannot
     /// take it.
     pub(crate) fn stage_payment(&mut self, part: PaymentPart) -> Result<(), Refusal> {
+        let _fences = (self.execution_mode == crate::ExecutionMode::Search)
+            .then(super::in_flight::UnhashedFences::enter);
         if let PaymentPart::SourceWithRewards(activation, accepted) = part {
             return self.stage_payment_source_with_rewards(activation, accepted.into());
         }

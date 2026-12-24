@@ -637,7 +637,7 @@ impl HypotheticalPosition {
         // Suspended command state also affects the legal continuation.
         hash.bool(self.engine.in_flight.is_some());
         if let Some(in_flight) = &self.engine.in_flight {
-            hash.hash(in_flight.resume_hash);
+            hash.hash(in_flight.resolved_resume_hash());
         }
         hash.finish()
     }
@@ -1005,7 +1005,7 @@ impl HypotheticalPosition {
             if engine
                 .in_flight
                 .as_ref()
-                .is_none_or(|cursor| cursor.resume_hash != expected)
+                .is_none_or(|cursor| cursor.resolved_resume_hash() != expected)
             {
                 return Err(SimulationError::InvalidAction);
             }
@@ -1037,8 +1037,10 @@ impl HypotheticalPosition {
                 // Search does not need to retain every ancestor's event journal
                 // or command deduplication map. State/in-flight semantics remain.
                 if semantic_pending.is_some() {
-                    position.semantic_pending =
-                        engine.in_flight.as_ref().map(|cursor| cursor.resume_hash);
+                    position.semantic_pending = engine
+                        .in_flight
+                        .as_ref()
+                        .map(crate::game::in_flight::InFlightAction::resolved_resume_hash);
                 }
                 engine.discard_search_history();
                 let horizon_cost = origin.horizon_cost(&position, &outcome, state_changed);

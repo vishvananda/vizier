@@ -204,7 +204,7 @@ impl ObservedSimulationPosition {
                 .engine
                 .in_flight
                 .as_ref()
-                .map(|cursor| cursor.resume_hash);
+                .map(crate::game::in_flight::InFlightAction::resolved_resume_hash);
         }
         position.planning_certified = true;
         position.profile = self.observation.profile;

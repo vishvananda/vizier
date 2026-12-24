@@ -54,7 +54,7 @@ impl MagicEngine {
                     cursor.meta.command_id,
                     cursor.decision,
                     cursor.decision_revision,
-                    cursor.resume_hash,
+                    cursor.resolved_resume_hash(),
                 )
             }),
             boundary: self.boundary_work.as_ref().map(|work| BoundaryFence {
