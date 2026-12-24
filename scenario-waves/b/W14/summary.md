@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Cards | 696: 669 accepted, 23 parked, 4 open |
-| Cases | 1,593, all pass on both boundaries with the project's runner |
+| Cases | 1,594, all pass on both boundaries with the project's runner |
 | Landing step in check-only mode | 669 cards pass, 0 returned |
 | Reader | 1,588 of 1,600 first answers agree. The 12 differences: seven are the order of library cards, one is the result of a die, one is a matter of the script form (which spells still wait on the stack), three are errors of the reader. No fact contradicts a rule |
 | Audit by the orchestrator | every card of every task read by hand, every card with a changed or removed fact, 40 cards decided by hand |
@@ -31,3 +31,5 @@
 **Checks of the whole wave.** The scans for menace, "one or more", "under its owner's control" and crew leave no required point open. The kit tests pass.
 
 **Time and tokens.** 102 minutes from the first script to the last verdict, with five writers and two readers. About 13.6 million tokens for the agents: 9.2 million for writing and 4.4 million for reading.
+
+**Added later.** 1 case that shows the exiled card face down (406.3): *Connecting the Dots*. A blind reader confirmed it.

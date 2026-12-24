@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Cards | 767: 735 accepted, 30 parked, 2 open |
-| Cases | 2,058, all pass on both boundaries with the project's runner |
+| Cases | 2,061, all pass on both boundaries with the project's runner |
 | Landing step in check-only mode | 735 cards pass, 0 returned |
 | Reader | 2,057 of 2,077 first answers agree. The 20 differences: seven are random results of a seed, nine are matters of the script form (numbers of tokens, split of the mana pool, counter of the library), four are errors of the reader. No fact contradicts a rule; two facts about the counter of the library were taken out, because no rule gives them |
 | Audit by the orchestrator | every card of every task read by hand, every card with a changed or removed fact, 60 cards decided by hand |
@@ -37,3 +37,5 @@
 **Checks of the whole wave.** The scans for menace, "one or more", "in your graveyard" and "if you control" leave no required point open. The kit tests pass.
 
 **Time and tokens.** 110 minutes from the first script to the last verdict, with five writers and one or two readers. About 15.2 million tokens for the agents: 9.6 million for writing and 5.6 million for reading.
+
+**Added later.** 3 cases that show the exiled card face down (406.3): *Gonti, Lord of Luxury*, *Klaw, Master of Sound*, *Bomat Courier*. A blind reader confirmed them.
