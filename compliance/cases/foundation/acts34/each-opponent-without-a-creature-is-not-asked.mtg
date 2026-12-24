@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.acts34.each_opponent_without_a_creature_is_not_asked";
+case = "An opponent with no creature cannot choose to sacrifice one and loses the life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card oracle "3909ff79-2103-407c-a812-a5a5a996fce2" as $fandaniel { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

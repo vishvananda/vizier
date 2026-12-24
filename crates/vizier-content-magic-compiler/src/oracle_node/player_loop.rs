@@ -295,6 +295,14 @@ fn whole_hands(
         );
         return Ok(());
     }
+    shuffle_hands_and_graveyards(scope, set);
+    Ok(())
+}
+
+/// The players shuffle their hand and graveyard into their library. All cards
+/// move as one event, and then each player shuffles in turn order (rule
+/// 101.4).
+pub(super) fn shuffle_hands_and_graveyards(scope: &mut Scope, set: Register) {
     let mode = scope
         .emitter
         .constant(i64::from(HandLibraryTransfer::HandAndGraveyard.tag()));
@@ -320,7 +328,6 @@ fn whole_hands(
         authority: IterationAuthority::FiniteCollection,
         operations,
     });
-    Ok(())
 }
 
 /// Each player of a set discards a whole hand, all cards as one event (rule

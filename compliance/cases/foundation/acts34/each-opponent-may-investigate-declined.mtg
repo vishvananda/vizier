@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.acts34.each_opponent_may_investigate_declined";
+case = "An opponent who does not investigate loses 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["701.16a", "608.2d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1 };
+  player B { life = 20; }
+  card oracle "6cd03270-54cc-43e1-9b86-70c76960c841" as $wernog { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wernog;
+  B choose for $wernog choice 0 = false;
+}

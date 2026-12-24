@@ -14,6 +14,8 @@ mod activation_cost;
 #[cfg(test)]
 mod activation_modifier_tests;
 mod activation_scope;
+#[cfg(test)]
+mod acts34_tests;
 mod aggregate;
 mod alternate_top;
 pub(crate) mod alternative;
