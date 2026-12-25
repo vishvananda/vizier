@@ -11,7 +11,8 @@ pub(super) fn encode(encoder: &mut Encoder, capture: &TriggerCapture) {
         TriggerCapture::ReplicatePayments(ReplicateCost::Energy(count))
         | TriggerCapture::SquadPayments(SquadCost::ExileGraveyard(count)) => encoder.u16(*count),
         TriggerCapture::PriorQualifiedCasts(casts) => encoder.u8(casts.qualifier.tag()),
-        TriggerCapture::TimesKicked
+        TriggerCapture::ReplicatePayments(ReplicateCost::SpellMana)
+        | TriggerCapture::TimesKicked
         | TriggerCapture::ExploitedBySource
         | TriggerCapture::EnlistedCreature
         | TriggerCapture::ActivatedObject
@@ -52,6 +53,9 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerCapture, Artifa
             crate::SquadCost::ExileGraveyard(decoder.u16()?),
         )),
         17 => Ok(crate::TriggerCapture::ConspirePaid),
+        94 => Ok(crate::TriggerCapture::ReplicatePayments(
+            crate::ReplicateCost::SpellMana,
+        )),
         11 => Ok(crate::TriggerCapture::ReplicatePayments(
             crate::ReplicateCost::Mana(crate::CostExprId::from_index(decoder.u32()?)),
         )),

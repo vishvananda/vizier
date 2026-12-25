@@ -34,6 +34,9 @@ impl RulesTextRenderer<'_> {
                 "Replicate—Pay {}.",
                 "{E}".repeat(usize::from(*count))
             ))],
+            crate::ReplicateCost::SpellMana => vec![RulesTextToken::Text(
+                "Replicate. The replicate cost is equal to its mana cost.".to_owned(),
+            )],
         };
         if self.reminder_policy == ReminderPolicy::Standard {
             tokens.push(RulesTextToken::Text(" (When you cast this spell, copy it for each time you paid its replicate cost. You may choose new targets for the copies.)".to_owned()));

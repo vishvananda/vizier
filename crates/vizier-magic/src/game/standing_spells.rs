@@ -10,7 +10,9 @@ use vizier_content_magic::{
     AbilityDefId, FaceDefId, GRANTED_SPELL_LINK_ROLE, ManaSymbol, StaticRestriction,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{CastOrigin, ObjectPredicate, SpellChange, SpellFrequency, StandingSpells};
+use vizier_rules::{
+    CastOrigin, ObjectPredicate, SpellAbility, SpellChange, SpellFrequency, StandingSpells,
+};
 
 use super::cost_spell_filter::AsCast;
 use super::evaluator::PredicateInput;
@@ -166,6 +168,31 @@ pub(super) fn first_this_turn(
         == Some(false)
 }
 
+/// Whether each cast of a spell with this change has the trigger. A
+/// replicate triggers only for the payments that its caster elects, which
+/// `replicate_grant` offers.
+fn triggers_of_the_cast(change: &SpellChange) -> bool {
+    change.grants_trigger() && *change != SpellChange::GrantAbility(SpellAbility::Replicate)
+}
+
+/// The ability of the source which states the rule links the trigger.
+pub(super) fn linked_trigger(
+    query: RulesQuery<'_>,
+    rule: &LiveStaticRestriction,
+) -> Result<AbilityDefId, EngineFault> {
+    let catalog = query.pack.catalog();
+    let source = query
+        .current_characteristics_shared(rule.source)
+        .map_err(|_| EngineFault::Characteristics)?;
+    source
+        .abilities
+        .iter()
+        .filter_map(|ability| catalog.ability(*ability))
+        .find(|ability| ability.programs.continuous.contains(&rule.program))
+        .and_then(|ability| catalog.linked_ability_with_role(ability.id, GRANTED_SPELL_LINK_ROLE))
+        .ok_or(EngineFault::AbilityDefinition)
+}
+
 /// The triggered abilities that the static rules give the spell `object` as
 /// `caster` has cast it, one for each instance that a rule gives (rules
 /// 702.40b and 702.85c). The history holds this cast already. One pass over
@@ -180,7 +207,7 @@ pub(super) fn cast_triggers(
         query,
         &query.live_static_restrictions()?,
         caster,
-        SpellChange::grants_trigger,
+        triggers_of_the_cast,
     );
     // A rule of a resolved effect or of an emblem links no trigger.
     live.retain(|rule| rule.fixed_player.is_none());
@@ -199,28 +226,15 @@ pub(super) fn cast_triggers(
         &std::collections::BTreeMap::new(),
     )
     .ok_or(EngineFault::Characteristics)?;
-    let catalog = query.pack.catalog();
     for rule in &live {
         if !describes(query, rule, caster, Some(object), &spell, Some(object)) {
             continue;
         }
-        // The ability of the source which states the rule links the trigger.
-        let source = query
-            .current_characteristics_shared(rule.source)
-            .map_err(|_| EngineFault::Characteristics)?;
-        let linked = source
-            .abilities
-            .iter()
-            .filter_map(|ability| catalog.ability(*ability))
-            .find(|ability| ability.programs.continuous.contains(&rule.program))
-            .and_then(|ability| {
-                catalog.linked_ability_with_role(ability.id, GRANTED_SPELL_LINK_ROLE)
-            })
-            .ok_or(EngineFault::AbilityDefinition)?;
+        let linked = linked_trigger(query, rule)?;
         let instances = standing(&rule.restriction)
             .into_iter()
             .flat_map(|(_, changes, _, _)| changes)
-            .filter(|change| change.grants_trigger());
+            .filter(|change| triggers_of_the_cast(change));
         granted.extend(instances.map(|_| linked));
     }
     Ok(granted)

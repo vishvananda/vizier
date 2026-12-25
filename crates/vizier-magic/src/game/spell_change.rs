@@ -562,7 +562,8 @@ pub(super) fn cost_change(
             | SpellAbility::Improvise
             | SpellAbility::Delve
             | SpellAbility::Cascade
-            | SpellAbility::Storm => 0,
+            | SpellAbility::Storm
+            | SpellAbility::Replicate => 0,
         },
         SpellChange::CantBeCountered
         | SpellChange::EntersWithCounters { .. }

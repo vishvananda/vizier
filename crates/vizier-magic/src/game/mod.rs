@@ -897,6 +897,7 @@ mod regeneration_prohibition;
 mod regeneration_reflexive;
 #[cfg(test)]
 mod renown_tests;
+mod replicate_grant;
 mod resolution_ante_payment;
 mod resolution_card_payment;
 mod resolution_discard;

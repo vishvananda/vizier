@@ -126,7 +126,8 @@ fn encode_spell_ability<E: From<CodecError>>(
         | SpellAbility::Undaunted
         | SpellAbility::Cascade
         | SpellAbility::Storm
-        | SpellAbility::Delve => {}
+        | SpellAbility::Delve
+        | SpellAbility::Replicate => {}
     }
     Ok(())
 }
@@ -147,6 +148,7 @@ fn decode_spell_ability<E: From<CodecError>>(
         5 => SpellAbility::Cascade,
         6 => SpellAbility::Storm,
         7 => SpellAbility::Delve,
+        8 => SpellAbility::Replicate,
         tag => return Err(unknown::<E>("spell_ability", tag)),
     })
 }

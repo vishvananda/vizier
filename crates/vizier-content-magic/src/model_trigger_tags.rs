@@ -42,6 +42,7 @@ impl TriggerCapture {
             Self::ConspirePaid => 17,
             Self::ReplicatePayments(crate::ReplicateCost::Mana(_)) => 11,
             Self::ReplicatePayments(crate::ReplicateCost::Energy(_)) => 20,
+            Self::ReplicatePayments(crate::ReplicateCost::SpellMana) => 94,
             Self::SourceCastFromHand => 12,
             Self::SquadPayments(crate::SquadCost::Mana(_)) => 14,
             Self::SquadPayments(crate::SquadCost::ExileGraveyard(_)) => 15,

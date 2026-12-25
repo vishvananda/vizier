@@ -14,7 +14,8 @@ pub(super) fn hash(hash: &mut CanonicalHasher, capture: crate::TriggerCapture) {
             hash.u32(u32::from(count));
         }
         TriggerCapture::PriorQualifiedCasts(casts) => hash.u32(u32::from(casts.qualifier.tag())),
-        TriggerCapture::PaidCounterAmount
+        TriggerCapture::ReplicatePayments(ReplicateCost::SpellMana)
+        | TriggerCapture::PaidCounterAmount
         | TriggerCapture::TimesKicked
         | TriggerCapture::ExploitedBySource
         | TriggerCapture::EnlistedCreature

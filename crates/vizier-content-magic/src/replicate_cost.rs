@@ -3,4 +3,6 @@
 pub enum ReplicateCost<M> {
     Mana(M),
     Energy(u16),
+    /// The mana cost of the spell that has the ability.
+    SpellMana,
 }

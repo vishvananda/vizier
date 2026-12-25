@@ -235,6 +235,11 @@ pub(super) fn trigger_sources(
                     .map(|ability| ability.id)
                     .collect(),
             );
+            abilities = super::super::replicate_grant::stack_abilities(
+                query.pack.catalog(),
+                object_state,
+                abilities,
+            );
             // A card keeps the triggers that it perpetually gained, and its
             // spell has them (rule 113.6).
             let catalog = query.pack.catalog();

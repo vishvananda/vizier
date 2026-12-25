@@ -171,7 +171,9 @@ fn capture_cost(value: TriggerCapture, add: &mut impl FnMut(DefinitionRow)) {
     match value {
         TriggerCapture::ReplicatePayments(crate::ReplicateCost::Mana(id))
         | TriggerCapture::SquadPayments(crate::SquadCost::Mana(id)) => add(DefinitionRow::Cost(id)),
-        TriggerCapture::ReplicatePayments(crate::ReplicateCost::Energy(_))
+        TriggerCapture::ReplicatePayments(
+            crate::ReplicateCost::Energy(_) | crate::ReplicateCost::SpellMana,
+        )
         | TriggerCapture::TimesKicked
         | TriggerCapture::ExploitedBySource
         | TriggerCapture::EnlistedCreature

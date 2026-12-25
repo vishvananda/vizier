@@ -82,7 +82,7 @@ pub(super) fn valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) ->
                 }))
             || ((trigger.captures.as_slice() == [crate::TriggerCapture::ConspirePaid]
                 || trigger.captures.as_slice() == [crate::TriggerCapture::PriorSpellsCastThisTurn]
-                || matches!(trigger.captures.as_slice(), [crate::TriggerCapture::ReplicatePayments(cost)] if match cost { crate::ReplicateCost::Mana(id) => catalog.cost(*id).is_some(), crate::ReplicateCost::Energy(count) => *count > 0 }))
+                || matches!(trigger.captures.as_slice(), [crate::TriggerCapture::ReplicatePayments(cost)] if match cost { crate::ReplicateCost::Mana(id) => catalog.cost(*id).is_some(), crate::ReplicateCost::Energy(count) => *count > 0, crate::ReplicateCost::SpellMana => true }))
 
                 && trigger.event == crate::TriggerEventKind::SpellCast
                 && ability.active_zones.zones == [crate::AbilityZone::Stack]

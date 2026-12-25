@@ -127,3 +127,25 @@ fn a_static_rule_changes_the_cost_of_a_keyword_cast() {
         NodeCapability::Engine("no cost change of this keyword action"),
     );
 }
+
+#[test]
+fn a_static_rule_gives_spells_replicate() {
+    lowers(
+        "Creature",
+        "Each Sliver spell you cast has replicate. The replicate cost is equal to its mana cost.",
+    );
+    lowers(
+        "Creature",
+        "Each instant and sorcery spell you cast has replicate. The replicate cost is equal to its \
+         mana cost.",
+    );
+    lowers(
+        "Creature",
+        "Artifact spells you cast have replicate {2}{U}.",
+    );
+    refuses(
+        "Creature",
+        "Instant and sorcery spells you cast have rebound.",
+        NodeCapability::Engine("ability given to spells other than conspire"),
+    );
+}

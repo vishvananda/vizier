@@ -158,6 +158,14 @@ pub(super) fn replicate(
             u16::try_from(*n)
                 .map_err(|_| lowering.refuse("Cost", cost, NodeCapability::Slot("energy count")))?,
         )
+    } else if let Parameters {
+        cost: Some(cost),
+        amount: None,
+        filter: None,
+    } = parameters
+        && let [ir::CostPart::ManaCostOf(ir::ObjectRef::Source)] = cost.parts.as_slice()
+    {
+        ReplicateCost::SpellMana
     } else {
         ReplicateCost::Mana(mana(lowering, ability, parameters)?)
     };

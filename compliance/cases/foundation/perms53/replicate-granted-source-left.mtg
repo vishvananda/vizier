@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.perms53.replicate_granted_source_left";
+case = "A paid replicate copies the spell after its source left the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["replicate", "spell-copy", "boundary:recipient-root-order"];
+covers = ["601.2b", "601.2f", "702.56a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, black: 1 };
+  card oracle "d7dcf1be-2779-419d-8c90-03800f9e7ea2" as $djinn { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $term { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+  }
+}
+
+actions {
+  A cast $bolt hold choosing { choice 0 = 1; target_group 1 = [B]; };
+  A cast $term hold choosing { target_group 1 = [$djinn]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $bolt choice 0 = [B];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

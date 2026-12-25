@@ -38,7 +38,15 @@ fn changes(abilities: &ir::Operand) -> Option<Vec<SpellChange>> {
         else {
             return None;
         };
-        if family != "SpellEffect" || !operands.is_empty() {
+        if family != "SpellEffect" {
+            return None;
+        }
+        // The linked trigger of a replicate reads its cost.
+        if form == "Replicate" && matches!(operands.as_slice(), [ir::Operand::Cost(_)]) {
+            changes.push(SpellChange::GrantAbility(SpellAbility::Replicate));
+            continue;
+        }
+        if !operands.is_empty() {
             return None;
         }
         let change = match form.as_str() {
@@ -214,13 +222,17 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
         };
         let ir::Ability::Mechanic {
             mechanic,
-            cost: None,
+            cost,
             amount: None,
             filter,
         } = ability.as_ref()
         else {
             return None;
         };
+        // Only a replicate states a cost, which its linked trigger reads.
+        if cost.is_some() != matches!(mechanic, ir::Mechanic::Replicate) {
+            return None;
+        }
         let ability = if matches!(mechanic, ir::Mechanic::Affinity) {
             let quality = mechanic_cast::affinity_quality(lowering, filter.as_ref()?);
             SpellAbility::Affinity(match quality {
@@ -245,6 +257,8 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
             SpellAbility::Cascade
         } else if matches!(mechanic, ir::Mechanic::Storm) {
             SpellAbility::Storm
+        } else if matches!(mechanic, ir::Mechanic::Replicate) {
+            SpellAbility::Replicate
         } else {
             return None;
         };

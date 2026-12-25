@@ -93,6 +93,8 @@ pub enum SpellAbility {
     Storm,
     /// Rule 702.66.
     Delve,
+    /// Rule 702.56. The linked trigger states the cost.
+    Replicate,
 }
 
 /// The permanents that an affinity counts.
@@ -116,6 +118,7 @@ impl SpellAbility {
             Self::Cascade => 5,
             Self::Storm => 6,
             Self::Delve => 7,
+            Self::Replicate => 8,
         }
     }
 
@@ -124,7 +127,7 @@ impl SpellAbility {
     #[must_use]
     pub const fn triggers(&self) -> bool {
         match self {
-            Self::Cascade | Self::Storm => true,
+            Self::Cascade | Self::Storm | Self::Replicate => true,
             Self::Convoke | Self::Improvise | Self::Undaunted | Self::Affinity(_) | Self::Delve => {
                 false
             }
@@ -208,7 +211,9 @@ impl SpellChange {
                 | SpellAbility::Affinity(_)
                 // The static ability links the trigger that the spell gains.
                 | SpellAbility::Cascade
-                | SpellAbility::Storm => true,
+                | SpellAbility::Storm
+                // The casting election reads the rule.
+                | SpellAbility::Replicate => true,
             },
             Self::ReduceGeneric(_)
             | Self::IncreaseGeneric(_)
@@ -239,7 +244,8 @@ impl SpellChange {
                 | SpellAbility::Undaunted
                 | SpellAbility::Cascade
                 | SpellAbility::Storm
-                | SpellAbility::Delve => true,
+                | SpellAbility::Delve
+                | SpellAbility::Replicate => true,
             },
         }
     }

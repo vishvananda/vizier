@@ -53,7 +53,10 @@ fn cost(engine: &MagicEngine, subject: InFlightSubject, id: AbilityDefId) -> Opt
     if conspire_limit > 0 {
         return Some(CastingCost::Conspire(conspire_limit));
     }
-    if !face.abilities.contains(&id) {
+    // A rule can give a spell the ability; `available` holds its test.
+    if !face.abilities.contains(&id)
+        && !super::replicate_grant::is_replicate(engine.pack.catalog(), id)
+    {
         return None;
     }
     if let Some(mana) = super::paid_flash::cost(engine, subject, id) {
@@ -76,6 +79,13 @@ fn cost(engine: &MagicEngine, subject: InFlightSubject, id: AbilityDefId) -> Opt
         [TriggerCapture::ReplicatePayments(vizier_content_magic::ReplicateCost::Energy(count))] => {
             Some(CastingCost::Energy(*count))
         }
+        [TriggerCapture::ReplicatePayments(vizier_content_magic::ReplicateCost::SpellMana)] => {
+            // An object with no mana cost cannot be paid for (rule 118.6).
+            let symbols = &engine.pack.catalog().cost(face.mana_cost)?.symbols;
+            (!symbols.is_empty()).then_some(CastingCost::Repeated(
+                vizier_content_magic::SquadCost::Mana(face.mana_cost),
+            ))
+        }
         [TriggerCapture::SquadPayments(cost)] => Some(CastingCost::Repeated(*cost)),
         _ => None,
     }
@@ -89,6 +99,7 @@ pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> Vec<A
         .iter()
         .copied()
         .chain(super::conspire_grant::grants(engine, subject))
+        .chain(super::replicate_grant::grants(engine, subject))
         .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
         .filter(|id| cost(engine, subject, *id).is_some())
@@ -235,7 +246,8 @@ pub(in crate::game) fn exile_count(
         if *count == 0
             || *count > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
             || (!engine.pack.catalog().face(face)?.abilities.contains(id)
-                && !super::conspire_grant::is_conspire(engine.pack.catalog(), *id))
+                && !super::conspire_grant::is_conspire(engine.pack.catalog(), *id)
+                && !super::replicate_grant::is_replicate(engine.pack.catalog(), *id))
         {
             return None;
         }

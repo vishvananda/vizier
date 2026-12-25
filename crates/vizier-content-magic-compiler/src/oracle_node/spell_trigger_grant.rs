@@ -25,6 +25,7 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
             let keyword = match change {
                 SpellChange::GrantAbility(SpellAbility::Cascade) => ir::Mechanic::Cascade,
                 SpellChange::GrantAbility(SpellAbility::Storm) => ir::Mechanic::Storm,
+                SpellChange::GrantAbility(SpellAbility::Replicate) => ir::Mechanic::Replicate,
                 SpellChange::GrantAbility(
                     SpellAbility::Convoke
                     | SpellAbility::Improvise
@@ -47,6 +48,41 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
         }
     }
     keywords
+}
+
+/// The cost of the replicate that the static ability states.
+fn replicate_cost(printed: &ir::Ability) -> Option<&ir::Cost> {
+    let ir::Ability::Static { changes, .. } = printed else {
+        return None;
+    };
+    changes.iter().find_map(|change| {
+        if let ir::Change::GrantAbility(ability) = change
+            && let ir::Ability::Mechanic {
+                mechanic: ir::Mechanic::Replicate,
+                cost,
+                ..
+            } = ability.as_ref()
+        {
+            return cost.as_ref();
+        }
+        let ir::Change::PlayerRule(ir::PlayerRule::SpellsHaveAbilities { abilities, .. }) = change
+        else {
+            return None;
+        };
+        let ir::Operand::List(items) = abilities.as_ref() else {
+            return None;
+        };
+        items.iter().find_map(|item| {
+            if let ir::Operand::Term { form, operands, .. } = item
+                && form == "Replicate"
+                && let [ir::Operand::Cost(cost)] = operands.as_slice()
+            {
+                Some(cost)
+            } else {
+                None
+            }
+        })
+    })
 }
 
 /// `lowered` with the triggered ability that its spell rule gives, when it
@@ -83,9 +119,21 @@ pub(super) fn link(
             ));
         }
     };
+    let cost = if matches!(mechanic, ir::Mechanic::Replicate) {
+        let Some(cost) = replicate_cost(printed) else {
+            return Err(lowering.refuse(
+                TYPE,
+                printed,
+                NodeCapability::Engine("cost of a replicate that a rule gives"),
+            ));
+        };
+        Some(cost.clone())
+    } else {
+        None
+    };
     let granted = ir::Ability::Mechanic {
         mechanic,
-        cost: None,
+        cost,
         amount: None,
         filter: None,
     };

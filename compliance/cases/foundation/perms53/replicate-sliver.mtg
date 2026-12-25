@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.perms53.replicate_sliver";
+case = "A Sliver spell with a granted replicate leaves a token copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["replicate", "spell-copy", "boundary:recipient-root-order"];
+covers = ["601.2b", "601.2f", "702.56a", "707.10", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  card oracle "6227fb65-d7ef-4bc6-a076-9aa10941632c" as $hatch { owner = A; controller = A; zone = battlefield; }
+  card oracle "06e0459f-d691-4470-884a-27c09b6612d2" as $muscle { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+  }
+}
+
+actions {
+  A cast $muscle hold choosing { choice 0 = 1; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

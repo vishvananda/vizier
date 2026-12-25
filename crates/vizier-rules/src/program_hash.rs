@@ -701,7 +701,8 @@ fn hash_spell_ability(hash: &mut CanonicalHasher, ability: &crate::SpellAbility)
         | crate::SpellAbility::Undaunted
         | crate::SpellAbility::Cascade
         | crate::SpellAbility::Storm
-        | crate::SpellAbility::Delve => {}
+        | crate::SpellAbility::Delve
+        | crate::SpellAbility::Replicate => {}
     }
 }
 
