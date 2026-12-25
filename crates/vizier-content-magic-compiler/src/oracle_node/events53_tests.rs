@@ -481,3 +481,22 @@ fn a_change_of_control_is_tested_beside_other_unnamed_instructions() {
         "{tests:?}"
     );
 }
+
+#[test]
+fn excess_damage_to_the_permanents_of_opponents_is_read() {
+    let text = "At the beginning of your end step, if a creature or planeswalker an opponent \
+                controlled was dealt excess damage this turn, create a 4/4 red Dragon creature \
+                token with flying.";
+    assert_eq!(
+        refusals("Creature — Human", text),
+        Vec::<String>::new(),
+        "{text}"
+    );
+    // The record counts creatures and planeswalkers, and no other type.
+    let artifact = refusals(
+        "Creature — Human",
+        "At the beginning of your end step, if an artifact an opponent controlled was dealt \
+         excess damage this turn, draw a card.",
+    );
+    assert!(!artifact.is_empty());
+}

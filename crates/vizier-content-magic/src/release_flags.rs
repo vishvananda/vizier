@@ -357,6 +357,10 @@ impl ReleaseFlags {
         {
             self.player_actions |= GAME_TOTALS;
         }
+        self.set(
+            EXCESS_DAMAGE_WATCHERS,
+            reads_player_fact(operations, PlayerFact::ExcessDamagedPermanents),
+        );
         self.set(MOVES, any_operation(operations, &reads_moves));
         if any_operation(operations, &|operation| {
             matches!(
@@ -679,8 +683,8 @@ impl ReleaseFlags {
         self.has(STATE_TRIGGERS)
     }
 
-    /// Whether an ability counts excess damage, which is read before the
-    /// damage is dealt (rule 120.10).
+    /// Whether an ability or a program counts excess damage, which is read
+    /// before the damage is dealt (rule 120.10).
     #[must_use]
     pub const fn watches_excess_damage(self) -> bool {
         self.has(EXCESS_DAMAGE_WATCHERS)

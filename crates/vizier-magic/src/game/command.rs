@@ -1430,7 +1430,7 @@ fn stage_boundary_events_with_buffer(
             transaction.state(),
             context.pack,
             context.rules,
-            &event.kind,
+            (&event.kind, &excess),
             event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE),
         )?;
         let cast_usage = if let MagicEventKind::ZoneChanged(batch) = &event.kind

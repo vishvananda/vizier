@@ -703,6 +703,9 @@ tagged_kinds! {
         TurnsBegun = 138,
         NoncreaturesDestroyedByOpponents = 130,
         CreatureSpellsCounteredByOpponents = 131,
+        /// Times a creature or planeswalker this player controlled was
+        /// dealt excess damage this turn (rule 120.10).
+        ExcessDamagedPermanents = 139,
     }
 }
 

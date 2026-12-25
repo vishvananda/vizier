@@ -74,12 +74,12 @@ pub(super) fn record(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
-    event: &MagicEventKind,
+    (event, excess): (&MagicEventKind, &Excess),
     authored: bool,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let resolution = super::ability_resolutions::record(state, pack, rules, event)?;
     let payments = super::casting_mana::record(state, pack, event);
-    let mut observed = observe_into(state, pack, rules, event)?;
+    let mut observed = observe_into(state, pack, rules, (event, excess))?;
     // An authored position establishes what is where and each life total
     // without inventing an act of a player.
     if authored {
@@ -136,14 +136,16 @@ pub(super) fn observations(
     rules: &crate::state::CharacteristicRules,
     event: &MagicEventKind,
 ) -> Result<BTreeMap<GameInstanceId, Vec<HistoryObservation>>, EngineFault> {
-    Ok(observe_into(state, pack, rules, event)?.into_btree_map())
+    // The excess damage of an event is read before the event and is not
+    // here.
+    Ok(observe_into(state, pack, rules, (event, &Excess::new()))?.into_btree_map())
 }
 
 fn observe_into(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
-    event: &MagicEventKind,
+    (event, excess): (&MagicEventKind, &Excess),
 ) -> Result<GameObservations, EngineFault> {
     let mut facts = GameObservations::default();
     // As a turn ends, the facts of the turn go, the game's stay, and the
@@ -213,6 +215,7 @@ fn observe_into(
         MagicEventKind::DamageDealt(damage) => {
             damage_facts(state, pack, rules, damage, &mut facts)?;
             if pack.tracks_player_acts() {
+                super::player_facts::excess_damage(state, pack, rules, excess, &mut facts)?;
                 super::player_facts::damage(state, damage, &mut facts)?;
             }
         }
@@ -344,6 +347,9 @@ fn damage_facts(
     }
     Ok(())
 }
+
+/// The excess damage that a damage event deals to each damaged permanent.
+pub(super) type Excess = std::collections::BTreeMap<vizier_core::ObjectId, i64>;
 
 fn permanent_type_bits(query: RulesQuery<'_>, object: &ObjectReference) -> u8 {
     let bits_of = |card_types: &[vizier_content_magic::CardTypeId]| {

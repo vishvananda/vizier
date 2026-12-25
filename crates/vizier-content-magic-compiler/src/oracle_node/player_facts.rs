@@ -205,6 +205,9 @@ fn history<'a>(
     if let Some(fact) = counters_put(event, measure) {
         return Some(vec![fact]);
     }
+    if let Some(fact) = excess_damaged(event, measure) {
+        return Some(vec![fact]);
+    }
     if let ir::EventSpec::Damage(damage) = event {
         return super::damage_taken_facts::facts(damage, measure);
     }
@@ -473,6 +476,42 @@ fn this_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Opti
     matches!(event, ir::PlayerEvent::Surveils).then_some((PlayerFact::Surveils, players))
 }
 
+/// "A creature or planeswalker an opponent controlled was dealt excess
+/// damage this turn" (rule 120.10). The record counts for the controller.
+fn excess_damaged<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Option<Fact<'a>> {
+    use oracle_ir_grammar::model::mtg_types::CardType;
+    let ir::EventSpec::Damage(ir::DamageEvent {
+        kind: ir::DamageKind::Excess,
+        source_kind: ir::ObjectKind::Any,
+        sources: ir::ObjectFilter::Any,
+        recipients: ir::DamageRecipients::Objects(ir::ObjectFilter::AllOf(filters)),
+        grouping: ir::DamageGrouping::SourceRecipient,
+        subject: _,
+    }) = event
+    else {
+        return None;
+    };
+    let [first, second] = filters.as_slice() else {
+        return None;
+    };
+    let ((ir::ObjectFilter::AnyOf(types), ir::ObjectFilter::ControlledBy(players))
+    | (ir::ObjectFilter::ControlledBy(players), ir::ObjectFilter::AnyOf(types))) = (first, second)
+    else {
+        return None;
+    };
+    let creature = |filter: &ir::ObjectFilter| {
+        matches!(filter, ir::ObjectFilter::CardType(CardType::Creature))
+    };
+    let planeswalker = |filter: &ir::ObjectFilter| {
+        matches!(filter, ir::ObjectFilter::CardType(CardType::Planeswalker))
+    };
+    (matches!(measure, ir::HistoryMeasure::Occurrences)
+        && types.len() == 2
+        && types.iter().any(creature)
+        && types.iter().any(planeswalker))
+    .then_some((PlayerFact::ExcessDamagedPermanents, players))
+}
+
 /// "If you cycled two or more cards this turn" and "if a permanent you
 /// controlled explored this turn". An explore is kept for the controller of
 /// the permanent, and no other quality of it.
@@ -535,7 +574,9 @@ pub(super) fn count(
     for (fact, players) in facts {
         // A total over several players adds the total of each one (rule
         // 119.3). A condition on any one of them is another node.
-        let several = matches!(measure, ir::HistoryMeasure::TotalAmount)
+        // The excess record counts permanents, which add over players.
+        let several = (matches!(measure, ir::HistoryMeasure::TotalAmount)
+            || fact == PlayerFact::ExcessDamagedPermanents)
             && matches!(players, ir::PlayerSet::All | ir::PlayerSet::OpponentsOf(_));
         let part = lowering.field("event", |lowering| {
             if several {

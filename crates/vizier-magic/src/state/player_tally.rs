@@ -79,6 +79,9 @@ pub enum PlayerTally {
     EquipActivated,
     /// One power-up ability that the player activated (rule 702.193).
     PowerUpActivated,
+    /// One creature or planeswalker of the player that one damage event
+    /// dealt excess damage (rule 120.10).
+    ExcessDamagedPermanent,
 }
 
 impl PlayerTally {
@@ -116,6 +119,7 @@ impl PlayerTally {
             Self::TurnsBegunInGame => 138,
             Self::EquipActivated => 198,
             Self::PowerUpActivated => 199,
+            Self::ExcessDamagedPermanent => 139,
         }
     }
 
@@ -151,7 +155,8 @@ impl PlayerTally {
             | Self::PlayedFromExile
             | Self::CombatDamagedSinceTheirTurn
             | Self::NoncreatureDestroyedByOpponent
-            | Self::CreatureSpellCounteredByOpponent => false,
+            | Self::CreatureSpellCounteredByOpponent
+            | Self::ExcessDamagedPermanent => false,
         }
     }
 
@@ -188,6 +193,7 @@ impl PlayerTally {
             138 => Some(Self::TurnsBegunInGame),
             198 => Some(Self::EquipActivated),
             199 => Some(Self::PowerUpActivated),
+            139 => Some(Self::ExcessDamagedPermanent),
             _ => None,
         }
     }

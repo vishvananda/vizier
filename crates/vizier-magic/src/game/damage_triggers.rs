@@ -308,45 +308,17 @@ fn current_damage_abilities<'a>(
 }
 
 /// The excess of each damaged permanent, read before the damage (rule
-/// 120.10) and only while an ability on the board or a created watcher counts
-/// it. A release with no such ability pays one flag test. Else the work is one
-/// read of the abilities of each permanent that can observe.
+/// 120.10), and only in a release where an ability or a condition counts it.
+/// Another release pays one flag test. Else the work is one pass of the
+/// recipients and one read of each damaged permanent.
 pub(super) fn excess_before(
     query: RulesQuery<'_>,
     damage: &DamageEvent,
 ) -> Result<std::collections::BTreeMap<vizier_core::ObjectId, i64>, EngineFault> {
-    if !query.pack.watches_excess_damage() || !excess_is_watched(query)? {
+    if !query.pack.watches_excess_damage() {
         return Ok(std::collections::BTreeMap::new());
     }
     super::damage_outcome::excess_by_object(query, damage)
-}
-
-fn excess_is_watched(query: RulesQuery<'_>) -> Result<bool, EngineFault> {
-    let counts = |id| {
-        query
-            .pack
-            .catalog()
-            .ability(id)
-            .and_then(|ability| ability.trigger.as_ref())
-            .is_some_and(|trigger| {
-                matches!(
-                    trigger.subject,
-                    TriggerSubject::MatchingDamage(watch) if watch.watches_excess()
-                )
-            })
-    };
-    let battlefield = query.location(ZoneKind::Battlefield, None);
-    for source in query.battlefield_ability_sources(battlefield) {
-        let current = query
-            .current_characteristics_shared(*source)
-            .map_err(|_| EngineFault::Characteristics)?;
-        if current.abilities.iter().any(|id| counts(*id)) {
-            return Ok(true);
-        }
-    }
-    Ok(query.effects().any(|(_, effect)| {
-        matches!(&effect.kind, crate::state::EffectKind::DelayedTrigger(delayed) if counts(delayed.ability))
-    }))
 }
 
 #[cfg(test)]

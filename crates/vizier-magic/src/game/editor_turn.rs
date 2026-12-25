@@ -122,7 +122,7 @@ pub(super) fn apply(
             &engine.state,
             &engine.pack,
             &engine.characteristic_rules,
-            turn_event,
+            (turn_event, &std::collections::BTreeMap::new()),
             false,
         )
         .map_err(|_| PositionEditError::InvalidPosition)?;

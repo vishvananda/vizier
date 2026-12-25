@@ -78,6 +78,7 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
             (PlayerTally::CreatureSpellCounteredByOpponent, false)
         }
         PlayerFact::CardsPlayedFromExile => (PlayerTally::PlayedFromExile, false),
+        PlayerFact::ExcessDamagedPermanents => (PlayerTally::ExcessDamagedPermanent, false),
         PlayerFact::CombatDamagedSinceTheirTurn => {
             return Some(i64::from(super::turn_history::this_turn(query).any(
                 |kind| {
@@ -510,6 +511,53 @@ pub(super) fn life_change(
             game,
             (player, PlayerTally::LifeLost, GameInt::new(lost)),
             facts,
+        );
+    }
+    Ok(())
+}
+
+/// One fact for the controller of each creature or planeswalker that the
+/// damage event dealt excess damage (rule 120.10).
+pub(super) fn excess_damage(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    excess: &super::turn_history::Excess,
+    facts: &mut Observations,
+) -> Result<(), EngineFault> {
+    for (object, amount) in excess {
+        if *amount <= 0 {
+            continue;
+        }
+        let Some(game) = state.objects().get(*object).map(|state| state.game) else {
+            continue;
+        };
+        let Some(context) = state.active_or_enclosing_flow(game) else {
+            continue;
+        };
+        let query = RulesQuery::for_flow(state, context.address(), pack, rules)
+            .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+        let current = query
+            .current_characteristics_shared(*object)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let counted = [pack.creature_type(), pack.planeswalker_type()]
+            .into_iter()
+            .flatten()
+            .any(|kind| current.type_line.card_types.contains(&kind));
+        let Some(player) = query.controller(*object).filter(|_| counted) else {
+            continue;
+        };
+        facts.push(
+            game,
+            HistoryObservation {
+                flow: context.address().flow,
+                turn: context.flow().turn.turn,
+                kind: HistoryObservationKind::Tallied {
+                    player,
+                    tally: PlayerTally::ExcessDamagedPermanent,
+                    amount: GameInt::new(1),
+                },
+            },
         );
     }
     Ok(())
