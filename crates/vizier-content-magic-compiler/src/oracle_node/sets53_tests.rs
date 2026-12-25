@@ -304,10 +304,17 @@ fn a_counter_recipient_is_chosen_among_targets_or_returned_cards() {
 fn an_attack_filter_names_the_opponents_of_one_player() {
     accepts(
         "Creature — Dragon",
-        "Creatures attacking your opponents have double strike.",
+        "Creatures attacking your opponents and/or planeswalkers they control have double \
+         strike.",
     );
+    accepts(
+        "Creature — Dragon",
+        "Creatures attacking one of your opponents have double strike.",
+    );
+    // An attack on any player is an attack on one of several players.
     refuses(
         "Creature — Dragon",
-        "Creatures attacking the player with the most life have double strike.",
+        "Whenever this creature attacks, each creature you control attacking a player gets \
+         +1/+0 until end of turn for each creature that player controls.",
     );
 }

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.sets53.attacker_of_an_opposing_planeswalker";
+case = "A creature that attacks a planeswalker of an opponent gets the bonus of an attack on opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "combat"];
+covers = ["508.5"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a0753b28-e693-4f5b-a4e4-846e933058d3" as $roar { owner = A; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 6}; owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m0 { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_b0; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$bear -> $walker] at B;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+}
