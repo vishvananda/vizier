@@ -33,13 +33,12 @@ fn each_player_may_give_up_a_permanent_or_a_whole_hand() {
     }
 }
 
-/// One player chooses a card for each of several hands: that choice belongs to
-/// no single player of the loop.
+/// One player chooses a card from each revealed hand, and one discard takes
+/// all of them.
 #[test]
-fn a_choice_for_each_player_of_a_loop_stays_refused() {
+fn a_chosen_card_of_each_revealed_hand_is_discarded() {
     let text = "When this creature enters, each opponent reveals their hand. Choose a nonland card from each of those hands. Those players discard those cards.";
-    let error = compile("Creature", text).expect_err(text);
-    assert!(error.contains("decision inside a player loop"), "{error}");
+    compile("Creature", text).unwrap();
 }
 
 #[test]
