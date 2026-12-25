@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.predicates51.phyresis_outbreak_scales_with_poison";
+case = "Phyresis Outbreak gives each opponent a poison counter then gives each creature they control -1/-1 per poison counter its controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "predicates"];
+covers = ["608.2h", "611.2c", "704.5c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "47148b5d-3850-4614-822e-6ef2755996f8" as $outbreak { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own_bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $outbreak;
+  A pass priority;
+  B pass priority;
+}

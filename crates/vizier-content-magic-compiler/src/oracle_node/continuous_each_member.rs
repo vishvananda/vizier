@@ -57,11 +57,37 @@ fn member_value(value: &ir::Expr) -> Option<bool> {
     ) {
         return Some(true);
     }
+    if let ir::Expr::CountCounters {
+        recipients,
+        information: ir::Information::CurrentOrLastKnown,
+        ..
+    } = value
+        && reads_affected_counters(recipients)
+    {
+        return Some(true);
+    }
     if let ir::Expr::Multiply(left, right) | ir::Expr::Add(left, right) = value {
         let (left, right) = (member_value(left)?, member_value(right)?);
         return Some(left || right);
     }
     None
+}
+
+fn reads_affected_counters(recipients: &ir::Recipients) -> bool {
+    match recipients {
+        ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Affected)) => true,
+        ir::Recipients::Players(ir::PlayerSet::One(
+            ir::PlayerRef::ControllerOf(object) | ir::PlayerRef::OwnerOf(object),
+        )) => matches!(object.as_ref(), ir::ObjectRef::Affected),
+        ir::Recipients::Objects(_)
+        | ir::Recipients::Players(_)
+        | ir::Recipients::Targets(_)
+        | ir::Recipients::Union(_)
+        | ir::Recipients::AttackedBy(_)
+        | ir::Recipients::Target { .. }
+        | ir::Recipients::Chosen
+        | ir::Recipients::DamagedByEvent => false,
+    }
 }
 
 pub(super) fn create(

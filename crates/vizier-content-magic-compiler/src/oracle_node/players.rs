@@ -424,6 +424,18 @@ pub fn lower_player(
         {
             Ok(dealer_controller(scope))
         }
+        ir::PlayerRef::ControllerOf(object)
+            if matches!(object.as_ref(), ir::ObjectRef::Affected)
+                && scope.affected_item.is_some() =>
+        {
+            let item = scope.affected_item.expect("affected item");
+            Ok(query_player(
+                scope,
+                QueryKind::Controller,
+                Capability::ControllerQuery,
+                item,
+            ))
+        }
         ir::PlayerRef::ControllerOf(object) => {
             if let Some(subject) = super::references::object(lowering, scope, object) {
                 return Ok(query_player(
@@ -444,6 +456,16 @@ pub fn lower_player(
             ))
         }
         ir::PlayerRef::OwnerOf(object) => {
+            if matches!(object.as_ref(), ir::ObjectRef::Affected)
+                && let Some(item) = scope.affected_item
+            {
+                return Ok(query_player(
+                    scope,
+                    QueryKind::ObjectOwner,
+                    Capability::OwnerQuery,
+                    item,
+                ));
+            }
             // Ownership is a property of the source's last-known incarnation,
             // including when the source itself caused a departure trigger.
             if matches!(object.as_ref(), ir::ObjectRef::Source)

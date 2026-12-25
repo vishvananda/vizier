@@ -157,3 +157,12 @@ fn command_zone_card_sets_lower_for_moves_and_unions() {
         assert_node(type_line, text);
     }
 }
+
+#[test]
+fn affected_member_reads_its_own_and_controllers_counters() {
+    assert_node(
+        "Sorcery",
+        "Each opponent gets a poison counter. Then each creature your opponents control gets \
+         -1/-1 until end of turn for each poison counter its controller has.",
+    );
+}
