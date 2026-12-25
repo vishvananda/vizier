@@ -487,3 +487,12 @@ fn every_hand_is_one_selection_and_a_static_library_count_is_not() {
         "This creature gets -1/-1 for each creature card in your library.",
     );
 }
+
+#[test]
+fn a_count_reads_the_permanents_of_targeted_players() {
+    accepts(
+        "Sorcery",
+        "Choose any number of target opponents. Create X 1/1 white Human Soldier creature \
+         tokens, where X is the number of creatures those opponents control.",
+    );
+}

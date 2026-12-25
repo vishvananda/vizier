@@ -1008,6 +1008,9 @@ pub fn lower_objects(
     if let Some(banded) = super::filter::banded_set(lowering, scope, objects) {
         return banded;
     }
+    if let Some(controlled) = super::targeted_players::controlled(lowering, scope, objects) {
+        return controlled;
+    }
     if let Some(related) = super::combat_objects::source(lowering, scope, objects) {
         return related;
     }

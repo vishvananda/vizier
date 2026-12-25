@@ -6,12 +6,15 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{GATHERED_DISCARDS_CAPTURE, GATHERED_PLAYERS_CAPTURE, Register, ValueType};
+use vizier_rules::{
+    Capability, GATHERED_DISCARDS_CAPTURE, GATHERED_OBJECTS_CAPTURE, GATHERED_PLAYERS_CAPTURE,
+    Operation, Register, SelectorKind, ValueType,
+};
 
 use super::bindings::{Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::accepted_payment::{self, Taken};
-use super::{players, receipt};
+use super::{objects, players, receipt};
 
 /// Whether `players` is a group of player targets of this ability.
 pub(super) fn is_group(scope: &Scope, players: &ir::PlayerSet) -> bool {
@@ -37,12 +40,89 @@ pub(super) fn gather(
     };
     let visited = players::visited_players(lowering, scope, players)?;
     players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
-        scope.emitter.push(vizier_rules::Operation::Capture {
+        scope.emitter.push(Operation::Capture {
             capture_tag: set,
             value: item,
         });
     });
     Ok(receipt::load(scope, set, ValueType::PlayerSet))
+}
+
+/// The permanents that the players of a target group control: "creatures those
+/// players control". No predicate has a set of controllers, so the other terms
+/// select once and each gathered player adds their own. Work: players times
+/// the selected permanents.
+pub(super) fn controlled(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<objects::Objects>> {
+    let ir::ObjectSet::Zone {
+        scope: zone @ ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind,
+        filter: ir::ObjectFilter::AllOf(parts),
+    } = objects
+    else {
+        return None;
+    };
+    let (controllers, rest): (Vec<_>, Vec<_>) = parts.iter().partition(
+        |part| matches!(part, ir::ObjectFilter::ControlledBy(players) if is_group(scope, players)),
+    );
+    let [ir::ObjectFilter::ControlledBy(players)] = controllers.as_slice() else {
+        return None;
+    };
+    let rest = ir::ObjectSet::Zone {
+        scope: zone.clone(),
+        kind: kind.clone(),
+        filter: ir::ObjectFilter::AllOf(rest.into_iter().cloned().collect()),
+    };
+    Some(gathered_controlled(lowering, scope, players, &rest))
+}
+
+fn gathered_controlled(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    players: &ir::PlayerSet,
+    rest: &ir::ObjectSet,
+) -> Lowered<objects::Objects> {
+    let objects::Objects::Set(all, maximum) = objects::lower_objects(lowering, scope, rest)? else {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            rest,
+            NodeCapability::Engine("union with a set of one object"),
+        ));
+    };
+    let group = gather(lowering, scope, players)?;
+    let Some(set) = receipt::gathered_set(scope, GATHERED_OBJECTS_CAPTURE, ValueType::ObjectSet)
+    else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            players,
+            NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+        ));
+    };
+    players::each_player_with_order(
+        scope,
+        players::Visited::gathered(),
+        players::Timing::TurnOrder,
+        Some(group),
+        |scope, item| {
+            let own = scope.emitter.register(ValueType::ObjectSet);
+            scope.emitter.require(Capability::CandidateSelection);
+            scope.emitter.push(Operation::Select {
+                out: own,
+                selector: SelectorKind::ObjectsInSetControlledByPlayer,
+                inputs: vec![all, item],
+                maximum,
+            });
+            scope.emitter.push(Operation::Capture {
+                capture_tag: set,
+                value: own,
+            });
+        },
+    );
+    let out = receipt::load(scope, set, ValueType::ObjectSet);
+    Ok(objects::Objects::Set(out, maximum))
 }
 
 /// Each player of the group discards `count` cards of their choice.
