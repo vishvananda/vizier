@@ -66,13 +66,21 @@ fn an_edit_names_creature_artifact_or_land_types_only() {
     ] {
         assert!(matches!(edit(&value), Some(Edit::ClearCreatureTypes)));
     }
+    for (domain, card_type) in [
+        (SubtypeDomain::Land, crate::PermanentType::Land),
+        (SubtypeDomain::Artifact, crate::PermanentType::Artifact),
+    ] {
+        assert!(matches!(
+            edit(&ir::SubtypeEdit::Clear(domain)),
+            Some(Edit::ReplaceOf(of, names)) if of == card_type && names.is_empty()
+        ));
+    }
     for value in [
         ir::SubtypeEdit::Add(Vec::new()),
         ir::SubtypeEdit::Add(vec![SubType::Aura]),
         ir::SubtypeEdit::Add(vec![SubType::Knight, SubType::Saga]),
         ir::SubtypeEdit::Remove(vec![SubType::Aura]),
-        ir::SubtypeEdit::Clear(SubtypeDomain::Land),
-        ir::SubtypeEdit::Clear(SubtypeDomain::Artifact),
+        ir::SubtypeEdit::Clear(SubtypeDomain::Enchantment),
         ir::SubtypeEdit::Replace(ir::SubtypeReplacement::Enchantment(Vec::new())),
     ] {
         assert!(edit(&value).is_none(), "{value:?}");

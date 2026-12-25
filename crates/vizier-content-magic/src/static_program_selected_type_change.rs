@@ -198,7 +198,11 @@ pub(super) mod tests {
             CardTypeChangeMode::from_runtime_tag(7),
             Some(CardTypeChangeMode::RemoveCardTypes)
         );
-        assert_eq!(CardTypeChangeMode::from_runtime_tag(8), None);
+        assert_eq!(
+            CardTypeChangeMode::from_runtime_tag(8),
+            Some(CardTypeChangeMode::ClearSubtypesOfCardType)
+        );
+        assert_eq!(CardTypeChangeMode::from_runtime_tag(9), None);
         for (mask, subtype, valid) in [
             (PermanentType::Land.runtime_bit(), "Mountain", true),
             (PermanentType::Land.runtime_bit(), "Island", true),

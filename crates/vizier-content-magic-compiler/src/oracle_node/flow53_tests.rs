@@ -264,8 +264,8 @@ fn that_card_of_a_scan_is_one_object() {
     for text in [
         "Exile cards from the top of your library until you exile a nonland card. Flow Probe \
          deals damage to any target equal to that card's mana value.",
-        "Exile cards from the top of your library until you exile a nonland card. Put that card \
-         into your hand.",
+        "Exile cards from the top of your library until you exile a permanent card. Put that \
+         card onto the battlefield or into your hand.",
     ] {
         compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }

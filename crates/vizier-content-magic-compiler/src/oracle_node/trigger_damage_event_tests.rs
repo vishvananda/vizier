@@ -78,9 +78,20 @@ fn several_matching_sources_are_one_observation_per_player() {
 
 #[test]
 fn damage_observer_near_misses_stay_refused() {
-    // The collector tests no condition and keeps no turn tally.
-    let text = "Whenever a creature you control with a +1/+1 counter on it deals combat damage to a player, if you control an artifact, draw a card.";
+    // The observation keeps no value of its event for a condition.
+    let text = "Whenever a creature you control with a +1/+1 counter on it deals combat damage to a player, if that player controls an artifact, draw a card.";
     assert!(compile(text).is_err(), "{text}");
+}
+
+/// Rule 603.4. A condition that names nothing of the event needs no value of
+/// it.
+#[test]
+fn a_condition_apart_from_the_event_is_tested() {
+    observed(
+        "Whenever a creature you control with a +1/+1 counter on it deals combat damage to a player, if you control an artifact, draw a card.",
+        DamageWatchGrouping::EachPair,
+        DamagedPlayers::Any,
+    );
 }
 
 /// Rule 603.2h. The damage event admits a limit after the collector has read
