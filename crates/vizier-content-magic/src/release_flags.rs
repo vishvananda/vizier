@@ -156,6 +156,8 @@ pub struct ReleaseFlags {
     player_actions: u32,
     /// The smallest spell limit of any program.
     minimum_spell_limit: Option<u16>,
+    /// A static rule says that damage can't be prevented.
+    prevention_prohibitions: bool,
 }
 
 impl ReleaseFlags {
@@ -255,6 +257,15 @@ impl ReleaseFlags {
                 )
             }),
         );
+        self.prevention_prohibitions |= any_operation(operations, &|operation| {
+            matches!(
+                operation,
+                Operation::EmitProhibition {
+                    act: vizier_rules::ProhibitedAct::DamageUnpreventable { .. },
+                    ..
+                }
+            )
+        });
         self.set(
             OTHERS_LIFE_GAIN_RULES,
             any_operation(operations, &|operation| {
@@ -431,14 +442,20 @@ impl ReleaseFlags {
     #[must_use]
     pub fn includes(self, other: Self) -> bool {
         self.bits & other.bits == other.bits
+            && (self.prevention_prohibitions || !other.prevention_prohibitions)
             && self.player_actions & other.player_actions == other.player_actions
             && other
                 .minimum_spell_limit
                 .is_none_or(|limit| self.minimum_spell_limit.is_some_and(|own| own <= limit))
     }
 
-    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>) {
-        (self.bits, self.player_actions, self.minimum_spell_limit)
+    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, bool) {
+        (
+            self.bits,
+            self.player_actions,
+            self.minimum_spell_limit,
+            self.prevention_prohibitions,
+        )
     }
 
     /// Refuses a player action that this version does not know. Each of the 32
@@ -447,6 +464,7 @@ impl ReleaseFlags {
         bits: u32,
         player_actions: u32,
         minimum_spell_limit: Option<u16>,
+        prevention_prohibitions: bool,
     ) -> Option<Self> {
         let known_actions = (0..=u8::MAX).filter_map(PlayerAction::from_tag).fold(
             OBJECT_ACTS | OBJECT_HAPPENINGS | GAME_TOTALS,
@@ -456,6 +474,7 @@ impl ReleaseFlags {
             bits,
             player_actions,
             minimum_spell_limit,
+            prevention_prohibitions,
         })
     }
 
@@ -655,6 +674,13 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn rules_graveyard_cards(self) -> bool {
         self.has(GRAVEYARD_CARD_RULES)
+    }
+
+    /// Whether a static rule of the release says that damage can't be
+    /// prevented, which each damage event then asks the live rules for.
+    #[must_use]
+    pub const fn forbids_damage_prevention(self) -> bool {
+        self.prevention_prohibitions
     }
 
     /// Whether a static rule gives spells a triggered ability, which each

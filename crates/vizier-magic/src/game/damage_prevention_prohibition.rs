@@ -7,6 +7,10 @@
 //! "The damage can't be prevented" on a spell is a rule about the damage of
 //! that spell alone, for as long as it is on the stack. The effect names its
 //! source; damage of another source can still be prevented.
+//!
+//! A permanent states the same rule with a static ability: about all damage, or
+//! about the damage that it, or each permanent of a set, deals. Such a rule
+//! can name combat damage alone.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::EngineFault;
@@ -14,18 +18,62 @@ use super::evaluator::ProgramEffect;
 use super::query::RulesQuery;
 use crate::state::{
     DAMAGE_CANT_BE_PREVENTED, DamageEvent, Duration, EffectId, EffectKind, EffectState,
-    MagicEventKind, ObjectReference, RuleQueryEffect, RuleQueryKind, RulesSource,
+    MagicEventKind, ObjectReference, ObjectRole, RuleQueryEffect, RuleQueryKind, RulesSource,
     SOURCE_DAMAGE_CANT_BE_PREVENTED, TurnIdRef,
 };
 use std::borrow::Cow;
-use vizier_content_magic::ProgramId;
+use vizier_content_magic::{ProgramId, StaticRestriction};
 use vizier_core::PlayerId;
+use vizier_rules::ProhibitedAct;
 
 /// Whether damage of `source` can't be prevented now: no damage can, or the
-/// source says so of its own damage.
+/// source says so of its own damage, or a static rule says so.
 ///
-/// Work: one pass over the effects of the game.
-pub(super) fn holds_for(query: &RulesQuery<'_>, source: &ObjectReference) -> bool {
+/// Work: one pass over the effects of the game. A release with a static rule
+/// also reads the live rules and the rules of the source.
+pub(super) fn holds_for(query: &RulesQuery<'_>, source: &ObjectReference, combat: bool) -> bool {
+    static_rule_holds(query, source, combat) || effect_holds(query, source)
+}
+
+/// Whether a static ability forbids the prevention. A rule that can't be read
+/// forbids nothing. The rules of a source that left the battlefield are not
+/// read.
+fn static_rule_holds(query: &RulesQuery<'_>, source: &ObjectReference, combat: bool) -> bool {
+    if !query.pack.forbids_damage_prevention() {
+        return false;
+    }
+    let rule = |combat_only, of_recipient| StaticRestriction::Prohibition {
+        act: ProhibitedAct::DamageUnpreventable {
+            combat_only,
+            of_recipient,
+        },
+        predicate: None,
+        words: Vec::new(),
+    };
+    // A rule about combat damage alone says nothing about other damage.
+    let scopes: &[bool] = if combat { &[false, true] } else { &[false] };
+    if scopes.iter().any(|combat_only| {
+        query
+            .has_live_static_restriction(&rule(*combat_only, false))
+            .unwrap_or(false)
+    }) {
+        return true;
+    }
+    let Some(dealer) = query.reference_object(source) else {
+        return false;
+    };
+    matches!(source, ObjectReference::Live(_))
+        && matches!(dealer.role, ObjectRole::Permanent(_))
+        && query
+            .contributed_restrictions(dealer.id)
+            .is_ok_and(|rules| {
+                scopes
+                    .iter()
+                    .any(|combat_only| rules.contains(&rule(*combat_only, true)))
+            })
+}
+
+fn effect_holds(query: &RulesQuery<'_>, source: &ObjectReference) -> bool {
     let dealer = query.reference_object(source).map(|object| object.id);
     query.effects().any(|(_, effect)| {
         let EffectKind::Query(rule) = &effect.kind else {
@@ -53,14 +101,14 @@ pub(super) fn preventable<'a>(
     if !damage
         .assignments
         .iter()
-        .any(|assignment| holds_for(query, &assignment.source))
+        .any(|assignment| holds_for(query, &assignment.source, assignment.combat))
     {
         return Cow::Borrowed(damage);
     }
     let mut damage = damage.clone();
     damage
         .assignments
-        .retain(|assignment| !holds_for(query, &assignment.source));
+        .retain(|assignment| !holds_for(query, &assignment.source, assignment.combat));
     Cow::Owned(damage)
 }
 
@@ -77,7 +125,7 @@ pub(super) fn around<T>(
         .into_iter()
         .enumerate()
     {
-        if holds_for(query, &assignment.source) {
+        if holds_for(query, &assignment.source, assignment.combat) {
             kept.push((index, assignment));
         } else {
             open.push(assignment);

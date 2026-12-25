@@ -1233,7 +1233,11 @@ impl RulesQuery<'_> {
             StaticDamageOutcome::Prevent => {
                 for assignment in &mut damage.assignments {
                     if matches!(condition, StaticDamageCondition::CombatOnly) && !assignment.combat
-                        || super::damage_prevention_prohibition::holds_for(self, &assignment.source)
+                        || super::damage_prevention_prohibition::holds_for(
+                            self,
+                            &assignment.source,
+                            assignment.combat,
+                        )
                     {
                         continue;
                     }

@@ -34,6 +34,10 @@ impl CardPack {
         self.flags.has_trigger_rules()
     }
     /// Whether a card of the release states a rule about graveyard cards.
+    pub(crate) fn forbids_damage_prevention(&self) -> bool {
+        self.flags.forbids_damage_prevention()
+    }
+
     pub(crate) fn rules_graveyard_cards(&self) -> bool {
         self.flags.rules_graveyard_cards()
     }

@@ -124,27 +124,44 @@ pub(super) fn inapplicable_proposals(
         return Ok(BTreeSet::new());
     };
     let query = queries.query(state);
-    let Cow::Owned(eligible) = interceptable(&query, damage)? else {
-        return Ok(BTreeSet::new());
+    let eligible = interceptable(&query, damage)?;
+    // A static rule against prevention is no effect of the state, so the
+    // commit gate learns of it here (rule 615.12).
+    let preventable = if query.pack.forbids_damage_prevention() {
+        super::damage_prevention_prohibition::preventable(&query, &eligible)
+    } else {
+        Cow::Borrowed(eligible.as_ref())
     };
-    let remaining = proposal_interceptions(
-        state,
-        &MagicEventKind::DamageDealt(eligible),
-        ProposalKind::Damage,
-        &BTreeSet::new(),
-    )
-    .into_iter()
-    .map(|proposal| proposal.effect)
-    .collect::<BTreeSet<_>>();
+    if matches!(
+        (&eligible, &preventable),
+        (Cow::Borrowed(_), Cow::Borrowed(_))
+    ) {
+        return Ok(BTreeSet::new());
+    }
+    let applicable = |damage: &DamageEvent| {
+        proposal_interceptions(
+            state,
+            &MagicEventKind::DamageDealt(damage.clone()),
+            ProposalKind::Damage,
+            &BTreeSet::new(),
+        )
+        .into_iter()
+        .map(|proposal| proposal.effect)
+        .collect::<BTreeSet<_>>()
+    };
+    let remaining = applicable(&eligible);
+    let prevention = applicable(&preventable);
     Ok(
         proposal_interceptions(state, event, ProposalKind::Damage, &BTreeSet::new())
             .into_iter()
             .map(|proposal| proposal.effect)
-            .filter(|effect| !remaining.contains(effect))
             .filter(|effect| {
-                query.effect(*effect).is_some_and(|effect| {
-                    matches!(effect.kind, EffectKind::Prevention(_))
-                        || matches!(&effect.kind, EffectKind::Replacement(replacement)
+                query.effect(*effect).is_some_and(|value| {
+                    if matches!(value.kind, EffectKind::Prevention(_)) {
+                        return !prevention.contains(effect);
+                    }
+                    !remaining.contains(effect)
+                        && matches!(&value.kind, EffectKind::Replacement(replacement)
                         if matches!(replacement.predicate, Some(
                             ATTACHED_OBJECT_DAMAGE_REDIRECTION_TO_TARGET_PREDICATE
                                 | CHOSEN_SOURCE_DAMAGE_REDIRECTION_PREDICATE

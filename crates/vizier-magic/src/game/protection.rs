@@ -505,8 +505,11 @@ pub(super) fn prevent_damage(
     mut damage: DamageEvent,
 ) -> Result<Option<DamageEvent>, EngineFault> {
     for assignment in &mut damage.assignments {
-        let unpreventable =
-            super::damage_prevention_prohibition::holds_for(&query, &assignment.source);
+        let unpreventable = super::damage_prevention_prohibition::holds_for(
+            &query,
+            &assignment.source,
+            assignment.combat,
+        );
         let restricted = !assignment.combat
             && super::damage_interception_policy::forbids_creature_interception(
                 &query,

@@ -131,7 +131,11 @@ pub(super) fn prevent_damage(
     );
     for assignment in &mut damage.assignments {
         let unpreventable = protected
-            || super::damage_prevention_prohibition::holds_for(query, &assignment.source)
+            || super::damage_prevention_prohibition::holds_for(
+                query,
+                &assignment.source,
+                assignment.combat,
+            )
             || super::damage_interception_policy::forbids_creature_interception(
                 query,
                 &assignment.source,

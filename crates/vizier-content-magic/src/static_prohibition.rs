@@ -361,6 +361,7 @@ pub(crate) fn restriction(
         | ProhibitedAct::MayExert
         | ProhibitedAct::DemandsAttack { .. }
         | ProhibitedAct::TargetedInGraveyards
+        | ProhibitedAct::DamageUnpreventable { .. }
         | ProhibitedAct::ReceiveCounters(_)
         | ProhibitedAct::KeepsCounters(_)
         | ProhibitedAct::GetCounters(_)

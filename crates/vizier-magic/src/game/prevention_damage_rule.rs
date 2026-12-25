@@ -174,7 +174,11 @@ pub(super) fn candidates(
         let events = bound.events(&query, assignment)?;
         if events.is_empty()
             || filtered
-                && crate::game::damage_prevention_prohibition::holds_for(&query, &assignment.source)
+                && crate::game::damage_prevention_prohibition::holds_for(
+                    &query,
+                    &assignment.source,
+                    assignment.combat,
+                )
         {
             continue;
         }
@@ -399,7 +403,11 @@ pub(super) fn apply(
             && !assignment.combat
             && forbids_creature_interception(&query, &assignment.source);
         let unstoppable = prevents
-            && crate::game::damage_prevention_prohibition::holds_for(&query, &assignment.source);
+            && crate::game::damage_prevention_prohibition::holds_for(
+                &query,
+                &assignment.source,
+                assignment.combat,
+            );
         let mut applied = false;
         for recipient in &mut assignment.recipients {
             if affected_by(recipient) != affected || !bound.changes(&query, &events, recipient)? {

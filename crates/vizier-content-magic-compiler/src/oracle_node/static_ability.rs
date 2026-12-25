@@ -43,6 +43,9 @@ pub(super) use group_rule::asks_guard;
 #[path = "static_state_atom.rs"]
 mod state_atom;
 
+#[path = "unpreventable_damage.rs"]
+pub(super) mod unpreventable;
+
 #[path = "static_protection.rs"]
 mod protection_grant;
 

@@ -370,3 +370,51 @@ fn an_observer_of_one_permanent_act_lowers() {
         .is_err()
     );
 }
+
+/// Rule 615.12: a static ability that forbids prevention is one rule, about
+/// all damage or about the damage of the permanents that have it.
+#[test]
+fn a_static_ability_forbids_prevention() {
+    use vizier_rules::{Operation, ProhibitedAct};
+    for (type_line, text, combat_only, of_recipient) in [
+        ("Enchantment", "Damage can't be prevented.", false, false),
+        (
+            "Enchantment",
+            "Combat damage can't be prevented.",
+            true,
+            false,
+        ),
+        (
+            "Creature — Avatar",
+            "Damage that would be dealt by this creature can't be prevented.",
+            false,
+            true,
+        ),
+        (
+            "Creature — Beast",
+            "Combat damage that would be dealt by creatures you control can't be prevented.",
+            true,
+            true,
+        ),
+    ] {
+        let card = admitted(type_line, text);
+        let expected = ProhibitedAct::DamageUnpreventable {
+            combat_only,
+            of_recipient,
+        };
+        let rules = crate::default_ruleset().unwrap();
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        assert!(
+            catalog.programs.iter().any(|program| {
+                program.operations.iter().any(|operation| {
+                    matches!(
+                        operation,
+                        Operation::EmitProhibition { act, .. } if *act == expected
+                    )
+                })
+            }),
+            "{text}"
+        );
+    }
+}

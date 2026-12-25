@@ -292,11 +292,7 @@ fn a_kind_that_the_engine_cannot_hold_names_its_gap() {
         "Enchantment",
         "No more than two creatures can attack you each combat.",
     );
-    refuses(
-        "Enchantment",
-        "Damage can't be prevented.",
-        NodeCapability::Engine("damage that cannot be prevented"),
-    );
+    admits("unpreventable", "Enchantment", "Damage can't be prevented.");
 }
 
 #[test]

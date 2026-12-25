@@ -737,7 +737,7 @@ impl Coverage<'_> {
         {
             return Ok(false);
         }
-        if self.stopped(query, &assignment.source)
+        if self.stopped(query, assignment)
             || query.damage_interception_restricted(affected_by(recipient))
         {
             return Ok(true);
@@ -754,9 +754,13 @@ impl Coverage<'_> {
     }
 
     /// A prevention passes over damage that can't be prevented (rule 615.12).
-    fn stopped(&self, query: &RulesQuery<'_>, source: &ObjectReference) -> bool {
+    fn stopped(&self, query: &RulesQuery<'_>, assignment: &DamageSourceAssignment) -> bool {
         matches!(&self.outcome, Outcome::Change(change) if change.prevents())
-            && crate::game::damage_prevention_prohibition::holds_for(query, source)
+            && crate::game::damage_prevention_prohibition::holds_for(
+                query,
+                &assignment.source,
+                assignment.combat,
+            )
     }
 }
 
@@ -791,7 +795,7 @@ pub(super) fn affected(
         {
             continue;
         }
-        let stopped = coverage.stopped(query, &assignment.source);
+        let stopped = coverage.stopped(query, assignment);
         if stopped && !coverage.rider.counts_unpreventable() {
             continue;
         }
@@ -838,7 +842,7 @@ pub(super) fn prevent(
         if remaining != CheckedI64::ZERO
             && coverage.damage.covers(assignment.combat)
             && coverage.covers_source(query, &assignment.source)?
-            && !coverage.stopped(query, &assignment.source)
+            && !coverage.stopped(query, assignment)
         {
             for recipient in &mut assignment.recipients {
                 if !coverage.changes(query, recipient)? {

@@ -1851,6 +1851,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::MayExert
         | crate::ProhibitedAct::DemandsAttack { .. }
         | crate::ProhibitedAct::TargetedInGraveyards
+        | crate::ProhibitedAct::DamageUnpreventable { .. }
         | crate::ProhibitedAct::ReceiveCounters(_)
         | crate::ProhibitedAct::KeepsCounters(_)
         | crate::ProhibitedAct::GetCounters(_)

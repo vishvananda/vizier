@@ -729,9 +729,16 @@ pub fn lower_ability(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<
         ir::Ability::ProtectionExcept { .. } => {
             gap(lowering, ability, "protection that keeps attachments")
         }
-        ir::Ability::DamageCantBePrevented { .. } => {
-            gap(lowering, ability, "damage that cannot be prevented")
-        }
+        ir::Ability::DamageCantBePrevented {
+            sources,
+            combat_only,
+        } => super::static_ability::unpreventable::lower(
+            lowering,
+            ability,
+            sources.as_ref(),
+            *combat_only,
+            lowering.host_type(),
+        ),
         ir::Ability::AttackCap { defender, amount } => {
             super::attack_cap::lower(lowering, ability, defender, amount)
         }

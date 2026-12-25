@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.events34.a_prevention_spares_only_the_damage_that_it_may";
+case = "A prevention stops no damage of the creature that says so and all other damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "damage-prevention"];
+covers = ["615.1", "615.12", "510.2"];
+
+state {
+  card oracle "9911c2f8-fafb-4979-898e-e86b726e3538" as $excruciator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "98423a34-f044-4811-b288-56981d604b6e" as $holy { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $holy;
+  A attack [$excruciator, $bears] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+}

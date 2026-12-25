@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events34.combat_damage_of_your_creatures_cannot_be_prevented";
+case = "A rule of your creatures spares no prevention of their combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "damage-prevention"];
+covers = ["615.12", "510.2", "704.5g"];
+
+state {
+  card oracle "b685757b-521e-4353-a233-97052359723d" as $beast { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "98423a34-f044-4811-b288-56981d604b6e" as $holy { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $holy;
+  A attack [$beast, $bears] at B hold;
+  B block [$blocker -> $bears];
+  A pass priority; B pass priority;
+}

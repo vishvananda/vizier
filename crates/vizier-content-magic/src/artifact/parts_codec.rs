@@ -116,10 +116,12 @@ pub(super) fn decode_core(bytes: &[u8], expected: Hash256) -> Result<Core, Parts
     })
 }
 fn flags(encoder: &mut Encoder, value: ReleaseFlags) {
-    let (bits, player_actions, minimum_spell_limit) = value.parts();
+    let (bits, player_actions, minimum_spell_limit, prevention) = value.parts();
     encoder.u32(bits);
     encoder.u32(player_actions);
-    encoder.bool(minimum_spell_limit.is_some());
+    // Bit 0 says that a spell limit follows, bit 1 that a static rule says
+    // that damage can't be prevented.
+    encoder.u8(u8::from(minimum_spell_limit.is_some()) | u8::from(prevention) << 1);
     if let Some(limit) = minimum_spell_limit {
         encoder.u16(limit);
     }
@@ -127,12 +129,16 @@ fn flags(encoder: &mut Encoder, value: ReleaseFlags) {
 fn decode_flags(decoder: &mut Decoder<'_>) -> Result<ReleaseFlags, PartsError> {
     let bits = decoder.u32()?;
     let player_actions = decoder.u32()?;
-    let minimum_spell_limit = if decoder.bool()? {
+    let rest = decoder.u8()?;
+    if rest > 3 {
+        return Err(PartsError::InvalidFormat);
+    }
+    let minimum_spell_limit = if rest & 1 == 1 {
         Some(decoder.u16()?)
     } else {
         None
     };
-    ReleaseFlags::from_parts(bits, player_actions, minimum_spell_limit)
+    ReleaseFlags::from_parts(bits, player_actions, minimum_spell_limit, rest & 2 == 2)
         .ok_or(PartsError::InvalidFormat)
 }
 pub(super) fn shard(entries: &[IndexEntry]) -> Result<Vec<u8>, PartsError> {

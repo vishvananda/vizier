@@ -142,6 +142,13 @@ pub enum ProhibitedAct {
     ReplaceCount,
     /// Cards in graveyards can't be the targets of spells or abilities.
     TargetedInGraveyards,
+    /// Damage can't be prevented (rule 615.12): all damage, or with
+    /// `of_recipient` the damage that the object which receives the rule
+    /// deals. With `combat_only`, only combat damage.
+    DamageUnpreventable {
+        combat_only: bool,
+        of_recipient: bool,
+    },
     /// Counters of this kind, or of any kind, can't be put on the object
     /// that receives the contribution (rule 122.1).
     ReceiveCounters(Option<CounterKind>),
@@ -767,6 +774,10 @@ impl ProhibitedAct {
                 | Self::Crew
                 | Self::LegendRule
                 | Self::DamageRemoval
+                | Self::DamageUnpreventable {
+                    of_recipient: true,
+                    ..
+                }
                 | Self::EvasionOfRecipient(_)
                 | Self::EvasionAgainstRecipient(_)
                 | Self::UntapInOtherSteps
@@ -823,6 +834,10 @@ impl ProhibitedAct {
             Self::DemandsAttack { of_controller } => (46, if of_controller { 15 } else { 14 }),
             Self::ReplaceCount => (47, 0),
             Self::TargetedInGraveyards => (50, 0),
+            Self::DamageUnpreventable {
+                combat_only,
+                of_recipient,
+            } => (56, combat_only as u8 + 2 * of_recipient as u8),
             // No counter kind has the tag zero.
             Self::ReceiveCounters(None) => (48, 0),
             Self::ReceiveCounters(Some(kind)) => (48, kind.tag()),
@@ -852,6 +867,16 @@ impl ProhibitedAct {
         if act == 55 {
             return if players != 0 {
                 Some(Self::HaveKeyword(players))
+            } else {
+                None
+            };
+        }
+        if act == 56 {
+            return if players < 4 {
+                Some(Self::DamageUnpreventable {
+                    combat_only: players % 2 == 1,
+                    of_recipient: players >= 2,
+                })
             } else {
                 None
             };

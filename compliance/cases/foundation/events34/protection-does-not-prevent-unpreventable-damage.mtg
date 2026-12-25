@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.events34.protection_does_not_prevent_unpreventable_damage";
+case = "Protection from black does not prevent damage that cannot be prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "damage-prevention"];
+covers = ["615.12", "702.16e"];
+
+state {
+  card oracle "9911c2f8-fafb-4979-898e-e86b726e3538" as $excruciator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$excruciator] at B hold;
+  B block [$knight -> $excruciator];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
