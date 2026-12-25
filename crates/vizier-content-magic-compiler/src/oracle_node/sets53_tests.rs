@@ -341,3 +341,15 @@ fn no_effect_stops_a_discard_yet() {
         "Spells and abilities your opponents control can't cause you to discard cards.",
     );
 }
+
+#[test]
+fn a_member_of_the_exiled_cards_is_a_target() {
+    let returns = "At the beginning of your end step, return target card exiled with Node Probe \
+                   to its owner's hand.";
+    accepts("Legendary Creature — Beast", returns);
+    accepts(
+        "Legendary Artifact",
+        "{1}, {T}: Put target creature card exiled with Node Probe onto the battlefield tapped \
+         under your control.",
+    );
+}

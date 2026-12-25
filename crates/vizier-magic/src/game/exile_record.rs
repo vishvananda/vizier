@@ -259,6 +259,21 @@ pub(super) fn arrivals(
     records
 }
 
+/// The entries for a batch of state-based actions, in which only a
+/// replacement exiles (rule 704.3). A holder that leaves in the batch is a
+/// new object after it (rule 400.7), so it takes none.
+pub(super) fn state_based<'a>(
+    state: &'a MagicState,
+    requests: &[ZoneChangeRequest],
+    batch: &ZoneChangeBatch,
+    departed: &'a std::collections::BTreeSet<ObjectId>,
+) -> impl Iterator<Item = MagicEventKind> + 'a {
+    arrivals(state, None, &[], requests, batch)
+        .into_iter()
+        .filter(|(holder, _)| !departed.contains(holder))
+        .filter_map(|(holder, cards)| entries(state, holder, &cards))
+}
+
 /// The entries for `cards` on the record of `holder`, after the cards are in
 /// exile.
 pub(super) fn entries(

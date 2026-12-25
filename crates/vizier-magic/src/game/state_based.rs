@@ -391,7 +391,11 @@ pub(super) fn mutations_with_choices(
     } else {
         Vec::new()
     };
+    let records = departures.as_ref().map(|batch| {
+        super::exile_record::state_based(state, &requests, batch, &seen).collect::<Vec<_>>()
+    });
     mutations.extend(departures.map(MagicEventKind::ZoneChanged));
+    mutations.extend(records.into_iter().flatten());
     mutations.extend(shuffles);
     // Departures already remove attachments that touch their old occurrences.
     mutations.extend(

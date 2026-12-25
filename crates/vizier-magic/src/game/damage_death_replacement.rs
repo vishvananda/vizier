@@ -190,8 +190,8 @@ pub(super) fn plan(
             replacements(query, state, request.object, answers.is_some(), &mut exiles)?;
         match candidates.as_slice() {
             [] => {}
-            [option] => apply(query, request, *option)?,
-            [first, ..] if answers.is_none() => apply(query, request, *first)?,
+            [option] => apply(query, state, request, *option)?,
+            [first, ..] if answers.is_none() => apply(query, state, request, *first)?,
             [_, _, ..] => {
                 let controller = query
                     .current_controller(request.object)
@@ -223,7 +223,7 @@ pub(super) fn plan(
             .and_then(|ordinal| ordinal.checked_sub(1))
             .and_then(|ordinal| choice.candidates.get(ordinal))
             .ok_or(EngineFault::InvalidInFlightChoices)?;
-        apply(query, &mut requests[index], *option)?;
+        apply(query, state, &mut requests[index], *option)?;
     }
     if answers.next().is_some() {
         return Err(EngineFault::InvalidInFlightChoices);
@@ -233,6 +233,7 @@ pub(super) fn plan(
 
 fn apply(
     query: super::query::RulesQuery<'_>,
+    state: &MagicState,
     request: &mut ZoneChangeRequest,
     option: DeathReplacement,
 ) -> Result<(), EngineFault> {
@@ -263,6 +264,16 @@ fn apply(
             query.location(ZoneKind::Library, Some(owner()?))
         }
     };
+    // Rule 607.2b: the card that a replacement exiled is on the record of
+    // the source of that replacement.
+    if let DeathReplacement::Exile {
+        source: Some(source),
+        ..
+    } = option
+    {
+        request.exiled_with =
+            super::exile_record::reading_card(state, query.pack.catalog(), source);
+    }
     if let DeathReplacement::GraveyardExile(source, body) = option {
         request.exile_body = body.map(|ability| (source, ability));
     }

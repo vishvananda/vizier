@@ -1423,8 +1423,11 @@ fn lower_target(
             let mut predicate = filter::lower_target_reading(lowering, scope, reads, &rest)?;
             if predicate.zone.is_none() || matches!(predicate.zone, Some(CardZone::Exile)) {
                 predicate.zone = None;
+                // A predicate has no empty form, and a card is no token
+                // (rule 111.7).
                 if predicate.predicate.is_none() {
-                    predicate.predicate = Some(ObjectPredicate::All(Vec::new()));
+                    predicate.predicate =
+                        Some(ObjectPredicate::Not(Box::new(ObjectPredicate::Token)));
                 }
                 matching(
                     vizier_content_magic::TargetObjectDomain::ExiledWithSource,
@@ -1829,30 +1832,29 @@ fn exiled_card(target: &ir::TargetSpec) -> bool {
 }
 
 /// Strip `ExiledWith(Source)` from an exile-card target filter so the target
-/// uses `TargetObjectDomain::ExiledWithSource` (rule 607.2a).
+/// uses `TargetObjectDomain::ExiledWithSource` (rule 607.2a). "A card exiled
+/// with this" can also be written as a member of that set.
 fn exiled_with_source_filter(target: &ir::TargetSpec) -> Option<ir::ObjectFilter> {
     if target.players.is_some() || !exiled_card(target) {
         return None;
     }
-    if matches!(
-        target.filter,
-        ir::ObjectFilter::ExiledWith(ir::ObjectRef::Source)
-    ) {
+    let linked = |filter: &ir::ObjectFilter| {
+        matches!(filter, ir::ObjectFilter::ExiledWith(ir::ObjectRef::Source))
+            || matches!(filter, ir::ObjectFilter::InSet(set)
+                if super::objects::cards_exiled_with_source(set))
+    };
+    if linked(&target.filter) {
         return Some(ir::ObjectFilter::Any);
     }
     let ir::ObjectFilter::AllOf(parts) = &target.filter else {
         return None;
     };
-    let mut found = false;
-    let mut rest = Vec::with_capacity(parts.len());
-    for part in parts {
-        if matches!(part, ir::ObjectFilter::ExiledWith(ir::ObjectRef::Source)) {
-            found = true;
-        } else {
-            rest.push(part.clone());
-        }
-    }
-    if !found {
+    let mut rest = parts
+        .iter()
+        .filter(|part| !linked(part))
+        .cloned()
+        .collect::<Vec<_>>();
+    if rest.len() == parts.len() {
         return None;
     }
     Some(match rest.len() {
