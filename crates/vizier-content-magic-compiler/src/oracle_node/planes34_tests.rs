@@ -93,3 +93,16 @@ fn a_plane_grants_abilities_from_the_command_zone() {
         compile("planar", "Plane — Dominaria", text).expect(text);
     }
 }
+
+/// Rules 901.7 and 904.8: the collectors of attacks, activations and combat
+/// damage read the command zone.
+#[test]
+fn a_scheme_watches_attacks_and_mana_from_the_command_zone() {
+    for text in [
+        "Whenever you attack, you draw a card.",
+        "Whenever a player taps a land for mana, this scheme deals 1 damage to that player.",
+        "Whenever a creature you control deals combat damage to a player, you draw a card.",
+    ] {
+        compile("scheme", "Ongoing Scheme", text).expect(text);
+    }
+}

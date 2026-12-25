@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.planes34.plane_draws_on_combat_damage_of_your_creature";
+case = "A face up plane lets the planar controller draw when a creature they control deals combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["901.7", "510.3a", "311.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "68750b81-1309-4362-84b3-8835b3d71d28" as $lux { owner = A; zone = command; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; }
+  }
+}
+
+actions {
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $lux choice 0 = true;
+}

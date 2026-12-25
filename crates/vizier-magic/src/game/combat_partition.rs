@@ -88,23 +88,32 @@ pub(super) fn observe_declared_attackers(
     }
     let battlefield = engine.location(ZoneKind::Battlefield, None);
     let mut observed = Vec::new();
-    for source in engine.objects_in(battlefield) {
-        let Some(state) = engine.state.objects().get(*source) else {
+    let face_up = super::triggers::step_sources::face_up_cards(engine.rules_query());
+    for source in engine
+        .objects_in(battlefield)
+        .iter()
+        .copied()
+        .chain(face_up)
+    {
+        let Some(state) = engine.state.objects().get(source) else {
             continue;
         };
-        let ObjectRole::Permanent(permanent) = &state.role else {
-            continue;
-        };
-        if permanent.phased_out {
-            continue;
+        match &state.role {
+            ObjectRole::Permanent(permanent) if !permanent.phased_out => {}
+            ObjectRole::ZoneCard => {}
+            ObjectRole::Permanent(_)
+            | ObjectRole::Spell(_)
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => continue,
         }
-        let Some(controller) = engine.controller(*source) else {
+        let Some(controller) = engine.controller(source) else {
             return Err(EngineFault::TriggerPlayer);
         };
         let mut captured_origins = BTreeSet::new();
         for ability in super::combat_trigger_definitions::definitions(
             engine,
-            *source,
+            source,
             TriggerEventKind::AttackersDeclared,
         )? {
             let Some(trigger) = ability.trigger.as_ref() else {
@@ -120,7 +129,7 @@ pub(super) fn observe_declared_attackers(
                 continue;
             }
             let watcher =
-                described_subjects::Watcher::of(engine.rules_query(), *source, controller, ability);
+                described_subjects::Watcher::of(engine.rules_query(), source, controller, ability);
             if described_subjects::observe_attack(
                 watcher,
                 (attackers, defending_player, assignments),
@@ -132,7 +141,7 @@ pub(super) fn observe_declared_attackers(
             if trigger.subject == TriggerSubject::SimultaneousMatching {
                 if let Some(group) = described_subjects::Watcher::of_group(
                     engine.rules_query(),
-                    *source,
+                    source,
                     controller,
                     ability,
                 ) && !group.observe_attack_groups(
@@ -148,7 +157,7 @@ pub(super) fn observe_declared_attackers(
                 observed.extend(attacked_controller::observe(
                     engine.state.active_flow_address(),
                     ability,
-                    &ObjectReference::Live(*source),
+                    &ObjectReference::Live(source),
                     controller,
                     caused_by,
                     (attackers, defending_player, assignments),
@@ -159,7 +168,7 @@ pub(super) fn observe_declared_attackers(
                 observed.extend(corpus_aura::observe(
                     engine,
                     ability,
-                    *source,
+                    source,
                     controller,
                     caused_by,
                     (attackers, defending_player, assignments),
@@ -179,24 +188,24 @@ pub(super) fn observe_declared_attackers(
                 (
                     vizier_content_magic::TriggerControllerScope::Any,
                     TriggerSubject::SourceAttackingMostLifePlayer,
-                ) => dethrone::matches(engine, *source, attackers, defending_player, assignments)?,
+                ) => dethrone::matches(engine, source, attackers, defending_player, assignments)?,
                 (
                     vizier_content_magic::TriggerControllerScope::Any,
                     TriggerSubject::SourceWithGreaterPowerAttacker,
-                ) => training::matches(engine, *source, attackers)?,
+                ) => training::matches(engine, source, attackers)?,
                 (
                     vizier_content_magic::TriggerControllerScope::Any
                     | vizier_content_magic::TriggerControllerScope::SourceController,
                     TriggerSubject::Source,
-                ) => attackers.contains(source),
+                ) => attackers.contains(&source),
                 (
                     vizier_content_magic::TriggerControllerScope::Any,
                     TriggerSubject::SourceAttackingAlone,
-                ) => attackers.len() == 1 && attackers.contains(source),
+                ) => attackers.len() == 1 && attackers.contains(&source),
                 (
                     vizier_content_magic::TriggerControllerScope::Any,
                     TriggerSubject::SourceWithTwoOtherAttackers,
-                ) => attackers.len() >= 3 && attackers.contains(source),
+                ) => attackers.len() >= 3 && attackers.contains(&source),
                 (
                     vizier_content_magic::TriggerControllerScope::SourceController,
                     TriggerSubject::LoneAttacker,
@@ -213,7 +222,7 @@ pub(super) fn observe_declared_attackers(
             if !matches
                 || !attack_observation_holds(
                     engine.rules_query(),
-                    *source,
+                    source,
                     trigger.observation_condition.as_ref(),
                 )?
             {
@@ -222,7 +231,7 @@ pub(super) fn observe_declared_attackers(
             if super::token_attachment_counters::owns(engine, ability) {
                 if captured_origins.insert(ability.id) {
                     observed.extend(super::token_attachment_counters::observe(
-                        engine, ability, *source, controller, caused_by,
+                        engine, ability, source, controller, caused_by,
                     )?);
                 }
                 continue;
@@ -235,7 +244,7 @@ pub(super) fn observe_declared_attackers(
                         let attacker = if trigger.subject == TriggerSubject::LoneAttacker {
                             attackers[0]
                         } else {
-                            *source
+                            source
                         };
                         Ok(TypedValue::Player(
                             assignments
@@ -304,7 +313,7 @@ pub(super) fn observe_declared_attackers(
             observed.push(ObservedTrigger {
                 address: engine.state.active_flow_address(),
                 ability: ability.clone(),
-                source: ObjectReference::Live(*source),
+                source: ObjectReference::Live(source),
                 controller,
                 caused_by,
                 captured,

@@ -40,3 +40,14 @@ pub(in crate::game) fn command_zone(query: RulesQuery<'_>) -> impl Iterator<Item
         .copied()
         .filter(move |id| crate::game::variant_deck::command_source(query, *id).is_some())
 }
+
+/// The face-up schemes and planes. Their abilities function in the command
+/// zone as those of permanents do on the battlefield (rules 901.7 and 904.8).
+/// An emblem has its own readers. The work is linear in the command zone.
+pub(in crate::game) fn face_up_cards(query: RulesQuery<'_>) -> impl Iterator<Item = ObjectId> + '_ {
+    command_zone(query).filter(move |id| {
+        query
+            .object(*id)
+            .is_some_and(|object| matches!(object.role, crate::state::ObjectRole::ZoneCard))
+    })
+}

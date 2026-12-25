@@ -21,13 +21,7 @@ impl MagicEngine {
         let battlefield = self.objects_in(self.location(ZoneKind::Battlefield, None));
         // A face-up scheme or plane states its rules from the command zone
         // (rules 901.7 and 904.8). An emblem has its own readers.
-        let face_up =
-            super::triggers::step_sources::command_zone(self.rules_query()).filter(|id| {
-                self.state
-                    .objects()
-                    .get(*id)
-                    .is_some_and(|object| matches!(object.role, ObjectRole::ZoneCard))
-            });
+        let face_up = super::triggers::step_sources::face_up_cards(self.rules_query());
         let mut active = Vec::with_capacity(battlefield.len());
         let mut candidates = Vec::new();
         let mut abilities_may_be_granted = false;

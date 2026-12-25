@@ -689,9 +689,10 @@ fn scan_activation_trigger_sources(query: RulesQuery<'_>) -> Vec<vizier_core::Ob
         .battlefield_ability_sources(query.location(ZoneKind::Battlefield, None))
         .iter()
         .copied()
+        .chain(super::triggers::step_sources::face_up_cards(query))
         .filter(|source| {
             query.object(*source).is_some_and(|object| {
-                matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+                is_live_source(&object.role)
                     && query
                         .current_characteristics_shared(*source)
                         .is_ok_and(|current| {
@@ -711,6 +712,18 @@ fn scan_activation_trigger_sources(query: RulesQuery<'_>) -> Vec<vizier_core::Ob
             })
         })
         .collect()
+}
+
+/// A permanent that is phased in, or a face-up scheme or plane.
+fn is_live_source(role: &ObjectRole) -> bool {
+    match role {
+        ObjectRole::Permanent(permanent) => !permanent.phased_out,
+        ObjectRole::ZoneCard => true,
+        ObjectRole::Spell(_)
+        | ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => false,
+    }
 }
 
 fn tap_event(
@@ -827,10 +840,7 @@ fn matching_sources(
         let Some(object) = query.object(*source) else {
             continue;
         };
-        let ObjectRole::Permanent(permanent) = &object.role else {
-            continue;
-        };
-        if permanent.phased_out {
+        if !is_live_source(&object.role) {
             continue;
         }
         let current = query

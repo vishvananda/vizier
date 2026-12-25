@@ -40,13 +40,21 @@ pub(super) fn collect(
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
     let battlefield = query.location(ZoneKind::Battlefield, None);
-    for source in query.battlefield_ability_sources(battlefield) {
-        let Some(ObjectRole::Permanent(permanent)) = query.object(*source).map(|row| &row.role)
-        else {
-            continue;
-        };
-        if permanent.phased_out {
-            continue;
+    let face_up = super::triggers::step_sources::face_up_cards(query);
+    let permanents = query.battlefield_ability_sources(battlefield);
+    for candidate in permanents.iter().copied().chain(face_up) {
+        let source = &candidate;
+        match query.object(*source).map(|row| &row.role) {
+            Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out => {}
+            Some(ObjectRole::ZoneCard) => {}
+            Some(
+                ObjectRole::Permanent(_)
+                | ObjectRole::Spell(_)
+                | ObjectRole::StackAbility(_)
+                | ObjectRole::InherentAbility(_)
+                | ObjectRole::Emblem { .. },
+            )
+            | None => continue,
         }
         let current = query
             .current_characteristics_shared(*source)

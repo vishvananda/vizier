@@ -176,7 +176,7 @@ impl MagicEngine {
         let resolved = super::player_rule_effect::land_plays(self.rules_query(), player);
         // A face-up scheme or plane permits from the command zone (rules
         // 901.7 and 904.8).
-        let face_up = super::triggers::step_sources::command_zone(self.rules_query());
+        let face_up = super::triggers::step_sources::face_up_cards(self.rules_query());
         self.objects_in(self.location(ZoneKind::Battlefield, None))
             .iter()
             .copied()

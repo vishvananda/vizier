@@ -162,7 +162,7 @@ impl RulesQuery<'_> {
         // (rules 901.7 and 904.8). The emblems have their own pass.
         let battlefield =
             self.battlefield_ability_sources(self.location(ZoneKind::Battlefield, None));
-        let face_up = super::triggers::step_sources::command_zone(*self);
+        let face_up = super::triggers::step_sources::face_up_cards(*self);
         for source in battlefield.iter().copied().chain(face_up) {
             let Some(object) = self.object(source) else {
                 continue;

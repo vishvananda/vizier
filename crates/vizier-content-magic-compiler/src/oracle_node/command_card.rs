@@ -97,18 +97,23 @@ fn changes_characteristics(operation: &Operation) -> bool {
 }
 
 /// The events whose collectors read the sources of the command zone: zone
-/// changes, casts, the beginning of a step, draws, watched damage and the acts
-/// of a player.
+/// changes, casts, the beginning of a step, draws, watched damage, combat
+/// damage of the controller's creatures, declarations of attackers,
+/// activations and the acts of a player.
 fn observed(event: TriggerEventKind, subject: TriggerSubject) -> bool {
-    matches!(subject, TriggerSubject::MatchingDamage(_))
-        || matches!(
-            event,
-            TriggerEventKind::ZoneChange
-                | TriggerEventKind::SpellCast
-                | TriggerEventKind::StepOrPhase
-                | TriggerEventKind::DrawCard
-                | TriggerEventKind::PlayerAction(_)
-        )
+    matches!(
+        subject,
+        TriggerSubject::MatchingDamage(_) | TriggerSubject::ControlledCreatureCombatDamage
+    ) || matches!(
+        event,
+        TriggerEventKind::ZoneChange
+            | TriggerEventKind::SpellCast
+            | TriggerEventKind::StepOrPhase
+            | TriggerEventKind::DrawCard
+            | TriggerEventKind::AttackersDeclared
+            | TriggerEventKind::AbilityActivated
+            | TriggerEventKind::PlayerAction(_)
+    )
 }
 
 /// "Abandon this scheme" (rule 701.33) is a move of the source to the command
