@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.filters34.oath_target_is_tested_again";
+case = "The player loses the lead before the ability resolves, so it does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["603.3d", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 19; }
+  card oracle "2b749918-f425-4243-aabb-7350bb74403c" as $oath { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; }
+  mana B = {};
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B choose for $oath choice 0 = A;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -102,11 +102,21 @@ pub(super) fn validate_target_counts(
 /// player, and it changes nothing.
 fn tests_a_player(program: &vizier_rules::Program) -> bool {
     use vizier_rules::{ProgramKind, ValueType};
-    let parameters = program
-        .parameters
-        .iter()
-        .map(|parameter| parameter.value_type)
-        .eq([ValueType::Object, ValueType::Player, ValueType::Player]);
+    // The source, its controller, the player in question and, where the test
+    // reads it, the player of the event.
+    let types = || {
+        program
+            .parameters
+            .iter()
+            .map(|parameter| parameter.value_type)
+    };
+    let parameters = types().eq([ValueType::Object, ValueType::Player, ValueType::Player])
+        || types().eq([
+            ValueType::Object,
+            ValueType::Player,
+            ValueType::Player,
+            ValueType::Player,
+        ]);
     program.kind == ProgramKind::TriggerCondition && program.captures.is_empty() && parameters
 }
 

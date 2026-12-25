@@ -476,3 +476,14 @@ fn chosen_modes_target_different_players() {
     let text = "When this creature enters, choose one or both. Each mode must target a different player.\n• Target player draws two cards.\n• Target player loses 2 life.";
     assert_eq!(refusals("Creature — Spirit", text), Vec::<String>::new());
 }
+
+/// Rules 601.2c and 608.2b: "than they do" compares a target player with the
+/// player of the event, who chooses the target.
+#[test]
+fn a_target_player_is_compared_with_the_player_of_the_event() {
+    let text = "At the beginning of each player's upkeep, that player chooses target player who controls more lands than they do and is their opponent. The first player may draw a card.";
+    assert_eq!(refusals("Enchantment", text), Vec::<String>::new());
+    // A spell has no player of an event.
+    let near = "Target player who controls more lands than that player draws a card.";
+    assert!(!refusals("Sorcery", near).is_empty());
+}

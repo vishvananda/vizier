@@ -151,20 +151,26 @@ fn value(
 }
 
 /// Whether the test of a target player accepts `candidate` for an ability of
-/// `source` that `controller` controls. A source that is gone accepts nobody.
+/// `source` that `controller` controls, with the player of the event that the
+/// ability stored. A source that is gone accepts nobody.
 pub(super) fn holds_for_candidate(
     query: RulesQuery<'_>,
     program: vizier_content_magic::ProgramId,
     source: &ObjectReference,
     controller: PlayerId,
     candidate: PlayerId,
+    event_player: Option<PlayerId>,
 ) -> Result<bool, EngineFault> {
     let (program, verification) = query
         .pack
         .verified_program(program)
         .ok_or(EngineFault::AbilityProgram)?;
-    let [object, first, second] = program.parameters.as_slice() else {
-        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    let (object, first, second, event) = match program.parameters.as_slice() {
+        [object, first, second] => (object, first, second, None),
+        [object, first, second, event] if event.value_type == ValueType::Player => {
+            (object, first, second, Some(event))
+        }
+        _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
     };
     if object.value_type != ValueType::Object
         || first.value_type != ValueType::Player
@@ -175,16 +181,18 @@ pub(super) fn holds_for_candidate(
     if query.reference_object(source).is_none() {
         return Ok(false);
     }
-    evaluate(
-        query,
-        program,
-        verification,
-        vec![
-            RuntimeValue::Object(source.clone()),
-            RuntimeValue::Player(controller),
-            RuntimeValue::Player(candidate),
-        ],
-    )
+    let mut values = vec![
+        RuntimeValue::Object(source.clone()),
+        RuntimeValue::Player(controller),
+        RuntimeValue::Player(candidate),
+    ];
+    if event.is_some() {
+        let Some(player) = event_player else {
+            return Ok(false);
+        };
+        values.push(RuntimeValue::Player(player));
+    }
+    evaluate(query, program, verification, values)
 }
 
 /// The player alone, or the source and the player. `None` is a program that

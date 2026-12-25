@@ -398,6 +398,7 @@ pub(super) fn target_matches_with_context<'a>(
             source,
             source_controller,
             *player,
+            context.observation.event_player(),
         )
         .unwrap_or(false))
     } else if let (TargetPredicate::StackObject(filter), crate::state::TargetRef::Object(object)) =

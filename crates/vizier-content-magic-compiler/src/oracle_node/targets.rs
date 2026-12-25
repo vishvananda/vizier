@@ -1450,7 +1450,7 @@ fn lower_target(
             match set {
                 Some(set) => Some((
                     ValueType::Player,
-                    super::target_player::lower(lowering, target, set)?,
+                    super::target_player::lower(lowering, scope, target, set)?,
                 )),
                 None => None,
             }

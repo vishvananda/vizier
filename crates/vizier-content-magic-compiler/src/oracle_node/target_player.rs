@@ -10,7 +10,7 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::Walk as _;
 use vizier_rules::{ProgramKind, ValueType};
 
-use super::bindings::{Bindings, Scope};
+use super::bindings::{Bindings, EventPlayer, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::players;
 use crate::TargetSpecPredicate;
@@ -19,6 +19,7 @@ use crate::gather::Gather as _;
 /// The predicate of a slot whose players the printed set narrows.
 pub(super) fn lower(
     lowering: &mut Lowering,
+    announcing: &mut Scope,
     target: &ir::TargetSpec,
     set: &ir::PlayerSet,
 ) -> Lowered<TargetSpecPredicate> {
@@ -28,6 +29,8 @@ pub(super) fn lower(
     let mut scope = Scope::default();
     scope.emitter.read_only();
     scope.bindings = Bindings::with_source();
+    // "Than they do": the test can read the player of the event.
+    scope.event_player = EventPlayer::Available;
     let source = scope.source_object();
     let controller = scope.controller();
     let candidate = scope.emitter.parameter(ValueType::Player);
@@ -35,9 +38,24 @@ pub(super) fn lower(
         players::require(lowering, &mut scope, set, candidate)
     })?;
     let program = scope.emitter.finish(ProgramKind::TriggerCondition);
+    let event = match scope.event_player {
+        EventPlayer::Read(register) => Some(register),
+        EventPlayer::Unavailable
+        | EventPlayer::Available
+        | EventPlayer::ManaActivator { .. }
+        | EventPlayer::ManaRecipient(_)
+        | EventPlayer::TurnPlayer
+        | EventPlayer::SpellCaster(_)
+        | EventPlayer::EntryActor
+        | EventPlayer::CaptureOnRead
+        | EventPlayer::Requested
+        | EventPlayer::Defender(_)
+        | EventPlayer::GroupDefender(_) => None,
+    };
     let expected = source
         .into_iter()
         .chain([controller, candidate])
+        .chain(event)
         .gather::<Vec<_>>();
     if hidden.0 || program.parameters != expected {
         return Err(lowering.refuse(
@@ -45,6 +63,12 @@ pub(super) fn lower(
             target,
             NodeCapability::Engine("a test of a target player that reads the announcing frame"),
         ));
+    }
+    if event.is_some() {
+        // The announcing ability reads that player too, so it stores it.
+        lowering.field("players", |lowering| {
+            players::lower_player(lowering, announcing, &ir::PlayerRef::EventSubject)
+        })?;
     }
     Ok(TargetSpecPredicate::PlayerHolding(Box::new(program)))
 }
