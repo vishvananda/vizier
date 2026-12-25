@@ -80,7 +80,7 @@ impl Members {
         }
     }
     /// How the event's move crossed a graveyard, if it did.
-    pub(super) fn crossing(&self) -> Option<Crossing> {
+    pub(super) fn crossing(self) -> Option<Crossing> {
         self.crossing
     }
 }
