@@ -115,6 +115,9 @@ pub(super) fn lower(
         ir::PlayerEvent::PlaneswalksAway => PlayerAction::PlaneswalkAway,
         // Rule 311.7.
         ir::PlayerEvent::ChaosEnsues => PlayerAction::ChaosEnsues,
+        ir::PlayerEvent::GivesGift => PlayerAction::GiveGift,
+        // Rule 701.57: the event amount is the number of the discover.
+        ir::PlayerEvent::Discovers => PlayerAction::Discover,
         // Rule 701.54a: the event object is the chosen creature.
         ir::PlayerEvent::ChoosesRingBearer => PlayerAction::ChooseRingBearer,
         ir::PlayerEvent::BecomesMonarch => PlayerAction::BecomeMonarch,
@@ -152,7 +155,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::RollsPlanarDie
         | ir::PlayerEvent::Conjures
         | ir::PlayerEvent::ConjuresOther
-        | ir::PlayerEvent::Discovers
         | ir::PlayerEvent::Investigates
         | ir::PlayerEvent::CollectsEvidence
         | ir::PlayerEvent::PutsSticker
@@ -169,7 +171,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::RollsPlanarBlank
         | ir::PlayerEvent::Foretells
         | ir::PlayerEvent::PaysLife
-        | ir::PlayerEvent::GivesGift
         | ir::PlayerEvent::TurnsFaceUp
         | ir::PlayerEvent::SacrificesForEmerge
         | ir::PlayerEvent::MillsCard
@@ -319,7 +320,8 @@ PlayerAction::ManifestDread | PlayerAction::Clash | PlayerAction::WinClash |
 PlayerAction::SolveCase | PlayerAction::PayCumulativeUpkeep |
 PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying |
 PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural |
-PlayerAction::Planeswalk | PlayerAction::ChaosEnsues | PlayerAction::CounterSpell, None) => Some(None),
+PlayerAction::Planeswalk | PlayerAction::ChaosEnsues | PlayerAction::CounterSpell |
+PlayerAction::GiveGift | PlayerAction::Discover, None) => Some(None),
         (
             PlayerAction::Scry
             | PlayerAction::Surveil
@@ -356,7 +358,9 @@ PlayerAction::Planeswalk | PlayerAction::ChaosEnsues | PlayerAction::CounterSpel
             | PlayerAction::Planeswalk
             | PlayerAction::PlaneswalkAway
             | PlayerAction::ChaosEnsues
-            | PlayerAction::CounterSpell,
+            | PlayerAction::CounterSpell
+            | PlayerAction::GiveGift
+            | PlayerAction::Discover,
             _,
         ) => None,
     };

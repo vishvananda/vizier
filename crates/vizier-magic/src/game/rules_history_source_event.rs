@@ -77,6 +77,8 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist
             | PerformedKeywordAction::ChaosEnsues
+            | PerformedKeywordAction::GiveGift
+            | PerformedKeywordAction::Discover
             | PerformedKeywordAction::VisitAttraction
             | PerformedKeywordAction::Counter => false,
         },

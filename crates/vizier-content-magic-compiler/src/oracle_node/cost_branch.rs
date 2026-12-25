@@ -432,6 +432,16 @@ pub(super) fn gift_card(
                 .insert(Capability::CreateTokenProposal);
         }
     }
+    // The delivery is the act of giving, which observers see.
+    delivery.push(Operation::ApplyAction {
+        kind: ActionKind::RecordGivenGift,
+        inputs: Vec::new(),
+        continuation_slot: None,
+        item_bound: 1,
+    });
+    program
+        .required_capabilities
+        .insert(Capability::CoreAction(ActionKind::RecordGivenGift));
     program.required_capabilities.insert(Capability::StateQuery);
     if let Some(condition) = condition {
         program.operations.insert(

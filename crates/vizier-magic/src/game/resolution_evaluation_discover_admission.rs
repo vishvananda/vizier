@@ -37,6 +37,7 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::BecomeMonarch { .. }
         | CoreActionEffect::MakeDayOrNight { .. }
         | CoreActionEffect::OpenAttraction { .. }
+        | CoreActionEffect::RecordGivenGift
         | CoreActionEffect::Planar { .. }
         | CoreActionEffect::TakeAbilityAction { .. }
         | CoreActionEffect::TakeInitiative { .. }

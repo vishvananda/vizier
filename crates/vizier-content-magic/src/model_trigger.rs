@@ -265,6 +265,10 @@ pub enum PlayerAction {
     ChaosEnsues,
     /// A player's spell or ability countered a spell (CR 701.6a).
     CounterSpell,
+    /// A player gave a promised gift (CR 702.174).
+    GiveGift,
+    /// A player discovered, with the number of the discover (CR 701.57).
+    Discover,
 }
 
 impl PlayerAction {
@@ -277,7 +281,8 @@ impl PlayerAction {
             | Self::Surveil
             | Self::GetEnergy
             | Self::RollDie
-            | Self::BottomWhileScrying => true,
+            | Self::BottomWhileScrying
+            | Self::Discover => true,
             Self::Proliferate
             | Self::Exert
             | Self::CommitCrime
@@ -306,7 +311,8 @@ impl PlayerAction {
             | Self::Planeswalk
             | Self::PlaneswalkAway
             | Self::ChaosEnsues
-            | Self::CounterSpell => false,
+            | Self::CounterSpell
+            | Self::GiveGift => false,
         }
     }
 
@@ -355,6 +361,8 @@ impl PlayerAction {
             Self::PlaneswalkAway => 32,
             Self::ChaosEnsues => 33,
             Self::CounterSpell => 34,
+            Self::GiveGift => 54,
+            Self::Discover => 55,
         }
     }
 
@@ -395,6 +403,8 @@ impl PlayerAction {
             32 => Some(Self::PlaneswalkAway),
             33 => Some(Self::ChaosEnsues),
             34 => Some(Self::CounterSpell),
+            54 => Some(Self::GiveGift),
+            55 => Some(Self::Discover),
             _ => None,
         }
     }

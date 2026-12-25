@@ -68,20 +68,23 @@ pub(super) fn collect(
     writes: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     // A position setup is not an action of a player.
-    // An act of a command zone deck has no flag: the card that moves or the
-    // record of the act tells of it.
-    let deck = match &event.kind {
+    // Some acts have no flag: the card that moves or the record of the act
+    // tells of it.
+    let unflagged = match &event.kind {
         MagicEventKind::ZoneChanged(batch) => batch.transitions.iter().any(|transition| {
             set_in_motion(state, pack, transition).is_some()
                 || planeswalked(state, pack, transition).is_some()
         }),
         MagicEventKind::KeywordActionPerformed { action, .. } => matches!(
             *action,
-            PerformedKeywordAction::ChaosEnsues | PerformedKeywordAction::Counter
+            PerformedKeywordAction::ChaosEnsues
+                | PerformedKeywordAction::Counter
+                | PerformedKeywordAction::GiveGift
+                | PerformedKeywordAction::Discover
         ),
         _ => false,
     };
-    if !(pack.watches_any_player_action() || deck)
+    if !(pack.watches_any_player_action() || unflagged)
         || event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE)
         || (!crate::state::verifying_memos()
             && super::graveyard_watchers::none_waits(state, pack)
@@ -283,6 +286,8 @@ fn performed(
                 }
                 PerformedKeywordAction::ChaosEnsues => (PlayerAction::ChaosEnsues, None),
                 PerformedKeywordAction::Counter => (PlayerAction::CounterSpell, None),
+                PerformedKeywordAction::GiveGift => (PlayerAction::GiveGift, None),
+                PerformedKeywordAction::Discover => (PlayerAction::Discover, count),
                 PerformedKeywordAction::BottomWhileScry => {
                     (PlayerAction::BottomWhileScrying, count)
                 }
@@ -714,7 +719,9 @@ fn matches(
                     | PlayerAction::Planeswalk
                     | PlayerAction::PlaneswalkAway
                     | PlayerAction::ChaosEnsues
-                    | PlayerAction::CounterSpell,
+                    | PlayerAction::CounterSpell
+                    | PlayerAction::GiveGift
+                    | PlayerAction::Discover,
                 None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
             ) | (
                 PlayerAction::Expend,

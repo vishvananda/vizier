@@ -1,7 +1,7 @@
 //! A permanent's promise and its entry delivery (rule 702.174a–e).
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::GiftKind;
-use vizier_rules::{ProgramKind, ValueType};
+use vizier_rules::{ActionKind, ProgramKind, ValueType};
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability, PathStep};
@@ -82,7 +82,8 @@ pub(super) fn lower(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<N
     let [part] = gift.as_slice() else {
         return Err(lowering.refuse("Ability", ability, NodeCapability::Slot("gift deliveries")));
     };
-    let (kind, scope) = delivery(lowering, ability, part)?;
+    let (kind, mut scope) = delivery(lowering, ability, part)?;
+    super::operation::apply(&mut scope, ActionKind::RecordGivenGift, Vec::new(), 1);
     let mut body = NodeBody::from_program(scope.emitter.finish(ProgramKind::TriggerResolution));
     body.tokens = scope.tokens;
     let mut spec = trigger::spec(TriggerEventKind::ZoneChange, TriggerSubject::Source);

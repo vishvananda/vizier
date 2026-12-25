@@ -348,6 +348,8 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 | PerformedKeywordAction::BottomWhileScry
                 | PerformedKeywordAction::Explore
                 | PerformedKeywordAction::ChaosEnsues
+                | PerformedKeywordAction::GiveGift
+                | PerformedKeywordAction::Discover
                 | PerformedKeywordAction::VisitAttraction
                 | PerformedKeywordAction::Counter
                 | PerformedKeywordAction::PlayLandFromExile => None,

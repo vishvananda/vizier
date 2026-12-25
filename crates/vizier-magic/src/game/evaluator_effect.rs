@@ -144,6 +144,8 @@ pub(in crate::game) enum CoreActionEffect {
         player: PlayerId,
         chaos: bool,
     },
+    /// The controller gave a promised gift (rule 702.174a).
+    RecordGivenGift,
     Ascend {
         player: PlayerId,
     },

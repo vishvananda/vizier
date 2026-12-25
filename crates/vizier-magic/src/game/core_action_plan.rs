@@ -277,6 +277,7 @@ pub(super) fn plan(
         | CoreActionEffect::MakeDayOrNight { .. }
         | CoreActionEffect::OpenAttraction { .. }
         | CoreActionEffect::Planar { .. }
+        | CoreActionEffect::RecordGivenGift
         | CoreActionEffect::TakeAbilityAction { .. }
         | CoreActionEffect::Ascend { .. }
         | CoreActionEffect::IncreaseSpeed { .. }

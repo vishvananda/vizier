@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events53.the_gift_of_an_opponent_is_not_seen";
+case = "The gift that an opponent gives does not trigger the watcher of the recipient";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-the-gift-of-an-opponent-is-not-seen"];
+covers = ["702.174a", "603.2"];
+
+state {
+  mana A = { colorless: 1, green: 2 };
+  card oracle "8e22bf51-1b1b-459b-af78-91188b6e3f09" as $gerbils { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "235e3231-c5e5-4696-a867-705b2c4158fe" as $shooter { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs; }
+}
+
+actions {
+  A cast $shooter choosing { choice 0 = B; };
+  checkpoint;
+  A choose for $shooter choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

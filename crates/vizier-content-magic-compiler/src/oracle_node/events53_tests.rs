@@ -145,3 +145,26 @@ fn a_play_from_exile_and_damage_since_the_last_turn_are_recorded() {
     );
     assert!(!energy.is_empty(), "{energy:?}");
 }
+
+#[test]
+fn a_gift_and_a_discover_have_observers() {
+    for text in [
+        "Whenever you give a gift, draw a card.",
+        "Whenever you discover, discover again for the same value. This ability triggers only \
+         once each turn.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Human", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // No record keeps an investigation or a seek, and a gift has no number.
+    for text in [
+        "Whenever you investigate, draw a card.",
+        "Whenever you seek one or more cards, draw a card.",
+        "Whenever you give a gift, you gain that much life.",
+    ] {
+        assert!(!refusals("Creature — Human", text).is_empty(), "{text}");
+    }
+}

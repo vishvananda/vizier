@@ -58,6 +58,15 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
             base_work: 1,
             per_item_work: 1,
         },
+        ActionKind::RecordGivenGift => ActionContract {
+            inputs: &[],
+            required_capabilities: &[],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 1,
+            per_item_work: 1,
+        },
         ActionKind::MakeDayOrNight => ActionContract {
             inputs: &[ValueType::Bool],
             required_capabilities: &[],

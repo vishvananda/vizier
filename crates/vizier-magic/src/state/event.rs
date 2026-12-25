@@ -290,6 +290,10 @@ pub enum PerformedKeywordAction {
     Counter,
     /// CR 305.1: the player played a land card from exile.
     PlayLandFromExile,
+    /// CR 702.174: the player gave the promised gift.
+    GiveGift,
+    /// CR 701.57: the player discovered. The amount is the number.
+    Discover,
 }
 
 impl PerformedKeywordAction {
@@ -316,6 +320,8 @@ impl PerformedKeywordAction {
             Self::VisitAttraction => 18,
             Self::Counter => 19,
             Self::PlayLandFromExile => 20,
+            Self::GiveGift => 22,
+            Self::Discover => 23,
         }
     }
 
@@ -342,6 +348,8 @@ impl PerformedKeywordAction {
             18 => Some(Self::VisitAttraction),
             19 => Some(Self::Counter),
             20 => Some(Self::PlayLandFromExile),
+            22 => Some(Self::GiveGift),
+            23 => Some(Self::Discover),
             _ => None,
         }
     }

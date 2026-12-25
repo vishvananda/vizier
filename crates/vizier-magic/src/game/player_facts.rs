@@ -402,6 +402,8 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist
             | PerformedKeywordAction::ChaosEnsues
+            | PerformedKeywordAction::GiveGift
+            | PerformedKeywordAction::Discover
             | PerformedKeywordAction::VisitAttraction
             | PerformedKeywordAction::Counter => {}
         }

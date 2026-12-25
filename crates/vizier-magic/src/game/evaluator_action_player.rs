@@ -22,6 +22,12 @@ pub(super) fn evaluate(
         )),
         ActionKind::MakeDayOrNight => Some(set_day_night(inputs, registers, effects)),
         ActionKind::PlanarAction => Some(planar_action(inputs, registers, effects)),
+        ActionKind::RecordGivenGift => {
+            effects.push(ProgramEffect::CoreAction(
+                super::CoreActionEffect::RecordGivenGift,
+            ));
+            Some(Ok(()))
+        }
         ActionKind::OpenAttraction => Some(open_attraction(inputs, registers, effects)),
         ActionKind::TakeAbilityAction => Some(take_ability_action(inputs, registers, effects)),
         ActionKind::Ascend => Some(crate::game::ascend::evaluate_action(

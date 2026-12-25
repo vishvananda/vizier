@@ -74,6 +74,17 @@ pub(super) fn plan(
             sink.requests
                 .extend(super::attraction::open(engine, *player, *count)?);
         }
+        CoreActionEffect::RecordGivenGift => {
+            sink.mutations
+                .push(crate::state::MagicEventKind::KeywordActionPerformed {
+                    game: engine.address().game,
+                    player: source.controller,
+                    action: crate::state::PerformedKeywordAction::GiveGift,
+                    amount: 0,
+                    object: None,
+                    other: None,
+                })
+        }
         CoreActionEffect::Planar { player, chaos } => {
             super::variant_deck::planar_action(
                 engine,

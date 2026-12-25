@@ -34,6 +34,18 @@ pub(super) fn cleanup(
         })
         .collect::<Vec<_>>();
     let mut events = Vec::new();
+    // Every path of a discover ends here, so this records the act one time
+    // (rule 701.57b).
+    if let Some(limit) = super::discover::limit(engine, &ability) {
+        events.push(crate::state::MagicEventKind::KeywordActionPerformed {
+            game: engine.state.active_game_id(),
+            player: ability.controller,
+            action: crate::state::PerformedKeywordAction::Discover,
+            amount: u64::try_from(limit).map_err(|_| EngineFault::ProgramEvaluation)?,
+            object: None,
+            other: None,
+        });
+    }
     let mut rng = engine.state.rng;
     for upper in (2..=cards.len()).rev() {
         let domain = u64::try_from(upper).map_err(|_| EngineFault::ProgramEvaluation)?;
