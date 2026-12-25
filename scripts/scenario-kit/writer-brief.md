@@ -466,6 +466,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Creatures you control with X have ..." and "as long as ...": one case in which the creature or the player does not have X, and the effect is missing.
 - `C2-point pN:effect` for a trigger with a target, although your case proves it: cast with `hold` and write the passes. Without `hold` the copy without the effect settles
   earlier, and the passes after it run into combat, so the control has no answer.
+- A coin flip that a player calls ("flip a coin", "if you win the flip") asks for the call first: `A choose for $card choice 0 = true;`. Without this line the run ends with `decision_pending`. This is no reason to park.
 - A die roll, a coin flip or a choice at random: write `seed = 1;` in the header, above `covers`, and fix the facts of each row of the table by the rules. Then
   `./scn seeds CASE` tries 3,000 seeds in a few seconds and names up to three that give your facts, also in the copies of `scn check`. Write one of them into the
   header. If there is none, read the script again; then leave the row out and name it in your report. Never look for a seed by hand. The result depends on the `id` of the case as well: the same
@@ -586,6 +587,8 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   Two more forms failed before batch 32 and were not tried again: "surveil 1, then you may return a land card" (*Deeproot Wayfinder*) and yes to "you may sacrifice it. If you do, proliferate"
   (*Cacophony Scamp*), both 608.2c. Write the line for the answer and run it once; if it still ends with that message, park it in the same way.
 - "Look at the top card. You may put that card into your graveyard": a list, `choice 0 = [$x];` or `choice 0 = [];`, not `true` or `false`.
+- `chosen value is not eligible` at a "you may put, exile or cast ..." on resolution: some cards ask for a yes first. Write `A choose for $card choice 0 = true;` and then `A choose for $card choice 0 = $x;` without brackets
+  (Shadow Kin "you may exile", Airlift Chaplain "from among the cards milled this way"). For no: `choice 0 = false;`. Try both forms before you park.
 - "Choose target creature **of an opponent's choice**", "an opponent chooses target creature": no `targeting` in the line. Write `A activate $card ability printed 1;` and then
   `B choose for $card choice 0 = $x;`.
 - "{3}, {T} or {B}, {T}: ..." (602.2b, repaired in batch 32): write one case that pays with the color and one that pays {3}, each with exactly this mana.
@@ -782,8 +785,9 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - A card that only forbids something (shroud, hexproof, "can't cast"): a long legal case of "this still works" fails `C1-blank`. Put these facts into the legal partners of the illegal cases from the start.
 - The legal partner of an illegal block can also be `B block [];`, so that no damage assignment with trample is needed.
 - "Each player sacrifices an enchantment": give one player only permanents of another kind. Nothing happens to them, and that proves the printed kind without a further case.
-- A **spell** with "for each opponent, ... up to one target ... that player controls" cannot be cast in any form (`illegal_target_decision`): this fault of the engine is known. Write the main case with one list,
-  `target_group 1 = [$b, $c];`, park it with `--kind engine --rule 601.2c`, and go on. In a **trigger** the same words work.
+- A **spell** with "for each opponent, ... up to one target ... that player controls" refuses the normal cast line in every form (`illegal_target_decision`). This form works: `A begin_cast $card;`, then one line for each
+  opponent in turn order, `A choose for $card choice 0 = [$x];` and `A choose for $card choice 1 = [$y];`, with `[]` for none, then the passes (and `A payment auto;` before them if lands must pay). The refused cases
+  (a permanent of the caster, of another kind, two of one player) use the same form and end at the bad line; their partner is a short legal case that ends at the last `choose` line. `begin_cast` does not ask for kicker.
 - Phyrexian mana ({R/P}): automatic payment takes mana or life differently on the two boundaries. Pay by hand, or give exactly the lands so that only one way is left, and state `A.life`.
 - An illegal block can be refused because of another keyword of the attacker (menace, flying). Take an attacker without evasion of its own.
 - The refused action belongs to the player who could take it otherwise. "Until the end of **your** next turn, you may play that card": in the turn after that, **A** tries to cast the card, after B has passed. If B tries it,
