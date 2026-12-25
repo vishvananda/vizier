@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.the_sacrificed_card_returns_under_the_observer";
+case = "A permanent that an opponent sacrificed enters under the control of the observer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-the-sacrificed-card-returns-under-the-observer"];
+covers = ["702.86a", "701.21a", "603.6c"];
+
+state {
+  card oracle "b11187ab-f8a8-422b-b550-4495f96de0f2" as $betrayer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$betrayer] at B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

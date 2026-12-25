@@ -81,3 +81,25 @@ fn a_trigger_whose_event_states_no_value_takes_modes() {
     );
     assert!(!named.is_empty(), "{named:?}");
 }
+
+#[test]
+fn the_card_of_a_sacrifice_is_read_where_it_went() {
+    for text in [
+        "Whenever an opponent sacrifices a nontoken permanent, put that card onto the battlefield \
+         under your control.",
+        "Whenever you sacrifice another nontoken artifact or creature, exile it.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Human", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // An instruction after the move would read the card before the move.
+    let after = refusals(
+        "Creature — Human",
+        "Whenever you sacrifice another creature, exile it. If that creature was a token, put a \
+         +1/+1 counter on this creature.",
+    );
+    assert!(!after.is_empty(), "{after:?}");
+}

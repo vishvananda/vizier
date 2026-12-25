@@ -1213,6 +1213,19 @@ pub(super) fn event_successor_zone(
     if trigger.observes_discard() {
         return Some(AbilityZone::Graveyard);
     }
+    // A sacrifice names no destination either: the permanent goes to a
+    // graveyard unless an effect sends it elsewhere (rule 701.21a).
+    let sacrificed = |other: &crate::TriggerSpec| {
+        other.event == TriggerEventKind::ZoneChange
+            && other.zone_change_reason == crate::ZoneChangeReasonFilter::Sacrifice
+            && other.additional_events.is_empty()
+    };
+    if std::iter::once(spec)
+        .chain(&trigger.alternatives)
+        .all(sacrificed)
+    {
+        return Some(AbilityZone::Graveyard);
+    }
     std::iter::once(spec)
         .chain(&trigger.alternatives)
         .all(moves_card)

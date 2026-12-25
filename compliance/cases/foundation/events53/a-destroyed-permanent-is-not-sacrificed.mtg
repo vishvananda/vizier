@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events53.a_destroyed_permanent_is_not_sacrificed";
+case = "A destroyed creature stays in the graveyard beside an observer of sacrifices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-a-destroyed-permanent-is-not-sacrificed"];
+covers = ["701.21a", "704.5g"];
+
+state {
+  mana A = { colorless: 2, red: 1 };
+  card oracle "4443345d-a292-4394-97dd-0e6f4d9aedf7" as $bag { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $bolt targeting $bears hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}
