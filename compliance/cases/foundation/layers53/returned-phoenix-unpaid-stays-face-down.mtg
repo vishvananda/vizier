@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers53.returned_phoenix_unpaid_stays_face_down";
+case = "Five mana does not pay the morph cost of the returned card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "face-down", "morph", "persistence:layers53-returned-phoenix-unpaid-stays-face-down"];
+covers = ["702.37e", "118.3"];
+
+state {
+  card oracle "fb2d7c3d-b68f-410e-9a73-cfcbfe702ade" as $ash { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana A = { red: 5 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $ash hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A activate $ash ability printed 3;
+}

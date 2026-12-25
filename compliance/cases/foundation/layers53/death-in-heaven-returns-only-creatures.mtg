@@ -1,0 +1,55 @@
+compliance = 5;
+id = "foundation.layers53.death_in_heaven_returns_only_creatures";
+case = "The third chapter puts the exiled creature cards onto the battlefield and leaves the other cards in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "face-down", "zone-change", "persistence:layers53-death-in-heaven-returns-only-creatures"];
+covers = ["708.2a", "714.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { black: 5, colorless: 5 };
+  card oracle "f2bf5014-677a-4880-b926-d93457348bdc" as $saga { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock1;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1;
+  }
+}
+
+actions {
+  A cast $saga hold;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = B;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = B;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}
