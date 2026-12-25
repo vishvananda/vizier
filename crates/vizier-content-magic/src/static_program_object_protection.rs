@@ -26,7 +26,10 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless
-        | ObjectPredicate::Token => true,
+        | ObjectPredicate::Token
+        // Only a permanent has the designation (rule 701.54a).
+        | ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
+        | ObjectPredicate::CounterCount { kind: Some(_), .. } => true,
         ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Compare { number, .. } => match number {
             ObjectNumber::ManaValue | ObjectNumber::ColorCount => true,

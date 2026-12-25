@@ -345,6 +345,9 @@ fn token_quality_holds(
             token_shares_with_exiled(query, token, *shared, &bearer)
         }
         ObjectPredicate::Token => Ok(true),
+        // A token that is not created yet has no designation and no counter.
+        ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
+        | ObjectPredicate::CounterCount { kind: Some(_), .. } => Ok(false),
         ObjectPredicate::Compare {
             number: ObjectNumber::ManaValue,
             comparison,
@@ -448,6 +451,8 @@ fn quality_holds(
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Token
+        | ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
+        | ObjectPredicate::CounterCount { kind: Some(_), .. }
         | ObjectPredicate::SharesWithExiled { .. } => atom(predicate)?,
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.layers53.protection_from_ring_bearers_stops_their_block";
+case = "A Ring-bearer cannot block a creature with protection from Ring-bearers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "protection"];
+covers = ["702.16a", "702.16b", "702.16e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  card oracle "2e94bfb2-9f7d-43af-8995-6cd5ffb15b21" as $nazgul { owner = A; zone = battlefield; }
+  card oracle "d3a0b660-358c-41bd-9cd2-41fbf3491b1a" as $bird { owner = B; zone = battlefield; }
+  card oracle "a6b28298-9624-49d7-ad73-fcd1fd3556d2" as $slip { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A attack [$nazgul] at B hold;
+  A pass priority;
+  B cast $slip targeting $bird hold;
+  B pass priority;
+  A pass priority;
+  B block [$bird -> $nazgul];
+}

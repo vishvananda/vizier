@@ -372,6 +372,15 @@ pub(super) fn protection(
             })?;
             Ok(lowered.into_iter().flatten().gather())
         }
+        ir::Protection::Objects {
+            kind: ir::ObjectKind::Permanent,
+            filter,
+        } => {
+            let single = lowering.field("filter", |lowering| {
+                object_protection(lowering, filter, true)
+            })?;
+            Ok(vec![quality_part(recipient, single)])
+        }
         ir::Protection::Objects { .. } => Err(lowering.refuse(
             "Protection",
             quality,
@@ -425,9 +434,13 @@ fn protection_from(
         });
         emitter.finish(ProgramKind::ContinuousContribution)
     } else {
-        object_protection(lowering, filter)?
+        object_protection(lowering, filter, false)?
     };
-    Ok(match recipient {
+    Ok(quality_part(recipient, program))
+}
+
+fn quality_part(recipient: Option<&crate::StaticPermanentSelector>, program: Program) -> NodePart {
+    match recipient {
         Some(selector) => granted_protection(selector, program),
         None => printed_protection(
             program,
@@ -435,14 +448,18 @@ fn protection_from(
             "keyword.protection_from_quality",
             "protection.from_quality",
         ),
-    })
+    }
 }
 
 /// The contribution of a quality the fixed forms cannot state: protection
 /// from each source that satisfies the shared object predicate. The quality
 /// reads the source's characteristics, so an atom that reads a controller,
 /// an ability or a battlefield state refuses.
-fn object_protection(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowered<Program> {
+fn object_protection(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+    permanents: bool,
+) -> Lowered<Program> {
     let mut scope = Scope::default();
     scope.bindings.source = super::bindings::SourceBinding::Available;
     let reads = filters::Reads {
@@ -461,6 +478,9 @@ fn object_protection(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowe
         .any(|input| matches!(input, filters::Input::Source));
     let Some(quality) = lowered.predicate.filter(|quality| {
         admitted
+            // "Permanents with ..." must leave out each spell and card that
+            // a characteristic would describe.
+            && (!permanents || held_by_permanents_alone(quality))
             && if has_source {
                 vizier_content_magic::protection_quality_is_supported_with_source(quality)
             } else {
@@ -480,6 +500,22 @@ fn object_protection(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowe
         .emitter
         .push(Operation::EmitProtection { quality, inputs });
     Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// Whether only a permanent can satisfy the quality: it has the Ring-bearer
+/// designation (rule 701.54a) or counters of one kind.
+fn held_by_permanents_alone(quality: &vizier_rules::ObjectPredicate) -> bool {
+    matches!(
+        quality,
+        vizier_rules::ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
+    ) || matches!(
+        quality,
+        vizier_rules::ObjectPredicate::CounterCount {
+            kind: Some(_),
+            comparison,
+            value,
+        } if !comparison.holds(0, *value)
+    )
 }
 
 fn granted_protection(selector: &crate::StaticPermanentSelector, program: Program) -> NodePart {
