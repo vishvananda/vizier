@@ -2148,6 +2148,7 @@ pub(super) enum Region {
     AllGraveyards,
     /// The graveyards of a set of players.
     GraveyardsOf(Register),
+    AllHands,
     Exile,
     Command,
 }
@@ -2191,6 +2192,13 @@ pub(super) fn select_region(
             scope.emitter.require(Capability::RegionQuery);
             (
                 SelectorKind::ObjectsInGraveyardsOfPlayers,
+                players::turn_order(scope),
+            )
+        }
+        Region::AllHands => {
+            scope.emitter.require(Capability::RegionQuery);
+            (
+                SelectorKind::ObjectsInHandsOfPlayers,
                 players::turn_order(scope),
             )
         }

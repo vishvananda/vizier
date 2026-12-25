@@ -475,3 +475,15 @@ fn a_damaged_target_that_is_a_creature_takes_the_printed_rider() {
         "Node Probe deals 2 damage to any target. If it's a creature, it can't block this turn.",
     );
 }
+
+#[test]
+fn every_hand_is_one_selection_and_a_static_library_count_is_not() {
+    accepts(
+        "Sorcery",
+        "Exile all cards from all hands and graveyards. Each player's life total becomes 1.",
+    );
+    refuses(
+        "Creature — Wurm",
+        "This creature gets -1/-1 for each creature card in your library.",
+    );
+}

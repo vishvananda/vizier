@@ -543,7 +543,8 @@ fn every_player(lowering: &mut Lowering, zone: &ir::ZoneScope, cards: Zone) -> L
         Zone::Graveyard => Ok(Region::AllGraveyards),
         Zone::Exile => Ok(Region::Exile),
         Zone::Command => Ok(Region::Command),
-        Zone::Hand | Zone::Library => Err(lowering.refuse(
+        Zone::Hand => Ok(Region::AllHands),
+        Zone::Library => Err(lowering.refuse(
             "ZoneScope",
             zone,
             NodeCapability::Engine("every player's hidden cards in one selection"),
