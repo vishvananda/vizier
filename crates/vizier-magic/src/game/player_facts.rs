@@ -11,10 +11,11 @@ use vizier_rules::{PlayerFact, TurnWindow};
 use super::EngineFault;
 use super::query::RulesQuery;
 use crate::state::{
-    CastMethod, DamageEvent, DamageRecipient, DamageSourceAssignment, DiscardCause, FlowId,
-    GameInstanceId, GameInt, HistoryFactKind, HistoryObservation, HistoryObservationKind,
-    MagicEventKind, MagicState, ObjectRole, PerformedKeywordAction, PhaseKind, PlayerTally,
-    StepKind, TurnId, ZoneChangeBatch, ZoneKind, ZoneMoveReason, ZoneTransition,
+    ATTACKED_PLAYER, CastMethod, DamageEvent, DamageRecipient, DamageSourceAssignment,
+    DiscardCause, FlowId, GameInstanceId, GameInt, HistoryFactKind, HistoryObservation,
+    HistoryObservationKind, MagicEventKind, MagicState, ObjectRole, PerformedKeywordAction,
+    PhaseKind, PlayerTally, StepKind, TurnId, TypedValue, ZoneChangeBatch, ZoneKind,
+    ZoneMoveReason, ZoneTransition,
 };
 
 type Observations = super::turn_history::GameObservations;
@@ -219,6 +220,7 @@ pub(super) fn game_totals(
     if !pack.reads_game_totals() {
         return Ok(());
     }
+    attacks(state, event, facts);
     if let MagicEventKind::TurnUsageChanged {
         game,
         player,
@@ -250,6 +252,44 @@ pub(super) fn game_totals(
         push(state, *game, gained, facts);
     }
     Ok(())
+}
+
+/// The players that a player now counts as attacked and did not before
+/// (rule 508.1), kept for the next turns to read.
+fn attacks(state: &MagicState, event: &MagicEventKind, facts: &mut Observations) {
+    let MagicEventKind::PlayerDesignationsChanged {
+        game,
+        player,
+        before,
+        after,
+    } = event
+    else {
+        return;
+    };
+    for designation in after {
+        if designation.kind == ATTACKED_PLAYER
+            && !before.contains(designation)
+            && let TypedValue::Player(defender) = designation.value
+        {
+            let attacked = (
+                *player,
+                PlayerTally::AttackedPlayer,
+                GameInt::new(i64::from(defender.0)),
+            );
+            push(state, *game, attacked, facts);
+        }
+    }
+}
+
+/// Whether `attacker` declared an attack on `defender` during the last turn
+/// of the attacker that ended.
+pub(super) fn attacked_last_turn(
+    query: RulesQuery<'_>,
+    attacker: PlayerId,
+    defender: PlayerId,
+) -> bool {
+    let bit = crate::state::player_bit(i64::from(defender.0));
+    game_total(query, attacker, PlayerTally::AttackedInLastTurn) & bit != 0
 }
 
 /// How often this part of the turn has begun. A state that starts inside one

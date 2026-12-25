@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.o_kagachi_exiles_after_that_players_attack";
+case = "Combat damage to a player who attacked you exiles their permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events"];
+covers = ["508.1", "603.4"];
+
+state {
+  card oracle "300715a0-4f95-4212-9e13-558434c9d1a4" as $kagachi { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b0 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2 { owner = B; } }
+}
+
+actions {
+  A attack [] at B;
+  B attack [$bear] at A;
+  A attack [$kagachi] at B;
+  A choose for $kagachi choice 0 = [$bear];
+  A pass priority; B pass priority;
+}

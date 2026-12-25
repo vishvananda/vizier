@@ -17,6 +17,17 @@ use vizier_rules::PairAct;
 
 use super::{FlowId, GameInt, HistoryMove, ObjectReference, PlayerTally, TurnId, ZoneTransition};
 
+/// The bit of a player in a set of players kept as one number. A game has
+/// far fewer players than a number has bits.
+#[must_use]
+pub(crate) fn player_bit(player: i64) -> i64 {
+    if (0..63).contains(&player) {
+        1 << player
+    } else {
+        0
+    }
+}
+
 /// The facts of a game's past that its rules read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RulesHistory<R = ObjectReference, T = TurnId, F = FlowId> {
@@ -619,6 +630,44 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 }
             })
             .collect()
+    }
+
+    /// The players that `active` declared an attack on in the turn that
+    /// ends, one bit for each, and whether an earlier turn of that player
+    /// left such a record. Only a release that reads it records the attacks.
+    pub(super) fn attacked_in_turn(&self, flow: &F, ending: &T, active: PlayerId) -> (i64, bool) {
+        let mut attacked = 0;
+        let mut earlier = false;
+        for fact in self.facts.iter().filter(|fact| &fact.flow == flow) {
+            let HistoryFactKind::Tallied {
+                player,
+                tally,
+                amount,
+            } = &fact.kind
+            else {
+                continue;
+            };
+            if *player != active {
+                continue;
+            }
+            if *tally == PlayerTally::AttackedInLastTurn {
+                earlier = true;
+            } else if *tally == PlayerTally::AttackedPlayer && &fact.turn == ending {
+                attacked |= super::player_bit(amount.get());
+            }
+        }
+        (attacked, earlier)
+    }
+
+    /// Forget the attacks of the last turn of `player`.
+    pub(super) fn forget_attacks(&mut self, flow: &F, player: PlayerId) {
+        Arc::make_mut(&mut self.facts).retain(|fact| {
+            &fact.flow != flow
+                || fact
+                    .kind
+                    .tally_amount(player, PlayerTally::AttackedInLastTurn)
+                    .is_none()
+        });
     }
 
     /// This history as `turn` begins in `flow`: the facts of earlier turns

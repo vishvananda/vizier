@@ -323,7 +323,8 @@ impl ReleaseFlags {
                         kind: QueryKind::ObjectCouldAttackThisTurn
                             | QueryKind::DefendingPlayer
                             | QueryKind::AttackedRecipient
-                            | QueryKind::PlayerAttackedPlayerThisTurn,
+                            | QueryKind::PlayerAttackedPlayerThisTurn
+                            | QueryKind::PlayerAttackedPlayerLastTurn,
                         ..
                     }
                 )
@@ -347,7 +348,9 @@ impl ReleaseFlags {
                 matches!(
                     operation,
                     Operation::Query {
-                        kind: QueryKind::PlayerFact | QueryKind::PlayerExtreme,
+                        kind: QueryKind::PlayerFact
+                            | QueryKind::PlayerExtreme
+                            | QueryKind::PlayerAttackedPlayerLastTurn,
                         ..
                     }
                 )
@@ -356,6 +359,15 @@ impl ReleaseFlags {
         if reads_player_fact(operations, PlayerFact::SpellsCastThisGame)
             || reads_player_fact(operations, PlayerFact::LifeGainedThisGame)
             || reads_player_fact(operations, PlayerFact::TurnsBegun)
+            || any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::Query {
+                        kind: QueryKind::PlayerAttackedPlayerLastTurn,
+                        ..
+                    }
+                )
+            })
         {
             self.player_actions |= GAME_TOTALS;
         }

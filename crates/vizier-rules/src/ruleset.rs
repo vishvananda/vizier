@@ -428,6 +428,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ChosenAnchorWord
         | QueryKind::ChosenPlayer
         | QueryKind::PlayerAttackedPlayerThisTurn
+        | QueryKind::PlayerAttackedPlayerLastTurn
         | QueryKind::SoleObject
         | QueryKind::PlayerExtreme
         | QueryKind::PlayerGroupExtreme

@@ -213,6 +213,11 @@ pub(super) fn players_relation(
     if kind == QueryKind::PlayerAttackedPlayerThisTurn {
         return attacked_this_turn(query, first, second);
     }
+    if kind == QueryKind::PlayerAttackedPlayerLastTurn {
+        return Some(super::player_facts::attacked_last_turn(
+            query, first, second,
+        ));
+    }
     None
 }
 

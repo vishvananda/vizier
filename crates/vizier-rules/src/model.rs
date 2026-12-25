@@ -488,6 +488,9 @@ tagged_kinds! {
         ChosenPlayer = 181,
         /// Whether the first player declared an attack on the second this turn.
         PlayerAttackedPlayerThisTurn = 182,
+        /// Whether the first player declared an attack on the second during
+        /// the last turn of the first that ended.
+        PlayerAttackedPlayerLastTurn = 130,
         /// The greatest, smallest or total [`PlayerMeasure`] among the players
         /// that a [`PlayerScope`] names beside the given player (rule 608.2h).
         PlayerExtreme = 190,

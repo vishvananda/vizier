@@ -519,7 +519,17 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     })
                     .collect::<Vec<_>>();
                 let damaged = self.damaged_since_their_turn(&observation.flow, ending, *player);
+                let (attacked, earlier) = self.attacked_in_turn(&observation.flow, ending, *player);
                 *self = self.at_turn(&observation.flow, &observation.turn);
+                if attacked != 0 {
+                    self.record(observation.fact(HistoryFactKind::Tallied {
+                        player: *player,
+                        tally: PlayerTally::AttackedInLastTurn,
+                        amount: GameInt::new(attacked),
+                    }));
+                } else if earlier {
+                    self.forget_attacks(&observation.flow, *player);
+                }
                 for player in damaged {
                     self.record(observation.fact(HistoryFactKind::Tallied {
                         player,

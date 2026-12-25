@@ -120,6 +120,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ChosenAnchorWord
             | QueryKind::ChosenPlayer
             | QueryKind::PlayerAttackedPlayerThisTurn
+            | QueryKind::PlayerAttackedPlayerLastTurn
             | QueryKind::SoleObject
             | QueryKind::RegionObjectCount
             | QueryKind::TargetMatchesCharacteristics

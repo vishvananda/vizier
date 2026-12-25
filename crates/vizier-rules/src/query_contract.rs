@@ -162,7 +162,8 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::PlayersAreOpponents
         | QueryKind::SamePlayer
         | QueryKind::PlayerAttacksPlayer
-        | QueryKind::PlayerAttackedPlayerThisTurn => {
+        | QueryKind::PlayerAttackedPlayerThisTurn
+        | QueryKind::PlayerAttackedPlayerLastTurn => {
             state_query(&[ValueType::Player, ValueType::Player], ValueType::Bool)
         }
         QueryKind::SourceCanTransform | QueryKind::TargetIsSnow => {

@@ -28,7 +28,9 @@ pub(super) fn evaluate(
     }
     if !matches!(
         kind,
-        QueryKind::PlayerAttacksPlayer | QueryKind::PlayerAttackedPlayerThisTurn
+        QueryKind::PlayerAttacksPlayer
+            | QueryKind::PlayerAttackedPlayerThisTurn
+            | QueryKind::PlayerAttackedPlayerLastTurn
     ) {
         return Ok(false);
     }

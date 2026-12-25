@@ -620,6 +620,9 @@ pub(super) fn tallied_act(
     else {
         return None;
     };
+    if let Some(holds) = last_turn_attack(lowering, scope, player, event, window) {
+        return Some(holds);
+    }
     let fact = if let ir::PlayerHistory::PlayedFromExile(cards) = event
         && matches!(cards.as_ref(), ir::ObjectFilter::Any)
         && matches!(window, ir::ObjectWindow::ThisTurn)
@@ -650,6 +653,41 @@ pub(super) fn tallied_act(
             comparison: IntegerComparison::GreaterThanOrEqual,
         });
         out
+    }))
+}
+
+/// "That player attacked you during their last turn" (rule 508.1).
+fn last_turn_attack(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: &ir::PlayerRef,
+    event: &ir::PlayerHistory,
+    window: &ir::ObjectWindow,
+) -> Option<Lowered<Register>> {
+    let (ir::PlayerHistory::AttackedPlayer(defender), ir::ObjectWindow::LastTurnOf(whose)) =
+        (event, window)
+    else {
+        return None;
+    };
+    // The record is the attacker's own last turn.
+    if format!("{whose:?}") != format!("{player:?}") {
+        return None;
+    }
+    let attacker = lowering.field("player", |lowering| {
+        super::players::lower_player(lowering, scope, player)
+    });
+    Some(attacker.and_then(|attacker| {
+        let defender = lowering.field("event", |lowering| {
+            super::players::lower_player(lowering, scope, defender)
+        })?;
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out,
+            kind: QueryKind::PlayerAttackedPlayerLastTurn,
+            inputs: vec![attacker, defender],
+        });
+        Ok(out)
     }))
 }
 

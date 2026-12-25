@@ -82,6 +82,13 @@ pub enum PlayerTally {
     /// One creature or planeswalker of the player that one damage event
     /// dealt excess damage (rule 120.10).
     ExcessDamagedPermanent,
+    /// The amount is a player that the player declared an attack on this
+    /// turn.
+    AttackedPlayer,
+    /// The players that the player declared an attack on during their last
+    /// turn that ended: the amount has one bit for each. The one fact of the
+    /// game is replaced as each turn of the player ends.
+    AttackedInLastTurn,
 }
 
 impl PlayerTally {
@@ -120,6 +127,8 @@ impl PlayerTally {
             Self::EquipActivated => 198,
             Self::PowerUpActivated => 199,
             Self::ExcessDamagedPermanent => 139,
+            Self::AttackedPlayer => 140,
+            Self::AttackedInLastTurn => 141,
         }
     }
 
@@ -128,7 +137,10 @@ impl PlayerTally {
     #[must_use]
     pub const fn is_game_total(self) -> bool {
         match self {
-            Self::SpellsCastInGame | Self::LifeGainedInGame | Self::TurnsBegunInGame => true,
+            Self::SpellsCastInGame
+            | Self::LifeGainedInGame
+            | Self::TurnsBegunInGame
+            | Self::AttackedInLastTurn => true,
             Self::LifeLost
             | Self::CardDiscarded
             | Self::Descended
@@ -156,7 +168,8 @@ impl PlayerTally {
             | Self::CombatDamagedSinceTheirTurn
             | Self::NoncreatureDestroyedByOpponent
             | Self::CreatureSpellCounteredByOpponent
-            | Self::ExcessDamagedPermanent => false,
+            | Self::ExcessDamagedPermanent
+            | Self::AttackedPlayer => false,
         }
     }
 
@@ -194,6 +207,8 @@ impl PlayerTally {
             198 => Some(Self::EquipActivated),
             199 => Some(Self::PowerUpActivated),
             139 => Some(Self::ExcessDamagedPermanent),
+            140 => Some(Self::AttackedPlayer),
+            141 => Some(Self::AttackedInLastTurn),
             _ => None,
         }
     }

@@ -870,21 +870,21 @@ fn attacked_player(
     let ir::Expr::EventHistory {
         event,
         measure: ir::HistoryMeasure::Occurrences,
-        window: ir::HistoryWindow::ThisTurn,
+        window,
     } = left
     else {
         return None;
     };
-    let event = if let ir::EventSpec::Batch {
+    let (event, batched) = if let ir::EventSpec::Batch {
         event,
         per: ir::BatchPer::Defender,
         count: None,
         including: None,
     } = event.as_ref()
     {
-        event
+        (event, true)
     } else {
-        event
+        (event, false)
     };
     let ir::EventSpec::Attack {
         attackers: ir::ObjectFilter::Any,
@@ -894,6 +894,20 @@ fn attacked_player(
     else {
         return None;
     };
+    // A past turn is one of the attacker's own. The grammar states "during
+    // their last turn" after "attacked" as the batch of the last turn.
+    let kind = match window {
+        ir::HistoryWindow::ThisTurn => QueryKind::PlayerAttackedPlayerThisTurn,
+        ir::HistoryWindow::LastTurn if batched => QueryKind::PlayerAttackedPlayerLastTurn,
+        ir::HistoryWindow::LastTurnOf(whose) if format!("{whose:?}") == format!("{attacker:?}") => {
+            QueryKind::PlayerAttackedPlayerLastTurn
+        }
+        ir::HistoryWindow::LastTurnOf(_)
+        | ir::HistoryWindow::LastTurn
+        | ir::HistoryWindow::SinceLastTurnOf(_)
+        | ir::HistoryWindow::ThisCombat
+        | ir::HistoryWindow::ThisGame => return None,
+    };
     Some(lowering.field("left", |lowering| {
         let attacker = super::players::lower_player(lowering, scope, attacker)?;
         let defender = super::players::lower_player(lowering, scope, defender)?;
@@ -901,7 +915,7 @@ fn attacked_player(
         scope.emitter.require(Capability::StateQuery);
         scope.emitter.push(Operation::Query {
             out,
-            kind: QueryKind::PlayerAttackedPlayerThisTurn,
+            kind,
             inputs: vec![attacker, defender],
         });
         Ok(out)

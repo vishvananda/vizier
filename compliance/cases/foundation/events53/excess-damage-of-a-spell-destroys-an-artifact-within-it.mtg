@@ -21,6 +21,6 @@ state {
 
 actions {
   A cast $spell targeting $creature;
-  A pass priority; B pass priority;
+  A choose for $spell choice 0 = [$other];
   A pass priority; B pass priority;
 }
