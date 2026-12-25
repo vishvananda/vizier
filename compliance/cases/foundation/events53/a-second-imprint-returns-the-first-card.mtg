@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.events53.a_second_imprint_returns_the_first_card";
+case = "A new card exiled with the artifact sends the earlier one to its graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-a-second-imprint-returns-the-first-card"];
+covers = ["607.2a", "603.2"];
+
+state {
+  mana A = { colorless: 9, white: 2, black: 6, red: 6 };
+  card oracle "6ebdc9f3-6b23-4716-8011-48f00d7e30c8" as $vat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $shock { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $again { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs { owner = B; } }
+}
+
+actions {
+  A cast $shock targeting $first;
+  checkpoint;
+  A choose for $vat choice 0 = true;
+  A cast $again targeting $second;
+  A choose for $vat choice 0 = true;
+}

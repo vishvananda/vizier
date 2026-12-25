@@ -729,7 +729,8 @@ fn check_event_parameters(
             NodeCapability::Engine("second object capture beside the combat pair"),
         ));
     }
-    if scope.arrival_paid && !one_captured_card(resolution, targeted) {
+    let source = scope.bindings.bound_source_object();
+    if scope.arrival_paid && !one_captured_card(resolution, targeted, source) {
         return Err(lowering.refuse(
             "Program",
             program,
@@ -744,7 +745,9 @@ fn check_event_parameters(
     } else {
         None
     };
-    if scope.event_card.is_bound() && !captured_card_inputs(resolution, targeted, event_player) {
+    if scope.event_card.is_bound()
+        && !captured_card_inputs(resolution, targeted, event_player, source)
+    {
         // "Copy that creature" after its card was moved reads both.
         let gap = if scope.observed_object.is_some() {
             NodeCapability::Engine("no capture of both the departed permanent and its card")
@@ -756,19 +759,25 @@ fn check_event_parameters(
     Ok(())
 }
 
-/// The capture of the card that the event made supplies one object. Beside the
+/// The capture of the card that the event made supplies one object, and the
+/// source of the ability is bound by its own mark beside it. Beside the
 /// player of the event, which the program names by role, the controller
 /// supplies the only player unless the ability also has targets.
 fn captured_card_inputs(
     resolution: &Program,
     targeted: bool,
     event_player: Option<vizier_rules::Register>,
+    source: Option<vizier_rules::Register>,
 ) -> bool {
     let count = |kind: vizier_rules::ValueType| {
         resolution
             .parameters
             .iter()
-            .filter(|parameter| parameter.value_type == kind && Some(**parameter) != event_player)
+            .filter(|parameter| {
+                parameter.value_type == kind
+                    && Some(**parameter) != event_player
+                    && Some(**parameter) != source
+            })
             .count()
     };
     count(vizier_rules::ValueType::Object) == 1
@@ -787,12 +796,16 @@ fn captured_card_inputs(
 
 /// The trigger captures the card that its event moved and nothing else, so the
 /// program takes that card and its controller.
-fn one_captured_card(resolution: &Program, targeted: bool) -> bool {
+fn one_captured_card(
+    resolution: &Program,
+    targeted: bool,
+    source: Option<vizier_rules::Register>,
+) -> bool {
     let count = |kind: vizier_rules::ValueType| {
         resolution
             .parameters
             .iter()
-            .filter(|parameter| parameter.value_type == kind)
+            .filter(|parameter| parameter.value_type == kind && Some(**parameter) != source)
             .count()
     };
     count(vizier_rules::ValueType::Object) == 1
@@ -1803,6 +1816,12 @@ pub(super) fn capture_resolution_source(frame: Frame, scope: &mut Scope) {
     // observed by the trigger. A source read must retain the ability's
     // own source, including last known information (113.7a and 608.2h).
     // A trigger that stores the event's player on a read stores no object.
+    // The card that the event moved takes the stored object, so the source
+    // beside it needs its own mark (rule 603.10a).
+    let beside_card = (scope.event_card.is_bound() || scope.arrival_paid)
+        && scope
+            .emitter
+            .capture_available(super::super::emit::EXPLICIT_SOURCE.tag);
     let stores_player = matches!(
         frame,
         Frame::Triggered {
@@ -1817,6 +1836,7 @@ pub(super) fn capture_resolution_source(frame: Frame, scope: &mut Scope) {
         return;
     }
     if (observes_pair
+        || beside_card
         || matches!(
             frame,
             Frame::Activated {

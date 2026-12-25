@@ -2,7 +2,7 @@
 use crate::{
     AbilityDefinition, DefinitionCatalog, TriggerCapture, TriggerDefinition, TriggerEventKind,
 };
-use vizier_rules::ValueType;
+use vizier_rules::{CaptureKind, Operation, Program, Register, ValueType};
 
 pub(super) fn valid_capture(
     ability: &AbilityDefinition,
@@ -18,12 +18,15 @@ pub(super) fn valid_capture(
             .is_some_and(|program| {
                 // One captured card and one controller. A death trigger can
                 // also announce targets, among them players, and create
-                // tokens beside the move.
+                // tokens beside the move. The source of the ability has its
+                // own mark, so it takes no captured value.
                 let count = |kind| {
                     program
                         .parameters
                         .iter()
-                        .filter(|parameter| parameter.value_type == kind)
+                        .filter(|parameter| {
+                            parameter.value_type == kind && !marked_source(program, **parameter)
+                        })
                         .count()
                 };
                 count(ValueType::Object) == 1
@@ -39,4 +42,16 @@ pub(super) fn valid_capture(
                             && !ability.targets.is_empty())
                     })
             })
+}
+
+/// Whether the program binds `parameter` to the source of its ability.
+fn marked_source(program: &Program, parameter: Register) -> bool {
+    program.operations.iter().any(|operation| {
+        matches!(operation, Operation::Capture { capture_tag, value }
+        if *value == parameter
+            && *capture_tag != vizier_rules::DAMAGE_SOURCE_CAPTURE
+            && program.captures.iter().any(|capture| {
+                capture.tag == *capture_tag && capture.kind == CaptureKind::SourceAtCreation
+            }))
+    })
 }
