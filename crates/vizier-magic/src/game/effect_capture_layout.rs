@@ -459,6 +459,13 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
             }) == Some(program)
             && super::schedule::arrivals::valid(captured);
     }
+    if trigger.event_kind == super::schedule::GRANT_USE_SCHEDULE {
+        // The card that the grant names, and the player that it permits.
+        return matches!(captured, [TypedValue::Object(_), TypedValue::Player(_)])
+            && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
+            && trigger.predicate.is_none()
+            && trigger.cancellation_cost.is_none();
+    }
     if let Some(payload) = catalog.ability(trigger.ability)
         && let Some(event_kind) = super::schedule::created_watch_kind(payload)
     {

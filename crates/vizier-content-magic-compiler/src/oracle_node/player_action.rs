@@ -359,6 +359,7 @@ PlayerAction::GiveGift | PlayerAction::Discover, None) => Some(None),
             | PlayerAction::PlaneswalkAway
             | PlayerAction::ChaosEnsues
             | PlayerAction::CounterSpell
+            | PlayerAction::UsePlayPermission
             | PlayerAction::GiveGift
             | PlayerAction::Discover,
             _,

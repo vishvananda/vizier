@@ -2,8 +2,8 @@
 
 use super::{
     EvaluationError, EvaluationState, ObjectReference, Operation, PredicateInput, ProgramEffect,
-    RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, TargetRef, action, constant,
-    evaluate_capture, evaluate_integer_operation, evaluate_native, evaluate_proposal,
+    RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, TargetRef, ability_value, action,
+    constant, evaluate_capture, evaluate_integer_operation, evaluate_native, evaluate_proposal,
     evaluate_query, evaluate_resolve_region, evaluate_result_proposal, evaluate_select,
     evaluate_select_matching, has_invalid_register, int_value, is_runtime_query, object_set_value,
     object_value, payment, player_value, require, subtype_value, target_reference,
@@ -495,13 +495,20 @@ fn predicate_input(
 }
 
 /// The grant of a play permission. The operands are the predicate's words,
-/// then the cards, the player and the duration.
+/// then the cards, the player and the duration, and the ability of the effect
+/// of each use.
 fn grant_play(
     registers: &RegisterFile,
     permission: vizier_rules::PlayPermission,
     predicate: Option<&vizier_rules::ObjectPredicate>,
     inputs: &[Register],
 ) -> Result<ProgramEffect, EvaluationError> {
+    let (mut inputs, mut used) = (inputs, None);
+    if let [rest @ .., ability] = inputs
+        && ability.value_type == ValueType::Ability
+    {
+        (inputs, used) = (rest, Some(ability_value(registers, ability.index)?));
+    }
     let [words @ .., cards, player, duration] = inputs else {
         return Err(EvaluationError::UnsupportedOperation("EmitPlayPermission"));
     };
@@ -514,6 +521,7 @@ fn grant_play(
                 duration.index,
                 vizier_rules::ValueType::Duration,
             )?)?,
+            used,
             zone: permission.zone,
             actions: permission.actions,
             terms: permission.terms,

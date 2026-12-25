@@ -273,6 +273,9 @@ pub enum PlayerAction {
     GiveGift,
     /// A player discovered, with the number of the discover (CR 701.57).
     Discover,
+    /// A player played a card by a permission that a resolution gave, which
+    /// the delayed ability of that permission observes (rule 603.7).
+    UsePlayPermission,
 }
 
 impl PlayerAction {
@@ -316,7 +319,8 @@ impl PlayerAction {
             | Self::PlaneswalkAway
             | Self::ChaosEnsues
             | Self::CounterSpell
-            | Self::GiveGift => false,
+            | Self::GiveGift
+            | Self::UsePlayPermission => false,
         }
     }
 
@@ -367,6 +371,7 @@ impl PlayerAction {
             Self::CounterSpell => 34,
             Self::GiveGift => 54,
             Self::Discover => 55,
+            Self::UsePlayPermission => 115,
         }
     }
 
@@ -409,6 +414,7 @@ impl PlayerAction {
             34 => Some(Self::CounterSpell),
             54 => Some(Self::GiveGift),
             55 => Some(Self::Discover),
+            115 => Some(Self::UsePlayPermission),
             _ => None,
         }
     }

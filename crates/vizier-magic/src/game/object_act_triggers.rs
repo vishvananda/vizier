@@ -354,7 +354,8 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 | PerformedKeywordAction::Counter
                 | PerformedKeywordAction::PlayLandFromExile
                 | PerformedKeywordAction::LoseNoncreatureToOpponent
-                | PerformedKeywordAction::LoseCreatureSpellToOpponent => None,
+                | PerformedKeywordAction::LoseCreatureSpellToOpponent
+                | PerformedKeywordAction::UsePlayPermission => None,
             };
             acts.extend(act.map(|act| Act::new(act, *first, *second)));
         }

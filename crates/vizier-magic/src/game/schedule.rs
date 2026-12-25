@@ -105,6 +105,8 @@ const THIS_TURN_CAPTURED_CONTROLLER_END_OF_COMBAT_SCHEDULE: RuleTag = RuleTag(60
 const NEXT_CAPTURED_CONTROLLER_END_STEP_SCHEDULE: RuleTag = RuleTag(603_023);
 const NEXT_CAPTURED_CONTROLLER_DRAW_STEP_SCHEDULE: RuleTag = RuleTag(603_024);
 pub(super) const CATALOG_CONTROLLER_CHANGE_SCHEDULE: RuleTag = RuleTag(603_030);
+/// A use of a play permission by the card that the registration names.
+pub(super) const GRANT_USE_SCHEDULE: RuleTag = RuleTag(603_092);
 pub(super) use crate::state::{CREATED_NEXT_SCHEDULE, CREATED_WATCH_SCHEDULE};
 
 /// The registration kind of a created trigger, named by its link role.
@@ -794,7 +796,7 @@ fn linked_program<'a>(
 /// A printed ability arms its group's paired payload. A payload that is itself
 /// that pair arms the group's delayed follow-up instead, which is how a
 /// scheduled action hands work to a later trigger.
-fn armed_program<'a>(
+pub(super) fn armed_program<'a>(
     engine: impl Into<RulesQuery<'a>>,
     ability: AbilityDefId,
 ) -> Result<AbilityDefId, EngineFault> {

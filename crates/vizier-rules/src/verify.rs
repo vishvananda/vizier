@@ -1684,6 +1684,11 @@ fn verify_play_permission<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContri
         ));
     }
     let words = if granted {
+        // The effect of each use of the grant names its ability last.
+        let inputs = match inputs.split_last() {
+            Some((last, rest)) if registers.get(&last.index) == Some(&ValueType::Ability) => rest,
+            Some(_) | None => inputs,
+        };
         let [words @ .., cards, player, duration] = inputs else {
             return Err(VerificationError::new(
                 VerificationErrorKind::InvalidSemanticValue,

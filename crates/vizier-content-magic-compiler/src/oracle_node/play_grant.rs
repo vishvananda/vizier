@@ -140,6 +140,19 @@ fn grant(
         Some(stated) => (Some(stated.clone()), filter),
         None => (None, filter),
     };
+    // "When you play a card this way": the one effect that is a program.
+    let (terms, used) = match terms {
+        Some(mut stated) if matches!(stated.effects.as_slice(), [ir::Operand::Program(_)]) => {
+            let used = stated.effects.pop();
+            (Some(stated), used)
+        }
+        stated => (stated, None),
+    };
+    let used = if let Some(ir::Operand::Program(body)) = &used {
+        Some(body)
+    } else {
+        None
+    };
     let (terms, frequency, condition) =
         grant_terms(terms.as_ref(), cast_effects.as_deref(), turn_only)
             .map_err(|name| gap(lowering, rule, name))?;
@@ -152,6 +165,7 @@ fn grant(
         frequency,
         condition,
         owner: None,
+        used,
     };
     emit(lowering, scope, effect, rule, &stated)
 }
@@ -221,6 +235,7 @@ pub(super) fn limited_action(
             frequency: PlayFrequency::Total(uses),
             condition,
             owner: None,
+            used: None,
         };
         emit(lowering, scope, effect, rule, &stated)
     })())
@@ -360,6 +375,7 @@ fn owners_grants(
                     cards: owned,
                     player,
                 }),
+                used: None,
             };
             emit(lowering, scope, effect, rule, &stated)
         },
@@ -431,6 +447,8 @@ struct Stated<'a> {
     condition: Option<&'a ir::Condition>,
     /// The cards and the player, where the grant is one owner's part.
     owner: Option<Owned>,
+    /// The effect of each use of the grant.
+    used: Option<&'a ir::Program>,
 }
 
 fn emit(
@@ -449,6 +467,7 @@ fn emit(
         frequency,
         condition,
         owner,
+        used,
     } = stated;
     let ir::EffectSubjects::Players(ir::PlayerSet::One(player)) = effect.affected else {
         return Err(gap(lowering, rule, "permission for another set of players"));
@@ -580,6 +599,9 @@ fn emit(
         value: duration,
     });
     inputs.push(expiry);
+    if let Some(body) = used {
+        inputs.push(super::play_grant_use::lower(lowering, scope, rule, body)?);
+    }
     scope.emitter.push(Operation::EmitPlayPermission {
         permission: PlayPermission {
             zone,

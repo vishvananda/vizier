@@ -780,6 +780,7 @@ mod phyrexian_spell_payment;
 mod planeswalker_loyalty;
 mod play_gate;
 mod play_grant;
+mod play_grant_use;
 mod play_permission;
 mod player_action_triggers;
 mod player_choice;

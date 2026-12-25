@@ -227,6 +227,12 @@ fn collect_player_actions(
     event: &CommittedEvent,
     writes: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
+    super::super::play_grant_use::collect(
+        transaction.state(),
+        context.queries,
+        event,
+        context.observed_triggers,
+    )?;
     super::super::player_action_triggers::collect(
         transaction.state(),
         context.queries,

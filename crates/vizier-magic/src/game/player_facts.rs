@@ -456,7 +456,8 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::GiveGift
             | PerformedKeywordAction::Discover
             | PerformedKeywordAction::VisitAttraction
-            | PerformedKeywordAction::Counter => {}
+            | PerformedKeywordAction::Counter
+            | PerformedKeywordAction::UsePlayPermission => {}
         }
     } else if let MagicEventKind::Surveilled {
         game,

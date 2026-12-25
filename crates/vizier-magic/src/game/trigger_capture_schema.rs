@@ -234,6 +234,12 @@ pub(super) fn valid(
     let Some(trigger) = &ability.trigger else {
         return false;
     };
+    // The effect of a use of a permission reads no value of the grant.
+    if trigger.event
+        == TriggerEventKind::PlayerAction(vizier_content_magic::PlayerAction::UsePlayPermission)
+    {
+        return values.is_empty() && trigger.captures.is_empty();
+    }
     if ability.link.is_some()
         && !super::aura_return_attached::valid_capture(ability, catalog, values)
         && !super::champion::is_ability(catalog, ability)

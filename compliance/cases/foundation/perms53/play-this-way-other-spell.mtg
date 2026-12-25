@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.perms53.play_this_way_other_spell";
+case = "A spell cast from the hand is not cast by the permission";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["601.3", "603.7", "603.7c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 8 };
+  card oracle "f4944fde-2066-4aed-85c0-6e5e00a4bfe6" as $fires { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $held { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+}
+
+actions {
+  A activate $fires ability printed 2;
+  A cast $held targeting B;
+}

@@ -223,6 +223,7 @@ mod play_cards;
 mod play_cards_tests;
 mod play_condition;
 mod play_grant;
+mod play_grant_use;
 mod play_terms;
 mod player_rule;
 mod procedure_gaps;

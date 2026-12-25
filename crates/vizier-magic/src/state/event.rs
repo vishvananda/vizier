@@ -300,6 +300,9 @@ pub enum PerformedKeywordAction {
     /// The player, not the actor: an opponent's spell or ability countered a
     /// creature spell that they cast (CR 701.6a).
     LoseCreatureSpellToOpponent,
+    /// CR 601.3: the player played the card `object`, which a delayed ability
+    /// of the permission watches.
+    UsePlayPermission,
 }
 
 impl PerformedKeywordAction {
@@ -330,6 +333,7 @@ impl PerformedKeywordAction {
             Self::Discover => 23,
             Self::LoseNoncreatureToOpponent => 24,
             Self::LoseCreatureSpellToOpponent => 25,
+            Self::UsePlayPermission => 83,
         }
     }
 
@@ -360,6 +364,7 @@ impl PerformedKeywordAction {
             23 => Some(Self::Discover),
             24 => Some(Self::LoseNoncreatureToOpponent),
             25 => Some(Self::LoseCreatureSpellToOpponent),
+            83 => Some(Self::UsePlayPermission),
             _ => None,
         }
     }

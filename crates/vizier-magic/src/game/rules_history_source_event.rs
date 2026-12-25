@@ -82,7 +82,8 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
             | PerformedKeywordAction::GiveGift
             | PerformedKeywordAction::Discover
             | PerformedKeywordAction::VisitAttraction
-            | PerformedKeywordAction::Counter => false,
+            | PerformedKeywordAction::Counter
+            | PerformedKeywordAction::UsePlayPermission => false,
         },
         // A new record of a block.
         MagicEventKind::PlayerDesignationsChanged { before, after, .. } => {

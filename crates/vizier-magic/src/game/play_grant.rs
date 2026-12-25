@@ -22,7 +22,7 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{CardDefId, FaceDefId, ProgramId};
+use vizier_content_magic::{AbilityDefId, CardDefId, FaceDefId, ProgramId};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{GrantMana, ObjectPredicate, PlayActions, PlayTerms, PlayZone};
 
@@ -51,6 +51,8 @@ pub(in crate::game) struct Requested {
     pub words: Vec<String>,
     /// How many of the cards can be played; `None` is each of them.
     pub uses: Option<u8>,
+    /// The ability that names the delayed ability of each use.
+    pub used: Option<AbilityDefId>,
 }
 
 const fn action_code(actions: PlayActions) -> i64 {
@@ -148,6 +150,22 @@ pub(super) fn create<'a>(
         let Some(code) = code(engine, object, definition, requested) else {
             continue;
         };
+        if let Some(ability) = requested.used {
+            let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+            mutations.push(super::play_grant_use::watch(
+                engine,
+                id,
+                (source, controller, program),
+                (ability, object, requested.player),
+                super::effect_creation::permission_duration(
+                    engine,
+                    requested.duration.clone(),
+                    source,
+                    controller,
+                    requested.player,
+                ),
+            )?);
+        }
         let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
         mutations.push(MagicEventKind::EffectCreated(Box::new(EffectState {
             id,
@@ -305,19 +323,20 @@ pub(super) fn spend(
             && super::play_gate::open(engine, effect, player)
     };
     let mut counted = None::<&EffectState>;
+    let fired = super::play_grant_use::used(engine, player, object, &names);
     for (_, effect) in engine.effects() {
         if !names(effect) {
             continue;
         }
         if effect.captured.len() == 3 {
-            return Vec::new();
+            return fired;
         }
         if counted.is_none_or(|oldest| effect.created_at < oldest.created_at) {
             counted = Some(effect);
         }
     }
     let Some(used) = counted else {
-        return Vec::new();
+        return fired;
     };
     engine
         .effects()
@@ -352,6 +371,7 @@ pub(super) fn spend(
                 after: Box::new(after),
             })
         })
+        .chain(fired)
         .collect()
 }
 

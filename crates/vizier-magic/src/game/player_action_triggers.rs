@@ -299,7 +299,8 @@ fn performed(
                 | PerformedKeywordAction::VisitAttraction
                 | PerformedKeywordAction::PlayLandFromExile
                 | PerformedKeywordAction::LoseNoncreatureToOpponent
-                | PerformedKeywordAction::LoseCreatureSpellToOpponent => return performed,
+                | PerformedKeywordAction::LoseCreatureSpellToOpponent
+                | PerformedKeywordAction::UsePlayPermission => return performed,
             };
             performed.push(Performed {
                 object: *object,
