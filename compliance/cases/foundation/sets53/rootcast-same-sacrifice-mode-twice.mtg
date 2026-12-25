@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sets53.rootcast_same_sacrifice_mode_twice";
+case = "a sacrifice mode chosen twice asks for a sacrifice each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["700.2d", "608.2c", "701.21a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "ffe13100-99dd-41e3-82ba-eaead6fd0113" as $spell { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $third { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 3, mode 4, mode 4]; target_group 1 = [A]; target_group 2 = [B]; target_group 3 = [B]; };
+  B choose for $spell choice 0 = [$second];
+  B choose for $spell choice 0 = [$third];
+}
