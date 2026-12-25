@@ -83,3 +83,20 @@ fn the_one_revealed_card_is_a_new_permanent_that_can_gain_haste() {
     );
     assert!(program.is_some());
 }
+
+#[test]
+fn a_found_card_may_go_to_the_battlefield_in_place_of_the_hand() {
+    verified(
+        "Search your library for a basic land card and reveal it. You may put that card onto \
+         the battlefield tapped if you control a land named Wastes. Otherwise, put that card \
+         into your hand. Then shuffle.",
+    );
+    assert!(
+        compile(
+            "Roll a d20.\n1—19 | You gain 3 life.\n20 | Search your library for a card. If \
+             it's an artifact card, you may put it onto the battlefield. Otherwise, put that \
+             card into your hand. Then shuffle."
+        )
+        .is_none()
+    );
+}

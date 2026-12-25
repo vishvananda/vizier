@@ -1341,6 +1341,12 @@ fn found_cards(scope: &Scope, objects: &ir::ObjectSet) -> Option<(Register, u16)
     scope.selections.get(&result.0).copied()
 }
 
+/// Whether `objects` are the cards of the search. A search in a row of a die
+/// table has no view of its choice yet.
+pub(super) fn among_found(scope: &Scope, objects: &ir::ObjectSet) -> bool {
+    !scope.die_rolls.rolled() && found_cards(scope, objects).is_some()
+}
+
 /// "Put one onto the battlefield and the other into your hand": the found
 /// cards without those that an earlier instruction moved. They are new
 /// objects (rule 400.7), and a move of them finds no owner. A count of the

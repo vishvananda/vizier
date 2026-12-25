@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.moves53.vigil_after_a_death_puts_the_land_onto_the_battlefield";
+case = "Caravan Vigil may put the found land onto the battlefield after a creature died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves", "persistence:moves53-vigil-after-a-death-puts-the-land-onto-the-battlefield"];
+covers = ["701.23a", "608.2c", "400.7"];
+
+state {
+  mana A = { green: 4, red: 4, colorless: 4 };
+  card oracle "925a3ded-b7bc-4384-8684-79c20c59ab12" as $vigil { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $kill { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+  }
+}
+
+actions {
+  A cast $kill targeting $victim;
+  A cast $vigil;
+  A choose for $vigil choice 0 = [$forest];
+  checkpoint;
+  A choose for $vigil choice 0 = [$forest];
+}

@@ -205,8 +205,10 @@ pub(super) fn inspect_selection(
     }
     if let [step] = steps
         && let ir::SelectionChooser::Players(ir::PlayerSet::One(player)) = &step.chooser
-        // A program holds one chosen set.
-        && scope.selections.is_empty()
+        // A program holds one chosen set. "You may put that card onto the
+        // battlefield instead" chooses again among the cards of the search.
+        && (scope.selections.is_empty()
+            || super::super::card_sets::among_found(scope, &step.objects))
         && scope.prepared_set.is_none()
     {
         return chosen_set(lowering, scope, operation, step, player, action);

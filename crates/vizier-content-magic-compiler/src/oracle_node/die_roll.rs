@@ -32,6 +32,12 @@ pub(super) struct Rolls {
     latest: Option<Latest>,
 }
 
+impl Rolls {
+    pub(super) fn rolled(&self) -> bool {
+        self.latest.is_some()
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 enum Latest {
     One(Register),
