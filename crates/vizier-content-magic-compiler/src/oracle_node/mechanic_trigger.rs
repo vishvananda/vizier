@@ -1975,7 +1975,7 @@ fn exalted(
 
 /// Rule 702.144a: demonstrate. When the spell is cast, its controller may
 /// copy it; if they do, an opponent copies it too.
-pub(super) fn demonstrate() -> Lowered<NodeAbility> {
+pub(super) fn demonstrate() -> NodeAbility {
     let spell = reg(0, ValueType::Object);
     let program = resolution(
         vec![spell],
@@ -1996,7 +1996,7 @@ pub(super) fn demonstrate() -> Lowered<NodeAbility> {
     );
     let mut trigger = spec(TriggerEventKind::SpellCast, TriggerSubject::Source);
     trigger.controller_scope = TriggerControllerScope::SourceController;
-    Ok(mechanic(
+    mechanic(
         Some("Demonstrate"),
         vec![triggered_part(
             optional_resolution(triggered(
@@ -2011,7 +2011,7 @@ pub(super) fn demonstrate() -> Lowered<NodeAbility> {
             "keyword.demonstrate",
             "keyword.demonstrate",
         )],
-    ))
+    )
 }
 
 /// A copy of the spell that cast it, as the casting trigger resolves.

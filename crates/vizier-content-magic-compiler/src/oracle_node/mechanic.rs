@@ -287,7 +287,7 @@ pub(super) fn declared(
         }
         // Rule 702.141: one token copy for each opponent.
         ir::Mechanic::Encore => "Encore",
-        ir::Mechanic::Demonstrate => return super::mechanic_trigger::demonstrate(),
+        ir::Mechanic::Demonstrate => return Ok(super::mechanic_trigger::demonstrate()),
         ir::Mechanic::Impending => {
             return mechanic_cast::impending(lowering, ability, parameters);
         }

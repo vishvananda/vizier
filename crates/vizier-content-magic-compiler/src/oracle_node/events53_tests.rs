@@ -461,7 +461,7 @@ fn a_change_of_control_is_tested_beside_other_unnamed_instructions() {
         })
         .expect("the count is the size of a set");
     // The set narrows the battlefield to this creature under its new controller.
-    let mut tests = String::new();
+    let mut tests = Vec::new();
     for operation in operations.iter().rev() {
         if let O::SelectMatching {
             out,
@@ -471,12 +471,14 @@ fn a_change_of_control_is_tested_beside_other_unnamed_instructions() {
         } = operation
             && *out == set
         {
-            tests.push_str(&format!("{predicate:?}"));
+            tests.push(format!("{predicate:?}"));
             set = *objects;
         }
     }
     assert!(
-        tests.contains("SameObject") && tests.contains("ControlledBy"),
-        "{tests}"
+        ["SameObject", "ControlledBy"]
+            .iter()
+            .all(|name| tests.iter().any(|test| test.contains(name))),
+        "{tests:?}"
     );
 }
