@@ -22,6 +22,10 @@ pub enum ObjectStateFact {
     PowerBelowToughness,
     /// A creature whose power equals its toughness.
     PowerEqualsToughness,
+    /// A creature whose power is greater than its base power (rule 208.4b).
+    PowerAboveBase,
+    /// A creature whose power is not its base power.
+    PowerDiffersFromBase,
     Suspected,
     Suspended,
     Prepared,
@@ -119,6 +123,8 @@ impl ObjectStateFact {
             Self::Unblocked => 6,
             Self::PowerBelowToughness => 7,
             Self::PowerEqualsToughness => 8,
+            Self::PowerAboveBase => 53,
+            Self::PowerDiffersFromBase => 54,
             Self::Suspected => 9,
             Self::Suspended => 10,
             Self::Prepared => 11,
@@ -171,6 +177,8 @@ impl ObjectStateFact {
             6 => Some(Self::Unblocked),
             7 => Some(Self::PowerBelowToughness),
             8 => Some(Self::PowerEqualsToughness),
+            53 => Some(Self::PowerAboveBase),
+            54 => Some(Self::PowerDiffersFromBase),
             9 => Some(Self::Suspected),
             10 => Some(Self::Suspended),
             11 => Some(Self::Prepared),
@@ -240,6 +248,8 @@ impl ObjectStateFact {
             | Self::AttackingAlone => true,
             Self::PowerBelowToughness
             | Self::PowerEqualsToughness
+            | Self::PowerAboveBase
+            | Self::PowerDiffersFromBase
             | Self::Suspended
             | Self::Kicked
             | Self::KickedTwice
@@ -277,6 +287,8 @@ impl ObjectStateFact {
             | Self::FaceDown
             | Self::PowerBelowToughness
             | Self::PowerEqualsToughness
+            | Self::PowerAboveBase
+            | Self::PowerDiffersFromBase
             | Self::Suspected
             | Self::Prepared
             | Self::Renowned
@@ -354,6 +366,8 @@ impl ObjectStateFact {
             | Self::Unblocked
             | Self::PowerBelowToughness
             | Self::PowerEqualsToughness
+            | Self::PowerAboveBase
+            | Self::PowerDiffersFromBase
             | Self::Suspected
             | Self::Suspended
             | Self::Prepared
@@ -406,6 +420,8 @@ impl ObjectStateFact {
             | Self::Unblocked
             | Self::PowerBelowToughness
             | Self::PowerEqualsToughness
+            | Self::PowerAboveBase
+            | Self::PowerDiffersFromBase
             | Self::Suspected
             | Self::Suspended
             | Self::Prepared

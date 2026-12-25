@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets53.kutzil_draws_for_a_creature_above_its_base_power";
+case = "Kutzil draws when a creature above its base power hits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["208.4b", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 2 };
+  card oracle "3233af43-7826-4895-b67e-03c6102c2cd5" as $kutzil { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib; }
+}
+
+actions {
+  A attack [$bears] at B;
+  A pass priority; B pass priority;
+}

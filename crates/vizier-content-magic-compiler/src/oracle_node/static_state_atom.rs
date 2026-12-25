@@ -42,6 +42,8 @@ impl Atoms {
             // Only a rule reads these, and admission checks that.
             | ObjectStateFact::PowerBelowToughness
             | ObjectStateFact::PowerEqualsToughness
+            | ObjectStateFact::PowerAboveBase
+            | ObjectStateFact::PowerDiffersFromBase
             // Only a rule or a layer-7 modifier reads this, and admission
             // checks that.
             | ObjectStateFact::NoAbilities => self

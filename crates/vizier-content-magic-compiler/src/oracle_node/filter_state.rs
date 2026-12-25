@@ -87,6 +87,8 @@ fn unread(fact: ObjectStateFact, reads: Reads) -> Option<&'static str> {
         | ObjectStateFact::Unblocked
         | ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::PowerAboveBase
+        | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspected
         | ObjectStateFact::Suspended
         | ObjectStateFact::Prepared
@@ -168,7 +170,8 @@ fn fact(state: ir::ObjectState) -> Result<ObjectStateFact, &'static str> {
         S::ControlledSinceTurnBegan => Ok(ObjectStateFact::ControlledSinceTurnBegan),
         S::Damaged => Ok(ObjectStateFact::Damaged),
         S::Transformed | S::DoubleFaced | S::Modal => Err("card faces"),
-        S::PowerAboveBase | S::PowerDiffersFromBase => Err("base power"),
+        S::PowerAboveBase => Ok(ObjectStateFact::PowerAboveBase),
+        S::PowerDiffersFromBase => Ok(ObjectStateFact::PowerDiffersFromBase),
         S::RingBearer => Ok(ObjectStateFact::RingBearer),
         S::Harnessed | S::Worthy => Err("unread designation"),
         S::BlockingAlone | S::BlockedThisTurn | S::HadToAttack | S::CouldntAttack => {

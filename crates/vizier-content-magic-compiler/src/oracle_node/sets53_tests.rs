@@ -586,3 +586,15 @@ fn the_controller_of_targets_that_share_one_sacrifices_one_of_them() {
         "Choose two target creatures controlled by the same player. Their controller chooses and sacrifices one of them. Return the other to its owner's hand.",
     );
 }
+
+#[test]
+fn a_creature_is_compared_with_its_base_power() {
+    accepts(
+        "Creature — Zombie",
+        "Whenever a creature you control with power greater than its base power deals combat damage to a player, draw a card.",
+    );
+    accepts(
+        "Creature — Zombie",
+        "Whenever a Zombie you control dies, if its power was different from its base power, draw a card.",
+    );
+}

@@ -120,6 +120,25 @@ pub(super) fn holds(
                 }
             }))
         }
+        ObjectStateFact::PowerAboveBase | ObjectStateFact::PowerDiffersFromBase => {
+            let (power, base) = match reference {
+                ObjectReference::Live(id) => {
+                    let current = query.current_characteristics_shared(*id).ok()?;
+                    (current.power, current.base_power_toughness().0)
+                }
+                ObjectReference::LastKnown(id) => {
+                    let known = &query.last_known(*id)?.characteristics;
+                    (known.power, known.base_power_toughness().0)
+                }
+            };
+            Some(power.is_some_and(|power| {
+                if fact == ObjectStateFact::PowerAboveBase {
+                    power.get() > base
+                } else {
+                    power.get() != base
+                }
+            }))
+        }
         // A departed object is under no one's control and keeps no damage.
         ObjectStateFact::ControlledSinceTurnBegan => {
             let ObjectReference::Live(id) = reference else {

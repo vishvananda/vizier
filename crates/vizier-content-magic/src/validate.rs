@@ -833,6 +833,8 @@ fn valid_untyped_selected_effects(
             Some(StaticObjectFilter::State(
                 vizier_rules::ObjectStateFact::PowerBelowToughness
                     | vizier_rules::ObjectStateFact::PowerEqualsToughness
+                    | vizier_rules::ObjectStateFact::PowerAboveBase
+                    | vizier_rules::ObjectStateFact::PowerDiffersFromBase
             ))
         ) {
             return catalog

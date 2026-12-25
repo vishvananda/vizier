@@ -283,6 +283,8 @@ fn state_adjective(
         ObjectStateFact::Saddled => "saddled ",
         ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::PowerAboveBase
+        | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::NoAbilities
         | ObjectStateFact::Suspended
         | ObjectStateFact::EnteredThisTurn

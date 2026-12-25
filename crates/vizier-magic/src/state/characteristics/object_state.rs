@@ -65,6 +65,8 @@ pub(crate) fn recorded_object_state(
         | ObjectStateFact::Unblocked
         | ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::PowerAboveBase
+        | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspended
         | ObjectStateFact::EnteredThisTurn
         | ObjectStateFact::AttackedThisTurn
@@ -198,6 +200,8 @@ pub(crate) fn settled_object_state(
         | ObjectStateFact::RingBearer
         | ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::PowerAboveBase
+        | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspended
         // The engine reads these from the spell and the card definition.
         | ObjectStateFact::Kicked
@@ -307,6 +311,8 @@ pub(crate) fn turn_object_state(
         | ObjectStateFact::Unblocked
         | ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::PowerAboveBase
+        | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspected
         | ObjectStateFact::Suspended
         | ObjectStateFact::Prepared
@@ -379,6 +385,8 @@ pub(crate) fn turn_object_state(
         | ObjectStateFact::Unblocked
         | ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::PowerAboveBase
+        | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspected
         | ObjectStateFact::Suspended
         | ObjectStateFact::Prepared

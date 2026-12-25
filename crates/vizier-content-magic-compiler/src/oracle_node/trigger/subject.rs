@@ -217,6 +217,8 @@ fn state_gap(fact: ObjectStateFact) -> &'static str {
         | ObjectStateFact::FaceDown
         | ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::PowerAboveBase
+        | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspected
         | ObjectStateFact::Prepared
         | ObjectStateFact::Renowned

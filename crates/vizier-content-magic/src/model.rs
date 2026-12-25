@@ -1392,6 +1392,8 @@ impl StaticObjectFilter {
                             fact,
                             vizier_rules::ObjectStateFact::PowerBelowToughness
                                 | vizier_rules::ObjectStateFact::PowerEqualsToughness
+                                | vizier_rules::ObjectStateFact::PowerAboveBase
+                                | vizier_rules::ObjectStateFact::PowerDiffersFromBase
                                 | vizier_rules::ObjectStateFact::NoAbilities
                         )
                 })
