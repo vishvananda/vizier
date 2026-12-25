@@ -487,3 +487,13 @@ fn a_target_player_is_compared_with_the_player_of_the_event() {
     let near = "Target player who controls more lands than that player draws a card.";
     assert!(!refusals("Sorcery", near).is_empty());
 }
+
+/// A perpetual change of the cards of one zone that the filter names. A set in
+/// no named zone would need each zone and stays refused.
+#[test]
+fn a_perpetual_change_reads_the_zone_that_its_filter_names() {
+    let near = "All creature cards you own perpetually get +1/+1.";
+    assert!(!refusals("Sorcery", near).is_empty());
+    let text = "Creature cards in your graveyard perpetually get +1/+1.";
+    assert_eq!(refusals("Sorcery", text), Vec::<String>::new());
+}

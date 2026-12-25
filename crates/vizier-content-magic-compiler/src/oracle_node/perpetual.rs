@@ -117,7 +117,8 @@ fn change_cards(
             return Ok(Objects::Set(moved, MAXIMUM_BOUNDED_ITEMS));
         }
         // The set can be cards of a hand or a graveyard, not only permanents.
-        zone_groups::lower_objects(lowering, scope, cards)
+        let named = your_zone(cards);
+        zone_groups::lower_objects(lowering, scope, named.as_ref().unwrap_or(cards))
     });
     let (changes, cards) = (changes?, cards?);
     let mut operands = Vec::with_capacity(changes.len());
@@ -187,6 +188,46 @@ fn change_cards(
         super::operation::apply(scope, kind, inputs, maximum);
     }
     Ok(())
+}
+
+/// "Creature cards in your graveyard" without a zone for the set itself: the
+/// filter names the one zone, so the set is the cards of that zone. `None` is
+/// a set whose filter does not name one zone of the controller.
+fn your_zone(cards: &ir::ObjectSet) -> Option<ir::ObjectSet> {
+    use ir::ObjectFilter as F;
+    let ir::ObjectSet::AnyZone(filter) = cards else {
+        return None;
+    };
+    let parts = if let F::AllOf(parts) = filter {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(filter)
+    };
+    let mut named = None;
+    let mut rest = Vec::with_capacity(parts.len());
+    for part in parts {
+        if let F::InZone(scope) = part
+            && let ir::ZoneScope::Players {
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                ..
+            } = scope
+            && named.is_none()
+        {
+            named = Some(scope.clone());
+        } else {
+            rest.push(part.clone());
+        }
+    }
+    let filter = match rest.len() {
+        0 => F::Any,
+        1 => rest.remove(0),
+        _ => F::AllOf(rest),
+    };
+    Some(ir::ObjectSet::Zone {
+        scope: named?,
+        kind: ir::ObjectKind::Card,
+        filter,
+    })
 }
 
 fn amount(lowering: &mut Lowering, scope: &mut Scope, value: &ir::Expr) -> Lowered<Register> {
