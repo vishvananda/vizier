@@ -81,7 +81,7 @@ pub(super) fn read(
         lifting.numbers.push(Lifted::X);
         return Some(scope.emitter.parameter(ValueType::Int));
     }
-    if let ir::Expr::CountObjects(objects) = expr
+    if let Some(objects) = measured(expr)
         && lifting
             .result
             .is_some_and(|result| counts_receipt(objects, result))
@@ -138,6 +138,19 @@ fn names_receipt(object: &ir::ObjectRef, result: u32) -> bool {
 
 /// "The number of cards discarded this way": what that instruction moved, or
 /// those of them that pass a filter.
+/// The set that a count or another value of a whole set reads.
+fn measured(expr: &ir::Expr) -> Option<&ir::ObjectSet> {
+    if let ir::Expr::CountObjects(objects)
+    | ir::Expr::Aggregate { objects, .. }
+    | ir::Expr::CountDistinct { objects, .. }
+    | ir::Expr::LargestSharedGroup { objects, .. } = expr
+    {
+        Some(objects)
+    } else {
+        None
+    }
+}
+
 fn counts_receipt(objects: &ir::ObjectSet, result: u32) -> bool {
     if let ir::ObjectSet::Matching { objects, .. } = objects {
         return counts_receipt(objects, result);

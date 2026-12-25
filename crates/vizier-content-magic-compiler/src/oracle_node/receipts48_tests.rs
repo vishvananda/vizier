@@ -79,3 +79,15 @@ fn a_step_trigger_may_search_and_put_the_card_onto_the_battlefield() {
         assert_node("Creature", text);
     }
 }
+
+/// The first ability takes the number of the discarded cards' types, and the
+/// reflexive ability reads it (rules 603.12 and 608.2h).
+#[test]
+fn a_reflexive_ability_reads_a_value_of_the_discarded_cards() {
+    assert_node(
+        "Enchantment Creature — Manticore",
+        "At the beginning of combat on your turn, you may discard a card. When you do, this \
+         creature deals X damage to any target, where X is the number of card types the \
+         discarded card has.",
+    );
+}
