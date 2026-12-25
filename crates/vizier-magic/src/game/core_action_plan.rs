@@ -218,11 +218,12 @@ pub(super) fn plan(
             player,
             count,
             zone,
+            which,
         } => {
             super::conjured_card::plan_cards(
                 engine,
                 source,
-                (*player, *count, *zone),
+                (*player, *count, *zone, *which),
                 sink.mutations,
             )?;
         }

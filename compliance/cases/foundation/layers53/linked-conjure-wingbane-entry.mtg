@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.linked-conjure-wingbane-entry";
+case = "The second mode of the entry trigger of wingbane conjures the second card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "digital", "boundary:recipient-root-order", "persistence:linked-conjure-wingbane-entry"];
+covers = ["603.3c", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2ecda58d-9aa9-4857-bdc5-b6b7b70a79c0" as $stock1 { owner = B; zone = B.graveyard; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $stock2 { owner = B; zone = B.graveyard; }
+  card oracle "ab96c929-f855-40c2-b726-11c4a0ffb59e" as $wing { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $wing;
+  A choose for $wing choice 0 = 2;
+  checkpoint;
+  A pass priority; B pass priority;
+}

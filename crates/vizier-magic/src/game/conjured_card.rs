@@ -18,7 +18,11 @@ use crate::state::{
 };
 
 /// The definition that the resolving ability or spell links.
-fn linked_definition(engine: &MagicEngine, source: &CoreActionSource<'_>) -> Option<CardDefId> {
+fn linked_definition(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    which: u8,
+) -> Option<CardDefId> {
     let query = engine.rules_query();
     let object = query.reference_object(&source.stack_object)?;
     let ability = if let ObjectRole::StackAbility(invocation) = &object.role {
@@ -26,9 +30,18 @@ fn linked_definition(engine: &MagicEngine, source: &CoreActionSource<'_>) -> Opt
     } else {
         engine.spell_ability(object.id)?
     };
-    (ability.programs.resolution == Some(source.program))
-        .then_some(ability.named_conjure_definition)
+    // A modal ability resolves the program of the chosen mode.
+    let resolves = ability.programs.resolution == Some(source.program)
+        || ability.mode_choice.as_ref().is_some_and(|choice| {
+            choice
+                .modes
+                .iter()
+                .any(|mode| mode.program == source.program)
+        });
+    resolves
+        .then(|| ability.named_conjure_definitions.get(usize::from(which)))
         .flatten()
+        .copied()
 }
 
 /// `count` new cards of the linked definition, owned by `player`. The work
@@ -36,7 +49,7 @@ fn linked_definition(engine: &MagicEngine, source: &CoreActionSource<'_>) -> Opt
 pub(super) fn plan_cards(
     engine: &MagicEngine,
     source: &CoreActionSource<'_>,
-    (player, count, zone): (PlayerId, u16, ConjureZone),
+    (player, count, zone, which): (PlayerId, u16, ConjureZone, u8),
     pending: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     let query = engine.rules_query();
@@ -49,7 +62,8 @@ pub(super) fn plan_cards(
     {
         return Ok(());
     }
-    let definition = linked_definition(engine, source).ok_or(EngineFault::AbilityDefinition)?;
+    let definition =
+        linked_definition(engine, source, which).ok_or(EngineFault::AbilityDefinition)?;
     let location = location(engine, player, zone)?;
     let mut created = Vec::with_capacity(usize::from(count));
     for id in new_ids(engine, pending, usize::from(count))? {

@@ -98,12 +98,13 @@ fn unlinked_conjure(ability: &CompiledAbility) -> bool {
                 vizier_rules::ActionKind::ConjureCards,
             ))
     };
-    (ability.named_conjure.is_none() && conjures(&ability.program))
+    (ability.named_conjure.is_empty()
+        && std::iter::once(&ability.program)
+            .chain(ability.modes.iter().map(|mode| &mode.program))
+            .any(conjures))
         || ability
-            .modes
+            .payment_preparation_program
             .iter()
-            .map(|mode| &mode.program)
-            .chain(ability.payment_preparation_program.iter())
             .chain(ability.payment_alternate_program.iter())
             .chain(ability.event_body.iter())
             .any(conjures)
@@ -1628,7 +1629,7 @@ fn compiled(
         resolution_subgame: None,
         static_selector: None,
         static_condition: None,
-        named_conjure: None,
+        named_conjure: Vec::new(),
         rampage: false,
     })
 }

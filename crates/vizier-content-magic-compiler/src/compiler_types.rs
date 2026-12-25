@@ -87,7 +87,7 @@ pub struct CompiledAbility {
     /// This trigger is the rules-defined Rampage ability, not just a similar pump.
     pub rampage: bool,
     /// A printed definition required by the resolution program.
-    pub named_conjure: Option<String>,
+    pub named_conjure: Vec<String>,
 }
 
 /// One ability's Oracle source text, as Oracle Grammar attributes it.

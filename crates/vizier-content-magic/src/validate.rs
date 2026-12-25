@@ -1891,7 +1891,7 @@ mod tests {
             mechanic: DenseId::from_index(0),
             programs: AbilityPrograms::default(),
             emblem_definition: None,
-            named_conjure_definition: None,
+            named_conjure_definitions: Vec::new(),
             token_definitions: Vec::new(),
             display: None,
         };

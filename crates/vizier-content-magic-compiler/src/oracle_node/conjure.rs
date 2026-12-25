@@ -23,6 +23,7 @@ use vizier_rules::{ActionKind, ConjureZone, MAXIMUM_BOUNDED_ITEMS, Register};
 enum Conjured<'a> {
     Named(&'a String),
     Duplicates(ir::ObjectSet),
+    Each(&'a [String]),
 }
 
 /// Whether the object is surely a card: a token and a copy of a spell have no
@@ -211,7 +212,13 @@ pub(in crate::oracle_node) fn general(
         }
         ir::ConjuredCard::Random(..) => Err("conjure of a random card of all printed cards"),
         ir::ConjuredCard::OneOf(..) => Err("conjure of one of several named cards"),
-        ir::ConjuredCard::Each(..) => Err("conjure of several named cards in one instruction"),
+        ir::ConjuredCard::Each(names) => {
+            if names.iter().any(String::is_empty) || names.is_empty() {
+                Err("conjure of a card without a name")
+            } else {
+                Ok(Conjured::Each(names))
+            }
+        }
     };
     let conjured = conjured.map_err(|gap| refuse(lowering, gap))?;
     let (zone, shuffle) = zone(destination).map_err(|gap| refuse(lowering, gap))?;
@@ -229,7 +236,8 @@ pub(in crate::oracle_node) fn general(
     if !matches!(
         scope.resolution,
         Resolution::Spell | Resolution::Activated | Resolution::Triggered
-    ) {
+    ) && lowering.mode_conjured.is_none()
+    {
         return Err(refuse(
             lowering,
             "conjure in a body that links no card definition",
@@ -240,6 +248,15 @@ pub(in crate::oracle_node) fn general(
     });
     let player = match conjured {
         Conjured::Named(name) => named(lowering, scope, operation, name, count, player?, zone)?,
+        // The cards go to a zone without an order between them, so one
+        // action for each name has the result of one.
+        Conjured::Each(names) => {
+            let player = player?;
+            for name in names {
+                named(lowering, scope, operation, name, count, player, zone)?;
+            }
+            player
+        }
         Conjured::Duplicates(objects) => {
             if zone.entry().is_some() {
                 return Err(refuse(
@@ -265,18 +282,31 @@ fn named(
     player: Register,
     zone: ConjureZone,
 ) -> Lowered<Register> {
-    if scope.conjured.as_ref().is_some_and(|other| other != name) {
+    let names = lowering
+        .mode_conjured
+        .as_mut()
+        .unwrap_or(&mut scope.conjured);
+    let which = names
+        .iter()
+        .position(|other| other == name)
+        .unwrap_or_else(|| {
+            names.push(name.clone());
+            names.len() - 1
+        });
+    // Permanents of several names enter in one event (rule 608.2c), which
+    // one action for each name does not give.
+    let several = which > 0 && zone.entry().is_some();
+    let Some(which) = u8::try_from(which).ok().filter(|_| !several) else {
         return Err(lowering.refuse(
             "Operation",
             operation,
-            NodeCapability::Engine("one ability that links two conjured definitions"),
+            NodeCapability::Engine("permanents of several conjured definitions at once"),
         ));
-    }
+    };
     let count = lowering.field("count", |lowering| {
         values::lower_int(lowering, scope, count)
     })?;
-    scope.conjured = Some(name.clone());
-    let zone = scope.emitter.constant(zone.tag());
+    let zone = scope.emitter.constant(zone.operand(which));
     apply(
         scope,
         ActionKind::ConjureCards,

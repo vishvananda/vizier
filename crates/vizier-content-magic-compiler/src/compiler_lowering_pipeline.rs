@@ -219,7 +219,7 @@ impl<'a> AbilityCompiler for Compiler<'a, '_> {
             resolution_subgame: None,
             static_selector: None,
             static_condition: None,
-            named_conjure: None,
+            named_conjure: Vec::new(),
             rampage: false,
         };
         Ok(Verified {

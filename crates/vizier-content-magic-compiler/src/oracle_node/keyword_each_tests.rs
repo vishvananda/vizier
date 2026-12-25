@@ -549,7 +549,7 @@ fn entry_or_attack_conjure_normal_path_links_the_named_card() {
         catalog
             .abilities
             .iter()
-            .filter(|ability| ability.named_conjure_definition.is_some())
+            .filter(|ability| !ability.named_conjure_definitions.is_empty())
             .count(),
         2
     );

@@ -1677,7 +1677,7 @@ pub struct AbilityDefinition {
     /// The verified command-zone template used by this ability's `EmblemCreation` action.
     pub emblem_definition: Option<CardDefId>,
     /// The verified printed definition named by this ability's Conjure action.
-    pub named_conjure_definition: Option<CardDefId>,
+    pub named_conjure_definitions: Vec<CardDefId>,
     pub mechanic: MechanicId,
     pub programs: AbilityPrograms,
     /// Rules text written at pack build. Excluded from the catalog hash.

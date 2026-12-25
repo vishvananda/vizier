@@ -314,7 +314,7 @@ impl CompiledAbility {
             hash.tag(14);
             hash.bool(true);
         }
-        if let Some(name) = &self.named_conjure {
+        for name in &self.named_conjure {
             hash.tag(17);
             hash.bytes(name.as_bytes());
         }

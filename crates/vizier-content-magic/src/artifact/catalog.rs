@@ -654,6 +654,42 @@ fn decode_card(decoder: &mut Decoder<'_>, local: bool) -> Result<CardDefinition,
     })
 }
 
+/// The definitions that a conjure of an ability makes. One is written as
+/// its identity; several are a marker, their number and each identity.
+mod conjured_definitions {
+    use super::{ArtifactError, Decoder, Encoder, decode_id, encode_id};
+    use crate::CardDefId;
+
+    const SEVERAL: u32 = u32::MAX;
+
+    pub(super) fn encode(
+        encoder: &mut Encoder,
+        definitions: &[CardDefId],
+    ) -> Result<(), ArtifactError> {
+        if definitions.len() > 1 {
+            encode_id(encoder, CardDefId::from_index(SEVERAL));
+            let count = u8::try_from(definitions.len()).ok();
+            encoder.u8(count.ok_or(ArtifactError::InvalidReference)?);
+        }
+        for definition in definitions {
+            encode_id(encoder, *definition);
+        }
+        Ok(())
+    }
+
+    pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<Vec<CardDefId>, ArtifactError> {
+        let first: CardDefId = decode_id(decoder)?;
+        if first.index() != SEVERAL {
+            return Ok(vec![first]);
+        }
+        let count = decoder.u8()?;
+        if count < 2 {
+            return Err(ArtifactError::InvalidReference);
+        }
+        (0..count).map(|_| decode_id(decoder)).collect()
+    }
+}
+
 fn encode_ability(
     encoder: &mut Encoder,
     ability: &AbilityDefinition,
@@ -665,14 +701,12 @@ fn encode_ability(
     let kind = ability_kind_tag(ability.kind);
     encoder.u8(kind
         | (u8::from(ability.trigger_rule.is_some()) << 5)
-        | (u8::from(ability.named_conjure_definition.is_some()) << 6)
+        | (u8::from(!ability.named_conjure_definitions.is_empty()) << 6)
         | (u8::from(ability.emblem_definition.is_some()) << 7));
     if let Some(definition) = ability.emblem_definition {
         encode_id(encoder, definition);
     }
-    if let Some(definition) = ability.named_conjure_definition {
-        encode_id(encoder, definition);
-    }
+    conjured_definitions::encode(encoder, &ability.named_conjure_definitions)?;
     encode_zones(encoder, &ability.active_zones)?;
     encoder.option(ability.activation.as_ref(), |encoder, activation| {
         encoder.option(activation.mana_cost.as_ref(), |encoder, cost| {
@@ -842,16 +876,18 @@ fn decode_ability(
     let emblem_definition = (kind_flags & 0x80 != 0)
         .then(|| decode_id(decoder))
         .transpose()?;
-    let named_conjure_definition = (kind_flags & 0x40 != 0)
-        .then(|| decode_id(decoder))
-        .transpose()?;
+    let named_conjure_definitions = if kind_flags & 0x40 != 0 {
+        conjured_definitions::decode(decoder)?
+    } else {
+        Vec::new()
+    };
     Ok(AbilityDefinition {
         id,
         owner,
         ordinal,
         kind,
         emblem_definition,
-        named_conjure_definition,
+        named_conjure_definitions,
         active_zones: decode_zones(decoder)?,
         activation: decoder
             .option(|decoder| {

@@ -79,7 +79,7 @@ impl CatalogIndexes {
     ) -> Result<(), CatalogError> {
         for ability in abilities.iter().skip(start) {
             self.conjurable_definitions
-                .extend(ability.named_conjure_definition);
+                .extend(ability.named_conjure_definitions.iter().copied());
             self.owner_ordinals
                 .entry((ability.owner, ability.ordinal))
                 .or_insert(ability.id);

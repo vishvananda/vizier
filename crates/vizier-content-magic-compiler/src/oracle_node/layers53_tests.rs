@@ -317,3 +317,17 @@ fn counter_words_take_a_permanent_or_a_player_as_one_target() {
     let every = "Remove all counters from target creature or opponent.";
     assert!(compiles("Sorcery", every).is_err());
 }
+
+#[test]
+fn one_ability_conjures_cards_of_several_names() {
+    let modes = "Choose one —\n• Conjure a card named Plummet into your hand.\n• Conjure a card \
+                 named Naturalize into your hand.";
+    compiles("Instant", modes).unwrap();
+    let each = "When this creature enters, conjure a card named Darksteel Ingot and a card \
+                named Darksteel Plate into your hand.";
+    compiles("Creature", each).unwrap();
+    // Permanents of two names would enter in two events.
+    let enter = "Conjure a card named Darksteel Ingot and a card named Darksteel Plate onto \
+                 the battlefield.";
+    assert!(compiles("Sorcery", enter).is_err());
+}

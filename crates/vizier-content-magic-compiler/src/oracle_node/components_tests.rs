@@ -131,6 +131,6 @@ fn linked_named_conjure_uses_the_node_lowered_component_definition() {
         catalog
             .abilities
             .iter()
-            .any(|ability| ability.named_conjure_definition == Some(opal_id))
+            .any(|ability| ability.named_conjure_definitions == [opal_id])
     );
 }

@@ -503,7 +503,7 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
             hash.bytes(b"attached-emblem-definition-v1");
             hash.u32(definition.index());
         }
-        if let Some(definition) = ability.named_conjure_definition {
+        for definition in &ability.named_conjure_definitions {
             hash.bytes(b"named-conjure-definition-v1");
             hash.u32(definition.index());
         }

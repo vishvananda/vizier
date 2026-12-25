@@ -443,12 +443,14 @@ fn evaluate_conjure(
             .ok()
             .filter(|count| *count <= MAXIMUM_BOUNDED_ITEMS)
             .ok_or(EvaluationError::UnsupportedAction(kind))?;
-        let zone = vizier_rules::ConjureZone::from_tag(int_value(registers, zone.index)?)
-            .ok_or(EvaluationError::UnsupportedAction(kind))?;
+        let (zone, which) =
+            vizier_rules::ConjureZone::from_operand(int_value(registers, zone.index)?)
+                .ok_or(EvaluationError::UnsupportedAction(kind))?;
         effects.push(ProgramEffect::CoreAction(CoreActionEffect::ConjureCards {
             player: player_value(registers, player.index)?,
             count,
             zone,
+            which,
         }));
         return Ok(());
     }

@@ -255,7 +255,8 @@ impl CompiledCard {
     /// Names of ordinary printed definitions this card must link in its pack.
     pub fn named_conjure_dependencies(&self) -> impl Iterator<Item = &str> {
         self.all_abilities()
-            .filter_map(|ability| ability.named_conjure.as_deref())
+            .flat_map(|ability| &ability.named_conjure)
+            .map(String::as_str)
             .chain(self.named_token_dependencies())
             .chain(self.specialize_version_names())
     }

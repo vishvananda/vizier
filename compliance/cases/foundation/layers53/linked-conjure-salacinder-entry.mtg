@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.linked-conjure-salacinder-entry";
+case = "The second mode of the entry trigger of salacinder conjures the second card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "digital", "boundary:recipient-root-order", "persistence:linked-conjure-salacinder-entry"];
+covers = ["603.3c", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8a2e53f9-8100-488f-8504-b59e9bd1cc29" as $stock1 { owner = B; zone = B.graveyard; }
+  card oracle "925b3d1b-98cd-44f5-8aa0-e2b17df2808a" as $stock2 { owner = B; zone = B.graveyard; }
+  card oracle "58a1f533-5559-4897-9cbf-ff6066770330" as $sal { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $sal;
+  A choose for $sal choice 0 = 2;
+  checkpoint;
+  A pass priority; B pass priority;
+}

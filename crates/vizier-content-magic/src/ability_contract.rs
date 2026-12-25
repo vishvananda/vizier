@@ -64,7 +64,7 @@ fn unstaged_metadata_with_payment(ability: &AbilityDefinition, allow_payment: bo
         traits: _, captures: _, link: None,
         token_definitions,
         emblem_definition,
-        named_conjure_definition,
+        named_conjure_definitions,
         programs: _,
         display: _,
     } if (allow_payment || resolution_payment.is_none())
@@ -73,7 +73,7 @@ fn unstaged_metadata_with_payment(ability: &AbilityDefinition, allow_payment: bo
         && resolution_mana_spend_restrictions.is_empty()
         && token_definitions.is_empty()
         && emblem_definition.is_none()
-        && named_conjure_definition.is_none())
+        && named_conjure_definitions.is_empty())
 }
 
 /// Identify the player parameter bound to the ability's controller at

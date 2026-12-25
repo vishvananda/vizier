@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.linked-conjure-draw-mode";
+case = "The mode without a conjure makes no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "digital", "boundary:recipient-root-order", "persistence:linked-conjure-draw-mode"];
+covers = ["700.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $stock1 { owner = B; zone = B.graveyard; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $stock2 { owner = B; zone = B.graveyard; }
+  card oracle "cb892a6b-4c5d-49bc-95f9-8c36f7e344fe" as $shot { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $next { owner = A; zone = A.library; }
+}
+
+actions {
+  A cast $shot hold choosing { mode_group 1 = [mode 3]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

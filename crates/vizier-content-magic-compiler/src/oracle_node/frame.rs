@@ -298,7 +298,7 @@ pub struct NodeBody {
     pub(super) combined_pair_read: bool,
     pub(super) pair_members_read: bool,
     /// The printed definition a named conjure operation must link.
-    pub(super) named_conjure: Option<String>,
+    pub(super) named_conjure: Vec<String>,
     /// The abilities of the emblem that this ability creates, in printed order.
     pub(crate) emblem: Vec<NodeAbility>,
     /// The event body of the ability, which a created effect of its program
@@ -424,7 +424,7 @@ impl NodeBody {
             observed_permanent: None,
             scheduled: None,
             continuous_grants: Vec::new(),
-            named_conjure: None,
+            named_conjure: Vec::new(),
             land_return: None,
             targets: Vec::new(),
             resolution_objects: Vec::new(),
@@ -1630,6 +1630,7 @@ fn lower_modal(
             NodeCapability::Engine("a program or target shared by the modes"),
         ))
     };
+    let outer_conjured = lowering.mode_conjured.replace(Vec::new());
     let lowered = lowering.field("announcement", |lowering| {
         lowering.field("modes", |lowering| {
             let shape = mode_shape(lowering, frame, selection);
@@ -1640,6 +1641,7 @@ fn lower_modal(
             Ok((shape?, modes?))
         })
     });
+    let conjured = std::mem::replace(&mut lowering.mode_conjured, outer_conjured);
     shared?;
     let ((minimum, maximum, allow_repetition, unchosen), mut modes) = lowered?;
     let maximum_condition = mode_shape::count_condition(lowering, frame, selection)?;
@@ -1727,6 +1729,7 @@ fn lower_modal(
     }
     let mut result = modal_body(minimum, maximum, allow_repetition, modes, Vec::new());
     result.scheduled = watcher;
+    result.named_conjure = conjured.unwrap_or_default();
     if let Some(modes) = &mut result.modes {
         modes.commander_both = commander_both;
         modes.distinct_players = selection.rules.targets == ir::ModeTargetPolicy::Distinct;

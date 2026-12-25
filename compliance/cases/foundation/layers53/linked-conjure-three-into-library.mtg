@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.linked-conjure-three-into-library";
+case = "The Drone conjures its three lands into the library and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "digital", "boundary:recipient-root-order", "persistence:linked-conjure-three-into-library"];
+covers = ["701.24a", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "33e85a8a-86df-4cdc-a9cc-8cbabe92c3c0" as $stock1 { owner = B; zone = B.graveyard; }
+  card oracle "e11966cd-2ee3-4df4-b099-abf42dcdf0db" as $stock2 { owner = B; zone = B.graveyard; }
+  card oracle "32fbb638-ab14-4e8b-a07a-d4c44e3496f2" as $stock3 { owner = B; zone = B.graveyard; }
+  card oracle "02a283fc-ca38-48fb-b53c-0d863fca4b08" as $drone { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $drone;
+  checkpoint;
+  A pass priority; B pass priority;
+}

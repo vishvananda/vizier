@@ -267,6 +267,9 @@ pub struct Lowering<'a> {
     pub(super) forest_guard: Option<super::conditional_stats::CombatRole>,
     pub(super) forest_definition: Option<super::conditional_stats::ForestDefinition>,
     path: Vec<PathStep>,
+    /// The names that the modes of the current ability conjure, in the order
+    /// in which its programs number them. `None` outside modes.
+    pub(super) mode_conjured: Option<Vec<String>>,
     /// The current ability is a companion granted by a continuous effect.
     pub(super) origin: AbilityOrigin,
     /// Pending CR 607.2a declarations on this face.

@@ -158,7 +158,7 @@ pub(crate) fn assert_simple_target_exile_rendering_includes_activation() {
         captures: vec![],
         link: None,
         emblem_definition: None,
-        named_conjure_definition: None,
+        named_conjure_definitions: Vec::new(),
         token_definitions: vec![],
         mechanic: MechanicId::from_index(0),
         programs: AbilityPrograms {

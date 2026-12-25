@@ -30,6 +30,22 @@ impl ConjureZone {
         }
     }
 
+    /// The zone operand of a conjure of named cards: the zone, and which of
+    /// the definitions that the ability links the new cards have.
+    #[must_use]
+    pub fn operand(self, which: u8) -> i64 {
+        self.tag() + LINKED_DEFINITION_STEP * i64::from(which)
+    }
+
+    #[must_use]
+    pub fn from_operand(operand: i64) -> Option<(Self, u8)> {
+        let which = u8::try_from(operand.div_euclid(LINKED_DEFINITION_STEP)).ok()?;
+        Some((
+            Self::from_tag(operand.rem_euclid(LINKED_DEFINITION_STEP))?,
+            which,
+        ))
+    }
+
     #[must_use]
     pub const fn from_tag(tag: i64) -> Option<Self> {
         match tag {
@@ -58,8 +74,10 @@ impl ConjureZone {
     }
 }
 
-/// The owner of the cards, how many of them and the zone. The definition is
-/// the one that the resolving ability links.
+const LINKED_DEFINITION_STEP: i64 = 16;
+
+/// The owner of the cards, how many of them and the zone operand. The
+/// definition is one that the resolving ability links.
 pub(super) const fn contract() -> ActionContract {
     ActionContract {
         inputs: &[ValueType::Player, ValueType::Int, ValueType::Int],

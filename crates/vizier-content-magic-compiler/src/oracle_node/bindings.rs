@@ -513,7 +513,7 @@ pub struct Scope {
     /// The keywords the body grants, which the catalog registers.
     pub keywords: Vec<crate::GrantedKeyword>,
     /// The one printed name that the program conjures.
-    pub(super) conjured: Option<String>,
+    pub(super) conjured: Vec<String>,
     /// The kinds an activated mana ability lets its controller choose
     /// between, in printed order. The choice is the program's last
     /// parameter, which the engine binds from the activation command.

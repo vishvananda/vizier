@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.linked-conjure-two-names";
+case = "Darksteel Hydra conjures a card of each name as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "digital", "boundary:recipient-root-order", "persistence:linked-conjure-two-names"];
+covers = ["603.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a2529491-7389-4cfa-92d2-145eda779603" as $stock1 { owner = B; zone = B.graveyard; }
+  card oracle "b5b4cf54-ed5e-42d0-9d98-5fec76b0b0b8" as $stock2 { owner = B; zone = B.graveyard; }
+  card oracle "9f46989f-e12e-4086-87f5-da650bc65322" as $hydra { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $hydra choosing { variable x = 1; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

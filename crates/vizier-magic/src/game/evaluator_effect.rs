@@ -44,6 +44,8 @@ pub(in crate::game) enum CoreActionEffect {
         player: PlayerId,
         count: u16,
         zone: vizier_rules::ConjureZone,
+        /// Which definition of the ability.
+        which: u8,
     },
     DoubleTeam,
     ConjureDuplicate {

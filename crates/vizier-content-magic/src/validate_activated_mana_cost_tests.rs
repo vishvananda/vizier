@@ -65,7 +65,7 @@ fn any_color_mana_ability(mana_cost: Option<CostExprId>) -> AbilityDefinition {
         captures: Vec::new(),
         link: None,
         emblem_definition: None,
-        named_conjure_definition: None,
+        named_conjure_definitions: Vec::new(),
         token_definitions: Vec::new(),
         mechanic: MechanicId::from_index(0),
         programs: AbilityPrograms {

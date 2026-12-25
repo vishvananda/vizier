@@ -36,7 +36,7 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
         link: _,
         token_definitions,
         emblem_definition,
-        named_conjure_definition,
+        named_conjure_definitions,
         mechanic: _,
         programs,
         display: _,
@@ -66,10 +66,7 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
             add(DefinitionRow::Program(value.program));
         }
     }
-    for definition in [emblem_definition, named_conjure_definition]
-        .into_iter()
-        .flatten()
-    {
+    for definition in emblem_definition.iter().chain(named_conjure_definitions) {
         add(DefinitionRow::Card(*definition));
     }
     for &token in token_definitions {

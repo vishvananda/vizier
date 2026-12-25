@@ -54,14 +54,12 @@ pub(crate) fn valid_binding(catalog: &DefinitionCatalog, ability: &AbilityDefini
         conjures |= applies(&program.operations, ActionKind::ConjureCards);
         enters |= conjures_onto_battlefield(&program.operations);
     }
-    match ability.named_conjure_definition {
-        Some(id) => {
-            conjures
-                && default_face(catalog, id)
-                    .is_some_and(|face| !enters || enters_without_choice(catalog, face))
-        }
-        None => !conjures,
-    }
+    let definitions = &ability.named_conjure_definitions;
+    conjures != definitions.is_empty()
+        && definitions.iter().all(|id| {
+            default_face(catalog, *id)
+                .is_some_and(|face| !enters || enters_without_choice(catalog, face))
+        })
 }
 
 /// Whether a conjure of the program puts its cards onto the battlefield.
@@ -69,7 +67,7 @@ fn conjures_onto_battlefield(operations: &[Operation]) -> bool {
     let zones = std::cell::RefCell::new(Vec::<Register>::new());
     crate::any_operation(operations, &|operation| {
         if let Operation::ConstInt { out, value } = operation
-            && ConjureZone::from_tag(*value).is_some_and(|zone| zone.entry().is_some())
+            && ConjureZone::from_operand(*value).is_some_and(|(zone, _)| zone.entry().is_some())
         {
             zones.borrow_mut().push(*out);
         }

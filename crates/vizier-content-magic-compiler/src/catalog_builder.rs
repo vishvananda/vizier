@@ -276,7 +276,8 @@ impl CatalogBuilder {
         let pending = cards
             .iter()
             .flat_map(CompiledCard::all_abilities)
-            .filter_map(|ability| ability.named_conjure.as_deref())
+            .flat_map(|ability| &ability.named_conjure)
+            .map(String::as_str)
             .collect::<std::collections::BTreeSet<_>>();
         if pending.is_empty() {
             return Ok(());
@@ -788,16 +789,16 @@ impl CatalogBuilder {
                         }
                         AbilityOwner::Token(_) => None,
                     },
-                    named_conjure_definition: ability
+                    named_conjure_definitions: ability
                         .named_conjure
-                        .as_deref()
+                        .iter()
                         .map(|name| {
                             self.conjure_definitions
                                 .get(name)
                                 .copied()
                                 .ok_or(CatalogError::InvalidReference)
                         })
-                        .transpose()?,
+                        .collect::<Result<_, _>>()?,
                     token_definitions: ability
                         .referenced_tokens()
                         .map(|token| {
