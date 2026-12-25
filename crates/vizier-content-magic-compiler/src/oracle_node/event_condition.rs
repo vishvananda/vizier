@@ -183,6 +183,7 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
                     | TriggerEventKind::AttackersDeclared
                     | TriggerEventKind::PermanentTapped
                     | TriggerEventKind::BecomesUntapped
+                    | TriggerEventKind::AbilityActivated
                     | TriggerEventKind::PlayerAction(_)
             ) || kind == TriggerEventKind::Damage && damage_amount_observer(spec.subject)
         })

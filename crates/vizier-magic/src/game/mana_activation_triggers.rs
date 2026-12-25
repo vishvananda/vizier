@@ -870,6 +870,36 @@ fn matching_sources(
             if !matches_activation(query, ability, trigger, *source, controller, observation)? {
                 continue;
             }
+            let captured_player = match trigger.controller_scope {
+                TriggerControllerScope::Any => observation.controller,
+                // An opponent's activation stores that opponent for a
+                // program that names the player of the event, which an
+                // immediate mana ability then gives its mana.
+                TriggerControllerScope::OpponentOfSourceController
+                    if super::trigger_event_values::names_event_player(
+                        query.pack.catalog(),
+                        ability,
+                    ) =>
+                {
+                    observation.controller
+                }
+                TriggerControllerScope::SourceController
+                | TriggerControllerScope::OpponentOfSourceController => controller,
+                TriggerControllerScope::AttachedController
+                | TriggerControllerScope::ChosenPlayer => {
+                    return Err(EngineFault::TriggerConditionProgramUnhandled);
+                }
+            };
+            if trigger.condition_program.is_some()
+                && !super::trigger_condition::event::holds_at(
+                    query,
+                    (&ObjectReference::Live(*source), controller),
+                    ability,
+                    &[TypedValue::Player(captured_player)],
+                )?
+            {
+                continue;
+            }
             matches.push(MatchingAbility {
                 ability: ability.clone(),
                 source: *source,
@@ -877,26 +907,7 @@ fn matching_sources(
                 instances: query
                     .ability_instance_count(*source, ability.id, &current.abilities)
                     .map_err(|_| EngineFault::Characteristics)?,
-                captured_player: match trigger.controller_scope {
-                    TriggerControllerScope::Any => observation.controller,
-                    // An opponent's activation stores that opponent for a
-                    // program that names the player of the event, which an
-                    // immediate mana ability then gives its mana.
-                    TriggerControllerScope::OpponentOfSourceController
-                        if super::trigger_event_values::names_event_player(
-                            query.pack.catalog(),
-                            ability,
-                        ) =>
-                    {
-                        observation.controller
-                    }
-                    TriggerControllerScope::SourceController
-                    | TriggerControllerScope::OpponentOfSourceController => controller,
-                    TriggerControllerScope::AttachedController
-                    | TriggerControllerScope::ChosenPlayer => {
-                        return Err(EngineFault::TriggerConditionProgramUnhandled);
-                    }
-                },
+                captured_player,
             });
         }
     }
@@ -974,19 +985,23 @@ fn matches_activation(
         }
         _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
     };
-    let supported = trigger.condition_program.is_none()
-        && trigger.step.is_none()
-        && matches!(
-            trigger.from_zone,
-            None | Some(vizier_content_magic::AbilityZone::Battlefield)
-        )
-        && trigger.to_zone.is_none()
-        && trigger.source_tap_condition == SourceTapCondition::Any
-        && !trigger.exclude_source
-        && matches!(
-            trigger.subject,
-            TriggerSubject::Any | TriggerSubject::Source | TriggerSubject::AttachedObject
-        );
+    let supported =
+        trigger.condition_program.is_none_or(|id| {
+            query.pack.catalog().program(id).is_some_and(|program| {
+                program.kind == vizier_rules::ProgramKind::TriggerEventCondition
+            })
+        }) && trigger.step.is_none()
+            && matches!(
+                trigger.from_zone,
+                None | Some(vizier_content_magic::AbilityZone::Battlefield)
+            )
+            && trigger.to_zone.is_none()
+            && trigger.source_tap_condition == SourceTapCondition::Any
+            && !trigger.exclude_source
+            && matches!(
+                trigger.subject,
+                TriggerSubject::Any | TriggerSubject::Source | TriggerSubject::AttachedObject
+            );
     if !supported {
         return Err(EngineFault::TriggerConditionProgramUnhandled);
     }

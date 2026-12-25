@@ -970,21 +970,22 @@ fn lower_triggered(
     // only a condition that reads neither can keep it.
     let card_readable = held.is_none()
         && condition_keeps_capture(&trigger, condition.as_ref().ok().and_then(Option::as_ref));
-    let mut frame = frame_by_role(
-        lowering.host,
-        trigger.as_mut().ok(),
-        unconditional,
-        card_readable,
-        announcement,
-        body,
-        by_role,
-    );
     // An event condition leaves the amount of some events for the body
     // (rule 603.2).
     let tested_at_event = intervening_if.is_none()
         && held
             .as_ref()
             .is_some_and(super::event_condition::reads_no_value);
+    let mut frame = frame_by_role(
+        lowering.host,
+        trigger.as_mut().ok(),
+        unconditional,
+        tested_at_event,
+        card_readable,
+        announcement,
+        body,
+        by_role,
+    );
     if intervening_if.is_none()
         && held.is_some()
         && let Ok(observed) = &trigger

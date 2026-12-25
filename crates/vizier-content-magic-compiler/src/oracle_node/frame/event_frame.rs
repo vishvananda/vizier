@@ -27,6 +27,7 @@ pub(super) fn trigger_frame(
         host,
         trigger,
         unconditional,
+        false,
         card_readable,
         announcement,
         body,
@@ -81,6 +82,7 @@ pub(super) fn frame_by_role(
     host: Option<super::super::context::Host>,
     trigger: Option<&mut NodeTrigger>,
     unconditional: bool,
+    tested_at_event: bool,
     card_readable: bool,
     announcement: &ir::Announcement,
     body: &ir::Program,
@@ -149,7 +151,7 @@ pub(super) fn frame_by_role(
         // neither the attacker's nor the source's parameter.
         EventPlayer::Requested
     } else if single
-        && unconditional
+        && (unconditional || tested_at_event)
         && spec.event == TriggerEventKind::AbilityActivated
         && spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
         && spec.activation_cost_filter == crate::TriggerActivationCostFilter::TapsSource

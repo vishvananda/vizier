@@ -29,9 +29,10 @@ fn an_event_condition_is_tested_at_the_event_only() {
         "Whenever you cast your first spell during each opponent's turn, draw a card.",
         "When this creature dies during your turn, investigate.",
         "Whenever you attack while creatures you control have total power 8 or greater, target creature can't block this turn.",
-        // Neither event changes the part of the turn.
+        // Neither event changes the part of the turn or who is monarch.
         "When this creature dies during combat, you gain 1 life.",
         "Whenever a nontoken creature you control enters during combat, draw a card.",
+        "Whenever you tap a land for mana while you're the monarch, add an additional one mana of any color.",
     ] {
         assert_eq!(
             condition_kind(text),

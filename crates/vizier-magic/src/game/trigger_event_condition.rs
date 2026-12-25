@@ -126,6 +126,7 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::AttackersDeclared
         | TriggerEventKind::PermanentTapped
         | TriggerEventKind::BecomesUntapped
+        | TriggerEventKind::AbilityActivated
         | TriggerEventKind::Damage
         // A state is its own event (CR 603.8).
         | TriggerEventKind::StateTrigger
@@ -151,7 +152,6 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::Mutates
         | TriggerEventKind::Specializes | TriggerEventKind::AttractionVisited
         | TriggerEventKind::BecomesMonstrous
-        | TriggerEventKind::AbilityActivated
         | TriggerEventKind::StepOrPhase
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::LandPlayed
