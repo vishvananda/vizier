@@ -916,18 +916,17 @@ fn bounded(count: i64) -> Option<u16> {
         .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))
 }
 
-/// The count of a choice. A mandatory cost that can be paid in part has no
-/// single test for "started to pay".
+/// The count of a choice. Both optional and mandatory fixed-count costs test
+/// that at least `count` candidates exist before selecting all of them.
 #[expect(
     clippy::option_option,
     reason = "the outer option refuses the count and the inner one asks for no choice"
 )]
-fn chosen_count(terms: Terms<'_>, choose: Option<&ir::Count>) -> Option<Option<u16>> {
+fn chosen_count(_terms: Terms<'_>, choose: Option<&ir::Count>) -> Option<Option<u16>> {
     let Some(count) = choose else {
         return Some(None);
     };
-    let count = exactly(count)?;
-    (terms.optional || terms.partial || count == 1).then_some(Some(count))
+    exactly(count).map(Some)
 }
 
 /// To blight N is to put N -1/-1 counters on one creature that the payer

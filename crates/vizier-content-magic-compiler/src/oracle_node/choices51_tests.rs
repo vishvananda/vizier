@@ -105,3 +105,29 @@ fn token_copy_creation_accepts_multi_player_sets() {
         "{refused:?}"
     );
 }
+
+/// A mandatory fixed-count cost tests that all `count` candidates exist and
+/// selects them together (rules 118.3 and 118.12). A batch of discarded cards
+/// that is not recorded still refuses.
+#[test]
+fn mandatory_fixed_count_move_cost_lowers() {
+    let egon = audit(
+        "Legendary Creature — God",
+        "At the beginning of your upkeep, exile two cards from your graveyard. If you can't, sacrifice this creature and draw a card.",
+    );
+    assert!(
+        egon.iter().all(|ability| ability.refusals.is_empty()),
+        "{egon:?}"
+    );
+    let refused = audit(
+        "Creature",
+        "Whenever you discard one or more nonland cards, you may exile one of them from your graveyard. If you do, you may cast it this turn.",
+    );
+    assert!(
+        refused
+            .iter()
+            .flat_map(|ability| &ability.refusals)
+            .any(|refusal| format!("{refusal:?}").contains("a payment that moves these objects")),
+        "{refused:?}"
+    );
+}
