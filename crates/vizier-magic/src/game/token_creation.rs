@@ -102,7 +102,7 @@ fn add_counters(
     kind: crate::state::CounterKindId,
     amount: crate::state::GameInt,
 ) -> Result<(), EngineFault> {
-    let before = counters.get(&kind).cloned();
+    let before = counters.get(&kind).copied();
     let total = match before {
         Some(before) => before
             .checked_add(amount)
