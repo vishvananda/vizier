@@ -42,9 +42,22 @@ fn qualities(node: &crate::CompiledCard) -> Vec<(ObjectPredicate, Vec<String>)> 
     node.abilities
         .iter()
         .filter_map(|ability| {
-            if let Ok(StaticOperation::ProtectionFromObjects { quality, subtypes }) =
+            if let Ok(StaticOperation::ProtectionFromObjects { quality, operands }) =
                 vizier_content_magic::decode_static_operation(&ability.program)
             {
+                let subtypes = operands
+                    .into_iter()
+                    .filter_map(|operand| match operand {
+                        vizier_content_magic::RuleOperand::Word(word) => Some(word),
+                        vizier_content_magic::RuleOperand::You
+                        | vizier_content_magic::RuleOperand::Source
+                        | vizier_content_magic::RuleOperand::SourcePower
+                        | vizier_content_magic::RuleOperand::SourceToughness
+                        | vizier_content_magic::RuleOperand::HostPower
+                        | vizier_content_magic::RuleOperand::HostToughness
+                        | vizier_content_magic::RuleOperand::Number(_) => None,
+                    })
+                    .collect();
                 Some((quality, subtypes))
             } else {
                 None

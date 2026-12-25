@@ -2,11 +2,11 @@
 #[path = "protection_quality_tests.rs"]
 pub(super) mod tests;
 
-use vizier_content_magic::{ColorSet, RegionCardType, Supertype, TokenDefinition};
+use vizier_content_magic::{ColorSet, RegionCardType, RuleOperand, Supertype, TokenDefinition};
 use vizier_core::ObjectId;
-use vizier_rules::{ObjectNumber, ObjectPredicate};
+use vizier_rules::{ObjectNumber, ObjectPredicate, SharedQuality};
 
-use super::evaluator::{PredicateInput, predicate_holds};
+use super::evaluator::{PredicateInput, QualityValue, RuntimeQueries, predicate_holds};
 use super::{EngineFault, query::RulesQuery};
 use crate::CardPack;
 use crate::state::{
@@ -23,7 +23,8 @@ pub(super) enum ProtectionSource<'a> {
 }
 
 /// Answers whether the source of one test has an object quality.
-type ObjectQualityTest<'a> = &'a dyn Fn(&ObjectQuality) -> Result<bool, EngineFault>;
+type ObjectQualityTest<'a> =
+    &'a dyn Fn(&ObjectQuality, Option<ObjectId>) -> Result<bool, EngineFault>;
 
 pub(super) fn protected_from_source(
     state: &MagicState,
@@ -85,11 +86,20 @@ pub(super) fn protected_from_qualities(
         colors,
         source_types,
         None,
-        &|quality| match source {
-            ProtectionSource::Object(source) => {
-                object_quality_holds(RulesQuery::new(state, pack, rules), source, quality, colors)
-            }
-            ProtectionSource::Token(token) => token_quality_holds(pack, token, quality),
+        &|quality, grant_source| match source {
+            ProtectionSource::Object(source) => object_quality_holds(
+                RulesQuery::new(state, pack, rules),
+                source,
+                quality,
+                grant_source,
+                colors,
+            ),
+            ProtectionSource::Token(token) => token_quality_holds(
+                RulesQuery::new(state, pack, rules),
+                token,
+                quality,
+                grant_source,
+            ),
         },
     )
 }
@@ -141,7 +151,7 @@ fn protected_from_damage_source(
         colors,
         reference_protection_types(state, query.pack, query.characteristic_rules, source)?,
         None,
-        &|quality| object_quality_holds(query, source, quality, colors),
+        &|quality, grant_source| object_quality_holds(query, source, quality, grant_source, colors),
     )
 }
 
@@ -164,8 +174,14 @@ fn protection_matches_source(
         colors,
         reference_protection_types(state, pack, rules, source)?,
         attachment_source,
-        &|quality| {
-            object_quality_holds(RulesQuery::new(state, pack, rules), source, quality, colors)
+        &|quality, grant_source| {
+            object_quality_holds(
+                RulesQuery::new(state, pack, rules),
+                source,
+                quality,
+                grant_source,
+                colors,
+            )
         },
     )
 }
@@ -212,7 +228,7 @@ fn protection_matches_typed(
             crate::state::ProtectionQuality::Multicolored => source_colors.bits().count_ones() >= 2,
             crate::state::ProtectionQuality::Artifacts => source_types.artifact,
             crate::state::ProtectionQuality::Instants => source_types.instant,
-            crate::state::ProtectionQuality::Objects(quality) => object(quality)?,
+            crate::state::ProtectionQuality::Objects(quality) => object(quality, grant.source)?,
         };
         if matched {
             return Ok(true);
@@ -228,6 +244,7 @@ pub(super) fn object_quality_holds(
     query: RulesQuery<'_>,
     source: &ObjectReference,
     quality: &ObjectQuality,
+    grant_source: Option<ObjectId>,
     colors: ColorSet,
 ) -> Result<bool, EngineFault> {
     let (source, role) = query.damage_source_reference(source)?;
@@ -244,11 +261,24 @@ pub(super) fn object_quality_holds(
             ))
         });
     }
+    let bearer = grant_source.map(ObjectReference::Live);
     let inputs = quality
-        .subtypes
+        .operands
         .iter()
-        .map(|word| PredicateInput::SubtypeName(word))
-        .collect::<Vec<_>>();
+        .map(|operand| match operand {
+            RuleOperand::Word(word) => Ok(PredicateInput::SubtypeName(word)),
+            RuleOperand::Source => bearer
+                .as_ref()
+                .map(PredicateInput::Object)
+                .ok_or(EngineFault::AbilityDefinition),
+            RuleOperand::You
+            | RuleOperand::SourcePower
+            | RuleOperand::SourceToughness
+            | RuleOperand::HostPower
+            | RuleOperand::HostToughness
+            | RuleOperand::Number(_) => Err(EngineFault::AbilityDefinition),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     quality_holds(&quality.predicate, colors, &|atom| {
         predicate_holds(&query, &source, atom, &inputs, &[])
             .map_err(|_| EngineFault::Characteristics)
@@ -258,10 +288,12 @@ pub(super) fn object_quality_holds(
 /// A token definition's answer, for an Aura token that attaches as it is
 /// created and so has no object yet.
 fn token_quality_holds(
-    pack: &CardPack,
+    query: RulesQuery<'_>,
     token: &TokenDefinition,
     quality: &ObjectQuality,
+    grant_source: Option<ObjectId>,
 ) -> Result<bool, EngineFault> {
+    let pack = query.pack;
     let catalog = pack.catalog();
     quality_holds(&quality.predicate, token.colors, &|atom| match atom {
         ObjectPredicate::CardTypes(mask) => Ok(RegionCardType::ALL
@@ -278,17 +310,38 @@ fn token_quality_holds(
                     .is_some_and(|id| token.type_line.supertypes.contains(&id))
             })
             .ok_or(EngineFault::AbilityDefinition),
-        ObjectPredicate::Subtype(input) => quality
-            .subtypes
-            .get(usize::from(*input))
-            .map(|word| {
-                catalog
-                    .registries
-                    .subtypes
-                    .id_for(word)
-                    .is_some_and(|id| token.type_line.subtypes.contains(&id))
-            })
-            .ok_or(EngineFault::AbilityDefinition),
+        ObjectPredicate::Subtype(input) => match quality.operands.get(usize::from(*input)) {
+            Some(RuleOperand::Word(word)) => Ok(catalog
+                .registries
+                .subtypes
+                .id_for(word)
+                .is_some_and(|id| token.type_line.subtypes.contains(&id))),
+            Some(
+                RuleOperand::You
+                | RuleOperand::Source
+                | RuleOperand::SourcePower
+                | RuleOperand::SourceToughness
+                | RuleOperand::HostPower
+                | RuleOperand::HostToughness
+                | RuleOperand::Number(_),
+            )
+            | None => Err(EngineFault::AbilityDefinition),
+        },
+        ObjectPredicate::SharesWithExiled {
+            quality: shared,
+            input,
+        } => {
+            if !matches!(
+                quality.operands.get(usize::from(*input)),
+                Some(RuleOperand::Source)
+            ) {
+                return Err(EngineFault::AbilityDefinition);
+            }
+            let Some(bearer) = grant_source.map(ObjectReference::Live) else {
+                return Err(EngineFault::AbilityDefinition);
+            };
+            token_shares_with_exiled(query, token, *shared, &bearer)
+        }
         ObjectPredicate::Token => Ok(true),
         ObjectPredicate::Compare {
             number: ObjectNumber::ManaValue,
@@ -332,7 +385,6 @@ fn token_quality_holds(
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
-        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)
@@ -393,7 +445,8 @@ fn quality_holds(
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
-        | ObjectPredicate::Token => atom(predicate)?,
+        | ObjectPredicate::Token
+        | ObjectPredicate::SharesWithExiled { .. } => atom(predicate)?,
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
@@ -422,7 +475,6 @@ fn quality_holds(
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
-        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)
@@ -438,6 +490,70 @@ fn quality_holds(
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::CardName(_) => return Err(EngineFault::AbilityDefinition),
     })
+}
+
+/// Whether an Aura token definition shares a value of `shared` with any card
+/// exiled with `bearer` (rules 607.2a and 702.16c).
+fn token_shares_with_exiled(
+    query: RulesQuery<'_>,
+    token: &TokenDefinition,
+    shared: SharedQuality,
+    bearer: &ObjectReference,
+) -> Result<bool, EngineFault> {
+    let exiled = query
+        .exiled_shared_values(shared, bearer)
+        .ok_or(EngineFault::Characteristics)?;
+    let matched = match shared {
+        SharedQuality::Of(vizier_rules::ObjectQuality::CardType) => {
+            exiled.iter().any(|value| match value {
+                QualityValue::CardType(id) => token.type_line.card_types.contains(id),
+                QualityValue::Name(_)
+                | QualityValue::CreatureType(_)
+                | QualityValue::Color(_)
+                | QualityValue::CounterKind(_) => false,
+            })
+        }
+        SharedQuality::Of(vizier_rules::ObjectQuality::CreatureType) => {
+            exiled.iter().any(|value| match value {
+                QualityValue::CreatureType(id) => token.type_line.subtypes.contains(id),
+                QualityValue::Name(_)
+                | QualityValue::CardType(_)
+                | QualityValue::Color(_)
+                | QualityValue::CounterKind(_) => false,
+            })
+        }
+        SharedQuality::Of(vizier_rules::ObjectQuality::Color) => {
+            exiled.iter().any(|value| match value {
+                QualityValue::Color(bit) => token.colors.bits() & bit != 0,
+                QualityValue::Name(_)
+                | QualityValue::CardType(_)
+                | QualityValue::CreatureType(_)
+                | QualityValue::CounterKind(_) => false,
+            })
+        }
+        SharedQuality::Of(vizier_rules::ObjectQuality::Name) => {
+            exiled.iter().any(|value| match value {
+                QualityValue::Name(id) => token.name == *id,
+                QualityValue::CardType(_)
+                | QualityValue::CreatureType(_)
+                | QualityValue::Color(_)
+                | QualityValue::CounterKind(_) => false,
+            })
+        }
+        SharedQuality::Of(vizier_rules::ObjectQuality::CounterKind) => false,
+        SharedQuality::CardTypeAmong(mask) => exiled.iter().any(|value| match value {
+            QualityValue::CardType(id) => RegionCardType::ALL
+                .into_iter()
+                .filter(|kind| kind.runtime_bit() & mask != 0)
+                .filter_map(|kind| query.pack.region_card_type_id(kind))
+                .any(|bit_id| bit_id == *id && token.type_line.card_types.contains(id)),
+            QualityValue::Name(_)
+            | QualityValue::CreatureType(_)
+            | QualityValue::Color(_)
+            | QualityValue::CounterKind(_) => false,
+        }),
+    };
+    Ok(matched)
 }
 
 /// Use actual source characteristics, even when the source is an ability's

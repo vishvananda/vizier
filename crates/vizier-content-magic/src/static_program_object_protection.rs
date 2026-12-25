@@ -80,40 +80,193 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
     }
 }
 
+/// Whether every atom of `predicate` reads a characteristic of the source
+/// (rule 702.16a) or compares the source against cards exiled with the
+/// protection's bearer (rule 607.2a).
+#[must_use]
+pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) -> bool {
+    match predicate {
+        ObjectPredicate::All(members) => members
+            .iter()
+            .all(protection_quality_is_supported_with_source),
+        ObjectPredicate::Any(members) => {
+            !members.is_empty()
+                && members
+                    .iter()
+                    .all(protection_quality_is_supported_with_source)
+        }
+        ObjectPredicate::Not(member) => protection_quality_is_supported_with_source(member),
+        ObjectPredicate::SharesWithExiled { .. } => true,
+        ObjectPredicate::CardTypes(_)
+        | ObjectPredicate::Subtype(_)
+        | ObjectPredicate::Colors(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::Token
+        | ObjectPredicate::Supertype(_)
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
+        | ObjectPredicate::Keyword(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::ManaSpentFrom { .. }
+        | ObjectPredicate::TargetsPermanent(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::CardName(_) => protection_quality_is_supported(predicate),
+    }
+}
+
 pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
     let [
-        words @ ..,
+        reads @ ..,
         Operation::EmitProtection { quality, inputs },
         Operation::Return,
     ] = program.operations.as_slice()
     else {
         return Ok(None);
     };
+    let source = match program.parameters.as_slice() {
+        [] => None,
+        [only] if only.value_type == ValueType::Object => Some(*only),
+        _ => return Err(StaticProgramError),
+    };
     if program.kind != ProgramKind::ContinuousContribution
-        || !program.parameters.is_empty()
         || !program.captures.is_empty()
-        || words.len() != inputs.len()
-        || !protection_quality_is_supported(quality)
+        || !protection_quality_is_supported_with_source(quality)
+        || (source.is_none() && !protection_quality_is_supported(quality))
     {
         return Err(StaticProgramError);
     }
-    let subtypes = words
+    let mut words = Vec::with_capacity(reads.len());
+    for operation in reads {
+        if let Operation::ConstSubtype { out, value } = operation
+            && out.value_type == ValueType::Subtype
+            && !value.is_empty()
+        {
+            words.push((*out, value.clone()));
+        } else {
+            return Err(StaticProgramError);
+        }
+    }
+    if words.len() > inputs.len() {
+        return Err(StaticProgramError);
+    }
+    let operands = inputs
         .iter()
-        .zip(inputs)
-        .map(|(word, input)| {
-            if let Operation::ConstSubtype { out, value } = word
-                && out == input
-                && out.value_type == ValueType::Subtype
-                && !value.is_empty()
-            {
-                Ok(value.clone())
+        .map(|input| {
+            if Some(*input) == source {
+                Ok(crate::RuleOperand::Source)
+            } else if let Some((_, value)) = words.iter().find(|(out, _)| out == input) {
+                Ok(crate::RuleOperand::Word(value.clone()))
             } else {
                 Err(StaticProgramError)
             }
         })
         .collect::<Result<Vec<_>, _>>()?;
+    if !shares_input_matches_source(quality, &operands) {
+        return Err(StaticProgramError);
+    }
     Ok(Some(StaticOperation::ProtectionFromObjects {
         quality: quality.clone(),
-        subtypes,
+        operands,
     }))
+}
+
+fn shares_input_matches_source(
+    predicate: &ObjectPredicate,
+    operands: &[crate::RuleOperand],
+) -> bool {
+    match predicate {
+        ObjectPredicate::All(members) | ObjectPredicate::Any(members) => members
+            .iter()
+            .all(|member| shares_input_matches_source(member, operands)),
+        ObjectPredicate::Not(member) => shares_input_matches_source(member, operands),
+        ObjectPredicate::SharesWithExiled { input, .. } => matches!(
+            operands.get(usize::from(*input)),
+            Some(crate::RuleOperand::Source)
+        ),
+        ObjectPredicate::Subtype(input) => matches!(
+            operands.get(usize::from(*input)),
+            Some(crate::RuleOperand::Word(_))
+        ),
+        ObjectPredicate::CardTypes(_)
+        | ObjectPredicate::Supertype(_)
+        | ObjectPredicate::Colors(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::Token
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
+        | ObjectPredicate::Keyword(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::ManaSpentFrom { .. }
+        | ObjectPredicate::TargetsPermanent(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::CardName(_) => true,
+    }
 }

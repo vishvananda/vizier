@@ -118,18 +118,25 @@ impl<'a> BlockOracle<'a> {
             .ok()
         });
         grants.as_deref().is_some_and(|grants| {
-            super::protection::protection_matches(grants, colors, artifact, None, &|quality| {
-                super::protection::object_quality_holds(
-                    super::query::RulesQuery::new(
-                        &self.engine.state,
-                        &self.engine.pack,
-                        &self.engine.characteristic_rules,
-                    ),
-                    &crate::state::ObjectReference::Live(blocker),
-                    quality,
-                    colors,
-                )
-            })
+            super::protection::protection_matches(
+                grants,
+                colors,
+                artifact,
+                None,
+                &|quality, grant_source| {
+                    super::protection::object_quality_holds(
+                        super::query::RulesQuery::new(
+                            &self.engine.state,
+                            &self.engine.pack,
+                            &self.engine.characteristic_rules,
+                        ),
+                        &crate::state::ObjectReference::Live(blocker),
+                        quality,
+                        grant_source,
+                        colors,
+                    )
+                },
+            )
             .is_ok_and(|protected| !protected)
         })
     }

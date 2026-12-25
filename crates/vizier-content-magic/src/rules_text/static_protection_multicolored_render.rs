@@ -2,9 +2,11 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate};
+use vizier_rules::{
+    IntegerComparison, ObjectNumber, ObjectPredicate, ObjectQuality, SharedQuality,
+};
 
-use crate::{DefinitionCatalog, StaticSelectorDefinition};
+use crate::{DefinitionCatalog, RuleOperand, StaticSelectorDefinition};
 
 use super::super::fragments::TokenBuilder;
 use super::super::token::{RulesTextErrorKind, RulesTextToken};
@@ -42,30 +44,43 @@ fn render(
     Ok(output.finish())
 }
 
+fn subtype_word(operands: &[RuleOperand], input: u16) -> Result<&str, RulesTextErrorKind> {
+    match operands.get(usize::from(input)) {
+        Some(RuleOperand::Word(word)) => Ok(word.as_str()),
+        Some(
+            RuleOperand::You
+            | RuleOperand::Source
+            | RuleOperand::SourcePower
+            | RuleOperand::SourceToughness
+            | RuleOperand::HostPower
+            | RuleOperand::HostToughness
+            | RuleOperand::Number(_),
+        )
+        | None => Err(INVALID),
+    }
+}
+
 /// The words after "protection from". A disjunction names each quality
 /// (rule 702.16g).
 fn quality_words(
     predicate: &ObjectPredicate,
-    subtypes: &[String],
+    operands: &[RuleOperand],
 ) -> Result<String, RulesTextErrorKind> {
     Ok(match predicate {
         ObjectPredicate::Any(members) => members
             .iter()
-            .map(|member| quality_words(member, subtypes))
+            .map(|member| quality_words(member, operands))
             .collect::<Result<Vec<_>, _>>()?
             .join(" and from "),
         // An empty conjunction is "everything" (rule 702.16j).
         ObjectPredicate::All(members) if members.is_empty() => "everything".to_owned(),
-        ObjectPredicate::All(members) => qualified_noun(members, subtypes)?,
+        ObjectPredicate::All(members) => qualified_noun(members, operands)?,
         ObjectPredicate::CardTypes(mask) => type_nouns(*mask).join(" and from "),
         ObjectPredicate::Subtype(input) => {
-            let word = subtypes.get(usize::from(*input)).ok_or(INVALID)?;
+            let word = subtype_word(operands, *input)?;
             // A spell type is printed as it is: "from Arcane".
-            if matches!(
-                word.as_str(),
-                "Adventure" | "Arcane" | "Lesson" | "Omen" | "Trap"
-            ) {
-                word.clone()
+            if matches!(word, "Adventure" | "Arcane" | "Lesson" | "Omen" | "Trap") {
+                word.to_owned()
             } else {
                 super::super::subtype_plural::plural(word)
             }
@@ -73,7 +88,23 @@ fn quality_words(
         ObjectPredicate::Supertype(_)
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless
-        | ObjectPredicate::Not(_) => adjective(predicate, subtypes)?,
+        | ObjectPredicate::Not(_) => adjective(predicate, operands)?,
+        ObjectPredicate::SharesWithExiled { quality, .. } => match quality {
+            SharedQuality::Of(ObjectQuality::CardType) => {
+                "each of the exiled card's card types".to_owned()
+            }
+            SharedQuality::Of(ObjectQuality::Color) => {
+                "each of the exiled card's colors".to_owned()
+            }
+            SharedQuality::Of(ObjectQuality::CreatureType) => {
+                "each of the exiled card's creature types".to_owned()
+            }
+            SharedQuality::Of(ObjectQuality::Name) => "the exiled card's name".to_owned(),
+            SharedQuality::Of(ObjectQuality::CounterKind) => {
+                "each of the exiled card's counter types".to_owned()
+            }
+            SharedQuality::CardTypeAmong(_) => return Err(INVALID),
+        },
         ObjectPredicate::Token => "tokens".to_owned(),
         ObjectPredicate::Compare {
             number,
@@ -127,7 +158,6 @@ fn quality_words(
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
-        | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)
@@ -161,13 +191,13 @@ fn color_count(
 /// A word that can precede a card type noun.
 fn adjective(
     predicate: &ObjectPredicate,
-    subtypes: &[String],
+    operands: &[RuleOperand],
 ) -> Result<String, RulesTextErrorKind> {
     Ok(match predicate {
         ObjectPredicate::Not(member) => match member.as_ref() {
-            ObjectPredicate::Subtype(_) => format!("non-{}", adjective(member, subtypes)?),
+            ObjectPredicate::Subtype(_) => format!("non-{}", adjective(member, operands)?),
             ObjectPredicate::Supertype(_) | ObjectPredicate::Colors(_) => {
-                format!("non{}", adjective(member, subtypes)?)
+                format!("non{}", adjective(member, operands)?)
             }
             ObjectPredicate::CardTypes(mask) => {
                 let [kind] = types(*mask)[..] else {
@@ -225,9 +255,7 @@ fn adjective(
             | ObjectPredicate::Shares { .. }
             | ObjectPredicate::CardName(_) => return Err(INVALID),
         },
-        ObjectPredicate::Subtype(input) => {
-            subtypes.get(usize::from(*input)).ok_or(INVALID)?.clone()
-        }
+        ObjectPredicate::Subtype(input) => subtype_word(operands, *input)?.to_owned(),
         ObjectPredicate::Supertype(tag) => crate::Supertype::from_runtime_tag(*tag)
             .ok_or(INVALID)?
             .oracle_name()
@@ -301,7 +329,7 @@ fn adjective(
 /// A conjunction is its adjectives and then its one card type noun.
 fn qualified_noun(
     members: &[ObjectPredicate],
-    subtypes: &[String],
+    operands: &[RuleOperand],
 ) -> Result<String, RulesTextErrorKind> {
     let mut words = Vec::new();
     let mut noun = None;
@@ -312,7 +340,7 @@ fn qualified_noun(
                 return Err(INVALID);
             }
         } else {
-            words.push(adjective(member, subtypes)?);
+            words.push(adjective(member, operands)?);
         }
     }
     words.push(noun.ok_or(INVALID)?);
@@ -367,8 +395,8 @@ pub(super) fn render_operation(
     } = operation
     {
         render(catalog, selector, *source_attachment_exempt, "multicolored")
-    } else if let crate::StaticOperation::ProtectionFromObjects { quality, subtypes } = operation {
-        render(catalog, selector, false, &quality_words(quality, subtypes)?)
+    } else if let crate::StaticOperation::ProtectionFromObjects { quality, operands } = operation {
+        render(catalog, selector, false, &quality_words(quality, operands)?)
     } else if let crate::StaticOperation::ProtectionFromSharedColors { among_controlled } =
         operation
     {

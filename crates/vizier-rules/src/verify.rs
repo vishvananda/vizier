@@ -1738,7 +1738,19 @@ fn verify_protection<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributio
         ));
     }
     for input in inputs {
-        require_type(*input, ValueType::Subtype, registers)?;
+        let Some(actual) = registers.get(&input.index) else {
+            return Err(VerificationError::new(
+                VerificationErrorKind::UninitializedRegister,
+                format!("r{} is not initialized", input.index),
+            ));
+        };
+        if !matches!(actual, ValueType::Subtype | ValueType::Object) || input.value_type != *actual
+        {
+            return Err(VerificationError::new(
+                VerificationErrorKind::RegisterTypeMismatch,
+                format!("r{} is {actual:?}, expected Subtype or Object", input.index),
+            ));
+        }
     }
     // An empty conjunction is "everything" (rule 702.16j). It reads nothing.
     let everything = inputs.is_empty()

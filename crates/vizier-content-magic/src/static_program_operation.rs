@@ -232,10 +232,11 @@ pub enum StaticOperation {
         among_controlled: bool,
     },
     /// Protection from each source that satisfies `quality` (rule 702.16a).
-    /// `subtypes` holds the words the quality's inputs name, by position.
+    /// `operands` holds the subtype words and optional bearer source that the
+    /// quality's inputs name, by position.
     ProtectionFromObjects {
         quality: vizier_rules::ObjectPredicate,
-        subtypes: Vec<String>,
+        operands: Vec<crate::RuleOperand>,
     },
     LandManaProduction(crate::ManaKind),
     /// The permanent produces this many times as much mana.

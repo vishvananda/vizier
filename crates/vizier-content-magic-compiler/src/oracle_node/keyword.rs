@@ -444,7 +444,9 @@ fn protection_from(
 /// an ability or a battlefield state refuses.
 fn object_protection(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowered<Program> {
     let mut scope = Scope::default();
+    scope.bindings.source = super::bindings::SourceBinding::Available;
     let reads = filters::Reads {
+        source: true,
         card_subtypes: true,
         ..filters::Reads::default()
     };
@@ -452,9 +454,18 @@ fn object_protection(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowe
     let admitted = lowered
         .inputs
         .iter()
-        .all(|input| matches!(input, filters::Input::Subtype(_)));
+        .all(|input| matches!(input, filters::Input::Subtype(_) | filters::Input::Source));
+    let has_source = lowered
+        .inputs
+        .iter()
+        .any(|input| matches!(input, filters::Input::Source));
     let Some(quality) = lowered.predicate.filter(|quality| {
-        admitted && vizier_content_magic::protection_quality_is_supported(quality)
+        admitted
+            && if has_source {
+                vizier_content_magic::protection_quality_is_supported_with_source(quality)
+            } else {
+                vizier_content_magic::protection_quality_is_supported(quality)
+            }
     }) else {
         return Err(lowering.refuse(
             "ObjectFilter",

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.predicates51.mirror_golem_protects_from_exiled_instant";
+case = "Mirror Golem with an exiled instant card cannot be targeted by instants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "predicates"];
+covers = ["607.2a", "702.16b"];
+
+state {
+  card oracle "3460e86f-c182-4ca9-bd90-7949b0759c98" as $golem { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_gy; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lib_a; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lib_b; }
+}
+
+actions {
+  A cast $golem;
+  A choose for $golem choice 0 = [$bolt_gy];
+  A pass priority;
+  B pass priority;
+  A choose for $golem choice 0 = true;
+  A pass priority;
+  B cast $bolt choosing { target_group 1 = [$golem]; };
+}

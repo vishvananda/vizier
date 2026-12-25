@@ -11,7 +11,7 @@ fn protection_matches(
     artifact: bool,
     attachment_source: Option<ObjectId>,
 ) -> bool {
-    super::protection_matches(grants, colors, artifact, attachment_source, &|_| {
+    super::protection_matches(grants, colors, artifact, attachment_source, &|_, _| {
         panic!("a fixed quality asked for an object")
     })
     .unwrap()
@@ -114,7 +114,7 @@ fn instant_qualification_is_independent_of_artifact_and_colors() {
                         .unwrap(),
                     ProtectionSourceTypes { artifact, instant },
                     None,
-                    &|_| panic!("a fixed quality asked for an object"),
+                    &|_, _| panic!("a fixed quality asked for an object"),
                 )
                 .unwrap(),
                 instant,
@@ -129,7 +129,7 @@ fn an_object_quality_runs_once_for_each_grant_and_honors_the_exemption() {
     let grant = ProtectionGrant {
         quality: ProtectionQuality::Objects(Box::new(ObjectQuality {
             predicate: ObjectPredicate::Token,
-            subtypes: Vec::new(),
+            operands: Vec::new(),
         })),
         source: Some(source),
         source_attachment_exempt: true,
@@ -141,7 +141,7 @@ fn an_object_quality_runs_once_for_each_grant_and_honors_the_exemption() {
             ColorSet::default(),
             false,
             attachment_source,
-            &|_| {
+            &|_, _| {
                 tests.set(tests.get() + 1);
                 Ok(false)
             },

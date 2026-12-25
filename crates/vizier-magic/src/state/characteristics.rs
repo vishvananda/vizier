@@ -1184,9 +1184,11 @@ pub(crate) fn substitute_static_operation(
                 | StaticOperation::ModifyAttachedPowerToughnessHalfControllerBasicLands(
                     land_type,
                 ) if *land_type == from => *land_type = to,
-                StaticOperation::ProtectionFromObjects { subtypes, .. } => {
-                    for word in subtypes {
-                        if *word == from.oracle_name() {
+                StaticOperation::ProtectionFromObjects { operands, .. } => {
+                    for operand in operands {
+                        if let vizier_content_magic::RuleOperand::Word(word) = operand
+                            && *word == from.oracle_name()
+                        {
                             to.oracle_name().clone_into(word);
                         }
                     }

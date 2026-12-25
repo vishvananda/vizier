@@ -319,3 +319,12 @@ fn standing_spell_rules_match_spells_cast_from_your_graveyard() {
         assert_node(type_line, text);
     }
 }
+
+#[test]
+fn protection_reads_shared_card_types_from_linked_exile() {
+    assert_node(
+        "Artifact Creature — Golem",
+        "Imprint — When this creature enters, you may exile target card from a graveyard.\n\
+         This creature has protection from each of the exiled card's card types.",
+    );
+}

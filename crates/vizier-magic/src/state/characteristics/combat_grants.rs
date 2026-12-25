@@ -6,7 +6,8 @@
 //! derive it without them.
 
 use vizier_content_magic::{
-    ColorSet, DefinitionCatalog, ManaColor, ManaKind, StaticOperation, decode_static_operation,
+    ColorSet, DefinitionCatalog, ManaColor, ManaKind, RuleOperand, StaticOperation,
+    decode_static_operation,
 };
 use vizier_core::ObjectId;
 use vizier_rules::ObjectPredicate;
@@ -28,22 +29,23 @@ pub(crate) enum ProtectionQuality {
     Objects(Box<ObjectQuality>),
 }
 
-/// An object predicate and the subtype words its inputs name, by position.
+/// An object predicate and the inputs (subtype words and optional source)
+/// that its predicate indexes by position.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ObjectQuality {
     pub predicate: ObjectPredicate,
-    pub subtypes: Vec<String>,
+    pub operands: Vec<RuleOperand>,
 }
 
 fn object_grant(
     predicate: &ObjectPredicate,
-    subtypes: &[String],
+    operands: &[RuleOperand],
     source: Option<ObjectId>,
 ) -> ProtectionGrant {
     ProtectionGrant {
         quality: ProtectionQuality::Objects(Box::new(ObjectQuality {
             predicate: predicate.clone(),
-            subtypes: subtypes.to_vec(),
+            operands: operands.to_vec(),
         })),
         source,
         source_attachment_exempt: false,
@@ -210,8 +212,8 @@ pub(crate) fn protection_grants(
             if let Ok(operation) = decode_static_operation(program).map(|operation| {
                 substitute_static_operation(operation, &current.text_substitutions)
             }) {
-                if let StaticOperation::ProtectionFromObjects { quality, subtypes } = &operation {
-                    grants.push(object_grant(quality, subtypes, None));
+                if let StaticOperation::ProtectionFromObjects { quality, operands } = &operation {
+                    grants.push(object_grant(quality, operands, Some(object)));
                 }
                 let (color, source_attachment_exempt) = match operation {
                     StaticOperation::ProtectionFromColor {
@@ -275,10 +277,10 @@ pub(crate) fn protection_grants(
             let colors = shared_colors(state, catalog, rules, of, among_controlled)?;
             grants.extend(color_grants(colors, Some(contribution.source)));
         }
-        if let StaticOperation::ProtectionFromObjects { quality, subtypes } =
+        if let StaticOperation::ProtectionFromObjects { quality, operands } =
             &contribution.operation
         {
-            grants.push(object_grant(quality, subtypes, Some(contribution.source)));
+            grants.push(object_grant(quality, operands, Some(contribution.source)));
         }
         let (color, source_attachment_exempt) = match contribution.operation {
             StaticOperation::ProtectionFromColor {
