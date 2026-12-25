@@ -8,7 +8,7 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::{Operation, Program, ProgramKind, ProhibitedAct, TargetedBy};
 
 use crate::gather::Gather as _;
-use crate::oracle_node::bindings::Scope;
+use crate::oracle_node::bindings::{Bindings, Scope};
 use crate::oracle_node::context::Lowering;
 use crate::oracle_node::filter::{self, Input, Reads};
 
@@ -113,6 +113,11 @@ pub(in crate::oracle_node) fn lower(
             return None;
         }
         let predicate = lowered.predicate?;
+        // A static program takes its source before its controller.
+        if lowered.inputs.contains(&Input::Controller) {
+            scope.bindings = Bindings::with_source();
+            scope.source_object()?;
+        }
         let inputs =
             lowering.trial(|lowering| filter::registers(lowering, &mut scope, lowered.inputs))?;
         (Some(predicate), inputs)

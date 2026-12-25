@@ -86,3 +86,19 @@ fn a_shield_reads_the_color_chosen_for_its_source_object() {
         "As this enchantment enters, choose a color.\n{W}: The next time a source of your choice of the chosen color would deal damage to you this turn, prevent that damage.",
     );
 }
+
+#[test]
+fn a_targeting_rule_can_name_sources_that_opponents_control() {
+    accepts(
+        "Creature — Insect",
+        "This creature can't be the target of abilities from artifact sources your opponents control.",
+    );
+    accepts(
+        "Creature — Troll",
+        "This creature can't be the target of nongreen spells your opponents control or abilities from nongreen sources your opponents control.",
+    );
+    refuses(
+        "Creature — Insect",
+        "This creature can't be the target of abilities from artifact sources.",
+    );
+}

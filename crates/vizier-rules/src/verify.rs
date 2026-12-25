@@ -2051,14 +2051,21 @@ fn require_words_then_source(
     registers: &BTreeMap<u16, ValueType>,
 ) -> Result<(), VerificationError> {
     let words = match inputs.split_last() {
-        Some((source, words)) if parameters.contains(source) => {
+        Some((source, words))
+            if parameters.contains(source) && source.value_type == ValueType::Object =>
+        {
             require_type(*source, ValueType::Object, registers)?;
             words
         }
         _ => inputs,
     };
     for input in words {
-        require_type(*input, ValueType::Subtype, registers)?;
+        // "Your opponents" names the controller that the program takes.
+        if parameters.contains(input) && input.value_type == ValueType::Player {
+            require_type(*input, ValueType::Player, registers)?;
+        } else {
+            require_type(*input, ValueType::Subtype, registers)?;
+        }
     }
     Ok(())
 }
