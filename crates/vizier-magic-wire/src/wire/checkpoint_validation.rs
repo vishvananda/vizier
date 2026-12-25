@@ -33,24 +33,30 @@ pub(super) fn payment_subject(subject: InFlightSubject) -> Option<crate::Payment
 }
 
 pub(super) fn is_suspended_outcome(outcome: &MagicOutcome) -> bool {
-    matches!(
-        outcome,
+    match outcome {
         MagicOutcome::SuspendedModes(_)
-            | MagicOutcome::SuspendedValueChoice(_)
-            | MagicOutcome::SuspendedVariables(_)
-            | MagicOutcome::Suspended(_)
-            | MagicOutcome::SuspendedObjectChoice(_)
-            | MagicOutcome::SuspendedTapState(_)
-            | MagicOutcome::SuspendedBasicLandType(_)
-            | MagicOutcome::SuspendedDamageOrder(_)
-            | MagicOutcome::SuspendedPayment(_)
-            | MagicOutcome::SuspendedManaAbility(_)
-            | MagicOutcome::SuspendedReplacement(_)
-            | MagicOutcome::SuspendedObjectGroup(_)
-            | MagicOutcome::SuspendedComponent(_)
-            | MagicOutcome::SuspendedDiscardPlacement(_)
-            | MagicOutcome::SuspendedTextWord(_)
-    )
+        | MagicOutcome::SuspendedValueChoice(_)
+        | MagicOutcome::SuspendedVariables(_)
+        | MagicOutcome::Suspended(_)
+        | MagicOutcome::SuspendedObjectChoice(_)
+        | MagicOutcome::SuspendedTapState(_)
+        | MagicOutcome::SuspendedBasicLandType(_)
+        | MagicOutcome::SuspendedDamageOrder(_)
+        | MagicOutcome::SuspendedPayment(_)
+        | MagicOutcome::SuspendedManaAbility(_)
+        | MagicOutcome::SuspendedReplacement(_)
+        | MagicOutcome::SuspendedObjectGroup(_)
+        | MagicOutcome::SuspendedProliferate(_)
+        | MagicOutcome::SuspendedVenture(_)
+        | MagicOutcome::SuspendedComponent(_)
+        | MagicOutcome::SuspendedDiscardPlacement(_)
+        | MagicOutcome::SuspendedTextWord(_) => true,
+        MagicOutcome::Rejected(_)
+        | MagicOutcome::DecisionAborted
+        | MagicOutcome::WorkYield(_)
+        | MagicOutcome::Committed(_)
+        | MagicOutcome::Faulted(_) => false,
+    }
 }
 
 pub(super) fn in_flight_command_matches(

@@ -1203,6 +1203,25 @@ fn suspended_outcome_matches(
                         && value.maximum == *maximum
                         && value.modes == *modes
                 }
+                (
+                    InFlightStage::VentureChoice { options },
+                    MagicOutcome::SuspendedVenture(value),
+                ) => {
+                    value.id == in_flight.decision
+                        && value.expected_revision == in_flight.decision_revision
+                        && value.player == in_flight.decision_player
+                        && value.options == *options
+                }
+                (
+                    InFlightStage::ProliferateChoice { objects, players },
+                    MagicOutcome::SuspendedProliferate(value),
+                ) => {
+                    value.id == in_flight.decision
+                        && value.expected_revision == in_flight.decision_revision
+                        && value.player == in_flight.decision_player
+                        && value.candidates == *objects
+                        && value.players == *players
+                }
                 (InFlightStage::Variables { .. }, MagicOutcome::SuspendedVariables(value)) => {
                     value.id == in_flight.decision
                         && value.expected_revision == in_flight.decision_revision
