@@ -58,3 +58,26 @@ fn explores_and_cycled_cards_are_counted_this_turn() {
         "{creature:?}"
     );
 }
+
+#[test]
+fn a_trigger_whose_event_states_no_value_takes_modes() {
+    for event in [
+        "Whenever you attack",
+        "Whenever this creature deals damage",
+        "Whenever one or more cards leave your graveyard",
+    ] {
+        let text = format!("{event}, choose one —\n• You draw a card.\n• You gain 2 life.");
+        assert_eq!(
+            refusals("Creature — Human", &text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // A mode cannot name the player of the hit.
+    let named = refusals(
+        "Creature — Human",
+        "Whenever this creature deals damage to a player, choose one —\n• That player loses 1 \
+         life.\n• You gain 1 life.",
+    );
+    assert!(!named.is_empty(), "{named:?}");
+}

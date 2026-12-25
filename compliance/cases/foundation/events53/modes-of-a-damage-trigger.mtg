@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.events53.modes_of_a_damage_trigger";
+case = "A player chooses the mode of an ability that waits for damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-modes-of-a-damage-trigger"];
+covers = ["603.3c", "700.2b", "510.2"];
+
+state {
+  card oracle "6ec24c24-7e87-4c12-b94e-3cd5b184beb5" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$warrior] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $warrior choice 0 = [1];
+  checkpoint;
+  A pass priority; B pass priority;
+}

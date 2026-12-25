@@ -133,7 +133,7 @@ impl NodeTrigger {
     }
 
     fn admits_modes(&self) -> bool {
-        self.captures.is_none()
+        self.captures.as_ref().is_none_or(Vec::is_empty)
             && self.spec.resolution_payment.is_none()
             && self.spec.resolution_sacrifice.is_none()
     }
