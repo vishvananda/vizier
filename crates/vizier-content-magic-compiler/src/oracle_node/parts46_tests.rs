@@ -17,10 +17,12 @@ fn a_card_perpetually_gains_a_rule_or_a_trigger_of_its_spell() {
     ] {
         compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
-    // A grant of a replacement has no reader yet.
+    // The card reads a rule of its own entry from the same record.
     let tapped = "Target creature you control perpetually gains \"This permanent enters tapped.\"";
-    let error = compile("Sorcery", tapped).expect_err(tapped);
-    assert!(error.contains("grant of a keyword"), "{error}");
+    compile("Sorcery", tapped).unwrap_or_else(|error| panic!("{tapped}: {error}"));
+    // A temporary effect has no record, so no entry reads its grant.
+    let lost = "Target creature gains \"This permanent enters tapped.\" until end of turn.";
+    compile("Sorcery", lost).expect_err(lost);
 }
 
 #[test]

@@ -424,7 +424,13 @@ fn to_controller_battlefield<'a>(
             None => engine.intrinsic_enters_tapped(object, controller)?,
         }
     };
-    let tapped = enters_tapped || intrinsic_tapped || global_entry_tapped;
+    // A land reads what it has gained with its other entry abilities.
+    let gained_tapped = engine.entry_abilities_enter_tapped(
+        object,
+        &super::modal_dfc_entry::gained(engine.object(object)),
+        controller,
+    )?;
+    let tapped = enters_tapped || intrinsic_tapped || gained_tapped || global_entry_tapped;
     let abilities = land_abilities.or_else(|| {
         let definition = engine.card_definition(object)?;
         Some(
@@ -435,6 +441,7 @@ fn to_controller_battlefield<'a>(
                 )
                 .into_iter()
                 .map(|ability| ability.id)
+                .chain(super::modal_dfc_entry::gained(engine.object(object)))
                 .collect(),
         )
     });

@@ -128,8 +128,18 @@ pub(super) fn recorded(
     ability: &ir::Ability,
 ) -> Lowered<Change> {
     grant(lowering, scope, change, ability, |part| {
-        admitted(part) || own_cast_trigger(part)
+        admitted(part) || own_cast_trigger(part) || own_entry_rule(part)
     })
+}
+
+/// A rule of the entry of the card itself, which the entry reads from the
+/// record of the card: "this permanent enters tapped". A rule that names a
+/// keyword, a subtype or a token definition needs more than the ability.
+fn own_entry_rule(part: &NodePart) -> bool {
+    matches!(&part.ability, NodeAbility::Replacement(entry)
+        if entry.counter_keyword.is_none()
+            && entry.entry_subtype.is_none()
+            && entry.tokens.is_empty())
 }
 
 /// A trigger of the spell that the card becomes: "when you cast this spell".
@@ -304,13 +314,16 @@ fn granted_parts(node: NodeAbility) -> Option<Vec<NodePart>> {
             NodeAbility::Static(ability),
             PartRole::Printed,
         )]),
+        NodeAbility::Replacement(entry) => Some(vec![group::part(
+            NodeAbility::Replacement(entry),
+            PartRole::Printed,
+        )]),
         NodeAbility::Spell(..)
         | NodeAbility::Activated(..)
         | NodeAbility::Keyword(..)
         | NodeAbility::Prototype
         | NodeAbility::DeckRule(..)
-        | NodeAbility::Enchant(..)
-        | NodeAbility::Replacement(..) => None,
+        | NodeAbility::Enchant(..) => None,
     }
 }
 

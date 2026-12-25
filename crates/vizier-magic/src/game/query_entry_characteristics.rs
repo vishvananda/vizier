@@ -35,18 +35,27 @@ impl RulesQuery<'_> {
                 .prospective_permanent(object, controller, None, face)
                 .map(|characteristics| characteristics.abilities.into_vec());
         }
-        if let Some(face) = face {
-            return self
-                .pack
+        let entrant = self.object(object).ok_or(EngineFault::Characteristics)?;
+        let mut abilities = if let Some(face) = face {
+            self.pack
                 .catalog()
                 .face(face)
                 .map(|face| face.abilities.clone())
-                .ok_or(EngineFault::Characteristics);
-        }
-        let entrant = self.object(object).ok_or(EngineFault::Characteristics)?;
-        crate::state::copiable_ability_ids(entrant, self.pack.catalog(), self.characteristic_rules)
-            .map(std::borrow::Cow::into_owned)
-            .map_err(|_| EngineFault::Characteristics)
+                .ok_or(EngineFault::Characteristics)?
+        } else {
+            crate::state::copiable_ability_ids(
+                entrant,
+                self.pack.catalog(),
+                self.characteristic_rules,
+            )
+            .map_err(|_| EngineFault::Characteristics)?
+            .into_owned()
+        };
+        // What the card has perpetually gained applies to its own entry.
+        abilities.extend(crate::state::perpetual::granted_abilities(
+            &entrant.designations,
+        ));
+        Ok(abilities)
     }
 
     pub(in crate::game) fn prospective_permanent_types(

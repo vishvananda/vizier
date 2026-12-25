@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.parts46.perpetual_entry_shield";
+case = "A card that perpetually gained an entry rule follows it as it returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacement", "persistence:parts46-entry-shield"];
+covers = ["400.7", "614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "23eea077-90fc-4b91-93d6-736bb5ae8f13" as $safeguard { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1 };
+}
+
+actions {
+  A cast $safeguard targeting $bears hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

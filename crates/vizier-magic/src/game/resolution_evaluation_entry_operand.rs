@@ -71,6 +71,9 @@ where
                                 .abilities(definition)
                                 .iter()
                                 .map(|ability| ability.id)
+                                .chain(crate::game::modal_dfc_entry::gained(
+                                    view.state.objects().get(request.object),
+                                ))
                                 .collect()
                         })
                     },
