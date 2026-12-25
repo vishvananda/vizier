@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.flow53.flaming_gambit_asks_nothing_without_a_creature";
+case = "Flaming Gambit damages a player who has no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice", "damage"];
+covers = ["608.2d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "fab8c985-d7a9-41eb-9884-01128b97af5c" as $gambit { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gambit choosing { target_group 1 = [B]; variable x = 2; };
+}

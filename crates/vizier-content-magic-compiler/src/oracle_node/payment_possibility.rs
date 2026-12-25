@@ -183,6 +183,13 @@ pub(super) fn requirement<'a>(
         if !constraints.is_empty()
             || !same_player(player, terms.player)
             || !matches!(terms.player, ir::PlayerRef::AbilityController)
+                && !matches!(
+                    objects,
+                    ir::ObjectSet::Zone {
+                        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                        ..
+                    }
+                )
         {
             return None;
         }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.flow53.flaming_gambit_damages_the_player_who_declines";
+case = "Flaming Gambit damages the player who chooses no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice", "damage"];
+covers = ["608.2d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "fab8c985-d7a9-41eb-9884-01128b97af5c" as $gambit { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $gambit choosing { target_group 1 = [B]; variable x = 2; };
+  B choose for $gambit choice 0 = false;
+}

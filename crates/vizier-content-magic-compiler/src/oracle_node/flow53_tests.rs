@@ -133,3 +133,11 @@ fn a_may_move_of_an_exiled_card_or_of_a_whole_set_lowers() {
         compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// Another player can be offered a choice among the permanents on the
+/// battlefield, which everyone sees.
+#[test]
+fn another_player_may_choose_a_creature_they_control() {
+    let text = "Flaming Gambit deals X damage to target player or planeswalker. That player or that planeswalker's controller may choose a creature they control and have Flaming Gambit deal that damage to it instead.";
+    compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
+}
