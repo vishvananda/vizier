@@ -98,8 +98,6 @@ impl ProgramAction for ActionKind {
     }
     fn optional_inputs(self) -> &'static [ValueType] {
         match self {
-            // The counter kind and the number that the creature enters with.
-            Self::PutAttackingWithChoice => &[ValueType::Int, ValueType::Int],
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
@@ -141,7 +139,11 @@ impl ProgramAction for ActionKind {
             // resolution object choice or the only Army names it.
             Self::BecomeCopy => &[ValueType::Definition],
             Self::ExileTopForPlay => &[ValueType::Duration],
-            Self::CreatePreventionShield => &[ValueType::Int, ValueType::Int],
+            // For an attacking entry: the counter kind and the number that the
+            // creature enters with.
+            Self::CreatePreventionShield | Self::PutAttackingWithChoice => {
+                &[ValueType::Int, ValueType::Int]
+            }
             Self::CreateObjectCombatDamagePrevention => &[
                 ValueType::Int,
                 ValueType::Int,
