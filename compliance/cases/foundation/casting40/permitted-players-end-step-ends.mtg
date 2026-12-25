@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.casting40.permitted_players_end_step_ends";
+case = "A permission until the next end step of a player ends with that step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-permissions"];
+covers = ["513.1", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f20a5297-31ba-4bbd-810e-be23175a116f" as $casey { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+  }
+  mana B = {};
+}
+
+actions {
+  A cast $casey;
+  A choose for $casey choice 0 = [1];
+  A choose for $casey choice 0 = [B];
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B hold;
+  A pass priority;
+  B cast $shock targeting A;
+}

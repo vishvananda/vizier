@@ -919,6 +919,9 @@ fn render_duration_condition(
         vizier_rules::DurationCondition::ObjectControlledBy { object, player } => {
             match player {
                 vizier_rules::DurationPlayer::EffectController => output.text("you control "),
+                vizier_rules::DurationPlayer::PermittedPlayer => {
+                    output.text("that player controls ");
+                }
             }
             render_duration_object(output, catalog, face, object, false);
         }

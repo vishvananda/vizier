@@ -516,11 +516,7 @@ fn expired_conditional_effects(
             continue;
         }
         let EffectKind::Continuous(continuous) = &effect.kind else {
-            if let EffectKind::Query(_) = &effect.kind {
-                super::play_grant::expire_uncontrolled(state, pack, rules, effect, &mut removals)?;
-            } else {
-                super::untap_step_restriction::expire_counter_bound(state, effect, &mut removals)?;
-            }
+            super::untap_step_restriction::expire_counter_bound(state, effect, &mut removals)?;
             continue;
         };
         let conditions = &continuous.duration_conditions;
@@ -613,6 +609,9 @@ fn duration_condition_holds(
             let player = match player {
                 vizier_rules::DurationPlayer::EffectController => {
                     effect_controller.ok_or(EngineFault::Characteristics)?
+                }
+                vizier_rules::DurationPlayer::PermittedPlayer => {
+                    return Err(EngineFault::Characteristics);
                 }
             };
             duration_objects(affected, source, object)?

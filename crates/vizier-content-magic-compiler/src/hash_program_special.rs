@@ -486,6 +486,7 @@ pub(super) fn hash_life_paid_mana_permission(
             hash.tag(8);
             hash.tag(match player {
                 vizier_rules::DurationPlayer::EffectController => 1,
+                vizier_rules::DurationPlayer::PermittedPlayer => 2,
             });
         }
         crate::EffectDuration::Permanent => hash.tag(4),

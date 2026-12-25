@@ -83,6 +83,10 @@ pub(super) fn effect_duration<'a>(
             flow: engine.active_flow_id(),
             player: match player {
                 vizier_rules::DurationPlayer::EffectController => controller,
+                // `resolve_permitted` names the player of a grant.
+                vizier_rules::DurationPlayer::PermittedPlayer => {
+                    return Duration::Uses(crate::state::GameInt::ZERO);
+                }
             },
             step: match step {
                 vizier_rules::DurationStep::Upkeep => crate::state::StepKind::Upkeep,
@@ -90,6 +94,7 @@ pub(super) fn effect_duration<'a>(
                 vizier_rules::DurationStep::End => crate::state::StepKind::End,
                 // A draw deadline is the end of the upkeep (`boundary`).
                 vizier_rules::DurationStep::UpkeepEnd => crate::state::StepKind::Draw,
+                vizier_rules::DurationStep::CombatEnd => crate::state::StepKind::EndOfCombat,
             },
             created_during: engine.active_flow().turn.turn,
         },
@@ -98,6 +103,9 @@ pub(super) fn effect_duration<'a>(
             flow: engine.active_flow_id(),
             player: match player {
                 vizier_rules::DurationPlayer::EffectController => controller,
+                vizier_rules::DurationPlayer::PermittedPlayer => {
+                    return Duration::Uses(crate::state::GameInt::ZERO);
+                }
             },
             created_during: engine.active_flow().turn.turn,
         },
@@ -109,6 +117,48 @@ pub(super) fn effect_duration<'a>(
             Duration::Uses(crate::state::GameInt::ZERO)
         }
     }
+}
+
+/// The duration of a permission for `permitted`. A deadline can name that
+/// player, and "during their next turn" always does (rule 611.2a).
+pub(super) fn permission_duration(
+    engine: RulesQuery<'_>,
+    duration: vizier_rules::DurationKind,
+    source: &ObjectReference,
+    controller: PlayerId,
+    permitted: PlayerId,
+) -> Duration {
+    use vizier_rules::{DurationKind, DurationPlayer};
+    let (duration, player) = match duration {
+        DurationKind::UntilNextStep {
+            player: DurationPlayer::PermittedPlayer,
+            step,
+        } => (
+            DurationKind::UntilNextStep {
+                player: DurationPlayer::EffectController,
+                step,
+            },
+            permitted,
+        ),
+        DurationKind::UntilNextTurn {
+            player: DurationPlayer::PermittedPlayer,
+        } => (
+            DurationKind::UntilNextTurn {
+                player: DurationPlayer::EffectController,
+            },
+            permitted,
+        ),
+        DurationKind::DuringNextTurn { .. } => {
+            return Duration::DuringNextTurn {
+                game: engine.address().game,
+                flow: engine.active_flow_id(),
+                player: permitted,
+                created_during: engine.active_flow().turn.turn,
+            };
+        }
+        other => (other, controller),
+    };
+    query_duration(engine, duration, source, player)
 }
 
 /// The duration of an effect that keeps no duration conditions of its own: a

@@ -196,6 +196,7 @@ pub(crate) fn hash_effect_duration(
             hash.tag(8);
             hash.tag(match player {
                 vizier_rules::DurationPlayer::EffectController => 1,
+                vizier_rules::DurationPlayer::PermittedPlayer => 2,
             });
         }
         Some(crate::EffectDuration::Permanent) => hash.tag(4),

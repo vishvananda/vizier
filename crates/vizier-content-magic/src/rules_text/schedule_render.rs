@@ -254,12 +254,16 @@ pub(super) fn append_boundary_subject(
                 output.text(controller_pronoun);
                 output.text(" next upkeep");
             }
+            Some(vizier_rules::DurationPlayer::PermittedPlayer) => {
+                output.text("that player's next upkeep");
+            }
         }
         return;
     }
     output.text(match boundary.player {
         None => "the",
         Some(vizier_rules::DurationPlayer::EffectController) => controller_pronoun,
+        Some(vizier_rules::DurationPlayer::PermittedPlayer) => "that player's",
     });
     output.text(" next ");
     output.text(boundary_step_name(boundary.step));

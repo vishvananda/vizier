@@ -723,6 +723,7 @@ pub(in crate::state) fn hash_duration_condition<H: StateHasher>(
             hash_duration_object(hash, object);
             hash.tag(match player {
                 vizier_rules::DurationPlayer::EffectController => 1,
+                vizier_rules::DurationPlayer::PermittedPlayer => 2,
             });
         }
         vizier_rules::DurationCondition::ObjectHasCounter { object, counter } => {

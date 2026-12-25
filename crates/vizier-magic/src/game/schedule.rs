@@ -751,6 +751,8 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
         (ScheduleStep::End, Some(DurationPlayer::EffectController)) => {
             NEXT_CONTROLLER_END_STEP_SCHEDULE
         }
+        // No schedule names a permitted player: its tag does not decode.
+        (_, Some(DurationPlayer::PermittedPlayer)) => RuleTag(0),
     }
 }
 
@@ -1203,7 +1205,7 @@ const fn scheduled_registration(boundary: ScheduleBoundaryKind) -> DelayedTrigge
         captures: CapturePolicy::All,
         recurrence: Recurrence::Once,
         controller: match boundary.player {
-            None => ControllerPredicate::Any,
+            None | Some(DurationPlayer::PermittedPlayer) => ControllerPredicate::Any,
             Some(DurationPlayer::EffectController) => ControllerPredicate::ActivePlayer,
         },
         order: 0,

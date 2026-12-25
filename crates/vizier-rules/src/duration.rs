@@ -32,6 +32,9 @@ pub enum DurationObject {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum DurationPlayer {
     EffectController,
+    /// The player whom a permission lets play the cards ("until the end of
+    /// their next turn"). Only the creation of a permission resolves it.
+    PermittedPlayer,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -79,6 +82,8 @@ pub enum DurationStep {
     End,
     /// The end of the player's next upkeep step.
     UpkeepEnd,
+    /// The end of combat on the player's next turn (rule 511.3).
+    CombatEnd,
 }
 
 impl DurationStep {
@@ -90,6 +95,7 @@ impl DurationStep {
             Self::Cleanup => 2,
             Self::End => 3,
             Self::UpkeepEnd => 4,
+            Self::CombatEnd => 5,
         }
     }
 
@@ -100,6 +106,7 @@ impl DurationStep {
             2 => Some(Self::Cleanup),
             3 => Some(Self::End),
             4 => Some(Self::UpkeepEnd),
+            5 => Some(Self::CombatEnd),
             _ => None,
         }
     }
@@ -154,6 +161,9 @@ impl ScheduleBoundaryKind {
             (ScheduleStep::End, Some(DurationPlayer::EffectController)) => 6,
             (ScheduleStep::ThisTurnEndOfCombat, None) => 9,
             (ScheduleStep::ThisTurnEndOfCombat, Some(DurationPlayer::EffectController)) => 10,
+            // Only a permission names its permitted player. No schedule has
+            // this tag, so every decoder refuses it.
+            (_, Some(DurationPlayer::PermittedPlayer)) => 0,
         }
     }
 

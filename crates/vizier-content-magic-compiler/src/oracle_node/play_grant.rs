@@ -11,9 +11,9 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    DurationKind, DurationPlayer, DurationStep, EntryTerm, Operation, PlayActions, PlayFrequency,
-    PlayPermission, PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, RegionKind, Register,
-    ValueType,
+    DurationCondition, DurationKind, DurationObject, DurationPlayer, DurationStep, EntryTerm,
+    Operation, PlayActions, PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms,
+    PlayWindow, PlayZone, RegionKind, Register, ValueType,
 };
 
 use crate::gather::Gather as _;
@@ -299,9 +299,14 @@ fn emit(
             }
         );
     let duration = if controlled {
-        Some(DurationKind::WhileSource)
+        Some(DurationKind::WhileConditions(vec![
+            DurationCondition::ObjectControlledBy {
+                object: DurationObject::Source,
+                player: DurationPlayer::EffectController,
+            },
+        ]))
     } else {
-        duration(effect.duration, source)
+        duration(effect.duration, source, player)
     }
     .ok_or_else(|| gap(lowering, rule, "this duration of a permission"))?;
     let conjuncts = tests
@@ -712,53 +717,74 @@ fn card_set(
     Ok(out)
 }
 
-/// The deadline of a grant. "You" in it is the controller of the resolving
-/// ability. The exact incarnation ends a permission that lasts while the card
-/// remains exiled (rule 400.7).
-fn duration(duration: &ir::Duration, source: Source) -> Option<DurationKind> {
-    if matches!(
-        duration,
-        ir::Duration::UntilNext {
-            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-            point: ir::TurnPoint::EndStepBegins,
-        }
-    ) {
-        return Some(DurationKind::UntilNextStep {
-            player: DurationPlayer::EffectController,
-            step: DurationStep::End,
-        });
+/// Whose turns a deadline of a grant counts: "you" is the controller of the
+/// resolving ability, and the permitted player is named as the grant names
+/// that player.
+fn deadline_player(named: &ir::PlayerRef, permitted: &ir::PlayerRef) -> Option<DurationPlayer> {
+    if matches!(named, ir::PlayerRef::AbilityController) {
+        Some(DurationPlayer::EffectController)
+    } else {
+        players::same_player(named, permitted).then_some(DurationPlayer::PermittedPlayer)
     }
+}
+
+/// The deadline at a step or turn of one player (rules 500.7 and 611.2a).
+fn deadline(duration: &ir::Duration, permitted: &ir::PlayerRef) -> Option<DurationKind> {
+    let step = |named, step| {
+        deadline_player(named, permitted).map(|player| DurationKind::UntilNextStep { player, step })
+    };
+    if let ir::Duration::UntilNext {
+        players: ir::PlayerSet::One(named),
+        point,
+    } = duration
+    {
+        return if matches!(point, ir::TurnPoint::EndStepBegins) {
+            step(named, DurationStep::End)
+        } else if matches!(point, ir::TurnPoint::UpkeepBegins) {
+            step(named, DurationStep::Upkeep)
+        } else {
+            None
+        };
+    }
+    if let ir::Duration::UntilEndOfNextTurn(named) = duration {
+        return step(named, DurationStep::Cleanup);
+    }
+    if let ir::Duration::EndOfCombatOnNextTurn(named) = duration {
+        return step(named, DurationStep::CombatEnd);
+    }
+    if let ir::Duration::UntilNextTurn(named) = duration {
+        return deadline_player(named, permitted)
+            .map(|player| DurationKind::UntilNextTurn { player });
+    }
+    // "During your next turn": the engine counts the turns of the permitted
+    // player, who must be the one that the words name.
+    if let ir::Duration::DuringNextTurn(named) = duration {
+        return players::same_player(named, permitted)
+            .then_some(DurationKind::DuringNextTurn { capture: 0 });
+    }
+    None
+}
+
+/// The duration of a grant. The exact incarnation ends a permission that lasts
+/// while the card remains exiled (rule 400.7).
+fn duration(
+    duration: &ir::Duration,
+    source: Source,
+    permitted: &ir::PlayerRef,
+) -> Option<DurationKind> {
     if matches!(duration, ir::Duration::EndOfTurn) {
         return Some(DurationKind::UntilEndOfTurn);
     }
+    // "For as long as this remains on the battlefield": a permanent that
+    // leaves is another object when it returns (rules 400.7 and 611.2b).
     if matches!(
         duration,
-        ir::Duration::UntilEndOfNextTurn(ir::PlayerRef::AbilityController)
+        ir::Duration::WhileOnBattlefield(ir::ObjectRef::Source)
     ) {
-        return Some(DurationKind::UntilNextStep {
-            player: DurationPlayer::EffectController,
-            step: DurationStep::Cleanup,
-        });
+        return Some(DurationKind::WhileSource);
     }
-    if matches!(
-        duration,
-        ir::Duration::UntilNextTurn(ir::PlayerRef::AbilityController)
-    ) {
-        return Some(DurationKind::UntilNextTurn {
-            player: DurationPlayer::EffectController,
-        });
-    }
-    if matches!(
-        duration,
-        ir::Duration::UntilNext {
-            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-            point: ir::TurnPoint::UpkeepBegins,
-        }
-    ) {
-        return Some(DurationKind::UntilNextStep {
-            player: DurationPlayer::EffectController,
-            step: DurationStep::Upkeep,
-        });
+    if let Some(deadline) = deadline(duration, permitted) {
+        return Some(deadline);
     }
     // "For as long as it remains exiled" names the choice or the exile.
     let (Source::Exiled(result)

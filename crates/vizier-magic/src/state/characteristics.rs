@@ -1297,7 +1297,10 @@ pub(crate) fn duration_active(state: &MagicState, duration: &Duration) -> bool {
             instance.flows.get(*flow).is_some_and(|flow| {
                 !(flow.turn.turn > *created_during
                     && flow.turn.player.active() == Some(*player)
-                    && flow.turn.step.is_some_and(|current| current >= *step))
+                    && flow.turn.step.is_some_and(|current| {
+                        // The end of combat step is inside its deadline.
+                        current > *step || current == *step && *step != super::StepKind::EndOfCombat
+                    }))
             })
         }),
         Duration::UntilControllerUntap(ObjectReference::Live(object))

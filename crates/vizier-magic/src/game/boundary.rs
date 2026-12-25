@@ -170,14 +170,22 @@ impl BoundaryTransition {
                     && *duration_flow == flow
                     && self.occurrences.iter().any(|occurrence| {
                         // A draw deadline is the end of the upkeep step,
-                        // whether or not a draw step follows.
+                        // whether or not a draw step follows. A combat
+                        // deadline is the end of the end of combat step,
+                        // or of a turn that has no combat.
                         let (edge, part) = if *step == StepKind::Draw {
                             (BoundaryEdge::End, StepKind::Upkeep)
+                        } else if *step == StepKind::EndOfCombat {
+                            (BoundaryEdge::End, StepKind::EndOfCombat)
                         } else {
                             (BoundaryEdge::Start, *step)
                         };
-                        occurrence.edge == edge
-                            && occurrence.part == ScheduledPart::Step(part)
+                        let reached =
+                            occurrence.edge == edge && occurrence.part == ScheduledPart::Step(part);
+                        let passed = *step == StepKind::EndOfCombat
+                            && occurrence.edge == BoundaryEdge::End
+                            && matches!(occurrence.part, ScheduledPart::Turn(_));
+                        (reached || passed)
                             // The end step of the turn that made the
                             // effect can be the next one.
                             && (occurrence.turn > *created_during

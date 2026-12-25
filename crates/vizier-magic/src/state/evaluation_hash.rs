@@ -622,6 +622,7 @@ fn hash_program_duration(hash: &mut CanonicalHasher, value: &DurationKind) {
             hash.tag(6);
             hash.tag(match player {
                 DurationPlayer::EffectController => 1,
+                DurationPlayer::PermittedPlayer => 2,
             });
             hash.tag(step.tag());
         }
@@ -629,6 +630,7 @@ fn hash_program_duration(hash: &mut CanonicalHasher, value: &DurationKind) {
             hash.tag(8);
             hash.tag(match player {
                 DurationPlayer::EffectController => 1,
+                DurationPlayer::PermittedPlayer => 2,
             });
         }
         DurationKind::Permanent => hash.tag(7),

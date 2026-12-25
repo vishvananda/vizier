@@ -23,6 +23,7 @@ pub(super) fn encode(value: &DurationKind) -> private::EvaluationDuration {
         DurationKind::UntilNextStep { player, step } => {
             result.player = match player {
                 DurationPlayer::EffectController => wire::DurationPlayer::EffectController as i32,
+                DurationPlayer::PermittedPlayer => wire::DurationPlayer::PermittedPlayer as i32,
             };
             result.step = u32::from(step.tag());
             Kind::UntilNextStep
@@ -30,6 +31,7 @@ pub(super) fn encode(value: &DurationKind) -> private::EvaluationDuration {
         DurationKind::UntilNextTurn { player } => {
             result.player = match player {
                 DurationPlayer::EffectController => wire::DurationPlayer::EffectController as i32,
+                DurationPlayer::PermittedPlayer => wire::DurationPlayer::PermittedPlayer as i32,
             };
             Kind::UntilNextTurn
         }
@@ -76,26 +78,30 @@ pub(super) fn decode(value: private::EvaluationDuration) -> Result<DurationKind,
             }
             DurationKind::WhileConditions(conditions)
         }
-        Kind::UntilNextStep if value.player == wire::DurationPlayer::EffectController as i32 => {
+        Kind::UntilNextStep => {
             let step = u8::try_from(value.step)
                 .ok()
                 .and_then(DurationStep::from_tag)
                 .ok_or_else(invalid)?;
             DurationKind::UntilNextStep {
-                player: DurationPlayer::EffectController,
+                player: decode_player(value.player)?,
                 step,
             }
         }
-        Kind::UntilNextTurn
-            if value.player == wire::DurationPlayer::EffectController as i32 && value.step == 0 =>
-        {
-            DurationKind::UntilNextTurn {
-                player: DurationPlayer::EffectController,
-            }
-        }
+        Kind::UntilNextTurn if value.step == 0 => DurationKind::UntilNextTurn {
+            player: decode_player(value.player)?,
+        },
         Kind::Permanent => DurationKind::Permanent,
-        Kind::Unspecified | Kind::UntilNextStep | Kind::UntilNextTurn => return Err(invalid()),
+        Kind::Unspecified | Kind::UntilNextTurn => return Err(invalid()),
     })
+}
+
+fn decode_player(value: i32) -> Result<DurationPlayer, WireError> {
+    match wire::DurationPlayer::try_from(value) {
+        Ok(wire::DurationPlayer::EffectController) => Ok(DurationPlayer::EffectController),
+        Ok(wire::DurationPlayer::PermittedPlayer) => Ok(DurationPlayer::PermittedPlayer),
+        Ok(wire::DurationPlayer::Unspecified) | Err(_) => Err(invalid()),
+    }
 }
 
 #[cfg(test)]
@@ -110,6 +116,7 @@ mod tests {
             (DurationStep::Cleanup, 2),
             (DurationStep::End, 3),
             (DurationStep::UpkeepEnd, 4),
+            (DurationStep::CombatEnd, 5),
         ] {
             let original = DurationKind::UntilNextStep { player, step };
             let wire = encode(&original);

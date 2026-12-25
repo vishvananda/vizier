@@ -12,6 +12,7 @@ pub fn encode_duration_kind<E: From<CodecError>>(
             encoder.u8(8);
             encoder.u8(match player {
                 vizier_rules::DurationPlayer::EffectController => 1,
+                vizier_rules::DurationPlayer::PermittedPlayer => 2,
             });
         }
         DurationKind::UntilEndOfTurn => encoder.u8(1),
@@ -30,6 +31,7 @@ pub fn encode_duration_kind<E: From<CodecError>>(
             encoder.u8(7);
             encoder.u8(match player {
                 vizier_rules::DurationPlayer::EffectController => 1,
+                vizier_rules::DurationPlayer::PermittedPlayer => 2,
             });
             encoder.u8(step.tag());
         }
@@ -52,6 +54,7 @@ pub fn decode_duration_kind<E: From<CodecError>>(
         8 => DurationKind::UntilNextTurn {
             player: match decoder.u8()? {
                 1 => vizier_rules::DurationPlayer::EffectController,
+                2 => vizier_rules::DurationPlayer::PermittedPlayer,
                 value => return Err(unknown("duration_player", value)),
             },
         },
@@ -64,6 +67,7 @@ pub fn decode_duration_kind<E: From<CodecError>>(
         7 => DurationKind::UntilNextStep {
             player: match decoder.u8()? {
                 1 => vizier_rules::DurationPlayer::EffectController,
+                2 => vizier_rules::DurationPlayer::PermittedPlayer,
                 value => return Err(unknown("duration_player", value)),
             },
             step: {
@@ -98,6 +102,7 @@ fn encode_duration_condition<E: From<CodecError>>(
             encode_duration_object(encoder, object);
             encoder.u8(match player {
                 vizier_rules::DurationPlayer::EffectController => 1,
+                vizier_rules::DurationPlayer::PermittedPlayer => 2,
             });
         }
         vizier_rules::DurationCondition::ObjectInState { object, fact } => {
@@ -147,6 +152,7 @@ fn decode_duration_condition<E: From<CodecError>>(
             object: decode_duration_object(decoder.u8()?)?,
             player: match decoder.u8()? {
                 1 => vizier_rules::DurationPlayer::EffectController,
+                2 => vizier_rules::DurationPlayer::PermittedPlayer,
                 value => return Err(unknown("duration_player", value)),
             },
         },

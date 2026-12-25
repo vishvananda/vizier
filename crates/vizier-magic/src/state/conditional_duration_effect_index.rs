@@ -161,10 +161,6 @@ fn is_conditional(effect: &EffectState) -> bool {
         EffectKind::Replacement(effect) => {
             effect.predicate == Some(super::UNTAP_STEP_RESTRICTION_WHILE_COUNTER_PREDICATE)
         }
-        EffectKind::Query(rule) => {
-            rule.query == super::PLAY_GRANTED_CARD
-                && matches!(effect.duration, super::Duration::WhileSource(_))
-        }
         _ => false,
     }
 }

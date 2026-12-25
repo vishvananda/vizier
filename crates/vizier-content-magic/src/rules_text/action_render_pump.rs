@@ -231,6 +231,9 @@ pub(in crate::rules_text) fn render_pump(
             output.text(" remains tapped.");
         }
         DurationKind::UntilEndOfCombat
+        | DurationKind::UntilNextTurn {
+            player: vizier_rules::DurationPlayer::PermittedPlayer,
+        }
         | DurationKind::WhileSource
         | DurationKind::WhileConditions(_)
         | DurationKind::UntilNextStep { .. }

@@ -63,6 +63,8 @@ mod cast_grant;
 mod cast_trigger_tests;
 pub(crate) mod casting;
 #[cfg(test)]
+mod casting40_tests;
+#[cfg(test)]
 mod casting_cost_tests;
 mod casting_grant;
 #[cfg(test)]

@@ -128,12 +128,13 @@ pub(super) fn create<'a>(
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     let engine: RulesQuery<'a> = engine.into();
-    // A permission for as long as the player controls the source never
-    // starts when they do not control it as the effect is created (rule
-    // 611.2b).
-    if requested.duration == vizier_rules::DurationKind::WhileSource
+    // A permission for as long as the source stays on the battlefield, or
+    // for as long as the player controls it, never starts once that is not
+    // so (rule 611.2b).
+    let controlled = super::effect_creation::is_source_control(&requested.duration);
+    if (controlled || requested.duration == vizier_rules::DurationKind::WhileSource)
         && !matches!(source, ObjectReference::Live(source)
-            if engine.controller(*source) == Some(requested.player)
+            if (!controlled || engine.controller(*source) == Some(requested.player))
                 && engine
                     .object(*source)
                     .is_some_and(|row| matches!(row.role, ObjectRole::Permanent(_))))
@@ -155,11 +156,12 @@ pub(super) fn create<'a>(
             source: RulesSource::Object(source.clone()),
             controller: Some(requested.player),
             created_at: engine.next_timestamp(),
-            duration: super::effect_creation::effect_duration(
+            duration: super::effect_creation::permission_duration(
                 engine,
                 requested.duration.clone(),
                 source,
                 controller,
+                requested.player,
             ),
             program,
             kind: EffectKind::Query(RuleQueryEffect {
@@ -210,32 +212,6 @@ fn card_in_zone(
         return None;
     }
     Some((object, engine.card_definition(object)?))
-}
-
-/// Remove a permission that lasts while its player controls its source, once
-/// they do not (rule 611.2b). It does not return with a later control.
-pub(super) fn expire_uncontrolled(
-    state: &crate::state::MagicState,
-    pack: &crate::CardPack,
-    rules: &crate::state::CharacteristicRules,
-    effect: &EffectState,
-    removals: &mut Vec<MagicEventKind>,
-) -> Result<(), EngineFault> {
-    let RulesSource::Object(ObjectReference::Live(source)) = &effect.source else {
-        return Err(EngineFault::Characteristics);
-    };
-    let holds = crate::state::duration_active(state, &effect.duration)
-        && crate::state::derive_characteristics_shared(state, pack.catalog(), rules, *source)
-            .map_err(|_| EngineFault::Characteristics)?
-            .controller
-            == effect.controller;
-    if !holds {
-        removals.push(MagicEventKind::EffectRemoved {
-            effect: effect.id,
-            before: Box::new(effect.clone()),
-        });
-    }
-    Ok(())
 }
 
 /// One active grant of a player for one incarnation.

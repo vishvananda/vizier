@@ -221,7 +221,7 @@ fn a_permission_lasts_while_its_player_controls_the_source() {
             matches!(
                 operation,
                 Operation::ConstDuration {
-                    value: vizier_rules::DurationKind::WhileSource,
+                    value: vizier_rules::DurationKind::WhileConditions(_),
                     ..
                 }
             )

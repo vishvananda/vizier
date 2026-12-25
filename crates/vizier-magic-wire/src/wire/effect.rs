@@ -195,6 +195,9 @@ pub(crate) fn encode_duration_condition(
                     vizier_rules::DurationPlayer::EffectController => {
                         wire::DurationPlayer::EffectController as i32
                     }
+                    vizier_rules::DurationPlayer::PermittedPlayer => {
+                        wire::DurationPlayer::PermittedPlayer as i32
+                    }
                 },
             })
         }
@@ -268,7 +271,11 @@ pub(crate) fn decode_duration_condition(
                     Ok(wire::DurationPlayer::EffectController) => {
                         vizier_rules::DurationPlayer::EffectController
                     }
-                    Ok(wire::DurationPlayer::Unspecified) | Err(_) => {
+                    // No condition reads the player of a permission.
+                    Ok(
+                        wire::DurationPlayer::Unspecified | wire::DurationPlayer::PermittedPlayer,
+                    )
+                    | Err(_) => {
                         return Err(WireError::new(
                             super::WireErrorKind::InvalidEnum,
                             "duration_controller_condition.player",

@@ -211,6 +211,7 @@ pub fn hash_duration_condition(hash: &mut CanonicalHasher, value: crate::Duratio
 pub fn hash_duration_player(hash: &mut CanonicalHasher, value: crate::DurationPlayer) {
     hash.tag(match value {
         crate::DurationPlayer::EffectController => 1,
+        crate::DurationPlayer::PermittedPlayer => 2,
     });
 }
 

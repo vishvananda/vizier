@@ -693,6 +693,8 @@ enum DurationObject {
 enum DurationPlayer {
   DURATION_PLAYER_UNSPECIFIED = 0;
   DURATION_PLAYER_EFFECT_CONTROLLER = 1;
+  // The player whom a permission lets play the cards.
+  DURATION_PLAYER_PERMITTED_PLAYER = 2;
 }
 
 enum DurationCharacteristic {
