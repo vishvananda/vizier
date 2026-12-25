@@ -109,7 +109,14 @@ fn a_game_prohibition_binds_the_printed_players() {
         restrictions(&catalog("Enchantment", "Players can't gain life.")),
         [StaticRestriction::PlayersCantGainLife]
     );
-    assert!(refused("Enchantment", "Players can't draw cards."));
+    assert_eq!(
+        restrictions(&catalog("Enchantment", "Players can't draw cards.")),
+        [StaticRestriction::Prohibition {
+            act: ProhibitedAct::Draw(ProhibitedPlayers::EachPlayer),
+            predicate: None,
+            words: Vec::new(),
+        }]
+    );
 }
 
 #[test]
