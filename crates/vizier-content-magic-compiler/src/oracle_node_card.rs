@@ -904,21 +904,18 @@ fn validate_declarations(
                 .as_deref()
                 .and_then(|power| power.parse::<i64>().ok())
                 .is_none()
+                && !lowered.iter().any(defines_power_in_every_zone)
             || lowered.iter().any(|ability| {
                 match ability {
                     NodeAbility::Keyword(_) => false,
                     // A battlefield-only static ability cannot change the
                     // card's power while scavenge reads it in the graveyard.
-                    NodeAbility::Static(ability)
-                        if ability.zones.as_deref().is_none_or(|zones| {
-                            zones == [crate::AbilityZone::Battlefield]
-                                || (zones == [crate::AbilityZone::Any]
-                                    && matches!(
-                                crate::decode_static_operation(&ability.program),
-                                Ok(crate::StaticOperation::DefinePowerToughness { .. }
-                                    | crate::StaticOperation::DefinePowerToughnessByValue { .. })
-                            ))
-                        }) =>
+                    NodeAbility::Static(node)
+                        if node
+                            .zones
+                            .as_deref()
+                            .is_none_or(|zones| zones == [crate::AbilityZone::Battlefield])
+                            || defines_power_in_every_zone(ability) =>
                     {
                         false
                     }
@@ -943,6 +940,20 @@ fn validate_declarations(
         return Err(FaceRefusal::Declaration);
     }
     Ok(())
+}
+
+/// A characteristic-defining ability, which also applies to the card in a
+/// graveyard (rules 604.3 and 613.4a).
+fn defines_power_in_every_zone(ability: &NodeAbility) -> bool {
+    let NodeAbility::Static(node) = ability else {
+        return false;
+    };
+    node.zones.as_deref() == Some(&[crate::AbilityZone::Any])
+        && matches!(
+            crate::decode_static_operation(&node.program),
+            Ok(crate::StaticOperation::DefinePowerToughness { .. }
+                | crate::StaticOperation::DefinePowerToughnessByValue { .. })
+        )
 }
 
 /// X is announced once. Its printed upper bound belongs to the next

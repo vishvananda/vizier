@@ -253,3 +253,29 @@ fn a_permanent_face_takes_its_optional_cost_once() {
     let any_number = diagnostics("Creature — Demon", "sacrifice any number of creatures");
     assert!(!any_number.is_empty(), "a number of payments, not one");
 }
+
+#[test]
+fn scavenge_reads_a_power_that_the_card_defines() {
+    let rules = crate::default_ruleset().unwrap();
+    let diagnostics = |text: &str| {
+        let source = serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-000000009403",
+            "name": "Node Probe", "layout": "normal",
+            "mana_cost": "{3}{B}", "type_line": "Creature — Fungus",
+            "oracle_text": format!("{text}\nScavenge {{4}}{{B}}"),
+            "power": "*", "toughness": "*", "keywords": ["Scavenge"]
+        })
+        .to_string();
+        crate::compile_json_line(&source, &rules)
+            .unwrap()
+            .coverage
+            .diagnostics
+    };
+    let defined = diagnostics(
+        "Node Probe's power and toughness are each equal to the number of other creature \
+         cards in your graveyard.",
+    );
+    assert!(defined.is_empty(), "{defined:?}");
+    let undefined = diagnostics("Trample");
+    assert!(!undefined.is_empty(), "nothing defines the power");
+}
