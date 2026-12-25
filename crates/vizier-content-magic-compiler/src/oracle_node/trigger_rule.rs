@@ -130,6 +130,7 @@ fn object_filter(
             | Input::ChosenX
             | Input::Counted(_)
             | Input::SourceSuccessor
+            | Input::EventAmount
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)

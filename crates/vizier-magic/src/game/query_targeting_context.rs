@@ -56,7 +56,9 @@ fn targets_read_event(ability: &vizier_content_magic::AbilityDefinition) -> bool
         inputs.iter().any(|input| {
             matches!(
                 input,
-                TargetPredicateInput::EventPlayer | TargetPredicateInput::EventObject(_)
+                TargetPredicateInput::EventPlayer
+                    | TargetPredicateInput::EventObject(_)
+                    | TargetPredicateInput::EventAmount
             )
         })
     }

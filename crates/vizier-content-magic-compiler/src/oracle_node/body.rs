@@ -1665,7 +1665,8 @@ pub(super) fn lower_instruction(
             );
             let mark = scope.emitter.mark();
             let lowered = lowering.field("operation", |lowering| {
-                operation::lower_operation(lowering, scope, operation)
+                super::reflexive::after_excess(lowering, scope, operation)
+                    .unwrap_or_else(|| operation::lower_operation(lowering, scope, operation))
             });
             scope.result = None;
             scope.revealed_next = false;

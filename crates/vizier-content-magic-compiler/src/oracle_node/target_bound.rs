@@ -35,6 +35,15 @@ pub(super) fn lower(
             "target bound by an X that the ability does not announce",
         ));
     }
+    // The first captured number of a reflexive ability (rule 603.12).
+    if lowering
+        .lifting
+        .as_ref()
+        .is_some_and(|lifting| lifting.numbers.is_empty())
+        && super::receipt_value::read(lowering, scope, value).is_some()
+    {
+        return Ok(Bound::Captured);
+    }
     if let Some(value) = lowering.trial(|lowering| counted(lowering, value)) {
         return Ok(Bound::Counted(Box::new(value)));
     }

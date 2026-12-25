@@ -202,6 +202,76 @@ pub(super) fn lower(
     created(lowering, scope, operation, None)
 }
 
+/// What shows that the event of a reflexive trigger happened, when no
+/// instruction result of the trigger names it.
+#[derive(Clone, Copy)]
+enum Given {
+    /// It happened when the set is not empty.
+    Set(Register),
+    /// It happened when the instruction dealt this much excess damage.
+    Excess(Register),
+}
+
+/// "It deals 7 damage to target creature. When it deals excess damage this
+/// way, ..." (rules 120.10 and 603.12). The damage goes to one recipient.
+pub(super) fn after_excess(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Option<Lowered<()>> {
+    let ir::Operation::WithReflexive {
+        action,
+        when: ir::ReflexiveWhen::ExcessDamage(None),
+        body,
+    } = operation
+    else {
+        return None;
+    };
+    // The grammar gives the body with its own targets as a spell ability.
+    let ir::Operand::Ability(ability) = body.as_ref() else {
+        return None;
+    };
+    let ir::Ability::Spell { announcement, body } = ability.as_ref() else {
+        return None;
+    };
+    let reflexive = ir::Operation::ReflexiveTrigger {
+        performed: None,
+        condition: None,
+        announcement: announcement.clone(),
+        body: body.clone(),
+    };
+    Some(excess_of(lowering, scope, &reflexive, action))
+}
+
+fn excess_of(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    reflexive: &ir::Operation,
+    action: &ir::Operation,
+) -> Lowered<()> {
+    let mark = scope.emitter.mark();
+    lowering.field("action", |lowering| {
+        super::operation::lower_operation(lowering, scope, action)
+    })?;
+    let Some(excess) = super::damage_results::excess_since(scope, mark) else {
+        return Err(refuse(lowering, reflexive, "damage of the first ability"));
+    };
+    created(lowering, scope, reflexive, Some(Given::Excess(excess)))
+}
+
+/// The reflexive trigger of a body alone: its event is given.
+fn plain(body: &ir::Program) -> ir::Operation {
+    ir::Operation::ReflexiveTrigger {
+        performed: None,
+        condition: None,
+        announcement: ir::Announcement {
+            targets: Vec::new(),
+            modes: None,
+        },
+        body: body.clone(),
+    }
+}
+
 /// "Target opponent gains control of it. When they do, ..." (rule 603.12).
 /// The event is that the player now controls the object. An object or a
 /// player that is no longer a legal target leaves nothing to find.
@@ -235,26 +305,17 @@ pub(super) fn after_control(
     else {
         return Err(refuse(lowering, operation, "reflexive control change"));
     };
-    let reflexive = ir::Operation::ReflexiveTrigger {
-        performed: None,
-        condition: None,
-        announcement: ir::Announcement {
-            targets: Vec::new(),
-            modes: None,
-        },
-        body: body.clone(),
-    };
-    created(lowering, scope, &reflexive, Some(set))
+    created(lowering, scope, &plain(body), Some(Given::Set(set)))
 }
 
-/// `given` is the set of an event that no instruction result names: it
-/// happened when the set is not empty. Such a creator can have several targets,
-/// because the event cannot happen unless each of them is legal.
+/// `given` shows an event that no instruction result names. Such a creator of
+/// a set can have several targets, because the event cannot happen unless each
+/// of them is legal.
 fn created(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,
-    given: Option<Register>,
+    given: Option<Given>,
 ) -> Lowered<()> {
     if scope.evidence_receipt.is_some() {
         return payment_reflexive::consume_evidence(lowering, scope, operation);
@@ -312,7 +373,8 @@ fn created(
         }
         Some((condition, None)) => (named.map(|result| (result, None)), Some(condition)),
     };
-    check_creator(lowering, scope, operation, given.is_some())?;
+    let several = matches!(given, Some(Given::Set(_)));
+    check_creator(lowering, scope, operation, several)?;
     // The reflexive ability can read numbers of what the instruction moved.
     let outer = lowering.lifting.take();
     let paid = scope
@@ -320,11 +382,14 @@ fn created(
         .iter()
         .map(|(&result, &amount)| (result, amount))
         .gather::<Vec<_>>();
-    lowering.lifting = Some(Lifting::new(
-        test.map(|(result, _)| result),
-        scope.offered_x,
-        paid,
-    ));
+    let excess = if let Some(Given::Excess(excess)) = given {
+        Some(excess)
+    } else {
+        None
+    };
+    lowering.lifting = Some(
+        Lifting::new(test.map(|(result, _)| result), scope.offered_x, paid).with_excess(excess),
+    );
     let inherits = event_subject::inheritable(scope);
     let inherits_player = scope.event_player != EventPlayer::Unavailable;
     let lowered = payment_reflexive::child(lowering, announcement, body, inherits, inherits_player);
@@ -405,7 +470,10 @@ fn created(
             };
             Some(performed?)
         }
-        None => given.map(|set| receipt::when_not_empty(scope, set)),
+        None => given.map(|given| match given {
+            Given::Set(set) => receipt::when_not_empty(scope, set),
+            Given::Excess(excess) => receipt::when_positive(scope, excess),
+        }),
     };
     let (happened, object) = performed.map_or((None, None), |performed| {
         (performed.happened, performed.object)

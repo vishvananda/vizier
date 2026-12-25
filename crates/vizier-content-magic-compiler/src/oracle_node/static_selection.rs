@@ -401,6 +401,7 @@ pub(super) fn predicate_of(
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::EventAmount
             | Input::EventPlayer => {
                 let missing = NodeCapability::Binding("value that a static selector reads");
                 return Err(lowering.refuse("ObjectFilter", filter, missing));

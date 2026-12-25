@@ -119,8 +119,8 @@ pub enum TargetSpecPredicateInput {
     Counted(Box<vizier_content_magic::StaticContributionValue<vizier_rules::Program>>),
     /// The player of the event that the trigger observed.
     EventPlayer,
-    /// The amount of the event that the trigger observed. Only a count of
-    /// targets reads it.
+    /// The amount of the event that the trigger observed, which a count of
+    /// targets or a bound of their predicate reads.
     EventAmount,
     /// The defending player of the source's attack (rules 508.5 and
     /// 508.5a). Without one, nothing is a legal target.

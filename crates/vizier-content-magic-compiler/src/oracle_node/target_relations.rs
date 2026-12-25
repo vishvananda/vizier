@@ -361,7 +361,7 @@ fn total_limit(
             Ok(value) => TargetLimit::Constant(value),
             Err(_) => return Err(total_gap(lowering, amount)),
         },
-        Bound::Computed(_) => return Err(total_gap(lowering, amount)),
+        Bound::Computed(_) | Bound::Captured => return Err(total_gap(lowering, amount)),
         Bound::EventObject(number) => {
             TargetLimit::Input(TargetSpecPredicateInput::EventObject(number))
         }

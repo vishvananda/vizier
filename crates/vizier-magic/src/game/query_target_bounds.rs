@@ -15,6 +15,7 @@ use vizier_core::PlayerId;
 use vizier_rules::ObjectPredicate;
 
 use super::query::RulesQuery;
+use super::query::TargetObservation;
 use crate::state::{GameInt, ObjectReference, VariableId};
 
 /// What one computed input reads.
@@ -35,7 +36,7 @@ pub(super) fn read(
     controller: PlayerId,
     source: &ObjectReference,
     variables: Option<&BTreeMap<VariableId, GameInt>>,
-    event_object: Option<&ObjectReference>,
+    observation: TargetObservation,
 ) -> Option<TargetPredicate> {
     let inputs = if let TargetPredicate::ObjectMatching { inputs, .. }
     | TargetPredicate::KindsMatching { inputs, .. } = predicate
@@ -65,8 +66,15 @@ pub(super) fn read(
                 super::condition_program::count(engine, *program, *register, source, controller)
                     .map_or(Bound::Unreadable, Bound::Value),
             ),
+            TargetPredicateInput::EventAmount => Some(
+                observation
+                    .event_amount()
+                    .map_or(Bound::Unreadable, Bound::Value),
+            ),
             TargetPredicateInput::EventObject(number) => Some(
-                event_object
+                observation
+                    .event_object()
+                    .as_ref()
                     .and_then(|object| super::evaluator::object_number(&engine, object, *number))
                     .map_or(Bound::Unreadable, Bound::Value),
             ),
@@ -77,7 +85,6 @@ pub(super) fn read(
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventPlayer
             | TargetPredicateInput::SourceTimesKicked
-            | TargetPredicateInput::EventAmount
             | TargetPredicateInput::Subtype(_) => None,
         })
         .collect::<Vec<_>>();
@@ -128,7 +135,8 @@ fn computed(input: &TargetPredicateInput) -> bool {
     match input {
         TargetPredicateInput::ChosenX
         | TargetPredicateInput::Counted { .. }
-        | TargetPredicateInput::EventObject(_) => true,
+        | TargetPredicateInput::EventObject(_)
+        | TargetPredicateInput::EventAmount => true,
         TargetPredicateInput::Source
         | TargetPredicateInput::Controller
         | TargetPredicateInput::SourceSuccessor
@@ -136,7 +144,6 @@ fn computed(input: &TargetPredicateInput) -> bool {
         | TargetPredicateInput::ActivePlayer
         | TargetPredicateInput::EventPlayer
         | TargetPredicateInput::SourceTimesKicked
-        | TargetPredicateInput::EventAmount
         | TargetPredicateInput::Subtype(_) => false,
     }
 }

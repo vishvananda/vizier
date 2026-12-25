@@ -208,6 +208,7 @@ fn lower_pool(lowering: &mut Lowering, objects: &ir::ObjectSet) -> Lowered<Entry
             | Input::ChosenX
             | Input::Counted(_)
             | Input::SourceSuccessor
+            | Input::EventAmount
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)

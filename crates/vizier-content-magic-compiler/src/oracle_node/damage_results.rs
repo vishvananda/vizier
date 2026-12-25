@@ -8,11 +8,12 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, MAXIMUM_BOUNDED_ITEMS, Operation, Register, SelectorKind, ValueType,
+    Capability, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
+use super::emit::Mark;
 use super::objects::{self, Objects};
 use super::receipt;
 
@@ -46,6 +47,40 @@ pub(super) fn dealt(filter: &ir::ObjectFilter) -> Option<(u32, ir::ObjectFilter)
 /// The result of the instruction and the objects that it dealt damage.
 fn read(scope: &mut Scope, result: u32) -> Option<(Register, Register)> {
     let dealt = receipt::damage(scope, result)?;
+    let damaged = damaged_by(scope, dealt);
+    Some((dealt, damaged))
+}
+
+/// The objects that the instruction of `result` dealt damage, when it is one
+/// proposal.
+pub(super) fn damaged(scope: &mut Scope, result: u32) -> Option<Register> {
+    read(scope, result).map(|(_, damaged)| damaged)
+}
+
+/// The excess damage of the one damage proposal that the program states after
+/// `mark`, for an instruction whose result no other instruction can name.
+pub(super) fn excess_since(scope: &mut Scope, mark: Mark) -> Option<Register> {
+    let proposal = {
+        let mut made = scope.emitter.emitted_since(mark)?.filter(|made| {
+            matches!(
+                made,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Damage,
+                    ..
+                }
+            )
+        });
+        let (Some(proposal), None) = (made.next(), made.next()) else {
+            return None;
+        };
+        proposal.clone()
+    };
+    let (dealt, _) = scope.emitter.damage_result(&proposal)?;
+    let damaged = damaged_by(scope, dealt);
+    Some(excess_among(scope, dealt, damaged))
+}
+
+fn damaged_by(scope: &mut Scope, dealt: Register) -> Register {
     let damaged = scope.emitter.register(ValueType::ObjectSet);
     scope.emitter.require(Capability::CandidateSelection);
     scope.emitter.push(Operation::Select {
@@ -54,13 +89,18 @@ fn read(scope: &mut Scope, result: u32) -> Option<(Register, Register)> {
         inputs: vec![dealt],
         maximum: MAXIMUM_BOUNDED_ITEMS,
     });
-    Some((dealt, damaged))
+    damaged
 }
 
-/// The objects that the instruction of `result` dealt damage, when it is one
-/// proposal.
-pub(super) fn damaged(scope: &mut Scope, result: u32) -> Option<Register> {
-    read(scope, result).map(|(_, damaged)| damaged)
+fn excess_among(scope: &mut Scope, dealt: Register, damaged: Register) -> Register {
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Select {
+        out,
+        selector: SelectorKind::ExcessDamageDealt,
+        inputs: vec![dealt, damaged],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    out
 }
 
 /// The excess damage that the instruction of `result` dealt to the objects
@@ -91,12 +131,5 @@ pub(super) fn excess(
         };
         damaged = set;
     }
-    let out = scope.emitter.register(ValueType::Int);
-    scope.emitter.push(Operation::Select {
-        out,
-        selector: SelectorKind::ExcessDamageDealt,
-        inputs: vec![dealt, damaged],
-        maximum: MAXIMUM_BOUNDED_ITEMS,
-    });
-    Ok(out)
+    Ok(excess_among(scope, dealt, damaged))
 }

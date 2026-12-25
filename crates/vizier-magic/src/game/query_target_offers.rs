@@ -397,7 +397,7 @@ impl RulesQuery<'_> {
             source_controller,
             source,
             variables,
-            context.observation.event_object().as_ref(),
+            context.observation,
         );
         let predicate = bounded.as_ref().unwrap_or(predicate);
         let mut candidates = self

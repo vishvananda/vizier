@@ -1543,6 +1543,7 @@ pub(super) fn object_predicate(
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::EventAmount
             | Input::EventPlayer => None,
         })
         .gather::<Option<Vec<_>>>();

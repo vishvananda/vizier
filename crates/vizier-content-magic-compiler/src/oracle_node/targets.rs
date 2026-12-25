@@ -1041,6 +1041,7 @@ fn count_input(
         Bound::Announced => Ok(crate::TargetSpecPredicateInput::ChosenX),
         Bound::Counted(value) => Ok(crate::TargetSpecPredicateInput::Counted(value)),
         Bound::EventObject(number) => Ok(crate::TargetSpecPredicateInput::EventObject(number)),
+        Bound::Captured => Ok(crate::TargetSpecPredicateInput::EventAmount),
         Bound::Printed(_) | Bound::Computed(_) => Err(lowering.refuse(
             "Expr",
             value,
@@ -2112,6 +2113,7 @@ pub(super) fn target_inputs(inputs: Vec<Input>) -> Option<Vec<TargetSpecPredicat
             Input::ActivePlayer => Some(TargetSpecPredicateInput::ActivePlayer),
             Input::EventObject(number) => Some(TargetSpecPredicateInput::EventObject(number)),
             Input::SourceSuccessor => Some(TargetSpecPredicateInput::SourceSuccessor),
+            Input::EventAmount => Some(TargetSpecPredicateInput::EventAmount),
         })
         .gather::<Option<_>>()
 }

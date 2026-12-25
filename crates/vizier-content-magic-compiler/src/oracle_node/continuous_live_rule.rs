@@ -418,6 +418,7 @@ fn load(
         | filter::Input::DefendingPlayer
         | filter::Input::ActivePlayer
         | filter::Input::EventObject(_)
+        | filter::Input::EventAmount
         | filter::Input::EventPlayer => {
             return Err(unsupported(lowering, operation));
         }

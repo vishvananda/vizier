@@ -1249,7 +1249,7 @@ pub(super) fn spell_cast_matches(
                 source_controller,
                 source,
                 None,
-                None,
+                Default::default(),
             );
             let predicate = bounded.as_ref().unwrap_or(predicate);
             if let TargetPredicate::ObjectMatching {

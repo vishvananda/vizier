@@ -930,6 +930,18 @@ pub(super) fn when_not_empty(scope: &mut Scope, set: Register) -> Performed {
     Performed::test(not_empty(scope, set))
 }
 
+pub(super) fn when_positive(scope: &mut Scope, amount: Register) -> Performed {
+    let one = scope.emitter.constant(1);
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out,
+        left: amount,
+        right: one,
+        comparison: vizier_rules::IntegerComparison::GreaterThanOrEqual,
+    });
+    Performed::test(out)
+}
+
 /// What the noted operation of `result` itself reports.
 fn receipted(
     lowering: &mut Lowering,

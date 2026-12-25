@@ -322,7 +322,8 @@ fn described(
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
-            | Input::SourceSuccessor => None,
+            | Input::SourceSuccessor
+            | Input::EventAmount => None,
         })
         .gather();
     let predicate = lowered.predicate;

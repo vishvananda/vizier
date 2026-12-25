@@ -670,6 +670,7 @@ pub(in crate::oracle_node) fn predicate(
             | filter::Input::DefendingPlayer
             | filter::Input::ActivePlayer
             | filter::Input::EventObject(_)
+            | filter::Input::EventAmount
             | filter::Input::EventPlayer => None,
         })
         .gather::<Option<Vec<_>>>();

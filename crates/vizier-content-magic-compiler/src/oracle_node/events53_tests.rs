@@ -500,3 +500,11 @@ fn excess_damage_to_the_permanents_of_opponents_is_read() {
     );
     assert!(!artifact.is_empty());
 }
+
+#[test]
+fn a_reflexive_trigger_of_excess_damage_reads_the_amount() {
+    let text = "Node Probe deals 7 damage to target creature or planeswalker. When it deals \
+                excess damage this way, destroy target artifact or enchantment an opponent \
+                controls with mana value less than or equal to that amount of excess damage.";
+    assert_eq!(refusals("Instant", text), Vec::<String>::new(), "{text}");
+}

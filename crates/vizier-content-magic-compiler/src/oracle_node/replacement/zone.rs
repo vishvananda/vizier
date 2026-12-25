@@ -239,6 +239,7 @@ fn graveyard_exile(
         | filter::Input::ChosenX
         | filter::Input::Counted(_)
         | filter::Input::SourceSuccessor
+        | filter::Input::EventAmount
         | filter::Input::DefendingPlayer
         | filter::Input::ActivePlayer
         | filter::Input::EventObject(_)

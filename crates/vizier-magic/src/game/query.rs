@@ -316,7 +316,7 @@ pub(super) fn target_matches_with_context<'a>(
         source_controller,
         source,
         variables,
-        context.observation.event_object().as_ref(),
+        context.observation,
     ) {
         return target_matches_with_context(
             engine,

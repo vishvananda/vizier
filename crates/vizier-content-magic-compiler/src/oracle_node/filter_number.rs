@@ -32,6 +32,9 @@ pub(super) enum Bound {
     Counted(Box<StaticContributionValue<Program>>),
     /// A number of the object of the event, which a target reads.
     EventObject(vizier_rules::ObjectNumber),
+    /// The number that the creator of a reflexive ability captured, which a
+    /// target reads as the amount of its event.
+    Captured,
 }
 
 pub(super) fn bound(

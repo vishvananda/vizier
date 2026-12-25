@@ -42,6 +42,8 @@ pub(super) struct Lifting {
     paid: Vec<(u32, Register)>,
     /// The one object of the receipt, when the reflexive body acts on it.
     object: Option<Register>,
+    /// The excess damage that the creating instruction dealt (rule 120.10).
+    excess: Option<Register>,
     pub(super) numbers: Vec<Lifted>,
     pub(super) counts: Vec<ir::Expr>,
     /// The object is the source of the prevented damage.
@@ -59,10 +61,17 @@ impl Lifting {
             paid_x,
             paid,
             object: None,
+            excess: None,
             numbers: Vec::new(),
             counts: Vec::new(),
             dealer: false,
         }
+    }
+
+    /// The reflexive ability can read "that excess damage".
+    pub(super) fn with_excess(mut self, excess: Option<Register>) -> Self {
+        self.excess = excess;
+        self
     }
 
     pub(super) fn reads_object(&self) -> bool {
@@ -122,6 +131,12 @@ pub(super) fn read(
         && let Some(&(_, amount)) = lifting.paid.iter().find(|(id, _)| *id == result.0)
     {
         lifting.numbers.push(Lifted::Paid(amount));
+        return Some(scope.emitter.parameter(ValueType::Int));
+    }
+    if matches!(expr, ir::Expr::Game(ir::GameValue::ExcessDamageThisWay))
+        && let Some(excess) = lifting.excess
+    {
+        lifting.numbers.push(Lifted::Paid(excess));
         return Some(scope.emitter.parameter(ValueType::Int));
     }
     // A reflexive ability has no X of its own.

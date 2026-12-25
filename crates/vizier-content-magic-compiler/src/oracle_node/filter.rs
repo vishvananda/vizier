@@ -433,6 +433,9 @@ pub enum Input {
     ActivePlayer,
     /// A number of the object of the event, which only a target reads.
     EventObject(vizier_rules::ObjectNumber),
+    /// The number that a reflexive ability captured, which only a target
+    /// reads.
+    EventAmount,
     /// The card that the departed source became, which only a target reads
     /// (rule 400.7).
     SourceSuccessor,
@@ -490,7 +493,7 @@ pub fn registers(
                         NodeCapability::Binding("event player"),
                     ));
                 }
-                Input::EventObject(_) => {
+                Input::EventObject(_) | Input::EventAmount => {
                     return Err(lowering.refuse(
                         "ObjectRef",
                         &ir::ObjectRef::EventSubject,
@@ -1843,6 +1846,11 @@ fn property_test(
             number,
             comparison,
             input: inputs.index(Input::Counted(value)),
+        },
+        Bound::Captured => ObjectPredicate::CompareInput {
+            number,
+            comparison,
+            input: inputs.index(Input::EventAmount),
         },
         Bound::EventObject(read) => ObjectPredicate::CompareInput {
             number,
