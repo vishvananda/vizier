@@ -24,6 +24,8 @@ pub(super) struct AppliedStaticCostModifiers {
     pub land_sacrifices: LandSacrifices,
     /// Each colored symbol that a payment of life can take, with that life.
     pub life_for_color: Vec<(Color, u32)>,
+    /// The Phyrexian symbols that the payment option pays with life.
+    pub phyrexian_life_symbols: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -577,6 +579,7 @@ impl MagicEngine {
         Some(AppliedStaticCostModifiers {
             land_sacrifices,
             life_for_color,
+            phyrexian_life_symbols: 0,
             increases: applied.increases,
             reductions: applied.reductions,
         })

@@ -11,6 +11,8 @@ use crate::state::{GameInt, ManaRequirement, VariableId};
 pub(crate) struct CostPaymentOption {
     pub(crate) requirements: Vec<ManaRequirement>,
     pub(crate) life: u32,
+    /// The Phyrexian symbols that this option pays with life (rule 107.4f).
+    pub(crate) phyrexian: u32,
 }
 
 impl CardPack {
@@ -53,6 +55,7 @@ impl CardPack {
             CostPaymentOption {
                 requirements: Vec::new(),
                 life: 0,
+                phyrexian: 0,
             },
             &cost.symbols,
         )
@@ -99,6 +102,7 @@ impl vizier_engine::cost_options::CombinationRules for AdditionalOptions {
             .requirements
             .extend_from_slice(&additional.requirements);
         combined.life = life;
+        combined.phyrexian = base.phyrexian.saturating_add(additional.phyrexian);
         Ok(Some(combined))
     }
 }
@@ -120,6 +124,9 @@ impl vizier_engine::cost_options::CombinationRules for SymbolExpansion<'_> {
             selected.requirements.push(requirement);
         }
         selected.life = selected.life.checked_add(choice.life).ok_or(())?;
+        selected.phyrexian = selected
+            .phyrexian
+            .saturating_add(u32::from(choice.phyrexian));
         Ok(Some(selected))
     }
 }
@@ -134,6 +141,7 @@ impl vizier_engine::cost_options::ExpansionRules for SymbolExpansion<'_> {
 struct SymbolChoice {
     requirement: Option<ManaRequirement>,
     life: u32,
+    phyrexian: bool,
 }
 
 fn symbol_choices(
@@ -152,10 +160,12 @@ fn symbol_choices(
                         1_i64.into(),
                     )),
                     life: 0,
+                    phyrexian: false,
                 },
                 SymbolChoice {
                     requirement: Some(ManaRequirement::Generic(i64::from(*value).into())),
                     life: 0,
+                    phyrexian: false,
                 },
             ]);
         }
@@ -179,10 +189,12 @@ fn symbol_choices(
                         1_i64.into(),
                     )),
                     life: 0,
+                    phyrexian: false,
                 },
                 SymbolChoice {
                     requirement: None,
                     life: 2,
+                    phyrexian: true,
                 },
             ]);
         }
@@ -190,6 +202,7 @@ fn symbol_choices(
     Some(vec![SymbolChoice {
         requirement: Some(requirement),
         life: 0,
+        phyrexian: false,
     }])
 }
 

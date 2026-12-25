@@ -300,6 +300,7 @@ fn perform(
         | StaticOperation::EntersWithCountersByCount { .. }
         | StaticOperation::EntersWithManaSpentCounters { .. }
         | StaticOperation::Sunburst
+        | StaticOperation::Compleated
         | StaticOperation::EntersWithManaColorsCounters { .. }
         | StaticOperation::EntersWithVariableCounters { .. }
         | StaticOperation::EntersExilesCreatureCardsWithVariableCounters { .. }

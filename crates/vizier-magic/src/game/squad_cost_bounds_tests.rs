@@ -15,6 +15,7 @@ pub(crate) fn overflowing_exile_totals_cannot_be_quoted_as_free_costs() {
     let base = vec![crate::cardpack::CostPaymentOption {
         requirements: Vec::new(),
         life: 0,
+        phyrexian: 0,
     }];
     let mut choices = StackChoices::default();
     // Both election counts fit the ordinary repetition bound. Only the total

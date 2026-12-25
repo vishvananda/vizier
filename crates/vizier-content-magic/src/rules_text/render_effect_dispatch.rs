@@ -1390,6 +1390,7 @@ fn additional_renderer(mechanic: &str) -> Option<ActionRenderer> {
             super::super::inspired_render::render
         }
         "keyword.sunburst.entry" => super::super::sunburst_render::render,
+        "keyword.compleated.entry" => super::super::compleated_render::render,
         "converge.entry_draw" | "mana.colors_spent.entry_draw" => {
             super::super::converge_entry_draw_render::render
         }

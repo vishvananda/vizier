@@ -182,6 +182,14 @@ pub(super) fn lower(
                 vizier_content_magic::sunburst::program(),
             )
         }),
+        ir::Mechanic::Compleated => bare(lowering, ability, parameters).map(|()| {
+            entry_keyword(
+                "Compleated",
+                "keyword.compleated",
+                "keyword.compleated.entry",
+                vizier_content_magic::compleated::program(),
+            )
+        }),
         ir::Mechanic::Tribute => constant_amount(lowering, ability, parameters).map(|amount| {
             entry_keyword(
                 "Tribute",
@@ -244,7 +252,6 @@ pub(super) fn lower(
         | ir::Mechanic::Storied
         | ir::Mechanic::ReadAhead
         | ir::Mechanic::Demonstrate
-        | ir::Mechanic::Compleated
         | ir::Mechanic::Undaunted
         | ir::Mechanic::BasicMayhem
         | ir::Mechanic::TrampleOverPlaneswalkers

@@ -27,6 +27,10 @@ impl MagicEngine {
         let mut options = self.spell_payment_options_with_static_modifiers(subject, choices)?;
         if prefer_life.prefers_life() {
             options.reverse();
+            // At the same life, the fewer Phyrexian symbols stay first.
+            options.sort_by_key(|(_, modifiers, life)| {
+                (std::cmp::Reverse(*life), modifiers.phyrexian_life_symbols)
+            });
         }
         options
             .into_iter()
@@ -63,8 +67,9 @@ impl MagicEngine {
             .spell_payment_options(subject, choices)?
             .into_iter()
             .map(|mut option| {
-                let modifiers =
+                let mut modifiers =
                     self.apply_static_cost_modifiers(subject, choices, &mut option.requirements)?;
+                modifiers.phyrexian_life_symbols = option.phyrexian;
                 Some((option.requirements, modifiers, option.life))
             })
             .collect::<Option<Vec<_>>>()?;
@@ -148,6 +153,7 @@ impl MagicEngine {
             vec![crate::cardpack::CostPaymentOption {
                 requirements: Vec::new(),
                 life,
+                phyrexian: 0,
             }]
         } else if super::delayed_free_cast::waives_mana_cost(self, object, card_owner)
             || super::cascade::is_free_cast(self, object)
@@ -158,6 +164,7 @@ impl MagicEngine {
             vec![crate::cardpack::CostPaymentOption {
                 requirements: Vec::new(),
                 life: 0,
+                phyrexian: 0,
             }]
         } else if choices.blitzed == crate::state::BlitzCost::Paid
             || super::blitz::selected(self, object)
@@ -174,6 +181,7 @@ impl MagicEngine {
             vec![crate::cardpack::CostPaymentOption {
                 requirements: vec![ManaRequirement::Generic(vizier_core::CheckedI64::new(2))],
                 life: 0,
+                phyrexian: 0,
             }]
         } else if choices.offered.is_some() {
             super::offered_cost::payment_options(self, card_owner, subject, choices)?
@@ -186,6 +194,7 @@ impl MagicEngine {
             vec![crate::cardpack::CostPaymentOption {
                 requirements: super::offered_cost::requirements(mana),
                 life: 0,
+                phyrexian: 0,
             }]
         } else if super::web_slinging::elected(self, object, choices) {
             super::web_slinging::payment_options(self, object, choices)?
@@ -429,10 +438,17 @@ fn add_life_for_color(
                     continue;
                 };
                 let candidate = (requirements, modifiers.clone(), paid.saturating_add(life));
-                if !options
-                    .iter()
-                    .chain(&taken)
-                    .any(|option| option.0 == candidate.0 && option.2 == candidate.2)
+                let same = |option: &(Vec<ManaRequirement>, _, u32)| {
+                    option.0 == candidate.0 && option.2 == candidate.2
+                };
+                // Of two ways to pay the same, the one that pays life for
+                // fewer Phyrexian symbols is kept beside the other, so that
+                // it comes first (rule 702.150a).
+                if !taken.iter().any(same)
+                    && !options.iter().any(|option| {
+                        same(option)
+                            && option.1.phyrexian_life_symbols <= candidate.1.phyrexian_life_symbols
+                    })
                 {
                     taken.push(candidate);
                 }
@@ -440,7 +456,7 @@ fn add_life_for_color(
         }
         options.extend(taken);
     }
-    options.sort_by_key(|option| option.2);
+    options.sort_by_key(|option| (option.2, option.1.phyrexian_life_symbols));
 }
 
 /// The requirements with one unit less at `place`, when `color` can pay that

@@ -210,3 +210,8 @@ fn a_card_that_died_is_permitted_as_its_adventure() {
          end of your next turn.",
     );
 }
+
+#[test]
+fn compleated_is_a_declaration_that_the_entry_reads() {
+    lowers("Legendary Planeswalker \u{2014} Jace", "Compleated");
+}

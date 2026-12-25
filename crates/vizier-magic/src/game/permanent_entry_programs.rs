@@ -72,7 +72,9 @@ pub(super) fn counters(
         &engine.pack,
         definition,
         copy.map(|copy| &copy.copiable),
-    )? && loyalty > crate::state::GameInt::ZERO
+    )?
+    .map(|loyalty| super::compleated::loyalty(engine, object, abilities, loyalty))
+        && loyalty > crate::state::GameInt::ZERO
     {
         counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }

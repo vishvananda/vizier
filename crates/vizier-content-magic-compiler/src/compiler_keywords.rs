@@ -423,6 +423,7 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Harmonize"
                 | "Splice"
                 | "Sunburst"
+                | "Compleated"
                 | "Suspend"
                 | "Ninjutsu"
                 | "Sneak"

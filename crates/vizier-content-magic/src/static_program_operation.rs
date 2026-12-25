@@ -180,6 +180,8 @@ pub enum StaticOperation {
         minimum: u32,
     },
     Sunburst,
+    /// Life paid for a Phyrexian symbol takes loyalty away (rule 702.150a).
+    Compleated,
     EntersWithManaColorsCounters {
         counter: CounterKind,
     },

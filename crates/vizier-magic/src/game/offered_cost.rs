@@ -468,6 +468,7 @@ pub(super) fn payment_options(
     Some(vec![crate::cardpack::CostPaymentOption {
         requirements: requirements(stated.mana),
         life: 0,
+        phyrexian: 0,
     }])
 }
 

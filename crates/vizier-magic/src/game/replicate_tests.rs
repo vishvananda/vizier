@@ -107,6 +107,7 @@ pub(crate) fn repeated_alternatives_refuse_work_bound_before_allocation() {
     let base = vec![crate::cardpack::CostPaymentOption {
         requirements: Vec::new(),
         life: 0,
+        phyrexian: 0,
     }];
     assert!(
         super::add_costs(

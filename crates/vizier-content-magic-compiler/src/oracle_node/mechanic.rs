@@ -285,9 +285,6 @@ pub(super) fn declared(
         ir::Mechanic::SpaceSculptor => {
             return gap(lowering, ability, "no sectors of the battlefield");
         }
-        ir::Mechanic::Compleated => {
-            return gap(lowering, ability, "life paid for a loyalty symbol");
-        }
         // Rule 702.141: one token copy for each opponent.
         ir::Mechanic::Encore => "Encore",
         ir::Mechanic::Demonstrate => {
@@ -349,6 +346,7 @@ pub(super) fn declared(
         | ir::Mechanic::BasicSuspend
         | ir::Mechanic::ForMirrodin
         | ir::Mechanic::Sunburst
+        | ir::Mechanic::Compleated
         | ir::Mechanic::Melee
         | ir::Mechanic::Enlist
         | ir::Mechanic::Riot

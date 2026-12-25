@@ -248,6 +248,7 @@ pub(crate) mod subtype_plural;
 mod valiant_render;
 pub use mill_decode::{decode_entry_mill, source_sacrifice_mill_cost};
 mod awaken_render;
+mod compleated_render;
 mod damage_from_each_render;
 mod filtered_source_damage_render;
 mod graft_render;

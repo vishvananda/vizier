@@ -953,6 +953,7 @@ mod variant_deck;
 pub use setup::HandSizeSetup;
 mod token_attachment_counters;
 pub use puzzle::{PuzzleCard, PuzzleSetup, PuzzleSetupError};
+mod compleated;
 mod gained_suspend;
 mod haunt;
 mod library_reorder;

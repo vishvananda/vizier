@@ -336,6 +336,9 @@ fn decode_single_static_operation(
     if let Some(operation) = adamant::decode_entry(program)? {
         return Ok(operation);
     }
+    if let Some(operation) = crate::compleated::decode(program) {
+        return Ok(operation);
+    }
     if let Some(operation) = crate::sunburst::decode(program) {
         return Ok(operation);
     }

@@ -10,6 +10,7 @@ fn previous(
     let mut options = vec![CostPaymentOption {
         requirements: vec![],
         life: 0,
+        phyrexian: 0,
     }];
     for symbol in symbols {
         let choices = symbol_choices(symbol, variables)?;
@@ -59,6 +60,7 @@ fn shared_symbol_expansion_preserves_options_and_stable_life_preference() {
                         CostPaymentOption {
                             requirements: vec![],
                             life: 0,
+                            phyrexian: 0,
                         },
                         &terms,
                     )
@@ -84,10 +86,12 @@ fn additional_cost_options_keep_duplicate_branches_and_skip_only_overflow() {
         CostPaymentOption {
             requirements: vec![ManaRequirement::Generic(1_i64.into())],
             life: 0,
+            phyrexian: 0,
         },
         CostPaymentOption {
             requirements: vec![],
             life: u32::MAX,
+            phyrexian: 0,
         },
     ];
     let blue = ManaRequirement::Colored(Color::Blue, 1_i64.into());
@@ -95,14 +99,17 @@ fn additional_cost_options_keep_duplicate_branches_and_skip_only_overflow() {
         CostPaymentOption {
             requirements: vec![blue],
             life: 0,
+            phyrexian: 0,
         },
         CostPaymentOption {
             requirements: vec![],
             life: 2,
+            phyrexian: 0,
         },
         CostPaymentOption {
             requirements: vec![],
             life: 2,
+            phyrexian: 0,
         },
     ];
     let combined = CostPaymentOption::combine(base, &added);
@@ -111,19 +118,23 @@ fn additional_cost_options_keep_duplicate_branches_and_skip_only_overflow() {
         [
             CostPaymentOption {
                 requirements: vec![ManaRequirement::Generic(1_i64.into()), blue],
-                life: 0
+                life: 0,
+                phyrexian: 0,
             },
             CostPaymentOption {
                 requirements: vec![ManaRequirement::Generic(1_i64.into())],
-                life: 2
+                life: 2,
+                phyrexian: 0,
             },
             CostPaymentOption {
                 requirements: vec![ManaRequirement::Generic(1_i64.into())],
-                life: 2
+                life: 2,
+                phyrexian: 0,
             },
             CostPaymentOption {
                 requirements: vec![blue],
-                life: u32::MAX
+                life: u32::MAX,
+                phyrexian: 0,
             },
         ]
     );

@@ -242,6 +242,10 @@ fn validate_keyword(
             has_program(),
             "Sunburst has no admitted AST entry replacement",
         ),
+        "Compleated" => (
+            has_program(),
+            "Compleated has no admitted AST declaration",
+        ),
         _ => (
             declared(keyword)
                 // The finalizer strips imported grantable hints without an
@@ -336,6 +340,7 @@ pub(super) fn program_matches_keyword(keyword: &str, ability: &CompiledAbility) 
             )
         }),
         "Sunburst" => crate::compiler_sunburst::is_sunburst(ability),
+        "Compleated" => ability.program == vizier_content_magic::compleated::program(),
         _ => false,
     }
 }
@@ -416,6 +421,7 @@ pub(super) fn executable_keyword(keyword: &str, ability: &CompiledAbility) -> bo
         "keyword.firebending" => "Firebending",
         "keyword.increment" => "Increment",
         "tribute.entry" => "Tribute",
+        "keyword.compleated.entry" => "Compleated",
         "squad" => "Squad",
         "web-slinging" => "Web-slinging",
         "keyword.rampage" => "Rampage",

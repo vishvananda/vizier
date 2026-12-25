@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.rules53.compleated_life";
+case = "Life for the symbol takes two loyalty counters away";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["planeswalker", "phyrexian", "boundary:recipient-root-order"];
+covers = ["107.4f", "306.5b", "601.2b", "702.150a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  player A { life = 20; }
+  card oracle "03dafab4-841f-41cb-8f2e-8188f5177837" as $walker { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $walker;
+}

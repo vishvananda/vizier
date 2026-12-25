@@ -301,6 +301,7 @@ mod region_card_selection;
 pub mod return_with_counter;
 mod room;
 pub use room::{RoomDoor, RoomUnlock, room_unlock_selection};
+pub mod compleated;
 mod rules_text;
 mod saga_trigger;
 pub mod source_counter_fallback;

@@ -1050,6 +1050,7 @@ impl MagicEngine {
     ) -> Option<LockedCost> {
         let mut cost = LockedCost::spell(requirements, additional_cost_count);
         cost.chosen_variables = choices.variables.clone();
+        super::compleated::record(&mut cost, static_modifiers.phyrexian_life_symbols);
         let target_increase = self.target_count_cost_increase_amount(subject, choices)?;
         if target_increase > CheckedI64::ZERO {
             cost.increases.push(CostAdjustment {

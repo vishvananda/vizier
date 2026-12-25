@@ -1331,6 +1331,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             | crate::StaticOperation::EntersWithManaSpentCounters { .. }
                             | crate::StaticOperation::EntersWithCountersIfKicked { .. }
                             | crate::StaticOperation::Sunburst
+                            | crate::StaticOperation::Compleated
                             | crate::StaticOperation::EntersWithManaColorsCounters { .. }
                             | crate::StaticOperation::EntersWithCounters { .. }
                             | crate::StaticOperation::EntersWithCountersByCount { .. }
