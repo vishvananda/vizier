@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.delayed_branch.shuffled_card_draws_two";
+case = "Lat-Nam's Legacy shuffles a card into the library and draws two cards at the next turn's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "delayed-trigger"];
+covers = ["603.7b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f885ee54-3b26-4d61-9783-3930b0e625aa" as $legacy { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $given { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $legacy;
+  A choose for $legacy choice 0 = [$given];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}
