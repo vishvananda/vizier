@@ -280,7 +280,7 @@ pub(super) fn announced_mana_counters(
     body: &mut NodeBody,
     mana_program: &mut Option<vizier_rules::ProgramKind>,
 ) -> Lowered<()> {
-    let counted = |part: &crate::AdditionalCostSpec| match part {
+    let removed_kind = |part: &crate::AdditionalCostSpec| match part {
         crate::AdditionalCostSpec::RemoveSourceCounters {
             counter,
             count: crate::NumberExpr::Variable(crate::NumberVariable::ChosenX),
@@ -305,7 +305,7 @@ pub(super) fn announced_mana_counters(
     if numbers <= usize::from(!body.mana_kinds.is_empty()) {
         return Ok(());
     }
-    let Some(counter) = activation.additional_costs.iter().find_map(counted) else {
+    let Some(counter) = activation.additional_costs.iter().find_map(removed_kind) else {
         return Ok(());
     };
     // A source that neither taps nor takes mana could be used without end.
