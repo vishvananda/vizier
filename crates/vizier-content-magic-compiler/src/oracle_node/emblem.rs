@@ -600,40 +600,39 @@ fn emblem_selector(selector: &StaticPermanentSelector) -> bool {
 
 /// The ability that an emblem's rule quotes inside its own quotation, with
 /// single quotation marks (rule 113.3).
-fn inner_quotation(display: &SourceDisplay) -> Option<SourceDisplay> {
-    let mut inside = false;
+pub(super) fn inner_quotation(display: &SourceDisplay) -> Option<SourceDisplay> {
+    let mut marks = 0_usize;
     let mut tokens = Vec::new();
     for token in &display.tokens {
         if let SourceToken::Fixed(RulesTextToken::Text(text)) = token {
-            // An apostrophe stands between two letters; a quotation mark
-            // does not.
+            // An apostrophe between two letters is no quotation mark. A
+            // plural possessive counts as one, which refuses the line.
             let mut part = String::new();
             let mut previous = ' ';
             let mut characters = text.chars().peekable();
             while let Some(character) = characters.next() {
-                let apostrophe = character == '\''
-                    && previous.is_alphanumeric()
+                let apostrophe = previous.is_alphanumeric()
                     && characters.peek().is_some_and(|next| next.is_alphanumeric());
                 previous = character;
                 if character == '\'' && !apostrophe {
-                    if inside && !part.is_empty() {
+                    if marks == 1 && !part.is_empty() {
                         tokens.push(SourceToken::Fixed(RulesTextToken::Text(std::mem::take(
                             &mut part,
                         ))));
                     }
-                    inside = !inside;
-                } else if inside {
+                    marks += 1;
+                } else if marks == 1 {
                     part.push(character);
                 }
             }
-            if inside && !part.is_empty() {
+            if marks == 1 && !part.is_empty() {
                 tokens.push(SourceToken::Fixed(RulesTextToken::Text(part)));
             }
-        } else if inside {
+        } else if marks == 1 {
             tokens.push(token.clone());
         }
     }
-    (!inside && !tokens.is_empty()).then_some(SourceDisplay { tokens })
+    (marks == 2 && !tokens.is_empty()).then_some(SourceDisplay { tokens })
 }
 
 pub(crate) fn compile(
@@ -681,6 +680,9 @@ pub(crate) fn compile(
             && grant.granted.display.is_none()
         {
             grant.granted.display = inner_quotation(&quote);
+            if grant.granted.needs_quotation() {
+                return Err("emblem granted ability without its quotation".to_owned());
+            }
         }
         programs.extend(
             super::compiled::compiled_ability(

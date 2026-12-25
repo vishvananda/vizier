@@ -34,3 +34,16 @@ fn an_emblem_grants_an_ability_to_described_permanents() {
                  and '{T}: Draw a card.'\"";
     assert!(compiles("Legendary Planeswalker — Koth", mixed).is_err());
 }
+
+#[test]
+fn a_plural_possessive_hides_no_end_of_an_inner_quotation() {
+    let display = |text: &str| crate::SourceDisplay {
+        tokens: vec![crate::SourceToken::Fixed(
+            vizier_content_magic::RulesTextToken::Text(text.to_owned()),
+        )],
+    };
+    let quoted = super::emblem::inner_quotation(&display("Lands have '{T}: Draw a card.'"));
+    assert_eq!(quoted, Some(display("{T}: Draw a card.")));
+    let possessive = display("Lands have '{T}: Destroy your opponents' lands.'");
+    assert_eq!(super::emblem::inner_quotation(&possessive), None);
+}
