@@ -2917,7 +2917,7 @@ pub(super) mod replaced_event;
 mod resume;
 mod stack_copy;
 use resume::{action_kinds, resumable};
-pub(super) use resume::{has_choice, unresumable};
+pub(super) use resume::{delayed_waits, has_choice, unresumable};
 
 mod library;
 use library::{check_library_activation, has_preselected_library_choice};

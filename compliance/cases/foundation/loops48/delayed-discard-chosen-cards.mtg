@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.loops48.delayed_discard_chosen_cards";
+case = "The delayed discard of Ideas Unbound takes three chosen cards at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-trigger", "persistence:loops48-delayed-discard-chosen-cards"];
+covers = ["603.7b", "608.2d", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "6b4d34bc-fa64-4c42-90e0-190671a5b988" as $ideas { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $given { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ideas;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $ideas choice 0 = [$given, $l1, $l2];
+}

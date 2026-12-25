@@ -18,7 +18,7 @@ use crate::{
 
 #[path = "choice_prefix_loop.rs"]
 mod each;
-pub use each::{gathered_capture, visit_captures};
+pub use each::{gathered_capture, visit_captures, writes_its_captures};
 
 /// An operation that changes no state and offers no choice.
 #[must_use]

@@ -259,6 +259,34 @@ const UNRESUMABLE_SLOTS: [&str; 26] = [
     "record of a hidden count",
 ];
 
+/// The waits of a delayed ability's body. The ability resolves as any
+/// triggered ability does (rule 603.7), so it waits where a triggered
+/// ability can wait. A shape that only a rewrite of the program resumes is
+/// refused with `rewritten`.
+pub(in crate::oracle_node) fn delayed_waits(
+    lowering: &mut Lowering,
+    body: &ir::Program,
+    program: &Program,
+    awaits_cursor: bool,
+    rewritten: NodeCapability,
+) -> Lowered<()> {
+    let mut resumed = program.clone();
+    resumable(
+        lowering,
+        body,
+        &mut resumed,
+        Resolution::Triggered,
+        false,
+        false,
+        false,
+    )?;
+    if resumed != *program {
+        return Err(lowering.refuse("Program", body, rewritten));
+    }
+    payments_resume(lowering, body, program, false)?;
+    tests_resume(lowering, body, program, false, awaits_cursor)
+}
+
 /// The engine resumes an action that waits for a player decision only when
 /// that action is the program's one effect, or when the program has one of
 /// the shapes below. A sequence around such an action is refused until

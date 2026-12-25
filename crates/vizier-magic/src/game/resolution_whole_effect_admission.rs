@@ -163,7 +163,10 @@ pub(super) fn supports_invocation(
             (spell && ordinary) || copy_target::supports_ability(definition, id, invocations)
         }
         Owner::ChosenDiscard => {
-            ((spell || targeted_discard_ability(definition, program)) && ordinary)
+            ((spell
+                || targeted_discard_ability(definition, program)
+                || own_counted_discard(definition, program))
+                && ordinary)
                 || (ability
                     && definition
                         .resolution_sacrifice
@@ -173,6 +176,33 @@ pub(super) fn supports_invocation(
                         }))
         }
     })
+}
+
+/// A triggered ability without a target whose whole program is the discard of
+/// a printed number of its controller's own cards. The controller alone
+/// chooses, and the program reads nothing else.
+fn own_counted_discard(definition: &AbilityDefinition, program: &Program) -> bool {
+    use vizier_rules::Operation;
+    let [player] = program.parameters.as_slice() else {
+        return false;
+    };
+    let [
+        Operation::ConstInt { out: count, .. },
+        Operation::ApplyAction {
+            kind: ActionKind::TargetHandDiscardByChooser,
+            inputs,
+            continuation_slot: Some(0),
+            ..
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return false;
+    };
+    definition.kind == AbilityKind::Triggered
+        && definition.targets.is_empty()
+        && definition.mode_choice.is_none()
+        && inputs.as_slice() == [*player, *player, *count]
 }
 
 /// An ordinary ability owns a private counted discard only after announcing and

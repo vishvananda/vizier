@@ -207,6 +207,20 @@ fn reads_from_visit(operations: &[Operation], mut tags: BTreeSet<u16>) -> bool {
     false
 }
 
+/// Whether the program writes each of its captures before it reads it, so no
+/// one else has a value to give for it. A die result is such a value by its
+/// own rule. The work is linear in the program and its captures.
+#[must_use]
+pub fn writes_its_captures(program: &crate::Program) -> bool {
+    let tags = program
+        .captures
+        .iter()
+        .map(|capture| capture.tag)
+        .filter(|tag| *tag != DIE_RESULT_CAPTURE)
+        .collect();
+    !reads_from_visit(&program.operations, tags)
+}
+
 /// The gathered captures that the record of a pause holds: the completed
 /// operations wrote them, and a later instruction reads or extends them, or a
 /// later effect takes every captured value (`retained`).

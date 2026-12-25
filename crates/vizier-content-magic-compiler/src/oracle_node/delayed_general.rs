@@ -15,6 +15,7 @@
 
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
+use vizier_rules::choice_prefix::writes_its_captures;
 use vizier_rules::{
     ActionKind, Capability, Operation, Program, ProgramKind, Register, ScheduleBoundaryKind,
     ScheduleStep, ValueType,
@@ -282,6 +283,7 @@ pub(super) fn lower(
     // proposal, rather than to the ability registering it.
     let tokens = std::mem::take(&mut later.tokens);
     let continuous = std::mem::take(&mut later.continuous);
+    let awaits = later.emitter.awaits_cursor();
     let mut program = later.emitter.finish(ProgramKind::TriggerResolution);
     let beside_source = reference.and_then(Reference::beside_source);
     if names_card {
@@ -337,16 +339,6 @@ pub(super) fn lower(
         let refusal = if unbound_facts || !continuous.is_empty() {
             Some("delayed trigger body with a whole-ability decision")
         } else if program
-            .required_capabilities
-            .contains(&Capability::PlayerDecision)
-            && !asks_only_coin_calls(&program)
-            || program
-                .required_capabilities
-                .contains(&Capability::CostPayment)
-                && !pays_as_required(&program.operations)
-        {
-            Some("delayed trigger body with a decision or payment")
-        } else if program
             .operations
             .iter()
             .all(|operation| matches!(operation, Operation::Return))
@@ -359,6 +351,20 @@ pub(super) fn lower(
         };
         if let Some(refusal) = refusal {
             return Err(lowering.refuse("Program", body, NodeCapability::Engine(refusal)));
+        }
+        let asks = program
+            .required_capabilities
+            .contains(&Capability::PlayerDecision)
+            && !asks_only_coin_calls(&program)
+            || program
+                .required_capabilities
+                .contains(&Capability::CostPayment)
+                && !pays_as_required(&program.operations);
+        if asks {
+            let gap = NodeCapability::Engine("delayed trigger body with a decision or payment");
+            lowering.field("body", |lowering| {
+                super::super::frame::delayed_waits(lowering, body, &program, awaits, gap)
+            })?;
         }
         // A creating trigger that reads an event value captures it, and the
         // linked schema admits no such trigger.
@@ -444,15 +450,6 @@ pub(super) fn lower(
     scope.scheduled = Some(Box::new(scheduled));
     register(scope, boundary);
     Ok(())
-}
-
-/// Whether each capture of a body is one that the body writes before it reads
-/// it, so the creator has no value to give. A coin flip records its result so.
-fn own_captures_only(program: &Program) -> bool {
-    program
-        .captures
-        .iter()
-        .all(|capture| capture.tag == vizier_rules::DIE_RESULT_CAPTURE)
 }
 
 /// Whether the only decisions of a delayed body are the calls of its coins
@@ -552,14 +549,14 @@ impl Inputs {
                 return None;
             }
         }
-        (own_captures_only(program) && definitions == tokens && objects == 2)
+        (writes_its_captures(program) && definitions == tokens && objects == 2)
             .then_some(Self::Source)
     }
 
     /// `None` when a parameter has no binding at the boundary. A player
     /// parameter is bound to the controller, so no other player fits.
     fn of(program: &Program, controller: Option<Register>, tokens: usize) -> Option<Self> {
-        if !own_captures_only(program) {
+        if !writes_its_captures(program) {
             return None;
         }
         let mut objects = 0_usize;

@@ -379,6 +379,8 @@ mod loop_search;
 mod loop_takers;
 mod loop_unless;
 #[cfg(test)]
+mod loops48_tests;
+#[cfg(test)]
 mod loops_tests;
 pub(crate) mod mana;
 #[cfg(test)]

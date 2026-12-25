@@ -84,18 +84,26 @@ fn evaluate_object_selection(
         }
         (
             ActionKind::BindLibrarySelection,
-            [player, objects, count, require_count, ordered, owner, tail @ ..],
+            [
+                player,
+                objects,
+                count,
+                require_count,
+                ordered,
+                owner,
+                tail @ ..,
+            ],
         ) if tail.len() != 1 => {
             if let [code, bound, groups @ ..] = tail {
                 test = Some(set_test(registers, kind, *code, *bound, groups)?);
             }
             (
-            *player,
-            *objects,
-            *count,
-            bool_value(registers, require_count.index)?,
-            bool_value(registers, ordered.index)?,
-            *owner,
+                *player,
+                *objects,
+                *count,
+                bool_value(registers, require_count.index)?,
+                bool_value(registers, ordered.index)?,
+                *owner,
             )
         }
         _ => return Err(EvaluationError::UnsupportedAction(kind)),

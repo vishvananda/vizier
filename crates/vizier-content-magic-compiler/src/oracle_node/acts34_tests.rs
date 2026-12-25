@@ -148,23 +148,14 @@ fn delayed_triggers_hold_moved_sets_and_stand_in_modes() {
     ] {
         compile(type_line, text).unwrap();
     }
-    for (type_line, text, gap) in [
-        // One ability has one linked ability, so two different delayed bodies
-        // of its modes have no place.
-        (
-            "Instant",
-            "Choose one —\n• Exile target creature. Return it to the battlefield under its owner's control at the beginning of the next end step.\n• Draw a card at the beginning of the next turn's upkeep.",
-            "modes that schedule different abilities",
-        ),
-        (
-            "Sorcery",
-            "Draw three cards. Discard three cards at the beginning of the next end step.",
-            "delayed trigger body with a decision or payment",
-        ),
-    ] {
-        let error = compile(type_line, text).expect_err(text);
-        assert!(error.contains(gap), "{error}");
-    }
+    // One ability has one linked ability, so two different delayed bodies of
+    // its modes have no place.
+    let text = "Choose one —\n• Exile target creature. Return it to the battlefield under its owner's control at the beginning of the next end step.\n• Draw a card at the beginning of the next turn's upkeep.";
+    let error = compile("Instant", text).expect_err(text);
+    assert!(
+        error.contains("modes that schedule different abilities"),
+        "{error}"
+    );
 }
 
 #[test]
