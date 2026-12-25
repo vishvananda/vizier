@@ -467,3 +467,11 @@ fn an_entry_copy_can_take_an_aura() {
          battlefield.",
     );
 }
+
+#[test]
+fn a_damaged_target_that_is_a_creature_takes_the_printed_rider() {
+    accepts(
+        "Sorcery",
+        "Node Probe deals 2 damage to any target. If it's a creature, it can't block this turn.",
+    );
+}

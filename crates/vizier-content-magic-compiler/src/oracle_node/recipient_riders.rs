@@ -1,7 +1,7 @@
 //! A damage proposal may have riders restricted to its creature recipient.
 use super::{
-    ActionKind, Capability, Lowered, Lowering, NodeCapability, Operation, QueryKind, Scope,
-    ValueType, branch, ir,
+    ActionKind, Capability, Lowered, Lowering, Operation, QueryKind, Register, Scope, ValueType,
+    branch, ir,
 };
 
 pub(super) fn lower(
@@ -11,9 +11,7 @@ pub(super) fn lower(
     then: &ir::Program,
     otherwise: &ir::Program,
 ) -> Option<Lowered<()>> {
-    // A mixed recipient can be narrowed to its object alternative. The
-    // deployed resolution planner needs the two supported turn-long riders
-    // before the damage proposal, so retain that proposal across this branch.
+    // A mixed recipient can be narrowed to its object alternative.
     let ir::Condition::ObjectMatches {
         object: ir::ObjectRef::RecipientObject { slot, index },
         filter: ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature),
@@ -21,89 +19,107 @@ pub(super) fn lower(
     else {
         return None;
     };
-    if scope.final_step
-        && otherwise.instructions.is_empty()
+    if otherwise.instructions.is_empty()
         && let Some(binding) = scope.bindings.target(slot.0, *index)
         && binding.register.value_type == ValueType::Target
-        && let Some(damage) = scope.emitter.take_single_damage(binding.register)
     {
-        return Some((|| {
-            let types = scope
-                .emitter
-                .constant(i64::from(crate::PermanentType::Creature.runtime_bit()));
-            let colors = scope.emitter.constant(0);
-            let guard = scope.emitter.register(ValueType::Bool);
-            scope.emitter.require(Capability::StateQuery);
-            scope.emitter.push(Operation::Query {
-                out: guard,
-                kind: QueryKind::TargetMatchesCharacteristics,
-                inputs: vec![binding.register, types, colors],
-            });
-            scope.creature_recipient = Some((slot.0, *index, binding.register));
-            let operations = branch(lowering, scope, "then", then);
-            scope.creature_recipient = None;
-            let operations = operations?;
-            let mut actions = 0;
-            for operation in &operations {
-                if let Operation::ApplyAction {
-                    kind,
-                    inputs,
-                    continuation_slot: None,
-                    item_bound: 1,
-                } = operation
-                {
-                    let duration = inputs.last();
-                    let until_end = duration.is_some_and(|duration| operations.iter().any(|op| matches!(op,
-                    Operation::ConstDuration { out, value: vizier_rules::DurationKind::UntilEndOfTurn } if out == duration)));
-                    let safe = if *kind == ActionKind::CreateRuleEffect {
-                        inputs.len() == 3
-                            && inputs[1] == binding.register
-                            && operations.iter().any(|op| {
-                                matches!(op, Operation::ConstCapturedRule {
-                            out, value: vizier_rules::CapturedRuleKind::CantRegenerate
-                        } if *out == inputs[0])
-                            })
-                    } else {
-                        *kind == ActionKind::CreateDyingCreatureExileReplacement
-                            && inputs.len() == 2
-                            && inputs[0] == binding.register
-                    };
-                    if !safe || !until_end {
-                        return Err(lowering.refuse(
-                            "Program",
-                            then,
-                            NodeCapability::Slot("damage recipient riders"),
-                        ));
-                    }
-                    actions += 1;
-                } else if !matches!(
-                    operation,
-                    Operation::ConstDuration { .. } | Operation::ConstCapturedRule { .. }
-                ) {
-                    return Err(lowering.refuse(
-                        "Program",
-                        then,
-                        NodeCapability::Slot("damage recipient riders"),
-                    ));
-                }
-            }
-            if actions == 0 {
-                return Err(lowering.refuse(
-                    "Program",
-                    then,
-                    NodeCapability::Slot("damage recipient riders"),
-                ));
-            }
-            scope.emitter.push(Operation::If {
-                condition: guard,
-                then_operations: operations,
-                else_operations: Vec::new(),
-            });
-            scope.emitter.push(damage);
-            Ok(())
-        })());
+        return Some(guarded(
+            lowering,
+            scope,
+            (slot.0, *index, binding.register),
+            then,
+        ));
     }
     None
+}
+
+/// Run `then` when the target that the damage was dealt to is a creature. A
+/// player recipient and a noncreature permanent skip it. The deployed
+/// resolution planner needs the two turn-long riders before the last damage
+/// proposal; every other instruction runs where it is printed.
+fn guarded(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    recipient: (u16, u16, Register),
+    then: &ir::Program,
+) -> Lowered<()> {
+    let target = recipient.2;
+    let outer = scope.creature_recipient.replace(recipient);
+    let operations = branch(lowering, scope, "then", then);
+    scope.creature_recipient = outer;
+    let operations = operations?;
+    let damage = if scope.final_step && riders_only(&operations, target) {
+        scope.emitter.take_single_damage(target)
+    } else {
+        None
+    };
+    let types = scope
+        .emitter
+        .constant(i64::from(crate::PermanentType::Creature.runtime_bit()));
+    let colors = scope.emitter.constant(0);
+    let guard = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: guard,
+        kind: QueryKind::TargetMatchesCharacteristics,
+        inputs: vec![target, types, colors],
+    });
+    scope.emitter.push(Operation::If {
+        condition: guard,
+        then_operations: operations,
+        else_operations: Vec::new(),
+    });
+    if let Some(damage) = damage {
+        scope.emitter.push(damage);
+    }
+    Ok(())
+}
+
+/// Whether the branch only makes "can't be regenerated this turn" and "if it
+/// would die this turn, exile it instead" for the damaged target.
+fn riders_only(operations: &[Operation], target: Register) -> bool {
+    let until_end = |duration: Option<&Register>| {
+        duration.is_some_and(|duration| {
+            operations.iter().any(|op| {
+                matches!(op, Operation::ConstDuration { out, value: vizier_rules::DurationKind::UntilEndOfTurn }
+                    if out == duration)
+            })
+        })
+    };
+    let mut actions = 0;
+    for operation in operations {
+        if let Operation::ApplyAction {
+            kind,
+            inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        } = operation
+        {
+            let rider = if *kind == ActionKind::CreateRuleEffect {
+                inputs.len() == 3
+                    && inputs[1] == target
+                    && operations.iter().any(|op| {
+                        matches!(op, Operation::ConstCapturedRule {
+                            out, value: vizier_rules::CapturedRuleKind::CantRegenerate
+                        } if *out == inputs[0])
+                    })
+            } else {
+                *kind == ActionKind::CreateDyingCreatureExileReplacement
+                    && inputs.len() == 2
+                    && inputs[0] == target
+            };
+            if !rider || !until_end(inputs.last()) {
+                return false;
+            }
+            actions += 1;
+        } else if !matches!(
+            operation,
+            Operation::ConstDuration { .. } | Operation::ConstCapturedRule { .. }
+        ) {
+            return false;
+        }
+    }
+    actions > 0
 }
 
 #[cfg(test)]
@@ -175,18 +191,34 @@ mod recipient_rider_tests {
         );
         payload["instructions"][0]["args"]["operation"]["args"]["affected"]["Objects"]["args"]["args"]
             ["index"] = serde_json::json!(0);
+        // Only the turn-long riders move before the damage proposal. Another
+        // duration is an ordinary instruction after it.
         payload["instructions"][0]["args"]["operation"]["args"]["duration"] =
             serde_json::json!("EndOfCombat");
-        let wrong: ir::Program = serde_json::from_value(payload).unwrap();
+        let after: ir::Program = serde_json::from_value(payload).unwrap();
+        let mut scope = scope();
         assert!(
             lower_if(
                 &mut Lowering::default(),
-                &mut scope(),
+                &mut scope,
                 &condition,
-                &wrong,
+                &after,
                 &empty
             )
-            .is_err()
+            .is_ok()
         );
+        let program = scope.emitter.finish(vizier_rules::ProgramKind::Resolution);
+        assert!(matches!(
+            program.operations.as_slice(),
+            [
+                ..,
+                Operation::ProposeEvent { .. },
+                Operation::ConstInt { .. },
+                Operation::ConstInt { .. },
+                Operation::Query { .. },
+                Operation::If { .. },
+                Operation::Return
+            ]
+        ));
     }
 }
