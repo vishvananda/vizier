@@ -12,8 +12,9 @@
 //! ("when that creature dies").
 //! Damage is a watch of the general damage observer, or the combat damage of
 //! the controller's creatures, and can name one announced permanent as the
-//! dealer or the damaged one. The creation records a named permanent, so the
-//! watcher sees only the incarnation it names (rules 400.7 and 603.7c). A
+//! dealer or the damaged one. An attack can name one announced permanent as
+//! the attacker. The creation records a named permanent, so the watcher sees
+//! only the incarnation it names (rules 400.7 and 603.7c). A
 //! departure body reads it as the event's object. A damage watch stores no
 //! object, so a damage body cannot read it.
 //!
@@ -183,9 +184,11 @@ fn create(
     }
     let departed = take_watched_object(&mut event);
     let damaged = take_damage_object(&mut event);
+    let attacker = take_attacker(&mut event);
     let named = departed
         .map(|departed| departed.object)
-        .or_else(|| damaged.map(|(object, _)| object));
+        .or_else(|| damaged.map(|(object, _)| object))
+        .or(attacker);
     let damage = matches!(event, ir::EventSpec::Damage(_));
     let unchanged = check_creation(lowering, scope, operation, named.is_some(), damage)?;
     let fixed = match named {
@@ -386,6 +389,18 @@ fn take_watched_object(event: &mut ir::EventSpec) -> Option<Departed> {
         object,
         alone: false,
     })
+}
+
+/// Replace the one creature whose attack an event names with any creature,
+/// and return which it is. The creation records it, as for a departure
+/// (rule 603.7c).
+fn take_attacker(event: &mut ir::EventSpec) -> Option<Watched> {
+    let ir::EventSpec::Attack { attackers, .. } = event else {
+        return None;
+    };
+    let object = watched(attackers)?;
+    *attackers = ir::ObjectFilter::CardType(CardType::Creature);
+    Some(object)
 }
 
 /// Replace the object that damage names as its dealer or as the damaged one

@@ -31,6 +31,8 @@ pub(super) struct Watcher<'a> {
     predicate: &'a ObjectPredicate,
     inputs: &'a [TargetPredicateInput],
     substitutions: Vec<TextWordSubstitution>,
+    /// The one permanent that the creation of a created ability recorded.
+    recorded: Option<&'a ObjectReference>,
 }
 
 impl<'a> Watcher<'a> {
@@ -81,14 +83,21 @@ impl<'a> Watcher<'a> {
             .as_ref()?
             .described_subject()
             .or_else(|| grouped_subject(created.ability))?;
-        Some(Self::bind(
-            query,
-            created.source.clone(),
-            created.controller,
-            created.ability,
-            predicate,
-            inputs,
-        ))
+        let recorded = match created.state.captured.first() {
+            Some(TypedValue::Object(object)) => Some(object),
+            _ => None,
+        };
+        Some(Self {
+            recorded,
+            ..Self::bind(
+                query,
+                created.source.clone(),
+                created.controller,
+                created.ability,
+                predicate,
+                inputs,
+            )
+        })
     }
 
     /// Whether one trigger stands for every described permanent of an event.
@@ -113,12 +122,20 @@ impl<'a> Watcher<'a> {
             predicate,
             inputs,
             substitutions,
+            recorded: None,
         }
     }
 
     /// Test the settled characteristics and control of the permanent
     /// (rule 603.10).
     pub(super) fn describes(&self, object: ObjectId) -> bool {
+        // A new object is not the recorded one (rule 400.7).
+        if self
+            .recorded
+            .is_some_and(|recorded| *recorded != ObjectReference::Live(object))
+        {
+            return false;
+        }
         super::query::bound_predicate_holds(
             self.query,
             self.controller,

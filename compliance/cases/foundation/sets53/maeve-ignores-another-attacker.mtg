@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sets53.maeve_ignores_another_attacker";
+case = "Maeve does not draw for the attack of another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "delayed-trigger", "attack"];
+covers = ["603.7c", "508.1", "701.15b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "2494daad-c81d-4a80-ba5d-e7011af8de46" as $maeve { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $goaded { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_a0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_a1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_b0; }
+}
+
+actions {
+  A activate $maeve ability printed 1 targeting $goaded;
+  A pass priority; B pass priority;
+  A attack [$other] at B;
+  A pass priority; B pass priority;
+}
