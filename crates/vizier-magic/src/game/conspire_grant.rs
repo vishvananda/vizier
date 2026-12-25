@@ -1,7 +1,7 @@
 //! Static conspire supplies instances to the existing casting election owner.
 //! Identical grants share an ability ID; the elected count locks their multiplicity.
 use super::{MagicEngine, in_flight::InFlightSubject};
-use crate::state::{ObjectRole, ObjectState};
+use crate::state::{ObjectRole, ObjectState, ZoneKind};
 use vizier_content_magic::{
     AbilityDefId, AbilityZone, DefinitionCatalog, StaticOperation, TriggerCapture,
 };
@@ -24,6 +24,33 @@ pub(super) fn grants(engine: &MagicEngine, subject: InFlightSubject) -> Vec<Abil
         .or_else(|| engine.priority_holder())
     else {
         return Vec::new();
+    };
+    let from_exile = match subject {
+        InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) => {
+            let query = engine.rules_query();
+            let exile = query.location(ZoneKind::Exile, None);
+            query.object(object).is_some_and(|state| match &state.role {
+                ObjectRole::Spell(spell) => spell.cast_from == exile,
+                ObjectRole::ZoneCard => state.location == exile,
+                ObjectRole::Permanent(_)
+                | ObjectRole::StackAbility(_)
+                | ObjectRole::InherentAbility(_)
+                | ObjectRole::Emblem { .. } => false,
+            })
+        }
+        InFlightSubject::PlayLand(_)
+        | InFlightSubject::ActivatedAbility(_)
+        | InFlightSubject::ResolutionAbility(_)
+        | InFlightSubject::ResolutionSpell(_)
+        | InFlightSubject::ReturnEntry(_)
+        | InFlightSubject::SpecialAction(_)
+        | InFlightSubject::TurnUntap(_)
+        | InFlightSubject::CombatDamage
+        | InFlightSubject::CombatDamageAssignment
+        | InFlightSubject::CombatDeclaration
+        | InFlightSubject::TurnBoundary
+        | InFlightSubject::TriggerPlacement(_)
+        | InFlightSubject::OpeningHand => false,
     };
     let candidates = engine.static_ability_source_candidates(|ability| {
         ability
@@ -56,7 +83,7 @@ pub(super) fn grants(engine: &MagicEngine, subject: InFlightSubject) -> Vec<Abil
                     continue;
                 };
                 if contribution.condition.is_some()
-                    || !filter.matches_spell(catalog, &face.type_line, face.colors)
+                    || !filter.matches_cast(catalog, &face.type_line, face.colors, from_exile)
                 {
                     continue;
                 }

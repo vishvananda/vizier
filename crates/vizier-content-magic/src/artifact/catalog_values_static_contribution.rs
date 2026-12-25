@@ -192,6 +192,9 @@ pub(crate) fn decode_static_contribution(
                 crate::SpellGrantFilter::InstantOrSorceryOfColors(mask),
             )
         }
+        20 => crate::StaticObjectRelation::SpellsCastBySourceController(
+            crate::SpellGrantFilter::NoncreatureFromExile,
+        ),
         10 => crate::StaticObjectRelation::EnchantedByAnyAura,
         16 => crate::StaticObjectRelation::EquippedByAnyEquipment,
         14 => crate::StaticObjectRelation::Token,

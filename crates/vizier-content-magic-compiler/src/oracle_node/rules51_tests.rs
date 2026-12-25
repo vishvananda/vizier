@@ -96,3 +96,14 @@ fn colored_instant_or_sorcery_conspire_grant_lowers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn noncreature_from_exile_conspire_grant_lowers() {
+    assert_eq!(
+        refusals(
+            "Legendary Creature — Time Lord Noble",
+            "Each noncreature spell you cast from exile has conspire.",
+        ),
+        Vec::<String>::new()
+    );
+}

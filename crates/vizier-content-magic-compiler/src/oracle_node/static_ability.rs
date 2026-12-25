@@ -310,6 +310,9 @@ pub fn lower_static(
         if let Some(node) = super::rule_change::counted_spell_cost(lowering, players, changes) {
             return node;
         }
+        if let Some(node) = conspire_from_exile(lowering, ability, players, changes) {
+            return node;
+        }
         let rules = super::library_access::player_rules(lowering, players, changes);
         return super::spell_trigger_grant::link(lowering, ability, rules);
     }
@@ -1015,6 +1018,96 @@ fn bind_spell_grant(
         affected
     };
     Ok(affected)
+}
+
+/// "Each noncreature spell you cast from exile has conspire" lowers through
+/// the same `GrantAbility` + `ConspirePaid` companion contract as other
+/// static conspire grants.
+fn conspire_from_exile(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    players: &ir::PlayerSet,
+    changes: &[ir::Change],
+) -> Option<Lowered<super::NodeAbility>> {
+    use oracle_ir_grammar::model::mtg_types::CardType;
+    let [
+        ir::Change::PlayerRule(ir::PlayerRule::SpellsHaveAbilities {
+            spells,
+            from,
+            nth_each_turn: None,
+            abilities,
+        }),
+    ] = changes
+    else {
+        return None;
+    };
+    if !matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    ) {
+        return None;
+    }
+    let ir::Operand::List(items) = abilities.as_ref() else {
+        return None;
+    };
+    let [
+        ir::Operand::Term {
+            family,
+            form,
+            operands,
+        },
+    ] = items.as_slice()
+    else {
+        return None;
+    };
+    if family != "SpellEffect" || form != "Conspire" || !operands.is_empty() {
+        return None;
+    }
+    let (rest, Some(vizier_rules::CastOrigin::Exile)) =
+        rule_change::split_origin(players, spells, from.as_ref())?
+    else {
+        return None;
+    };
+    if !matches!(
+        rest,
+        ir::ObjectFilter::Not(inner)
+            if matches!(inner.as_ref(), ir::ObjectFilter::CardType(CardType::Creature))
+    ) {
+        return None;
+    }
+    Some((|| {
+        let conspire = ir::Ability::Mechanic {
+            mechanic: ir::Mechanic::Conspire,
+            cost: None,
+            amount: None,
+            filter: None,
+        };
+        let granted = lowering.field("changes", |lowering| {
+            attachment::lower_granted_rules(lowering, &conspire)
+        })?;
+        let selector = Box::new(selector(
+            Vec::new(),
+            Atoms {
+                relation: Some(StaticObjectRelation::SpellsCastBySourceController(
+                    vizier_content_magic::SpellGrantFilter::NoncreatureFromExile,
+                )),
+                ..Atoms::default()
+            },
+        ));
+        let affected = bind_spell_grant(
+            lowering,
+            ability,
+            Affected::CastSpell(selector),
+            &[Change::Grant(Box::new(granted.clone()))],
+        )?;
+        let node = combine_grant(
+            lowering,
+            ability,
+            affected,
+            &[Change::Grant(Box::new(granted))],
+        )?;
+        Ok(super::NodeAbility::Static(node))
+    })())
 }
 
 /// The cast election requires the companion that reads conspire payments.

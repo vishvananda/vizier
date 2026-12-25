@@ -62,6 +62,9 @@ pub(super) fn render(
         SpellGrantFilter::All => "Each spell you cast".to_owned(),
         SpellGrantFilter::Noncreature => "Each noncreature spell you cast".to_owned(),
         SpellGrantFilter::InstantOrSorcery => "Each instant and sorcery spell you cast".to_owned(),
+        SpellGrantFilter::NoncreatureFromExile => {
+            "Each noncreature spell you cast from exile".to_owned()
+        }
         SpellGrantFilter::InstantOrSorceryOfColors(mask) => {
             let colors = crate::ManaColor::ALL
                 .into_iter()

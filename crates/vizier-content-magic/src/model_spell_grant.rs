@@ -24,6 +24,7 @@ impl StaticObjectRelation {
             Self::SpellsCastBySourceController(SpellGrantFilter::Noncreature) => 8,
             Self::SpellsCastBySourceController(SpellGrantFilter::InstantOrSorcery) => 9,
             Self::SpellsCastBySourceController(SpellGrantFilter::InstantOrSorceryOfColors(_)) => 19,
+            Self::SpellsCastBySourceController(SpellGrantFilter::NoncreatureFromExile) => 20,
             Self::EnchantedByAnyAura => 10,
             Self::EquippedByAnyEquipment => 16,
             // Provisional; coordinate a new catalog version before admission.
@@ -54,6 +55,8 @@ pub enum SpellGrantFilter {
     /// Instant or sorcery spells that have at least one color in this bitmask
     /// (`ManaColor::runtime_bit()`). Non-empty subsets of WUBRG only (`1..=31`).
     InstantOrSorceryOfColors(u8),
+    /// Noncreature spells cast from exile (rules 601.2 and 702.78a).
+    NoncreatureFromExile,
 }
 
 impl SpellGrantFilter {
@@ -62,7 +65,9 @@ impl SpellGrantFilter {
     pub const fn colors(self) -> Option<u8> {
         match self {
             Self::InstantOrSorceryOfColors(mask) => Some(mask),
-            Self::All | Self::Noncreature | Self::InstantOrSorcery => None,
+            Self::All | Self::Noncreature | Self::InstantOrSorcery | Self::NoncreatureFromExile => {
+                None
+            }
         }
     }
 
@@ -79,7 +84,7 @@ impl SpellGrantFilter {
             Self::All => true,
             Self::Noncreature => !has("Creature"),
             Self::InstantOrSorcery => has("Instant") || has("Sorcery"),
-            Self::InstantOrSorceryOfColors(_) => false,
+            Self::InstantOrSorceryOfColors(_) | Self::NoncreatureFromExile => false,
         }
     }
 
@@ -90,18 +95,30 @@ impl SpellGrantFilter {
         types: &TypeLine,
         colors: ColorSet,
     ) -> bool {
+        self.matches_cast(catalog, types, colors, false)
+    }
+
+    #[must_use]
+    pub fn matches_cast(
+        self,
+        catalog: &DefinitionCatalog,
+        types: &TypeLine,
+        colors: ColorSet,
+        from_exile: bool,
+    ) -> bool {
+        let has = |name| {
+            catalog
+                .registries
+                .card_types
+                .id_for(name)
+                .is_some_and(|id| types.card_types.contains(&id))
+        };
         match self {
             Self::All | Self::Noncreature | Self::InstantOrSorcery => self.matches(catalog, types),
             Self::InstantOrSorceryOfColors(mask) => {
-                let has = |name| {
-                    catalog
-                        .registries
-                        .card_types
-                        .id_for(name)
-                        .is_some_and(|id| types.card_types.contains(&id))
-                };
                 (has("Instant") || has("Sorcery")) && (colors.bits() & mask != 0)
             }
+            Self::NoncreatureFromExile => from_exile && !has("Creature"),
         }
     }
 }
