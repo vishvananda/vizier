@@ -101,6 +101,12 @@ pub(super) fn lower(
     {
         return lowered;
     }
+    // A villainous choice is one whole visit for each player.
+    if let Some(lowered) =
+        super::villainous_loop::lower(lowering, scope, instruction, domain, binding.0, body)
+    {
+        return lowered;
+    }
     // Each player answers, and then those who accepted act.
     if let Some(lowered) =
         super::loop_offers::lower(lowering, scope, instruction, domain, binding.0, body)

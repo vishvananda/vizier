@@ -476,6 +476,7 @@ mod player_events_tests;
 mod player_extreme;
 mod player_facts;
 mod player_loop;
+mod villainous_loop;
 #[cfg(test)]
 mod player_loop_tests;
 #[cfg(test)]

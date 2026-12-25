@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.acts34.opponents_face_a_villainous_choice_one_at_a_time";
+case = "Each opponent chooses and performs the option before the next opponent chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "multiplayer", "persistence:acts34-villainous-visit"];
+covers = ["101.4", "701.55a", "701.55d"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "07799012-7051-400e-adde-b54b41b80c70" as $emperor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $emperor choice 0 = 1;
+  B choose for $emperor choice 0 = [$b2];
+  checkpoint;
+  C choose for $emperor choice 0 = 2;
+}

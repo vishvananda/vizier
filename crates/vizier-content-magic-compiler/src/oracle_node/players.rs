@@ -805,6 +805,16 @@ pub(super) enum Visited {
     Each(Membership),
 }
 
+impl Visited {
+    /// Every player of a set that the caller gives as the order.
+    pub(super) const fn gathered() -> Self {
+        Self::Each(Membership::AllOf {
+            member: None,
+            tests: Vec::new(),
+        })
+    }
+}
+
 pub(super) enum Membership {
     /// A conjunction of zero or more filters, tested in one turn-order loop.
     AllOf {

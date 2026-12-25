@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.acts34.a_villainous_choice_goes_only_to_the_opponents_who_lost_life";
+case = "Only the opponent who lost 3 life this turn faces the villainous choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "multiplayer", "persistence:acts34-villainous-selected"];
+covers = ["608.2h", "701.55a", "701.55d"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 1 };
+  card oracle "25c0bbc8-b0c3-4166-967f-e8b096487a6c" as $davros { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b1 { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b2 { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c1 { owner = C; zone = hand; }
+  zone A.library top_to_bottom {
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $drawn { owner = A; }
+  }
+}
+
+actions {
+  A cast $bolt targeting C;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  checkpoint;
+  C choose for $davros choice 0 = 1;
+}
