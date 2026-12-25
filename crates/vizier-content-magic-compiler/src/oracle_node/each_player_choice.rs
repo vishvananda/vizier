@@ -15,6 +15,7 @@ use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::mtg_types::SubType;
 use oracle_ir_grammar::model::visit::{Visitor, Walk as _};
+use std::borrow::Cow;
 use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, ChoosingPlayers, GATHERED_OBJECTS_CAPTURE,
     IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, RegionKind, Register,
@@ -52,7 +53,7 @@ pub(super) fn lower(
     {
         return Some(lowered);
     }
-    if let Some(pick) = controller_pick(body) {
+    if let Some(pick) = controller_pick(binding, body) {
         return Some(lower_picks(lowering, scope, domain, binding, &pick));
     }
     if let Some(choice) = first_choice(binding, body) {
@@ -160,11 +161,13 @@ pub(super) fn lower_ordered(
     let (minimum, maximum) = bounds(count, may)?;
     let pick = Pick {
         result: result.0,
-        objects,
+        objects: Cow::Borrowed(objects),
         may: minimum == 0,
         maximum,
         own,
         from_controller: true,
+        reveal: None,
+        after: &[],
     };
     Some(lower_picks(lowering, scope, domain, binding.0, &pick))
 }
@@ -172,7 +175,7 @@ pub(super) fn lower_ordered(
 /// The body of a loop in which each visit chooses objects for one player.
 struct Pick<'a> {
     result: u32,
-    objects: &'a ir::ObjectSet,
+    objects: Cow<'a, ir::ObjectSet>,
     /// The chooser may choose nothing.
     may: bool,
     maximum: u16,
@@ -180,26 +183,59 @@ struct Pick<'a> {
     own: bool,
     /// The visits start with the controller.
     from_controller: bool,
+    /// Each player first reveals their hand.
+    reveal: Option<&'a ir::Instruction>,
+    /// The instructions on the chosen objects of all players.
+    after: &'a [ir::Instruction],
 }
 
-fn controller_pick(body: &ir::Program) -> Option<Pick<'_>> {
-    let [
-        ir::Instruction::Effect {
-            result,
-            operation:
-                ir::Operation::ChooseObjects {
-                    player: ir::PlayerRef::AbilityController,
-                    objects,
-                    count,
-                    constraints,
-                },
-        },
-    ] = body.instructions.as_slice()
+/// A visit in which the controller chooses one object for the visited
+/// player. With a reveal of that player's hand first, a discard of the chosen
+/// card can follow: it is one action on the cards of all visits. No other
+/// instruction can follow, because it can belong to each visit.
+fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
+    let mut reveal = None;
+    let mut shown = None;
+    let mut instructions = body.instructions.as_slice();
+    if let Some((first, rest)) = instructions.split_first()
+        && let Some(result) = reveals_own_hand(first, binding)
+    {
+        shown = Some(result);
+        reveal = Some(first);
+        instructions = rest;
+    }
+    let (choice, after) = instructions.split_first()?;
+    let ir::Instruction::Effect {
+        result,
+        operation:
+            ir::Operation::ChooseObjects {
+                player: ir::PlayerRef::AbilityController,
+                objects,
+                count,
+                constraints,
+            },
+    } = choice
     else {
         return None;
     };
     let (minimum, 1) = bounds(count, false)? else {
         return None;
+    };
+    let discards = matches!(
+        after,
+        [ir::Instruction::Effect {
+            operation: ir::Operation::DiscardObjects {
+                objects: ir::ObjectSet::Selected(chosen),
+            },
+            ..
+        }] if chosen.0 == result.0
+    );
+    if discards != reveal.is_some() || !discards && !after.is_empty() {
+        return None;
+    }
+    let objects = match shown {
+        Some(shown) => Cow::Owned(of_hand(objects, shown, binding)?),
+        None => Cow::Borrowed(objects),
     };
     constraints.is_empty().then_some(Pick {
         result: result.0,
@@ -208,7 +244,66 @@ fn controller_pick(body: &ir::Program) -> Option<Pick<'_>> {
         maximum: 1,
         own: false,
         from_controller: false,
+        reveal,
+        after,
     })
+}
+
+/// "That player reveals their hand." The result of the reveal.
+fn reveals_own_hand(instruction: &ir::Instruction, binding: u32) -> Option<u32> {
+    let ir::Instruction::Effect {
+        result,
+        operation: ir::Operation::Reveal { objects },
+    } = instruction
+    else {
+        return None;
+    };
+    matches!(
+        objects,
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Players {
+                zone: ir::EventZone::Hand,
+                players: ir::PlayerSet::One(ir::PlayerRef::Bound(id)),
+            },
+            kind: ir::ObjectKind::Card,
+            filter: ir::ObjectFilter::Any,
+        } if id.0 == binding
+    )
+    .then_some(result.0)
+}
+
+fn hand_of(binding: u32) -> ir::ObjectSet {
+    ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Players {
+            zone: ir::EventZone::Hand,
+            players: ir::PlayerSet::One(ir::PlayerRef::Bound(ir::LoopBinding(binding))),
+        },
+        kind: ir::ObjectKind::Card,
+        filter: ir::ObjectFilter::Any,
+    }
+}
+
+/// The revealed cards that are still in the hand are the cards of that hand,
+/// because nothing happens between the reveals and the choices.
+fn of_hand(objects: &ir::ObjectSet, shown: u32, binding: u32) -> Option<ir::ObjectSet> {
+    let ir::ObjectSet::Matching { objects, filter } = objects else {
+        return None;
+    };
+    let ir::ObjectSet::InZone {
+        objects,
+        zone: ir::EventZone::Hand,
+    } = objects.as_ref()
+    else {
+        return None;
+    };
+    if !matches!(objects.as_ref(), ir::ObjectSet::Observed(id) if id.0 == shown) {
+        return None;
+    }
+    let mut hand = hand_of(binding);
+    if let ir::ObjectSet::Zone { filter: kept, .. } = &mut hand {
+        *kept = filter.clone();
+    }
+    Some(hand)
 }
 
 /// In turn order each visit chooses objects for its player. The chosen
@@ -249,6 +344,24 @@ fn lower_picks(
     let visited = lowering.field("players", |lowering| {
         players::visited_players(lowering, scope, domain)
     })?;
+    // Each hand is shown before the first choice (rule 608.2c).
+    if let Some(reveal) = pick.reveal {
+        let shown_to = lowering.field("players", |lowering| {
+            players::visited_players(lowering, scope, domain)
+        })?;
+        players::each_player(
+            scope,
+            shown_to,
+            players::Timing::TurnOrder,
+            |scope, item| {
+                scope.loop_player = Some((binding, item));
+                let shown =
+                    super::body::lower_instruction(lowering, scope, std::slice::from_ref(reveal));
+                scope.loop_player = None;
+                shown.map(|_| ())
+            },
+        )?;
+    }
     let order = pick.from_controller.then(|| {
         let first = scope.controller();
         let order = scope.emitter.register(ValueType::PlayerSet);
@@ -278,6 +391,11 @@ fn lower_picks(
     scope
         .selections
         .insert(pick.result, (chosen, MAXIMUM_BOUNDED_ITEMS));
+    let mut rest = pick.after;
+    while !rest.is_empty() {
+        let lowered = super::body::lower_instruction(lowering, scope, rest)?;
+        rest = &rest[lowered..];
+    }
     Ok(())
 }
 
@@ -290,16 +408,22 @@ fn pick_one(
     let candidates = lowering.field("objects", |lowering| {
         // The cards of one graveyard take the owner test of the zone selector
         // (rule 404.1).
-        if let Some((players, filter)) = super::object_domain::graveyard(pick.objects) {
+        if let Some(cards) = card_choice::domain(&pick.objects)
+            && card_choice::hand(cards).is_some()
+        {
+            return card_choice::candidates(lowering, scope, cards)
+                .map(|cards| objects::Objects::Set(cards, MAXIMUM_BOUNDED_ITEMS));
+        }
+        if let Some((players, filter)) = super::object_domain::graveyard(&pick.objects) {
             return super::objects::graveyard_cards(lowering, scope, players, filter)
                 .map(|cards| objects::Objects::Set(cards, MAXIMUM_BOUNDED_ITEMS));
         }
-        objects::lower_objects(lowering, scope, pick.objects)
+        objects::lower_objects(lowering, scope, &pick.objects)
     })?;
     let objects::Objects::Set(candidates, _) = candidates else {
         return Err(lowering.refuse(
             "ObjectSet",
-            pick.objects,
+            &*pick.objects,
             NodeCapability::Engine("a choice among objects that are no set"),
         ));
     };
