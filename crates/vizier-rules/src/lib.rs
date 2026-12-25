@@ -183,7 +183,7 @@ pub use ruleset::{
 };
 pub use scalar_choice::{
     BRANCH_OPTIONS, BRANCH_SUBSET_MASKS, CARD_TYPE_SUBSET_MASKS, COLOR_SUBSET_MASKS,
-    MAXIMUM_POSSIBLE_BRANCHES, ScalarChoiceKind,
+    MAXIMUM_POSSIBLE_BRANCHES, NUMBER_RANGE_MAX, ScalarChoiceKind,
 };
 pub use simultaneous::simultaneous_proposal_kind;
 mod prohibition;

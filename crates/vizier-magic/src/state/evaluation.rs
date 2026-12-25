@@ -957,6 +957,8 @@ impl DecisionValue {
                         if option < u16::from(count))
                     || matches!(domain, vizier_rules::ScalarChoiceKind::BranchSubset(mask)
                         if option < 8 && u16::from(mask) & (1 << option) != 0)
+                    || matches!(domain, vizier_rules::ScalarChoiceKind::NumberRange { min, max }
+                        if (u16::from(min)..=u16::from(max)).contains(&option))
             }
             Self::Color(color) => {
                 domain == vizier_rules::ScalarChoiceKind::Color

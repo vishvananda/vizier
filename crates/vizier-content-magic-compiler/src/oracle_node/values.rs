@@ -891,6 +891,14 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             then,
             otherwise,
         } => number_functions::conditional(lowering, scope, condition, then, otherwise),
+        ir::Expr::ChosenNumber => {
+            if let Some(register) = scope.chosen_number {
+                super::listed_choice::read(scope, register);
+                Ok(register)
+            } else {
+                Err(lowering.refuse("Expr", expr, unlowered::gap(expr)))
+            }
+        }
         ir::Expr::DistributedShare(..)
         | ir::Expr::EventHistory { .. }
         | ir::Expr::Primitive { .. }
@@ -907,7 +915,6 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             ..
         }
         | ir::Expr::ChosenParity
-        | ir::Expr::ChosenNumber
         | ir::Expr::PartySize(..)
         | ir::Expr::TimesActivatedThisTurn
         | ir::Expr::ChosenPowerToughness { .. }

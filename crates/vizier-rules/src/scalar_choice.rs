@@ -43,6 +43,11 @@ pub enum ScalarChoiceKind {
     /// One of the deck card types selected by the 9-bit mask (rules 205.2a and
     /// 300.1).
     CardTypeSubset(u16),
+    /// A contiguous integer range `[min, max]` with `0 <= min <= max <= 62`.
+    NumberRange {
+        min: u8,
+        max: u8,
+    },
 }
 
 /// The fewest and the most instructions that one choice can offer.
@@ -58,6 +63,12 @@ const CARD_TYPE_SUBSET_TAG: u8 = 26;
 const CARD_TYPE_SUBSET_WIRE_BASE: u32 = 0x1000;
 /// Range of valid 9-bit `DeckCardType` masks (must be nonempty).
 pub const CARD_TYPE_SUBSET_MASKS: std::ops::RangeInclusive<u16> = 1..=0b1_1111_1111;
+/// Compact tag for any `NumberRange`; bounds travel in `wire_tag`.
+const NUMBER_RANGE_TAG: u8 = 27;
+/// Wire tag prefix carrying `min` in bits 6..12 and `max` in bits 0..6.
+const NUMBER_RANGE_WIRE_BASE: u32 = 0x2000;
+/// Largest integer supported by a `NumberRange` scalar choice.
+pub const NUMBER_RANGE_MAX: u8 = 62;
 /// A choice among some colors offers at least one and not all five.
 pub const COLOR_SUBSET_MASKS: std::ops::RangeInclusive<u8> = 1..=30;
 /// The tag of a color subset is this number plus its mask.
@@ -106,6 +117,7 @@ impl ScalarChoiceKind {
             Self::CardNameWithin(restriction) => NAME_WITHIN_TAG + restriction.index(),
             Self::CreatureTypeExceptWall => CREATURE_TYPE_EXCEPT_WALL_TAG,
             Self::CardTypeSubset(_) => CARD_TYPE_SUBSET_TAG,
+            Self::NumberRange { .. } => NUMBER_RANGE_TAG,
             Self::Branch(count) => BRANCH_TAG + count,
             Self::ColorSubset(mask) => COLOR_SUBSET_TAG + mask,
             Self::BranchSubset(mask) => BRANCH_SUBSET_TAG + mask,
@@ -116,6 +128,9 @@ impl ScalarChoiceKind {
     pub const fn wire_tag(self) -> u32 {
         match self {
             Self::CardTypeSubset(mask) => CARD_TYPE_SUBSET_WIRE_BASE | mask as u32,
+            Self::NumberRange { min, max } => {
+                NUMBER_RANGE_WIRE_BASE | ((min as u32) << 6) | max as u32
+            }
             Self::VoteOption
             | Self::CardName
             | Self::Color
@@ -147,6 +162,14 @@ impl ScalarChoiceKind {
                 None
             } else {
                 Some(Self::CardTypeSubset(mask))
+            }
+        } else if tag >= NUMBER_RANGE_WIRE_BASE && tag <= NUMBER_RANGE_WIRE_BASE | 0x0FFF {
+            let min = ((tag >> 6) & 0x3F) as u8;
+            let max = (tag & 0x3F) as u8;
+            if min <= max && max <= NUMBER_RANGE_MAX {
+                Some(Self::NumberRange { min, max })
+            } else {
+                None
             }
         } else if tag <= u8::MAX as u32 {
             Self::from_tag(tag as u8)
@@ -189,6 +212,7 @@ impl ScalarChoiceKind {
             Self::VoteOption
             | Self::LandType
             | Self::CardTypeSubset(_)
+            | Self::NumberRange { .. }
             | Self::Branch(_)
             | Self::BranchSubset(_)
             | Self::EnergyAmount
@@ -218,9 +242,11 @@ impl ScalarChoiceKind {
             Self::CardTypeSubset(_) => DecisionKind::CardType,
             Self::CreatureType | Self::CreatureTypeExceptWall => DecisionKind::CreatureType,
             Self::CounterKind => DecisionKind::CounterKind,
-            Self::Branch(_) | Self::BranchSubset(_) | Self::EnergyAmount | Self::LifeAmount => {
-                DecisionKind::Branch
-            }
+            Self::Branch(_)
+            | Self::BranchSubset(_)
+            | Self::NumberRange { .. }
+            | Self::EnergyAmount
+            | Self::LifeAmount => DecisionKind::Branch,
             Self::Player | Self::Opponent | Self::OtherPlayer => DecisionKind::Player,
             Self::RandomPlayer | Self::RandomOpponent => DecisionKind::PlayerAtRandom,
         }

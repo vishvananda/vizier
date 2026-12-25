@@ -217,6 +217,19 @@ pub(super) fn evaluate(
                 })
                 .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
         }
+        (SelectorKind::NumberRangeOptions, [min, max]) => {
+            let min = u8::try_from(super::int_value(registers, min.index)?)
+                .ok()
+                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))?;
+            let max = u8::try_from(super::int_value(registers, max.index)?)
+                .ok()
+                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))?;
+            (min <= max && max <= vizier_rules::NUMBER_RANGE_MAX)
+                .then_some(RuntimeValue::DecisionOptions(
+                    vizier_rules::ScalarChoiceKind::NumberRange { min, max },
+                ))
+                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+        }
         (SelectorKind::PossibleBranchOptions, tests)
             if tests.len() <= usize::from(vizier_rules::MAXIMUM_POSSIBLE_BRANCHES) =>
         {

@@ -290,6 +290,7 @@ fn loop_answer(
         | ScalarChoiceKind::BasicLandType
         | ScalarChoiceKind::LandType
         | ScalarChoiceKind::CardTypeSubset(_)
+        | ScalarChoiceKind::NumberRange { .. }
         | ScalarChoiceKind::CardName
         | ScalarChoiceKind::CardNameWithin(_)
         | ScalarChoiceKind::CreatureTypeExceptWall => return None,

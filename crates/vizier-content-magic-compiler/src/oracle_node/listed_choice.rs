@@ -161,9 +161,34 @@ pub(super) fn bind(
                 Ok(())
             })
         }
+        K::Number => {
+            if scope.chosen_number.is_some() {
+                return None;
+            }
+            let (min, max) = super::chosen::number_range(choosers, kind, terms)?;
+            let max_u8 = u8::try_from(max).ok()?;
+            let min_u8 = u8::try_from(min).ok()?;
+            if min_u8 > max_u8 || max_u8 > vizier_rules::NUMBER_RANGE_MAX {
+                return None;
+            }
+            Some({
+                let low = scope.emitter.constant(min);
+                let high = scope.emitter.constant(max);
+                let maximum = u16::from(max_u8 - min_u8) + 1;
+                let answer = ask_from(
+                    scope,
+                    SelectorKind::NumberRangeOptions,
+                    vec![low, high],
+                    DecisionKind::Branch,
+                    ValueType::Int,
+                    maximum,
+                );
+                scope.chosen_number = Some(answer);
+                Ok(())
+            })
+        }
         K::ColorOrColorless
         | K::CardName
-        | K::Number
         | K::Direction
         | K::LandType
         | K::Word

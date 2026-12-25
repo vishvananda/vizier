@@ -570,6 +570,8 @@ pub struct Scope {
     pub(super) chosen_basic_land: Option<Register>,
     /// The deck card type that this resolution chose (rules 205.2a and 608.2d).
     pub(super) chosen_card_type: Option<Register>,
+    /// The number that this resolution chose from a bounded range (rule 608.2d).
+    pub(super) chosen_number: Option<Register>,
     /// The odd or even that this resolution chose: 0 for even, 1 for odd.
     pub(super) chosen_parity: Option<Register>,
     /// A chosen value that no later instruction has read yet.

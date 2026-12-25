@@ -131,3 +131,31 @@ fn mandatory_fixed_count_move_cost_lowers() {
         "{refused:?}"
     );
 }
+
+/// A bounded resolution number choice lowers through `NumberRangeOptions` and
+/// feeds both filters and sacrifice counts (rule 608.2d). An unbounded number
+/// choice still refuses.
+#[test]
+fn bounded_number_choice_lowers_for_filters_and_sacrifice() {
+    for text in [
+        "Choose a number between 0 and 10. Destroy all creatures with power greater than or equal to the chosen number.",
+        "Choose a number between 0 and 13. Each player sacrifices that many creatures of their choice.",
+    ] {
+        let abilities = audit("Sorcery", text);
+        assert!(
+            abilities.iter().all(|ability| ability.refusals.is_empty()),
+            "{text}: {abilities:?}"
+        );
+    }
+    let refused = audit(
+        "Sorcery",
+        "Choose a number. Destroy all artifacts and creatures with mana value equal to that number.",
+    );
+    assert!(
+        refused
+            .iter()
+            .flat_map(|ability| &ability.refusals)
+            .any(|refusal| format!("{refusal:?}").contains("number choice during a resolution")),
+        "{refused:?}"
+    );
+}

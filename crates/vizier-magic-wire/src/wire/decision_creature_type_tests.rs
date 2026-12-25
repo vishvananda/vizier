@@ -40,6 +40,11 @@ pub(crate) fn creature_type_values_round_trip_without_losing_their_domain() {
     );
     assert!(domain(0x1000).is_err());
     assert!(domain(0x1200).is_err());
+    assert!(domain(0x2000 | (5 << 6) | 4).is_err());
+    for (min, max) in [(0, 10), (0, 13), (1, 5), (0, 62)] {
+        let range = vizier_rules::ScalarChoiceKind::NumberRange { min, max };
+        assert_eq!(domain(range.wire_tag()).unwrap(), range);
+    }
     for mask in [
         vizier_content_magic::DeckCardType::ALL_MASK,
         vizier_content_magic::DeckCardType::PERMANENT_MASK,

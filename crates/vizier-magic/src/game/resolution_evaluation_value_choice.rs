@@ -110,6 +110,9 @@ pub(super) fn candidates(
             .filter(|kind| mask & kind.bit() != 0)
             .map(DecisionValue::CardType)
             .collect(),
+        ScalarChoiceKind::NumberRange { min, max } => (u16::from(min)..=u16::from(max))
+            .map(DecisionValue::VoteOption)
+            .collect(),
         ScalarChoiceKind::CreatureTypeExceptWall => {
             let wall = engine.pack.catalog().registries.subtypes.id_for("Wall");
             engine

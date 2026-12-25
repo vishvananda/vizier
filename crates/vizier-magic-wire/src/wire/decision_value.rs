@@ -136,6 +136,15 @@ pub(super) fn encode_visible(value: &crate::VisibleValueDecision) -> wire::Typed
             {
                 "Choose one"
             }
+            Some(DecisionValue::VoteOption(_))
+                if !value.labels.is_empty()
+                    && value
+                        .labels
+                        .iter()
+                        .all(|label| label.bytes().all(|b| b.is_ascii_digit())) =>
+            {
+                "Choose a number"
+            }
             Some(DecisionValue::VoteOption(_)) => "Cast a vote",
             Some(DecisionValue::CreatureType(_)) => "Choose a creature type",
             // A card name choice as a permanent enters lists no candidate.
