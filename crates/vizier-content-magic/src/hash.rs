@@ -1235,7 +1235,8 @@ pub(super) fn hash_target_predicate(hash: &mut CanonicalHasher, value: &TargetPr
                     }
                 }
                 crate::TargetRelation::OtherThanTargets { target_group }
-                | crate::TargetRelation::ControlledByTargetPlayer { target_group } => {
+                | crate::TargetRelation::ControlledByTargetPlayer { target_group }
+                | crate::TargetRelation::SharesTypeWithTargets { target_group, .. } => {
                     hash.u32(u32::from(*target_group));
                 }
                 crate::TargetRelation::ExactCount(input) => {

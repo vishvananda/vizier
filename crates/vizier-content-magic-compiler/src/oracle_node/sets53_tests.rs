@@ -399,3 +399,16 @@ fn an_offered_cost_compares_with_a_number_that_is_read_at_use() {
          control from your hand without paying their mana costs.",
     );
 }
+
+#[test]
+fn a_target_shares_a_type_with_an_earlier_target() {
+    accepts(
+        "Sorcery",
+        "Exchange control of two target permanents that share a permanent type.",
+    );
+    accepts(
+        "Creature — Human",
+        "{T}: You may exchange control of target nonland permanent you control and target \
+         permanent an opponent controls that shares a card type with it.",
+    );
+}

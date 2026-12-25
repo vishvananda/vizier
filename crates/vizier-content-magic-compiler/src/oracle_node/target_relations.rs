@@ -145,8 +145,12 @@ pub(super) fn of_earlier_slots(
     };
     let mut relations = Vec::new();
     let mut kept = Vec::new();
+    let permanent_target = matches!(
+        &target.kind,
+        ir::TargetKind::Object(domain) if domain.kind == ir::ObjectKind::Permanent
+    );
     for member in members {
-        if let Some((rest, relation)) = earlier_member(member, single) {
+        if let Some((rest, relation)) = earlier_member(member, single, permanent_target) {
             kept.extend(rest);
             relations.push(relation);
         } else {
@@ -176,6 +180,7 @@ pub(super) fn of_earlier_slots(
 fn earlier_member(
     member: &ir::ObjectFilter,
     single: impl Fn(u16) -> Option<u16>,
+    permanent_target: bool,
 ) -> Option<(
     Option<ir::ObjectFilter>,
     TargetRelation<TargetSpecPredicateInput>,
@@ -205,6 +210,37 @@ fn earlier_member(
     {
         let target_group = single(slot.0)?;
         return Some((None, TargetRelation::OtherThanTargets { target_group }));
+    }
+    if let ir::ObjectFilter::Shares {
+        property,
+        with: ir::ObjectRef::Target { slot, index: 0 },
+    } = member
+        && permanent_target
+    {
+        let permanent = match property {
+            ir::DistinctProperty::CardTypes => false,
+            ir::DistinctProperty::PermanentTypes => true,
+            ir::DistinctProperty::Names
+            | ir::DistinctProperty::Controllers
+            | ir::DistinctProperty::Owners
+            | ir::DistinctProperty::ManaValues
+            | ir::DistinctProperty::Powers
+            | ir::DistinctProperty::CreatureTypes
+            | ir::DistinctProperty::Colors
+            | ir::DistinctProperty::BasicLandTypes
+            | ir::DistinctProperty::LandTypes
+            | ir::DistinctProperty::Toughness
+            | ir::DistinctProperty::PlaneswalkerTypes
+            | ir::DistinctProperty::CounterTypes
+            | ir::DistinctProperty::ManaCosts
+            | ir::DistinctProperty::ColorPairs
+            | ir::DistinctProperty::UnlockedDoorNames => return None,
+        };
+        let relation = TargetRelation::SharesTypeWithTargets {
+            target_group: single(slot.0)?,
+            permanent,
+        };
+        return Some((None, relation));
     }
     if let ir::ObjectFilter::ControlledBy(players) = member {
         let target_group = seat(players)?;

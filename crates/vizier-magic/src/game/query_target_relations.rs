@@ -83,6 +83,12 @@ impl RulesQuery<'_> {
             Relation::ControlledByTargetPlayer { target_group } => {
                 return self.controlled_by_chosen(u32::from(*target_group), targets);
             }
+            Relation::SharesTypeWithTargets {
+                target_group,
+                permanent,
+            } => {
+                return self.types_of_chosen(u32::from(*target_group), *permanent, targets);
+            }
             // The offer reads this as its bounds.
             Relation::ExactCount(_) => TargetGroupRule::TotalAtMost(i64::MAX),
             Relation::OtherThanTargets { target_group } => {
@@ -160,6 +166,61 @@ impl RulesQuery<'_> {
         }
     }
 
+    /// The types of each permanent that the earlier group can choose and of
+    /// each of `targets`. The rule reads a shared value, as it does a seat.
+    fn types_of_chosen(
+        &self,
+        group: u32,
+        permanent: bool,
+        targets: &[Target],
+    ) -> TargetGroupRelation<Target> {
+        let battlefield = self.location(crate::state::ZoneKind::Battlefield, None);
+        let members = self
+            .objects_in(battlefield)
+            .iter()
+            .copied()
+            .map(Target::Object)
+            .chain(targets.iter().copied())
+            .map(|target| {
+                let types = match target {
+                    Target::Player(_) => Vec::new(),
+                    Target::Object(object) => {
+                        self.shared_types(&ObjectReference::Live(object), permanent)
+                    }
+                };
+                (target, types)
+            })
+            .collect::<BTreeMap<_, _>>();
+        TargetGroupRelation {
+            rule: TargetGroupRule::ControlledByChosenOf(group),
+            members: members.into_iter().collect(),
+        }
+    }
+
+    /// The card types of an object, or its permanent types alone.
+    pub(in crate::game) fn shared_types(
+        &self,
+        object: &ObjectReference,
+        permanent: bool,
+    ) -> Vec<i64> {
+        let kindred = permanent
+            .then(|| self.pack.catalog().registries.card_types.id_for("Kindred"))
+            .flatten();
+        self.object_qualities(object, ObjectQuality::CardType)
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|value| {
+                if let QualityValue::CardType(card_type) = value
+                    && Some(card_type) != kindred
+                {
+                    Some(i64::from(card_type.index()))
+                } else {
+                    None
+                }
+            })
+            .collect()
+    }
+
     /// What a player shares or does not share with the other targets.
     pub(in crate::game) fn shared_player_relation(
         &self,
@@ -231,6 +292,7 @@ impl RulesQuery<'_> {
             ],
             Relation::OtherThanTargets { .. }
             | Relation::ControlledByTargetPlayer { .. }
+            | Relation::SharesTypeWithTargets { .. }
             | Relation::ExactCount(_) => Vec::new(),
         }
     }

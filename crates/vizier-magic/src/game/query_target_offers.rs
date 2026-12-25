@@ -630,7 +630,8 @@ fn other_than_group(relation: &TargetRelation<TargetPredicateInput>) -> Option<u
         | TargetRelation::SharedCreatureType
         | TargetRelation::OneOfEachCardType
         | TargetRelation::TotalAtMost { .. }
-        | TargetRelation::ControlledByTargetPlayer { .. } => None,
+        | TargetRelation::ControlledByTargetPlayer { .. }
+        | TargetRelation::SharesTypeWithTargets { .. } => None,
     }
 }
 
@@ -736,20 +737,21 @@ fn remove_without_seat(groups: &mut [PendingTargetGroup], position: usize, other
     else {
         return;
     };
-    let seats = relation
+    // A member holds a seat, or each type of a permanent.
+    let held = relation
         .members
         .iter()
-        .map(|(member, values)| (*member, values.first().copied()))
+        .map(|(member, values)| (*member, values.clone()))
         .collect::<std::collections::BTreeMap<_, _>>();
-    let mut of_seat = std::collections::BTreeMap::<i64, usize>::new();
+    let mut of_value = std::collections::BTreeMap::<i64, usize>::new();
     let candidates = groups[position]
         .legal_targets
         .iter()
         .copied()
         .collect::<std::collections::BTreeSet<_>>();
     for candidate in &candidates {
-        if let Some(Some(seat)) = seats.get(candidate) {
-            *of_seat.entry(*seat).or_default() += 1;
+        for value in held.get(candidate).into_iter().flatten() {
+            *of_value.entry(*value).or_default() += 1;
         }
     }
     let excluded = others.iter().any(|other| u32::from(*other) == named);
@@ -758,10 +760,11 @@ fn remove_without_seat(groups: &mut [PendingTargetGroup], position: usize, other
         .find(|group| group.id == named && group.maximum == 1)
     {
         earlier.legal_targets.retain(|target| {
-            seats.get(target).copied().flatten().is_some_and(|seat| {
-                let itself = usize::from(excluded && candidates.contains(target));
-                of_seat.get(&seat).copied().unwrap_or(0) > itself
-            })
+            let itself = usize::from(excluded && candidates.contains(target));
+            held.get(target)
+                .into_iter()
+                .flatten()
+                .any(|value| of_value.get(value).copied().unwrap_or(0) > itself)
         });
     }
 }

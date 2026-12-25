@@ -1277,6 +1277,7 @@ impl AbilityTargetQueries<'_> {
             .is_some_and(|group| {
                 self.target_matches(group, target)
                     && self.of_chosen_player(group, target)
+                    && self.shares_chosen_type(group, target)
                     && crate::game::opponent_target_groups::legal(self.query, target_spec, target)
             })
     }
@@ -1313,6 +1314,41 @@ impl AbilityTargetQueries<'_> {
         })
     }
 
+    /// "Shares a card type with it", read for one target with the types of
+    /// this moment (rule 608.2b). A chosen permanent that left has no type to
+    /// compare, and then the target keeps the answer of the announcement.
+    fn shares_chosen_type(
+        &self,
+        definition: &TargetGroupDefinition,
+        target: &crate::state::TargetRef,
+    ) -> bool {
+        relations::stated(&definition.predicate).all(|relation| {
+            let vizier_content_magic::TargetRelation::SharesTypeWithTargets {
+                target_group,
+                permanent,
+            } = relation
+            else {
+                return true;
+            };
+            let types = |target: &crate::state::TargetRef| {
+                let crate::state::TargetRef::Object(object) = target else {
+                    return Vec::new();
+                };
+                self.query
+                    .shared_types(&crate::state::ObjectReference::Live(*object), *permanent)
+            };
+            let named = self
+                .choices
+                .target_groups
+                .iter()
+                .filter(|group| group.restriction.0 == u32::from(*target_group))
+                .flat_map(|group| &group.targets)
+                .map(types)
+                .find(|held| !held.is_empty());
+            named.is_none_or(|named| types(target).iter().any(|held| named.contains(held)))
+        })
+    }
+
     /// CR 608.2b: whether the targets of a group that are still legal hold
     /// what the group states about them together. When they do not, none of
     /// them is a legal target.
@@ -1331,6 +1367,7 @@ impl AbilityTargetQueries<'_> {
                     relation,
                     vizier_content_magic::TargetRelation::ExactCount(_)
                         | vizier_content_magic::TargetRelation::ControlledByTargetPlayer { .. }
+                        | vizier_content_magic::TargetRelation::SharesTypeWithTargets { .. }
                 )
             })
             .peekable();

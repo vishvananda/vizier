@@ -50,6 +50,13 @@ pub enum TargetRelation<I> {
     ControlledByTargetPlayer {
         target_group: u16,
     },
+    /// "Shares a card type with it": each shares a type with the target of
+    /// the named earlier group. With `permanent`, only a permanent type
+    /// counts, which kindred is not (rule 110.4).
+    SharesTypeWithTargets {
+        target_group: u16,
+        permanent: bool,
+    },
 }
 
 impl<I> TargetRelation<I> {
@@ -69,6 +76,12 @@ impl<I> TargetRelation<I> {
             Self::OtherThanTargets { .. } => 10,
             Self::ExactCount(_) => 11,
             Self::ControlledByTargetPlayer { .. } => 12,
+            Self::SharesTypeWithTargets {
+                permanent: false, ..
+            } => 13,
+            Self::SharesTypeWithTargets {
+                permanent: true, ..
+            } => 14,
         }
     }
 
@@ -110,7 +123,8 @@ impl<I> TargetRelation<I> {
             | Self::SharedCreatureType
             | Self::OneOfEachCardType
             | Self::OtherThanTargets { .. }
-            | Self::ControlledByTargetPlayer { .. } => None,
+            | Self::ControlledByTargetPlayer { .. }
+            | Self::SharesTypeWithTargets { .. } => None,
         }
     }
 
@@ -147,6 +161,13 @@ impl<I> TargetRelation<I> {
                     target_group: *target_group,
                 }
             }
+            Self::SharesTypeWithTargets {
+                target_group,
+                permanent,
+            } => TargetRelation::SharesTypeWithTargets {
+                target_group: *target_group,
+                permanent: *permanent,
+            },
         })
     }
 }
