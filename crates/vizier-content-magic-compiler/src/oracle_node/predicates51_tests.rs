@@ -77,3 +77,31 @@ fn any_zone_without_one_owner_is_refused() {
         "{audits:?}"
     );
 }
+
+#[test]
+fn departed_source_is_read_as_a_predicate_input() {
+    for (type_line, text) in [
+        (
+            "Creature",
+            "When this creature dies, the base power and toughness of each creature that dealt \
+             damage to it this turn become 0/2.",
+        ),
+        (
+            "Creature",
+            "When this creature dies, you may pay {1}{U}. If you do, for each creature that \
+             dealt damage to this creature this turn, destroy that creature unless its controller \
+             pays 2 life. A creature destroyed this way can't be regenerated.",
+        ),
+    ] {
+        let audits = audit(type_line, text);
+        assert!(
+            !format!("{audits:?}").contains("the source as an object in this frame"),
+            "{text}: {audits:?}"
+        );
+    }
+    assert_node(
+        "Creature",
+        "When this creature dies, the base power and toughness of each creature that dealt damage \
+         to it this turn become 0/2.",
+    );
+}

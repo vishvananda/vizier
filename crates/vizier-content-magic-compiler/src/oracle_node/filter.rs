@@ -444,13 +444,16 @@ pub fn registers(
         .into_iter()
         .map(|input| {
             Ok(match input {
-                Input::Source => scope.source_object().ok_or_else(|| {
-                    lowering.refuse(
-                        "ObjectRef",
-                        &ir::ObjectRef::Source,
-                        NodeCapability::Engine("the source as an object in this frame"),
-                    )
-                })?,
+                Input::Source => scope
+                    .source_object()
+                    .or_else(|| scope.bindings.source_characteristics(&mut scope.emitter))
+                    .ok_or_else(|| {
+                        lowering.refuse(
+                            "ObjectRef",
+                            &ir::ObjectRef::Source,
+                            NodeCapability::Engine("the source as an object in this frame"),
+                        )
+                    })?,
                 Input::Controller => scope.controller(),
                 Input::Register(register) => register,
                 Input::Subtype(value) => {
