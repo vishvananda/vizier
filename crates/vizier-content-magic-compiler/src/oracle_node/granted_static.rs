@@ -19,12 +19,15 @@ use crate::EffectSpec;
 /// static ability that grants in turn would name its companion with the
 /// ordinal of the first grant, so it is refused.
 pub(super) fn is_read(node: &NodeStatic) -> bool {
-    if node.zones.is_some()
-        || node.grant.is_some()
-        || !node.additional_costs.is_empty()
-        || node.event_body.is_some()
-    {
+    if node.grant.is_some() || !node.additional_costs.is_empty() || node.event_body.is_some() {
         return false;
+    }
+    if node.zones.is_some() {
+        return node.zones.as_deref() == Some(&[crate::AbilityZone::Stack])
+            && node.contribution.is_none()
+            && node.effects.is_empty()
+            && decode_static_restriction(&node.program)
+                .is_ok_and(|rule| rule == StaticRestriction::SplitSecond);
     }
     // Changes of a described set are contributions, as the catalog builds
     // them from the node or from its effects.
@@ -108,6 +111,7 @@ fn read_where_held(rule: &StaticRestriction) -> bool {
             | StaticRestriction::ControllerHasHexproof
             | StaticRestriction::CantLoseForLifeTotal
             | StaticRestriction::PlayWithHandRevealed
+            | StaticRestriction::SplitSecond
             | StaticRestriction::Prohibition { .. }
             | StaticRestriction::MaximumHandSize {
                 player: StaticPlayerReference::SourceController,

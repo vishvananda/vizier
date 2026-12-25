@@ -3032,7 +3032,8 @@ fn combine_grant(
     ) && (changes.len() != 1
         || !granted.keyword
         || !matches!(&granted.ability, super::NodeAbility::Group(group)
-                if matches!(group.keyword, "Rebound" | "Conspire") && group.parts.len() == 1))
+                if matches!(group.keyword, "Rebound" | "Conspire" | "Split second")
+                    && group.parts.len() == 1))
     {
         return Err(refuse(lowering, "spell grant companion"));
     }

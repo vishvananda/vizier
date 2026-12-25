@@ -39,3 +39,16 @@ fn entry_untapped_rules_lower_and_other_changes_still_refuse() {
         "{copy:?}"
     );
 }
+
+#[test]
+fn granted_split_second_lowers() {
+    assert_eq!(
+        refusals(
+            "Creature — Human Wizard",
+            "Instant and sorcery spells you control have split second. (As long as a spell with \
+             split second is on the stack, players can't cast spells or activate abilities that \
+             aren't mana abilities.)",
+        ),
+        Vec::<String>::new()
+    );
+}

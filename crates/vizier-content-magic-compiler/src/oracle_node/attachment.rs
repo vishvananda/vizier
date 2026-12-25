@@ -432,7 +432,8 @@ fn granted_ability(
     }
     let printed_display = keyword_display(&ability, named);
     let keyword = matches!(&ability, NodeAbility::Group(group)
-        if matches!(group.keyword, "Rebound" | "Conspire") && group.parts.len() == 1)
+        if matches!(group.keyword, "Rebound" | "Conspire" | "Split second")
+            && group.parts.len() == 1)
         || matches!(&ability, NodeAbility::Group(group)
         if group.keyword == "Scavenge" && group.parts.len() == 1
             && matches!(group.parts[0].ability, NodeAbility::Activated(_)))
