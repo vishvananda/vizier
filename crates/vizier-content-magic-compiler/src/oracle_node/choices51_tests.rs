@@ -79,6 +79,24 @@ fn computed_discover_limit_lowers_after_other_effects() {
     }
 }
 
+/// No card shows that a sequence goes on after the found card is cast.
+#[test]
+fn an_effect_after_a_discover_is_refused() {
+    for text in [
+        "Discover 3. You gain 2 life.",
+        "Discover 3, then draw a card.",
+    ] {
+        let abilities = audit("Sorcery", text);
+        assert!(
+            abilities
+                .iter()
+                .flat_map(|ability| &ability.refusals)
+                .any(|refusal| format!("{refusal:?}").contains("effect after a discover")),
+            "{text}: {abilities:?}"
+        );
+    }
+}
+
 /// Token copy creation iterates over multi-player sets with `each_player`
 /// after reading the copied object and entry flags once (rules 101.4, 608.2h,
 /// and 707.2).

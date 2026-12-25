@@ -285,6 +285,39 @@ pub(in crate::oracle_node) fn delayed_waits(
     tests_resume(lowering, body, program, false, awaits_cursor)
 }
 
+/// Whether an effect can follow a discover: a later instruction of its block
+/// or of a block around it, or a later visit of a loop. No card shows that the
+/// sequence goes on after the found card is cast. Linear in the program.
+fn discover_is_followed(program: &Program) -> bool {
+    use vizier_rules::choice_prefix::{ChoicePosition, read_only};
+    let discovers = |operation: &Operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::Discover,
+                ..
+            }
+        )
+    };
+    ChoicePosition::find(&program.operations, &discovers).is_some_and(|found| {
+        found.iter().any(|position| {
+            let Some(blocks) = position.blocks(program) else {
+                return true;
+            };
+            let indices = position.branches.iter().map(|(index, _)| *index);
+            position.in_loop()
+                || blocks
+                    .iter()
+                    .zip(indices.chain([position.at]))
+                    .any(|(block, at)| {
+                        block.iter().skip(at + 1).any(|operation| {
+                            !read_only(operation) && !matches!(operation, Operation::Return)
+                        })
+                    })
+        })
+    })
+}
+
 /// The engine resumes an action that waits for a player decision only when
 /// that action is the program's one effect, or when the program has one of
 /// the shapes below. A sequence around such an action is refused until
@@ -298,6 +331,13 @@ pub(super) fn resumable(
     staged_tail: bool,
     transferred: bool,
 ) -> Lowered<()> {
+    if discover_is_followed(program) {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("effect after a discover"),
+        ));
+    }
     if resolution == Resolution::Spell && super::super::consultation::deployed(program) {
         return Ok(());
     }

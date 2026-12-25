@@ -138,15 +138,13 @@ mod discover;
 mod discover_cast;
 #[path = "resolution_evaluation_distinct_power.rs"]
 mod distinct_power;
-pub(in crate::game) use discover_cast::{
-    attach as retain_discover_cast, player as discover_cast_player, public as public_discover_cast,
-};
-#[path = "resolution_evaluation_discover_prefix.rs"]
-mod discover_prefix;
 pub(in crate::game) use discover::{
     evaluation as discover_evaluation, instruction as discover_instruction,
     rebuild_direct as rebuild_discover_direct, resume as resume_discover,
     resume_cast as resume_discover_cast,
+};
+pub(in crate::game) use discover_cast::{
+    attach as retain_discover_cast, player as discover_cast_player, public as public_discover_cast,
 };
 #[path = "resolution_evaluation_discard.rs"]
 mod discard;
