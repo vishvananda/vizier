@@ -8,8 +8,8 @@
   },
   "card_count": 138,
   "status_counts": {
-    "parsed": 121,
-    "unsupported": 17
+    "parsed": 122,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -449,19 +449,9 @@
     {
       "name": "Eivor, Wolf-Kissed",
       "oracle_id": "cb8289e9-1e59-41f1-a994-6e34d2da2da2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::recorded at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Escape Detection",
@@ -1402,34 +1392,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Eivor, Wolf-Kissed",
-          "oracle_id": "cb8289e9-1e59-41f1-a994-6e34d2da2da2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Eivor, Wolf-Kissed",
-          "oracle_id": "cb8289e9-1e59-41f1-a994-6e34d2da2da2"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
       "semantic_fragments": [
         "ability:activated"
@@ -1456,7 +1418,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -1484,7 +1446,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger in a mana ability]",
       "semantic_fragments": [
@@ -1512,7 +1474,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:no land play permission reads this filter]",
       "semantic_fragments": [
@@ -1540,7 +1502,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1572,7 +1534,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -1595,7 +1557,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static operation]",
       "semantic_fragments": [
@@ -1618,7 +1580,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -1641,7 +1603,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -1664,7 +1626,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -1687,7 +1649,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
       "semantic_fragments": [
@@ -1710,7 +1672,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:described permanent at the unblocked attacker observer]",
       "semantic_fragments": [
@@ -1733,7 +1695,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1756,7 +1718,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1779,7 +1741,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -1802,7 +1764,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
       "semantic_fragments": [
@@ -1828,7 +1790,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1851,7 +1813,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
       "semantic_fragments": [
@@ -1874,7 +1836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -1897,7 +1859,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -1939,7 +1901,6 @@
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
         "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:described permanent at the unblocked attacker observer]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
-        "objectset::recorded at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
@@ -1953,9 +1914,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
-      "complete_unlock_count": 13,
-      "score": 14623,
+      "blocked_count": 15,
+      "complete_unlock_count": 12,
+      "score": 13522,
       "blocked_cards": [
         {
           "name": "Alexios, Deimos of Kosmos",
@@ -1985,11 +1946,6 @@
         {
           "name": "Crystal Skull, Isu Spyglass",
           "oracle_id": "b1f8eb7b-7e01-4bf8-a557-64e16a6052af",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Eivor, Wolf-Kissed",
-          "oracle_id": "cb8289e9-1e59-41f1-a994-6e34d2da2da2",
           "remaining_blocker_count": 0
         },
         {
@@ -2054,10 +2010,6 @@
         {
           "name": "Crystal Skull, Isu Spyglass",
           "oracle_id": "b1f8eb7b-7e01-4bf8-a557-64e16a6052af"
-        },
-        {
-          "name": "Eivor, Wolf-Kissed",
-          "oracle_id": "cb8289e9-1e59-41f1-a994-6e34d2da2da2"
         },
         {
           "name": "Escape Detection",

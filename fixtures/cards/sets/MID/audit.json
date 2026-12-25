@@ -538,18 +538,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.othersthan [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
           "semantic_fragments": [
             "ability:activated",
@@ -558,6 +546,18 @@
           ],
           "likely_primitives": [
             "SelectorKind::PlayersInTurnOrder",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
             "TargetSpec"
           ],
           "provisional_route": "A"
@@ -1006,25 +1006,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2964,52 +2946,6 @@
     {
       "rank": 25,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hallowed Respite",
-          "oracle_id": "2d72454f-3d87-4acc-9f46-b8c579f44af8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hallowed Respite",
-          "oracle_id": "2d72454f-3d87-4acc-9f46-b8c579f44af8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
       "semantic_fragments": [
         "ability:activated",
@@ -3034,7 +2970,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
       "semantic_fragments": [
@@ -3057,7 +2993,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3080,33 +3016,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.othersthan [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Surveillance",
-          "oracle_id": "4fd061f2-7269-4eea-bc7c-95a123893efa"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3129,7 +3039,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::drawsduringdrawstepof at abilities[{number}].abilities[{number}].changes[{number}] [engine:draws during another draw step]",
       "semantic_fragments": [
@@ -3157,7 +3067,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
       "semantic_fragments": [
@@ -3180,7 +3090,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::untapsduringuntapstepof at abilities[{number}].abilities[{number}].changes[{number}] [engine:untaps during another untap step]",
       "semantic_fragments": [
@@ -3209,7 +3119,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -3237,7 +3147,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3260,7 +3170,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3278,6 +3188,32 @@
         {
           "name": "Enduring Angel // Angelic Enforcer",
           "oracle_id": "93d1e21b-7326-4aad-9f6e-e0e391845a18"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 35,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Curse of Surveillance",
+          "oracle_id": "4fd061f2-7269-4eea-bc7c-95a123893efa"
         }
       ],
       "unlocked_cards": []
@@ -3306,9 +3242,7 @@
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
         "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "oracle face assembly refused: declaration",
@@ -3322,7 +3256,7 @@
       "provisional_route": "B",
       "blocked_count": 16,
       "complete_unlock_count": 15,
-      "score": 16627,
+      "score": 16625,
       "blocked_cards": [
         {
           "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
@@ -3477,7 +3411,7 @@
       "ability_clauses": [
         "keywordfamily::disturb at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:printed cost of a permanent or spell]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].players.othersthan [engine:the player of this event at its observer]"
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]"
       ],
       "likely_primitives": [
         "TargetSpec"

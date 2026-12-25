@@ -633,7 +633,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3504,7 +3504,7 @@
     {
       "rank": 40,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3921,7 +3921,7 @@
         "objectfilter::draftnoted at abilities[{number}].then[{number}].affected.objects.zone.filter.anyof[{number}].allof[{number}] [engine:noted draft information]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.object [engine:no record of the object that an earlier step acted on]",
         "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",

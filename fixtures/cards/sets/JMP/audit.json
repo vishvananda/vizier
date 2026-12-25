@@ -8,8 +8,8 @@
   },
   "card_count": 460,
   "status_counts": {
-    "parsed": 447,
-    "unsupported": 13
+    "parsed": 449,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -987,28 +987,9 @@
     {
       "name": "Essence Flux",
       "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Etali, Primal Storm",
@@ -2482,24 +2463,9 @@
     {
       "name": "Rhox Faithmender",
       "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}] [engine:no life gain replacement but an added amount or a draw]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:draw",
-            "proposal:draw"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::Draw",
-            "ProposalKind::Draw"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Rhystic Study",
@@ -3513,39 +3479,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}] [engine:no life gain replacement but an added amount or a draw]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw",
-        "proposal:draw"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rhox Faithmender",
-          "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rhox Faithmender",
-          "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
         "ability:activated"
@@ -3572,7 +3505,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
@@ -3600,7 +3533,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -3628,7 +3561,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].ability [engine:no replacement of milling]",
       "semantic_fragments": [
@@ -3656,7 +3589,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
       "semantic_fragments": [
@@ -3679,7 +3612,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "attackdefenders::players at abilities[{number}].event [engine:counted group of attackers toward described defenders]",
       "semantic_fragments": [
@@ -3702,7 +3635,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3725,7 +3658,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3748,7 +3681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -3774,53 +3707,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Essence Flux",
-          "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Essence Flux",
-          "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
       "semantic_fragments": [
@@ -3843,7 +3730,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -3866,7 +3753,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3889,7 +3776,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3927,8 +3814,6 @@
         "expr::eventhistory at abilities[{number}].ability.intervening_if.condition.left [engine:history total inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
         "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
@@ -3939,9 +3824,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12217,
+      "blocked_count": 11,
+      "complete_unlock_count": 10,
+      "score": 11115,
       "blocked_cards": [
         {
           "name": "Angelic Arbiter",
@@ -3956,11 +3841,6 @@
         {
           "name": "Draconic Roar",
           "oracle_id": "843af5d3-447e-40e4-a562-f5a7ed09ca3e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Essence Flux",
-          "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857",
           "remaining_blocker_count": 0
         },
         {
@@ -4018,10 +3898,6 @@
           "oracle_id": "843af5d3-447e-40e4-a562-f5a7ed09ca3e"
         },
         {
-          "name": "Essence Flux",
-          "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857"
-        },
-        {
           "name": "Inniaz, the Gale Force",
           "oracle_id": "b06ebf74-4042-4c8f-a70b-98ba9e74e6ed"
         },
@@ -4053,37 +3929,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}] [engine:no life gain replacement but an added amount or a draw]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Rhox Faithmender",
-          "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rhox Faithmender",
-          "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

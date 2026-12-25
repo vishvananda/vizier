@@ -1897,7 +1897,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+          "ability_clause": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3804,6 +3804,34 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        }
+      ]
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter [engine:base power]",
       "semantic_fragments": [
         "ability:activated"
@@ -3830,7 +3858,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3858,7 +3886,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3889,7 +3917,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -3922,7 +3950,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].operation [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3950,7 +3978,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3978,7 +4006,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -4007,34 +4035,6 @@
         {
           "name": "Vault 13: Dweller's Journey",
           "oracle_id": "586fb987-cd77-420f-978c-2ce140bcdcfb"
-        }
-      ]
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Path of Ancestry",
-          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Path of Ancestry",
-          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
         }
       ]
     },
@@ -5576,6 +5576,7 @@
         "objectfilter::history at abilities[{number}].intervening_if.filter [engine:history of a combat or of the game]",
         "objectfilter::history at abilities[{number}].then[{number}].changes[{number}].filter [engine:mill record of a card]",
         "objectfilter::sharescolorwithmana at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:colors of spent mana]",
+        "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.zone.filter [engine:choice record]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:base power]",
         "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
@@ -5589,7 +5590,6 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-        "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::attachchosen at abilities[{number}].body.instructions[{number}].operation [engine:a choice among permanents of several controllers]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:choice of the attachment host]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",

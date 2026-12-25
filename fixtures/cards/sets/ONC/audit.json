@@ -869,7 +869,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+          "ability_clause": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1385,6 +1385,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
         "ability:activated",
@@ -1412,34 +1440,6 @@
         {
           "name": "Windbrisk Heights",
           "oracle_id": "3589bcfc-42b0-414a-adce-bc690dc631c8"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Path of Ancestry",
-          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Path of Ancestry",
-          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
         }
       ]
     },
@@ -2012,6 +2012,7 @@
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
         "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
+        "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
@@ -2019,7 +2020,6 @@
         "objectset::anyzone at abilities[{number}].changes[{number}].toughness.objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:a choice for each attachment host]",
         "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",

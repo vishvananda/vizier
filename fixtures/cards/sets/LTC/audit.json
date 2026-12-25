@@ -2005,7 +2005,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+          "ability_clause": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3362,6 +3362,34 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Path of Ancestry",
+          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::ringbearer at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:ring-bearer as an operand]",
       "semantic_fragments": [
         "ability:activated"
@@ -3388,7 +3416,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -3416,7 +3444,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -3449,7 +3477,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
       "semantic_fragments": [
@@ -3473,34 +3501,6 @@
         {
           "name": "Hammerheim",
           "oracle_id": "c7476beb-7923-4994-8476-bc69187ecb72"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Path of Ancestry",
-          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Path of Ancestry",
-          "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
         }
       ]
     },
@@ -5019,6 +5019,7 @@
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "numbertest::compare at abilities[{number}].affected.objects.zone.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
+        "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:choice record]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.destination [engine:the object of this event in this frame]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
@@ -5033,7 +5034,6 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
-        "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:moving counters of every kind]",
         "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:a counter number read from each recipient]",

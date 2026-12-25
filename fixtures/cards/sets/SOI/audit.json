@@ -8,8 +8,8 @@
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 271,
-    "unsupported": 16
+    "parsed": 272,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -591,28 +591,9 @@
     {
       "name": "Essence Flux",
       "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ethereal Guidance",
@@ -2665,52 +2646,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Essence Flux",
-          "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Essence Flux",
-          "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
       "semantic_fragments": [
         "ability:activated"
@@ -2732,7 +2667,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
       "semantic_fragments": [
@@ -2755,7 +2690,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2795,8 +2730,6 @@
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
         "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body [engine:cards of a sequence other than a fixed number from the top]",
         "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
@@ -2805,9 +2738,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 14,
-      "score": 15517,
+      "blocked_count": 14,
+      "complete_unlock_count": 13,
+      "score": 14415,
       "blocked_cards": [
         {
           "name": "Accursed Witch // Infectious Curse",
@@ -2842,11 +2775,6 @@
         {
           "name": "Erdwal Illuminator",
           "oracle_id": "5ff4ef34-acb9-46c3-8530-f4b093807066",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Essence Flux",
-          "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857",
           "remaining_blocker_count": 0
         },
         {
@@ -2913,10 +2841,6 @@
         {
           "name": "Erdwal Illuminator",
           "oracle_id": "5ff4ef34-acb9-46c3-8530-f4b093807066"
-        },
-        {
-          "name": "Essence Flux",
-          "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857"
         },
         {
           "name": "Falkenrath Gorger",

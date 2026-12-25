@@ -8,8 +8,8 @@
   },
   "card_count": 153,
   "status_counts": {
-    "parsed": 141,
-    "unsupported": 12
+    "parsed": 142,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -320,24 +320,9 @@
     {
       "name": "Endurance",
       "oracle_id": "c85d824b-c190-4d04-ab99-918ad0e6516c",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope.players [engine:one action by each player of a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Eventide's Shadow",
@@ -371,22 +356,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::damagecantbeprevented at abilities[{number}] [engine:damage that cannot be prevented]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage",
-            "replacement:prevention"
-          ],
-          "likely_primitives": [
-            "ActionKind::CreatePreventionShield",
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
@@ -825,7 +794,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+          "ability_clause": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1316,6 +1285,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Everlasting Torment",
+          "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Everlasting Torment",
+          "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]",
       "semantic_fragments": [
         "ability:activated",
@@ -1347,7 +1344,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
       "semantic_fragments": [
@@ -1375,9 +1372,9 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+      "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1403,7 +1400,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
       "semantic_fragments": [
@@ -1431,7 +1428,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -1462,7 +1459,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -1490,93 +1487,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope.players [engine:one action by each player of a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Endurance",
-          "oracle_id": "c85d824b-c190-4d04-ab99-918ad0e6516c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Endurance",
-          "oracle_id": "c85d824b-c190-4d04-ab99-918ad0e6516c"
-        }
-      ]
-    },
-    {
       "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::damagecantbeprevented at abilities[{number}] [engine:damage that cannot be prevented]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage",
-        "replacement:prevention"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Everlasting Torment",
-          "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Everlasting Torment",
-          "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -1602,7 +1513,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -1625,7 +1536,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -1655,7 +1566,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1683,7 +1594,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -1706,7 +1617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -1729,7 +1640,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -1762,7 +1673,7 @@
         "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
         "expr::countersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:no receipt of how many counters this removal took]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
-        "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
+        "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
         "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
         "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
@@ -1772,8 +1683,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 8,
-      "complete_unlock_count": 5,
-      "score": 5809,
+      "complete_unlock_count": 6,
+      "score": 6809,
       "blocked_cards": [
         {
           "name": "Ashling, the Limitless",
@@ -1788,7 +1699,7 @@
         {
           "name": "Everlasting Torment",
           "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Muldrotha, the Gravetide",
@@ -1820,6 +1731,10 @@
         {
           "name": "Eventide's Shadow",
           "oracle_id": "92ac8aa4-e23c-4ed9-8317-c249a17ce3d2"
+        },
+        {
+          "name": "Everlasting Torment",
+          "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1"
         },
         {
           "name": "Muldrotha, the Gravetide",
@@ -1903,38 +1818,6 @@
     {
       "rank": 4,
       "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "playerset::targets at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope.players [engine:one action by each player of a group of targets]"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Endurance",
-          "oracle_id": "c85d824b-c190-4d04-ab99-918ad0e6516c",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Endurance",
-          "oracle_id": "c85d824b-c190-4d04-ab99-918ad0e6516c"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
         "keyword:compleated"
       ],
       "ability_clauses": [
@@ -1960,7 +1843,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -1986,35 +1869,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "replacement:prevention"
-      ],
-      "ability_clauses": [
-        "ability::damagecantbeprevented at abilities[{number}] [engine:damage that cannot be prevented]"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Everlasting Torment",
-          "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -2041,7 +1896,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

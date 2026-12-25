@@ -8,8 +8,8 @@
   },
   "card_count": 368,
   "status_counts": {
-    "parsed": 355,
-    "unsupported": 13
+    "parsed": 356,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -2041,19 +2041,9 @@
     {
       "name": "Scalpelexis",
       "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Scathe Zombies",
@@ -2909,34 +2899,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that doubles unspent mana]",
       "semantic_fragments": [
         "ability:activated"
@@ -2963,7 +2925,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
       "semantic_fragments": [
@@ -2991,7 +2953,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3022,7 +2984,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -3055,7 +3017,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3088,7 +3050,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
@@ -3111,7 +3073,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -3134,7 +3096,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object that any permanent is attached to]",
       "semantic_fragments": [
@@ -3160,7 +3122,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].ability.changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3183,7 +3145,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].ability.changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3206,7 +3168,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].ability.changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3229,7 +3191,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].ability.changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3252,7 +3214,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.not [engine:attached permanent as an operand of this test]",
       "semantic_fragments": [
@@ -3275,7 +3237,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3298,7 +3260,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3324,7 +3286,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3350,7 +3312,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -3373,7 +3335,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3396,7 +3358,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
       "semantic_fragments": [
@@ -3422,7 +3384,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -3445,7 +3407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -3485,7 +3447,6 @@
         "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.not [engine:attached permanent as an operand of this test]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
         "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
-        "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.countobjects [engine:record of the objects that this instruction changed]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that doubles unspent mana]",
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
@@ -3494,9 +3455,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 7,
-      "score": 7916,
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6815,
       "blocked_cards": [
         {
           "name": "Agonizing Memories",
@@ -3534,11 +3495,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Warp World",
           "oracle_id": "50a228a2-c8b6-4416-b0ab-417926a9b9b6",
           "remaining_blocker_count": 0
@@ -3564,10 +3520,6 @@
         {
           "name": "Nomad Mythmaker",
           "oracle_id": "591ce7dc-8407-43ed-acfc-e3d8fd547125"
-        },
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
         },
         {
           "name": "Warp World",

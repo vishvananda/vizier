@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 226,
-    "unsupported": 8
+    "parsed": 227,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -1140,24 +1140,9 @@
     {
       "name": "Rhox Faithmender",
       "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}] [engine:no life gain replacement but an added amount or a draw]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:draw",
-            "proposal:draw"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::Draw",
-            "ProposalKind::Draw"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Ring of Evos Isle",
@@ -1845,39 +1830,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}] [engine:no life gain replacement but an added amount or a draw]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw",
-        "proposal:draw"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rhox Faithmender",
-          "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rhox Faithmender",
-          "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::untapstep at abilities[{number}].body.instructions[{number}].operation.changes [engine:untap during another player's untap step]",
       "semantic_fragments": [
         "ability:activated",
@@ -1910,7 +1862,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}].zone.scope [engine:every player's hidden cards in one selection]",
       "semantic_fragments": [
@@ -1938,7 +1890,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
@@ -1972,7 +1924,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -1995,7 +1947,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2091,37 +2043,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:draw"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}] [engine:no life gain replacement but an added amount or a draw]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Rhox Faithmender",
-          "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rhox Faithmender",
-          "oracle_id": "2abe9303-d498-4aad-b6b2-8b5064bd2ffd"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:untap",
         "timing:untap-step"
       ],
@@ -2151,7 +2072,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state",

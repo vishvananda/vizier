@@ -8,8 +8,8 @@
   },
   "card_count": 274,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 15
+    "parsed": 263,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1070,19 +1070,9 @@
     {
       "name": "Lurking Chupacabra",
       "oracle_id": "178e73f9-fc6e-4425-870e-45f96644010a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.object.objects [engine:explore event observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Makeshift Munitions",
@@ -1255,19 +1245,9 @@
     {
       "name": "Primal Amulet // Primal Wellspring",
       "oracle_id": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Prosperous Pirates",
@@ -1538,19 +1518,9 @@
     {
       "name": "Shadowed Caravel",
       "oracle_id": "7986fcb6-bafb-4bbc-9f2f-fd9e2a5fcad1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.object.objects [engine:explore event observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shaper Apprentice",
@@ -1623,7 +1593,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
+          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2123,19 +2093,9 @@
     {
       "name": "Wildgrowth Walker",
       "oracle_id": "d80562c2-cf90-43a4-9721-28da40fdfeed",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.object.objects [engine:explore event observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wily Goblin",
@@ -2163,50 +2123,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:explore event observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 3295,
-      "blocked_cards": [
-        {
-          "name": "Lurking Chupacabra",
-          "oracle_id": "178e73f9-fc6e-4425-870e-45f96644010a"
-        },
-        {
-          "name": "Shadowed Caravel",
-          "oracle_id": "7986fcb6-bafb-4bbc-9f2f-fd9e2a5fcad1"
-        },
-        {
-          "name": "Wildgrowth Walker",
-          "oracle_id": "d80562c2-cf90-43a4-9721-28da40fdfeed"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lurking Chupacabra",
-          "oracle_id": "178e73f9-fc6e-4425-870e-45f96644010a"
-        },
-        {
-          "name": "Shadowed Caravel",
-          "oracle_id": "7986fcb6-bafb-4bbc-9f2f-fd9e2a5fcad1"
-        },
-        {
-          "name": "Wildgrowth Walker",
-          "oracle_id": "d80562c2-cf90-43a4-9721-28da40fdfeed"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
       "semantic_fragments": [
         "ability:activated"
@@ -2233,7 +2149,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inzone at abilities[{number}].changes[{number}].activate.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -2261,63 +2177,7 @@
       ]
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Siren's Ruse",
-          "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Siren's Ruse",
-          "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Primal Amulet // Primal Wellspring",
-          "oracle_id": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Primal Amulet // Primal Wellspring",
-          "oracle_id": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49"
-        }
-      ]
-    },
-    {
-      "rank": 6,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.first [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -2348,7 +2208,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -2376,7 +2236,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2409,7 +2269,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
       "semantic_fragments": [
@@ -2437,7 +2297,35 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Siren's Ruse",
+          "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Siren's Ruse",
+          "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19"
+        }
+      ]
+    },
+    {
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2465,7 +2353,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -2493,7 +2381,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::damagedby at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter [engine:recipients of an earlier damage instruction]",
       "semantic_fragments": [
@@ -2521,7 +2409,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2547,7 +2435,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2570,7 +2458,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
       "semantic_fragments": [
@@ -2593,7 +2481,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
@@ -2622,7 +2510,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2648,7 +2536,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]",
       "semantic_fragments": [
@@ -2683,20 +2571,18 @@
       "ability_clauses": [
         "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-        "objectfilter::allof at abilities[{number}].event.object.objects [engine:explore event observer]",
         "objectfilter::inzone at abilities[{number}].changes[{number}].activate.inzone [engine:zone condition in a predicate of this reader]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
-        "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]"
+        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
+        "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].inzone [engine:zone condition in a predicate of this reader]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 10,
-      "score": 11110,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6708,
       "blocked_cards": [
         {
           "name": "Ashes of the Abhorrent",
@@ -2711,21 +2597,6 @@
         {
           "name": "Kopala, Warden of Waves",
           "oracle_id": "0237cccc-3161-4d91-8e69-e3d315dcb246",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lurking Chupacabra",
-          "oracle_id": "178e73f9-fc6e-4425-870e-45f96644010a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Primal Amulet // Primal Wellspring",
-          "oracle_id": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Shadowed Caravel",
-          "oracle_id": "7986fcb6-bafb-4bbc-9f2f-fd9e2a5fcad1",
           "remaining_blocker_count": 0
         },
         {
@@ -2747,11 +2618,6 @@
           "name": "Trove of Temptation",
           "oracle_id": "f624c0f1-1c09-4b7a-b140-11329f27e3c7",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wildgrowth Walker",
-          "oracle_id": "d80562c2-cf90-43a4-9721-28da40fdfeed",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2768,18 +2634,6 @@
           "oracle_id": "0237cccc-3161-4d91-8e69-e3d315dcb246"
         },
         {
-          "name": "Lurking Chupacabra",
-          "oracle_id": "178e73f9-fc6e-4425-870e-45f96644010a"
-        },
-        {
-          "name": "Primal Amulet // Primal Wellspring",
-          "oracle_id": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49"
-        },
-        {
-          "name": "Shadowed Caravel",
-          "oracle_id": "7986fcb6-bafb-4bbc-9f2f-fd9e2a5fcad1"
-        },
-        {
           "name": "Siren's Ruse",
           "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19"
         },
@@ -2790,10 +2644,6 @@
         {
           "name": "Trove of Temptation",
           "oracle_id": "f624c0f1-1c09-4b7a-b140-11329f27e3c7"
-        },
-        {
-          "name": "Wildgrowth Walker",
-          "oracle_id": "d80562c2-cf90-43a4-9721-28da40fdfeed"
         }
       ]
     },

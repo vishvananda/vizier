@@ -2622,7 +2622,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:object that granted the ability]",
+          "ability_clause": "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -4154,29 +4154,6 @@
     {
       "rank": 48,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Toralf, God of Fury // Toralf's Hammer",
-          "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 49,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
       "semantic_fragments": [
         "ability:activated"
@@ -4198,7 +4175,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -4221,7 +4198,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -4247,7 +4224,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targetsof at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone [engine:targets of a stack object]",
       "semantic_fragments": [
@@ -4273,7 +4250,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -4296,7 +4273,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -4319,7 +4296,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
       "semantic_fragments": [
@@ -4342,7 +4319,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -4368,7 +4345,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
       "semantic_fragments": [
@@ -4391,7 +4368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:player chosen at random for a later instruction]",
       "semantic_fragments": [
@@ -4419,7 +4396,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -4445,7 +4422,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
       "semantic_fragments": [
@@ -4468,7 +4445,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -4491,7 +4468,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordaccess at abilities[{number}].changes[{number}] [engine:keyword action from another zone]",
       "semantic_fragments": [
@@ -4514,7 +4491,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change of this keyword action]",
       "semantic_fragments": [
@@ -4537,7 +4514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -4560,7 +4537,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:spending rule for one kind of mana]",
       "semantic_fragments": [
@@ -4578,6 +4555,29 @@
         {
           "name": "Draugr Necromancer",
           "oracle_id": "ccdf3399-b836-47ab-802d-af5a9c24d759"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 65,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Toralf, God of Fury // Toralf's Hammer",
+          "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f"
         }
       ],
       "unlocked_cards": []
@@ -4662,7 +4662,6 @@
         "objectfilter::chosen at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
         "objectfilter::onstack at abilities[{number}].event.abilities [engine:keyword of an observed activated ability]",
         "objectfilter::state at abilities[{number}].ability.intervening_if.filter [engine:mana cost or mana spent]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:object that granted the ability]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
         "objectref::source at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -4685,6 +4684,7 @@
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:entry change of a cast that a resolution permits]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:spending rule for one kind of mana]",
+        "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]",
         "rulechange::activationseachturn at abilities[{number}].then[{number}].changes[{number}].rule [engine:per-turn activation limit that a static rule raises]",
         "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],

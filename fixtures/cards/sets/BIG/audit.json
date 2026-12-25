@@ -8,8 +8,8 @@
   },
   "card_count": 30,
   "status_counts": {
-    "parsed": 23,
-    "unsupported": 7
+    "parsed": 24,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -22,28 +22,9 @@
     {
       "name": "Bristlebud Farmer",
       "oracle_id": "3e44226b-51a2-4099-aff8-a5befab720cb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Collector's Cage",
@@ -488,29 +469,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bristlebud Farmer",
-          "oracle_id": "3e44226b-51a2-4099-aff8-a5befab720cb"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -532,30 +490,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bristlebud Farmer",
-          "oracle_id": "3e44226b-51a2-4099-aff8-a5befab720cb"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -589,23 +524,16 @@
         "manaproduction::colorsamong at abilities[{number}].body.instructions[{number}].operation.mana [engine:a mana color among the colors of objects]",
         "objectref::attachedto at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:attached permanent of the source in a mode or a static value]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6709,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5607,
       "blocked_cards": [
-        {
-          "name": "Bristlebud Farmer",
-          "oracle_id": "3e44226b-51a2-4099-aff8-a5befab720cb",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Esoteric Duplicator",
           "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b",
@@ -638,10 +566,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Bristlebud Farmer",
-          "oracle_id": "3e44226b-51a2-4099-aff8-a5befab720cb"
-        },
         {
           "name": "Esoteric Duplicator",
           "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b"

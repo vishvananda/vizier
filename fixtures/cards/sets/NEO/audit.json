@@ -8,8 +8,8 @@
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 248,
-    "unsupported": 39
+    "parsed": 249,
+    "unsupported": 38
   },
   "cards": [
     {
@@ -1614,19 +1614,9 @@
     {
       "name": "Ninja's Kunai",
       "oracle_id": "fa5aefaf-432f-41d0-8e54-0e8b7bc7ba98",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Norika Yamazaki, the Poet",
@@ -3004,34 +2994,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ninja's Kunai",
-          "oracle_id": "fa5aefaf-432f-41d0-8e54-0e8b7bc7ba98"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ninja's Kunai",
-          "oracle_id": "fa5aefaf-432f-41d0-8e54-0e8b7bc7ba98"
-        }
-      ]
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.cards.one [engine:card that a move put into a hidden zone or exiled face down]",
       "semantic_fragments": [
         "ability:activated",
@@ -3063,7 +3025,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
@@ -3091,7 +3053,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
       "semantic_fragments": [
@@ -3122,7 +3084,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
       "semantic_fragments": [
@@ -3150,7 +3112,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
@@ -3178,7 +3140,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: grantedtext",
       "semantic_fragments": [
@@ -3206,7 +3168,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3234,7 +3196,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3262,7 +3224,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:the permanent of the event beside the other inputs of a program]",
       "semantic_fragments": [
@@ -3290,7 +3252,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:the permanent of the event beside the other inputs of a program]",
       "semantic_fragments": [
@@ -3318,7 +3280,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
       "semantic_fragments": [
@@ -3346,7 +3308,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unpayable_cost",
       "normalized_template": "phyrexian cost {mana}",
       "semantic_fragments": [
@@ -3377,7 +3339,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].objects.allof[{number}] [engine:damage between an object and a named source or recipient]",
       "semantic_fragments": [
@@ -3410,7 +3372,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem tap trigger]",
       "semantic_fragments": [
@@ -3438,7 +3400,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -3466,7 +3428,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:turn history of object events]",
       "semantic_fragments": [
@@ -3489,7 +3451,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -3515,7 +3477,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -3538,7 +3500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -3561,7 +3523,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -3589,7 +3551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3612,7 +3574,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -3635,7 +3597,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3658,7 +3620,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3681,7 +3643,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3704,7 +3666,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3727,7 +3689,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3750,7 +3712,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3773,7 +3735,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3799,7 +3761,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3822,7 +3784,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3845,7 +3807,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3868,7 +3830,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:condition on a private choice of cards]",
       "semantic_fragments": [
@@ -3894,7 +3856,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::vehicle at abilities[{number}].body.instructions[{number}].operation.exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
       "semantic_fragments": [
@@ -3944,7 +3906,6 @@
         "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
@@ -3962,9 +3923,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 32,
-      "complete_unlock_count": 27,
-      "score": 30235,
+      "blocked_count": 31,
+      "complete_unlock_count": 26,
+      "score": 29134,
       "blocked_cards": [
         {
           "name": "Ancestral Katana",
@@ -4092,11 +4053,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Ninja's Kunai",
-          "oracle_id": "fa5aefaf-432f-41d0-8e54-0e8b7bc7ba98",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Satoru Umezawa",
           "oracle_id": "ed1d21ba-ddfe-4f82-9e37-93f9e2c7ba33",
           "remaining_blocker_count": 0
@@ -4219,10 +4175,6 @@
         {
           "name": "Nashi, Moon Sage's Scion",
           "oracle_id": "d04b6c2c-50fc-464d-9991-230efec70d2b"
-        },
-        {
-          "name": "Ninja's Kunai",
-          "oracle_id": "fa5aefaf-432f-41d0-8e54-0e8b7bc7ba98"
         },
         {
           "name": "Satoru Umezawa",

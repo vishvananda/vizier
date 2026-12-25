@@ -1131,24 +1131,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1667,6 +1649,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::earlier at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].condition.left [engine:measure of an earlier instruction or payment of this kind]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Shuriken",
+          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Shuriken",
+          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
       "semantic_fragments": [
         "ability:activated"
@@ -1693,7 +1703,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:chosen library order inside a loop]",
       "semantic_fragments": [
@@ -1721,7 +1731,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharescolorwithany at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1749,7 +1759,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.affected.objects.one [engine:attached permanent of the source in a mode or a static value]",
       "semantic_fragments": [
@@ -1777,7 +1787,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].body.recipients.objects.one [engine:attached permanent of an object that is not the source]",
       "semantic_fragments": [
@@ -1805,7 +1815,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
       "semantic_fragments": [
@@ -1833,7 +1843,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}] [engine:a tap or untap choice beside another target]",
       "semantic_fragments": [
@@ -1869,7 +1879,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::splicedonto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.set [engine:spliced cards]",
       "semantic_fragments": [
@@ -1897,7 +1907,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card with this body]",
       "semantic_fragments": [
@@ -1928,7 +1938,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no stored prevention of this shape]",
       "semantic_fragments": [
@@ -1961,7 +1971,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
@@ -1989,7 +1999,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this life gain for these players]",
       "semantic_fragments": [
@@ -2017,7 +2027,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
       "semantic_fragments": [
@@ -2045,7 +2055,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2063,29 +2073,6 @@
         {
           "name": "Genju of the Realm",
           "oracle_id": "1da3a0c0-43f0-4feb-b20a-414b023e710c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::earlier at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].condition.left [engine:measure of an earlier instruction or payment of this kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shuriken",
-          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
         }
       ],
       "unlocked_cards": []
@@ -2241,52 +2228,6 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shuriken",
-          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shuriken",
-          "oracle_id": "c6e92e21-d3e7-4982-b9f3-af56d4014c07"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
         "ability:activated"
@@ -2308,7 +2249,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2331,7 +2272,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2354,7 +2295,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no shared amount of damage over described recipients]",
       "semantic_fragments": [
@@ -2384,7 +2325,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -2407,7 +2348,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2430,7 +2371,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -2458,7 +2399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::arcane at abilities[{number}].cost.parts[{number}].anyof[{number}].subtype [engine:a subtype of another card type in this place]",
       "semantic_fragments": [
@@ -2500,8 +2441,6 @@
         "objectref::attachedto at abilities[{number}].body.instructions[{number}].body.recipients.objects.one [engine:attached permanent of an object that is not the source]",
         "objectref::attachedto at abilities[{number}].objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object that granted the ability]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -2517,7 +2456,7 @@
       "provisional_route": "B",
       "blocked_count": 15,
       "complete_unlock_count": 15,
-      "score": 16524,
+      "score": 16522,
       "blocked_cards": [
         {
           "name": "Aura Barbs",

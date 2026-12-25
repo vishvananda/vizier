@@ -8,8 +8,8 @@
   },
   "card_count": 208,
   "status_counts": {
-    "parsed": 191,
-    "unsupported": 17
+    "parsed": 192,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -936,22 +936,9 @@
     {
       "name": "Mirrorwing Dragon",
       "oracle_id": "9ea14a03-c6a2-49ec-953d-4249a2c27e1d",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::soletargetof at abilities[{number}].body.instructions[{number}].operation.zone.filter.allof[{number}].not [engine:sole target of another spell]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Mockery of Nature",
@@ -1837,37 +1824,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::soletargetof at abilities[{number}].body.instructions[{number}].operation.zone.filter.allof[{number}].not [engine:sole target of another spell]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mirrorwing Dragon",
-          "oracle_id": "9ea14a03-c6a2-49ec-953d-4249a2c27e1d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mirrorwing Dragon",
-          "oracle_id": "9ea14a03-c6a2-49ec-953d-4249a2c27e1d"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:cost objects that the frame does not keep]",
       "semantic_fragments": [
         "ability:activated"
@@ -1894,7 +1850,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
@@ -1925,7 +1881,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -1956,7 +1912,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].ability.body.instructions[{number}].operation[{number}] [engine:one discard of the cards that several choices from a hand take]",
       "semantic_fragments": [
@@ -1989,7 +1945,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
       "semantic_fragments": [
@@ -2017,7 +1973,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -2045,7 +2001,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}] [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2078,7 +2034,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2101,7 +2057,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -2124,7 +2080,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no extra turn after the next turn]",
       "semantic_fragments": [
@@ -2147,7 +2103,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2170,7 +2126,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
       "semantic_fragments": [
@@ -2193,7 +2149,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2454,36 +2410,6 @@
         {
           "name": "Tree of Perdition",
           "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::soletargetof at abilities[{number}].body.instructions[{number}].operation.zone.filter.allof[{number}].not [engine:sole target of another spell]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Mirrorwing Dragon",
-          "oracle_id": "9ea14a03-c6a2-49ec-953d-4249a2c27e1d",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mirrorwing Dragon",
-          "oracle_id": "9ea14a03-c6a2-49ec-953d-4249a2c27e1d"
         }
       ]
     }

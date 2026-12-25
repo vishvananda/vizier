@@ -672,15 +672,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -3239,29 +3230,6 @@
     {
       "rank": 28,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hankyu",
-          "oracle_id": "940909b2-f59e-4f87-a119-675efd60a5bc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
         "ability:activated",
@@ -3286,7 +3254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3309,7 +3277,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3332,7 +3300,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3355,7 +3323,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::union at abilities[{number}].affected.objects [engine:this action on a union of sets]",
       "semantic_fragments": [
@@ -3378,7 +3346,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
       "semantic_fragments": [
@@ -3401,7 +3369,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -3424,7 +3392,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -3450,7 +3418,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -3473,7 +3441,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
       "semantic_fragments": [
@@ -3497,7 +3465,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attachonlyto at abilities[{number}].changes[{number}].rule [engine:attach restriction over described permanents]",
       "semantic_fragments": [
@@ -3520,7 +3488,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3543,7 +3511,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3571,7 +3539,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3617,7 +3585,6 @@
         "objectfilter::name at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left.event.allof[{number}] [engine:card name in a predicate of this reader]",
         "objectfilter::shares at abilities[{number}].affected.objects.zone.filter [engine:comparison with an object of an announcement or a rule]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}].controlledby.defendingplayerof [engine:the object of this event at its observer]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
         "objectref::query at abilities[{number}].body.instructions[{number}].condition [engine:event card outside an instruction that tests its moment]",
         "objectref::source at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no record of the flip source of this ability]",
         "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.filter.allof[{number}].not.inset [engine:paid objects that the payment did not record]",
@@ -3640,7 +3607,7 @@
       "provisional_route": "B",
       "blocked_count": 22,
       "complete_unlock_count": 20,
-      "score": 22234,
+      "score": 22233,
       "blocked_cards": [
         {
           "name": "Cut the Tethers",

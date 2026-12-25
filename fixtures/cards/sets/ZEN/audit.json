@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 218,
-    "unsupported": 16
+    "parsed": 220,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -135,19 +135,9 @@
     {
       "name": "Blazing Torch",
       "oracle_id": "cd3d1e5d-db12-4878-92a2-23eb8d23eaf3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blood Seeker",
@@ -1284,22 +1274,9 @@
     {
       "name": "Relic Crush",
       "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Rite of Replication",
@@ -2000,65 +1977,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Blazing Torch",
-          "oracle_id": "cd3d1e5d-db12-4878-92a2-23eb8d23eaf3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Blazing Torch",
-          "oracle_id": "cd3d1e5d-db12-4878-92a2-23eb8d23eaf3"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Relic Crush",
-          "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Relic Crush",
-          "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
         "ability:activated",
@@ -2088,7 +2006,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2116,7 +2034,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
       "semantic_fragments": [
@@ -2144,7 +2062,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]",
       "semantic_fragments": [
@@ -2172,7 +2090,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
@@ -2203,7 +2121,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2231,7 +2149,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].then[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -2264,7 +2182,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].event [engine:state condition at a look-back, cast or tap event]",
       "semantic_fragments": [
@@ -2292,7 +2210,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2315,7 +2233,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2352,7 +2270,6 @@
         "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.source [engine:object that granted the ability]",
         "operation::towardplayer at abilities[{number}].body.instructions[{number}].operation [engine:control of a player during their turn]",
         "powertoughness at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
         "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]",
@@ -2360,15 +2277,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12212,
+      "blocked_count": 11,
+      "complete_unlock_count": 10,
+      "score": 11111,
       "blocked_cards": [
-        {
-          "name": "Blazing Torch",
-          "oracle_id": "cd3d1e5d-db12-4878-92a2-23eb8d23eaf3",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Bloodchief Ascension",
           "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550",
@@ -2427,10 +2339,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Blazing Torch",
-          "oracle_id": "cd3d1e5d-db12-4878-92a2-23eb8d23eaf3"
-        },
-        {
           "name": "Bloodchief Ascension",
           "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550"
         },
@@ -2476,46 +2384,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
-        "rulechange::prohibit at abilities[{number}].ability.body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Relic Crush",
-          "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vines of Vastwood",
-          "oracle_id": "8998d211-5ca6-41d2-bc64-f51f70bd41e5",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Relic Crush",
-          "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487"
-        },
-        {
-          "name": "Vines of Vastwood",
-          "oracle_id": "8998d211-5ca6-41d2-bc64-f51f70bd41e5"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:draw"
       ],
       "ability_clauses": [
@@ -2544,7 +2412,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -2570,6 +2438,36 @@
         {
           "name": "World Queller",
           "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "rulechange::prohibit at abilities[{number}].ability.body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Vines of Vastwood",
+          "oracle_id": "8998d211-5ca6-41d2-bc64-f51f70bd41e5",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Vines of Vastwood",
+          "oracle_id": "8998d211-5ca6-41d2-bc64-f51f70bd41e5"
         }
       ]
     },

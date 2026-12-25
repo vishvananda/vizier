@@ -659,7 +659,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
+          "ability_clause": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -1722,37 +1722,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Goblin Grenadiers",
-          "oracle_id": "be83a518-cfab-46b1-9fe9-7e3d54311c37"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Goblin Grenadiers",
-          "oracle_id": "be83a518-cfab-46b1-9fe9-7e3d54311c37"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
         "ability:activated"
@@ -1779,7 +1748,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -1807,7 +1776,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createregenerationshields at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1838,7 +1807,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
       "semantic_fragments": [
@@ -1866,7 +1835,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
       "semantic_fragments": [
@@ -1894,7 +1863,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -1922,7 +1891,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
       "semantic_fragments": [
@@ -1946,6 +1915,37 @@
         {
           "name": "Circling Vultures",
           "oracle_id": "7fd6fe21-8fb8-499b-9dd4-806d0d660265"
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Goblin Grenadiers",
+          "oracle_id": "be83a518-cfab-46b1-9fe9-7e3d54311c37"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Goblin Grenadiers",
+          "oracle_id": "be83a518-cfab-46b1-9fe9-7e3d54311c37"
         }
       ]
     },
@@ -2334,7 +2334,7 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
+        "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
         "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [

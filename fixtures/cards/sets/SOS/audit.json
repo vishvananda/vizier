@@ -1451,20 +1451,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -2453,6 +2439,34 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::repeat at abilities[{number}].body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ral Zarek, Guest Lecturer",
+          "oracle_id": "0dc76b7f-6405-44a1-8c55-31fa480ff70b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ral Zarek, Guest Lecturer",
+          "oracle_id": "0dc76b7f-6405-44a1-8c55-31fa480ff70b"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
         "ability:activated"
@@ -2479,7 +2493,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -2507,7 +2521,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
       "semantic_fragments": [
@@ -2535,7 +2549,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::compare at abilities[{number}].ability.event [engine:state condition at a look-back, cast or tap event]",
       "semantic_fragments": [
@@ -2563,7 +2577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:colored mana spent on the spell of an event]",
       "semantic_fragments": [
@@ -2586,7 +2600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:colored mana spent on the spell of an event]",
       "semantic_fragments": [
@@ -2609,7 +2623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2632,7 +2646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2655,7 +2669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2678,7 +2692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2704,7 +2718,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2727,7 +2741,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2750,7 +2764,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2773,7 +2787,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2796,7 +2810,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2819,7 +2833,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -2842,7 +2856,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2863,29 +2877,6 @@
         {
           "name": "Petrified Hamlet",
           "oracle_id": "78a2972c-14f4-41f3-99f9-167948bdd73a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::repeat at abilities[{number}].body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ral Zarek, Guest Lecturer",
-          "oracle_id": "0dc76b7f-6405-44a1-8c55-31fa480ff70b"
         }
       ],
       "unlocked_cards": []
@@ -2916,34 +2907,6 @@
     {
       "rank": 28,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ral Zarek, Guest Lecturer",
-          "oracle_id": "0dc76b7f-6405-44a1-8c55-31fa480ff70b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
         "ability:activated"
@@ -2965,7 +2928,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3026,8 +2989,8 @@
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 18,
-      "complete_unlock_count": 15,
-      "score": 16824,
+      "complete_unlock_count": 16,
+      "score": 17824,
       "blocked_cards": [
         {
           "name": "Aziza, Mage Tower Captain",
@@ -3077,7 +3040,7 @@
         {
           "name": "Ral Zarek, Guest Lecturer",
           "oracle_id": "0dc76b7f-6405-44a1-8c55-31fa480ff70b",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Rubble Rouser",
@@ -3152,6 +3115,10 @@
         {
           "name": "Professor Dellian Fel",
           "oracle_id": "8c5fe985-69e1-4a03-99fc-a6fd2314a9a7"
+        },
+        {
+          "name": "Ral Zarek, Guest Lecturer",
+          "oracle_id": "0dc76b7f-6405-44a1-8c55-31fa480ff70b"
         },
         {
           "name": "Rubble Rouser",
@@ -3291,33 +3258,6 @@
           "name": "Petrified Hamlet",
           "oracle_id": "78a2972c-14f4-41f3-99f9-167948bdd73a",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Ral Zarek, Guest Lecturer",
-          "oracle_id": "0dc76b7f-6405-44a1-8c55-31fa480ff70b",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

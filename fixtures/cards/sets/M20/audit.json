@@ -8,8 +8,8 @@
   },
   "card_count": 329,
   "status_counts": {
-    "parsed": 314,
-    "unsupported": 15
+    "parsed": 316,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -127,19 +127,9 @@
     {
       "name": "Atemsis, All-Seeing",
       "oracle_id": "f557aa26-8b79-4116-9249-a067b21b88ef",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Audacious Thief",
@@ -848,19 +838,9 @@
     {
       "name": "Flood of Tears",
       "oracle_id": "3d92f2e6-27df-4329-b552-cf905f7616ba",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that this instruction changed]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Forest",
@@ -2723,62 +2703,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that this instruction changed]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Flood of Tears",
-          "oracle_id": "3d92f2e6-27df-4329-b552-cf905f7616ba"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Flood of Tears",
-          "oracle_id": "3d92f2e6-27df-4329-b552-cf905f7616ba"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Atemsis, All-Seeing",
-          "oracle_id": "f557aa26-8b79-4116-9249-a067b21b88ef"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Atemsis, All-Seeing",
-          "oracle_id": "f557aa26-8b79-4116-9249-a067b21b88ef"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -2804,7 +2728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::scoped at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -2827,7 +2751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::existsplayer at abilities[{number}].ability.body.instructions[{number}].condition [engine:no test of some player in a resolving instruction]",
       "semantic_fragments": [
@@ -2850,7 +2774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile from a graveyard by more than card types]",
       "semantic_fragments": [
@@ -2878,7 +2802,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::anyof at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
       "semantic_fragments": [
@@ -2901,7 +2825,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
       "semantic_fragments": [
@@ -2924,7 +2848,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2947,7 +2871,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.recipients.players.one.controllerof [engine:stack object of a targeting event]",
       "semantic_fragments": [
@@ -2973,7 +2897,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2996,7 +2920,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3019,7 +2943,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no player hexproof from a quality]",
       "semantic_fragments": [
@@ -3042,7 +2966,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::each at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -3065,7 +2989,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3091,7 +3015,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3114,7 +3038,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3140,7 +3064,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -3163,7 +3087,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelloractivation at abilities[{number}].body.instructions[{number}].operation.event [engine:one observer of casts and activations]",
       "semantic_fragments": [
@@ -3186,7 +3110,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -3228,9 +3152,7 @@
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that this instruction changed]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no player hexproof from a quality]",
         "protection::each at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
@@ -3240,15 +3162,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 14,
-      "complete_unlock_count": 12,
-      "score": 13421,
+      "blocked_count": 12,
+      "complete_unlock_count": 10,
+      "score": 11219,
       "blocked_cards": [
-        {
-          "name": "Atemsis, All-Seeing",
-          "oracle_id": "f557aa26-8b79-4116-9249-a067b21b88ef",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Cavalier of Gales",
           "oracle_id": "08e2fead-53e9-445b-8fd1-c108bb09d81c",
@@ -3267,11 +3184,6 @@
         {
           "name": "Embodiment of Agonies",
           "oracle_id": "9d6686a0-1648-42f6-a606-16d2a84138a7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Flood of Tears",
-          "oracle_id": "3d92f2e6-27df-4329-b552-cf905f7616ba",
           "remaining_blocker_count": 0
         },
         {
@@ -3317,10 +3229,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Atemsis, All-Seeing",
-          "oracle_id": "f557aa26-8b79-4116-9249-a067b21b88ef"
-        },
-        {
           "name": "Cavalier of Gales",
           "oracle_id": "08e2fead-53e9-445b-8fd1-c108bb09d81c"
         },
@@ -3335,10 +3243,6 @@
         {
           "name": "Embodiment of Agonies",
           "oracle_id": "9d6686a0-1648-42f6-a606-16d2a84138a7"
-        },
-        {
-          "name": "Flood of Tears",
-          "oracle_id": "3d92f2e6-27df-4329-b552-cf905f7616ba"
         },
         {
           "name": "Kaalia, Zenith Seeker",

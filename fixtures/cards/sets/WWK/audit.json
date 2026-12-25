@@ -801,7 +801,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:object that granted the ability]",
+          "ability_clause": "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1350,7 +1350,7 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:object that granted the ability]",
+      "normalized_template": "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1728,7 +1728,7 @@
         "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
         "expr::timeskicked at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:record of the kicker count at entry]",
         "objectref::eventsubject at abilities[{number}].intervening_if.left.countplayers.defendingplayerof [engine:the object of this event at its observer]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:object that granted the ability]"
+        "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",

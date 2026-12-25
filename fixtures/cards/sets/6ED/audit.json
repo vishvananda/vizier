@@ -1308,17 +1308,8 @@
       "name": "Juxtapose",
       "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.among.objects [engine:set read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
@@ -2812,6 +2803,37 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Juxtapose",
+          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Juxtapose",
+          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
       "semantic_fragments": [
         "ability:activated"
@@ -2838,7 +2860,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendcoloras at abilities[{number}].changes[{number}] [engine:no payment reads this mana spending permission]",
       "semantic_fragments": [
@@ -2866,7 +2888,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -2899,7 +2921,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -2922,7 +2944,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:bidding game]",
       "semantic_fragments": [
@@ -2945,7 +2967,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cardtype at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
       "semantic_fragments": [
@@ -2973,7 +2995,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2991,29 +3013,6 @@
         {
           "name": "Storm Cauldron",
           "oracle_id": "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.among.objects [engine:set read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Juxtapose",
-          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
         }
       ],
       "unlocked_cards": []
@@ -3044,32 +3043,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Juxtapose",
-          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].setcontroller [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
         "ability:activated"
@@ -3091,7 +3064,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3114,7 +3087,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
       "semantic_fragments": [
@@ -3137,7 +3110,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
@@ -3179,7 +3152,6 @@
         "movementdestination::library at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.destination [engine:chosen library order after a choice by several players]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.among.objects [engine:set read after an instruction of the same resolution]",
         "operation::bid at abilities[{number}].ability.body.instructions[{number}].operation [engine:no round of bids]",
         "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
@@ -3190,9 +3162,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
+      "blocked_count": 10,
       "complete_unlock_count": 8,
-      "score": 9115,
+      "score": 9014,
       "blocked_cards": [
         {
           "name": "Agonizing Memories",
@@ -3228,11 +3200,6 @@
           "name": "Illicit Auction",
           "oracle_id": "dea8c725-455e-4668-877a-df388fe22255",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Juxtapose",
-          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Rowen",
@@ -3289,6 +3256,46 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "objectref::query at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:mana cost of a target]",
+        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Flash",
+          "oracle_id": "3e057471-e415-4105-9064-8236a0a5047d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Juxtapose",
+          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Flash",
+          "oracle_id": "3e057471-e415-4105-9064-8236a0a5047d"
+        },
+        {
+          "name": "Juxtapose",
+          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -3325,7 +3332,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -3358,42 +3365,6 @@
         {
           "name": "Forbidden Crypt",
           "oracle_id": "8b34b211-985b-4934-bb3b-8e6672685ac2"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::query at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:mana cost of a target]",
-        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Flash",
-          "oracle_id": "3e057471-e415-4105-9064-8236a0a5047d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Juxtapose",
-          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Flash",
-          "oracle_id": "3e057471-e415-4105-9064-8236a0a5047d"
         }
       ]
     },

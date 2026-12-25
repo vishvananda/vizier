@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 128,
-    "unsupported": 15
+    "parsed": 129,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -808,19 +808,9 @@
     {
       "name": "Scalpelexis",
       "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Seedtime",
@@ -1436,34 +1426,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
         "ability:activated",
@@ -1495,7 +1457,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1523,7 +1485,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -1551,7 +1513,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldbeenchantedby at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:which auras could enchant an object]",
       "semantic_fragments": [
@@ -1574,7 +1536,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -1597,7 +1559,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -1627,7 +1589,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -1650,7 +1612,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
       "semantic_fragments": [
@@ -1689,16 +1651,15 @@
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectfilter::couldbeenchantedby at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:which auras could enchant an object]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
-        "objectset::recorded at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.objects [engine:selection that no choice of this program records]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
         "program at abilities[{number}].body.instructions[{number}].operation.then [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 12,
-      "score": 13213,
+      "blocked_count": 11,
+      "complete_unlock_count": 11,
+      "score": 12112,
       "blocked_cards": [
         {
           "name": "Battlefield Scrounger",
@@ -1728,11 +1689,6 @@
         {
           "name": "Nomad Mythmaker",
           "oracle_id": "591ce7dc-8407-43ed-acfc-e3d8fd547125",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649",
           "remaining_blocker_count": 0
         },
         {
@@ -1785,10 +1741,6 @@
         {
           "name": "Nomad Mythmaker",
           "oracle_id": "591ce7dc-8407-43ed-acfc-e3d8fd547125"
-        },
-        {
-          "name": "Scalpelexis",
-          "oracle_id": "99eb50ef-352f-47c4-91e3-32813cbe0649"
         },
         {
           "name": "Seedtime",

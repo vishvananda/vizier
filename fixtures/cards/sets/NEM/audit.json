@@ -785,7 +785,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:object that granted the ability]",
+          "ability_clause": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:counters of the object that granted the ability]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1216,7 +1216,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:object that granted the ability]",
+      "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:counters of the object that granted the ability]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1433,7 +1433,7 @@
         "condition::hadextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
         "condition::window at abilities[{number}].limits.condition.allof [engine:no count of the combats or steps of a turn]",
         "cost at abilities[{number}] [engine:a cost part that a player performs]",
-        "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:object that granted the ability]",
+        "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:counters of the object that granted the ability]",
         "operation::revealchoices at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
         "playerref::extreme at abilities[{number}].body.instructions[{number}].operation.changes [engine:selector of the one player with the most of a number]",
         "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]"

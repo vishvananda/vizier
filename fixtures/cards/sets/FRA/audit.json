@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 39
+    "parsed": 247,
+    "unsupported": 38
   },
   "cards": [
     {
@@ -234,28 +234,9 @@
     {
       "name": "Chandra, Chill of Compliance",
       "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chandra, Torch of Defiance",
@@ -552,7 +533,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
+          "ability_clause": "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.objects.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3308,37 +3289,6 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Chandra, Chill of Compliance",
-          "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c"
-        },
-        {
-          "name": "Enlightened Confidant",
-          "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5"
-        },
-        {
-          "name": "Fblthp, Knows the Way",
-          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].event.defenders [engine:operand that a condition program does not take]",
       "semantic_fragments": [
         "ability:activated"
@@ -3364,9 +3314,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3380,18 +3330,18 @@
       "score": 195,
       "blocked_cards": [
         {
-          "name": "Chandra, Chill of Compliance",
-          "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c"
-        },
-        {
           "name": "Enlightened Confidant",
           "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5"
+        },
+        {
+          "name": "Fblthp, Knows the Way",
+          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
       "semantic_fragments": [
@@ -3414,7 +3364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::activated at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
       "semantic_fragments": [
@@ -3437,7 +3387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}] [engine:limit on loyalty abilities]",
       "semantic_fragments": [
@@ -3460,7 +3410,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].ability.ability.limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -3483,7 +3433,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::movedtoownerslibrary at abilities[{number}].body.instructions[{number}].condition [engine:record of the cards put into a library]",
       "semantic_fragments": [
@@ -3506,7 +3456,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
       "semantic_fragments": [
@@ -3529,7 +3479,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::anyof at abilities[{number}].event [engine:the activating player beside other events]",
       "semantic_fragments": [
@@ -3552,7 +3502,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:history of a window other than this turn]",
       "semantic_fragments": [
@@ -3570,6 +3520,29 @@
         {
           "name": "Command the Stage",
           "oracle_id": "13bfc51f-d079-40ef-a4ba-47d06d3150a3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 33,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.objects.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Enlightened Confidant",
+          "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5"
         }
       ],
       "unlocked_cards": []
@@ -4044,6 +4017,7 @@
         "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:history of a window other than this turn]",
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
         "movementdestination::library at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
+        "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.objects.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
         "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::state at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
@@ -4053,7 +4027,6 @@
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
         "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards outside the game]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -4075,18 +4048,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 34,
-      "complete_unlock_count": 32,
-      "score": 35444,
+      "blocked_count": 33,
+      "complete_unlock_count": 31,
+      "score": 34344,
       "blocked_cards": [
         {
           "name": "Aerid Konstrari",
           "oracle_id": "172a8f58-c420-4497-b962-c5853f923667",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chandra, Chill of Compliance",
-          "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c",
           "remaining_blocker_count": 0
         },
         {
@@ -4254,10 +4222,6 @@
         {
           "name": "Aerid Konstrari",
           "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
-        },
-        {
-          "name": "Chandra, Chill of Compliance",
-          "oracle_id": "c3dfa1e2-6785-49a0-a194-fb842a8eb63c"
         },
         {
           "name": "Codie, Ravenous Codex",

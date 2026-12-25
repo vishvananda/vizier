@@ -998,18 +998,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects [engine:this action on a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -1212,6 +1200,34 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:share of a division outside its announcement]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Shambling Swarm",
+          "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Shambling Swarm",
+          "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::ownershand at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
       "semantic_fragments": [
         "ability:activated",
@@ -1243,7 +1259,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1271,7 +1287,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of one quality or of a chosen ability]",
       "semantic_fragments": [
@@ -1299,7 +1315,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1330,7 +1346,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -1358,7 +1374,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -1386,7 +1402,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -1419,7 +1435,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
       "semantic_fragments": [
@@ -1452,7 +1468,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
       "semantic_fragments": [
@@ -1479,7 +1495,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -1506,7 +1522,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::discard at abilities[{number}] [engine:a discard cost of a computed number of cards]",
       "semantic_fragments": [
@@ -1534,7 +1550,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -1557,7 +1573,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.choose [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -1578,55 +1594,6 @@
         {
           "name": "Devastating Dreams",
           "oracle_id": "18994c4c-9b5d-4b58-a5c3-646fbc92f9c7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:share of a division outside its announcement]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shambling Swarm",
-          "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shambling Swarm",
-          "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed"
         }
       ],
       "unlocked_cards": []
@@ -1651,8 +1618,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 8,
-      "complete_unlock_count": 6,
-      "score": 6808,
+      "complete_unlock_count": 7,
+      "score": 7808,
       "blocked_cards": [
         {
           "name": "Cephalid Snitch",
@@ -1687,7 +1654,7 @@
         {
           "name": "Shambling Swarm",
           "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Soul Scourge",
@@ -1715,6 +1682,10 @@
         {
           "name": "Laquatus's Champion",
           "oracle_id": "693ddb18-00d2-4784-90a0-701a64195034"
+        },
+        {
+          "name": "Shambling Swarm",
+          "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed"
         },
         {
           "name": "Soul Scourge",
@@ -1856,31 +1827,6 @@
           "oracle_id": "ba4f9450-d468-4686-9f48-00fa08c6ac52"
         }
       ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects [engine:this action on a group of targets]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Shambling Swarm",
-          "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

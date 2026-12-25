@@ -8,8 +8,8 @@
   },
   "card_count": 303,
   "status_counts": {
-    "parsed": 275,
-    "unsupported": 28
+    "parsed": 277,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -1095,19 +1095,9 @@
     {
       "name": "Intet, the Dreamer",
       "oracle_id": "9518ffbc-bb3d-4f48-a900-f5bad8302a87",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this duration of a permission]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invigorate",
@@ -1701,22 +1691,9 @@
     {
       "name": "Relic Crush",
       "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Repulse",
@@ -2235,7 +2212,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
+          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2244,7 +2221,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects [engine:action on move arrivals that no receipt holds]",
+          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2788,37 +2765,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Relic Crush",
-          "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Relic Crush",
-          "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no record of the flip source of this ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -2845,7 +2791,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation [engine:conditional created trigger]",
       "semantic_fragments": [
@@ -2876,7 +2822,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2904,7 +2850,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::clashopponent at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:opponent of a clash]",
       "semantic_fragments": [
@@ -2932,35 +2878,7 @@
       ]
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this duration of a permission]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Intet, the Dreamer",
-          "oracle_id": "9518ffbc-bb3d-4f48-a900-f5bad8302a87"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Intet, the Dreamer",
-          "oracle_id": "9518ffbc-bb3d-4f48-a900-f5bad8302a87"
-        }
-      ]
-    },
-    {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
@@ -2991,7 +2909,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::optionaladditional at abilities[{number}].changes[{number}] [engine:no static offers a spell an optional additional cost]",
       "semantic_fragments": [
@@ -3020,7 +2938,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -3051,7 +2969,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]",
       "semantic_fragments": [
@@ -3078,7 +2996,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -3104,7 +3022,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].players.matching.left [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -3127,7 +3045,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:instruction of this kind that a permanent does as it enters]",
       "semantic_fragments": [
@@ -3153,7 +3071,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3176,7 +3094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -3199,53 +3117,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Trench Gorger",
-          "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Trench Gorger",
-          "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3271,7 +3143,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -3294,7 +3166,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -3317,7 +3189,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:library search has no single place]",
       "semantic_fragments": [
@@ -3340,7 +3212,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
       "semantic_fragments": [
@@ -3363,7 +3235,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -3386,7 +3258,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3409,7 +3281,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3435,7 +3307,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
       "semantic_fragments": [
@@ -3458,7 +3330,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
       "semantic_fragments": [
@@ -3476,6 +3348,52 @@
         {
           "name": "Skullbriar, the Walking Grave",
           "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 32,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Trench Gorger",
+          "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 33,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Trench Gorger",
+          "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab"
         }
       ],
       "unlocked_cards": []
@@ -3497,25 +3415,24 @@
         "objectref::source at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no record of the flip source of this ability]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects [engine:action on move arrivals that no receipt holds]",
         "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "playerref::clashopponent at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:opponent of a clash]",
         "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this duration of a permission]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:library search has no single place]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
         "playerset::matching at abilities[{number}].affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
-        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]"
+        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
+        "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
+        "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 19,
-      "complete_unlock_count": 16,
-      "score": 17922,
+      "blocked_count": 18,
+      "complete_unlock_count": 15,
+      "score": 16821,
       "blocked_cards": [
         {
           "name": "Angelic Arbiter",
@@ -3555,11 +3472,6 @@
         {
           "name": "Fungal Reaches",
           "oracle_id": "6f18ea44-3efa-4a45-abc6-86a0627e40f2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Intet, the Dreamer",
-          "oracle_id": "9518ffbc-bb3d-4f48-a900-f5bad8302a87",
           "remaining_blocker_count": 0
         },
         {
@@ -3639,10 +3551,6 @@
           "oracle_id": "6f18ea44-3efa-4a45-abc6-86a0627e40f2"
         },
         {
-          "name": "Intet, the Dreamer",
-          "oracle_id": "9518ffbc-bb3d-4f48-a900-f5bad8302a87"
-        },
-        {
           "name": "Jötun Grunt",
           "oracle_id": "43fbfeec-bcaf-48b8-befe-b7346fec5a3a"
         },
@@ -3688,7 +3596,6 @@
       ],
       "ability_clauses": [
         "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-        "objectref::sameobject at abilities[{number}].body.instructions[{number}].operation.objects [engine:a union of targets that are bound one at a time]",
         "program at abilities[{number}].body [engine:new targets within a sequence]",
         "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
       ],
@@ -3696,18 +3603,13 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3304,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2203,
       "blocked_cards": [
         {
           "name": "Comet Storm",
           "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Relic Crush",
-          "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487",
           "remaining_blocker_count": 0
         },
         {
@@ -3720,10 +3622,6 @@
         {
           "name": "Comet Storm",
           "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
-        },
-        {
-          "name": "Relic Crush",
-          "oracle_id": "92381398-94f6-471f-874a-b5894e6f9487"
         },
         {
           "name": "Wild Ricochet",

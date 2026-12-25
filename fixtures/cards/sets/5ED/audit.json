@@ -1641,17 +1641,8 @@
       "name": "Juxtapose",
       "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.among.objects [engine:set read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
@@ -3162,6 +3153,41 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1195,
+      "blocked_cards": [
+        {
+          "name": "Gauntlets of Chaos",
+          "oracle_id": "924ef69f-9977-439c-ace9-353b429e4be6"
+        },
+        {
+          "name": "Juxtapose",
+          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Juxtapose",
+          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}] [engine:resolution sacrifice in this trigger]",
       "semantic_fragments": [
         "ability:activated",
@@ -3191,36 +3217,6 @@
           "oracle_id": "4d8afa5c-cef3-4e67-bd4c-ebd5c68b96a7"
         }
       ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Gauntlets of Chaos",
-          "oracle_id": "924ef69f-9977-439c-ace9-353b429e4be6"
-        },
-        {
-          "name": "Juxtapose",
-          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 3,
@@ -3328,29 +3324,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.among.objects [engine:set read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Juxtapose",
-          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
       "semantic_fragments": [
         "ability:activated"
@@ -3375,6 +3348,43 @@
   "semantic_clusters": [
     {
       "rank": 1,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "objectfilter::sharestypefrom at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].attachedto [engine:attachments of an object after it moved]",
+        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1203,
+      "blocked_cards": [
+        {
+          "name": "Gauntlets of Chaos",
+          "oracle_id": "924ef69f-9977-439c-ace9-353b429e4be6",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Juxtapose",
+          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Juxtapose",
+          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3"
+        }
+      ]
+    },
+    {
+      "rank": 2,
       "semantic_fragments": [
         "ability:activated",
         "action:sacrifice"
@@ -3405,20 +3415,19 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated"
       ],
       "ability_clauses": [
         "objectset::recorded at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.among.objects [engine:set read after an instruction of the same resolution]",
         "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 303,
+      "score": 202,
       "blocked_cards": [
         {
           "name": "Broken Visage",
@@ -3429,43 +3438,6 @@
           "name": "Gauntlets of Chaos",
           "oracle_id": "924ef69f-9977-439c-ace9-353b429e4be6",
           "remaining_blocker_count": 3
-        },
-        {
-          "name": "Juxtapose",
-          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectfilter::sharestypefrom at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].attachedto [engine:attachments of an object after it moved]",
-        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 203,
-      "blocked_cards": [
-        {
-          "name": "Gauntlets of Chaos",
-          "oracle_id": "924ef69f-9977-439c-ace9-353b429e4be6",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Juxtapose",
-          "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

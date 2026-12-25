@@ -8,8 +8,8 @@
   },
   "card_count": 517,
   "status_counts": {
-    "parsed": 497,
-    "unsupported": 20
+    "parsed": 498,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -1378,7 +1378,7 @@
       "name": "Fishing Pole",
       "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -1392,15 +1392,6 @@
             "ProposalKind::TapState"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2676,19 +2667,9 @@
     {
       "name": "Pyromancer's Goggles",
       "oracle_id": "f76bcbfe-483f-4e63-8425-76feca1abf3e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Quakestrider Ceratops",
@@ -3925,6 +3906,38 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Fishing Pole",
+          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Fishing Pole",
+          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -3951,7 +3964,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition beside this observation]",
       "semantic_fragments": [
@@ -3979,7 +3992,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -4007,7 +4020,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
       "semantic_fragments": [
@@ -4035,7 +4048,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -4063,7 +4076,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -4087,34 +4100,6 @@
         {
           "name": "Deadly Brew",
           "oracle_id": "b831d3f8-07ce-4172-ba29-213cac414c9a"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Pyromancer's Goggles",
-          "oracle_id": "f76bcbfe-483f-4e63-8425-76feca1abf3e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Pyromancer's Goggles",
-          "oracle_id": "f76bcbfe-483f-4e63-8425-76feca1abf3e"
         }
       ]
     },
@@ -4343,56 +4328,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fishing Pole",
-          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fishing Pole",
-          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].attachedto [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
         "ability:activated",
@@ -4417,7 +4352,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -4443,7 +4378,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -4466,7 +4401,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
       "semantic_fragments": [
@@ -4489,7 +4424,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -4515,7 +4450,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -4543,7 +4478,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -4571,7 +4506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -4610,10 +4545,8 @@
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:object that granted the ability]",
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-        "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "oracle face assembly refused: printedline",
         "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:choice of one player from a set on resolution]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
@@ -4625,9 +4558,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 16,
-      "score": 17718,
+      "blocked_count": 15,
+      "complete_unlock_count": 15,
+      "score": 16516,
       "blocked_cards": [
         {
           "name": "Cat Collector",
@@ -4655,11 +4588,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Fishing Pole",
-          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Maze's End",
           "oracle_id": "49479778-c4c0-43ba-a7b7-45f00d067462",
           "remaining_blocker_count": 0
@@ -4677,11 +4605,6 @@
         {
           "name": "Progenitus",
           "oracle_id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Pyromancer's Goggles",
-          "oracle_id": "f76bcbfe-483f-4e63-8425-76feca1abf3e",
           "remaining_blocker_count": 0
         },
         {
@@ -4751,10 +4674,6 @@
         {
           "name": "Progenitus",
           "oracle_id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e"
-        },
-        {
-          "name": "Pyromancer's Goggles",
-          "oracle_id": "f76bcbfe-483f-4e63-8425-76feca1abf3e"
         },
         {
           "name": "Quilled Greatwurm",
@@ -4871,16 +4790,21 @@
       ],
       "provisional_route": "A",
       "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Fishing Pole",
           "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
+      "unlocked_cards": [
+        {
+          "name": "Fishing Pole",
+          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
+        }
+      ]
     }
   ]
 }

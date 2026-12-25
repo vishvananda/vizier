@@ -1708,7 +1708,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
+          "ability_clause": "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2479,6 +2479,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Skeletal Swarming",
+          "oracle_id": "93ab7462-ceef-4bc7-a9fe-8af8ceb78e1c"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Skeletal Swarming",
+          "oracle_id": "93ab7462-ceef-4bc7-a9fe-8af8ceb78e1c"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static value or condition]",
       "semantic_fragments": [
         "ability:activated"
@@ -2505,7 +2533,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level that grants an ability or a marked keyword]",
       "semantic_fragments": [
@@ -2533,7 +2561,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].then[{number}] [engine:subtype change of this recipient]",
       "semantic_fragments": [
@@ -2561,7 +2589,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:damage watch with a condition, two events or two recipient kinds]",
       "semantic_fragments": [
@@ -2594,7 +2622,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::completeddungeon at abilities[{number}].intervening_if [engine:no record of completed dungeon names]",
       "semantic_fragments": [
@@ -2622,7 +2650,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::life at abilities[{number}].cost.parts[{number}] [engine:a cost amount that reads the game state]",
       "semantic_fragments": [
@@ -2650,7 +2678,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::sacrifice at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation.cost [engine:a cost that names the object that granted the ability]",
       "semantic_fragments": [
@@ -2683,7 +2711,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].abilities[{number}].event.event [engine:count of the steps of a turn]",
       "semantic_fragments": [
@@ -2711,7 +2739,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::dice at abilities[{number}].ability.body.instructions[{number}].condition.left [engine:this count of the results of a roll]",
       "semantic_fragments": [
@@ -2739,7 +2767,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspentfrom at abilities[{number}].body [engine:this number of counters of an entry rule]",
       "semantic_fragments": [
@@ -2767,7 +2795,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].abilities [engine:rule over abilities that no permanent predicate describes]",
       "semantic_fragments": [
@@ -2795,7 +2823,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].condition.filter [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -2823,7 +2851,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::name at abilities[{number}].condition.left.event.allof[{number}].not [engine:card name in a predicate of this reader]",
       "semantic_fragments": [
@@ -2847,34 +2875,6 @@
         {
           "name": "Ebondeath, Dracolich",
           "oracle_id": "1a6fce11-e77c-41f1-9ff7-9a93b18071db"
-        }
-      ]
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Skeletal Swarming",
-          "oracle_id": "93ab7462-ceef-4bc7-a9fe-8af8ceb78e1c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Skeletal Swarming",
-          "oracle_id": "93ab7462-ceef-4bc7-a9fe-8af8ceb78e1c"
         }
       ]
     },
@@ -3851,6 +3851,7 @@
       ],
       "ability_clauses": [
         "ability::activated at abilities[{number}] [engine:minimum x that this ability does not enforce]",
+        "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
         "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static value or condition]",
         "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level that grants an ability or a marked keyword]",
         "ability::static at abilities[{number}].then[{number}] [engine:subtype change of this recipient]",
@@ -3871,7 +3872,6 @@
         "objectfilter::name at abilities[{number}].condition.left.event.allof[{number}].not [engine:card name in a predicate of this reader]",
         "objectfilter::shareswithany at abilities[{number}].ability.event.spells.allof[{number}].not.anyof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].attachedto [engine:each affected object as an operand]",
-        "objectref::affected at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].attachedto [engine:each affected object as an operand]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.actor.one.ownerof [engine:the object of this event at its observer]",
