@@ -15,7 +15,7 @@ use vizier_rules::{
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering};
 use super::objects::{self, Objects};
-use super::{filter, move_results, performed, receipt};
+use super::{filter, flow, move_results, performed, receipt};
 
 /// One set of the arrivals of an instruction.
 struct Named {
@@ -144,6 +144,45 @@ pub(super) fn acted(
         phase: ir::ObjectPhase::After,
     };
     Some(objects::move_arrivals(lowering, scope, &arrivals, result))
+}
+
+/// "If it's a Cave", asked of the object that an earlier move made: whether
+/// one of the recorded arrivals passes the test (rules 400.7j and 608.2c).
+/// A move that did not happen recorded none.
+pub(super) fn arrival_test(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Option<Lowered<Register>> {
+    let ir::Condition::ObjectMatches {
+        object:
+            ir::ObjectRef::Result {
+                result,
+                index: 0,
+                phase: ir::ObjectPhase::After,
+            },
+        filter,
+    } = condition
+    else {
+        return None;
+    };
+    if scope.unnamed.contains(&result.0) || !scope.movers.contains(&result.0) {
+        return None;
+    }
+    let one_arrived = ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Matching {
+            objects: Box::new(ir::ObjectSet::Transition {
+                result: result.clone(),
+                phase: ir::ObjectPhase::After,
+            }),
+            filter: filter.clone(),
+        })),
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::GreaterOrEqual,
+            value: ir::Expr::Constant(1),
+        },
+    };
+    Some(flow::lower_condition(lowering, scope, &one_arrived))
 }
 
 /// A set of recorded arrivals, with the zone and the filter of the text.

@@ -122,3 +122,12 @@ fn the_exile_record_is_read_after_the_instruction_before() {
          enchantment. You may cast any number of the copies without paying their mana costs.",
     );
 }
+
+#[test]
+fn a_condition_tests_the_object_that_a_move_made() {
+    assert_node(
+        "Creature — Wizard",
+        "{T}: Search your library for a card, put it into your graveyard, then shuffle. If it's \
+         an instant or sorcery card, put a +1/+1 counter on this creature.",
+    );
+}

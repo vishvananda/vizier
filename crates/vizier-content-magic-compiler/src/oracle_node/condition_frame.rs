@@ -695,6 +695,9 @@ fn leaf(
     if let Some(holds) = condition_leaf::read(lowering, scope, condition) {
         return holds;
     }
+    if let Some(holds) = super::recorded_moves::arrival_test(lowering, scope, condition) {
+        return holds;
+    }
     Err(lowering.refuse("Condition", condition, condition_leaf::gap(condition)))
 }
 

@@ -1559,6 +1559,9 @@ pub(super) fn lower_condition(
     if let Some(equivalent) = condition_leaf::normalized(condition) {
         return lower_condition(lowering, scope, &equivalent);
     }
+    if let Some(holds) = super::recorded_moves::arrival_test(lowering, scope, condition) {
+        return holds;
+    }
     let ir::Condition::Compare { left, test } = condition else {
         return Err(lowering.refuse("Condition", condition, condition_leaf::gap(condition)));
     };
