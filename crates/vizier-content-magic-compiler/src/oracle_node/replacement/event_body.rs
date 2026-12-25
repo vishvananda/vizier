@@ -88,7 +88,15 @@ pub(super) fn prevented_damage(
             },
         )
     };
-    let lowered = lower(lowering, &rest.instructions, amount)?;
+    // Only a rule about objects has an object that received the damage.
+    lowering.replaced_recipient = matches!(
+        event,
+        ir::ReplacementEvent::Damage(damage)
+            if matches!(damage.recipients, ir::DamageRecipients::Objects(_))
+    );
+    let lowered = lower(lowering, &rest.instructions, amount);
+    lowering.replaced_recipient = false;
+    let lowered = lowered?;
     let rule = super::damage_rule::lower(lowering, event, change, None)?;
     let NodeAbility::Static(mut node) = rule else {
         return Err(lowering.refuse(

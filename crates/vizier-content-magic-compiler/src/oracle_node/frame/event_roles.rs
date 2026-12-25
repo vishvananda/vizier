@@ -33,6 +33,9 @@ pub(super) struct Bound {
     amount: Option<Register>,
     /// The one source of prevented damage, if the body reads it.
     dealer: Option<Register>,
+    /// The object that would have received prevented damage, if the body
+    /// reads it.
+    replaced_object: Option<Register>,
     source_object: Option<Register>,
     source_information: Option<Register>,
     controller: Option<Register>,
@@ -61,6 +64,7 @@ impl Bound {
             card: scope.event_card.parameter(),
             targeting_stack: scope.targeting_stack,
             dealer: scope.dealer,
+            replaced_object: scope.replaced_object,
             amount: match scope.damage_amount {
                 EventAmount::Read(amount) => Some(amount),
                 EventAmount::Prevented { read, .. } => read,
@@ -117,8 +121,15 @@ pub(super) fn finish(
     }
     // The values of a prevention are its amount and the source. Every other
     // object input is the ability's source.
-    if let Some(dealer) = bound.dealer {
-        tag_event_parameter(&mut body.program, EventRole::Dealer, dealer);
+    let prevention = [
+        (EventRole::Dealer, bound.dealer),
+        (EventRole::Object, bound.replaced_object),
+    ];
+    if let Some((role, object)) = prevention
+        .into_iter()
+        .find_map(|(role, object)| Some((role, object?)))
+    {
+        tag_event_parameter(&mut body.program, role, object);
         if let Some(amount) = bound.amount {
             tag_event_parameter(&mut body.program, EventRole::Amount, amount);
         }

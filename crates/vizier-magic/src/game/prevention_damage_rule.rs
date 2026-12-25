@@ -342,10 +342,23 @@ fn record_rule_bodies(
             query,
             mutations,
             vec![body],
-            &[TypedValue::Integer(GameInt::new(amount))],
+            &rule_body_values(amount, affected),
         )?;
     }
     Ok(())
+}
+
+/// The values of a rule's body: the amount, then the object that would have
+/// received the damage.
+fn rule_body_values(amount: i64, affected: DamageAffected) -> Vec<TypedValue> {
+    let mut values = vec![TypedValue::Integer(GameInt::new(amount))];
+    match affected {
+        DamageAffected::Object(object) => {
+            values.push(TypedValue::Object(ObjectReference::Live(object)));
+        }
+        DamageAffected::Player(_) => {}
+    }
+    values
 }
 
 /// The damage to one player or object that the rule names and that is still

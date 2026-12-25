@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.prevention.counters_on_that_creature";
+case = "Prevented damage puts counters on the creature that would take it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prevention"];
+covers = ["615.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "70787d8b-0a40-43ea-837a-9617dc13e7e5" as $vigor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock hold choosing { target_group 1 = [$bears]; };
+  A pass priority;
+  B pass priority;
+}
