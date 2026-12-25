@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.exiled_cards_left_at_the_end_step_become_spawn";
+case = "The cards not played go to the graveyard and each makes a Spawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-exiled-cards-left-at-the-end-step-become-spawn"];
+covers = ["603.4", "603.7c"];
+
+state {
+  mana A = { red: 5, green: 3, colorless: 8, blue: 3, black: 3 };
+  card oracle "7b70696e-b09e-4bc9-8438-d31075d78c0c" as $glimpse { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs0 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs1 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs2 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs3 { owner = B; } }
+}
+
+actions {
+  A cast $glimpse;
+  A play $land;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

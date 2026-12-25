@@ -35,6 +35,11 @@ pub(super) fn for_program(
         return Ok(matches!(donor, ObjectReference::LastKnown(_))
             .then(|| vec![RuntimeValue::Object(donor.clone())]));
     }
+    // A delayed trigger over held objects asks about that set (603.7c). An
+    // object that left is kept as it last existed, which no zone holds.
+    if matches!(program.parameters.as_slice(), [held] if held.value_type == ValueType::ObjectSet) {
+        return held_objects(captured).map(|held| Some(vec![RuntimeValue::ObjectSet(held)]));
+    }
     if vizier_content_magic::reads_event_values(program) {
         return by_role(query, source, controller, program, captured);
     }
@@ -243,6 +248,22 @@ pub(super) fn for_program(
         _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
     };
     Ok(Some(parameters))
+}
+
+/// The objects that a delayed trigger holds, which are all that it captured.
+fn held_objects(
+    captured: &[crate::state::TypedValue],
+) -> Result<Vec<ObjectReference>, EngineFault> {
+    captured
+        .iter()
+        .map(|value| {
+            if let crate::state::TypedValue::Object(object) = value {
+                Ok(object.clone())
+            } else {
+                Err(EngineFault::TriggerConditionProgramUnhandled)
+            }
+        })
+        .collect()
 }
 
 /// A condition that names the object or the player of the event takes it by

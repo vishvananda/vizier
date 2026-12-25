@@ -988,6 +988,9 @@ pub(super) fn lower(
     operation: &ir::Operation,
     body: &ir::Program,
 ) -> Lowered<()> {
+    if let Some(result) = super::delayed_presence::lower(lowering, scope, operation, body) {
+        return result;
+    }
     if let Some(result) = created_tokens::register(lowering, scope, operation, body) {
         return result;
     }

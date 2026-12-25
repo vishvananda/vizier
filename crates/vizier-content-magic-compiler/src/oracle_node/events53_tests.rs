@@ -390,3 +390,16 @@ fn a_caused_shuffle_is_refused() {
         );
     }
 }
+
+#[test]
+fn a_delayed_trigger_asks_whether_its_cards_stayed() {
+    let text = "Exile the top three cards of your library. You may play those cards this turn. \
+                At the beginning of the next end step, if any of those cards remain exiled, \
+                put them into your graveyard.";
+    assert_eq!(refusals("Sorcery", text), Vec::<String>::new(), "{text}");
+    // A card in a hand is hidden from the view of another player.
+    let hand = "Choose one —\n• Seek a Kithkin card. At the beginning of the next end step, \
+                if that card is in your hand, exile it.\n• Creature cards in your hand \
+                perpetually get +1/+1.";
+    assert!(!refusals("Sorcery", hand).is_empty(), "{hand}");
+}

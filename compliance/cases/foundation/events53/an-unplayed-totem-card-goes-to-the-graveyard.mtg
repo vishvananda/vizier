@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events53.an_unplayed_totem_card_goes_to_the_graveyard";
+case = "The card that was not played by your next upkeep goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-an-unplayed-totem-card-goes-to-the-graveyard"];
+covers = ["603.4", "603.7b"];
+
+state {
+  mana A = { red: 5, green: 3, colorless: 8, blue: 3, black: 3 };
+  card oracle "fa798a3d-7797-4795-b251-a45f0429d169" as $totem { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine2 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs0 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs1 { owner = B; } card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; } }
+}
+
+actions {
+  A activate $totem ability printed 1 targeting B;
+  A choose for $totem choice 0 = $bolt;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

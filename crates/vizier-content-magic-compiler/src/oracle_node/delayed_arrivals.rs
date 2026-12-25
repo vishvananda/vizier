@@ -230,10 +230,16 @@ fn schedule(
         capture_tag: SCHEDULED_SET_CAPTURE,
         value: set,
     });
+    let condition = super::super::delayed_presence::attach(
+        lowering,
+        scope,
+        |result| matches!(held, Held::Arrivals(held) if held == result),
+    )?;
     let step = crate::TriggerStep::from(boundary.step);
     let mut scheduled = super::super::group::scheduled_part(step, program);
     if let super::super::frame::NodeAbility::Triggered(child) = &mut scheduled.ability {
         child.body.tokens = tokens;
+        child.condition = condition;
     }
     scope.scheduled = Some(Box::new(scheduled));
     super::general::register(scope, boundary);

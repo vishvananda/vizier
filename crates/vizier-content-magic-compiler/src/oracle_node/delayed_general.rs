@@ -431,10 +431,14 @@ pub(super) fn lower(
             parameter,
         );
     }
+    let condition = super::super::delayed_presence::attach(lowering, scope, |result| {
+        captures_source && reference.is_some_and(|reference| reference.holds(result))
+    })?;
     let step = crate::TriggerStep::from(boundary.step);
     let mut scheduled = super::super::group::scheduled_part(step, program);
     if let super::super::frame::NodeAbility::Triggered(child) = &mut scheduled.ability {
         child.body.tokens = tokens;
+        child.condition = condition;
     }
     // The linked payload writes its captures at the scheduled boundary.
     // Its continuous programs are indexed under the primary ability.

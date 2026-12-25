@@ -871,6 +871,9 @@ pub struct Scope {
     /// The reference of the creator that a delayed body reads, with the
     /// payload's target value of that one object.
     pub(super) scheduled_object: Option<(super::delayed_captures::Captured, Register)>,
+    /// The intervening "if" of the delayed trigger that is being lowered,
+    /// until the schedule that attaches it takes it.
+    pub(super) presence: Option<super::delayed_presence::Presence>,
     /// The zone that the set being read is restricted to, as in "the exiled
     /// cards" that are still in exile.
     pub(super) zone_restriction: Option<ir::EventZone>,

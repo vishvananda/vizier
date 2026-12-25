@@ -303,6 +303,11 @@ impl Reference {
         self.named.is_some()
     }
 
+    /// Whether the one captured object is the object of this result.
+    pub(super) fn holds(self, result: u32) -> bool {
+        self.named == Some(Named::Captured(Captured::Result(result)))
+    }
+
     /// Capture the object in the creator, where the instruction stands.
     pub(super) fn capture(
         self,

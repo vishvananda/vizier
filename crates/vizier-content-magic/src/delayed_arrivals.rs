@@ -73,7 +73,14 @@ pub fn payload(program: &Program) -> bool {
             return false;
         }
     }
-    sets == 1 && program.kind == ProgramKind::TriggerResolution && program.captures.is_empty()
+    // The running totals of its own resolution take nothing from the
+    // creator.
+    sets == 1
+        && program.kind == ProgramKind::TriggerResolution
+        && program
+            .captures
+            .iter()
+            .all(|capture| vizier_rules::performed_total_capture(capture.tag))
 }
 
 /// The program that captures the set of the delayed ability `child`.

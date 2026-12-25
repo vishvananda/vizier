@@ -426,10 +426,13 @@ fn keeps_cards(operation: &Operation, moved: Moved) -> bool {
         Operation::ConstInt { .. }
             | Operation::ConstBool { .. }
             | Operation::ConstSubtype { .. }
+            | Operation::ConstDuration { .. }
             | Operation::LoadCapture { .. }
             | Operation::Capture { .. }
             | Operation::Query { .. }
             | Operation::ResolveRegion { .. }
+            // A permission to play cards leaves them where they are.
+            | Operation::EmitPlayPermission { .. }
             // The answer of a player, also to "may", moves nothing.
             | Operation::Choose { .. }
             | Operation::Select { .. }

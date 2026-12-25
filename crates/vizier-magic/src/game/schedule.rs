@@ -856,7 +856,17 @@ pub(super) fn boundary_mutations(
     transition: &BoundaryTransition,
     caused_by: EventSeq,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let plan = plan_boundary(RulesQuery::new(state, pack, rules), transition, caused_by)?;
+    let mut plan = plan_boundary(RulesQuery::new(state, pack, rules), transition, caused_by)?;
+    // An ability does not trigger while its intervening "if" is false (rule
+    // 603.4). No other boundary reads the triggers that are queued here.
+    let conditional = plan.observed.iter().any(|observed| {
+        let trigger = observed.ability.trigger.as_ref();
+        trigger.is_some_and(|trigger| trigger.condition_program.is_some())
+    });
+    if conditional {
+        let queries = super::query_environment::RulesEnvironment::new(pack, rules, None);
+        super::trigger_condition::retain_intervening_triggers(state, queries, &mut plan.observed)?;
+    }
     let mut mutations = super::triggers::enqueue_triggers(state, plan.observed)?;
     mutations.extend(plan.removals);
     Ok(mutations)
