@@ -90,9 +90,7 @@ fn a_payment_carries_out_the_parts_that_other_costs_own() {
             "Creature — Djinn",
             "Flying\nAt the beginning of each player's upkeep, that player may pay {R}{R} or 2 life. If the player does, they gain control of this creature.",
         ),
-    ]);
-    refused(&[
-        // A branch of a payment has no delayed trigger of its own.
+        // The branch of a payment creates a delayed trigger.
         (
             "Instant",
             "Shuffle a card from your hand into your library. If you do, draw two cards at the beginning of the next turn's upkeep.",

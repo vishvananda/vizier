@@ -225,18 +225,18 @@ fn one_reduction_counts_each_quality_of_a_selection() {
 }
 
 #[test]
-fn a_battlefield_count_after_a_removal_stays_refused() {
-    let refused = refusals(&source(
+fn a_battlefield_count_after_a_removal_waits_for_the_removal() {
+    let card = compile(&source(
         "Late Probe",
         "Sorcery",
         "{2}{G}",
         "Destroy all artifacts. You gain life equal to the number of differently named lands you control.",
     ));
+    // The instruction evaluator counts the lands after the destruction.
+    let program = &card.abilities[0].program;
     assert!(
-        refused
-            .iter()
-            .any(|detail| detail.contains("after an instruction of the same resolution")),
-        "{refused:?}"
+        vizier_rules::choice_prefix::reads_set_after_other_change(program),
+        "{program:?}"
     );
 }
 

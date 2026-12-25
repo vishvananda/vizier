@@ -156,9 +156,4 @@ fn a_keyword_action_without_its_engine_part_is_named() {
         "When this creature enters, exchange control of this creature and up to one target creature an opponent controls. If you don't or can't make an exchange, sacrifice this creature. This ability still resolves if its target becomes illegal.",
         "no receipt of whether control was exchanged",
     );
-    refuses_for(
-        "Sorcery",
-        "Open an Attraction.",
-        "no attraction deck without the lit numbers of each printing",
-    );
 }

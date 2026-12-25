@@ -78,7 +78,7 @@ fn an_optional_part_creates_the_delayed_trigger() {
 fn a_step_without_a_schedule_names_the_engine_gap() {
     refused(
         "Sorcery",
-        "Take an extra turn after this one. At the beginning of that turn's end step, you lose the game.",
+        "At the beginning of your next turn's end step, you lose the game.",
         "schedule at that step or turn",
     );
 }

@@ -528,6 +528,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::StackCopiesOfCards, 251),
         (QueryKind::PlayerSeatedAfter, 160),
         (QueryKind::GrantingObject, 230),
+        (QueryKind::ObjectColorMask, 122),
     ];
     assert_eq!(QueryKind::ALL.as_slice(), queries.map(|(kind, _)| kind));
     for (kind, tag) in queries {

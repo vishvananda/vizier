@@ -99,25 +99,32 @@ fn a_condition_that_no_test_states_still_refuses() {
 }
 
 /// A choice among the cards at the top of a library stays the private library
-/// selection, with and without a condition on the answer.
+/// selection when it has no condition.
 #[test]
 fn a_choice_among_seen_library_cards_is_a_library_selection() {
-    for text in [
-        "Look at the top three cards of your library. Put one of them into your hand and the \
-         rest on the bottom of your library in any order.",
-        "If you would draw a card, instead look at the top three cards of your library, then put \
-         one of those cards into your hand and the rest on the bottom of your library in any \
-         order.",
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Look at the top four cards of your library. Put two of them into your hand and the \
+             rest into your graveyard. You lose 2 life.",
+        ),
+        (
+            "Enchantment",
+            "If you would draw a card, instead look at the top three cards of your library, then \
+             put one of those cards into your hand and the rest on the bottom of your library in \
+             any order.",
+        ),
     ] {
-        let type_line = if text.starts_with("If") {
-            "Enchantment"
-        } else {
-            "Sorcery"
-        };
         let (_, card) = compile(type_line, text);
         let card = card.unwrap_or_else(|error| panic!("{text}: {error}"));
-        let programs = format!("{:?}", card.abilities);
-        assert!(programs.contains("BindLibrarySelection"), "{text}");
-        assert!(!programs.contains("kind: ObjectSelection"), "{text}");
+        let programs = format!("{card:?}");
+        assert!(
+            programs.contains("kind: BindLibrarySelection"),
+            "{text}: {programs}"
+        );
+        assert!(
+            !programs.contains("kind: ObjectSelection"),
+            "{text}: {programs}"
+        );
     }
 }

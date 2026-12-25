@@ -47,7 +47,7 @@ fn unread_parts_of_specialize_are_refused() {
         ),
         (
             "Whenever a creature you control specializes, draw a card.",
-            "engine:specialize",
+            "Engine(\"specialize\")",
         ),
     ] {
         let audits = super::tests::audit("Legendary Creature — Goblin", text);
