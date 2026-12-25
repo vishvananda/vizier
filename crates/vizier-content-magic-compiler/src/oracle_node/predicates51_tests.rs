@@ -166,3 +166,28 @@ fn affected_member_reads_its_own_and_controllers_counters() {
          -1/-1 until end of turn for each poison counter its controller has.",
     );
 }
+
+#[test]
+fn static_abilities_read_creatures_with_no_abilities_after_layer_six() {
+    for (type_line, text) in [
+        ("Enchantment", "Creatures with no abilities get +2/+2."),
+        (
+            "Creature",
+            "Creatures you control with no abilities can't be blocked by creatures with abilities.",
+        ),
+        (
+            "Creature",
+            "Creatures you control with no abilities get +1/+1.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+    let refused = format!(
+        "{:?}",
+        audit("Enchantment", "Creatures with no abilities have flying.")
+    );
+    assert!(
+        refused.contains("static selector that reads a fact which a later layer sets"),
+        "{refused}"
+    );
+}

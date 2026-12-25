@@ -238,6 +238,12 @@ pub(crate) fn static_selector_matches(
                     power.get() == toughness.get()
                 }
             }),
+        // Only a rule or a layer-7 modifier reads the absence of abilities,
+        // after layer 6 has settled them (rules 613.1f and 613.1g).
+        // `static_matching` also excludes direct protection grants.
+        Some(StaticObjectFilter::State(ObjectStateFact::NoAbilities)) => {
+            current.abilities.is_empty() && current.keywords.is_empty()
+        }
         // Catalog validation admits only facts that layers 1 to 5 settle.
         Some(StaticObjectFilter::State(fact)) => {
             super::object_state::settled_object_state(state, catalog, rules, object, fact)?

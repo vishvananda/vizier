@@ -41,7 +41,10 @@ impl Atoms {
             | ObjectStateFact::RingBearer
             // Only a rule reads these, and admission checks that.
             | ObjectStateFact::PowerBelowToughness
-            | ObjectStateFact::PowerEqualsToughness => self
+            | ObjectStateFact::PowerEqualsToughness
+            // Only a rule or a layer-7 modifier reads this, and admission
+            // checks that.
+            | ObjectStateFact::NoAbilities => self
                 .object_filter
                 .replace(StaticObjectFilter::State(fact))
                 .is_some(),

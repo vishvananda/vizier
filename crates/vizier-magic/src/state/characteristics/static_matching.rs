@@ -197,6 +197,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
     };
 
     let mut contributions = Vec::new();
+    let mut no_abilities_gated = Vec::new();
     let granted = if granted {
         static_granted::statics(state, catalog, rules, target.game)?
     } else {
@@ -359,8 +360,15 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                 {
                     continue;
                 }
+                let gates_no_abilities = selector.object_filter
+                    == Some(StaticObjectFilter::State(
+                        vizier_rules::ObjectStateFact::NoAbilities,
+                    ));
                 for (operation_ordinal, operation) in operations.iter().cloned().enumerate() {
                     let operation = substitute_static_operation(operation, text_substitutions);
+                    if gates_no_abilities {
+                        no_abilities_gated.push(contributions.len());
+                    }
                     contributions.push(MatchingStaticContribution {
                         started_before_power_toughness,
                         excludes_creatures: catalog
@@ -413,8 +421,97 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
             target.game,
         )?);
     }
+    if !no_abilities_gated.is_empty()
+        && has_direct_protection(
+            state,
+            catalog,
+            rules,
+            object,
+            current,
+            target.game,
+            &contributions,
+        )?
+    {
+        let mut drop = no_abilities_gated.into_iter().peekable();
+        let mut index = 0_usize;
+        contributions.retain(|_| {
+            let keep = drop.peek().copied() != Some(index);
+            if !keep {
+                drop.next();
+            }
+            index += 1;
+            keep
+        });
+    }
     contributions.sort_by_key(MatchingStaticContribution::order_key);
     Ok(contributions)
+}
+
+/// Whether `object` holds a protection grant outside its derived ability list
+/// (a direct static contribution, a borrowed keyword, or a captured color
+/// protection effect that survived layer 6). Called only when a `NoAbilities`
+/// selector already matched.
+fn has_direct_protection(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    current: &CurrentCharacteristics,
+    game: crate::state::GameInstanceId,
+    contributions: &[MatchingStaticContribution<'_>],
+) -> Result<bool, CharacteristicError> {
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    for contribution in contributions {
+        if matches!(
+            contribution.operation,
+            StaticOperation::ProtectionFromColor { .. }
+                | StaticOperation::ProtectionFromChosenColor { .. }
+                | StaticOperation::ProtectionFromMulticolored { .. }
+                | StaticOperation::ProtectionFromObjects { .. }
+                | StaticOperation::ProtectionFromSharedColors { .. }
+        ) && contribution.condition_holds(&mut query)?
+        {
+            return Ok(true);
+        }
+    }
+    if !super::static_borrowed_keywords::protections(&mut query, object, current, contributions)?
+        .is_empty()
+    {
+        return Ok(true);
+    }
+    let latest_removal = contributions
+        .iter()
+        .filter(|contribution| {
+            matches!(
+                contribution.operation,
+                StaticOperation::RemoveAllAbilities { .. }
+            )
+        })
+        .map(|contribution| contribution.timestamp)
+        .max();
+    for (_, effect) in state.effects().iter() {
+        let crate::state::EffectKind::Query(effect_query) = &effect.kind else {
+            continue;
+        };
+        if effect_query.kind != crate::state::RuleQueryKind::Permission
+            || effect_query.query != crate::state::CAPTURED_COLOR_PROTECTION
+            || effect.game != game
+            || !super::duration_active(state, &effect.duration)
+            || latest_removal.is_some_and(|removed| removed >= effect.created_at)
+        {
+            continue;
+        }
+        if let [
+            crate::state::TypedValue::Object(crate::state::ObjectReference::Live(target)),
+            crate::state::TypedValue::Integer(mask),
+        ] = effect.captured.as_slice()
+            && *target == object
+            && mask.get() != 0
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Whether the zones of the source and the target admit these operations. A

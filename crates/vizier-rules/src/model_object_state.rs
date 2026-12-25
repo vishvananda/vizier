@@ -103,6 +103,8 @@ pub enum ObjectStateFact {
     /// The alternative cost that the card prints as "you may pay ... rather
     /// than pay this spell's mana cost" was paid (rule 118.9).
     AlternativeCostPaid,
+    /// The object has no abilities after layer 6 (rules 113.1 and 613.1f).
+    NoAbilities,
 }
 
 impl ObjectStateFact {
@@ -154,6 +156,7 @@ impl ObjectStateFact {
             Self::WebSlingingPaid => 47,
             Self::AlternativeCostPaid => 50,
             Self::HasDealtDamage => 51,
+            Self::NoAbilities => 52,
         }
     }
 
@@ -205,6 +208,7 @@ impl ObjectStateFact {
             47 => Some(Self::WebSlingingPaid),
             50 => Some(Self::AlternativeCostPaid),
             51 => Some(Self::HasDealtDamage),
+            52 => Some(Self::NoAbilities),
             _ => None,
         }
     }
@@ -258,7 +262,8 @@ impl ObjectStateFact {
             | Self::KickedWithSecond
             | Self::Foretold
             | Self::HasAdventure
-            | Self::Goaded => false,
+            | Self::Goaded
+            | Self::NoAbilities => false,
         }
     }
 
@@ -313,7 +318,8 @@ impl ObjectStateFact {
             | Self::AttackingAlone
             // The designation ends when the creature leaves (rule 701.54a).
             | Self::RingBearer
-            | Self::Goaded => false,
+            | Self::Goaded
+            | Self::NoAbilities => false,
         }
     }
 
@@ -365,7 +371,8 @@ impl ObjectStateFact {
             | Self::Saddled
             | Self::AttackingAlone
             | Self::RingBearer
-            | Self::Goaded => false,
+            | Self::Goaded
+            | Self::NoAbilities => false,
         }
     }
 
@@ -417,7 +424,8 @@ impl ObjectStateFact {
             | Self::Saddled
             | Self::OneTarget
             | Self::RingBearer
-            | Self::Goaded => false,
+            | Self::Goaded
+            | Self::NoAbilities => false,
         }
     }
 }

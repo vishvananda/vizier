@@ -1368,6 +1368,7 @@ impl StaticObjectFilter {
                             fact,
                             vizier_rules::ObjectStateFact::PowerBelowToughness
                                 | vizier_rules::ObjectStateFact::PowerEqualsToughness
+                                | vizier_rules::ObjectStateFact::NoAbilities
                         )
                 })
                 .map(Self::State),

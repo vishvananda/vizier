@@ -256,6 +256,8 @@ const fn state_suffix(fact: vizier_rules::ObjectStateFact) -> Option<&'static st
         Some(" with toughness greater than power")
     } else if matches!(fact, vizier_rules::ObjectStateFact::PowerEqualsToughness) {
         Some(" with power equal to toughness")
+    } else if matches!(fact, vizier_rules::ObjectStateFact::NoAbilities) {
+        Some(" with no abilities")
     } else {
         None
     }
@@ -281,6 +283,7 @@ fn state_adjective(
         ObjectStateFact::Saddled => "saddled ",
         ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::NoAbilities
         | ObjectStateFact::Suspended
         | ObjectStateFact::EnteredThisTurn
         | ObjectStateFact::AttackedThisTurn
@@ -344,14 +347,7 @@ fn append_attached_subject(
     if all_types && selector.subtypes.is_empty() {
         output.text("permanent");
     } else {
-        append_selector_noun_with_types(
-            catalog,
-            output,
-            selector,
-            false,
-            false,
-            include_types,
-        )?;
+        append_selector_noun_with_types(catalog, output, selector, false, false, include_types)?;
     }
     Ok(())
 }

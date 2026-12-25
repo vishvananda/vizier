@@ -94,7 +94,8 @@ pub(crate) fn recorded_object_state(
         | ObjectStateFact::HasAdventure
         | ObjectStateFact::ControlledSinceTurnBegan
         | ObjectStateFact::Damaged
-        | ObjectStateFact::Goaded => None,
+        | ObjectStateFact::Goaded
+        | ObjectStateFact::NoAbilities => None,
     }
 }
 
@@ -220,7 +221,8 @@ pub(crate) fn settled_object_state(
         | ObjectStateFact::ControlledSinceTurnBegan
         | ObjectStateFact::Damaged
         | ObjectStateFact::OneTarget
-        | ObjectStateFact::Goaded => recorded_object_state(state, record, fact),
+        | ObjectStateFact::Goaded
+        | ObjectStateFact::NoAbilities => recorded_object_state(state, record, fact),
     })
 }
 
@@ -334,7 +336,8 @@ pub(crate) fn turn_object_state(
         | ObjectStateFact::RingBearer
         | ObjectStateFact::OneTarget
         | ObjectStateFact::Damaged
-        | ObjectStateFact::Goaded => return None,
+        | ObjectStateFact::Goaded
+        | ObjectStateFact::NoAbilities => return None,
     }
     // The answer reads the turn and the history, so it is stale when either
     // changes.
@@ -405,6 +408,7 @@ pub(crate) fn turn_object_state(
         | ObjectStateFact::RingBearer
         | ObjectStateFact::OneTarget
         | ObjectStateFact::Damaged
-        | ObjectStateFact::Goaded => return None,
+        | ObjectStateFact::Goaded
+        | ObjectStateFact::NoAbilities => return None,
     })
 }

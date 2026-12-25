@@ -105,7 +105,8 @@ fn unread(fact: ObjectStateFact, reads: Reads) -> Option<&'static str> {
         | ObjectStateFact::Damaged
         | ObjectStateFact::Saddled
         | ObjectStateFact::RingBearer
-        | ObjectStateFact::Goaded => None,
+        | ObjectStateFact::Goaded
+        | ObjectStateFact::NoAbilities => None,
     }
 }
 
@@ -161,8 +162,7 @@ fn fact(state: ir::ObjectState) -> Result<ObjectStateFact, &'static str> {
         | S::ManaSpentBelowManaValue
         | S::SnowManaOfOwnColorSpent => Err("mana cost or mana spent"),
         S::Goaded => Ok(ObjectStateFact::Goaded),
-        // A grant such as protection is not in the derived ability list.
-        S::NoAbilities => Err("object with no abilities"),
+        S::NoAbilities => Ok(ObjectStateFact::NoAbilities),
         S::HasAdventure => Ok(ObjectStateFact::HasAdventure),
         S::Saddled => Ok(ObjectStateFact::Saddled),
         S::ControlledSinceTurnBegan => Ok(ObjectStateFact::ControlledSinceTurnBegan),

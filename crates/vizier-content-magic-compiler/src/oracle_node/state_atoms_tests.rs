@@ -102,7 +102,7 @@ fn each_supported_state_is_one_atom() {
         "{:?}",
         lowered.predicate
     );
-    for state in [S::NoAbilities, S::HasAdventure, S::PowerAboveBase] {
+    for state in [S::HasAdventure, S::PowerAboveBase] {
         assert!(
             filter::lower_filter(
                 &mut Lowering::default(),

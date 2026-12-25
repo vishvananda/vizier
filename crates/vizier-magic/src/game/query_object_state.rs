@@ -203,6 +203,34 @@ pub(super) fn holds(
                 crate::game::adventure_layout::shows_adventure(query.pack, definition)
             }))
         }
+        // A permanent can also hold a protection grant outside its derived
+        // ability list (rule 113.1 and rule 702.16).
+        ObjectStateFact::NoAbilities => match reference {
+            ObjectReference::Live(id) => {
+                let current = query.current_characteristics_shared(*id).ok()?;
+                if !current.abilities.is_empty() || !current.keywords.is_empty() {
+                    return Some(false);
+                }
+                if matches!(&object.role, crate::state::ObjectRole::Permanent(_)) {
+                    let grants = crate::state::characteristics::protection_grants(
+                        query.state,
+                        query.pack.catalog(),
+                        query.characteristic_rules,
+                        *id,
+                    )
+                    .ok()?;
+                    return Some(grants.is_empty());
+                }
+                Some(true)
+            }
+            ObjectReference::LastKnown(id) => {
+                let known = query.last_known(*id)?;
+                Some(
+                    known.characteristics.abilities.is_empty()
+                        && known.characteristics.keywords.is_empty(),
+                )
+            }
+        },
     }
 }
 

@@ -830,6 +830,29 @@ fn valid_untyped_selected_effects(
                     !operations.is_empty() && operations.iter().all(crate::asks_guard_where_read)
                 });
         }
+        // Abilities settle in layer 6, so only a rule or a layer-7 modifier
+        // selects by their absence (rules 613.1f and 613.1g).
+        if selector.object_filter
+            == Some(StaticObjectFilter::State(
+                vizier_rules::ObjectStateFact::NoAbilities,
+            ))
+        {
+            return catalog
+                .static_operations(contribution.program)
+                .is_ok_and(|operations| {
+                    !operations.is_empty()
+                        && operations.iter().all(|operation| {
+                            crate::asks_guard_where_read(operation)
+                                || matches!(
+                                    operation,
+                                    StaticOperation::ModifyPowerToughness { keyword: None, .. }
+                                        | StaticOperation::SetConstantBasePowerToughness { .. }
+                                        | StaticOperation::SetConstantBasePower { .. }
+                                        | StaticOperation::SetConstantBaseToughness { .. }
+                                )
+                        })
+                });
+        }
         // Hexproof from a described quality is a targeting rule of its
         // holder, while the holder has the keyword (rule 702.11e). The holder
         // can have any card type.

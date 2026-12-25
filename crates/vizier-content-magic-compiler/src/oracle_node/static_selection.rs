@@ -588,6 +588,22 @@ pub(super) fn admit<N: serde::Serialize>(
                 ))
             )
         });
+    let by_no_abilities = node
+        .contribution
+        .as_ref()
+        .map(|contribution| &contribution.selector)
+        .into_iter()
+        .chain(node.effects.iter().filter_map(|effect| {
+            if let crate::EffectSpec::StaticSelectedPermanentEffects { selector, .. } = effect {
+                Some(selector)
+            } else {
+                None
+            }
+        }))
+        .chain(node.grant.as_ref().map(|grant| &grant.selector))
+        .any(|selector| {
+            selector.object_filter == Some(StaticObjectFilter::State(ObjectStateFact::NoAbilities))
+        });
     // Power and toughness are of the last layer, so only a rule that the
     // engine reads from the whole object can select by them (rule 613.11).
     let rules_only = node.grant.is_none()
@@ -597,7 +613,25 @@ pub(super) fn admit<N: serde::Serialize>(
                     .iter()
                     .all(vizier_content_magic::asks_guard_where_read)
         });
-    if by_size && !rules_only {
+    // Abilities settle in layer 6, so only a rule or a layer-7 modifier can
+    // select by their absence (rules 613.1f and 613.1g).
+    let after_abilities = node.grant.is_none()
+        && crate::decode_static_operations(&node.program).is_ok_and(|operations| {
+            !operations.is_empty()
+                && operations.iter().all(|operation| {
+                    vizier_content_magic::asks_guard_where_read(operation)
+                        || matches!(
+                            operation,
+                            vizier_content_magic::StaticOperation::ModifyPowerToughness {
+                                keyword: None,
+                                ..
+                            } | vizier_content_magic::StaticOperation::SetConstantBasePowerToughness { .. }
+                                | vizier_content_magic::StaticOperation::SetConstantBasePower { .. }
+                                | vizier_content_magic::StaticOperation::SetConstantBaseToughness { .. }
+                        )
+                })
+        });
+    if (by_size && !rules_only) || (by_no_abilities && !after_abilities) {
         let gap = "static selector that reads a fact which a later layer sets";
         return Err(lowering.refuse(form, refused, NodeCapability::Engine(gap)));
     }

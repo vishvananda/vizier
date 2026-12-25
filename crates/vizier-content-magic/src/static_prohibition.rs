@@ -127,10 +127,13 @@ pub fn related_predicate_is_supported(
     if let ObjectPredicate::Subtype(input) = predicate {
         return matches!(held(*input), Some(RuleOperand::Word(_)));
     }
-    // What is attached to a permanent is public.
+    // What is attached to a permanent is public. A rule reads abilities after
+    // layer 6 (rule 613.11).
     if matches!(
         predicate,
-        ObjectPredicate::State(ObjectStateFact::Enchanted | ObjectStateFact::Equipped)
+        ObjectPredicate::State(
+            ObjectStateFact::Enchanted | ObjectStateFact::Equipped | ObjectStateFact::NoAbilities
+        )
     ) {
         return true;
     }
