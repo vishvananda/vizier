@@ -754,9 +754,13 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
             NEXT_CONTROLLER_END_STEP_SCHEDULE
         }
         (ScheduleStep::ThatTurnEnd, None) => turn_gate::THAT_TURN_WAITS,
+        (ScheduleStep::NextTurnEnd, Some(DurationPlayer::EffectController)) => {
+            turn_gate::NEXT_TURN_WAITS
+        }
         // No such schedule decodes: its tag is zero.
         (_, Some(DurationPlayer::PermittedPlayer))
-        | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController)) => RuleTag(0),
+        | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController))
+        | (ScheduleStep::NextTurnEnd, None) => RuleTag(0),
     }
 }
 
@@ -768,8 +772,8 @@ const fn object_controller_schedule_event_kind(boundary: ScheduleBoundaryKind) -
         ScheduleStep::End => NEXT_CAPTURED_CONTROLLER_END_STEP_SCHEDULE,
         ScheduleStep::Draw => NEXT_CAPTURED_CONTROLLER_DRAW_STEP_SCHEDULE,
         ScheduleStep::Cleanup => RuleTag(603_029),
-        // A captured controller has no granted turn to wait for.
-        ScheduleStep::ThatTurnEnd => RuleTag(0),
+        // A captured controller has no later turn to wait for.
+        ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd => RuleTag(0),
     }
 }
 
@@ -1203,7 +1207,9 @@ const fn scheduled_registration(boundary: ScheduleBoundaryKind) -> DelayedTrigge
         boundary: BoundarySelector::start(ScheduledPart::Step(match boundary.step {
             ScheduleStep::Upkeep => StepKind::Upkeep,
             ScheduleStep::EndOfCombat | ScheduleStep::ThisTurnEndOfCombat => StepKind::EndOfCombat,
-            ScheduleStep::End | ScheduleStep::ThatTurnEnd => StepKind::End,
+            ScheduleStep::End | ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd => {
+                StepKind::End
+            }
             ScheduleStep::Draw => StepKind::Draw,
             ScheduleStep::Cleanup => StepKind::Cleanup,
         })),
@@ -1226,7 +1232,9 @@ const fn captured_controller_schedule_registration(
         boundary: BoundarySelector::start(ScheduledPart::Step(match boundary.step {
             ScheduleStep::Upkeep => StepKind::Upkeep,
             ScheduleStep::EndOfCombat | ScheduleStep::ThisTurnEndOfCombat => StepKind::EndOfCombat,
-            ScheduleStep::End | ScheduleStep::ThatTurnEnd => StepKind::End,
+            ScheduleStep::End | ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd => {
+                StepKind::End
+            }
             ScheduleStep::Draw => StepKind::Draw,
             ScheduleStep::Cleanup => StepKind::Cleanup,
         })),

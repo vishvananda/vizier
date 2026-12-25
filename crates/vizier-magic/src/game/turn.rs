@@ -658,6 +658,7 @@ impl MagicEngine {
             after_turn_start.extend(super::schedule::turn_gate::open(
                 self.rules_query(),
                 plan.turn_id,
+                plan.next,
                 plan.granted.as_ref(),
             ));
             self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
@@ -684,6 +685,7 @@ impl MagicEngine {
             after_turn_start.extend(super::schedule::turn_gate::open(
                 self.rules_query(),
                 plan.turn_id,
+                plan.next,
                 plan.granted.as_ref(),
             ));
             if let Err(code) =

@@ -264,6 +264,12 @@ pub(super) fn append_boundary_subject(
         output.text("that turn's end step");
         return;
     }
+    if boundary.step == vizier_rules::ScheduleStep::NextTurnEnd {
+        output.text("the end step of ");
+        output.text(controller_pronoun);
+        output.text(" next turn");
+        return;
+    }
     output.text(match boundary.player {
         None => "the",
         Some(vizier_rules::DurationPlayer::EffectController) => controller_pronoun,
@@ -277,7 +283,9 @@ pub(super) fn append_boundary_subject(
 pub(super) fn boundary_step_name(step: vizier_rules::ScheduleStep) -> &'static str {
     match step {
         vizier_rules::ScheduleStep::Upkeep => "upkeep",
-        vizier_rules::ScheduleStep::End | vizier_rules::ScheduleStep::ThatTurnEnd => "end",
+        vizier_rules::ScheduleStep::End
+        | vizier_rules::ScheduleStep::ThatTurnEnd
+        | vizier_rules::ScheduleStep::NextTurnEnd => "end",
         vizier_rules::ScheduleStep::EndOfCombat
         | vizier_rules::ScheduleStep::ThisTurnEndOfCombat => "end of combat",
         vizier_rules::ScheduleStep::Draw => "draw",

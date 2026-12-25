@@ -8,7 +8,7 @@ tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:
 covers = ["400.7", "603.10a"];
 
 state {
-  mana A = { colorless: 9, white: 2, black: 6, red: 6 };
+  mana A = { colorless: 12, white: 2, black: 6, red: 6 };
   card oracle "72586a7a-3c73-4012-8664-1db0f268eb60" as $phoenix { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"death": 1}; }
   card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
   zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine { owner = A; } }

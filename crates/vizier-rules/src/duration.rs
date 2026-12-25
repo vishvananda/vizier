@@ -164,6 +164,10 @@ pub enum ScheduleStep {
     /// creating resolution granted. The schedule waits until that turn begins
     /// and lapses with it (rules 500.7 and 603.7b).
     ThatTurnEnd,
+    /// "At the beginning of the end step of your next turn": the schedule
+    /// waits until a later turn of its controller begins and lapses with it.
+    /// A skipped turn never begins (rules 603.7b and 614.10).
+    NextTurnEnd,
 }
 
 impl ScheduleBoundaryKind {
@@ -198,11 +202,13 @@ impl ScheduleBoundaryKind {
             (ScheduleStep::ThisTurnEndOfCombat, None) => 9,
             (ScheduleStep::ThisTurnEndOfCombat, Some(DurationPlayer::EffectController)) => 10,
             (ScheduleStep::ThatTurnEnd, None) => 13,
+            (ScheduleStep::NextTurnEnd, Some(DurationPlayer::EffectController)) => 33,
             // Only a permission names its permitted player, and a granted turn
             // names no player. No schedule has this tag, so every decoder
             // refuses it.
             (_, Some(DurationPlayer::PermittedPlayer))
-            | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController)) => 0,
+            | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController))
+            | (ScheduleStep::NextTurnEnd, None) => 0,
         }
     }
 
@@ -222,6 +228,7 @@ impl ScheduleBoundaryKind {
             9 => Self::any(ScheduleStep::ThisTurnEndOfCombat),
             10 => Self::controller(ScheduleStep::ThisTurnEndOfCombat),
             13 => Self::any(ScheduleStep::ThatTurnEnd),
+            33 => Self::controller(ScheduleStep::NextTurnEnd),
             _ => return None,
         })
     }

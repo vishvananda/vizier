@@ -143,6 +143,10 @@ pub(super) fn boundary(operation: &ir::Operation) -> Option<ScheduleBoundaryKind
             return (step == ScheduleStep::End && (own || matches!(players, ir::PlayerSet::All)))
                 .then(|| ScheduleBoundaryKind::any(ScheduleStep::ThatTurnEnd));
         }
+        ir::DelayedStart::PlayersNextTurn(ir::PlayerRef::AbilityController) => {
+            return (step == ScheduleStep::End && (own || matches!(players, ir::PlayerSet::All)))
+                .then(|| ScheduleBoundaryKind::controller(ScheduleStep::NextTurnEnd));
+        }
         ir::DelayedStart::PlayersNextTurn(_) => return None,
     };
     // An upkeep schedule already waits for a later turn than its creation.
