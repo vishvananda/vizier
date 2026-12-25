@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 130,
-    "unsupported": 13
+    "parsed": 131,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -638,26 +638,9 @@
     {
       "name": "Karona's Zealot",
       "oracle_id": "dff66bcf-e126-49d2-b67e-ea3b0a38d390",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "EffectSpec::CreateToken",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Karona, False God",
@@ -1308,41 +1291,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "EffectSpec::CreateToken",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Karona's Zealot",
-          "oracle_id": "dff66bcf-e126-49d2-b67e-ea3b0a38d390"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Karona's Zealot",
-          "oracle_id": "dff66bcf-e126-49d2-b67e-ea3b0a38d390"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
         "ability:activated",
@@ -1372,7 +1320,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
@@ -1400,7 +1348,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -1433,7 +1381,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:step observation passes its permanent to one instruction]",
       "semantic_fragments": [
@@ -1461,7 +1409,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}].zone.scope [engine:every player's hidden cards in one selection]",
       "semantic_fragments": [
@@ -1489,7 +1437,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -1512,7 +1460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -1535,7 +1483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::ontostack at abilities[{number}].ability.event [engine:observer of everything that is put onto the stack]",
       "semantic_fragments": [
@@ -1558,7 +1506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -1581,7 +1529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -1609,7 +1557,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recipientobject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
       "semantic_fragments": [
@@ -1637,7 +1585,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1660,7 +1608,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -1686,7 +1634,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].ability.body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -1712,7 +1660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
@@ -1740,7 +1688,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -1768,7 +1716,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -1919,39 +1867,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "EffectSpec::CreateToken",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Karona's Zealot",
-          "oracle_id": "dff66bcf-e126-49d2-b67e-ea3b0a38d390",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Karona's Zealot",
-          "oracle_id": "dff66bcf-e126-49d2-b67e-ea3b0a38d390"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "scope:each-player",
         "selection:target"
       ],
@@ -1981,7 +1896,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -2013,7 +1928,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -2039,7 +1954,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -2065,7 +1980,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -2090,7 +2005,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

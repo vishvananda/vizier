@@ -8,8 +8,8 @@
   },
   "card_count": 176,
   "status_counts": {
-    "parsed": 160,
-    "unsupported": 16
+    "parsed": 161,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1340,19 +1340,9 @@
     {
       "name": "Urza, Chief Artificer",
       "oracle_id": "9deced63-80d0-419e-a5ac-71b06ba1459e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vault of Whispers",
@@ -1516,34 +1506,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Urza, Chief Artificer",
-          "oracle_id": "9deced63-80d0-419e-a5ac-71b06ba1459e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Urza, Chief Artificer",
-          "oracle_id": "9deced63-80d0-419e-a5ac-71b06ba1459e"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -1570,7 +1532,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1598,7 +1560,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -1626,7 +1588,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects.union[{number}] [engine:action on objects as they last existed]",
       "semantic_fragments": [
@@ -1654,7 +1616,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1682,7 +1644,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
       "semantic_fragments": [
@@ -1710,7 +1672,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:no play permission reads this filter]",
       "semantic_fragments": [
@@ -1738,7 +1700,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -1771,7 +1733,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1799,7 +1761,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
       "semantic_fragments": [
@@ -1827,7 +1789,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::paystoactivate at abilities[{number}].ability.event [engine:activation payment at observation]",
       "semantic_fragments": [
@@ -1850,7 +1812,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -1873,7 +1835,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1896,7 +1858,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1929,7 +1891,6 @@
         "costpart::manacostof at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
         "eventspec::paystoactivate at abilities[{number}].ability.event [engine:activation payment at observation]",
         "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
-        "objectfilter::allof at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]",
         "objectfilter::anyof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventstackobject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
@@ -1945,9 +1906,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 14,
-      "complete_unlock_count": 14,
-      "score": 15416,
+      "blocked_count": 13,
+      "complete_unlock_count": 13,
+      "score": 14315,
       "blocked_cards": [
         {
           "name": "Ashnod the Uncaring",
@@ -2010,11 +1971,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Urza, Chief Artificer",
-          "oracle_id": "9deced63-80d0-419e-a5ac-71b06ba1459e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Wire Surgeons",
           "oracle_id": "c51078d9-a53a-49ae-9658-2bc00cce2b81",
           "remaining_blocker_count": 0
@@ -2068,10 +2024,6 @@
         {
           "name": "The Brothers' War",
           "oracle_id": "43040c34-acad-4d62-893d-fd606fa9d8fe"
-        },
-        {
-          "name": "Urza, Chief Artificer",
-          "oracle_id": "9deced63-80d0-419e-a5ac-71b06ba1459e"
         },
         {
           "name": "Wire Surgeons",

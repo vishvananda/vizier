@@ -4895,7 +4895,9 @@
       "ability_ast": [
         "SpellEffects"
       ],
-      "action_kind": [],
+      "action_kind": [
+        "RecordGivenGift"
+      ],
       "effect_spec": [],
       "name": "Mind Spiral",
       "oracle_id": "03e356ae-f1e8-4730-8d2b-b9e2f32db915"
@@ -6295,7 +6297,9 @@
       "ability_ast": [
         "SpellEffects"
       ],
-      "action_kind": [],
+      "action_kind": [
+        "RecordGivenGift"
+      ],
       "effect_spec": [],
       "name": "Wildfire Howl",
       "oracle_id": "04fd8c1f-80e5-4b3d-b63e-7af6ccafbbaa"
@@ -8835,7 +8839,9 @@
       "ability_ast": [
         "SpellEffects"
       ],
-      "action_kind": [],
+      "action_kind": [
+        "RecordGivenGift"
+      ],
       "effect_spec": [],
       "name": "Dewdrop Cure",
       "oracle_id": "07634620-a83a-4ca0-8a60-2a21368a2661"
@@ -33296,7 +33302,9 @@
       "ability_ast": [
         "TriggeredEffects"
       ],
-      "action_kind": [],
+      "action_kind": [
+        "RecordGivenGift"
+      ],
       "effect_spec": [],
       "name": "Octomancer",
       "oracle_id": "1cf7e5a0-cc8f-4bf7-9767-2f3bcae26339"
@@ -39915,7 +39923,8 @@
         "TriggeredEffects"
       ],
       "action_kind": [
-        "DestroyObject"
+        "DestroyObject",
+        "RecordGivenGift"
       ],
       "effect_spec": [],
       "name": "Scrapshooter",
@@ -44287,7 +44296,8 @@
       ],
       "action_kind": [
         "DestroyObject",
-        "DestroyObjects"
+        "DestroyObjects",
+        "RecordGivenGift"
       ],
       "effect_spec": [],
       "name": "Wear Down",
@@ -46258,7 +46268,8 @@
       "action_kind": [
         "CreateRuleEffect",
         "GrantExtraTurn",
-        "PhaseOutControlledPermanents"
+        "PhaseOutControlledPermanents",
+        "RecordGivenGift"
       ],
       "effect_spec": [],
       "name": "Perch Protection",
@@ -49847,7 +49858,8 @@
         "TriggeredEffects"
       ],
       "action_kind": [
-        "AttachSourceToTarget"
+        "AttachSourceToTarget",
+        "RecordGivenGift"
       ],
       "effect_spec": [
         "AttachSourceToTarget"
@@ -51378,7 +51390,8 @@
         "SpellEffects"
       ],
       "action_kind": [
-        "AddValidatedResource"
+        "AddValidatedResource",
+        "RecordGivenGift"
       ],
       "effect_spec": [
         "ProduceResources"
@@ -62524,7 +62537,8 @@
         "SpellEffects"
       ],
       "action_kind": [
-        "CreateContinuousEffect"
+        "CreateContinuousEffect",
+        "RecordGivenGift"
       ],
       "effect_spec": [],
       "name": "Dawn's Truce",
@@ -103429,7 +103443,8 @@
         "SpellEffects"
       ],
       "action_kind": [
-        "CreateContinuousEffect"
+        "CreateContinuousEffect",
+        "RecordGivenGift"
       ],
       "effect_spec": [
         "LifeGain"
@@ -159834,7 +159849,9 @@
       "ability_ast": [
         "SpellEffects"
       ],
-      "action_kind": [],
+      "action_kind": [
+        "RecordGivenGift"
+      ],
       "effect_spec": [],
       "name": "Into the Flood Maw",
       "oracle_id": "8cb36a67-9206-4665-a03f-64f52ba559c4"
@@ -167882,7 +167899,8 @@
         "SpellEffects"
       ],
       "action_kind": [
-        "CreateContinuousEffect"
+        "CreateContinuousEffect",
+        "RecordGivenGift"
       ],
       "effect_spec": [
         "LifeGain"
@@ -168069,7 +168087,9 @@
       "ability_ast": [
         "SpellEffects"
       ],
-      "action_kind": [],
+      "action_kind": [
+        "RecordGivenGift"
+      ],
       "effect_spec": [],
       "name": "Peerless Recycling",
       "oracle_id": "938c03fc-8adf-4c7a-8ae1-eca8401f7a83"
@@ -198820,7 +198840,8 @@
         "SpellEffects"
       ],
       "action_kind": [
-        "Fight"
+        "Fight",
+        "RecordGivenGift"
       ],
       "effect_spec": [],
       "name": "Longstalk Brawl",
@@ -276572,7 +276593,8 @@
         "SpellEffects"
       ],
       "action_kind": [
-        "DestroyObject"
+        "DestroyObject",
+        "RecordGivenGift"
       ],
       "effect_spec": [
         "LifeGain"
@@ -279148,7 +279170,8 @@
       ],
       "action_kind": [
         "AddValidatedResource",
-        "CreateContinuousEffect"
+        "CreateContinuousEffect",
+        "RecordGivenGift"
       ],
       "effect_spec": [
         "ProduceResources"
@@ -281696,7 +281719,8 @@
         "SpellEffects"
       ],
       "action_kind": [
-        "CounterStackObject"
+        "CounterStackObject",
+        "RecordGivenGift"
       ],
       "effect_spec": [],
       "name": "Long River's Pull",
@@ -299067,6 +299091,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "12f67d7ee5f9446b1cc299f7d0bd481040e837e3d469baf0e52e08edcaf967bc",
+  "input_fingerprint": "c3dc9db5a1c1abd597bd9c451badd38de5248c66481b8ebc69a6efc437e592d7",
   "schema_version": 2
 }

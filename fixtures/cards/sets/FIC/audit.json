@@ -545,16 +545,19 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
+          "ability_clause": "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "choice:choose"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
+          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -4860,6 +4863,32 @@
     {
       "rank": 62,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Coin of Fate",
+          "oracle_id": "e43b478b-4cb8-42b1-a5b0-0b1421b84852"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 63,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
         "ability:activated"
@@ -4881,7 +4910,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].condition.left.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -4904,7 +4933,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 65,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4927,7 +4956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 66,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4950,7 +4979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 67,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4973,7 +5002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 68,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -4996,7 +5025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -5022,7 +5051,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to move]",
       "semantic_fragments": [
@@ -5045,7 +5074,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 70,
+      "rank": 71,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -5071,7 +5100,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 72,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -5094,7 +5123,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 73,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -5112,29 +5141,6 @@
         {
           "name": "Coveted Jewel",
           "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 73,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coin of Fate",
-          "oracle_id": "e43b478b-4cb8-42b1-a5b0-0b1421b84852"
         }
       ],
       "unlocked_cards": []
@@ -5342,7 +5348,6 @@
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-        "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:keyword cost that a permission gives to other cards]",
         "playerset::one at abilities[{number}].ability.body.instructions[{number}].operation.event.turn.players [engine:step trigger on the turns of this set of players]",
@@ -5356,8 +5361,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 46,
-      "complete_unlock_count": 43,
-      "score": 47667,
+      "complete_unlock_count": 42,
+      "score": 46666,
       "blocked_cards": [
         {
           "name": "Archfiend of Depravity",
@@ -5397,7 +5402,7 @@
         {
           "name": "Coin of Fate",
           "oracle_id": "e43b478b-4cb8-42b1-a5b0-0b1421b84852",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Combustible Gearhulk",
@@ -5618,10 +5623,6 @@
         {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
-        },
-        {
-          "name": "Coin of Fate",
-          "oracle_id": "e43b478b-4cb8-42b1-a5b0-0b1421b84852"
         },
         {
           "name": "Combustible Gearhulk",
@@ -5940,16 +5941,22 @@
         "choice:choose"
       ],
       "ability_clauses": [
+        "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 101,
+      "score": 202,
       "blocked_cards": [
+        {
+          "name": "Coin of Fate",
+          "oracle_id": "e43b478b-4cb8-42b1-a5b0-0b1421b84852",
+          "remaining_blocker_count": 2
+        },
         {
           "name": "Squall, Gunblade Duelist",
           "oracle_id": "880c2b0a-b708-4f11-a88a-ec990c904602",

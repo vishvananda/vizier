@@ -8,8 +8,8 @@
   },
   "card_count": 373,
   "status_counts": {
-    "parsed": 333,
-    "unsupported": 40
+    "parsed": 334,
+    "unsupported": 39
   },
   "cards": [
     {
@@ -2575,28 +2575,9 @@
     {
       "name": "Tasigur, the Golden Fang",
       "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Taurean Mauler",
@@ -4087,33 +4068,6 @@
     {
       "rank": 31,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Myriad Landscape",
-          "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
-        },
-        {
-          "name": "Tasigur, the Golden Fang",
-          "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
         "ability:activated",
@@ -4142,7 +4096,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -4168,7 +4122,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -4191,7 +4145,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -4214,7 +4168,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
       "semantic_fragments": [
@@ -4240,7 +4194,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4266,7 +4220,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -4289,6 +4243,29 @@
         {
           "name": "Redoubled Stormsinger",
           "oracle_id": "792c4d38-41e6-49eb-bd4e-de0a5ac8330f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 38,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Myriad Landscape",
+          "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
         }
       ],
       "unlocked_cards": []
@@ -4442,29 +4419,6 @@
     {
       "rank": 45,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tasigur, the Golden Fang",
-          "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
         "ability:activated"
@@ -4486,7 +4440,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4514,7 +4468,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
       "semantic_fragments": [
@@ -4537,7 +4491,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4560,7 +4514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target after a divided amount]",
       "semantic_fragments": [
@@ -4586,7 +4540,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -4636,7 +4590,6 @@
         "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.players.intersection[{number}].othersthan [engine:the player of this event at its observer]",
-        "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
         "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:ability or other effect that a permitted spell gets]",
@@ -4654,9 +4607,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 32,
-      "complete_unlock_count": 26,
-      "score": 29235,
+      "blocked_count": 31,
+      "complete_unlock_count": 25,
+      "score": 28134,
       "blocked_cards": [
         {
           "name": "Ainok Strike Leader",
@@ -4789,11 +4742,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Tasigur, the Golden Fang",
-          "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Thundermane Dragon",
           "oracle_id": "a1602bd0-f346-43cf-86ec-1dd300a7f2ed",
           "remaining_blocker_count": 0
@@ -4903,10 +4851,6 @@
         {
           "name": "Steel Hellkite",
           "oracle_id": "6e64f1e0-ddd6-4ee7-8797-086e234b02e8"
-        },
-        {
-          "name": "Tasigur, the Golden Fang",
-          "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278"
         },
         {
           "name": "Thundermane Dragon",

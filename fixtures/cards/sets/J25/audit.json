@@ -8,8 +8,8 @@
   },
   "card_count": 768,
   "status_counts": {
-    "parsed": 745,
-    "unsupported": 23
+    "parsed": 746,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -3545,38 +3545,9 @@
     {
       "name": "Obstinate Baloth",
       "oracle_id": "ee2ab1ab-be1e-4e56-99f2-7784f7350b41",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Ojutai Exemplars",
@@ -6775,62 +6746,6 @@
     {
       "rank": 39,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Obstinate Baloth",
-          "oracle_id": "ee2ab1ab-be1e-4e56-99f2-7784f7350b41"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 40,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Obstinate Baloth",
-          "oracle_id": "ee2ab1ab-be1e-4e56-99f2-7784f7350b41"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 41,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
       "semantic_fragments": [
         "ability:activated"
@@ -7080,38 +6995,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
-        "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Obstinate Baloth",
-          "oracle_id": "ee2ab1ab-be1e-4e56-99f2-7784f7350b41",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Obstinate Baloth",
-          "oracle_id": "ee2ab1ab-be1e-4e56-99f2-7784f7350b41"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -7141,7 +7024,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -7172,7 +7055,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -7198,7 +7081,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"

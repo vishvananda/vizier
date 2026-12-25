@@ -8,8 +8,8 @@
   },
   "card_count": 255,
   "status_counts": {
-    "parsed": 244,
-    "unsupported": 11
+    "parsed": 245,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -798,24 +798,9 @@
     {
       "name": "Kaya's Guile",
       "oracle_id": "a6becd5f-d279-4df8-81d9-deeb1b513c95",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::opponentsof at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:sacrifice outside a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Kess, Dissident Mage",
@@ -2157,39 +2142,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::opponentsof at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:sacrifice outside a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kaya's Guile",
-          "oracle_id": "a6becd5f-d279-4df8-81d9-deeb1b513c95"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kaya's Guile",
-          "oracle_id": "a6becd5f-d279-4df8-81d9-deeb1b513c95"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
         "ability:activated"
@@ -2211,7 +2163,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::any at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
       "semantic_fragments": [
@@ -2234,7 +2186,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2257,7 +2209,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2280,7 +2232,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of a color or colorless]",
       "semantic_fragments": [
@@ -2306,7 +2258,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -2332,7 +2284,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::setx at abilities[{number}].body.instructions[{number}].operation [engine:no x that an effect gives to a spell or ability]",
       "semantic_fragments": [
@@ -2355,7 +2307,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2378,7 +2330,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2401,7 +2353,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2424,7 +2376,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -2563,37 +2515,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:sacrifice"
-      ],
-      "ability_clauses": [
-        "playerset::opponentsof at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:sacrifice outside a resolution]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Kaya's Guile",
-          "oracle_id": "a6becd5f-d279-4df8-81d9-deeb1b513c95",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kaya's Guile",
-          "oracle_id": "a6becd5f-d279-4df8-81d9-deeb1b513c95"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "choice:choose"
       ],
       "ability_clauses": [
@@ -2622,7 +2543,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"

@@ -1743,21 +1743,16 @@
       "name": "Rakdos Charm",
       "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
+          "ability_clause": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -3228,6 +3223,34 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
+        }
+      ]
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
       "semantic_fragments": [
         "ability:activated"
@@ -3254,7 +3277,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:second linked payload]",
       "semantic_fragments": [
@@ -3281,39 +3304,6 @@
         {
           "name": "Arcane Denial",
           "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
-        }
-      ]
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
         }
       ]
     },
@@ -4269,6 +4259,7 @@
         "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].operation.cost [engine:comparison with an object of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
+        "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a filtered set]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -4294,9 +4285,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 40,
-      "complete_unlock_count": 37,
-      "score": 41048,
+      "blocked_count": 41,
+      "complete_unlock_count": 38,
+      "score": 42149,
       "blocked_cards": [
         {
           "name": "Aminatou's Augury",
@@ -4437,6 +4428,11 @@
           "name": "Primordial Mist",
           "oracle_id": "afc9e1d3-b012-49e9-8d22-89abbee03c22",
           "remaining_blocker_count": 1
+        },
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
+          "remaining_blocker_count": 0
         },
         {
           "name": "Rendmaw, Creaking Nest",
@@ -4609,6 +4605,10 @@
           "oracle_id": "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45"
         },
         {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
+        },
+        {
           "name": "Sadistic Shell Game",
           "oracle_id": "88c3fc46-f2f5-440c-80a6-fed5b42cd340"
         },
@@ -4727,37 +4727,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:sacrifice"
       ],
       "ability_clauses": [
@@ -4786,7 +4755,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -4816,7 +4785,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

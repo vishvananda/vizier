@@ -8,8 +8,8 @@
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 161,
-    "unsupported": 19
+    "parsed": 162,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -1376,28 +1376,9 @@
     {
       "name": "Tasigur, the Golden Fang",
       "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Temporal Trespass",
@@ -2121,29 +2102,6 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tasigur, the Golden Fang",
-          "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
         "ability:activated"
@@ -2165,7 +2123,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -2188,7 +2146,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2211,7 +2169,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2234,7 +2192,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2257,7 +2215,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.body.instructions[{number}].operation [engine:a prepared library action with this count or chooser]",
       "semantic_fragments": [
@@ -2283,30 +2241,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tasigur, the Golden Fang",
-          "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -2329,7 +2264,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2368,7 +2303,6 @@
         "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.subtract[{number}].countobjects [engine:share of one player in this action]",
         "objectset::one at abilities[{number}].ability.affected.objects [engine:host of an attachment that no ability of the face states]",
         "objectset::one at abilities[{number}].affected.objects [engine:host of an attachment that no ability of the face states]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::manifest at abilities[{number}].ability.body.instructions[{number}].operation [engine:face-down entry of the cards that an earlier instruction moved]",
@@ -2376,7 +2310,6 @@
         "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
         "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
-        "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
         "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
         "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no prohibition of this set of players]",
         "playerset::one at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
@@ -2386,9 +2319,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
-      "complete_unlock_count": 13,
-      "score": 14621,
+      "blocked_count": 15,
+      "complete_unlock_count": 12,
+      "score": 13519,
       "blocked_cards": [
         {
           "name": "Abzan Advantage",
@@ -2451,11 +2384,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Tasigur, the Golden Fang",
-          "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Warden of the First Tree",
           "oracle_id": "0068a341-92a5-470e-a565-9ace69eb04a8",
           "remaining_blocker_count": 0
@@ -2511,10 +2439,6 @@
         {
           "name": "Soulfire Grand Master",
           "oracle_id": "e65769f4-50ae-482b-933b-ac5cf3843f2a"
-        },
-        {
-          "name": "Tasigur, the Golden Fang",
-          "oracle_id": "837e3fde-241f-4826-ad04-f146fdcf2278"
         },
         {
           "name": "Warden of the First Tree",

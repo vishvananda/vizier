@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 237,
-    "unsupported": 17
+    "parsed": 238,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -1068,38 +1068,9 @@
     {
       "name": "Loxodon Smiter",
       "oracle_id": "18ac2282-83af-4acc-b20b-6a95771da688",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Lyev Skyknight",
@@ -1350,21 +1321,16 @@
       "name": "Rakdos Charm",
       "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
+          "ability_clause": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -2223,6 +2189,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.amount [engine:a property of a target that is no permanent or card]",
       "semantic_fragments": [
         "ability:activated",
@@ -2252,7 +2246,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -2280,7 +2274,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.paid.body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -2304,39 +2298,6 @@
         {
           "name": "Counterflux",
           "oracle_id": "8c983da8-1436-4c06-af9c-91b72cab48c1"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
         }
       ]
     },
@@ -2681,62 +2642,6 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Loxodon Smiter",
-          "oracle_id": "18ac2282-83af-4acc-b20b-6a95771da688"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Loxodon Smiter",
-          "oracle_id": "18ac2282-83af-4acc-b20b-6a95771da688"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
         "ability:activated",
@@ -2777,6 +2682,7 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.cost [engine:no record of the event subject value in this frame]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::chosen at abilities[{number}].intervening_if.filter [engine:choice that no single entry choice of the face makes]",
+        "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter [engine:the event's object as an operand of this test]",
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.first [engine:object recorded by an earlier instruction]",
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.second [engine:object recorded by an earlier instruction]",
@@ -2789,9 +2695,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12218,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13319,
       "blocked_cards": [
         {
           "name": "Azor's Elocutors",
@@ -2826,6 +2732,11 @@
         {
           "name": "Psychic Spiral",
           "oracle_id": "5f928e54-3027-4f2f-9fef-d63b9ca416aa",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
           "remaining_blocker_count": 0
         },
         {
@@ -2882,6 +2793,10 @@
         {
           "name": "Psychic Spiral",
           "oracle_id": "5f928e54-3027-4f2f-9fef-d63b9ca416aa"
+        },
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
         },
         {
           "name": "Search the City",
@@ -2949,26 +2864,20 @@
         "action:damage"
       ],
       "ability_clauses": [
-        "damagerecipients::objectsandplayers at abilities[{number}] [engine:no static damage change for this recipient]",
-        "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]"
+        "damagerecipients::objectsandplayers at abilities[{number}] [engine:no static damage change for this recipient]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Palisade Giant",
           "oracle_id": "f38fe1e9-8997-4b63-9109-7513034bac88",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
           "remaining_blocker_count": 0
         }
       ],
@@ -2976,47 +2885,11 @@
         {
           "name": "Palisade Giant",
           "oracle_id": "f38fe1e9-8997-4b63-9109-7513034bac88"
-        },
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
         }
       ]
     },
     {
       "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
-        "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Loxodon Smiter",
-          "oracle_id": "18ac2282-83af-4acc-b20b-6a95771da688",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Loxodon Smiter",
-          "oracle_id": "18ac2282-83af-4acc-b20b-6a95771da688"
-        }
-      ]
-    },
-    {
-      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

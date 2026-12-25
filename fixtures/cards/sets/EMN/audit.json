@@ -8,8 +8,8 @@
   },
   "card_count": 208,
   "status_counts": {
-    "parsed": 192,
-    "unsupported": 16
+    "parsed": 194,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -421,19 +421,9 @@
     {
       "name": "Dusk Feaster",
       "oracle_id": "3d56d82b-03a6-41cf-9833-c4efd8be6ea7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::casting at abilities[{number}].ability [engine:cost reduction counted before the spell leaves its zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Elder Deep-Fiend",
@@ -1163,19 +1153,9 @@
     {
       "name": "Scour the Laboratory",
       "oracle_id": "983c5c59-806c-4430-adec-c91a099c8d41",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::casting at abilities[{number}].ability [engine:cost reduction counted before the spell leaves its zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Selfless Spirit",
@@ -1676,42 +1656,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::casting at abilities[{number}].ability [engine:cost reduction counted before the spell leaves its zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Dusk Feaster",
-          "oracle_id": "3d56d82b-03a6-41cf-9833-c4efd8be6ea7"
-        },
-        {
-          "name": "Scour the Laboratory",
-          "oracle_id": "983c5c59-806c-4430-adec-c91a099c8d41"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dusk Feaster",
-          "oracle_id": "3d56d82b-03a6-41cf-9833-c4efd8be6ea7"
-        },
-        {
-          "name": "Scour the Laboratory",
-          "oracle_id": "983c5c59-806c-4430-adec-c91a099c8d41"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:host of the source in this condition]",
       "semantic_fragments": [
         "ability:activated"
@@ -1738,7 +1682,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -1766,7 +1710,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -1794,7 +1738,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -1822,7 +1766,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:cost objects that the frame does not keep]",
       "semantic_fragments": [
@@ -1850,7 +1794,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
@@ -1881,7 +1825,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -1912,7 +1856,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].ability.body.instructions[{number}].operation[{number}] [engine:one discard of the cards that several choices from a hand take]",
       "semantic_fragments": [
@@ -1945,7 +1889,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
       "semantic_fragments": [
@@ -1973,7 +1917,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -2001,7 +1945,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}] [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2034,7 +1978,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2057,7 +2001,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -2080,7 +2024,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no extra turn after the next turn]",
       "semantic_fragments": [
@@ -2103,7 +2047,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2126,7 +2070,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
       "semantic_fragments": [
@@ -2149,7 +2093,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2179,7 +2123,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::casting at abilities[{number}].ability [engine:cost reduction counted before the spell leaves its zone]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:host of the source in this condition]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
@@ -2196,15 +2139,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 12,
-      "score": 13214,
+      "blocked_count": 10,
+      "complete_unlock_count": 10,
+      "score": 11013,
       "blocked_cards": [
-        {
-          "name": "Dusk Feaster",
-          "oracle_id": "3d56d82b-03a6-41cf-9833-c4efd8be6ea7",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Emrakul, the Promised End",
           "oracle_id": "4e7a8817-1a66-45c3-ade9-eac79b40b89f",
@@ -2228,11 +2166,6 @@
         {
           "name": "Ride Down",
           "oracle_id": "9d136448-7331-4a61-b2ad-cfeb23dfa464",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Scour the Laboratory",
-          "oracle_id": "983c5c59-806c-4430-adec-c91a099c8d41",
           "remaining_blocker_count": 0
         },
         {
@@ -2263,10 +2196,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Dusk Feaster",
-          "oracle_id": "3d56d82b-03a6-41cf-9833-c4efd8be6ea7"
-        },
-        {
           "name": "Emrakul, the Promised End",
           "oracle_id": "4e7a8817-1a66-45c3-ade9-eac79b40b89f"
         },
@@ -2285,10 +2214,6 @@
         {
           "name": "Ride Down",
           "oracle_id": "9d136448-7331-4a61-b2ad-cfeb23dfa464"
-        },
-        {
-          "name": "Scour the Laboratory",
-          "oracle_id": "983c5c59-806c-4430-adec-c91a099c8d41"
         },
         {
           "name": "Soul Separator",
