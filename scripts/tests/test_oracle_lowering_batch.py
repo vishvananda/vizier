@@ -1,5 +1,6 @@
 """Combined Oracle lowering batches retain shared and printing-specific evidence."""
 
+import gzip
 import json
 from pathlib import Path
 import tempfile
@@ -94,6 +95,20 @@ class OracleLoweringBatch(unittest.TestCase):
         self.assertEqual(base.read_text(), row("existing"))
         with self.assertRaisesRegex(ValueError, "missing witnesses"):
             batch.batch_source(base, full, {"unknown"}, temp)
+
+    def test_attractions_take_the_lit_numbers_of_every_printing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            printings = Path(directory) / "printings.jsonl.gz"
+            with gzip.open(printings, "wt") as rows:
+                for lights in ([6, 2], [2, 6], [3, 6]):
+                    print(json.dumps({"oracle_id": "swinger", "attraction_lights": lights}), file=rows)
+                print(json.dumps({"oracle_id": "other", "attraction_lights": [4, 6]}), file=rows)
+            attraction = json.dumps({"oracle_id": "swinger", "type_line": "Artifact \u2014 Attraction"})
+            plain = '{"oracle_id": "bear",  "type_line": "Creature", "oracle_text": "Open an Attraction."}'
+            lines = batch.with_light_sets([plain, attraction], printings)
+            self.assertEqual(lines[0], plain)
+            self.assertEqual(json.loads(lines[1])["attraction_light_sets"], [[2, 6], [3, 6]])
+            self.assertEqual(batch.with_light_sets([plain], Path("missing")), [plain])
 
     def test_direct_pack_resolves_the_meld_result_from_physical_fronts(self):
         base, full, temp = (self.root / name for name in ("verified", "all", "replay"))

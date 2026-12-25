@@ -4,6 +4,7 @@
 import argparse
 from collections import defaultdict
 import csv
+import gzip
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CASES = Path("compliance/cases")
 VERIFIED = Path("fixtures/cards/supported-playtest.jsonl")
 FACES = Path("research/snapshots/oracle-faces.jsonl.gz")
+PRINTINGS = ROOT / "research/snapshots/default-cards.jsonl.gz"
 CASE_ID = re.compile(r'^\s*id\s*=\s*"([^"]+)"\s*;', re.MULTILINE)
 REFERENCE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 UUID = re.compile(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}')
@@ -136,6 +138,28 @@ def specialize_families(sources, selected):
     return members
 
 
+def with_light_sets(lines, printings=PRINTINGS):
+    """Add the sets of lit numbers that the printings of each Attraction show."""
+    lines = list(lines)
+    attractions = {index: json.loads(line) for index, line in enumerate(lines)
+                   if "Attraction" in line and "Attraction" in json.loads(line).get("type_line", "")}
+    if not attractions:
+        return lines
+    wanted = {row["oracle_id"] for row in attractions.values()}
+    found = defaultdict(set)
+    with gzip.open(printings, "rt") as rows:
+        for line in rows:
+            if '"attraction_lights"' not in line:
+                continue
+            row = json.loads(line)
+            if row["oracle_id"] in wanted and row.get("attraction_lights"):
+                found[row["oracle_id"]].add(tuple(sorted(row["attraction_lights"])))
+    for index, row in attractions.items():
+        row["attraction_light_sets"] = sorted(map(list, found[row["oracle_id"]]))
+        lines[index] = json.dumps(row, ensure_ascii=False)
+    return lines
+
+
 def batch_source(verified, sources, additions, output, *, direct_cases=None):
     """Make newly admitted witnesses available before regenerating set candidates."""
     base = verified.read_text().splitlines()
@@ -156,19 +180,17 @@ def batch_source(verified, sources, additions, output, *, direct_cases=None):
         base = [line for line, row in zip(base, rows) if row["oracle_id"] in needed]
         additions = additions | specialize_families(sources, additions)
     pending = additions - {json.loads(line)["oracle_id"] for line in base}
-    with output.open("w") as target:
-        for line in base:
-            print(line, file=target)
-        with sources.open() as corpus:
-            for line in corpus:
-                if not pending:
-                    break
-                oid = json.loads(line)["oracle_id"]
-                if oid in pending:
-                    print(line.rstrip("\n"), file=target)
-                    pending.remove(oid)
+    with sources.open() as corpus:
+        for line in corpus:
+            if not pending:
+                break
+            oid = json.loads(line)["oracle_id"]
+            if oid in pending:
+                base.append(line.rstrip("\n"))
+                pending.remove(oid)
     if pending:
         raise ValueError(f"missing witnesses in source corpus: {sorted(pending)}")
+    output.write_text("".join(f"{line}\n" for line in with_light_sets(base)))
 
 
 def run(args):
