@@ -13,6 +13,8 @@ mod graveyard_permission;
 pub(super) mod play_permission;
 pub(super) use play_permission::predicate as permission_predicate;
 
+use vizier_rules::StandingSpan;
+
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::{objects, vocabulary};
 use crate::{PermanentType, compiler_effects::constant_restriction_program};
@@ -103,23 +105,53 @@ pub(super) fn temporary_player_rule(
         return None;
     };
     Some((|| {
+        let span = if matches!(effect.duration, ir::Duration::EndOfTurn) {
+            StandingSpan::ThisTurn
+        } else if matches!(
+            effect.duration,
+            ir::Duration::UntilNextTurn(ir::PlayerRef::AbilityController)
+        ) {
+            StandingSpan::UntilYourNextTurn
+        } else {
+            return Err(refused(lowering, effect));
+        };
+        if !matches!(timing, ir::SpellTiming::Flash) {
+            return Err(refused(lowering, effect));
+        }
         if !matches!(effect.source, ir::ObjectRef::Source)
             || !matches!(
                 effect.affected,
                 ir::EffectSubjects::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
             )
             || !matches!(effect.evaluation, ir::EffectEvaluation::LiveObjects)
-            || !matches!(effect.duration, ir::Duration::EndOfTurn)
-            || !matches!(spells, ir::ObjectFilter::Any)
-            || !matches!(timing, ir::SpellTiming::Flash)
         {
-            return Err(lowering.refuse(
-                "PlayerRule",
-                &effect.changes[0],
-                NodeCapability::Engine("no timed spell timing rule of this form"),
-            ));
+            return Err(refused(lowering, effect));
         }
         let player = scope.controller();
+        if span != StandingSpan::ThisTurn || !matches!(spells, ir::ObjectFilter::Any) {
+            // A rule with a description of spells, or one that lasts to the
+            // next turn, is a standing spell change (rule 611.2a).
+            let (predicate, words) = lowering.field("spells", |lowering| {
+                super::next_spell::described(lowering, scope, spells)
+            })?;
+            let mut inputs = vec![player];
+            inputs.extend(words);
+            scope.emitter.push(vizier_rules::Operation::ChangeSpell {
+                inputs,
+                next: Some(vizier_rules::NextSpell {
+                    predicate,
+                    this_turn: false,
+                    standing: Some(vizier_rules::StandingSpells {
+                        players: vizier_rules::ProhibitedPlayers::Controller,
+                        frequency: vizier_rules::SpellFrequency::Every,
+                        origin: None,
+                        span,
+                    }),
+                }),
+                changes: vec![vizier_rules::SpellChange::AsThoughFlash],
+            });
+            return Ok(());
+        }
         let target = scope.emitter.register(vizier_rules::ValueType::Target);
         scope.emitter.push(vizier_rules::Operation::AsTarget {
             out: target,
@@ -133,6 +165,17 @@ pub(super) fn temporary_player_rule(
         );
         Ok(())
     })())
+}
+
+fn refused(
+    lowering: &mut Lowering,
+    effect: &super::continuous::Effect<'_>,
+) -> super::context::Refused {
+    lowering.refuse(
+        "PlayerRule",
+        &effect.changes[0],
+        NodeCapability::Engine("no timed spell timing rule of this form"),
+    )
 }
 
 /// The face-down objects of a look rule that is not the top of a library.

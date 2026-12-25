@@ -91,3 +91,15 @@ fn a_spell_cast_by_a_granted_permission_costs_more_or_less() {
          play it. A spell cast by an opponent this way costs {2} more to cast.",
     );
 }
+
+#[test]
+fn a_resolution_gives_flash_to_described_spells() {
+    lowers(
+        "Instant",
+        "You may cast creature spells this turn as though they had flash.",
+    );
+    lowers(
+        "Sorcery",
+        "Until your next turn, you may cast sorcery spells as though they had flash.",
+    );
+}

@@ -139,8 +139,11 @@ fn timed_rule(standing: StandingSpells, changes: &[SpellChange]) -> bool {
                 | SpellChange::IncreaseGeneric(_)
                 | SpellChange::ReduceGenericRead
                 | SpellChange::CantBeCountered
+                | SpellChange::AsThoughFlash
         )
     });
+    // A permission to cast does not read the zone of the spell.
+    let zone = standing.origin.is_none() || !changes.contains(&SpellChange::AsThoughFlash);
     let frequency = match standing.frequency {
         SpellFrequency::Every => true,
         SpellFrequency::EveryControlled => {
@@ -148,7 +151,7 @@ fn timed_rule(standing: StandingSpells, changes: &[SpellChange]) -> bool {
         }
         SpellFrequency::FirstEachTurn => false,
     };
-    read && frequency && standing.players != ProhibitedPlayers::EnchantedPlayer
+    read && zone && frequency && standing.players != ProhibitedPlayers::EnchantedPlayer
 }
 
 /// The engine counts the spells of a turn only before a spell is cast, so a
