@@ -1071,6 +1071,16 @@ impl NodeDeclaration {
                 | AdditionalCostSpec::Extension(Cost::TapPermanentCount { .. })]
         ) {
             "casting.tap_permanents"
+        } else if matches!(
+            costs.as_slice(),
+            [AdditionalCostSpec::Extension(Cost::Counted {
+                amount: vizier_content_magic::CostAmount::Optional,
+                ..
+            })]
+        ) {
+            // The cast record keeps whether the part was taken (rule 601.2b),
+            // which "if its additional cost was paid" reads.
+            "casting.additional_cost"
         } else if !costs.is_empty() && costs.iter().all(paid_as_announced) {
             "casting.additional_cost"
         } else {

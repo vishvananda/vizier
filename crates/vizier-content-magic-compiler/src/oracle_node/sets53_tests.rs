@@ -227,3 +227,29 @@ fn a_power_and_toughness_value_counts_keywords() {
         "This creature gets +1/+1 for each other creature on the battlefield with flying.",
     );
 }
+
+#[test]
+fn a_permanent_face_takes_its_optional_cost_once() {
+    let rules = crate::default_ruleset().unwrap();
+    let diagnostics = |type_line: &str, cost: &str| {
+        let source = serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-000000009402",
+            "name": "Generic Inspector", "layout": "normal",
+            "mana_cost": "{2}{G}", "type_line": type_line,
+            "oracle_text": format!(
+                "As an additional cost to cast this spell, you may {cost}.\nWhen this \
+                 creature enters, if its additional cost was paid, you gain 2 life."
+            ),
+            "power": "2", "toughness": "2", "keywords": []
+        })
+        .to_string();
+        crate::compile_json_line(&source, &rules)
+            .unwrap()
+            .coverage
+            .diagnostics
+    };
+    let paid = diagnostics("Creature — Demon", "sacrifice a creature");
+    assert!(paid.is_empty(), "{paid:?}");
+    let any_number = diagnostics("Creature — Demon", "sacrifice any number of creatures");
+    assert!(!any_number.is_empty(), "a number of payments, not one");
+}
