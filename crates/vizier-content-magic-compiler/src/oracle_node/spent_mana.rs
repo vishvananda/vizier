@@ -1,8 +1,8 @@
 //! Actual payment of the resolving spell (rules 601.2h and 609.4b).
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, Operation, PERMANENT_DISTINCT_COLORS_SELECTOR, QueryKind, Register,
-    SNOW_MANA_SPENT_SELECTOR, TOTAL_MANA_SPENT_SELECTOR, ValueType,
+    Capability, MAXIMUM_BOUNDED_ITEMS, Operation, PERMANENT_DISTINCT_COLORS_SELECTOR, QueryKind,
+    Register, SNOW_MANA_SPENT_SELECTOR, SelectorKind, TOTAL_MANA_SPENT_SELECTOR, ValueType,
 };
 
 use super::bindings::{Resolution, Scope};
@@ -96,6 +96,70 @@ pub(super) fn lower(
     scope.emitter.require(Capability::StateQuery);
     let out = scope.emitter.register(ValueType::Int);
     scope.emitter.push(Operation::Query { out, kind, inputs });
+    Ok(out)
+}
+
+/// "For each mana from a Treasure spent to cast it": one for each mana that a
+/// source with the quality paid (rule 106.3). In an activated ability the
+/// words ask about the activation (rule 602.2b).
+pub(super) fn from_sources(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    object: &ir::ObjectRef,
+    sources: &ir::ObjectFilter,
+) -> Lowered<Register> {
+    if !matches!(object, ir::ObjectRef::Source) {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Binding("spell payment of another object"),
+        ));
+    }
+    let test = lowering.field("sources", |lowering| {
+        super::filter::lower_performed(lowering, scope, sources)
+    })?;
+    if !test
+        .predicate
+        .as_ref()
+        .is_some_and(super::filter::mana_source::is_read)
+    {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Engine("quality of a source of mana"),
+        ));
+    }
+    // The engine reads the payment of the activation with no input, and of
+    // the spell or its permanent with one.
+    let spent = match scope.resolution {
+        Resolution::Activated => Vec::new(),
+        Resolution::Spell | Resolution::Triggered => vec![scope.emitter.constant(0)],
+        Resolution::Other => {
+            return Err(lowering.refuse(
+                "Expr",
+                expr,
+                NodeCapability::Engine("casting payment outside a frame of one ability"),
+            ));
+        }
+    };
+    let paid = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: paid,
+        selector: SelectorKind::SpentManaSources,
+        inputs: spent,
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    let matching =
+        super::objects::select_matching(lowering, scope, paid, MAXIMUM_BOUNDED_ITEMS, test)?;
+    scope.emitter.require(Capability::StateQuery);
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![matching],
+    });
     Ok(out)
 }
 

@@ -116,6 +116,15 @@ pub(super) fn evaluate(
         return Ok(RuntimeValue::DecisionOptions(kind));
     }
     match (selector, inputs) {
+        (SelectorKind::SpentManaSources, inputs @ ([] | [_])) => {
+            let sources = if inputs.is_empty() {
+                queries.activation_mana_sources()
+            } else {
+                queries.casting_mana_sources()
+            }
+            .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+            Ok(RuntimeValue::ObjectSet(bounded(sources, maximum)?))
+        }
         (SelectorKind::ObjectsInSetByCardNames, [objects, exclude, words @ ..]) => {
             card_names::select(queries, *objects, *exclude, words, maximum, registers)
         }

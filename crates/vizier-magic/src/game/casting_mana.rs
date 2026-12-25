@@ -4,7 +4,7 @@
 //! read the payment for as long as it is that object.
 //!
 //! A pack with a program that asks for the sources of that mana also gives the
-//! permanent one record for each source (rule 106.3).
+//! permanent one record for the source of each mana (rule 106.3).
 //!
 //! Recorded from the committed zone change, only for a pack with a program
 //! that reads it. Work: the arrivals of one batch and their payments.
@@ -104,7 +104,7 @@ pub(super) fn record(
     records
 }
 
-/// The distinct objects whose mana paid for a spell that was not a copy. One
+/// The source of each mana that paid for a spell that was not a copy. One
 /// that left is named by how it last was.
 fn paying_objects(state: &MagicState, role: &ObjectRole) -> Vec<ObjectReference> {
     let ObjectRole::Spell(spell) = role else {
@@ -127,9 +127,9 @@ fn paying_objects(state: &MagicState, role: &ObjectRole) -> Vec<ObjectReference>
         };
         if let Some(source) = source
             && paid.amount > GameInt::ZERO
-            && !sources.contains(&source)
         {
-            sources.push(source);
+            let mana = super::spent_mana_sources::units(paid.amount);
+            sources.extend(std::iter::repeat_n(source, mana));
         }
     }
     sources

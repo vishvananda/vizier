@@ -151,7 +151,7 @@ pub(in crate::game) fn resume_stack_evaluation(
                     &ability.captured,
                     engine.active_flow().combat.as_ref(),
                 ),
-                query: engine,
+                query: engine.of_activation_paid_by(&ability.payment),
                 ability: definition.id,
                 groups: targets,
                 choices: &ability.choices,

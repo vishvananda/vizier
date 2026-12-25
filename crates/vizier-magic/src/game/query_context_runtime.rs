@@ -1112,6 +1112,9 @@ impl RuntimeQueries for RulesQuery<'_> {
     fn mana_sources(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
         crate::game::spent_mana_sources::of(*self, object)
     }
+    fn casting_mana_sources(&self) -> Option<Vec<ObjectReference>> {
+        crate::game::spent_mana_sources::of_casting(*self)
+    }
     fn activation_mana_sources(&self) -> Option<Vec<ObjectReference>> {
         crate::game::spent_mana_sources::of_activation(*self)
     }

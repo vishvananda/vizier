@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.rules53.spent_treasure_none";
+case = "Mana from no Treasure gives no token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana", "spent-mana", "boundary:recipient-root-order"];
+covers = ["106.3", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red = 8; };
+  card oracle "4ba37a9e-6b80-4099-bd79-736123d0554b" as $marut { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $marut;
+}

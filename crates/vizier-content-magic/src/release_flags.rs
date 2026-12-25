@@ -65,6 +65,15 @@ pub fn counts_own_resolutions(catalog: &DefinitionCatalog, ability: &AbilityDefi
 /// Whether the operation selects objects by the sources of the mana that
 /// paid for them.
 fn asks_mana_sources(operation: &Operation) -> bool {
+    // A count of the mana of a spell or a permanent names its object.
+    if let Operation::Select {
+        selector: vizier_rules::SelectorKind::SpentManaSources,
+        inputs,
+        ..
+    } = operation
+    {
+        return !inputs.is_empty();
+    }
     let Operation::SelectMatching { predicate, .. } = operation else {
         return false;
     };

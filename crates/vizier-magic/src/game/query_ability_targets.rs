@@ -423,6 +423,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn mana_sources(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
         self.query.mana_sources(object)
     }
+    fn casting_mana_sources(&self) -> Option<Vec<ObjectReference>> {
+        crate::game::spent_mana_sources::of(self.query, &self.source)
+    }
     fn activation_mana_sources(&self) -> Option<Vec<ObjectReference>> {
         self.query.activation_mana_sources()
     }

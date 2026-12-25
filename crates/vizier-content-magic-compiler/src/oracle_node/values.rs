@@ -812,6 +812,9 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             ..
         } => subject_mana_spent(lowering, scope, expr),
         ir::Expr::ManaSpent { .. } => super::spent_mana::lower(lowering, scope, expr),
+        ir::Expr::ManaSpentFrom { object, sources } => {
+            super::spent_mana::from_sources(lowering, scope, expr, object, sources)
+        }
         ir::Expr::CountObjects(objects) => {
             if let Some(moved) = super::performed::count(scope, objects) {
                 return Ok(moved);
@@ -894,7 +897,6 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         ir::Expr::DistributedShare(..)
         | ir::Expr::EventHistory { .. }
         | ir::Expr::Primitive { .. }
-        | ir::Expr::ManaSpentFrom { .. }
         | ir::Expr::AsOf { .. }
         | ir::Expr::TurnNumber
         | ir::Expr::EventActivationX

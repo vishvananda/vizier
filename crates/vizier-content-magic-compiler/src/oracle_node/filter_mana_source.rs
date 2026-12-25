@@ -5,7 +5,7 @@
 use vizier_rules::ObjectPredicate;
 
 /// Whether every node of the test reads what a last-known record keeps.
-pub(super) fn is_read(test: &ObjectPredicate) -> bool {
+pub(in crate::oracle_node) fn is_read(test: &ObjectPredicate) -> bool {
     let mut read = true;
     test.visit(&mut |node| {
         read &= matches!(

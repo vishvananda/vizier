@@ -389,6 +389,11 @@ pub(in crate::game) trait RuntimeQueries {
     fn mana_sources(&self, _object: &ObjectReference) -> Option<Vec<ObjectReference>> {
         None
     }
+    /// The sources of the mana that cast the resolving spell, or the source
+    /// of the resolving ability (rule 400.7d).
+    fn casting_mana_sources(&self) -> Option<Vec<ObjectReference>> {
+        None
+    }
     /// The sources of the mana spent to activate the resolving ability.
     fn activation_mana_sources(&self) -> Option<Vec<ObjectReference>> {
         None

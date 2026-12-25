@@ -18,7 +18,7 @@ mod history;
 #[path = "filter_keywords.rs"]
 mod keywords;
 #[path = "filter_mana_source.rs"]
-mod mana_source;
+pub(super) mod mana_source;
 #[path = "filter_sets.rs"]
 mod sets;
 #[path = "filter_shares.rs"]

@@ -12,7 +12,8 @@ use crate::state::{
     CastMethod, ObjectReference, ObjectRole, PaymentRecord, RulesSource, TypedValue,
 };
 
-/// The distinct sources of one payment, as each is read now.
+/// The source of each mana of one payment, as each is read now. A source
+/// that paid two mana is there twice (rule 106.3).
 pub(super) fn of_payment(
     query: RulesQuery<'_>,
     payment: &PaymentRecord,
@@ -28,11 +29,17 @@ pub(super) fn of_payment(
             RulesSource::Ability(_) | RulesSource::Rule(_) | RulesSource::Format(_) => continue,
         };
         let source = query.as_it_last_was(source)?.into_owned();
-        if !sources.contains(&source) {
-            sources.push(source);
-        }
+        sources.extend(std::iter::repeat_n(source, units(paid.amount)));
     }
     Some(sources)
+}
+
+/// The entries of one source. A payment above the bound of a selection keeps
+/// one entry more than the bound, so that a count of it fails and is not
+/// short.
+pub(super) fn units(amount: crate::state::GameInt) -> usize {
+    let bound = usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) + 1;
+    usize::try_from(amount.get()).map_or(bound, |mana| mana.min(bound))
 }
 
 /// The sources of the mana spent on `object`. An object that no mana paid for
@@ -72,6 +79,23 @@ pub(super) fn of(query: RulesQuery<'_>, object: &ObjectReference) -> Option<Vec<
             })
             .collect(),
         ObjectRole::Spell(_)
+        | ObjectRole::ZoneCard
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => Some(Vec::new()),
+    }
+}
+
+/// The sources of the mana that cast the resolving spell, or the source of the
+/// resolving ability.
+pub(super) fn of_casting(query: RulesQuery<'_>) -> Option<Vec<ObjectReference>> {
+    if let Some(spell) = query.entering_spell() {
+        return of(query, &ObjectReference::Live(spell));
+    }
+    let resolving = query.active_flow().stack.resolving.as_ref()?;
+    match &query.reference_object(resolving)?.role {
+        ObjectRole::StackAbility(ability) => of(query, &ability.source),
+        ObjectRole::Spell(_) => of(query, resolving),
+        ObjectRole::Permanent(_)
         | ObjectRole::ZoneCard
         | ObjectRole::InherentAbility(_)
         | ObjectRole::Emblem { .. } => Some(Vec::new()),

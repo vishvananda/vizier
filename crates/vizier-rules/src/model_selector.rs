@@ -254,6 +254,11 @@ pub enum SelectorKind {
     /// value is at least the number, or all members. One pass over the
     /// region.
     TopObjectsThroughManaValue,
+    /// One entry for each mana that a source paid (rules 106.3 and 601.2h).
+    /// With one integer input, the payment that cast the resolving spell or
+    /// the source of the resolving ability. With no input, the payment of the
+    /// activation that resolves. One pass over the payments.
+    SpentManaSources,
 }
 
 impl SelectorKind {
@@ -348,6 +353,7 @@ impl SelectorKind {
             Self::BottomObjectsInRegion => 240,
             Self::TopObjectsThroughMatch => 241,
             Self::TopObjectsThroughManaValue => 242,
+            Self::SpentManaSources => 252,
         }
     }
 
@@ -442,6 +448,7 @@ impl SelectorKind {
             240 => Some(Self::BottomObjectsInRegion),
             241 => Some(Self::TopObjectsThroughMatch),
             242 => Some(Self::TopObjectsThroughManaValue),
+            252 => Some(Self::SpentManaSources),
             _ => None,
         }
     }

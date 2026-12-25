@@ -111,3 +111,21 @@ fn a_scan_that_cannot_count_the_spell_keeps_its_condition() {
     assert_eq!(condition_parameters("Creature \u{2014} Wizard", text), [1]);
     assert_eq!(condition_parameters("Instant", text), [2]);
 }
+
+#[test]
+fn mana_from_a_source_with_a_quality_is_counted() {
+    lowers(
+        "Instant",
+        "Target creature you control gets +1/+0 until end of turn for each mana from a Treasure that was spent to cast this spell.",
+    );
+    lowers(
+        "Enchantment",
+        "When this enchantment enters, create a 1/1 black Bat creature token with flying for each mana from a Cave spent to cast it.",
+    );
+    // A record of a departure does not keep the tapped state of a source.
+    refuses(
+        "Instant",
+        "Target creature you control gets +1/+0 until end of turn for each mana from a tapped land spent to cast this spell.",
+        NodeCapability::Engine("quality of a source of mana"),
+    );
+}
