@@ -71,6 +71,7 @@ fn lower_owned(
         caster_is_controller: false,
         target: false,
         rule_numbers: false,
+        rule_bounds: false,
         attached: false,
     };
     let lowered_filter = lowering.field("filter", |lowering| {

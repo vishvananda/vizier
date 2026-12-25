@@ -63,6 +63,12 @@ pub(super) fn bound(
     if !reads.computed && reads.target {
         return target_bound::lower(lowering, scope, value);
     }
+    if !reads.computed
+        && reads.rule_bounds
+        && let Some(value) = lowering.trial(|lowering| target_bound::counted(lowering, value))
+    {
+        return Ok(Bound::Counted(Box::new(value)));
+    }
     if !reads.computed {
         return Err(lowering.refuse(
             "NumberTest",

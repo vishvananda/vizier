@@ -28,3 +28,20 @@ fn static_selector_definition(
             .map(Box::new),
     })
 }
+
+fn static_selector_definition_deferred(
+    registries: &SemanticRegistries,
+    selector: &StaticPermanentSelector,
+) -> Result<StaticSelectorDefinition, CatalogError> {
+    let deferred = selector.predicate.as_deref().is_some_and(|spec| {
+        spec.inputs
+            .iter()
+            .any(|input| matches!(input, crate::TargetSpecPredicateInput::Counted(_)))
+    });
+    if !deferred {
+        return static_selector_definition(registries, selector);
+    }
+    let mut plain = selector.clone();
+    plain.predicate = None;
+    static_selector_definition(registries, &plain)
+}

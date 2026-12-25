@@ -191,3 +191,22 @@ fn static_abilities_read_creatures_with_no_abilities_after_layer_six() {
         "{refused}"
     );
 }
+
+#[test]
+fn static_rules_read_counted_comparison_bounds_after_all_layers() {
+    assert_node(
+        "Artifact",
+        "Creatures with power greater than the number of cards in your hand can't attack.",
+    );
+    let refused = format!(
+        "{:?}",
+        audit(
+            "Enchantment",
+            "Creatures with power greater than the number of cards in your hand have flying.",
+        )
+    );
+    assert!(
+        refused.contains("computed bound in a filter that the engine evaluates alone"),
+        "{refused}"
+    );
+}

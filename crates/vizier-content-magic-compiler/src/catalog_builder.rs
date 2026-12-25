@@ -1056,6 +1056,7 @@ fn ability_program_count(ability: &CompiledAbility) -> usize {
         .count()
         + usize::from(ability.activation_cost_adjustment.is_some())
         + usize::from(ability.static_value.is_some())
+        + programs::static_selector_bound_count(ability)
         + usize::from(ability.payment_preparation_program.is_some())
         + usize::from(ability.payment_alternate_program.is_some())
         + usize::from(ability.event_body.is_some())
@@ -1681,7 +1682,7 @@ fn ability_shape_from_spec(
             // Its program joins the catalog after this shape is built.
             value: None,
             condition: static_condition(ability, programs.condition, registries)?,
-            selector: static_selector_definition(registries, selector)?,
+            selector: static_selector_definition_deferred(registries, selector)?,
         }]
     } else {
         if ability.static_condition.is_some() {

@@ -318,9 +318,16 @@ pub(super) fn predicate_of(
     filter: &ir::ObjectFilter,
     changes: &[ir::Change],
 ) -> Lowered<Option<Box<SelectionPredicateSpec>>> {
+    let block_rule = matches!(
+        changes,
+        [ir::Change::Rule(ir::RuleChange::Prohibit(
+            ir::ObjectAction::Block(..)
+        ))]
+    );
     let reads = Reads {
         source: true,
         names: true,
+        rule_bounds: first_layer(changes) == RULES && !block_rule,
         ..Reads::default()
     };
     let lowered = filter::lower_reading(lowering, &mut Scope::default(), reads, filter)?;
@@ -354,6 +361,7 @@ pub(super) fn predicate_of(
             Input::Source => TargetSpecPredicateInput::Source,
             Input::Controller => TargetSpecPredicateInput::Controller,
             Input::Subtype(subtype) => TargetSpecPredicateInput::Subtype(subtype),
+            Input::Counted(value) if layer == RULES => TargetSpecPredicateInput::Counted(value),
             Input::Register(_)
             | Input::ChosenX
             | Input::Counted(_)
@@ -534,8 +542,9 @@ fn readable(
         ObjectPredicate::ManaSpentFrom { .. } => {
             return Err("static selector that reads the sources of spent mana");
         }
-        ObjectPredicate::CompareInput { .. }
-        | ObjectPredicate::ParityInput { .. }
+        // A rule reads a computed bound after every layer (rule 613.11).
+        ObjectPredicate::CompareInput { .. } => POWER_TOUGHNESS,
+        ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::Shares { .. }
@@ -631,7 +640,25 @@ pub(super) fn admit<N: serde::Serialize>(
                         )
                 })
         });
-    if (by_size && !rules_only) || (by_no_abilities && !after_abilities) {
+    let by_counted_bound = node
+        .contribution
+        .as_ref()
+        .and_then(|contribution| contribution.selector.predicate.as_deref())
+        .into_iter()
+        .chain(node.effects.iter().filter_map(|effect| {
+            if let crate::EffectSpec::StaticSelectedPermanentEffects { selector, .. } = effect {
+                selector.predicate.as_deref()
+            } else {
+                None
+            }
+        }))
+        .any(|predicate| {
+            predicate
+                .inputs
+                .iter()
+                .any(|input| matches!(input, crate::TargetSpecPredicateInput::Counted(_)))
+        });
+    if ((by_size || by_counted_bound) && !rules_only) || (by_no_abilities && !after_abilities) {
         let gap = "static selector that reads a fact which a later layer sets";
         return Err(lowering.refuse(form, refused, NodeCapability::Engine(gap)));
     }

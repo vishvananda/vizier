@@ -404,6 +404,10 @@ pub struct Reads {
     /// The caller emits a program whose numbers of the source and of its
     /// host the engine reads again each time it tests a candidate.
     pub rule_numbers: bool,
+    /// The caller is a static rule whose reader runs after every layer, so a
+    /// comparison bound can be a read-only program of the source and its
+    /// controller.
+    pub rule_bounds: bool,
 }
 
 /// A value an input atom reads. The ability's controller and subtype

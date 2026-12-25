@@ -650,6 +650,7 @@ pub(in crate::oracle_node) fn predicate(
                 caster_is_controller: false,
                 target: false,
                 rule_numbers: false,
+                rule_bounds: false,
                 attached: false,
             },
             &combined,

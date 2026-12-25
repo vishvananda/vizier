@@ -73,9 +73,15 @@ pub(crate) fn selector_predicate_holds(
                 TargetPredicateInput::Source => PredicateInput::Object(&source),
                 TargetPredicateInput::Controller => PredicateInput::Player(controller),
                 TargetPredicateInput::Subtype(subtype) => PredicateInput::Subtype(*subtype),
-                // Only a target reads a computed value.
+                TargetPredicateInput::Counted { program, register } => {
+                    let value = super::condition_program::count(
+                        view.raw, *program, *register, &source, controller,
+                    )
+                    .map_err(|_| CharacteristicError::ConditionProgram)?;
+                    PredicateInput::Int(value)
+                }
+                // Only a target reads the other computed values.
                 TargetPredicateInput::ChosenX
-                | TargetPredicateInput::Counted { .. }
                 | TargetPredicateInput::EventPlayer
                 | TargetPredicateInput::SourceSuccessor
                 | TargetPredicateInput::DefendingPlayer

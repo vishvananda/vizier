@@ -1,23 +1,17 @@
 //! Compile static contributions in their shared catalog owner.
-use super::static_selector_definition;
+use super::static_selector_definition_deferred;
 use crate::{
     AbilitySpec, CatalogError, EffectSpec, ProgramId, SemanticRegistries, StaticContribution,
     StaticPermanentEffect, StaticPermanentSelector,
 };
 
-pub(super) fn static_contributions(
+pub(super) fn contribution_selectors(
     spec: &AbilitySpec,
-    program: ProgramId,
-    continuous_programs: &[ProgramId],
-    condition_program: Option<ProgramId>,
-    registries: &SemanticRegistries,
-) -> Result<Vec<StaticContribution>, CatalogError> {
-    // Resolution-scoped selections create captured effects, never persistent static hooks.
+) -> Vec<(StaticPermanentSelector, Option<&crate::EffectCondition>)> {
     if spec.kind != crate::AbilityKind::Static && spec.duration.is_some() {
-        return Ok(Vec::new());
+        return Vec::new();
     }
-    let contributions = spec
-        .effects
+    spec.effects
         .iter()
         .filter_map(|effect| {
             let (effect, condition) = match effect {
@@ -87,7 +81,17 @@ pub(super) fn static_contributions(
             }?;
             Some((selector, condition))
         })
-        .collect::<Vec<_>>();
+        .collect()
+}
+
+pub(super) fn static_contributions(
+    spec: &AbilitySpec,
+    program: ProgramId,
+    continuous_programs: &[ProgramId],
+    condition_program: Option<ProgramId>,
+    registries: &SemanticRegistries,
+) -> Result<Vec<StaticContribution>, CatalogError> {
+    let contributions = contribution_selectors(spec);
     let distinct_programs = (contributions.len() == continuous_programs.len() + 1)
         .then(|| std::iter::once(program).chain(continuous_programs.iter().copied()));
     contributions
@@ -112,7 +116,7 @@ pub(super) fn static_contributions(
                         )
                     })
                     .transpose()?,
-                selector: static_selector_definition(registries, &selector)?,
+                selector: static_selector_definition_deferred(registries, &selector)?,
             })
         })
         .collect()

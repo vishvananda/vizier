@@ -781,9 +781,9 @@ fn valid_selector_predicate(definition: &crate::SelectionPredicateDefinition) ->
                             | crate::TargetPredicateInput::ActivePlayer => Some(ValueType::Player),
                             crate::TargetPredicateInput::Subtype(_) => Some(ValueType::Subtype),
                             crate::TargetPredicateInput::EventAmount
-                            | crate::TargetPredicateInput::EventObject(_) => Some(ValueType::Int),
-                            crate::TargetPredicateInput::ChosenX
-                            | crate::TargetPredicateInput::Counted { .. } => None,
+                            | crate::TargetPredicateInput::EventObject(_)
+                            | crate::TargetPredicateInput::Counted { .. } => Some(ValueType::Int),
+                            crate::TargetPredicateInput::ChosenX => None,
                         }
                 })
         });
@@ -829,6 +829,21 @@ fn valid_untyped_selected_effects(
                 .is_ok_and(|operations| {
                     !operations.is_empty() && operations.iter().all(crate::asks_guard_where_read)
                 });
+        }
+        // A counted bound runs after every layer, so only a rule that the
+        // engine reads from the whole object holds one (rule 613.11).
+        if selector.predicate.as_deref().is_some_and(|predicate| {
+            predicate
+                .inputs
+                .iter()
+                .any(|input| matches!(input, crate::TargetPredicateInput::Counted { .. }))
+        }) && !catalog
+            .static_operations(contribution.program)
+            .is_ok_and(|operations| {
+                !operations.is_empty() && operations.iter().all(crate::asks_guard_where_read)
+            })
+        {
+            return false;
         }
         // Abilities settle in layer 6, so only a rule or a layer-7 modifier
         // selects by their absence (rules 613.1f and 613.1g).

@@ -74,6 +74,25 @@ pub(super) fn push_cost_adjustment(
     Ok(())
 }
 
+pub(super) fn static_selector_bound_count(ability: &CompiledAbility) -> usize {
+    let counted = |selector: &crate::StaticPermanentSelector| {
+        selector.predicate.as_deref().map_or(0, |spec| {
+            spec.inputs
+                .iter()
+                .filter(|input| matches!(input, crate::TargetSpecPredicateInput::Counted(_)))
+                .count()
+        })
+    };
+    if let Some(selector) = &ability.static_selector {
+        counted(selector)
+    } else {
+        super::static_builder::contribution_selectors(&ability.spec)
+            .into_iter()
+            .map(|(selector, _)| counted(&selector))
+            .sum()
+    }
+}
+
 /// Push the program that counts a static ability's change of power and
 /// toughness, and name it on the one contribution of the ability.
 pub(super) fn push_static_value(
@@ -81,6 +100,36 @@ pub(super) fn push_static_value(
     ability: &CompiledAbility,
     contributions: &mut [vizier_content_magic::StaticContribution],
 ) -> Result<(), CatalogError> {
+    if let Some(selector) = &ability.static_selector {
+        if let Some(spec) = selector.predicate.as_deref()
+            && spec
+                .inputs
+                .iter()
+                .any(|input| matches!(input, crate::TargetSpecPredicateInput::Counted(_)))
+        {
+            let [contribution] = contributions else {
+                return Err(CatalogError::InvalidReference);
+            };
+            contribution.selector.predicate =
+                Some(Box::new(selection_predicate_with_programs(catalog, spec)?));
+        }
+    } else {
+        for ((selector, _), contribution) in
+            super::static_builder::contribution_selectors(&ability.spec)
+                .into_iter()
+                .zip(contributions.iter_mut())
+        {
+            if let Some(spec) = selector.predicate.as_deref()
+                && spec
+                    .inputs
+                    .iter()
+                    .any(|input| matches!(input, crate::TargetSpecPredicateInput::Counted(_)))
+            {
+                contribution.selector.predicate =
+                    Some(Box::new(selection_predicate_with_programs(catalog, spec)?));
+            }
+        }
+    }
     let Some(value) = &ability.static_value else {
         return Ok(());
     };
@@ -94,6 +143,53 @@ pub(super) fn push_static_value(
         register: value.register,
     });
     Ok(())
+}
+
+pub(super) fn selection_predicate_with_programs(
+    catalog: &mut CatalogAssembler,
+    object: &crate::ability_spec::SelectionPredicateSpec,
+) -> Result<vizier_content_magic::SelectionPredicateDefinition, CatalogError> {
+    let inputs = object
+        .inputs
+        .iter()
+        .map(|input| {
+            Ok(match input {
+                crate::TargetSpecPredicateInput::Source => {
+                    vizier_content_magic::TargetPredicateInput::Source
+                }
+                crate::TargetSpecPredicateInput::Controller => {
+                    vizier_content_magic::TargetPredicateInput::Controller
+                }
+                crate::TargetSpecPredicateInput::Subtype(subtype) => {
+                    vizier_content_magic::TargetPredicateInput::Subtype(registry_id(
+                        &catalog.registries().subtypes,
+                        subtype,
+                    )?)
+                }
+                crate::TargetSpecPredicateInput::Counted(value) => {
+                    let program = catalog.next_program_id()?;
+                    catalog.push_program(value.program.clone());
+                    vizier_content_magic::TargetPredicateInput::Counted {
+                        program,
+                        register: value.register,
+                    }
+                }
+                crate::TargetSpecPredicateInput::ChosenX
+                | crate::TargetSpecPredicateInput::EventPlayer
+                | crate::TargetSpecPredicateInput::SourceSuccessor
+                | crate::TargetSpecPredicateInput::DefendingPlayer
+                | crate::TargetSpecPredicateInput::ActivePlayer
+                | crate::TargetSpecPredicateInput::EventObject(_)
+                | crate::TargetSpecPredicateInput::EventAmount => {
+                    return Err(CatalogError::InvalidReference);
+                }
+            })
+        })
+        .collect::<Result<_, CatalogError>>()?;
+    Ok(vizier_content_magic::SelectionPredicateDefinition {
+        predicate: object.predicate.clone(),
+        inputs,
+    })
 }
 
 pub(super) fn selection_predicate(

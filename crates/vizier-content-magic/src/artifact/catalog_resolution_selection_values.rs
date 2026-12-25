@@ -86,9 +86,13 @@ pub(super) fn encode_selection_predicate(
                 encoder.u8(2);
                 encode_id(encoder, *subtype);
             }
+            crate::TargetPredicateInput::Counted { program, register } => {
+                encoder.u8(5);
+                encode_id(encoder, *program);
+                encoder.u32(u32::from(*register));
+            }
             // A selection is made while its ability resolves.
             crate::TargetPredicateInput::ChosenX
-            | crate::TargetPredicateInput::Counted { .. }
             | crate::TargetPredicateInput::EventPlayer
             | crate::TargetPredicateInput::SourceSuccessor
             | crate::TargetPredicateInput::DefendingPlayer
@@ -111,6 +115,11 @@ pub(super) fn decode_selection_predicate(
             1 => Ok(crate::TargetPredicateInput::Controller),
             3 => Ok(crate::TargetPredicateInput::Source),
             2 => Ok(crate::TargetPredicateInput::Subtype(decode_id(decoder)?)),
+            5 => Ok(crate::TargetPredicateInput::Counted {
+                program: decode_id(decoder)?,
+                register: u16::try_from(decoder.u32()?)
+                    .map_err(|_| ArtifactError::InvalidReference)?,
+            }),
             tag => Err(unknown("resolution selection predicate input", tag)),
         })?,
     })
