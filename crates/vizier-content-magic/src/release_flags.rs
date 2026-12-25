@@ -353,6 +353,7 @@ impl ReleaseFlags {
         );
         if reads_player_fact(operations, PlayerFact::SpellsCastThisGame)
             || reads_player_fact(operations, PlayerFact::LifeGainedThisGame)
+            || reads_player_fact(operations, PlayerFact::TurnsBegun)
         {
             self.player_actions |= GAME_TOTALS;
         }

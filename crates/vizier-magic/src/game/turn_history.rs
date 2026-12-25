@@ -168,6 +168,10 @@ fn observe_into(
                     },
                 ),
             );
+            let began = starting.player.id();
+            if let Some(fact) = super::player_facts::turn_began(pack, *flow, starting.turn, began) {
+                facts.push(*game, fact);
+            }
         }
         return Ok(facts);
     }

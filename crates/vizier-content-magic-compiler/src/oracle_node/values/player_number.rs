@@ -42,7 +42,7 @@ pub(super) fn lower(
             return refuse(lowering, expr, "unspent mana of a player");
         }
         N::ChosenNumber => return refuse(lowering, expr, "number that a player chose"),
-        N::TurnsBegun => return refuse(lowering, expr, "turns that a player began"),
+        N::TurnsBegun => Read::Fact(PlayerFact::TurnsBegun),
         N::AttractionsVisitedThisTurn => {
             return refuse(lowering, expr, "Attraction visits of a turn");
         }
@@ -63,7 +63,8 @@ pub(super) fn lower(
     };
     // Life and speed keep their earlier moment rule. The other numbers are
     // read where the instruction stands, or before any change (rule 608.2h).
-    if !matches!(number, N::Life | N::Speed)
+    // A number of turns changes only as a turn begins.
+    if !matches!(number, N::Life | N::Speed | N::TurnsBegun)
         && !matches!(read, Read::Counters(_))
         && !crate::oracle_node::player_facts::reads_current(scope)
     {

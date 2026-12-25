@@ -11,10 +11,10 @@ use vizier_rules::{PlayerFact, TurnWindow};
 use super::EngineFault;
 use super::query::RulesQuery;
 use crate::state::{
-    CastMethod, DamageEvent, DamageRecipient, DamageSourceAssignment, DiscardCause, GameInstanceId,
-    GameInt, HistoryFactKind, HistoryObservation, HistoryObservationKind, MagicEventKind,
-    MagicState, ObjectRole, PerformedKeywordAction, PhaseKind, PlayerTally, StepKind,
-    ZoneChangeBatch, ZoneKind, ZoneMoveReason, ZoneTransition,
+    CastMethod, DamageEvent, DamageRecipient, DamageSourceAssignment, DiscardCause, FlowId,
+    GameInstanceId, GameInt, HistoryFactKind, HistoryObservation, HistoryObservationKind,
+    MagicEventKind, MagicState, ObjectRole, PerformedKeywordAction, PhaseKind, PlayerTally,
+    StepKind, TurnId, ZoneChangeBatch, ZoneKind, ZoneMoveReason, ZoneTransition,
 };
 
 type Observations = super::turn_history::GameObservations;
@@ -30,6 +30,12 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
         }
         PlayerFact::LifeGainedThisGame => {
             return Some(game_total(query, player, PlayerTally::LifeGainedInGame));
+        }
+        PlayerFact::TurnsBegun => {
+            // No turn change begins the first turn of the game.
+            let first = super::starting_player::of(query)? == player;
+            let later = game_total(query, player, PlayerTally::TurnsBegunInGame);
+            return later.checked_add(i64::from(first));
         }
         PlayerFact::LandsPlayed => {
             let usage = &query.player(player)?.turn_usage;
@@ -175,6 +181,24 @@ fn game_total(query: RulesQuery<'_>, player: PlayerId, tally: PlayerTally) -> i6
     super::turn_history::this_game(query)
         .find_map(|kind| kind.tally_amount(player, tally))
         .map_or(0, GameInt::get)
+}
+
+/// The turn that began, for its player, in a pack that reads totals.
+pub(super) fn turn_began(
+    pack: &crate::CardPack,
+    flow: FlowId,
+    turn: TurnId,
+    player: PlayerId,
+) -> Option<HistoryObservation> {
+    pack.reads_game_totals().then(|| HistoryObservation {
+        flow,
+        turn,
+        kind: HistoryObservationKind::Tallied {
+            player,
+            tally: PlayerTally::TurnsBegunInGame,
+            amount: GameInt::new(1),
+        },
+    })
 }
 
 /// The casts and life gains of this event that a total of the game counts.

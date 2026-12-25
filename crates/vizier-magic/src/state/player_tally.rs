@@ -66,6 +66,9 @@ pub enum PlayerTally {
     /// after their last turn. A turn that begins records it again, until a
     /// turn of that player ends.
     CombatDamagedSinceTheirTurn,
+    /// The turns that began for the player, without the first turn of the
+    /// game (rule 500.1). The one fact of the game holds the number so far.
+    TurnsBegunInGame,
 }
 
 impl PlayerTally {
@@ -98,6 +101,7 @@ impl PlayerTally {
             Self::Cycled => 88,
             Self::PlayedFromExile => 89,
             Self::CombatDamagedSinceTheirTurn => 91,
+            Self::TurnsBegunInGame => 138,
         }
     }
 
@@ -106,7 +110,7 @@ impl PlayerTally {
     #[must_use]
     pub const fn is_game_total(self) -> bool {
         match self {
-            Self::SpellsCastInGame | Self::LifeGainedInGame => true,
+            Self::SpellsCastInGame | Self::LifeGainedInGame | Self::TurnsBegunInGame => true,
             Self::LifeLost
             | Self::CardDiscarded
             | Self::Descended
@@ -161,6 +165,7 @@ impl PlayerTally {
             88 => Some(Self::Cycled),
             89 => Some(Self::PlayedFromExile),
             91 => Some(Self::CombatDamagedSinceTheirTurn),
+            138 => Some(Self::TurnsBegunInGame),
             _ => None,
         }
     }

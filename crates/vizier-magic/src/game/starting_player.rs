@@ -71,6 +71,19 @@ pub(super) fn forget_setup(history: &mut RulesHistory) {
     if recorded(history).is_some() {
         std::sync::Arc::make_mut(&mut history.facts).remove(0);
     }
+    // The turn changes of a rebuilt root began no turn of the game.
+    let began = |fact: &HistoryFact<_, _, _>| {
+        matches!(
+            fact.kind,
+            HistoryFactKind::Tallied {
+                tally: PlayerTally::TurnsBegunInGame,
+                ..
+            }
+        )
+    };
+    if history.facts.iter().any(began) {
+        std::sync::Arc::make_mut(&mut history.facts).retain(|fact| !began(fact));
+    }
 }
 
 /// The choice of who plays first moves the first turn (rule 103.1).

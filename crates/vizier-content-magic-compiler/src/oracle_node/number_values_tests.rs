@@ -184,6 +184,7 @@ fn a_player_number_is_one_query_or_fact() {
             QueryKind::PlayerFact,
         ),
         (ir::PlayerNumber::Energy, QueryKind::ObjectCounterCount),
+        (ir::PlayerNumber::TurnsBegun, QueryKind::PlayerFact),
     ] {
         let operations = player_number(number).expect("lowers");
         position(
@@ -193,7 +194,6 @@ fn a_player_number_is_one_query_or_fact() {
     }
     for number in [
         ir::PlayerNumber::UnspentMana,
-        ir::PlayerNumber::TurnsBegun,
         ir::PlayerNumber::StartingDeckSize,
     ] {
         assert_eq!(player_number(number), None);

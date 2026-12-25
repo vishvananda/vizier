@@ -699,6 +699,8 @@ tagged_kinds! {
         CardsPlayedFromExile = 89,
         /// One if combat damage reached the player since their last turn.
         CombatDamagedSinceTheirTurn = 91,
+        /// Turns this player has begun in this game (rule 500.1).
+        TurnsBegun = 138,
     }
 }
 
