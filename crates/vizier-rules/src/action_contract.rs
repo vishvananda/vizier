@@ -1,6 +1,9 @@
 //! Game-owned action contracts used by the shared verifier.
+use std::collections::BTreeMap;
+
 use crate::{
-    ActionContractIr, ActionKind, ActionSuspension, CapabilityIr, ProgramIr, ProgramKind, ValueType,
+    ActionContractIr, ActionKind, ActionSuspension, CapabilityIr, ProgramIr, ProgramKind, Register,
+    ValueType,
 };
 
 /// A linked game's typed action vocabulary. Tags are scoped to the selected
@@ -35,6 +38,11 @@ pub trait ProgramAction: Copy + std::fmt::Debug + Eq + Ord + std::hash::Hash + '
     /// inputs and refuses a count that does not agree.
     fn variadic_inputs(self) -> &'static [ValueType] {
         &[]
+    }
+    /// Whether the operands agree with each other, where their types alone do
+    /// not say it. `constants` holds the integer constants of the program.
+    fn operands_agree(self, _inputs: &[Register], _constants: &BTreeMap<u16, i64>) -> bool {
+        true
     }
     /// A complete alternative to the required operands in this program kind.
     fn alternate_inputs(self, _kind: ProgramKind) -> &'static [ValueType] {
@@ -162,6 +170,10 @@ impl ProgramAction for ActionKind {
         }
     }
 
+    fn operands_agree(self, inputs: &[Register], constants: &BTreeMap<u16, i64>) -> bool {
+        self != Self::BindLibrarySelection
+            || crate::library_selection_operands::agree(inputs, constants)
+    }
     fn alternate_inputs(self, kind: ProgramKind) -> &'static [ValueType] {
         match self {
             // A search of several zones: chooser, the cards of the zones that

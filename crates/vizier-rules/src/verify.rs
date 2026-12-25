@@ -214,6 +214,7 @@ fn walk<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
         loop_outer: None,
         repeats: false,
         maximum_registers: registers.len(),
+        int_constants: BTreeMap::new(),
     };
     let (work, flow) = verify_operations(&program.operations, &mut registers, &mut state, 0)?;
     if flow != Flow::Terminated {
@@ -252,6 +253,8 @@ struct VerifyState<'a, Q, A, C> {
     /// Whether an action goes back to the start of the program.
     repeats: bool,
     maximum_registers: usize,
+    /// The value of each integer constant that is defined so far.
+    int_constants: BTreeMap<u16, i64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -308,7 +311,12 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
         | Operation::ConstCapturedRule { .. }
         | Operation::ConstCombatMembership { .. }
         | Operation::AsObjectSet { .. }
-        | Operation::ConstSubtype { .. }) => constant::verify(operation, registers),
+        | Operation::ConstSubtype { .. }) => {
+            if let Operation::ConstInt { out, value } = operation {
+                state.int_constants.insert(out.index, *value);
+            }
+            constant::verify(operation, registers)
+        }
         Operation::LoadCapture { out, capture_tag } => {
             verify_load_capture(*out, *capture_tag, registers, state)
         }
@@ -1172,6 +1180,12 @@ fn verify_action<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
         ));
     }
     require_contract_inputs(inputs, kind, &contract, state.program.kind, registers)?;
+    if !kind.operands_agree(inputs, &state.int_constants) {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            format!("the operands of {kind:?} do not agree"),
+        ));
+    }
     if kind.repeats_program() {
         if state.in_iteration {
             return Err(VerificationError::new(

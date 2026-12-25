@@ -64,6 +64,7 @@ pub use history_query::{
 };
 mod job_select_action_contract;
 pub mod library_pile_action;
+mod library_selection_operands;
 pub mod library_sight;
 mod licid_action_contract;
 mod mana_cost;

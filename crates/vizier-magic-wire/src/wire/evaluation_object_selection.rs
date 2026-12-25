@@ -82,7 +82,11 @@ fn decode_test(
             Some(SelectionSetTest::from_code(i64::from(code)).ok_or_else(super::super::invalid)?)
         }
     };
-    if (bound != 0 && !matches!(test, Some(SelectionSetTest::TotalAtMost(_))))
+    let reads_bound = matches!(
+        test,
+        Some(SelectionSetTest::TotalAtMost(_) | SelectionSetTest::AtLeast)
+    );
+    if (bound != 0 && !reads_bound)
         || (test == Some(SelectionSetTest::OneForEach)) == groups.is_empty()
     {
         return Err(super::super::invalid());
@@ -148,4 +152,90 @@ pub(super) fn decode(
             test: decode_test(request.set_test, request.set_bound, request.set_groups)?,
         },
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The place of a test among all tests. A new test does not compile
+    /// until it has a place here and an example below.
+    const fn place(test: &SelectionTest) -> usize {
+        match test {
+            SelectionTest::DifferentNames => 0,
+            SelectionTest::DifferentNumber(_) => 1,
+            SelectionTest::TotalAtMost { .. } => 2,
+            SelectionTest::OneForEach(_) => 3,
+            SelectionTest::DifferentControllers => 4,
+            SelectionTest::DifferentOwners => 5,
+            SelectionTest::AtLeast(_) => 6,
+        }
+    }
+
+    fn examples() -> [SelectionTest; 7] {
+        let object = vizier_core::ObjectId::from_parts(1, 1);
+        [
+            SelectionTest::DifferentNames,
+            SelectionTest::DifferentNumber(vizier_rules::ObjectNumber::Power),
+            SelectionTest::TotalAtMost {
+                number: vizier_rules::ObjectNumber::ManaValue,
+                bound: 6,
+            },
+            SelectionTest::OneForEach(vec![vec![object], Vec::new()]),
+            SelectionTest::DifferentControllers,
+            SelectionTest::DifferentOwners,
+            SelectionTest::AtLeast(3),
+        ]
+    }
+
+    fn request(test: SelectionTest) -> ObjectSelectionInstruction {
+        ObjectSelectionInstruction {
+            player: vizier_core::PlayerId(1),
+            candidates: vec![vizier_core::ObjectId::from_parts(1, 1)],
+            library_owner: None,
+            search: false,
+            policy: vizier_rules::LibrarySelectionPolicy {
+                require_count: true,
+                ordered: false,
+            },
+            by_chance: false,
+            test: Some(test),
+            count: 1,
+        }
+    }
+
+    #[test]
+    fn each_test_of_an_answer_comes_back_unchanged() {
+        for (index, test) in examples().into_iter().enumerate() {
+            assert_eq!(place(&test), index);
+            let private::evaluation_request::Kind::ObjectSelection(stored) =
+                encode(&request(test.clone()))
+            else {
+                panic!("{test:?} is stored as another request");
+            };
+            let Ok(EvaluationRequest::ObjectSelection(restored)) = decode(stored) else {
+                panic!("{test:?} is refused");
+            };
+            assert_eq!(restored.test, Some(test));
+        }
+    }
+
+    #[test]
+    fn a_bound_of_a_test_without_one_is_refused() {
+        for test in examples() {
+            if matches!(
+                test,
+                SelectionTest::TotalAtMost { .. } | SelectionTest::AtLeast(_)
+            ) {
+                continue;
+            }
+            let private::evaluation_request::Kind::ObjectSelection(mut stored) =
+                encode(&request(test.clone()))
+            else {
+                panic!("{test:?} is stored as another request");
+            };
+            stored.set_bound = 1;
+            assert!(decode(stored).is_err(), "{test:?}");
+        }
+    }
 }
