@@ -34,6 +34,8 @@ pub enum GrantedKeyword {
     /// keyword marks the object, so that losing hexproof loses it too (rule
     /// 702.11e); the quality is the predicate of the object's targeting rule.
     HexproofFromDescribed,
+    /// Marker for removing every landwalk ability in layer 6 (rule 702.14).
+    Landwalk,
     Menace,
     Shroud,
     BandsWithOther,
@@ -103,6 +105,7 @@ impl GrantedKeyword {
             Self::Hexproof => "Hexproof",
             Self::HexproofFrom(quality) => quality.oracle_name(),
             Self::HexproofFromDescribed => "Hexproof from a quality",
+            Self::Landwalk => "Landwalk",
             Self::Menace => "Menace",
             Self::Shroud => "Shroud",
             Self::BandsWithOther => "Bands with Other",
@@ -144,6 +147,7 @@ impl GrantedKeyword {
             Self::Hexproof => 22,
             Self::HexproofFrom(quality) => quality.runtime_tag(),
             Self::HexproofFromDescribed => 42,
+            Self::Landwalk => 43,
             Self::Menace => 14,
             Self::Shroud => 15,
             Self::BandsWithOther => 17,
@@ -197,6 +201,7 @@ impl GrantedKeyword {
             37 => Some(Self::HexproofFrom(super::HexproofFromQuality::Monocolored)),
             38 => Some(Self::Flash),
             42 => Some(Self::HexproofFromDescribed),
+            43 => Some(Self::Landwalk),
             _ => None,
         }
     }

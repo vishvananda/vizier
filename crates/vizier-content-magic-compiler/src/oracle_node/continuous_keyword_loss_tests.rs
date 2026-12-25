@@ -162,6 +162,14 @@ fn removed_keyword_requires_a_known_unparameterized_leaf() {
             crate::GrantedKeyword::BandsWithOtherLegendary
         ]
     );
+    assert_eq!(
+        keyword::removed_set(
+            &mut Lowering::default(),
+            &term("CheckHasable", "AnyLandwalk", vec![])
+        )
+        .unwrap(),
+        vec![crate::GrantedKeyword::Landwalk]
+    );
     for operand in [
         term("OtherFamily", "Flying", vec![]),
         term("CheckHasable", "Flying", vec![ir::Operand::Bool(true)]),

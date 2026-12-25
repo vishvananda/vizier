@@ -79,6 +79,33 @@ pub(super) fn apply(
         let entry = grants.entry(keyword).or_insert(timestamp);
         *entry = (*entry).max(timestamp);
     }
+    let landwalk_removal = catalog
+        .registries
+        .keywords
+        .id_for(GrantedKeyword::Landwalk.oracle_name())
+        .and_then(|landwalk| removals.get(&landwalk).copied());
+    if let Some(removal) = landwalk_removal {
+        for land_type in vizier_content_magic::BasicLandType::ALL {
+            if let Some(id) = catalog
+                .registries
+                .keywords
+                .id_for(land_type.landwalk_name())
+            {
+                removals
+                    .entry(id)
+                    .and_modify(|old| *old = (*old).max(removal))
+                    .or_insert(removal);
+            }
+        }
+        for quality in vizier_content_magic::LandwalkLandQuality::ALL {
+            if let Some(id) = catalog.registries.keywords.id_for(quality.oracle_name()) {
+                removals
+                    .entry(id)
+                    .and_modify(|old| *old = (*old).max(removal))
+                    .or_insert(removal);
+            }
+        }
+    }
     let flanking = catalog
         .registries
         .keywords
@@ -95,6 +122,9 @@ pub(super) fn apply(
                 !vizier_content_magic::flanking::is_flanking(catalog, ability)
             })
         });
+    }
+    if landwalk_removal.is_some() {
+        super::keyword_grant::remove_landwalk_abilities(catalog, current);
     }
 }
 

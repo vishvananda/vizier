@@ -1289,6 +1289,9 @@ pub(super) fn removed_set(
                 GrantedKeyword::BandsWithOtherLegendary,
             ]);
         }
+        if form == "AnyLandwalk" {
+            return Ok(vec![GrantedKeyword::Landwalk]);
+        }
         // Losing hexproof loses every "hexproof from" ability too (rule
         // 702.11e).
         if form == "AnyHexproof" {
