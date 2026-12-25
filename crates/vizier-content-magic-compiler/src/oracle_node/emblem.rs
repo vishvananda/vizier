@@ -659,11 +659,22 @@ pub(crate) fn compile(
             }
             return Ok(None);
         }
+        // The granted ability is a companion of its own, which the template
+        // of the printed line does not reach.
+        NodeAbility::Static(node) => {
+            let granted = node
+                .grant
+                .iter()
+                .flat_map(|grant| std::iter::once(&grant.granted).chain(&grant.preceding));
+            if granted.into_iter().any(|granted| creates(&granted.ability)) {
+                return Err("emblem creation in a granted ability".to_owned());
+            }
+            return Ok(None);
+        }
         NodeAbility::Keyword(_)
         | NodeAbility::Prototype
         | NodeAbility::DeckRule(_)
         | NodeAbility::Enchant(_)
-        | NodeAbility::Static(_)
         | NodeAbility::Replacement(_) => return Ok(None),
     };
     // A template links to the creating ability alone. A mode or a linked

@@ -119,7 +119,6 @@ pub(super) enum CraftInput {
 /// source, so its consumer must also check the ability origin.
 pub(super) struct PrintedFace {
     pub name: String,
-    pub artifact_creature: bool,
     /// A spell ability of the face has modes.
     pub modal_spell: bool,
     pub optional_cost: Option<super::cast_facts::OptionalCost>,
@@ -129,6 +128,15 @@ pub(super) struct PrintedFace {
     pub reveals_top: bool,
     /// A devour ability of the face takes permanents that are no creature.
     pub devours_other_than_creatures: bool,
+}
+
+impl PrintedFace {
+    pub(super) fn artifact_creature(&self) -> bool {
+        use oracle_ir_grammar::model::mtg_types::CardType;
+        let has = |test: fn(&CardType) -> bool| self.card_types.iter().any(test);
+        has(|kind| matches!(kind, CardType::Artifact))
+            && has(|kind| matches!(kind, CardType::Creature))
+    }
 }
 
 /// Whether a static ability of the face shows the top card to everyone.

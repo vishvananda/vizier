@@ -51,7 +51,6 @@ pub(super) fn empower(
     };
     let face = PrintedFace {
         name: String::new(),
-        artifact_creature: false,
         modal_spell: false,
         optional_cost: None,
         card_types: vec![CardType::Planeswalker],

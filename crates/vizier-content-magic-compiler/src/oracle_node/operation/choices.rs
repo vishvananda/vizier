@@ -642,6 +642,14 @@ pub(super) fn discard(
             Some("battlefield count for targeted discard")
         } else if matches!(amount, ir::Expr::EventHistory { .. }) {
             Some("event count for targeted discard")
+        } else if matches!(
+            amount,
+            ir::Expr::Earlier {
+                what: ir::EarlierObjects::Devoured,
+                ..
+            }
+        ) {
+            Some("count that the source holds for targeted discard")
         } else {
             None
         };

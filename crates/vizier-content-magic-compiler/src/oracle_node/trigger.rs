@@ -1391,13 +1391,9 @@ fn alternatives(
         return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("alternative events")));
     };
     Ok(NodeTrigger {
-        spec,
         alternatives: merged.collect(),
-        captures: None,
-        optional_resolution: false,
-        reads_source,
         damage_subject,
-        attacker_is_active: false,
+        ..NodeTrigger::single(spec, reads_source)
     })
 }
 

@@ -140,14 +140,6 @@ fn one(
     }
     let printed_face = PrintedFace {
         name: face.name.to_owned(),
-        artifact_creature: face
-            .card_types
-            .iter()
-            .any(|kind| matches!(kind, CardType::Artifact))
-            && face
-                .card_types
-                .iter()
-                .any(|kind| matches!(kind, CardType::Creature)),
         modal_spell: false,
         reveals_top: false,
         // The other abilities of the token are not read here.

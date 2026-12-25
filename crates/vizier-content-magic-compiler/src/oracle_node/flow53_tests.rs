@@ -209,3 +209,16 @@ fn a_count_of_devoured_goblins_is_refused() {
     )
     .unwrap_err();
 }
+
+/// The engine admits a discard count that a trigger reads from its target
+/// and the state, but not one that the source of the trigger holds.
+#[test]
+fn a_targeted_discard_does_not_read_what_the_source_devoured() {
+    let audit = super::tests::audit(
+        "Creature — Elemental",
+        "Devour 2\nWhen this creature enters, target player discards a card for each creature it \
+         devoured.",
+    );
+    assert!(audit.iter().flat_map(|a| &a.refusals).any(|r| r.capability
+        == super::NodeCapability::Engine("count that the source holds for targeted discard")));
+}

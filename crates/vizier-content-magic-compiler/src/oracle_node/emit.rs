@@ -1315,14 +1315,14 @@ impl Emitter {
     /// object that is none of `named`, nor the object or one-member set read
     /// from one of them. The work is linear in the body.
     pub(super) fn moves_only(&self, named: &[Register]) -> bool {
-        let mut names = named.iter().map(|register| register.index).collect();
+        let mut known = named.iter().map(|register| register.index).collect();
         self.departures
             .keys()
             .all(|index| named.iter().any(|register| register.index == *index))
             && self.operations[self.prelude_end..]
                 .iter()
                 .chain(self.blocks.iter().flatten())
-                .all(|operation| moves_no_other(operation, &mut names))
+                .all(|operation| moves_no_other(operation, &mut known))
     }
 
     /// Whether an earlier instruction moved `object`.

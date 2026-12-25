@@ -590,17 +590,11 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         }
         ir::Expr::BoundValue(result) => lower_bound_value(lowering, scope, expr, result.0),
         ir::Expr::Performed(result)
-            if scope
+            if let Some(paid) = scope
                 .life_paid
-                .is_some_and(|paid| paid.receipt == Some(result.0)) =>
+                .filter(|paid| paid.receipt == Some(result.0)) =>
         {
-            scope.life_paid.map(|paid| paid.amount).ok_or_else(|| {
-                lowering.refuse(
-                    "Expr",
-                    expr,
-                    NodeCapability::Engine("no record of the performed amount of this instruction"),
-                )
-            })
+            Ok(paid.amount)
         }
         // An activated ability that pays no life reads the amount that its
         // source recorded as it entered.
@@ -610,14 +604,8 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         {
             entry_life_paid(lowering, scope, expr)
         }
-        ir::Expr::Game(ir::GameValue::LifePaid) if scope.life_paid.is_some() => {
-            scope.life_paid.map(|paid| paid.amount).ok_or_else(|| {
-                lowering.refuse(
-                    "Expr",
-                    expr,
-                    NodeCapability::Engine("record of the life paid"),
-                )
-            })
+        ir::Expr::Game(ir::GameValue::LifePaid) if let Some(paid) = scope.life_paid => {
+            Ok(paid.amount)
         }
         ir::Expr::Performed(result) | ir::Expr::PerformedTotal(result)
             if scope.paid_amounts.contains_key(&result.0) =>

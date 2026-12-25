@@ -338,29 +338,32 @@ pub(super) fn attacker_predicate(
         })
 }
 
-/// Whether the body or the condition of an attack trigger names the other
-/// player of the declaration. Only the group of an attacked player reads this.
+/// Record whether the body or the condition of an attack trigger names the
+/// other player of the declaration. Only the group of an attacked player reads
+/// this.
 ///
 /// Work: one visit of the body and the condition of an attack trigger.
-pub(super) fn names_other_player(
+pub(super) fn mark_other_player(
+    lowering: &mut Lowering,
     event: &ir::EventSpec,
     intervening_if: Option<&ir::Condition>,
     body: &ir::Program,
-) -> bool {
+) {
+    lowering.names_other_player = false;
     let occurrence = if let ir::EventSpec::Batch { event, .. } = event {
         event.as_ref()
     } else {
         event
     };
     if !matches!(occurrence, ir::EventSpec::Attack { .. }) {
-        return false;
+        return;
     }
     let mut visitor = OtherPlayer { found: false };
     body.walk(&mut visitor);
     if let Some(condition) = intervening_if {
         condition.walk(&mut visitor);
     }
-    visitor.found
+    lowering.names_other_player = visitor.found;
 }
 
 struct OtherPlayer {

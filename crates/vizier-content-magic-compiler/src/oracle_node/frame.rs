@@ -926,8 +926,7 @@ fn lower_triggered(
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Lowering));
     };
 
-    lowering.names_other_player =
-        super::event_attack::names_other_player(event, intervening_if.as_ref(), body);
+    super::event_attack::mark_other_player(lowering, event, intervening_if.as_ref(), body);
     let joined = joined_event(lowering, event, intervening_if.as_ref(), limits);
     let observed_condition = joined.is_some();
     let mut trigger = match joined {

@@ -980,16 +980,8 @@ pub(crate) fn lower_printed<'a>(
             vizier_content_magic::noncreature_subtype_card_type(name)
                 == Some(crate::PermanentType::Land)
         });
-    let artifact_creature = lowering.source_creature
-        && card.characteristics.card_types.iter().any(|kind| {
-            matches!(
-                kind,
-                oracle_ir_grammar::model::mtg_types::CardType::Artifact
-            )
-        });
     lowering.printed_face = Some(context::PrintedFace {
         name: card.name.clone(),
-        artifact_creature,
         modal_spell: card.abilities.iter().any(context::modal_spell),
         optional_cost: cast_facts::optional_cost(&card.abilities),
         card_types: card.characteristics.card_types.clone(),

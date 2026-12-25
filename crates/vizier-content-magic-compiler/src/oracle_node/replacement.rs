@@ -1064,7 +1064,7 @@ fn entry_profiles(
         || !lowering
             .printed_face
             .as_ref()
-            .is_some_and(|face| face.artifact_creature)
+            .is_some_and(super::context::PrintedFace::artifact_creature)
     {
         return Err(lowering.refuse(
             "EventChange",
