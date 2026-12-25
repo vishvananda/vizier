@@ -187,6 +187,39 @@ fn event_subject_possibility_and_turn_face_up_lower() {
     );
 }
 
+/// `PlayersObjectSelection` changes no state and cannot discard a card, so a
+/// discard receipt created after it still exposes each player's share of the
+/// discarded cards (rules 101.4 and 701.9a).
+#[test]
+fn players_object_selection_does_not_block_discard_share_receipt() {
+    use vizier_rules::{ActionKind, Operation, Register, ValueType};
+    let select = Operation::ApplyAction {
+        kind: ActionKind::PlayersObjectSelection,
+        inputs: vec![
+            Register::new(0, ValueType::Player),
+            Register::new(1, ValueType::Int),
+            Register::new(2, ValueType::ObjectSet),
+            Register::new(3, ValueType::Int),
+            Register::new(4, ValueType::Int),
+            Register::new(5, ValueType::Int),
+        ],
+        continuation_slot: Some(0),
+        item_bound: 1,
+    };
+    assert!(super::receipt::cannot_discard(&select));
+    let strongarm = audit(
+        "Sorcery",
+        "Each player discards a card. Then each player who didn't discard a creature card this way loses 4 life.",
+    );
+    assert!(
+        !strongarm
+            .iter()
+            .flat_map(|ability| &ability.refusals)
+            .any(|refusal| format!("{refusal:?}").contains("share of one player in this action")),
+        "{strongarm:?}"
+    );
+}
+
 #[test]
 fn modal_death_trigger_lowers_joint_opponent_discard_mode() {
     let text = "When this creature dies, choose one —\n\

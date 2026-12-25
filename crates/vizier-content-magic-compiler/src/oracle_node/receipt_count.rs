@@ -1098,6 +1098,7 @@ pub(in crate::oracle_node) fn cannot_discard(operation: &Operation) -> bool {
                 | ActionKind::BindLibrarySelection
                 | ActionKind::ReorderLibraryObjects
                 | ActionKind::ObjectSelection
+                | ActionKind::PlayersObjectSelection
                 | ActionKind::SearchBasicLandToBattlefield
                 | ActionKind::InspectLibraryTop
                 | ActionKind::CreateContinuousEffect
