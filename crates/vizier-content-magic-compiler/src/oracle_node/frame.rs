@@ -995,10 +995,7 @@ fn lower_triggered(
     {
         captures::amount_beside_condition(observed, tested_at_event, announcement, damage_amount);
     }
-    let group = trigger
-        .as_ref()
-        .ok()
-        .and_then(super::event_members::members);
+    let group = trigger.as_ref().ok().and_then(super::event_members::kept);
     let outer_group = std::mem::replace(&mut lowering.event_group, group);
     let outer_read = std::mem::take(&mut lowering.event_members_read);
     let body = if let Ok(observed) = &trigger

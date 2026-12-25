@@ -86,7 +86,7 @@ impl Members {
 }
 
 /// The members that the trigger of a body offers to the body's program.
-pub(super) fn members(trigger: &NodeTrigger) -> Option<Members> {
+pub(super) fn kept(trigger: &NodeTrigger) -> Option<Members> {
     Some(Members {
         group: group(trigger)?,
         crossing: Crossing::of(trigger.spec.from_zone, trigger.spec.to_zone),

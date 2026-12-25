@@ -58,11 +58,15 @@ fn costs_and_spell_shapes_without_a_proved_binding_are_refused() {
     for text in [
         "As an additional cost to cast this spell, discard three cards.\nDraw two cards.",
         "As an additional cost to cast this spell, discard X cards at random.\nDraw two cards.",
-        "As an additional cost to cast this spell, discard a card.\nChoose one —\n• Draw a card.\n• You gain 2 life.",
     ] {
         let (path, result) = compiler.compile_with_path(&source(text), &rules);
         assert!(result.is_err(), "{text}: {path:?}");
     }
+    // A mandatory cost of a modal spell is paid as its modes are announced
+    // (rule 601.2b).
+    let modal = "As an additional cost to cast this spell, discard a card.\nChoose one —\n• Draw a card.\n• You gain 2 life.";
+    let (path, result) = compiler.compile_with_path(&source(modal), &rules);
+    assert!(result.is_ok(), "{modal}: {path:?}");
 }
 
 /// Rule 701.9b: the game chooses a card that is discarded at random, so the

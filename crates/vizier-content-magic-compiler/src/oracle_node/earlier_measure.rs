@@ -10,13 +10,19 @@ use super::bindings::Scope;
 use super::event_members::Crossing;
 
 /// The expression that reads the same objects, when an event of this trigger
-/// made the move that `what` names. An earlier move of this program would be
+/// made the move that `expr` names. An earlier move of this program would be
 /// the nearer referent, so there must be none.
-pub(super) fn of_event(
-    scope: &Scope,
-    what: &ir::EarlierObjects,
-    measure: &ir::ObjectMeasure,
-) -> Option<ir::Expr> {
+pub(super) fn of_event(scope: &Scope, expr: &ir::Expr) -> Option<ir::Expr> {
+    let ir::Expr::Earlier {
+        what,
+        measure,
+        result: None,
+        filter: None,
+        by: None,
+    } = expr
+    else {
+        return None;
+    };
     let crossing = scope.event_members?.crossing()?;
     let named = match crossing {
         Crossing::Left => matches!(what, ir::EarlierObjects::LeftGraveyard),
@@ -86,8 +92,14 @@ mod tests {
     }
 
     fn reads(scope: &Scope, what: &ir::EarlierObjects) -> bool {
-        let measure = ir::ObjectMeasure::Greatest(ir::Property::ManaValue);
-        of_event(scope, what, &measure).is_some()
+        let measured = ir::Expr::Earlier {
+            what: what.clone(),
+            measure: ir::ObjectMeasure::Greatest(ir::Property::ManaValue),
+            result: None,
+            filter: None,
+            by: None,
+        };
+        of_event(scope, &measured).is_some()
     }
 
     /// The members answer only for the graveyard move of their event, and

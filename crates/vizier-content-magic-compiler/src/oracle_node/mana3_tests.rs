@@ -328,10 +328,15 @@ fn an_activation_divides_a_computed_amount_among_the_colors() {
         "Creature \u{2014} Druid",
         "{T}: Add X mana in any combination of {G} and/or {W}, where X is the number of creatures you control.",
     );
-    // The activation names a kind or the announced X, and not both.
-    let audits = audit(
+    // Each division states the number of counters that it removes.
+    lowers(
         "Land",
         "{1}, Remove X storage counters from this land: Add X mana in any combination of {G} and/or {W}.",
+    );
+    // A payment could use a source without a tap or a mana cost without end.
+    let audits = audit(
+        "Land",
+        "Remove X storage counters from this land: Add X mana in any combination of {G} and/or {W}.",
     );
     assert!(audits.iter().any(|audit| audit.lowered.is_none()));
 }
