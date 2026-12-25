@@ -941,6 +941,7 @@ mod scenario_faults2_tests;
 mod schedule;
 mod semantic_setup;
 mod setup;
+mod variant_deck;
 pub use setup::HandSizeSetup;
 mod token_attachment_counters;
 pub use puzzle::{PuzzleCard, PuzzleSetup, PuzzleSetupError};

@@ -113,13 +113,12 @@ pub(in crate::game) fn collect_emblems(
     (damage, excess, caused_by): (&DamageEvent, &BTreeMap<ObjectId, i64>, EventSeq),
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    for id in crate::game::triggers::step_sources::emblems(query) {
-        let object = query.object(id).ok_or(EngineFault::AbilityDefinition)?;
-        let ObjectRole::Emblem { controller } = object.role else {
-            return Err(EngineFault::AbilityDefinition);
-        };
-        let face = crate::state::emblem::object_template(query.pack, object)
-            .and_then(|definition| query.pack.default_face(definition))
+    for id in crate::game::triggers::step_sources::command_zone(query) {
+        let (controller, definition) = crate::game::variant_deck::command_source(query, id)
+            .ok_or(EngineFault::AbilityDefinition)?;
+        let face = query
+            .pack
+            .default_face(definition)
             .ok_or(EngineFault::AbilityDefinition)?;
         for ability in &face.abilities {
             let Some(ability) = query.pack.catalog().ability(*ability) else {

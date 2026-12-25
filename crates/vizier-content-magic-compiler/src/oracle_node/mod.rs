@@ -96,6 +96,7 @@ mod combat3_tests;
 mod combat_cost;
 mod combat_objects;
 pub(crate) mod combat_selection;
+pub(crate) mod command_card;
 mod companion;
 pub(crate) mod compiled;
 mod condition;
@@ -456,6 +457,8 @@ mod payment_input;
 #[cfg(test)]
 mod payments_tests;
 mod perpetual;
+#[cfg(test)]
+mod planes34_tests;
 mod player_action;
 #[cfg(test)]
 mod player_acts_tests;

@@ -112,17 +112,13 @@ fn emblem_rows(
 ) -> impl Iterator<Item = (ObjectId, AbilityDefId, StaticPlayPermission<'_>)> {
     let query = engine.rules_query();
     let pack: &CardPack = &engine.pack;
-    super::triggers::step_sources::emblems(query)
-        .filter(move |emblem| {
-            query.object(*emblem).is_some_and(|object| {
-                matches!(object.role, ObjectRole::Emblem { controller } if controller == player)
-            })
+    super::triggers::step_sources::command_zone(query)
+        .filter_map(move |source| {
+            let (controller, definition) = super::variant_deck::command_source(query, source)?;
+            (controller == player).then_some((source, definition))
         })
-        .flat_map(move |emblem| {
-            query
-                .object(emblem)
-                .and_then(|object| crate::state::emblem::object_template(pack, object))
-                .and_then(|definition| pack.default_face(definition))
+        .flat_map(move |(emblem, definition)| {
+            pack.default_face(definition)
                 .into_iter()
                 .flat_map(|face| face.abilities.iter())
                 .filter_map(move |id| pack.catalog().ability(*id))

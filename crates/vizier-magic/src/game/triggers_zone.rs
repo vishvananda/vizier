@@ -424,12 +424,8 @@ fn emblem_sources(
     sources: &mut Vec<observation::TriggerSource>,
 ) -> Result<(), EngineFault> {
     use vizier_content_magic::TriggerEventKind;
-    for id in super::step_sources::emblems(query) {
-        let object = query.object(id).ok_or(EngineFault::AbilityDefinition)?;
-        let crate::state::ObjectRole::Emblem { controller } = object.role else {
-            return Err(EngineFault::AbilityDefinition);
-        };
-        let definition = crate::state::emblem::object_template(query.pack, object)
+    for id in super::step_sources::command_zone(query) {
+        let (controller, definition) = crate::game::variant_deck::command_source(query, id)
             .ok_or(EngineFault::AbilityDefinition)?;
         let abilities = query
             .pack
@@ -576,9 +572,8 @@ fn add_moved_player(
 }
 
 fn emblem(query: RulesQuery<'_>, source: &ObjectReference) -> bool {
-    matches!(source, ObjectReference::Live(id) if query
-        .object(*id)
-        .is_some_and(|object| matches!(object.role, crate::state::ObjectRole::Emblem { .. })))
+    matches!(source, ObjectReference::Live(id)
+        if crate::game::variant_deck::command_source(query, *id).is_some())
 }
 
 fn collect_catalog_triggers(

@@ -129,7 +129,7 @@ pub(super) fn collect_triggers(
                     .into_iter()
                     .flat_map(|location| query.battlefield_ability_sources(location))
                     .copied()
-                    .chain(super::triggers::step_sources::emblems(query));
+                    .chain(super::triggers::step_sources::command_zone(query));
                 let total = query
                     .active_game()
                     .players
@@ -209,15 +209,17 @@ fn observe(
                 current.abilities.as_slice(),
             )
         }
-        (
-            ObjectRole::Emblem { controller },
-            crate::state::Representation::Emblem { definition, .. },
-        ) => {
-            let face = crate::state::emblem::ability_face(catalog, *definition)
+        _ => {
+            let Some((controller, definition)) = super::variant_deck::command_source(query, source)
+            else {
+                return Ok(());
+            };
+            let face = query
+                .pack
+                .default_face(definition)
                 .ok_or(EngineFault::AbilityDefinition)?;
-            (*controller, AbilityZone::Command, face.abilities.as_slice())
+            (controller, AbilityZone::Command, face.abilities.as_slice())
         }
-        _ => return Ok(()),
     };
     let observes = |ability: &vizier_content_magic::AbilityDefinition| {
         ability

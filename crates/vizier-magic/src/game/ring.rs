@@ -38,7 +38,8 @@ fn emblem_of(query: RulesQuery<'_>, object: ObjectId) -> Option<(ObjectId, Playe
 }
 
 fn emblems(query: RulesQuery<'_>) -> impl Iterator<Item = (ObjectId, PlayerId)> + '_ {
-    super::triggers::step_sources::emblems(query).filter_map(move |object| emblem_of(query, object))
+    super::triggers::step_sources::command_zone(query)
+        .filter_map(move |object| emblem_of(query, object))
 }
 
 pub(super) fn has_emblem(query: RulesQuery<'_>, player: PlayerId) -> bool {

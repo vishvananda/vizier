@@ -183,6 +183,7 @@ pub(super) fn lower<'e>(
             | Layout::Flip
             | Layout::Transform
             | Layout::Meld
+            | Layout::Scheme
     ) || card.dungeon.is_some()
     {
         return Err(FaceRefusal::Layout);
@@ -2960,6 +2961,10 @@ pub(super) fn compile(
     )?;
     compiled.selection_names = link_inputs.card_names;
     compiled.emblems = emblems;
+    if let Err(detail) = crate::oracle_node::command_card::place(&mut compiled) {
+        let location = Some((0, compiled.card.faces[0].oracle_text.len()));
+        return Err(refuse(compiled.coverage, location, None, detail));
+    }
     finish_oracle_source(compiled)
 }
 

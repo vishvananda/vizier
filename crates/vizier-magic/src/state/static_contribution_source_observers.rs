@@ -106,6 +106,18 @@ impl MagicState {
         let Some(runtime) = self.instances.runtime(game) else {
             return false;
         };
+        // A face-up scheme observes and is subject to state-based actions from
+        // the command zone, so a game with a scheme deck is never stable. The
+        // work is linear in the zones.
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return false;
+        }
         if let Some((mutation, stable)) = runtime.indexes.static_sources.stable_cache.get()
             && mutation == runtime.objects.mutation()
         {

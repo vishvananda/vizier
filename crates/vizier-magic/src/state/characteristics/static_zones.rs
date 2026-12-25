@@ -25,7 +25,8 @@ pub(crate) fn zone_of(state: &MagicState, object: &ObjectState) -> Option<Static
             .instances
             .get(object.game)?
             .regions
-            .get(object.location.region)?
+            .get(object.location.region)
+            .filter(|region| !crate::state::variant_deck::is_variant_deck(region))?
             .kind
         {
             ZoneKind::Graveyard => Some(StaticZones::GRAVEYARD),

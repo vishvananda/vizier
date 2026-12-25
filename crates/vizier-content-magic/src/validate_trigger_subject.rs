@@ -398,14 +398,17 @@ fn act_subject(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) 
     if let crate::TriggerEventKind::ObjectAct(_) = trigger.event {
         return Some(object_act(ability, trigger));
     }
-    // "This permanent's cumulative upkeep": the act names the source.
-    let upkeep = matches!(
+    // "This permanent's cumulative upkeep" and "this scheme": the act names
+    // the source.
+    let named = matches!(
         trigger.event,
         crate::TriggerEventKind::PlayerAction(
-            crate::PlayerAction::PayCumulativeUpkeep | crate::PlayerAction::DeclineCumulativeUpkeep
+            crate::PlayerAction::PayCumulativeUpkeep
+                | crate::PlayerAction::DeclineCumulativeUpkeep
+                | crate::PlayerAction::SetSchemeInMotion
         )
     );
-    (upkeep && trigger.subject == crate::TriggerSubject::Source)
+    (named && trigger.subject == crate::TriggerSubject::Source)
         .then(|| trigger.additional_events.is_empty() && trigger.object_filter.is_none())
 }
 

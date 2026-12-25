@@ -33,11 +33,6 @@ pub(super) fn absent_part(operation: &ir::Operation) -> &'static str {
     if matches!(operation, ir::Operation::Search { .. }) {
         return "decision within a sequence";
     }
-    // Rule 904: a face-down scheme deck in the command zone and an archenemy
-    // who sets its top card in motion.
-    if matches!(operation, ir::Operation::AbandonScheme { .. }) {
-        return "no scheme deck";
-    }
     // Rule 901: a planar deck in the command zone, a face-up plane and the
     // planar die.
     if matches!(

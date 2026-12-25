@@ -26,7 +26,7 @@ use crate::state::{
     CardSubstrate, CommittedEvent, DesignationState, EXERTED_DESIGNATION, GameInt,
     MONARCH_DESIGNATION, MagicEventKind, MagicState, ObjectReference, ObjectRole, ObjectState,
     PerformedKeywordAction, PlayerParticipation, RegionId, Representation, RulesSource,
-    SOLVED_DESIGNATION, StackChoices, TypedValue, ZoneKind,
+    SOLVED_DESIGNATION, StackChoices, TypedValue, ZoneKind, ZoneTransition,
 };
 
 /// One action of one player that the committed event completes.
@@ -68,7 +68,10 @@ pub(super) fn collect(
     writes: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     // A position setup is not an action of a player.
-    if !pack.watches_any_player_action()
+    // A scheme set in motion has no flag: the deck that it leaves tells of it.
+    let scheme = matches!(&event.kind, MagicEventKind::ZoneChanged(batch)
+        if batch.transitions.iter().any(|transition| set_in_motion(state, transition).is_some()));
+    if !(pack.watches_any_player_action() || scheme)
         || event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE)
         || (!crate::state::verifying_memos()
             && super::graveyard_watchers::none_waits(state, pack)
@@ -77,7 +80,10 @@ pub(super) fn collect(
         return Ok(());
     }
     let mut performed = performed(state, pack, &event.kind);
-    performed.retain(|action| pack.watches_player_action(action.action));
+    performed.retain(|action| {
+        action.action == PlayerAction::SetSchemeInMotion
+            || pack.watches_player_action(action.action)
+    });
     let solved =
         solved_case(&event.kind).filter(|_| pack.watches_player_action(PlayerAction::SolveCase));
     if performed.is_empty() && solved.is_none() {
@@ -127,6 +133,36 @@ pub(super) fn collect(
                     continue;
                 }
                 let observer = (ability, *source, controller);
+                observe(query, observer, (*action, crime), event, (output, writes))?;
+            }
+        }
+    }
+    // A face-up scheme watches from the command zone (rule 904.8). The work
+    // is linear in the sources there and in their abilities.
+    for source in super::triggers::step_sources::command_zone(query) {
+        let Some((controller, definition)) = super::variant_deck::command_source(query, source)
+        else {
+            continue;
+        };
+        let face = query
+            .pack
+            .default_face(definition)
+            .ok_or(EngineFault::AbilityDefinition)?;
+        for (action, crime) in performed.iter().zip(&mut crimes) {
+            let kind = TriggerEventKind::PlayerAction(action.action);
+            for ability in face
+                .abilities
+                .iter()
+                .filter_map(|id| query.pack.catalog().ability(*id))
+                .filter(|ability| {
+                    ability.active_zones.zones.contains(&AbilityZone::Command)
+                        && ability
+                            .trigger
+                            .as_ref()
+                            .is_some_and(|trigger| trigger.observes(kind))
+                })
+            {
+                let observer = (ability, source, controller);
                 observe(query, observer, (*action, crime), event, (output, writes))?;
             }
         }
@@ -359,6 +395,7 @@ fn performed(
         // A spell that was already a spell is not cast again.
         MagicEventKind::ZoneChanged(batch) => {
             for transition in &batch.transitions {
+                performed.extend(set_in_motion(state, transition));
                 if matches!(transition.last_known.object.role, ObjectRole::Spell(_)) {
                     continue;
                 }
@@ -394,6 +431,20 @@ fn performed(
         _ => {}
     }
     performed
+}
+
+/// A card that leaves a deck of the command zone turns face up: its owner set
+/// that scheme in motion (rule 701.32b).
+fn set_in_motion(state: &MagicState, transition: &ZoneTransition) -> Option<Performed> {
+    let owner = super::variant_deck::deck_owner(state, transition.from.location)?;
+    let face_up = transition
+        .successors
+        .iter()
+        .find(|row| super::variant_deck::deck_owner(state, row.object.location).is_none())?;
+    Some(Performed {
+        object: Some(face_up.object.id),
+        ..Performed::new(owner, PlayerAction::SetSchemeInMotion)
+    })
 }
 
 fn is_monarch(records: &[DesignationState]) -> bool {
@@ -510,7 +561,9 @@ fn matches(
     let about_source = trigger.subject == TriggerSubject::Source
         && matches!(
             performed.action,
-            PlayerAction::PayCumulativeUpkeep | PlayerAction::DeclineCumulativeUpkeep
+            PlayerAction::PayCumulativeUpkeep
+                | PlayerAction::DeclineCumulativeUpkeep
+                | PlayerAction::SetSchemeInMotion
         );
     if trigger.subject != TriggerSubject::Any && !grouped && !about_source
         || trigger.step.is_some()
@@ -551,7 +604,8 @@ fn matches(
                     | PlayerAction::DeclineCumulativeUpkeep
                     | PlayerAction::BottomWhileScrying
                     | PlayerAction::RollNatural20
-                    | PlayerAction::RollHighestNatural,
+                    | PlayerAction::RollHighestNatural
+                    | PlayerAction::SetSchemeInMotion,
                 None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
             ) | (
                 PlayerAction::Expend,

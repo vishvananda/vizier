@@ -100,6 +100,7 @@ pub fn build_fixture(
     let mut record = engine.serialization_record();
     let mut state_record = record.state.serialization_record();
     apply_players(&mut state_record, state, &players)?;
+    add_decks(&mut state_record, state, &players)?;
     apply_objects(
         &mut state_record,
         state,
@@ -764,10 +765,15 @@ fn target_region(
         .instances
         .get(record.root_game)
         .ok_or_else(|| ComplianceError::fault("base fixture has no root game"))?;
+    if zone.kind() == proto::ZoneKind::SchemeDeck {
+        return root
+            .variant_deck(owner)
+            .ok_or_else(|| ComplianceError::fault("fixture omitted a scheme deck"));
+    }
     root.regions
         .iter()
         .find_map(|(id, region)| {
-            if region.kind != kind {
+            if region.kind != kind || is_deck_region(region) {
                 return None;
             }
             match region.scope {
@@ -779,6 +785,40 @@ fn target_region(
         .ok_or_else(|| {
             ComplianceError::unsupported(format!("engine has no region for {:?}", zone.kind()))
         })
+}
+
+/// A part of the command zone that one player owns is a deck, which the
+/// zone name `command` does not mean.
+fn is_deck_region(region: &vizier_magic::state::RegionState) -> bool {
+    region.kind == ZoneKind::Command && matches!(region.scope, RegionScope::Player(_))
+}
+
+/// Gives each player who states a scheme deck the region that holds it.
+fn add_decks(
+    record: &mut vizier_magic::state::MagicStateRecord,
+    source: &proto::StateDescriptor,
+    players: &BTreeMap<String, PlayerId>,
+) -> Result<(), ComplianceError> {
+    let zones = source
+        .objects
+        .iter()
+        .filter_map(|object| object.zone.as_ref())
+        .filter(|zone| zone.kind() == proto::ZoneKind::SchemeDeck);
+    for zone in zones {
+        let owner = zone
+            .player
+            .as_ref()
+            .and_then(|label| players.get(label))
+            .copied()
+            .ok_or_else(|| ComplianceError::invalid("a scheme deck names its player"))?;
+        record
+            .instances
+            .get_mut(record.root_game)
+            .ok_or_else(|| ComplianceError::fault("base fixture has no root game"))?
+            .add_variant_deck(owner)
+            .map_err(|_| ComplianceError::fault("fixture cannot add a scheme deck"))?;
+    }
+    Ok(())
 }
 
 fn move_object(
@@ -973,7 +1013,7 @@ fn map_zone(value: proto::ZoneKind) -> Result<ZoneKind, ComplianceError> {
         proto::ZoneKind::Graveyard => Ok(ZoneKind::Graveyard),
         proto::ZoneKind::Stack => Ok(ZoneKind::Stack),
         proto::ZoneKind::Exile => Ok(ZoneKind::Exile),
-        proto::ZoneKind::Command => Ok(ZoneKind::Command),
+        proto::ZoneKind::Command | proto::ZoneKind::SchemeDeck => Ok(ZoneKind::Command),
         proto::ZoneKind::Ante => Ok(ZoneKind::Ante),
         proto::ZoneKind::Extension | proto::ZoneKind::Unspecified => Err(
             ComplianceError::unsupported("extension or unspecified zone"),

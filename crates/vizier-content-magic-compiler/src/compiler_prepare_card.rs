@@ -93,7 +93,8 @@ fn prepare_normalized_card(
             card.layout,
             Layout::Flip | Layout::Transform | Layout::ModalDfc
         ) && card.faces.len() == 2)
-        || crate::compiler_split::has_two_halves(&card))
+        || crate::compiler_split::has_two_halves(&card)
+        || (grammar && card.layout == Layout::Scheme))
     {
         coverage.diagnostics.push(Diagnostic {
             reason: UnsupportedReason::UnsupportedLayout,

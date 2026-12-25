@@ -64,6 +64,8 @@ pub(in crate::game) fn collect_boundary_triggers(
                 let source_zone = match region.kind {
                     ZoneKind::Graveyard => vizier_content_magic::AbilityZone::Graveyard,
                     ZoneKind::Exile => vizier_content_magic::AbilityZone::Exile,
+                    // Only a face-up scheme is a source there (rule 904.8).
+                    ZoneKind::Command => vizier_content_magic::AbilityZone::Command,
                     _ => continue,
                 };
                 (

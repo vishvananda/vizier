@@ -248,6 +248,9 @@ pub enum PlayerAction {
     RollNatural20,
     /// A player rolled the highest natural result of a die (CR 706.2).
     RollHighestNatural,
+    /// A player set a scheme in motion, which is the event object
+    /// (CR 701.32).
+    SetSchemeInMotion,
 }
 
 impl PlayerAction {
@@ -284,7 +287,8 @@ impl PlayerAction {
             | Self::PayCumulativeUpkeep
             | Self::DeclineCumulativeUpkeep
             | Self::RollNatural20
-            | Self::RollHighestNatural => false,
+            | Self::RollHighestNatural
+            | Self::SetSchemeInMotion => false,
         }
     }
 
@@ -320,6 +324,7 @@ impl PlayerAction {
             Self::BottomWhileScrying => 27,
             Self::RollNatural20 => 28,
             Self::RollHighestNatural => 29,
+            Self::SetSchemeInMotion => 30,
         }
     }
 
@@ -355,6 +360,7 @@ impl PlayerAction {
             27 => Some(Self::BottomWhileScrying),
             28 => Some(Self::RollNatural20),
             29 => Some(Self::RollHighestNatural),
+            30 => Some(Self::SetSchemeInMotion),
             _ => None,
         }
     }

@@ -262,6 +262,7 @@ fn compile_with_reading<'e>(
         (card.layout, card.faces.len()),
         (
             Layout::Normal
+                | Layout::Scheme
                 | Layout::Saga
                 | Layout::Leveler
                 | Layout::Prototype

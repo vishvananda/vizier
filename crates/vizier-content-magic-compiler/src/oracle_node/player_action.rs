@@ -104,6 +104,8 @@ pub(super) fn lower(
         }
         // Rule 701.54d.
         ir::PlayerEvent::RingTempts => PlayerAction::RingTempts,
+        // Rule 701.32: the event object is the scheme.
+        ir::PlayerEvent::SetsSchemeInMotion => PlayerAction::SetSchemeInMotion,
         // Rule 701.54a: the event object is the chosen creature.
         ir::PlayerEvent::ChoosesRingBearer => PlayerAction::ChooseRingBearer,
         ir::PlayerEvent::BecomesMonarch => PlayerAction::BecomeMonarch,
@@ -125,7 +127,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::Sacrifices
         | ir::PlayerEvent::UnlocksDoor
         | ir::PlayerEvent::ChaosEnsues
-        | ir::PlayerEvent::SetsSchemeInMotion
         | ir::PlayerEvent::Planeswalks
         | ir::PlayerEvent::EncountersPhenomenon
         | ir::PlayerEvent::FullyUnlocksRoom
@@ -196,6 +197,13 @@ pub(super) fn lower(
         objects,
         Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
     ) && lowering.battlefield_only();
+    // "When you set this scheme in motion" is an act on the source.
+    let about_source = about_source
+        || action == PlayerAction::SetSchemeInMotion
+            && matches!(
+                objects,
+                Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+            );
     let (subject, filter) = if about_source {
         (TriggerSubject::Source, None)
     } else {
@@ -317,7 +325,8 @@ PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural, None) => Some(No
             | PlayerAction::DeclineCumulativeUpkeep
             | PlayerAction::BottomWhileScrying
             | PlayerAction::RollNatural20
-            | PlayerAction::RollHighestNatural,
+            | PlayerAction::RollHighestNatural
+            | PlayerAction::SetSchemeInMotion,
             _,
         ) => None,
     };

@@ -1,5 +1,6 @@
 //! Owner of `ir::Operation`: one emitter per rule-level operation.
 
+use super::command_card::abandon as abandon_scheme;
 use oracle_ir_grammar::model::ir;
 
 mod point_replacement;
@@ -701,6 +702,7 @@ fn dispatch_operation(
             stop,
         } => super::scan::exile_until(lowering, scope, operation, actor, library, stop),
         ir::Operation::NoteObjects { objects } => super::noted::lower(lowering, scope, objects),
+        ir::Operation::AbandonScheme { .. } => abandon_scheme(lowering, scope, operation),
         ir::Operation::AddPhases { .. } => {
             super::game_action::add_phases(lowering, scope, operation)
         }
@@ -710,7 +712,6 @@ fn dispatch_operation(
         | ir::Operation::DistributeCounters { .. }
         | ir::Operation::PutCountersEach { .. }
         | ir::Operation::Search { .. }
-        | ir::Operation::AbandonScheme { .. }
         | ir::Operation::PlanarRevealAndPlaneswalk { .. }
         | ir::Operation::SearchPlanarDeck { .. }
         | ir::Operation::ShufflePlanarDeck { .. }

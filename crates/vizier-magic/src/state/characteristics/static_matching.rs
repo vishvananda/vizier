@@ -29,13 +29,15 @@ pub(crate) fn source_scope(
             Some((AbilityZone::Battlefield, permanent.battlefield_timestamp))
         }
         ObjectRole::ZoneCard if !source.is_token() => {
-            let zone = state
+            let region = state
                 .instances
                 .get(source.game)?
                 .regions
-                .get(source.location.region)?
-                .kind;
-            let zone = match zone {
+                .get(source.location.region)?;
+            if crate::state::variant_deck::is_variant_deck(region) {
+                return None;
+            }
+            let zone = match region.kind {
                 ZoneKind::Battlefield => return None,
                 ZoneKind::Graveyard => AbilityZone::Graveyard,
                 ZoneKind::Library => AbilityZone::Library,

@@ -153,6 +153,7 @@ impl MagicEngine {
             .active_instance()
             .regions
             .get(object.location.region)
+            .filter(|region| !crate::state::variant_deck::is_variant_deck(region))
             .map(|region| region.kind)
     }
 

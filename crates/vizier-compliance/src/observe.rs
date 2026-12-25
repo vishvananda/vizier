@@ -633,7 +633,7 @@ fn portable_zone(
         }
     };
     Ok(proto::ZoneRef {
-        kind: zone_kind(kind).into(),
+        kind: scoped_zone_kind(kind, scope).into(),
         player,
         team: None,
         extension_key: None,
@@ -646,7 +646,7 @@ fn region_matches(
     reference: &proto::ZoneRef,
     labels: &BTreeMap<PlayerId, String>,
 ) -> bool {
-    if zone_kind(kind) != reference.kind() {
+    if scoped_zone_kind(kind, scope) != reference.kind() {
         return false;
     }
     match scope {
@@ -678,6 +678,15 @@ const fn participation(value: &PlayerParticipation) -> proto::Participation {
         PlayerParticipation::Lost { .. } => proto::Participation::Lost,
         PlayerParticipation::Conceded { .. } => proto::Participation::Conceded,
         PlayerParticipation::Left { .. } => proto::Participation::Left,
+    }
+}
+
+/// The part of the command zone that one player owns is a scheme deck.
+fn scoped_zone_kind(kind: ZoneKind, scope: RegionScope) -> proto::ZoneKind {
+    if kind == ZoneKind::Command && matches!(scope, RegionScope::Player(_)) {
+        proto::ZoneKind::SchemeDeck
+    } else {
+        zone_kind(kind)
     }
 }
 

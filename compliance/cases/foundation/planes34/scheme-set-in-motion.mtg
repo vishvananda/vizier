@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.planes34.scheme_set_in_motion";
+case = "The top scheme is set in motion as the precombat main phase begins, and it returns to the bottom of the deck";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "schemes"];
+covers = ["314.6", "701.32b", "704.6e", "904.9", "904.10"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  zone A.scheme_deck bottom_to_top {
+    card oracle "d218019c-b4e9-42d2-b060-a57ae4da7aa5" as $second { owner = A; }
+    card oracle "8662a9bc-346b-45be-aa23-b67f081a344b" as $top { owner = A; }
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

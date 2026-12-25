@@ -1,0 +1,48 @@
+//! Schemes (rules 314, 701.32, 701.33 and 904): the abilities that function
+//! from the command zone, and the ones that stay refused.
+
+use super::tests::probe_source;
+
+fn compile(layout: &str, type_line: &str, text: &str) -> Result<(), String> {
+    let mut source = probe_source(type_line, text);
+    source.layout = serde_json::from_value(serde_json::json!(layout)).unwrap();
+    source.mana_cost = None;
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let card = compiler
+        .compile(&source, &rules)
+        .map_err(|error| format!("{error:?}"))?;
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    Ok(())
+}
+
+#[test]
+fn a_scheme_lowers_its_abilities_to_the_command_zone() {
+    for (type_line, text) in [
+        (
+            "Scheme",
+            "When you set this scheme in motion, you draw two cards.",
+        ),
+        (
+            "Ongoing Scheme",
+            "Creatures you control get +2/+2 and have trample.\nWhen a creature you control dies, abandon this scheme.",
+        ),
+    ] {
+        compile("scheme", type_line, text).unwrap();
+    }
+}
+
+/// A rule that only permanents are asked for would be silent on a scheme.
+#[test]
+fn a_scheme_rule_that_no_command_zone_reader_asks_for_refuses() {
+    for text in [
+        "If a source an opponent controls would deal damage to you, prevent 1 of that damage.",
+        "Spells you cast cost {1} less to cast.",
+        "You may play an additional land on each of your turns.",
+        "{T}: You draw a card.",
+    ] {
+        compile("scheme", "Ongoing Scheme", text).expect_err(text);
+    }
+}

@@ -198,9 +198,12 @@ _ZONE_KINDS = {
     "exile": "ZONE_KIND_EXILE",
     "command": "ZONE_KIND_COMMAND",
     "ante": "ZONE_KIND_ANTE",
+    "scheme_deck": "ZONE_KIND_SCHEME_DECK",
 }
-_SCOPED_ZONES = {"library", "hand", "graveyard"}
-_ORDERED_ZONES = {"library", "stack"}
+_SCOPED_ZONES = {"library", "hand", "graveyard", "scheme_deck"}
+# Only a player of a variant game has this zone, so no observation requires it.
+_VARIANT_DECKS = {"scheme_deck"}
+_ORDERED_ZONES = {"library", "stack", "scheme_deck"}
 _UNSCOPED_ZONES = set(_ZONE_KINDS) - _SCOPED_ZONES
 
 _ENUMS = {
@@ -1378,7 +1381,7 @@ class _ObservationParser(_CheckParser):
         required_zones = {
             ZoneReference(_ZONE_KINDS[zone], str(item.value))
             for item in player_items
-            for zone in _SCOPED_ZONES
+            for zone in _SCOPED_ZONES - _VARIANT_DECKS
         }
         required_zones.update(
             ZoneReference(_ZONE_KINDS[zone]) for zone in _UNSCOPED_ZONES

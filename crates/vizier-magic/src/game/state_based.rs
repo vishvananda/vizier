@@ -6,6 +6,7 @@ use super::EngineFault;
 use super::query::{active_game, location, objects_in, owner};
 use super::query_environment::RulesEnvironment;
 use super::triggers::ObservedTrigger;
+use super::variant_deck::state_based_requests as scheme_requests;
 use crate::CardPack;
 use crate::state::{
     AffectedSetPolicy, CharacteristicQuery, CharacteristicRules, EffectKind, EndReason,
@@ -206,6 +207,7 @@ pub(super) fn mutations_with_choices(
         })
         .collect::<Vec<_>>();
     requests.extend(super::prepared::unlinked_copies(state));
+    requests.extend(scheme_requests(state, queries, waiting)?);
     requests.extend(super::token_role::state_based_requests(
         state, queries, checked,
     )?);

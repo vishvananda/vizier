@@ -11,6 +11,7 @@ mod build;
 mod combat_membership;
 pub mod commander;
 pub mod emblem;
+pub(crate) mod variant_deck;
 pub(crate) use combat_membership::remove_from_combat;
 pub use commander::COMMANDER_DESIGNATION;
 pub(crate) mod case;

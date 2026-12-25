@@ -110,7 +110,7 @@ pub fn changes_control(operation: &StaticOperation) -> bool {
 const OBJECT_ACTS: u32 = 1 << 0;
 
 /// In `player_actions`: a program reads a total of the whole game. No
-/// `PlayerAction` has a tag above 29.
+/// `PlayerAction` with a bit here has a tag above 29.
 const GAME_TOTALS: u32 = 1 << 30;
 
 /// In `player_actions`: an ability asks what happened to one object this turn.
@@ -370,7 +370,11 @@ impl ReleaseFlags {
                 if matches!(event, TriggerEventKind::ObjectAct(_)) {
                     self.player_actions |= OBJECT_ACTS;
                 }
-                if let TriggerEventKind::PlayerAction(action) = event {
+                // Every bit is in use, so a scheme set in motion has none: the
+                // engine reads it from the deck that the card leaves.
+                if let TriggerEventKind::PlayerAction(action) = event
+                    && *action != PlayerAction::SetSchemeInMotion
+                {
                     self.player_actions |= 1 << action.tag();
                     // What a player expended is read from the turn history.
                     self.set(PLAYER_ACTS, *action == PlayerAction::Expend);

@@ -198,6 +198,20 @@ pub(in crate::game) fn add_phases(
 }
 
 impl MagicEngine {
+    fn set_in_motion_events(
+        &self,
+        player: vizier_core::PlayerId,
+    ) -> Result<Option<MagicEventKind>, EngineFault> {
+        let Some(request) = crate::game::variant_deck::set_in_motion(self.rules_query(), player)?
+        else {
+            return Ok(None);
+        };
+        Ok(Some(MagicEventKind::ZoneChanged(
+            self.zone_batch(&[request])
+                .map_err(|_| EngineFault::ZoneChange)?,
+        )))
+    }
+
     pub(super) fn enter_precombat_main(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
         self.leave_phase(meta, PhaseKind::PrecombatMain, false)
     }
@@ -281,6 +295,11 @@ impl MagicEngine {
         {
             match crate::game::saga::advance_lore(self.rules_query(), player) {
                 Ok(lore) => mutations.extend(lore),
+                Err(error) => return faulted(error),
+            }
+            // Rule 904.9 is a turn-based action of the same moment.
+            match self.set_in_motion_events(player) {
+                Ok(events) => mutations.extend(events),
                 Err(error) => return faulted(error),
             }
         }
