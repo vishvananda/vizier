@@ -914,6 +914,8 @@ pub struct SemanticSelectedManaSource {
 pub struct SemanticReferenceGraph {
     /// Physical commander designations on currently recipient-bound objects.
     pub commanders: Vec<super::SemanticCommanderComponent>,
+    /// The lit numbers of the Attraction cards in public places.
+    pub attraction_lights: Vec<super::SemanticAttractionLights>,
     /// Prior casts or damage are tied to a physical card without a recipient binding.
     pub commander_history_incomplete: bool,
     pub topology: SemanticTopology,

@@ -7,6 +7,8 @@ use crate::state::{
 };
 use vizier_core::{ActorId, ClientCommandId};
 
+#[path = "semantic_setup_attraction.rs"]
+mod attraction;
 #[path = "semantic_setup_combat.rs"]
 mod combat;
 #[path = "semantic_setup_commander.rs"]

@@ -42,6 +42,8 @@ use super::{
     required,
 };
 
+#[path = "recipient_graph_attraction.rs"]
+mod attraction;
 #[path = "recipient_graph_batch_optional_payments.rs"]
 mod batch_optional_payments;
 #[path = "recipient_graph_caller_frames.rs"]
@@ -176,6 +178,7 @@ fn decode_optional<T, U>(value: Option<T>, decode: impl FnOnce(T) -> Wired<U>) -
 pub fn encode_reference_graph(value: &SemanticReferenceGraph) -> Result<Vec<u8>, WireError> {
     validate_graph_for_encoding(value)?;
     Ok(proto::ReferenceGraph {
+        attraction_lights: attraction::encode(&value.attraction_lights),
         commanders: commander::encode(&value.commanders)?,
         commander_history_incomplete: value.commander_history_incomplete,
         named_conjured_cards: named_conjure::encode(&value.named_conjured_cards),
@@ -523,6 +526,7 @@ pub fn decode_reference_graph(
         pending_batch_optional_payment_answers: batch_optional_payments::decode(
             message.pending_batch_optional_payment_answers,
         )?,
+        attraction_lights: attraction::decode(message.attraction_lights)?,
         commanders: commander::decode(message.commanders)?,
         commander_history_incomplete: message.commander_history_incomplete,
         named_conjured_cards: named_conjure::decode(message.named_conjured_cards)?,

@@ -41,6 +41,8 @@ const MOX_PEARL: &str = "824597b8-c89a-47ec-8526-7efc6e24ef0e";
 mod adventure_modes;
 #[path = "semantic_root_attached_restriction_tests.rs"]
 mod attached_restrictions;
+#[path = "semantic_root_attraction_tests.rs"]
+mod attraction;
 #[path = "semantic_root_basic_land_search_tests.rs"]
 mod basic_land_search;
 #[path = "semantic_root_block_control_tests.rs"]

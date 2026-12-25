@@ -324,6 +324,7 @@ fn export_pause(
     )?;
     let mut graph = SemanticReferenceGraph {
         bounded_draw_progress,
+        attraction_lights: super::super::semantic_attraction::export(engine, context)?,
         commanders,
         commander_history_incomplete,
         topology,

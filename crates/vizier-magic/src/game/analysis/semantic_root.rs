@@ -1079,6 +1079,7 @@ fn install_players_and_timing(
 ) -> Result<(), SimulationError> {
     use SimulationError as Error;
     crate::game::analysis::semantic_commander::restore(setup, graph, &binder.objects)?;
+    crate::game::analysis::semantic_attraction::restore(setup, graph, &binder.objects)?;
     dungeon::install(setup, graph, binder)?;
     let players = player_events(setup.engine(), graph, binder)?;
     setup.stage(players).map_err(setup_error)?;

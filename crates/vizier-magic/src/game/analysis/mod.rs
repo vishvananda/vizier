@@ -71,6 +71,7 @@ pub use recipient_payment::{
 mod semantic_activation;
 mod semantic_announcement_visibility;
 mod semantic_announcements;
+mod semantic_attraction;
 mod semantic_choices;
 mod semantic_commander;
 mod semantic_companion;
@@ -97,6 +98,7 @@ mod semantic_position;
 mod semantic_prepared;
 mod semantic_proliferate_choices;
 mod semantic_references;
+pub use semantic_attraction::SemanticAttractionLights;
 pub use semantic_commander::SemanticCommanderComponent;
 pub use semantic_references::{
     SemanticDeathAnswer, SemanticDeathOption, SemanticDestructionProtectionAnswer,

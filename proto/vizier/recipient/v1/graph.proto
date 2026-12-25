@@ -141,6 +141,8 @@ message ReferenceGraph {
   // The resolutions that wait while an event body runs inside them, the
   // nearest first.
   repeated CallerFrame caller_frames = 83;
+  // The lit numbers of the Attraction cards in public places.
+  repeated AttractionLights attraction_lights = 84;
 }
 
 // One waiting resolution. `evaluation` is a
@@ -1321,6 +1323,13 @@ message DungeonProgress { optional DungeonVisit visit = 1; repeated vizier.mtg.v
 message PendingVenture { uint64 subject = 1; uint32 subject_kind = 2; uint32 command_player = 3; uint32 decision_player = 4; repeated vizier.mtg.v2.VentureOption options = 5; }
 
 message DrawCastSource { uint64 source = 1; uint32 player = 2; uint32 command_player = 3; uint32 count = 4; repeated uint64 drawn = 5; optional uint64 selected = 6; bool copied = 7; }
+
+// The lit numbers of one Attraction card, as bits one to six.
+message AttractionLights {
+  uint64 object = 1;
+  uint32 component_index = 2;
+  uint32 lights = 3;
+}
 
 // Component position is local to this recipient-visible object, never inventory identity.
 message CommanderComponent {
