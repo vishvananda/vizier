@@ -20,9 +20,7 @@ fn render_untap_maximum(
         .transpose()?;
     let (who, whose) = match players {
         crate::StaticPlayerReference::EachPlayer => ("Players", " during their untap steps."),
-        crate::StaticPlayerReference::Opponents => {
-            ("Your opponents", " during their untap steps.")
-        }
+        crate::StaticPlayerReference::Opponents => ("Your opponents", " during their untap steps."),
         crate::StaticPlayerReference::SourceController => ("You", " during your untap step."),
         crate::StaticPlayerReference::ChosenPlayer => {
             ("The chosen player", " during their untap step.")

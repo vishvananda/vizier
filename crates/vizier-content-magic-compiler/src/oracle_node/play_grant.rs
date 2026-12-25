@@ -10,6 +10,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
     DurationCondition, DurationKind, DurationObject, DurationPlayer, DurationStep, EntryTerm,
     MAXIMUM_BOUNDED_ITEMS, Operation, PlayActions, PlayFrequency, PlayPermission,
@@ -354,6 +355,52 @@ struct Owned {
     player: Register,
 }
 
+/// "If that spell is countered this way, exile it instead ... You may play
+/// it": a counter into exile whose card a later instruction permits. One walk
+/// over the later instructions of such a counter.
+pub(super) fn note_countered(
+    scope: &mut Scope,
+    result: u32,
+    operation: &ir::Operation,
+    later: &[ir::Instruction],
+) {
+    struct Permits(u32, bool);
+    impl Visitor for Permits {
+        fn operation(&mut self, operation: &ir::Operation) -> bool {
+            if let ir::Operation::CreateContinuousEffect { changes, .. } = operation {
+                self.1 |= changes.iter().any(|change| {
+                    matches!(
+                        change,
+                        ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. })
+                            if moved_by(cards) == Some(self.0)
+                    )
+                });
+            }
+            !self.1
+        }
+    }
+    let exiles = matches!(
+        operation,
+        ir::Operation::Counter {
+            destination: ir::MovementDestination::Exile { .. },
+            ..
+        }
+    );
+    if !exiles || result == u32::MAX {
+        return;
+    }
+    let mut permits = Permits(result, false);
+    for instruction in later {
+        instruction.walk(&mut permits);
+    }
+    if permits.1 {
+        scope.countered = Some(Countered {
+            result,
+            spell: None,
+        });
+    }
+}
+
 /// What a grant states. The origins are absent where the set of cards alone
 /// names the zone.
 struct Stated<'a> {
@@ -579,6 +626,14 @@ fn grant_terms<'a>(
     Ok((read.terms, frequency, read.condition))
 }
 
+/// A counter into exile: the number of its instruction, and the spell once
+/// it is read.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Countered {
+    pub(super) result: u32,
+    pub(super) spell: Option<Register>,
+}
+
 /// Where the permitted cards are.
 #[derive(Debug, Clone, Copy)]
 enum Source {
@@ -594,6 +649,8 @@ enum Source {
     /// The arrivals of a face-down exile of this instruction that the
     /// controller may look at.
     Looked { result: u32, set: Register },
+    /// The card that a countered spell of this instruction became in exile.
+    Countered { result: u32, spell: Register },
     /// The cards of one owner in a loop over cards of an exile.
     Fixed { set: Register },
     /// The part that one player owns of the arrivals of an exile of every
@@ -615,7 +672,8 @@ impl Source {
             | Self::Arrived { .. }
             | Self::Looked { .. }
             | Self::Own { .. }
-            | Self::Fixed { .. } => PlayZone::Exile,
+            | Self::Fixed { .. }
+            | Self::Countered { .. } => PlayZone::Exile,
             Self::OwnGraveyard | Self::Milled(_) => PlayZone::Graveyard,
             Self::Chosen { zone, .. } => zone,
         }
@@ -800,6 +858,14 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
     {
         return Ok(Source::Own { arrived, player });
     }
+    if let Some(Countered {
+        result,
+        spell: Some(spell),
+    }) = scope.countered
+        && moved_by(cards) == Some(result)
+    {
+        return Ok(Source::Countered { result, spell });
+    }
     // The engine reads a permission over a whole zone only from a permanent.
     if matches!(cards, ir::ObjectSet::Zone { .. }) {
         return Err("permission over a zone that a resolution cannot fix");
@@ -889,6 +955,22 @@ fn card_set(
     | Source::Fixed { set } = source
     {
         return Ok(set);
+    }
+    // A spell that was not countered into exile left no card there.
+    if let Source::Countered { spell, .. } = source {
+        let exile = super::movement::resolve_region(scope, RegionKind::Exile, None);
+        let card = scope.emitter.register(ValueType::Object);
+        scope.emitter.require(vizier_rules::Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out: card,
+            kind: vizier_rules::QueryKind::ImmediateSuccessorInRegion,
+            inputs: vec![spell, exile],
+        });
+        let out = scope.emitter.register(ValueType::ObjectSet);
+        scope
+            .emitter
+            .push(Operation::AsObjectSet { out, input: card });
+        return Ok(out);
     }
     if let Source::Own { arrived, player } = source {
         let out = scope.emitter.register(ValueType::ObjectSet);
@@ -1020,9 +1102,22 @@ fn duration(
         )
         .then_some(DurationKind::Permanent);
     }
+    // A countered spell is one card, so each way to say that it remains
+    // exiled names it.
+    if matches!(source, Source::Countered { .. })
+        && matches!(
+            duration,
+            ir::Duration::WhileExiled(_)
+                | ir::Duration::WhileAnyExiled(_)
+                | ir::Duration::UntilCast(_)
+        )
+    {
+        return Some(DurationKind::Permanent);
+    }
     // "For as long as it remains exiled" names the choice or the exile.
     let (Source::Exiled(result)
     | Source::Arrived { result, .. }
+    | Source::Countered { result, .. }
     | Source::Looked { result, .. }
     | Source::Chosen {
         result,

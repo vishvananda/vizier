@@ -21,6 +21,7 @@ pub(super) fn note_readers(
     operation: &ir::Operation,
     later: &[ir::Instruction],
 ) {
+    super::play_grant::note_countered(scope, result, operation, later);
     let amass = matches!(
         operation,
         ir::Operation::Keyword {

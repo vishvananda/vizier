@@ -191,3 +191,13 @@ fn a_ban_on_the_hand_stands_beside_the_cards_exiled_this_way() {
          players may play cards they exiled this way, and they can't play cards from their hand.",
     );
 }
+
+#[test]
+fn a_card_that_a_counter_exiled_is_permitted() {
+    lowers(
+        "Instant",
+        "Counter target spell. If that spell is countered this way, exile it instead of putting it \
+         into its owner's graveyard. You may play it without paying its mana cost for as long as \
+         it remains exiled.",
+    );
+}

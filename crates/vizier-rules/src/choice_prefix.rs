@@ -1629,6 +1629,34 @@ fn number_follows(operations: &[Operation], mut changed: bool) -> bool {
     false
 }
 
+/// Whether the program reads what a countered card became after it countered
+/// the spell into another zone (rule 701.6a). The evaluator commits the
+/// counter before that read. The work is linear in the program.
+#[must_use]
+pub fn reads_successor_after_counter(program: &Program) -> bool {
+    program
+        .operations
+        .iter()
+        .skip_while(|operation| {
+            !matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::CounterStackObjectTo,
+                    ..
+                }
+            )
+        })
+        .any(|operation| {
+            matches!(
+                operation,
+                Operation::Query {
+                    kind: QueryKind::ImmediateSuccessorInRegion,
+                    ..
+                }
+            )
+        })
+}
+
 /// Whether the program selects a set of objects after it created a continuous
 /// effect: the effect can change which objects the set holds (rules 608.2c
 /// and 611.2c). The work is linear in the program.

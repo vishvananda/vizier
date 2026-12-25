@@ -1172,6 +1172,15 @@ fn act_on_object(
     object: Register,
     destination: Option<vizier_rules::CounterDestination>,
 ) {
+    // The spell is read before it leaves the stack.
+    if destination == Some(vizier_rules::CounterDestination::Exile)
+        && let Some(mut countered) = scope.countered
+        && countered.spell.is_none()
+        && scope.result == Some(countered.result)
+    {
+        countered.spell = Some(super::game_action::target_object(scope, object));
+        scope.countered = Some(countered);
+    }
     let mut inputs = vec![object];
     if let Some(destination) = destination {
         inputs.push(scope.emitter.constant(destination.operand()));

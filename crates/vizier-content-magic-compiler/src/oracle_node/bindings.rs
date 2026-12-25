@@ -683,6 +683,8 @@ pub struct Scope {
     /// The arrivals of the exile whose own parts the loop of this pass
     /// permits.
     pub(super) own_arrivals: Option<Register>,
+    /// The counter into exile whose card a later permission names.
+    pub(super) countered: Option<super::play_grant::Countered>,
     /// How many cards of each library "the top cards of the libraries" are
     /// in the instruction that is lowered now; `None` is one card.
     pub(super) library_depth: Option<u16>,
