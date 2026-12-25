@@ -96,3 +96,13 @@ fn an_action_on_destroyed_objects_in_an_unnamed_zone_stays_refused() {
         "selection that no choice of this program records",
     );
 }
+
+#[test]
+fn a_set_is_read_after_a_reveal_or_a_choice() {
+    assert_node(
+        "Creature — Sphinx",
+        "Flying\nWhenever this creature deals damage to an opponent, you may reveal your hand. If \
+         cards with at least six different mana values are revealed this way, that player loses \
+         the game.",
+    );
+}

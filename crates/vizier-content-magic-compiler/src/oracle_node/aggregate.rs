@@ -298,12 +298,18 @@ pub(super) fn leaves_region_reads(operation: &Operation) -> bool {
             | Operation::CompareInt { .. }
             | Operation::CheckedAdd { .. }
             | Operation::CheckedSubtractFloorZero { .. }
+            // A value kept for later, a reveal, a die roll and a choice
+            // change no object.
+            | Operation::Capture { .. }
             | Operation::ProposeEvent {
-                kind: vizier_rules::ProposalKind::CreateToken,
+                kind: vizier_rules::ProposalKind::CreateToken
+                    | vizier_rules::ProposalKind::Reveal,
                 ..
             }
             | Operation::ApplyAction {
-                kind: ActionKind::CreateDamageEffect
+                kind: ActionKind::RollDie
+                    | ActionKind::ObjectSelection
+                    | ActionKind::CreateDamageEffect
                     | ActionKind::CreatePreventionShield
                     | ActionKind::CreateCombatDamagePrevention
                     | ActionKind::CreateObjectCombatDamagePrevention
