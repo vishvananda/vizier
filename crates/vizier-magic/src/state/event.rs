@@ -520,6 +520,8 @@ pub enum MagicEventKind {
         before: FaceState,
         after: FaceState,
     },
+    /// A card becomes another definition of its specialize family.
+    CardSpecialized(super::CardSpecialization),
     StackChoicesChanged {
         object: ObjectId,
         before: Box<StackChoices>,
@@ -1037,6 +1039,7 @@ fn apply_rare_event_kind(
             before,
             after,
         } => apply_component_owner_change(state, *component, *before, *after),
+        MagicEventKind::CardSpecialized(change) => super::specialized_card::apply(state, *change),
         MagicEventKind::ObjectKnowledgeGranted {
             game,
             viewer,

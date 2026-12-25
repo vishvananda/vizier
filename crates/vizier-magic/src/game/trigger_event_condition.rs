@@ -149,6 +149,7 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::AbilityActivated
         | TriggerEventKind::StepOrPhase

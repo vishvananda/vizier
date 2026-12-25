@@ -238,7 +238,10 @@ pub(super) fn reference_filter(
     names.extend(
         sources
             .iter()
-            .filter(|source| source.layout == "meld" && ids.contains(&source.oracle_id))
+            .filter(|source| {
+                (source.layout == "meld" || !source.all_parts.is_empty())
+                    && ids.contains(&source.oracle_id)
+            })
             .map(|source| source.name.clone()),
     );
     let selected = meld_source_names(sources, &names);

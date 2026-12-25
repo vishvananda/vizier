@@ -316,6 +316,11 @@ pub(in crate::game) enum CoreActionEffect {
     SolveCase {
         target: TargetRef,
     },
+    Specialize {
+        target: TargetRef,
+        /// The index of the color, or -1 to unspecialize.
+        color: i64,
+    },
     Monstrosity {
         target: TargetRef,
         amount: i64,

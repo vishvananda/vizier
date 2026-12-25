@@ -37,6 +37,7 @@ pub(super) fn invalidate_for_event(state: &mut MagicState, event: &MagicEventKin
         MagicEventKind::ObjectCreated { .. }
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::RoomFullyUnlocked { .. }
         | MagicEventKind::RoomDoorsUnlocked { .. }
         | MagicEventKind::EvidenceCollected { .. }

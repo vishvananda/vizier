@@ -41,6 +41,9 @@ pub(super) fn affected_games(
             | MagicEventKind::RoomDoorsUnlocked { room: object, .. } => {
                 state.objects().get(*object).map(|object| object.game)
             }
+            MagicEventKind::CardSpecialized(change) => {
+                state.objects().get(change.object).map(|object| object.game)
+            }
             MagicEventKind::EffectCreated(effect)
             | MagicEventKind::EffectRemoved { before: effect, .. }
             | MagicEventKind::RegenerationShieldUsed { before: effect, .. }

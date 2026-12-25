@@ -103,6 +103,7 @@ pub(super) fn is_described(spec: &TriggerSpec) -> bool {
                 | TriggerEventKind::TurnsFaceUp
                 | TriggerEventKind::Transforms
                 | TriggerEventKind::Mutates
+                | TriggerEventKind::Specializes
                 | TriggerEventKind::BecomesTarget
                 | TriggerEventKind::CountersPlaced(_)
                 | TriggerEventKind::AnyCountersPlaced

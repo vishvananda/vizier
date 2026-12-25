@@ -113,6 +113,7 @@ fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::ObjectInformationCaptured(_)
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::StackChoicesChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }

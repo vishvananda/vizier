@@ -557,6 +557,7 @@ fn each_instance_collected(triggered: &super::frame::NodeTriggered) -> bool {
         | Event::PhasesIn
         | Event::PhasesOut
         | Event::Mutates
+        | Event::Specializes
         | Event::BecomesMonstrous
         | Event::ZoneChange
         | Event::SpellCast

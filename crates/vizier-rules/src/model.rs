@@ -1249,6 +1249,9 @@ tagged_kinds! {
         /// Put a set of cards onto the battlefield together, some of them
         /// tapped or with counters (rule 614.12).
         ConditionalEntry = 915 => effect_action_contract::contract(kind),
+        /// A card becomes its specialized version of a color, or with color
+        /// -1 it unspecializes. The change is perpetual.
+        Specialize = 1040 => effect_action_contract::contract(kind),
     }
 }
 

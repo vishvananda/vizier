@@ -342,6 +342,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::AbilityActivated
         | TriggerEventKind::StateTrigger
@@ -473,6 +474,7 @@ fn uncollected(event: TriggerEventKind) -> Option<&'static str> {
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::LandPlayed

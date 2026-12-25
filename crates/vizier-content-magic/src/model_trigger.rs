@@ -90,6 +90,8 @@ pub enum TriggerEventKind {
     Mutates,
     /// One object acts on another one, as both are committed (CR 603.2).
     ObjectAct(ObjectAct),
+    /// The card of the source becomes a specialized version.
+    Specializes,
 }
 
 /// The acts of one object on another that a trigger can watch. The first
@@ -489,6 +491,7 @@ impl TriggerEventKind {
             Self::PhasesIn => 39,
             Self::PhasesOut => 40,
             Self::Mutates => 59,
+            Self::Specializes => 70,
             Self::BecomesMonstrous => 36,
             Self::ZoneChange => 1,
             Self::SpellCast => 2,

@@ -153,6 +153,7 @@ pub(in crate::artifact) fn select(
         indexes: std::sync::Arc::default(),
         by_card_name_hash: catalog.by_card_name_hash.clone(),
         meld_pairs: BTreeMap::new(),
+        specialize_families: BTreeMap::new(),
         dungeons: BTreeMap::new(),
     };
     result.dungeons = catalog

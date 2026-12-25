@@ -318,6 +318,7 @@ pub(super) fn plan(
         | CoreActionEffect::ClearObjectStatus { .. }
         | CoreActionEffect::SuspectObject { .. }
         | CoreActionEffect::SolveCase { .. }
+        | CoreActionEffect::Specialize { .. }
         | CoreActionEffect::Monstrosity { .. }
         | CoreActionEffect::ExertObject { .. }
         | CoreActionEffect::PrepareObject { .. }

@@ -15,6 +15,8 @@ pub(crate) mod variant_deck;
 pub(crate) use combat_membership::remove_from_combat;
 pub use commander::COMMANDER_DESIGNATION;
 pub(crate) mod case;
+mod specialized_card;
+pub use specialized_card::CardSpecialization;
 mod characteristic_effect_index;
 pub(crate) mod characteristics;
 pub(crate) mod class_level;

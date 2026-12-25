@@ -184,6 +184,7 @@ pub(super) fn encode_event(
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. }
+        | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::ObjectKnowledgeGranted { .. }
         | MagicEventKind::PlayerCounterChanged { .. }
         | MagicEventKind::TeamCounterChanged { .. }

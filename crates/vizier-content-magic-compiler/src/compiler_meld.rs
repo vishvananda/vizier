@@ -765,6 +765,27 @@ pub(crate) mod sources {
                             .map(|part| part.name.clone()),
                     );
                 }
+                // A card that can specialize names its five versions, and a
+                // version needs that card.
+                if source
+                    .keywords
+                    .iter()
+                    .any(|keyword| keyword == "Specialize")
+                    && (selected.contains(&source.name)
+                        || source
+                            .all_parts
+                            .iter()
+                            .any(|part| selected.contains(&part.name)))
+                {
+                    selected.insert(source.name.clone());
+                    selected.extend(
+                        source
+                            .all_parts
+                            .iter()
+                            .filter(|part| part.component == "combo_piece")
+                            .map(|part| part.name.clone()),
+                    );
+                }
             }
             if selected.len() == before {
                 return selected;

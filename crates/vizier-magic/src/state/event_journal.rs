@@ -123,6 +123,7 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
         | MagicEventKind::ObjectCreated { .. }
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::GameInstanceCreated(_)
         | MagicEventKind::GameInstanceStatusChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. } => MemoChange::Everything,
@@ -744,6 +745,14 @@ fn prepare_undo(
         | MagicEventKind::ObjectCounterChanged { object, .. } => object_undo(state, *object, false),
         MagicEventKind::CopyStateChanged { object, .. }
         | MagicEventKind::FaceStateChanged { object, .. } => object_undo(state, *object, true),
+        MagicEventKind::CardSpecialized(change) => {
+            let object = object_undo(state, change.object, true)?;
+            let component = component_undo(state, change.component)?;
+            Ok(MagicUndo(Box::new(move |state| {
+                (component.0)(state);
+                (object.0)(state);
+            })))
+        }
         MagicEventKind::ComponentOwnerChanged { component, .. } => {
             component_undo(state, *component)
         }

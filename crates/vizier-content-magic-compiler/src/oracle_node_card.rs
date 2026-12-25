@@ -2055,6 +2055,16 @@ fn printed_lines_with_ranges(
     )
 }
 
+/// "You may also activate this ability if this card is in your graveyard":
+/// the sentence that follows a keyword on its line declares that keyword a
+/// second time, for another zone.
+fn restates_keyword(ability: &NodeAbility) -> bool {
+    matches!(ability, NodeAbility::Group(group)
+        if group.kind == oracle_node::GroupKind::Mechanic
+            && group.keyword == "Specialize"
+            && !group.listed)
+}
+
 /// The printed line of a Rulebreaker rule: the line of the rule before it,
 /// or the next line with that label.
 fn rulebreaker_line(
@@ -2113,7 +2123,7 @@ fn printed_lines_with_hexproof(
         // equal text alone could be two independently printed abilities.
         if !*keyword_line
             && index > 0
-            && !keyword_lines[index - 1]
+            && (!keyword_lines[index - 1] || restates_keyword(&ability))
             && ranges[index].is_some()
             && ranges[index] == ranges[index - 1]
             && let Some(previous) = abilities.last()

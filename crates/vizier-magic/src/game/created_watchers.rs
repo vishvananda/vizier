@@ -221,6 +221,7 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         | TriggerEventKind::PlayerAction(_)
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
-        | TriggerEventKind::Mutates => false,
+        | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes => false,
     }
 }

@@ -572,6 +572,7 @@ mod sequences_tests;
 mod shared_filters_tests;
 pub(crate) mod shared_objects;
 pub(crate) mod siege;
+mod specialize;
 #[cfg(test)]
 mod spell_cost_tests;
 mod spell_rule_effect;
@@ -1378,6 +1379,8 @@ mod zone_groups_tests;
 
 mod linked_payment;
 
+#[cfg(test)]
+mod forms43_tests;
 #[cfg(test)]
 mod scenario_faults2_tests;
 #[cfg(test)]

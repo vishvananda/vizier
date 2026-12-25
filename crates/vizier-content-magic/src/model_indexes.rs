@@ -7,6 +7,7 @@ impl DefinitionCatalog {
     pub(crate) fn validate_indexes(&self) -> Result<(), super::CatalogError> {
         self.indexes.validate(&self.cards, &self.abilities)?;
         if self.meld_pairs != crate::meld::index(self)?
+            || self.specialize_families != crate::specialize::index(self)?
             || self.by_card_name_hash != crate::card_name_hash::index(&self.registries.card_names)
         {
             return Err(super::CatalogError::InvalidReference);

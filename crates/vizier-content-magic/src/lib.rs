@@ -264,6 +264,7 @@ mod mana_value {
     }
 }
 mod meld;
+mod specialize;
 use meld::attack_program as meld_attack_program;
 pub mod land_entry_counter_choice;
 mod land_subtypes;
@@ -543,6 +544,7 @@ pub use rules_text::{
     scheduled_land_type_choice_boundary, scheduled_spell_cast_duration,
 };
 pub use rules_text::{is_prowess_keyword, land_mana_scope};
+pub use specialize::{SPECIALIZE_COLORS, SpecializeFamily};
 mod mana_combination;
 pub use mana_combination::mana_combination;
 pub use semantic_hash::semantic_descriptor_hash;

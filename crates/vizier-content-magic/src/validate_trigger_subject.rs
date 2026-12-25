@@ -30,6 +30,7 @@ pub(super) fn valid_trigger_subject(
         crate::TriggerEventKind::PhasesIn,
         crate::TriggerEventKind::PhasesOut,
         crate::TriggerEventKind::Mutates,
+        crate::TriggerEventKind::Specializes,
     ]
     .into_iter()
     .any(|event| trigger.observes(event))

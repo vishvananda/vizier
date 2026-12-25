@@ -233,6 +233,7 @@ fn explicit_changes(
         MagicEventKind::EffectChanged { after, .. } => introduces_control_effect(after, rules),
         MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::ObjectsMerged { .. }
         | MagicEventKind::GameInstanceCreated(_) => true,
         MagicEventKind::DungeonProgressChanged { .. }

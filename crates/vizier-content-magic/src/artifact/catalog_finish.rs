@@ -35,6 +35,8 @@ pub(super) fn rebuild_indexes(catalog: &mut DefinitionCatalog) -> Result<(), Art
     catalog.indexes = std::sync::Arc::new(indexes);
     catalog.meld_pairs =
         crate::meld::index(catalog).map_err(|_| ArtifactError::InvalidReference)?;
+    catalog.specialize_families =
+        crate::specialize::index(catalog).map_err(|_| ArtifactError::InvalidReference)?;
     Ok(())
 }
 
@@ -60,6 +62,7 @@ pub(super) fn storage_catalog(
         indexes: std::sync::Arc::default(),
         by_card_name_hash: crate::card_name_hash::index(&registries.card_names),
         meld_pairs: std::collections::BTreeMap::new(),
+        specialize_families: std::collections::BTreeMap::new(),
         cards: keyed(cards, table(0))?,
         faces: keyed(faces, table(1))?,
         abilities: keyed(abilities, table(2))?,

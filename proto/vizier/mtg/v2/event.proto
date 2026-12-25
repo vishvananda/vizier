@@ -118,6 +118,16 @@ message FaceStateChanged {
   FaceState after = 3;
 }
 
+// A card becomes another definition of its specialize family.
+message CardSpecialized {
+  vizier.core.v1.ObjectId object = 1;
+  CardComponentId component = 2;
+  uint32 definition_before = 3;
+  uint32 definition_after = 4;
+  uint32 face_before = 5;
+  uint32 face_after = 6;
+}
+
 message StackChoicesChanged {
   vizier.core.v1.ObjectId object = 1;
   StackChoices before = 2;
@@ -395,6 +405,7 @@ message MagicEventKind {
     RoomDoorsUnlocked room_doors_unlocked = 56;
     KeywordActionPerformed keyword_action_performed = 57;
     RulesHistoryAppended rules_history_appended = 58;
+    CardSpecialized card_specialized = 59;
   }
   reserved 29 to 31;
 }

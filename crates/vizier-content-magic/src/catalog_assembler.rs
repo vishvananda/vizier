@@ -89,6 +89,7 @@ impl CatalogAssembler {
                 hash_cache: crate::catalog_hash_cache::CatalogHashCache::default(),
                 dungeons: BTreeMap::new(),
                 meld_pairs: BTreeMap::new(),
+                specialize_families: BTreeMap::new(),
                 cards: crate::CatalogTable::default(),
                 faces: crate::CatalogTable::default(),
                 abilities: crate::CatalogTable::default(),
@@ -405,6 +406,7 @@ impl CatalogAssembler {
         )?;
         self.catalog.indexes = std::sync::Arc::new(indexes);
         self.catalog.meld_pairs = crate::meld::index(&self.catalog)?;
+        self.catalog.specialize_families = crate::specialize::index(&self.catalog)?;
         self.catalog.prepare_static_operations();
         Ok((self.catalog, ids))
     }

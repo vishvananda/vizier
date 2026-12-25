@@ -1883,6 +1883,7 @@ pub struct DefinitionCatalog {
     pub(crate) indexes: std::sync::Arc<crate::catalog_indexes::CatalogIndexes>,
     pub(crate) by_card_name_hash: std::sync::Arc<crate::registry_storage::NameIndex<CardNameKey>>,
     pub(crate) meld_pairs: BTreeMap<CardDefId, crate::MeldPair>,
+    pub(crate) specialize_families: BTreeMap<CardDefId, crate::SpecializeFamily>,
 }
 
 #[path = "catalog_assembler.rs"]

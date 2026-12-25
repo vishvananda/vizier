@@ -149,6 +149,7 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::Transforms
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes
         | TriggerEventKind::RoomFullyUnlocked
         | TriggerEventKind::RoomDoorUnlocked => true,
         TriggerEventKind::EvidenceCollected

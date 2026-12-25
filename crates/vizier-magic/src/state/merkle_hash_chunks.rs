@@ -891,6 +891,10 @@ pub(super) fn mark_chunked_dirty(
         MagicEventKind::ComponentOwnerChanged { component, .. } => {
             components.mark_id(*component);
         }
+        MagicEventKind::CardSpecialized(change) => {
+            objects.mark_slot(change.object.slot);
+            components.mark_id(change.component);
+        }
         MagicEventKind::GameInstanceCreated(_)
         | MagicEventKind::GameInstanceStatusChanged { .. } => {
             instances.rebuild_all = true;

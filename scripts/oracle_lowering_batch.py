@@ -114,6 +114,28 @@ def build(jobs):
             for row in map(json.loads, result.stdout.splitlines()) if row.get("executable")}
 
 
+def specialize_families(sources, selected):
+    """The cards of each specialize family that has a member in `selected`."""
+    families, found = [], {}
+    with sources.open() as corpus:
+        for line in corpus:
+            # The cards of a family name each other as combo pieces.
+            if "combo_piece" not in line:
+                continue
+            row = json.loads(line)
+            found[row["name"]] = row["oracle_id"]
+            if "Specialize" in (row.get("keywords") or ()):
+                families.append({row["name"]} | {part["name"]
+                                 for part in row.get("all_parts") or ()
+                                 if part["component"] == "combo_piece"})
+    members = set()
+    for names in families:
+        ids = {found[name] for name in names if name in found}
+        if ids & selected:
+            members |= ids
+    return members
+
+
 def batch_source(verified, sources, additions, output, *, direct_cases=None):
     """Make newly admitted witnesses available before regenerating set candidates."""
     base = verified.read_text().splitlines()
@@ -132,6 +154,7 @@ def batch_source(verified, sources, additions, output, *, direct_cases=None):
                     if part["component"] in {"meld_part", "meld_result"}:
                         needed.update(aliases.get(part["name"], ()))
         base = [line for line, row in zip(base, rows) if row["oracle_id"] in needed]
+        additions = additions | specialize_families(sources, additions)
     pending = additions - {json.loads(line)["oracle_id"] for line in base}
     with output.open("w") as target:
         for line in base:

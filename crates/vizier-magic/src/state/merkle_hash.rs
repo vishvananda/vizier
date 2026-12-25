@@ -412,6 +412,10 @@ fn mark_event_sections(kind: &MagicEventKind, dirty: &mut [bool; SECTION_COUNT])
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. } => mark(Section::Objects),
         MagicEventKind::ComponentOwnerChanged { .. } => mark(Section::Components),
+        MagicEventKind::CardSpecialized(_) => {
+            mark(Section::Objects);
+            mark(Section::Components);
+        }
         MagicEventKind::EffectCreated(_)
         | MagicEventKind::EffectRemoved { .. }
         | MagicEventKind::RegenerationShieldUsed { .. }

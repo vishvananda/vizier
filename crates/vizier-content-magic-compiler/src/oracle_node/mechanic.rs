@@ -250,9 +250,13 @@ pub(super) fn declared(
         // The face binder checks both halves and their spell types.
         ir::Mechanic::Aftermath => "Aftermath",
         ir::Mechanic::Fuse => "Fuse",
-        ir::Mechanic::Specialize | ir::Mechanic::SpecializeFromGraveyard => {
-            let missing = "specialize: no pinned source lists the specialized cards";
-            return gap(lowering, ability, missing);
+        ir::Mechanic::Specialize => {
+            let zone = crate::AbilityZone::Battlefield;
+            return super::specialize::lower(lowering, ability, parameters, zone);
+        }
+        ir::Mechanic::SpecializeFromGraveyard => {
+            let zone = crate::AbilityZone::Graveyard;
+            return super::specialize::lower(lowering, ability, parameters, zone);
         }
         // A program that reads the intensity adds to the printed number, so
         // the declaration compiles to no ability.

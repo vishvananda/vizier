@@ -240,6 +240,7 @@ fn trigger_prefix(trigger: &crate::TriggerDefinition) -> Result<&'static str, Ru
         | Event::PhasesIn
         | Event::PhasesOut
         | Event::Mutates
+        | Event::Specializes
         | Event::SpellCast
         | Event::AbilityActivated
         | Event::Damage

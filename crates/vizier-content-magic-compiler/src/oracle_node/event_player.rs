@@ -106,6 +106,7 @@ fn observer_supplies(
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::ObjectAct(_)
         | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::CombatBlock

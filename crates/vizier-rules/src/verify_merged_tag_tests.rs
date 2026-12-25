@@ -230,6 +230,7 @@ fn backlog_action_and_restriction_tags_remain_stable() {
         (ActionKind::TransferCounters, 222),
         (ActionKind::Phasing, 223),
         (ActionKind::SolveCase, 224),
+        (ActionKind::Specialize, 1040),
         (ActionKind::AttackingTokenBatchWithDelayedSacrifice, 225),
         (ActionKind::Riot, 226),
         (ActionKind::Champion, 227),

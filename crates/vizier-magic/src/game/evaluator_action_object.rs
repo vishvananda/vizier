@@ -131,6 +131,18 @@ pub(super) fn evaluate_object_action(
             }),
             _ => Err(EvaluationError::UnsupportedAction(kind)),
         }),
+        ActionKind::Specialize => Some(match inputs {
+            [target, color] => target_value(registers, target.index).and_then(|target| {
+                let target = target.clone();
+                super::int_value(registers, color.index).map(|color| {
+                    effects.push(ProgramEffect::CoreAction(CoreActionEffect::Specialize {
+                        target,
+                        color,
+                    }));
+                })
+            }),
+            _ => Err(EvaluationError::UnsupportedAction(kind)),
+        }),
         ActionKind::AdvanceClassLevel => Some(class::evaluate(inputs, registers, effects)),
 
         ActionKind::Renown => Some(renown::evaluate(inputs, registers, effects)),

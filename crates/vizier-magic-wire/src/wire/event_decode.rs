@@ -290,6 +290,16 @@ pub(crate) fn decode_event_kind(
             )?)?,
             after: decode_component_owner(required(value.after, "component_owner_changed.after")?)?,
         }),
+        Kind::CardSpecialized(value) => Ok(MagicEventKind::CardSpecialized(
+            crate::state::CardSpecialization {
+                object: decode_object_id(required(value.object, "card_specialized.object")?)?,
+                component: decode_component_id(value.component, "card_specialized.component")?,
+                definitions: [value.definition_before, value.definition_after]
+                    .map(vizier_content_magic::CardDefId::from_index),
+                faces: [value.face_before, value.face_after]
+                    .map(vizier_content_magic::FaceDefId::from_index),
+            },
+        )),
         Kind::ObjectKnowledgeGranted(value) => Ok(MagicEventKind::ObjectKnowledgeGranted {
             game: decode_game_id(value.game, "object_knowledge_granted.game")?,
             viewer: decode_player(required(value.viewer, "object_knowledge_granted.viewer")?),
@@ -450,6 +460,7 @@ fn decode_control_mutation(
         | Kind::RegionShuffled(_)
         | Kind::FailedDrawAttemptsChanged(_)
         | Kind::ComponentOwnerChanged(_)
+        | Kind::CardSpecialized(_)
         | Kind::EffectChanged(_)
         | Kind::RegionRandomSelection(_)
         | Kind::ObjectKnowledgeGranted(_)

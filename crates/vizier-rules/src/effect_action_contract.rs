@@ -153,7 +153,7 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         ActionKind::TransformObject | ActionKind::BecomeSaddled | ActionKind::TurnFaceDown => {
             status_change()
         }
-        ActionKind::AdvanceClassLevel => ActionContract {
+        ActionKind::AdvanceClassLevel | ActionKind::Specialize => ActionContract {
             inputs: &[ValueType::Target, ValueType::Int],
             ..status_change()
         },

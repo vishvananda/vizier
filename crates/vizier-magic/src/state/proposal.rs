@@ -901,6 +901,7 @@ fn event_proposal_kinds(event: &MagicEventKind) -> Vec<ProposalKind> {
         | MagicEventKind::PermanentChanged { .. }
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::StackChoicesChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. }

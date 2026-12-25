@@ -1619,9 +1619,11 @@ fn source_event(lowering: &mut Lowering, event: ir::ObjectEvent) -> Lowered<Node
         ir::ObjectEvent::Mutates => {
             return Ok(source_transition(TriggerEventKind::Mutates));
         }
+        ir::ObjectEvent::Specializes => {
+            return Ok(source_transition(TriggerEventKind::Specializes));
+        }
         ir::ObjectEvent::AttacksAlone
         | ir::ObjectEvent::BecomesMonstrous
-        | ir::ObjectEvent::Specializes
         | ir::ObjectEvent::TappedForMana
         | ir::ObjectEvent::LeavesGraveyard
         | ir::ObjectEvent::Crewed

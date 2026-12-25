@@ -228,6 +228,7 @@ pub fn stores_player_on_request(
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::AbilityActivated
         | TriggerEventKind::StepOrPhase
@@ -441,6 +442,7 @@ fn listed_event_values(
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::CombatBlock

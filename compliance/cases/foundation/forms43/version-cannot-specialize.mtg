@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.specialize.version_cannot_specialize";
+case = "The specialized card has no specialize ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "specialize", "persistence:specialize-version-cannot-specialize"];
+covers = ["113.6", "602.2"];
+
+state {
+  mana A = { colorless: 4 };
+  card oracle "e63f78a6-3e38-4904-ae76-b2447e4dae3c" as $jaheira { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $jaheira ability printed 4 hold choosing { discard = $swamp; };
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $jaheira choice 0 = [];
+  A pass priority; B pass priority;
+  A activate $jaheira ability printed 4 choosing { discard = $second; };
+}

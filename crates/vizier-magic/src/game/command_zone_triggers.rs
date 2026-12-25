@@ -50,6 +50,15 @@ pub(super) fn collect_boundary_zone_triggers(
             context.observed_triggers,
         )?;
     }
+    if let MagicEventKind::CardSpecialized(change) = &event.kind {
+        crate::game::specialize::collect(
+            transaction.state(),
+            context.queries,
+            *change,
+            event.sequence,
+            context.observed_triggers,
+        )?;
+    }
     // Rule 702.140d. The merged permanent keeps its identity and observes
     // with the abilities of all its components (rule 702.140e).
     if let MagicEventKind::ObjectsMerged { target, .. } = &event.kind {

@@ -244,6 +244,9 @@ fn encode_standard_event(value: &MagicEventKind) -> wire::magic_event_kind::Kind
         MagicEventKind::ComponentOwnerChanged { .. } => {
             Kind::ComponentOwnerChanged(encode_component_owner_event(value))
         }
+        MagicEventKind::CardSpecialized(change) => {
+            Kind::CardSpecialized(encode_specialization(*change))
+        }
         MagicEventKind::ObjectKnowledgeGranted { .. } => {
             Kind::ObjectKnowledgeGranted(encode_knowledge_event(value))
         }
@@ -424,6 +427,7 @@ fn encode_object_mutation(value: &MagicEventKind) -> wire::magic_event_kind::Kin
         | MagicEventKind::TeamParticipationChanged { .. }
         | MagicEventKind::ObjectInformationCaptured(_)
         | MagicEventKind::ComponentOwnerChanged { .. }
+        | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::ObjectKnowledgeGranted { .. }
         | MagicEventKind::PlayerCounterChanged { .. }
         | MagicEventKind::TeamCounterChanged { .. }
@@ -480,6 +484,19 @@ fn encode_component_owner_event(value: &MagicEventKind) -> wire::ComponentOwnerC
         component: Some(encode_component_id(*component)),
         before: Some(encode_component_owner(*before)),
         after: Some(encode_component_owner(*after)),
+    }
+}
+
+fn encode_specialization(change: crate::state::CardSpecialization) -> wire::CardSpecialized {
+    let [definition_before, definition_after] = change.definitions;
+    let [face_before, face_after] = change.faces;
+    wire::CardSpecialized {
+        object: Some(encode_object_id(change.object)),
+        component: Some(encode_component_id(change.component)),
+        definition_before: definition_before.index(),
+        definition_after: definition_after.index(),
+        face_before: face_before.index(),
+        face_after: face_after.index(),
     }
 }
 
@@ -891,7 +908,8 @@ pub(super) fn encode_control_mutation(value: &MagicEventKind) -> wire::magic_eve
         | MagicEventKind::EffectChanged { .. }
         | MagicEventKind::RelationCreated(_)
         | MagicEventKind::RelationRemoved { .. }
-        | MagicEventKind::ComponentOwnerChanged { .. } => {
+        | MagicEventKind::ComponentOwnerChanged { .. }
+        | MagicEventKind::CardSpecialized(_) => {
             unreachable!("entity mutation routed to control encoder")
         }
     }

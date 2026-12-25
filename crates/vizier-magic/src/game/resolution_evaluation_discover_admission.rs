@@ -59,6 +59,7 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::SuspectObject { .. }
         | CoreActionEffect::MeldObjects { .. }
         | CoreActionEffect::SolveCase { .. }
+        | CoreActionEffect::Specialize { .. }
         | CoreActionEffect::Monstrosity { .. }
         | CoreActionEffect::ExertObject { .. }
         | CoreActionEffect::PrepareObject { .. }

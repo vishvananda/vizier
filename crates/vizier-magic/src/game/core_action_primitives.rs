@@ -253,6 +253,9 @@ pub(super) fn plan(
         CoreActionEffect::SuspectObject { target } => {
             super::suspect::plan(engine, target, sink.mutations)?;
         }
+        CoreActionEffect::Specialize { target, color } => {
+            super::specialize::plan(engine, target, *color, sink.mutations)?;
+        }
         CoreActionEffect::SolveCase { target } => {
             super::case::plan(engine, target, sink.mutations)?;
         }

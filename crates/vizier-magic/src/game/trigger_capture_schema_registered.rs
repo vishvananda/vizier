@@ -115,6 +115,7 @@ pub(super) fn valid(
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::Mutates
+        | TriggerEventKind::Specializes
         | TriggerEventKind::ZoneChange
         | TriggerEventKind::AbilityActivated
         | TriggerEventKind::StateTrigger
