@@ -356,7 +356,8 @@ impl MagicEngine {
         }
         if let super::in_flight::InFlightSubject::Cast(object) = subject
             && ((modes.as_slice() == [ModeId(1), ModeId(2)]
-                && super::bestow::cost_id(self, object).is_some())
+                && (super::bestow::cost_id(self, object).is_some()
+                    || super::adventure_layout::is_granted_adventure(self, object, meta.player)))
                 || (super::adventure_layout::is_hand_cast_choice(self, object, meta.player)
                     && modes
                         == super::adventure_layout::hand_cast_modes(

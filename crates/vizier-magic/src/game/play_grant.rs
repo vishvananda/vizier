@@ -404,6 +404,16 @@ fn spend_staged_cast(
     spend(engine, spell.controller, request.object)
 }
 
+/// Whether a grant of `player` lets them cast this face of the card.
+pub(super) fn permits_face(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    face: FaceDefId,
+) -> bool {
+    permitting(engine, player, object, face).next().is_some()
+}
+
 /// Whether some grant of `player` names this card.
 pub(super) fn names(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     grants(engine.rules_query(), player, object)
@@ -421,6 +431,9 @@ pub(super) fn may_cast(
     super::play_permission::announced_face(engine, object, back).is_some_and(|face| {
         !engine.pack.is_land_face(face) && permitting(engine, player, object, face).next().is_some()
     })
+        // The face that is permitted can be the one still to be chosen.
+        || engine.asks_adventure_face(object)
+            && super::adventure_layout::is_granted_adventure(engine, object, player)
 }
 
 /// Whether a grant at the printed cost lets `player` cast some spell face of

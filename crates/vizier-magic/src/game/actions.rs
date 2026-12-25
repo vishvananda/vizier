@@ -222,11 +222,8 @@ impl MagicEngine {
         if let Some(outcome) = super::mutate::begin(self, meta, object) {
             return outcome;
         }
-        if self.object_in_player_region(object, ZoneKind::Hand, meta.player)
-            && self
-                .card_definition(object)
-                .and_then(|id| super::adventure_layout::spell_face(&self.pack, id))
-                .is_some()
+        if super::adventure_layout::is_hand_cast_choice(self, object, meta.player)
+            || super::adventure_layout::is_granted_adventure(self, object, meta.player)
             || (self.can_play_card_from_hand_or_exile(object, meta.player)
                 && super::bestow::cost_id(self, object).is_some())
         {

@@ -201,3 +201,12 @@ fn a_card_that_a_counter_exiled_is_permitted() {
          it remains exiled.",
     );
 }
+
+#[test]
+fn a_card_that_died_is_permitted_as_its_adventure() {
+    lowers(
+        "Creature — Zombie",
+        "When this creature dies, you may cast it from your graveyard as an Adventure until the \
+         end of your next turn.",
+    );
+}

@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.rules53.died_adventure_none";
+case = "A card that did not die has no such permission in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "adventure", "boundary:recipient-root-order"];
+covers = ["601.3", "611.2c", "715.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "5783facf-d26e-4aae-a753-b9dc553361c1" as $moss { owner = A; zone = A.graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; }
+  mana A = { red: 1, black: 4, green: 4 };
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $alib0 { owner = A; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $alib1 { owner = A; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $alib2 { owner = A; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $alib3 { owner = A; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $alib4 { owner = A; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $alib5 { owner = A; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $alib6 { owner = A; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $alib7 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $blib0 { owner = B; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $blib1 { owner = B; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $blib2 { owner = B; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $blib3 { owner = B; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $blib4 { owner = B; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $blib5 { owner = B; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $blib6 { owner = B; }
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $blib7 { owner = B; }
+  }
+}
+
+actions {
+  A cast $moss choosing { mode_group 1 = [mode 2]; };
+}

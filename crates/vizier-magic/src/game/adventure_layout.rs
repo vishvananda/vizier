@@ -68,6 +68,25 @@ pub(super) fn is_land_with_spell_face(pack: &CardPack, card: CardDefId) -> bool 
     pack.is_land(card) && spell_face(pack, card).is_some()
 }
 
+/// Whether a grant lets `player` cast the Adventure face of a card in their
+/// graveyard and not its other face, so the cast is as an Adventure (rule
+/// 715.3).
+pub(super) fn is_granted_adventure(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+) -> bool {
+    engine.object_in_player_region(object, ZoneKind::Graveyard, player)
+        && engine.card_definition(object).is_some_and(|definition| {
+            spell_face(&engine.pack, definition).is_some_and(|adventure| {
+                super::play_grant::permits_face(engine, player, object, adventure)
+                    && !engine.pack.default_face(definition).is_some_and(|main| {
+                        super::play_grant::permits_face(engine, player, object, main.id)
+                    })
+            })
+        })
+}
+
 /// A static rule can give flash to one face of the card only. The player
 /// cannot then choose the other face at a time that this rule alone allows
 /// (rule 601.3e).
@@ -112,13 +131,15 @@ pub(super) fn mode_contract(
     let InFlightSubject::Cast(object) = cursor.subject else {
         return None;
     };
-    is_hand_cast_choice(engine, object, cursor.decision_player).then(|| {
-        (
+    if is_hand_cast_choice(engine, object, cursor.decision_player) {
+        return Some((
             1,
             1,
             hand_cast_modes(&engine.pack, engine.card_definition(object)),
-        )
-    })
+        ));
+    }
+    is_granted_adventure(engine, object, cursor.decision_player)
+        .then(|| (1, 1, vec![ModeId(1), ModeId(2)]))
 }
 
 pub(super) fn is_instant_face(pack: &CardPack, card: CardDefId) -> bool {
@@ -135,11 +156,7 @@ pub(super) fn can_offer_adventure_spell(
     object: ObjectId,
     prohibited: &[vizier_content_magic::ExpansionCode],
 ) -> bool {
-    if !engine.object_in_player_region(object, ZoneKind::Hand, viewer)
-        || engine
-            .card_definition(object)
-            .and_then(|id| spell_face(&engine.pack, id))
-            .is_none()
+    if !is_hand_cast_choice(engine, object, viewer) && !is_granted_adventure(engine, object, viewer)
     {
         return false;
     }
@@ -186,6 +203,14 @@ impl MagicEngine {
         {
             choices.modes.remove(0);
         }
+    }
+
+    /// Whether the cast of `object` now asks which of its faces it is for.
+    pub(super) fn asks_adventure_face(&self, object: ObjectId) -> bool {
+        self.in_flight.as_ref().is_some_and(|cursor| {
+            cursor.subject == InFlightSubject::Cast(object)
+                && matches!(cursor.stage, InFlightStage::Modes { .. })
+        })
     }
 
     pub(super) fn chose_adventure_face(&self, object: ObjectId) -> bool {

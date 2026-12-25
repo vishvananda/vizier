@@ -122,8 +122,26 @@ fn grant(
     // "Once each turn" of an effect that ends with the turn is that many
     // uses.
     let turn_only = matches!(effect.duration, ir::Duration::EndOfTurn);
+    // "You may cast it as an Adventure": the permission is for the face that
+    // is an Adventure, at that face's own cost (rule 715.3).
+    let adventure =
+        ir::ObjectFilter::Subtype(oracle_ir_grammar::model::mtg_types::SubType::Adventure);
+    let (terms, filter) = match terms.as_deref() {
+        Some(
+            stated @ ir::PlayTerms {
+                cost: ir::PlayCost::Using(ir::CostedKeyword::Adventure),
+                ..
+            },
+        ) if matches!(filter, ir::ObjectFilter::Any) => {
+            let mut own_cost = stated.clone();
+            own_cost.cost = ir::PlayCost::Normal;
+            (Some(own_cost), &adventure)
+        }
+        Some(stated) => (Some(stated.clone()), filter),
+        None => (None, filter),
+    };
     let (terms, frequency, condition) =
-        grant_terms(terms.as_deref(), cast_effects.as_deref(), turn_only)
+        grant_terms(terms.as_ref(), cast_effects.as_deref(), turn_only)
             .map_err(|name| gap(lowering, rule, name))?;
     let stated = Stated {
         cards,
@@ -651,6 +669,8 @@ enum Source {
     Looked { result: u32, set: Register },
     /// The card that a countered spell of this instruction became in exile.
     Countered { result: u32, spell: Register },
+    /// The card that the event put into a graveyard.
+    EventCard,
     /// The cards of one owner in a loop over cards of an exile.
     Fixed { set: Register },
     /// The part that one player owns of the arrivals of an exile of every
@@ -674,7 +694,7 @@ impl Source {
             | Self::Own { .. }
             | Self::Fixed { .. }
             | Self::Countered { .. } => PlayZone::Exile,
-            Self::OwnGraveyard | Self::Milled(_) => PlayZone::Graveyard,
+            Self::OwnGraveyard | Self::Milled(_) | Self::EventCard => PlayZone::Graveyard,
             Self::Chosen { zone, .. } => zone,
         }
     }
@@ -866,6 +886,9 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
     {
         return Ok(Source::Countered { result, spell });
     }
+    if objects::graveyard_event_destination(cards) {
+        return Ok(Source::EventCard);
+    }
     // The engine reads a permission over a whole zone only from a permanent.
     if matches!(cards, ir::ObjectSet::Zone { .. }) {
         return Err("permission over a zone that a resolution cannot fix");
@@ -971,6 +994,13 @@ fn card_set(
             .emitter
             .push(Operation::AsObjectSet { out, input: card });
         return Ok(out);
+    }
+    if matches!(source, Source::EventCard)
+        && let Objects::Set(set, _) = lowering.field("cards", |lowering| {
+            objects::lower_objects(lowering, scope, cards)
+        })?
+    {
+        return Ok(set);
     }
     if let Source::Own { arrived, player } = source {
         let out = scope.emitter.register(ValueType::ObjectSet);
