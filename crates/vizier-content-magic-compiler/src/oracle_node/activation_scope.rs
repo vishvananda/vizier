@@ -54,6 +54,13 @@ fn class_atom(atom: &ir::ObjectFilter) -> Option<ActivationClass> {
         ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::PowerUp))
     ) {
         Some(ActivationClass::PowerUp)
+    } else if matches!(atom, ir::ObjectFilter::OnStack(ir::StackTrait::Loyalty)) {
+        Some(ActivationClass::Loyalty)
+    } else if matches!(
+        atom,
+        ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::Ninjutsu))
+    ) {
+        Some(ActivationClass::Ninjutsu)
     } else {
         None
     }
@@ -269,6 +276,7 @@ pub(super) fn keyword_cost(
     let class = match keyword {
         ir::CostedKeyword::Equip => ActivationClass::Equip,
         ir::CostedKeyword::Cycling => ActivationClass::Cycling,
+        ir::CostedKeyword::Ninjutsu => ActivationClass::Ninjutsu,
         ir::CostedKeyword::Adventure
         | ir::CostedKeyword::Bestow
         | ir::CostedKeyword::Blitz
@@ -281,7 +289,6 @@ pub(super) fn keyword_cost(
         | ir::CostedKeyword::Foretell
         | ir::CostedKeyword::Morph
         | ir::CostedKeyword::Mutate
-        | ir::CostedKeyword::Ninjutsu
         | ir::CostedKeyword::Plot
         | ir::CostedKeyword::PowerUp
         | ir::CostedKeyword::Sneak

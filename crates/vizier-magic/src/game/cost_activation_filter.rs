@@ -123,5 +123,7 @@ fn class_holds(engine: &MagicEngine, action: AbilityActivation, class: Activatio
         }
         ActivationClass::Exhaust => activation.tracking == ActivationTracking::Exhaust,
         ActivationClass::PowerUp => activation.tracking == ActivationTracking::PowerUp,
+        ActivationClass::Loyalty => activation.loyalty_cost.is_some(),
+        ActivationClass::Ninjutsu => super::ninjutsu::is_ability(ability),
     }
 }

@@ -52,3 +52,19 @@ fn granted_split_second_lowers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn activation_cost_changes_for_loyalty_and_ninjutsu_lower() {
+    for (type_line, text) in [
+        (
+            "Creature — Human",
+            "Loyalty abilities of other permanents you control cost {2} less to activate.",
+        ),
+        (
+            "Creature — Rat Ninja",
+            "Ninjutsu abilities you activate cost {1} less to activate.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

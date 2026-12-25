@@ -453,6 +453,10 @@ pub enum ActivationClass {
     Exhaust,
     /// Power-up abilities (rule 702.193).
     PowerUp,
+    /// Loyalty abilities (rule 606.2).
+    Loyalty,
+    /// Ninjutsu abilities (rule 702.49a).
+    Ninjutsu,
 }
 
 impl ActivationSourceControl {
@@ -482,6 +486,8 @@ impl ActivationClass {
             Self::Cycling => 3,
             Self::Exhaust => 4,
             Self::PowerUp => 5,
+            Self::Loyalty => 6,
+            Self::Ninjutsu => 7,
         }
     }
 
@@ -493,6 +499,8 @@ impl ActivationClass {
             Self::Cycling,
             Self::Exhaust,
             Self::PowerUp,
+            Self::Loyalty,
+            Self::Ninjutsu,
         ]
         .into_iter()
         .find(|class| class.operand() == operand)

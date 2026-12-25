@@ -344,6 +344,8 @@ pub(super) fn activation_adjustment(
         crate::ActivationClass::Cycling => "Cycling abilities",
         crate::ActivationClass::Exhaust => "Exhaust abilities",
         crate::ActivationClass::PowerUp => "Power-up abilities",
+        crate::ActivationClass::Loyalty => "Loyalty abilities",
+        crate::ActivationClass::Ninjutsu => "Ninjutsu abilities",
     });
     match payer {
         crate::SpellCostPayer::Any => {}
