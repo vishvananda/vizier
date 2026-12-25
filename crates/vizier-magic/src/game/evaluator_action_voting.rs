@@ -22,7 +22,9 @@ fn evaluate_object_selection(
     item_bound: u16,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    if kind == ActionKind::BindLibrarySelection && inputs.len() == 8 {
+    if kind == ActionKind::BindLibrarySelection
+        && vizier_rules::library_sight::searches_zones(inputs)
+    {
         return evaluate_zone_search(inputs, registers, item_bound, effects);
     }
     let mut by_chance = false;
@@ -82,15 +84,20 @@ fn evaluate_object_selection(
         }
         (
             ActionKind::BindLibrarySelection,
-            [player, objects, count, require_count, ordered, owner],
-        ) => (
+            [player, objects, count, require_count, ordered, owner, tail @ ..],
+        ) if tail.len() != 1 => {
+            if let [code, bound, groups @ ..] = tail {
+                test = Some(set_test(registers, kind, *code, *bound, groups)?);
+            }
+            (
             *player,
             *objects,
             *count,
             bool_value(registers, require_count.index)?,
             bool_value(registers, ordered.index)?,
             *owner,
-        ),
+            )
+        }
         _ => return Err(EvaluationError::UnsupportedAction(kind)),
     };
     let count = int_value(registers, count.index)?;

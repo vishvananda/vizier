@@ -21,7 +21,7 @@ use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::accepted_payment;
 use super::search::UNRESUMABLE;
-use super::{card_choice, card_sets, movement, objects, players, values};
+use super::{card_choice, card_sets, choose_domain, movement, objects, players, values};
 
 /// Bind the found cards at this place. Returns the one consumed instruction.
 ///
@@ -35,17 +35,6 @@ pub(super) fn lower(
 ) -> Lowered<usize> {
     let search = parts(operation).map_err(|gap| lowering.refuse("Operation", operation, gap))?;
     let zones = Zones::of(&search).map_err(|gap| lowering.refuse("Operation", operation, gap))?;
-    if let Some(constraint) = search
-        .choices
-        .iter()
-        .find_map(|choice| choice.constraints.first())
-    {
-        return Err(lowering.refuse(
-            "SelectionConstraint",
-            constraint,
-            NodeCapability::Engine("constraint on a chosen set"),
-        ));
-    }
     // A repeated spell mode cannot resume a private choice, and a fixed
     // search shape keeps the found set to itself.
     if scope.spell_mode
@@ -173,6 +162,14 @@ fn selection(
     zones: Option<(&Zones, Option<Register>)>,
     choice: &ir::SearchChoice,
 ) -> Lowered<card_sets::Selection> {
+    let constraints = choose_domain::constraints(lowering, &choice.constraints)?;
+    if constraints.at_random {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("random search"),
+        ));
+    }
     let (count, required) = count_of(choice, zones.map(|(zones, _)| zones))
         .map_err(|gap| lowering.refuse("Operation", operation, gap))?;
     let test = lowering.field("filter", |lowering| {
@@ -253,7 +250,26 @@ fn selection(
         }
     }
     let hidden = objects::select_matching(lowering, scope, hidden, MAXIMUM_BOUNDED_ITEMS, test)?;
+    let hidden = choose_domain::allowed(scope, hidden, constraints);
+    let shown = shown.map(|(open, include)| {
+        let open = choose_domain::allowed(scope, open, constraints);
+        (open, include)
+    });
+    let test = if let Some(test) = constraints.test {
+        if every.is_some() {
+            return Err(lowering.refuse(
+                "Operation",
+                operation,
+                NodeCapability::Engine("condition on cards that a search must find"),
+            ));
+        }
+        let offered = shown.map_or(hidden, |(open, _)| card_sets::union(scope, hidden, open));
+        choose_domain::test_operands(lowering, scope, offered, test)?
+    } else {
+        Vec::new()
+    };
     Ok(card_sets::Selection {
+        test,
         chooser,
         owner,
         candidates: hidden,
@@ -272,7 +288,8 @@ fn count_of<'a>(
     choice: &'a ir::SearchChoice,
     zones: Option<&Zones>,
 ) -> Result<(Option<&'a ir::Expr>, bool), NodeCapability> {
-    let any = matches!(choice.filter, ir::ObjectFilter::Any);
+    // A condition on the set is a stated quality too.
+    let any = matches!(choice.filter, ir::ObjectFilter::Any) && choice.constraints.is_empty();
     match &choice.count {
         // "A card" must be found where all can see it; "up to" a greater
         // number is a free choice.
@@ -287,9 +304,7 @@ fn count_of<'a>(
         }
         // In the library alone a card of a stated quality need not be found
         // (rule 701.23b).
-        ir::Count::Exactly(count) | ir::Count::AsManyAsCan(count)
-            if !any && zones.is_none() && choice.constraints.is_empty() =>
-        {
+        ir::Count::Exactly(count) | ir::Count::AsManyAsCan(count) if !any && zones.is_none() => {
             Ok((Some(count), false))
         }
         // Among hidden cards "all" is a free choice too (rule 701.23b). The
@@ -386,6 +401,9 @@ pub(super) fn only_open(operation: &ir::Operation) -> bool {
     matches!(
         operation,
         ir::Operation::Search { choices, also, top, .. }
-            if choices.len() > 1 || !also.is_empty() || top.is_some()
+            if choices.len() > 1
+                || !also.is_empty()
+                || top.is_some()
+                || choices.iter().any(|choice| !choice.constraints.is_empty())
     )
 }

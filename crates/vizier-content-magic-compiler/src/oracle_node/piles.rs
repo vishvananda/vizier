@@ -315,6 +315,7 @@ fn separate(
             ordered: false,
             open: None,
             every: None,
+            test: Vec::new(),
         };
         (candidates, card_sets::select(scope, &selection))
     } else {

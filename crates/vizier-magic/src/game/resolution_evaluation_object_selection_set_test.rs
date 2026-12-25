@@ -23,7 +23,7 @@ pub(super) fn valid(request: &ObjectSelectionInstruction) -> bool {
     let Some(test) = &request.test else {
         return true;
     };
-    if request.by_chance || request.library_owner.is_some() {
+    if request.by_chance {
         return false;
     }
     match test {

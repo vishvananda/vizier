@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.chosen_set.different_names_found";
+case = "A search for cards with different names puts the chosen cards onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "library-search", "boundary:recipient-root-order"];
+covers = ["701.23a", "701.23b", "201.2b"];
+
+state {
+  card oracle "947835a2-a72f-44e2-a183-99dcb019d6ff" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "2608f905-a678-4e40-9e73-cf1c42ec880d" as $first;
+    card oracle "2608f905-a678-4e40-9e73-cf1c42ec880d" as $second;
+    card oracle "2ddd33e1-b48e-42e2-a60a-f09f151d3c1d" as $brawler;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$first, $brawler];
+}

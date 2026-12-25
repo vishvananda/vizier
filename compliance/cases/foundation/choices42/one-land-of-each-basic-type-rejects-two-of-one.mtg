@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.chosen_set.two_of_one_type";
+case = "One type gives one card only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "library-search", "boundary:recipient-root-order"];
+covers = ["701.23a", "608.2d", "305.6"];
+
+state {
+  card oracle "5aadbd03-c459-4893-aa1b-efcf193faa1b" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $paid0 { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $paid1 { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $paid2 { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $paid3 { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $paid4 { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain;
+  }
+}
+
+actions {
+  A cast $spell choosing { sacrifice = $paid0; sacrifice = $paid1; sacrifice = $paid2; sacrifice = $paid3; sacrifice = $paid4; };
+  A choose for $spell choice 0 = [$forest, $spare];
+}

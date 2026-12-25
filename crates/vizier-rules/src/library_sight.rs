@@ -202,7 +202,9 @@ impl Sight {
         if kind == ActionKind::BindLibrarySelection {
             if let [_, candidates, _] = inputs {
                 self.offered = Some(self.viewers(*candidates));
-            } else if let [chooser, candidates, _, _, ordered, _] = inputs {
+            } else if let [chooser, candidates, _, _, ordered, _, ..] = inputs
+                && !searches_zones(inputs)
+            {
                 let viewers = self.viewers(*candidates);
                 let seen = self.unordered.contains(&ordered.index)
                     || viewers
@@ -216,6 +218,16 @@ impl Sight {
         }
         true
     }
+}
+
+/// Whether the operands of a library selection state a search of several zones:
+/// the library cards follow the owner there. A test of the answer starts with
+/// its code instead.
+#[must_use]
+pub fn searches_zones(inputs: &[Register]) -> bool {
+    inputs
+        .get(6)
+        .is_some_and(|input| input.value_type == crate::ValueType::ObjectSet)
 }
 
 /// Whether the candidates of a selection come from a look through a whole

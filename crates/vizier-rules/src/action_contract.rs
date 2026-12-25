@@ -93,7 +93,6 @@ impl ProgramAction for ActionKind {
             Self::ShuffleLibrary | Self::Amass => &[ValueType::ObjectSet],
             // The opponent of a clash that no one chooses.
             Self::Clash | Self::MoveHandsToLibraries => &[ValueType::Player],
-            Self::BindLibrarySelection => &[ValueType::Bool, ValueType::Bool, ValueType::Player],
             Self::ReorderRegionTop => &[ValueType::Region],
             // Whether the copies may take new targets (rule 707.10c). Absent,
             // they may. Then the player who controls the copies (rule
@@ -150,6 +149,15 @@ impl ProgramAction for ActionKind {
             Self::ConditionalEntry => &[ValueType::ObjectSet, ValueType::Int],
             // The call of each coin, true for heads.
             Self::FlipCalledCoins => &[ValueType::Bool],
+            // The required count, the order and the library owner, then a
+            // test of the whole answer: its code, a number bound and the
+            // groups.
+            Self::BindLibrarySelection => &[
+                ValueType::Bool,
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::ObjectSet,
+            ],
             _ => &[],
         }
     }

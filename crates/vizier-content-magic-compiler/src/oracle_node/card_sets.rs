@@ -1149,30 +1149,27 @@ fn choose_cards(
     let chosen = if constraints.at_random {
         choose_domain::draw(lowering, scope, choice.count, candidates, amount)?
     } else if let Some(test) = constraints.test {
-        // A test reads the answer of the public selection.
-        if private && owner.is_some() {
-            return Err(lowering.refuse(
-                "Operation",
-                operation,
-                NodeCapability::Engine("condition on a private choice of cards"),
-            ));
+        // A choice among the cards of a library is private to the chooser.
+        if let Some(owner) = owner.filter(|_| private) {
+            let test = choose_domain::test_operands(lowering, scope, candidates, test)?;
+            select(
+                scope,
+                &Selection {
+                    test,
+                    chooser,
+                    owner,
+                    candidates,
+                    amount: amount.register,
+                    maximum: amount.maximum,
+                    required: amount.required,
+                    ordered: false,
+                    open: None,
+                    every: None,
+                },
+            )
+        } else {
+            choose_domain::select_tested(lowering, scope, chooser, candidates, amount, test)?
         }
-        choose_domain::select_tested(lowering, scope, chooser, candidates, amount, test)?
-    } else if let Some(owner) = owner {
-        select(
-            scope,
-            &Selection {
-                chooser,
-                owner,
-                candidates,
-                amount: amount.register,
-                maximum: amount.maximum,
-                required: amount.required,
-                ordered: false,
-                open: None,
-                every: None,
-            },
-        )
     } else {
         super::choose::select_counted(scope, chooser, candidates, amount.register, amount.required)
     };
@@ -1190,6 +1187,7 @@ fn choose_cards(
     Ok(())
 }
 
+#[derive(Clone)]
 pub(super) struct Selection {
     pub(super) chooser: Register,
     pub(super) owner: Register,
@@ -1204,6 +1202,8 @@ pub(super) struct Selection {
     pub(super) open: Option<(Register, Register)>,
     /// The cards of a public zone that the search finds without a choice.
     pub(super) every: Option<Register>,
+    /// The operands of the test that the whole answer meets, or none.
+    pub(super) test: Vec<Register>,
 }
 
 /// The choice of a library search, bound as its instruction's result.
@@ -1227,7 +1227,7 @@ pub(super) fn found(scope: &mut Scope, result: u32, selections: &[Selection]) {
             &Selection {
                 candidates,
                 open,
-                ..*selection
+                ..selection.clone()
             },
         );
         let chosen = match selection.every {
@@ -1370,7 +1370,7 @@ pub(super) fn select(scope: &mut Scope, selection: &Selection) -> Register {
     ] {
         scope.emitter.require(capability);
     }
-    let inputs = if let Some((open, include)) = selection.open {
+    let mut inputs = if let Some((open, include)) = selection.open {
         vec![
             selection.chooser,
             open,
@@ -1391,6 +1391,7 @@ pub(super) fn select(scope: &mut Scope, selection: &Selection) -> Register {
             selection.owner,
         ]
     };
+    inputs.extend_from_slice(&selection.test);
     apply(
         scope,
         ActionKind::BindLibrarySelection,
@@ -1522,6 +1523,7 @@ fn place(
             let ordered = select(
                 scope,
                 &Selection {
+                    test: Vec::new(),
                     chooser,
                     owner,
                     candidates: cards,

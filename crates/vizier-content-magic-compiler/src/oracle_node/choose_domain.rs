@@ -332,6 +332,25 @@ pub(super) fn select_tested(
     amount: Amount,
     test: SetTest<'_>,
 ) -> Lowered<Register> {
+    let operands = test_operands(lowering, scope, candidates, test)?;
+    let required = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: required,
+        value: amount.required,
+    });
+    let mut inputs = vec![chooser, candidates, amount.register, required];
+    inputs.extend(operands);
+    Ok(selected(scope, inputs))
+}
+
+/// The operands that state a test of a whole answer: its code, the number
+/// bound and one set of candidates for each group.
+pub(super) fn test_operands(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    candidates: Register,
+    test: SetTest<'_>,
+) -> Lowered<Vec<Register>> {
     let bound = if let Some(bound) = test.bound {
         lowering.field("amount", |lowering| {
             values::lower_int(lowering, scope, bound)
@@ -352,15 +371,9 @@ pub(super) fn select_tested(
             predicate,
         )?);
     }
-    let required = scope.emitter.register(ValueType::Bool);
-    scope.emitter.push(Operation::ConstBool {
-        out: required,
-        value: amount.required,
-    });
-    let code = scope.emitter.constant(test.kind.code());
-    let mut inputs = vec![chooser, candidates, amount.register, required, code, bound];
-    inputs.extend(groups);
-    Ok(selected(scope, inputs))
+    let mut operands = vec![scope.emitter.constant(test.kind.code()), bound];
+    operands.extend(groups);
+    Ok(operands)
 }
 
 /// Apply the selection and read the objects that it captured.

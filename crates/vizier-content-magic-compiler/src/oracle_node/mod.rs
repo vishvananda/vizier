@@ -77,6 +77,8 @@ mod characteristic_changes;
 #[cfg(test)]
 mod choices2_tests;
 #[cfg(test)]
+mod choices42_tests;
+#[cfg(test)]
 mod choices4_tests;
 pub(crate) mod choose;
 mod choose_domain;

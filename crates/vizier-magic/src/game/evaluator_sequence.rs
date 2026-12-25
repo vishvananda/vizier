@@ -667,7 +667,7 @@ impl Continuation {
                 inputs,
                 ..
             }) = self.previous_instruction(program)
-            && inputs.len() != 8
+            && !vizier_rules::library_sight::searches_zones(inputs)
             && let Some(candidates) = inputs.get(1)
         {
             *search = vizier_rules::library_sight::reads_whole_library(program, *candidates);
