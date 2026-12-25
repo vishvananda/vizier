@@ -1572,6 +1572,9 @@ pub(super) fn counted_set(
         })?;
         return select_matching(lowering, scope, objects, maximum, filter);
     }
+    if let Some(counted) = super::recorded_moves::counted(lowering, scope, objects) {
+        return counted;
+    }
     let Objects::Set(set, _) = super::zone_groups::counted_objects(lowering, scope, objects)?
     else {
         return Err(lowering.refuse(

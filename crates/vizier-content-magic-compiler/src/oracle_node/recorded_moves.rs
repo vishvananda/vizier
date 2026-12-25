@@ -123,6 +123,71 @@ pub(super) fn departures(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<R
     performed::departed(scope, result, from)
 }
 
+/// The arrivals that a reader only counts or measures, where no action could
+/// find them: a move that also put cards into a hand, and "cards put into
+/// your graveyard this way" named by both of their zones (rule 608.2c).
+pub(super) fn counted(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<Register>> {
+    let (source, predicate) = if let ir::ObjectSet::Matching { objects, filter } = objects {
+        (objects.as_ref(), Some(filter))
+    } else {
+        (objects, None)
+    };
+    let (result, from, zone, both) = if let ir::ObjectSet::TransitionWhere {
+        result,
+        phase: ir::ObjectPhase::Before,
+        from: Some(from),
+        to: Some(zone),
+    } = source
+    {
+        (result.0, Some(from.clone()), Some(zone.clone()), true)
+    } else {
+        let named = named(source)?;
+        (named.result, named.from, named.zone, false)
+    };
+    if !scope.movers.contains(&result)
+        || scope.outer_moves.contains(&result)
+        || !both && !receipt::moved_hidden(scope, result)
+    {
+        return None;
+    }
+    let from = match from {
+        None => None,
+        Some(zone) => Some(region_of(&zone)?),
+    };
+    // Only a public zone has one region for the cards of every player.
+    let region = match zone {
+        None => None,
+        Some(zone) => match region_of(&zone)? {
+            region @ (RegionKind::Graveyard | RegionKind::Exile | RegionKind::Battlefield) => {
+                Some(region)
+            }
+            RegionKind::Library
+            | RegionKind::Hand
+            | RegionKind::Stack
+            | RegionKind::Command
+            | RegionKind::Ante => return None,
+        },
+    };
+    let arrived = performed::arrived(scope, result, from)?;
+    let arrived = match region {
+        None => arrived,
+        Some(region) => within(scope, arrived, region),
+    };
+    let Some(predicate) = predicate else {
+        return Some(Ok(arrived));
+    };
+    Some(
+        matching(lowering, scope, arrived, predicate, false).and_then(|set| match set {
+            Objects::Set(set, _) => Ok(set),
+            Objects::One(object) => Ok(object),
+        }),
+    )
+}
+
 /// The objects that the instruction of `result` recorded, where no choice of
 /// the program holds them: what a move put into its new zones, or what a tap
 /// or an untap named (rule 608.2c).

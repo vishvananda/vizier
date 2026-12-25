@@ -141,3 +141,19 @@ fn a_loop_visits_departed_objects_for_their_players() {
          with deathtouch.",
     );
 }
+
+#[test]
+fn a_count_reads_arrivals_that_no_action_could_find() {
+    assert_node(
+        "Creature — Human Citizen",
+        "When this creature enters, mill four cards. You may put a land card from among them \
+         into your hand. If you put a Town card into your hand this way, you gain 2 life.",
+    );
+    assert_node(
+        "Sorcery",
+        "Reveal the top five cards of your library and separate them into two piles. An \
+         opponent chooses one of those piles. Put that pile into your hand and the other into \
+         your graveyard. Create a 0/0 colorless Thopter artifact creature token with flying, \
+         then put a +1/+1 counter on it for each card put into your graveyard this way.",
+    );
+}
