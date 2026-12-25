@@ -1013,6 +1013,19 @@ impl RuntimeQueries for RulesQuery<'_> {
                 }
                 Some(DefenderRef::Battle(_)) | None => false,
             },
+            AttackedKind::OpponentPlayer => matches!(
+                attacked,
+                Some(DefenderRef::Player(attacked))
+                    if self.players_are_opponents(player, *attacked)
+            ),
+            AttackedKind::OpponentPlayerOrPlaneswalker => {
+                let defender = match attacked {
+                    Some(DefenderRef::Player(attacked)) => Some(*attacked),
+                    Some(DefenderRef::Planeswalker(walker)) => self.object_controller(walker),
+                    Some(DefenderRef::Battle(_)) | None => None,
+                };
+                defender.is_some_and(|defender| self.players_are_opponents(player, defender))
+            }
         })
     }
 

@@ -312,6 +312,11 @@ pub enum AttackedKind {
     /// The player is the defending player of the attacker, whatever the
     /// attacker attacks.
     DefendingPlayer,
+    /// An opponent of the player is attacked: "attacking your opponents".
+    OpponentPlayer,
+    /// An opponent of the player, or a planeswalker that such an opponent
+    /// controls, is attacked.
+    OpponentPlayerOrPlaneswalker,
 }
 
 impl AttackedKind {
@@ -321,6 +326,8 @@ impl AttackedKind {
             Self::Player => 1,
             Self::PlayerOrPlaneswalker => 2,
             Self::DefendingPlayer => 3,
+            Self::OpponentPlayer => 4,
+            Self::OpponentPlayerOrPlaneswalker => 5,
         }
     }
 
@@ -330,6 +337,8 @@ impl AttackedKind {
             1 => Some(Self::Player),
             2 => Some(Self::PlayerOrPlaneswalker),
             3 => Some(Self::DefendingPlayer),
+            4 => Some(Self::OpponentPlayer),
+            5 => Some(Self::OpponentPlayerOrPlaneswalker),
             _ => None,
         }
     }

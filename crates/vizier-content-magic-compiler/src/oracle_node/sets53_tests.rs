@@ -299,3 +299,15 @@ fn a_counter_recipient_is_chosen_among_targets_or_returned_cards() {
          and remove that many time counters from it.",
     );
 }
+
+#[test]
+fn an_attack_filter_names_the_opponents_of_one_player() {
+    accepts(
+        "Creature — Dragon",
+        "Creatures attacking your opponents have double strike.",
+    );
+    refuses(
+        "Creature — Dragon",
+        "Creatures attacking the player with the most life have double strike.",
+    );
+}

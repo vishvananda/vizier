@@ -196,8 +196,22 @@ pub(super) fn defender(
             ));
         }
     };
-    // The atom names one player. A set of players needs a set input.
-    let ir::PlayerSet::One(player) = players else {
+    // The atom names one player, or the opponents of one player. Another
+    // set of players needs a set input.
+    let opponents = match kind {
+        AttackedKind::Player => Some(AttackedKind::OpponentPlayer),
+        AttackedKind::PlayerOrPlaneswalker => Some(AttackedKind::OpponentPlayerOrPlaneswalker),
+        AttackedKind::DefendingPlayer
+        | AttackedKind::OpponentPlayer
+        | AttackedKind::OpponentPlayerOrPlaneswalker => None,
+    };
+    let (kind, player) = if let ir::PlayerSet::One(player) = players {
+        (kind, player)
+    } else if let ir::PlayerSet::OpponentsOf(player) = players
+        && let Some(kind) = opponents
+    {
+        (kind, player)
+    } else {
         return Err(lowering.refuse(
             "PlayerSet",
             players,
