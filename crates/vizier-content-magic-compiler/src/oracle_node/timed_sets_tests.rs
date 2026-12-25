@@ -12,7 +12,6 @@ use vizier_rules::{
 };
 
 use super::CompilePath;
-use super::context::NodeCapability;
 
 fn catalog(type_line: &str, text: &str) -> DefinitionCatalog {
     let rules = crate::default_ruleset().unwrap();
@@ -390,24 +389,21 @@ fn phasing_prohibitions_reach_their_owners() {
         });
         assert!(stated, "{text}");
     }
-    // Nothing records the permanents that an instruction phased out.
+    // A following phase-in prohibition reads the set that phased out.
     let text = "Each creature target opponent controls phases out. Until the end of your next turn, they can't phase in.";
-    let found = crate::OracleGrammarCompiler::shared()
-        .unwrap()
-        .audit_nodes(&super::tests::probe_source("Sorcery", text))
-        .unwrap();
-    assert!(
-        found
-            .iter()
-            .flat_map(|ability| &ability.refusals)
-            .any(|refusal| {
-                refusal.capability
-                    == NodeCapability::Engine(
-                        "record of the objects that an earlier instruction affected",
-                    )
-            }),
-        "{found:?}"
-    );
+    let found = catalog("Sorcery", text);
+    let stated = found.programs.iter().any(|program| {
+        program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::EmitRestriction {
+                    kind: RestrictionKind::CantPhaseIn,
+                    ..
+                }
+            )
+        })
+    });
+    assert!(stated, "{text}");
 }
 
 #[test]

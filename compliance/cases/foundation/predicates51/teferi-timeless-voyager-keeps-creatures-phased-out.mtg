@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.predicates51.teferi_timeless_voyager_keeps_creatures_phased_out";
+case = "Teferi, Timeless Voyager phases out an opponent's creatures and keeps them from phasing in on that opponent's next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "predicates"];
+covers = ["608.2c", "611.2a", "702.26a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7240037f-ddea-425e-9824-866e2bb0dc84" as $teferi { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 8}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+  }
+}
+
+actions {
+  A activate $teferi ability printed 3 targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

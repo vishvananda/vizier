@@ -1536,6 +1536,7 @@ pub fn lower_keyword_each(
                         NodeCapability::Binding("target subset"),
                     ));
                 };
+                objects::record_affected(scope, &lowered);
                 // Attachments phase out with their hosts, so the work
                 // bound is the bound of the board.
                 apply(
