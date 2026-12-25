@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.planes34.plane_assigns_combat_damage_by_toughness";
+case = "Each creature assigns combat damage equal to its toughness while the plane is face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["901.7", "510.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8c56bb41-a8d8-4b0f-bbb7-be8466dc9ed1" as $great { owner = A; zone = command; }
+  card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $ox { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$ox] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

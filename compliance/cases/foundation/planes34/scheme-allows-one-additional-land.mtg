@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.planes34.scheme_allows_one_additional_land";
+case = "A scheme gives its owner one additional land play and no more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["904.8", "305.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "62c6eec8-f463-444e-a468-8b89760bcac5" as $tendrils { owner = A; zone = command; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $f1;
+  A play $f2;
+  A play $f3;
+}

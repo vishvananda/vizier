@@ -3,8 +3,8 @@
 //! such a deck has no such region.
 
 use super::{
-    GameInstanceId, GameInstanceState, MagicState, ObjectRole, RegionId, RegionOrder, RegionScope,
-    VisibilityPolicy, ZoneKind,
+    GameInstanceId, GameInstanceState, MagicState, ObjectRole, ObjectState, RegionId, RegionOrder,
+    RegionScope, VisibilityPolicy, ZoneKind,
 };
 use vizier_content_magic::{DefinitionCatalog, Layout};
 use vizier_core::{ArenaError, ObjectId, PlayerId};
@@ -57,26 +57,48 @@ pub(crate) fn planar_controller(
     crate::game::departure_priority_recipient(state, game, turn_player)
 }
 
-/// The controller of `object` when it is a face-up plane card. `None` for every
-/// other object.
-pub(crate) fn face_up_plane_controller(
+/// Whether `object` is a face-up scheme or plane card: a card of one of
+/// those layouts in the shared command region.
+pub(crate) fn is_face_up(
     state: &MagicState,
     catalog: &DefinitionCatalog,
-    object: ObjectId,
+    object: &ObjectState,
+) -> bool {
+    matches!(object.role, ObjectRole::ZoneCard)
+        && state
+            .instances
+            .get(object.game)
+            .and_then(|instance| instance.regions.get(object.location.region))
+            .is_some_and(|region| {
+                region.kind == ZoneKind::Command && region.scope == RegionScope::Shared
+            })
+        && object
+            .representation
+            .card_like()
+            .and_then(|card| card.card_definition())
+            .and_then(|definition| catalog.card(definition))
+            .is_some_and(|card| matches!(card.layout, Layout::Scheme | Layout::Planar))
+}
+
+/// The controller of `object` when it is a face-up scheme card, which is its
+/// owner (rule 314.5), or a face-up plane card, which is the planar controller
+/// (rule 311.5). `None` for every other object.
+pub(crate) fn face_up_controller(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    object_id: ObjectId,
 ) -> Option<PlayerId> {
-    let object = state.objects().get(object)?;
-    if !matches!(object.role, ObjectRole::ZoneCard) {
+    let object = state.objects().get(object_id)?;
+    if !is_face_up(state, catalog, object) {
         return None;
     }
     let definition = object.representation.card_like()?.card_definition()?;
-    if catalog.card(definition)?.layout != Layout::Planar {
-        return None;
+    if catalog.card(definition)?.layout == Layout::Scheme {
+        return crate::state::characteristics::card_owner(state, object_id);
     }
-    let instance = state.instances.get(object.game)?;
-    let region = instance.regions.get(object.location.region)?;
-    if region.kind != ZoneKind::Command || region.scope != RegionScope::Shared {
-        return None;
-    }
+    // The turn and the players decide the answer: it is not a property of
+    // the card alone.
+    super::characteristics::note_board_read();
     let flow = state.active_or_enclosing_flow(object.game)?;
     planar_controller(state, object.game, flow.flow().turn.player.id())
 }

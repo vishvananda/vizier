@@ -12,7 +12,8 @@ use crate::{
 };
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, ContributionKind, Operation, Program, ProposalKind, RegionKind, ValueType,
+    Capability, ContributionKind, Operation, Program, ProhibitedAct, ProposalKind, RegionKind,
+    RestrictionKind, ValueType,
 };
 
 /// Moves the abilities of a scheme or a plane to the command zone, or names the
@@ -71,6 +72,24 @@ fn changes_characteristics(operation: &Operation) -> bool {
                 kind: ContributionKind::ModifyPowerToughness
                     | ContributionKind::GrantKeyword
                     | ContributionKind::GrantAbility,
+                ..
+            }
+            // The cost rules and the player rules are collected from the
+            // command zone too.
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::EmitRestriction {
+                kind: RestrictionKind::SpellCostReduction
+                    | RestrictionKind::UnlimitedLandPlays
+                    | RestrictionKind::AdditionalLandPlays
+                    | RestrictionKind::MaximumHandSize
+                    | RestrictionKind::PlayersSkipUntapSteps
+                    | RestrictionKind::CantAttack
+                    | RestrictionKind::CantBlockAttackerPowerAtLeast
+                    | RestrictionKind::AssignCombatDamageUsingToughness,
+                ..
+            }
+            | Operation::EmitProhibition {
+                act: ProhibitedAct::DeclaredAtMost(_),
                 ..
             }
             | Operation::Return

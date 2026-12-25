@@ -13,7 +13,7 @@ use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::ProhibitedAct;
 
 use super::MagicEngine;
-use crate::state::{DefenderRef, ObjectReference, ZoneKind};
+use crate::state::{DefenderRef, ObjectReference, ObjectRole, ZoneKind};
 
 /// The attackers that a cap can limit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -63,7 +63,18 @@ impl Caps {
     /// restriction list for each permanent.
     pub(super) fn read(engine: &MagicEngine) -> Option<Self> {
         let mut caps = Self::default();
-        for &object in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
+        // A face-up plane or scheme states its caps from the command zone
+        // (rules 901.7 and 904.8).
+        let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
+        let face_up =
+            super::triggers::step_sources::command_zone(engine.rules_query()).filter(|id| {
+                engine
+                    .state
+                    .objects()
+                    .get(*id)
+                    .is_some_and(|object| matches!(object.role, ObjectRole::ZoneCard))
+            });
+        for object in battlefield.iter().copied().chain(face_up) {
             for restriction in engine.static_restrictions(object)? {
                 let StaticRestriction::Prohibition { act, .. } = restriction else {
                     continue;

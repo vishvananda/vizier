@@ -39,8 +39,6 @@ fn a_scheme_lowers_its_abilities_to_the_command_zone() {
 fn a_scheme_rule_that_no_command_zone_reader_asks_for_refuses() {
     for text in [
         "If a source an opponent controls would deal damage to you, prevent 1 of that damage.",
-        "Spells you cast cost {1} less to cast.",
-        "You may play an additional land on each of your turns.",
         "{T}: You draw a card.",
     ] {
         compile("scheme", "Ongoing Scheme", text).expect_err(text);
@@ -61,10 +59,26 @@ fn a_plane_lowers_its_planar_abilities_to_the_command_zone() {
 #[test]
 fn a_plane_rule_that_no_command_zone_reader_asks_for_refuses() {
     for text in [
-        "Spells you cast cost {1} less to cast.\nWhenever chaos ensues, you draw a card.",
-        "You may play an additional land on each of your turns.\nWhenever chaos ensues, you draw a card.",
+        "If a source would deal damage to a permanent or player, it deals double that damage instead.\nWhenever chaos ensues, you draw a card.",
+        "{T}: You draw a card.\nWhenever chaos ensues, you draw a card.",
     ] {
         compile("planar", "Plane — Dominaria", text).expect_err(text);
+    }
+}
+
+/// Rules 901.7 and 904.8: the cost rules, the player rules and the combat
+/// restrictions are collected from the command zone.
+#[test]
+fn a_plane_states_rules_from_the_command_zone() {
+    for text in [
+        "Creature spells cost {2} less to cast.",
+        "You may play any number of lands on each of your turns.",
+        "Players skip their untap steps.",
+        "Creatures with power 7 or greater can't attack or block.",
+        "No more than one creature can attack each combat.",
+    ] {
+        let text = format!("{text}\nWhenever chaos ensues, you draw a card.");
+        compile("planar", "Plane — Dominaria", &text).expect(&text);
     }
 }
 

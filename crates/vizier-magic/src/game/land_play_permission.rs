@@ -174,17 +174,25 @@ impl MagicEngine {
         player: PlayerId,
     ) -> Vec<StaticLandPlayPermission> {
         let resolved = super::player_rule_effect::land_plays(self.rules_query(), player);
+        // A face-up scheme or plane permits from the command zone (rules
+        // 901.7 and 904.8).
+        let face_up = super::triggers::step_sources::command_zone(self.rules_query());
         self.objects_in(self.location(ZoneKind::Battlefield, None))
             .iter()
             .copied()
+            .chain(face_up)
             .flat_map(|source| {
-                let Some(ObjectRole::Permanent(permanent)) =
-                    self.state.objects().get(source).map(|object| &object.role)
-                else {
-                    return Vec::new();
-                };
-                if permanent.phased_out {
-                    return Vec::new();
+                match self.state.objects().get(source).map(|object| &object.role) {
+                    Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out => {}
+                    Some(ObjectRole::ZoneCard) => {}
+                    Some(
+                        ObjectRole::Permanent(_)
+                        | ObjectRole::Spell(_)
+                        | ObjectRole::StackAbility(_)
+                        | ObjectRole::InherentAbility(_)
+                        | ObjectRole::Emblem { .. },
+                    )
+                    | None => return Vec::new(),
                 }
                 let Ok(characteristics) = crate::state::derive_characteristics_shared(
                     &self.state,

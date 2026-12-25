@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.planes34.scheme_does_not_reduce_opposing_spells";
+case = "A scheme that names the spells you cast leaves the cost of an opposing spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["904.8", "109.5", "601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "125b1dc2-020e-474e-8d8d-355b574dbddc" as $willed { owner = A; zone = command; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  mana B = { green: 1 };
+}
+
+actions {
+  B cast $bear;
+}

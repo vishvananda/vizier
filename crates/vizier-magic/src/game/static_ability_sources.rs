@@ -19,20 +19,32 @@ impl MagicEngine {
         matches_ability: impl Fn(&AbilityDefinition) -> bool,
     ) -> StaticAbilitySourceCandidates {
         let battlefield = self.objects_in(self.location(ZoneKind::Battlefield, None));
+        // A face-up scheme or plane states its rules from the command zone
+        // (rules 901.7 and 904.8). An emblem has its own readers.
+        let face_up =
+            super::triggers::step_sources::command_zone(self.rules_query()).filter(|id| {
+                self.state
+                    .objects()
+                    .get(*id)
+                    .is_some_and(|object| matches!(object.role, ObjectRole::ZoneCard))
+            });
         let mut active = Vec::with_capacity(battlefield.len());
         let mut candidates = Vec::new();
         let mut abilities_may_be_granted = false;
-        for source in battlefield {
-            let Some(object) = self.state.objects().get(*source) else {
+        for source in battlefield.iter().copied().chain(face_up) {
+            let Some(object) = self.state.objects().get(source) else {
                 continue;
             };
-            let ObjectRole::Permanent(permanent) = &object.role else {
-                continue;
-            };
-            if permanent.phased_out {
-                continue;
+            match &object.role {
+                ObjectRole::Permanent(permanent) if !permanent.phased_out => {}
+                ObjectRole::ZoneCard => {}
+                ObjectRole::Permanent(_)
+                | ObjectRole::Spell(_)
+                | ObjectRole::StackAbility(_)
+                | ObjectRole::InherentAbility(_)
+                | ObjectRole::Emblem { .. } => continue,
             }
-            active.push(*source);
+            active.push(source);
             let Ok(abilities) =
                 candidate_ability_ids(object, self.pack.catalog(), &self.characteristic_rules)
             else {
@@ -47,7 +59,7 @@ impl MagicEngine {
                 abilities_may_be_granted |= self.ability_grants_ability(ability);
             }
             if matched {
-                candidates.push(*source);
+                candidates.push(source);
             }
         }
         // A resolving effect can give an object an ability too.

@@ -89,7 +89,7 @@ fn derive_controller_since_fresh(
         // stack abilities and emblems have no card characteristics to derive.
         _ => {
             let controller = super::role_controller(&object.role).or_else(|| {
-                crate::state::variant_deck::face_up_plane_controller(state, catalog, object_id)
+                crate::state::variant_deck::face_up_controller(state, catalog, object_id)
             });
             return Ok((controller, None));
         }

@@ -834,7 +834,12 @@ impl<'a> RulesQuery<'a> {
             ObjectRole::StackAbility(value) => Some(value.controller),
             ObjectRole::InherentAbility(ability) => Some(ability.controller),
             ObjectRole::Emblem { controller } => Some(*controller),
-            ObjectRole::ZoneCard => None,
+            // A card has a controller only as a face-up scheme or plane.
+            ObjectRole::ZoneCard => crate::state::variant_deck::face_up_controller(
+                self.state,
+                self.pack.catalog(),
+                object,
+            ),
         }
     }
 

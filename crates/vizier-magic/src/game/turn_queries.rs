@@ -158,17 +158,28 @@ impl RulesQuery<'_> {
         query: &mut super::query::ScopedCharacteristicQuery<'_>,
     ) -> Result<Vec<LiveStaticRestriction>, EngineFault> {
         let mut restrictions = Vec::new();
-        for source in self.battlefield_ability_sources(self.location(ZoneKind::Battlefield, None)) {
-            let Some(ObjectRole::Permanent(permanent)) =
-                self.object(*source).map(|object| &object.role)
-            else {
+        // A face-up scheme or plane states its rules from the command zone
+        // (rules 901.7 and 904.8). The emblems have their own pass.
+        let battlefield =
+            self.battlefield_ability_sources(self.location(ZoneKind::Battlefield, None));
+        let face_up = super::triggers::step_sources::command_zone(*self);
+        for source in battlefield.iter().copied().chain(face_up) {
+            let Some(object) = self.object(source) else {
                 continue;
             };
-            if permanent.phased_out {
-                continue;
-            }
+            let (permanent, timestamp) = match &object.role {
+                ObjectRole::Permanent(permanent) if !permanent.phased_out => {
+                    (Some(permanent), permanent.battlefield_timestamp)
+                }
+                ObjectRole::ZoneCard => (None, object.entered_location_at),
+                ObjectRole::Permanent(_)
+                | ObjectRole::Spell(_)
+                | ObjectRole::StackAbility(_)
+                | ObjectRole::InherentAbility(_)
+                | ObjectRole::Emblem { .. } => continue,
+            };
             let characteristics = query
-                .derive_shared(*source)
+                .derive_shared(source)
                 .map_err(|_| EngineFault::Characteristics)?;
             for ability in characteristics
                 .abilities
@@ -177,7 +188,7 @@ impl RulesQuery<'_> {
             {
                 let mut rules = self.pack.ability_static_restrictions(ability).peekable();
                 if rules.peek().is_none()
-                    || !self.static_guard_holds(*source, ability.programs.condition)?
+                    || !self.static_guard_holds(source, ability.programs.condition)?
                 {
                     continue;
                 }
@@ -188,7 +199,7 @@ impl RulesQuery<'_> {
                                 program,
                                 super::text_words::static_restriction(
                                     *self,
-                                    &ObjectReference::Live(*source),
+                                    &ObjectReference::Live(source),
                                     restriction.clone(),
                                 ),
                             )
@@ -197,17 +208,19 @@ impl RulesQuery<'_> {
                             StaticRestriction::UntapMaximum {
                                 source_tap_condition,
                                 ..
-                            } => super::trigger_condition::source_holds(
-                                *source_tap_condition,
-                                permanent,
-                            ),
+                            } => permanent.is_some_and(|permanent| {
+                                super::trigger_condition::source_holds(
+                                    *source_tap_condition,
+                                    permanent,
+                                )
+                            }),
                             _ => true,
                         })
                         .map(|(program, restriction)| LiveStaticRestriction {
-                            source: *source,
+                            source,
                             fixed_player: None,
                             program,
-                            timestamp: permanent.battlefield_timestamp,
+                            timestamp,
                             restriction,
                         }),
                 );

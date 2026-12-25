@@ -20,7 +20,8 @@ pub(super) fn candidate(
         return true;
     };
     let ObjectRole::Permanent(permanent) = &object.role else {
-        return false;
+        // A face-up scheme or plane states rules from the command zone.
+        return crate::state::variant_deck::is_face_up(state, catalog, object);
     };
     let Some(card) = object.representation.card_like() else {
         return true;
