@@ -467,3 +467,39 @@ fn autotap_searches_multisets_of_twenty_any_color_lands() {
         assert!(engine.subject_has_plan(PlayerId(1), subject, &requirements));
     }
 }
+
+/// A second Mountain adds nothing to a cost of five colors. The search leaves
+/// a set of sources when the rest cannot make the colors that are missing.
+#[test]
+fn payment_search_leaves_a_set_of_sources_that_cannot_reach_the_cost() {
+    let board = [["Mountain"; 4], ["Plains"; 4], ["City of Brass"; 4]].concat();
+    let engine = engine(&board, &["Shivan Dragon"]);
+    let subject = InFlightSubject::Cast(named(&engine, ZoneKind::Hand, "Shivan Dragon")[0]);
+    let colors = |colors: &[Color]| {
+        colors
+            .iter()
+            .map(|color| ManaRequirement::Colored(*color, 1_i64.into()))
+            .collect::<Vec<_>>()
+    };
+    let five = colors(&[
+        Color::White,
+        Color::Blue,
+        Color::Black,
+        Color::Red,
+        Color::Green,
+    ]);
+    // Four Cities make blue, and nothing else on the board does.
+    let five_blue = colors(&[Color::Blue; 5]);
+    for (requirements, payable, node_bound) in [(five, true, 50), (five_blue, false, 1_500)] {
+        crate::state::profile::begin_transition_counts();
+        let found = engine.subject_has_plan(PlayerId(1), subject, &requirements);
+        let counts = crate::state::profile::finish_transition_counts();
+        assert_eq!(found, payable);
+        assert_eq!(counts.payment_limit_exhaustions, 0);
+        assert!(
+            counts.payment_nodes_visited < node_bound,
+            "{}",
+            counts.payment_nodes_visited
+        );
+    }
+}

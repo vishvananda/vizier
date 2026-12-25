@@ -14,6 +14,8 @@ struct Rules {
     candidates: Vec<(Vec<u8>, Vec<u8>)>,
     visits: Vec<(usize, bool)>,
     stop_first: bool,
+    /// The most units that one activation makes, when the rules state it.
+    best_output: Option<usize>,
 }
 impl ProductionRules for Rules {
     type Source = u8;
@@ -46,6 +48,10 @@ impl SearchRules for Rules {
     }
     fn penalty(&self, item: &Producer) -> u64 {
         item.penalty
+    }
+    fn may_finish(&self, pool: &[u8], remaining: usize) -> bool {
+        self.best_output
+            .is_none_or(|best| pool.len() + best * remaining >= self.needed)
     }
     fn candidate(&mut self, chosen: &[Producer], payment: Vec<u8>) {
         self.candidates
@@ -85,6 +91,7 @@ fn rules() -> Rules {
         candidates: Vec::new(),
         visits: Vec::new(),
         stop_first: false,
+        best_output: None,
     }
 }
 fn config() -> SearchConfig {
@@ -240,4 +247,24 @@ fn visit_budget_is_shared_across_candidate_counts() {
     ));
     assert_eq!(visited, 2);
     assert!(rules.candidates.is_empty());
+}
+#[test]
+fn a_branch_that_cannot_finish_is_left_without_losing_a_plan() {
+    let free = |needed, best_output| {
+        let mut rules = rules();
+        rules.options[0].cost = 0;
+        rules.options[2].penalty = 0;
+        rules.needed = needed;
+        rules.best_output = best_output;
+        assert!(search(&mut rules, config(), &[], &[]));
+        (rules.candidates, rules.visits.len())
+    };
+    let (all, visited) = free(3, None);
+    let (bounded, fewer) = free(3, Some(2));
+    assert_eq!(all, bounded);
+    assert_eq!(all.len(), 4);
+    assert!(fewer <= visited);
+    // Two activations make at most four units, so no branch starts.
+    assert_eq!(free(5, None), (Vec::new(), visited));
+    assert_eq!(free(5, Some(2)), (Vec::new(), 1));
 }

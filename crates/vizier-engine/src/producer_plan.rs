@@ -96,6 +96,12 @@ pub trait SearchRules: ProductionRules {
     fn admits(&self, _chosen: &[Self::Activation], _activation: &Self::Activation) -> bool {
         true
     }
+    /// Whether `remaining` more activations can still complete a payment from
+    /// `pool`. A game may answer no only when no choice of them can, so that
+    /// the search leaves a branch early and never loses a plan.
+    fn may_finish(&self, _pool: &[Self::Unit], _remaining: usize) -> bool {
+        true
+    }
     fn candidate(&mut self, chosen: &[Self::Activation], payment: Self::Payment);
     fn stop(&self) -> bool;
     fn visit(&mut self, depth: usize, exhausted: bool);
@@ -157,6 +163,9 @@ impl<R: SearchRules> Traversal<'_, R> {
             if let Some(payment) = self.rules.finish(pool) {
                 self.rules.candidate(chosen, payment);
             }
+            return true;
+        }
+        if !self.rules.may_finish(pool, remaining) {
             return true;
         }
         let first = if self.config.order_sensitive {

@@ -118,6 +118,6 @@ fn cost_quantity(requirements: &[ManaRequirement]) -> i128 {
         .sum()
 }
 
-fn mana_quantity(pool: &[ManaUnit]) -> i128 {
+pub(super) fn mana_quantity(pool: &[ManaUnit]) -> i128 {
     pool.iter().map(|unit| i128::from(unit.amount.get())).sum()
 }

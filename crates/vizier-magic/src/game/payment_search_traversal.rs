@@ -78,6 +78,35 @@ impl SearchRules for PaymentPlanSearch<'_, '_> {
             symmetry.admits(&self.available, self.order_sensitive, chosen, option)
         })
     }
+    /// One more unit of mana covers at most one more unit of the cost, and
+    /// mana spent on an activation covers none. The best production of the
+    /// remaining activations is therefore an upper bound.
+    fn may_finish(&self, pool: &[ManaUnit], remaining: usize) -> bool {
+        let Some(allocation) = super::super::mana::allocate_mana(
+            pool,
+            self.requirements,
+            &self.spend_kind,
+            self.permissions,
+            self.unlimited_mana,
+        ) else {
+            return true;
+        };
+        let best = self
+            .available
+            .iter()
+            .map(|option| super::capacity::mana_quantity(&option.produced))
+            .max()
+            .unwrap_or_default();
+        let unpaid = allocation
+            .unpaid
+            .iter()
+            .map(|amount| i128::from(*amount))
+            .sum::<i128>();
+        i128::try_from(remaining)
+            .ok()
+            .and_then(|remaining| best.checked_mul(remaining))
+            .is_none_or(|produced| unpaid <= produced)
+    }
     fn candidate(&mut self, chosen: &[PaymentOption], record: Self::Payment) {
         if self.life_budget.is_some_and(|budget| {
             chosen
