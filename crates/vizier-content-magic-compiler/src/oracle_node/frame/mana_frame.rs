@@ -300,7 +300,14 @@ pub(super) fn mana_program_kind(
     let parameters = &body.program.parameters;
     // The scheduler receives the ability definition after the mana choice.
     // Its linked program executes later, under the delayed trigger's controller.
-    let schedules = body.scheduled.is_some();
+    // An ability that waits for the spell this mana pays for is no part of
+    // the program.
+    let schedules = body.scheduled.as_ref().is_some_and(|part| {
+        part.role
+            != crate::oracle_node::group::PartRole::CreatedWatch(
+                vizier_content_magic::MANA_SPENT_LINK_ROLE,
+            )
+    });
     let skips_untap = chooses
         && body
             .program

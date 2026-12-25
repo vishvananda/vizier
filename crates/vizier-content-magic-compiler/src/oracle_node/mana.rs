@@ -13,6 +13,8 @@ pub(super) mod mana_choice;
 mod resolution;
 #[path = "mana_restriction.rs"]
 mod restriction;
+#[path = "mana_spent.rs"]
+mod spent;
 #[path = "mana_trigger.rs"]
 mod trigger_mana;
 pub(super) use resolution::moves_library_card;
@@ -711,12 +713,19 @@ pub(super) fn lower_addition(
     }
     let (restriction, kept) = resolution::kept(lowering, restriction);
     if let Some(restriction) = restriction {
-        let Some(spent) = spend_restriction(restriction) else {
-            return Err(lowering.refuse(
-                "Operation",
-                operation,
-                NodeCapability::Engine(restriction::restriction_gap(restriction)),
-            ));
+        let waits = matches!(restriction, ir::ManaUse::WhenSpent { .. });
+        let spent = match spend_restriction(restriction) {
+            Some(spent) => spent,
+            None if waits && scope.resolution == super::bindings::Resolution::Activated => {
+                spent::lower(lowering, scope, operation, restriction)?
+            }
+            None => {
+                return Err(lowering.refuse(
+                    "Operation",
+                    operation,
+                    NodeCapability::Engine(restriction::restriction_gap(restriction)),
+                ));
+            }
         };
         let gap = if !matches!(
             players,

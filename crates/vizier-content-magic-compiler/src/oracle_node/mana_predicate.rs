@@ -53,6 +53,16 @@ pub(crate) fn spend_restriction(restriction: &ir::ManaUse) -> Option<Restriction
     build(groups, riders)
 }
 
+/// The restriction of mana whose ability waits for the spell that it pays
+/// for. It limits no spending, and every payment carries the rider.
+pub(crate) fn spend_trigger() -> Option<Restriction> {
+    let rider = Rider {
+        effect: ManaRiderEffect::TriggersAbility,
+        spell: None,
+    };
+    build(Vec::new(), vec![rider])
+}
+
 /// The engine part that a restriction without an exact term or rider needs.
 /// It names the first part of the printed tree that does not lower.
 pub(crate) fn restriction_gap(restriction: &ir::ManaUse) -> &'static str {

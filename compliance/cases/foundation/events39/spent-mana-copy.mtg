@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.events39.mana_spent_copies_spell";
+case = "Pyromancer's Goggles copies the red instant that its mana pays for, and the copy takes a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "spent-mana-trigger", "persistence:events39-mana_spent_copies_spell"];
+covers = ["106.6", "603.2", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  card oracle "f76bcbfe-483f-4e63-8425-76feca1abf3e" as $goggles { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $goggles ability printed 1;
+  A cast $shatter targeting $first hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $goggles choice 0 = $second;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

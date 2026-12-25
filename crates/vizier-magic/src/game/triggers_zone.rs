@@ -14,6 +14,9 @@ use crate::state::{
 #[path = "triggers_zone_created.rs"]
 mod created_watch;
 
+#[path = "triggers_mana_spent.rs"]
+mod mana_spent;
+
 #[path = "triggers_zone_grouped.rs"]
 pub(super) mod grouped;
 
@@ -216,6 +219,7 @@ pub(super) fn collect_in_flow(
         && departure_limits.is_empty()
         && !graveyard_casts_possible(query, batch)
         && !crate::game::spell_change::awaits_cast(query, batch)
+        && !mana_spent::awaits(batch)
     {
         return Ok(());
     }
@@ -777,6 +781,11 @@ fn collect_catalog_triggers(
             output,
             designations,
         )?;
+        rules.apply(query, output, casts, causes);
+    }
+    if observation::is_spell_cast(observed_zone_change) {
+        let casts = output.len();
+        mana_spent::collect(query, observed_zone_change, caused_by, output)?;
         rules.apply(query, output, casts, causes);
     }
     if observation::is_spell_cast(observed_zone_change)

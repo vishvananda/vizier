@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events39.mana_spent_on_dragon";
+case = "Scaled Nurturer's mana pays for a Dragon creature spell and its controller gains 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "spent-mana-trigger", "persistence:events39-mana_spent_on_dragon"];
+covers = ["106.6", "603.2", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, red: 2 };
+  card oracle "13b96709-0e88-476b-9485-956e682bb818" as $nurturer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $nurturer ability printed 1;
+  A cast $dragon hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

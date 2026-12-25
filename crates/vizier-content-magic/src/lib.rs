@@ -466,7 +466,7 @@ pub use model::{
     DefinitionCatalog, DiscardAlternative, EntryCharacteristicsOptionSpec, EntryValueKind,
     EntwineDefinition, EscapeDefinition, FaceDefId, FaceDefinition, GRANTED_SPELL_LINK_ROLE,
     GiftKind, GrantedKeyword, HexproofFromQuality, KeywordAbilityId, Layout, LibraryTopDestination,
-    ListedTypes, MAGIC_PERMANENT_CARD_TYPES, MAXIMUM_ACTIVATION_CONDITIONS,
+    ListedTypes, MAGIC_PERMANENT_CARD_TYPES, MANA_SPENT_LINK_ROLE, MAXIMUM_ACTIVATION_CONDITIONS,
     MAXIMUM_COST_LIST_OBJECTS, MAXIMUM_MANA_SPEND_RESTRICTIONS, MAXIMUM_MANA_SPEND_RIDERS,
     MAXIMUM_MANA_SPEND_VALUE, ManaColor, ManaCostExpr, ManaKind, ManaPayments, ManaRiderEffect,
     ManaRiderSpell, ManaSpendAlternative, ManaSpendAtom, ManaSpendFact, ManaSpendLiteral,

@@ -9,7 +9,7 @@ use crate::{
 
 #[path = "mana_predicate.rs"]
 mod predicate;
-pub(crate) use predicate::{restriction_gap, spend_restriction};
+pub(crate) use predicate::{restriction_gap, spend_restriction, spend_trigger};
 
 use super::super::{
     bindings::{EventPlayer, Extent, Resolution, Scope},

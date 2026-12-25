@@ -182,6 +182,10 @@ pub const REFLEXIVE_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(4);
 /// (rules 702.40 and 702.85). The declaring ability names it by this role.
 pub const GRANTED_SPELL_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(5);
 
+/// The triggered ability that waits for a spell which the mana of its partner
+/// pays for.
+pub const MANA_SPENT_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(6);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AbilityLink {
     pub group: u32,

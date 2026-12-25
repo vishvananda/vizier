@@ -380,7 +380,8 @@ fn valid_ability_link(ability: &AbilityDefinition, catalog: &DefinitionCatalog) 
                 if role == crate::CREATED_WATCH_LINK_ROLE
                     || role == crate::CREATED_NEXT_LINK_ROLE
                     || role == crate::REFLEXIVE_LINK_ROLE
-                    || role == crate::GRANTED_SPELL_LINK_ROLE =>
+                    || role == crate::GRANTED_SPELL_LINK_ROLE
+                    || role == crate::MANA_SPENT_LINK_ROLE =>
             {
                 pairs += 1;
             }

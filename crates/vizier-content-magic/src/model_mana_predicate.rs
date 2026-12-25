@@ -222,6 +222,9 @@ pub enum ManaRiderEffect {
     GainsHaste,
     /// The permanent has haste until the turn ends.
     GainsHasteUntilEndOfTurn,
+    /// The ability that made the mana has a linked ability that waits for a
+    /// spell that this mana pays for (CR 603.2, 605.1a).
+    TriggersAbility,
 }
 
 impl ManaRiderEffect {
@@ -233,6 +236,7 @@ impl ManaRiderEffect {
             Self::EntersWithPlusOneCounter => 2,
             Self::GainsHaste => 3,
             Self::GainsHasteUntilEndOfTurn => 4,
+            Self::TriggersAbility => 5,
         }
     }
 
@@ -243,6 +247,7 @@ impl ManaRiderEffect {
             2 => Some(Self::EntersWithPlusOneCounter),
             3 => Some(Self::GainsHaste),
             4 => Some(Self::GainsHasteUntilEndOfTurn),
+            5 => Some(Self::TriggersAbility),
             _ => None,
         }
     }
@@ -337,6 +342,7 @@ impl ManaSpendRider<ManaSpendQuality, CardTypeId> {
             ManaRiderEffect::GainsHasteUntilEndOfTurn => {
                 "that permanent gains haste until end of turn"
             }
+            ManaRiderEffect::TriggersAbility => "an ability of the source of that mana triggers",
         };
         let Some(spell) = self.spell else {
             return Some(effect.to_owned());

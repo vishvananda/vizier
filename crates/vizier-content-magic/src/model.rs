@@ -1407,8 +1407,9 @@ mod ability_programs;
 pub use ability_programs::{
     AbilityLink, AbilityLinkRole, AbilityPrograms, AwakenDefinition, CREATED_NEXT_LINK_ROLE,
     CREATED_WATCH_LINK_ROLE, CastingBranch, CleaveDefinition, DELAYED_FOLLOWUP_LINK_ROLE,
-    EntwineDefinition, GRANTED_SPELL_LINK_ROLE, ModeChoiceDefinition, ModeChooser,
-    ModeCountCondition, ModeCountTest, ModeDefinition, ModeHistory, REFLEXIVE_LINK_ROLE,
+    EntwineDefinition, GRANTED_SPELL_LINK_ROLE, MANA_SPENT_LINK_ROLE, ModeChoiceDefinition,
+    ModeChooser, ModeCountCondition, ModeCountTest, ModeDefinition, ModeHistory,
+    REFLEXIVE_LINK_ROLE,
 };
 
 #[path = "model_mana.rs"]

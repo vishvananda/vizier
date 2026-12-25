@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.events39.mana_spent_after_source_died";
+case = "Gilanra dies before its mana is spent and the spell still draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "spent-mana-trigger", "persistence:events39-mana_spent_after_source_died"];
+covers = ["106.6", "603.2", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, red: 2 };
+  mana B = { red: 1 };
+  card oracle "4bda947d-493f-47a0-b0d2-516a6ef6b2c0" as $druid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $druid ability printed 1;
+  A pass priority;
+  B cast $bolt targeting $druid hold;
+  B pass priority;
+  A pass priority;
+  A cast $dragon hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

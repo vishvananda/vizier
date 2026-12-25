@@ -172,6 +172,7 @@ impl ManaRiderId {
     pub const PLUS_ONE_COUNTER: Self = Self(2);
     pub const HASTE: Self = Self(3);
     pub const HASTE_UNTIL_END_OF_TURN: Self = Self(4);
+    pub const TRIGGERS_ABILITY: Self = Self(5);
 
     #[must_use]
     pub const fn applied(effect: ManaRiderEffect) -> Self {
@@ -180,6 +181,7 @@ impl ManaRiderId {
             ManaRiderEffect::EntersWithPlusOneCounter => Self::PLUS_ONE_COUNTER,
             ManaRiderEffect::GainsHaste => Self::HASTE,
             ManaRiderEffect::GainsHasteUntilEndOfTurn => Self::HASTE_UNTIL_END_OF_TURN,
+            ManaRiderEffect::TriggersAbility => Self::TRIGGERS_ABILITY,
         }
     }
 
