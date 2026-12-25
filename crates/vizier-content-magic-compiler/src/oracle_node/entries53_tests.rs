@@ -66,7 +66,7 @@ fn a_damage_effect_keeps_the_value_that_its_sources_read() {
 /// The body of a prevention on a chosen source reads the color of that source
 /// (rule 615.5). A reflexive trigger there tests that color as the damage is
 /// prevented and reads that source's controller (rule 603.12). A static
-/// prevention has no such trigger.
+/// prevention creates one too, which can ask for a target.
 #[test]
 fn a_rider_reads_the_color_of_the_prevented_source() {
     for text in [
@@ -90,5 +90,5 @@ fn a_rider_reads_the_color_of_the_prevented_source() {
     let of_a_creature = "If damage would be dealt to this creature, prevent that damage. When \
                          damage is prevented this way, this creature deals that much damage to \
                          any other target.";
-    assert!(compiles("Creature \u{2014} Horror", of_a_creature).is_err());
+    compiles("Creature \u{2014} Horror", of_a_creature).unwrap();
 }

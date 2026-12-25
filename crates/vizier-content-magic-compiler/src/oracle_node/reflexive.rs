@@ -341,14 +341,6 @@ fn created(
     if child.payment.is_some() || child.scheduled.is_some() {
         return Err(refuse(lowering, operation, "staged reflexive trigger"));
     }
-    // No run has shown a target that such a trigger asks for.
-    if prevented.is_some() && !(child.targets.is_empty() && child.modes.is_none()) {
-        return Err(refuse(
-            lowering,
-            operation,
-            "target of a reflexive trigger of a prevention",
-        ));
-    }
     if child.cast_spell.is_some() {
         return Err(refuse(lowering, operation, "cast in a reflexive trigger"));
     }

@@ -94,7 +94,7 @@ pub(super) fn prevented_damage(
         ir::ReplacementEvent::Damage(damage)
             if matches!(damage.recipients, ir::DamageRecipients::Objects(_))
     );
-    let lowered = lower(lowering, &rest.instructions, amount);
+    let lowered = lower_with_reflexive(lowering, &rest.instructions, amount);
     lowering.replaced_recipient = false;
     let lowered = lowered?;
     let rule = super::damage_rule::lower(lowering, event, change, None)?;
