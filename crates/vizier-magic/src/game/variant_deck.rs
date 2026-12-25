@@ -137,19 +137,17 @@ pub(in crate::game) fn abandoned(
     bottom_of_deck(query, id).map(|request| Some(Some(request)))
 }
 
-/// Rule 314.7: an ability of a scheme that has triggered and did not leave the
-/// stack yet keeps every non-ongoing scheme face up (rule 704.6e).
-fn scheme_ability_waits(query: RulesQuery<'_>, waiting: &[ObservedTrigger]) -> bool {
-    let is_scheme = |source: &ObjectReference| match source {
-        ObjectReference::Live(id) => query
-            .object(*id)
-            .is_some_and(|object| scheme(query.pack, object).is_some()),
-        ObjectReference::LastKnown(_) => false,
-    };
-    waiting.iter().any(|trigger| is_scheme(&trigger.source))
+/// Whether a triggered ability of a source that `is_source` names has
+/// triggered and did not leave the stack yet.
+fn ability_waits(
+    query: RulesQuery<'_>,
+    waiting: &[ObservedTrigger],
+    is_source: impl Fn(&ObjectReference) -> bool,
+) -> bool {
+    waiting.iter().any(|trigger| is_source(&trigger.source))
         || query.active_flow().pending_triggers.iter().any(|trigger| {
             matches!(&trigger.origin, PendingTriggerOrigin::Card { source, .. }
-                if is_scheme(source))
+                if is_source(source))
         })
         || query
             .objects_in(query.location(ZoneKind::Stack, None))
@@ -157,12 +155,64 @@ fn scheme_ability_waits(query: RulesQuery<'_>, waiting: &[ObservedTrigger]) -> b
             .filter_map(|id| query.object(*id))
             .any(|object| {
                 matches!(&object.role, ObjectRole::StackAbility(ability)
-                    if is_scheme(&ability.source))
+                    if is_source(&ability.source))
             })
 }
 
+/// Rule 314.7: an ability of a scheme that has triggered and did not leave the
+/// stack yet keeps every non-ongoing scheme face up (rule 704.6e).
+fn scheme_ability_waits(query: RulesQuery<'_>, waiting: &[ObservedTrigger]) -> bool {
+    ability_waits(query, waiting, |source| match source {
+        ObjectReference::Live(id) => query
+            .object(*id)
+            .is_some_and(|object| scheme(query.pack, object).is_some()),
+        ObjectReference::LastKnown(_) => false,
+    })
+}
+
+/// Whether the plane card is a phenomenon (rule 312).
+fn is_phenomenon(query: RulesQuery<'_>, id: ObjectId) -> bool {
+    let phenomenon = query
+        .pack
+        .catalog()
+        .registries
+        .card_types
+        .id_for("Phenomenon");
+    query
+        .object(id)
+        .and_then(|object| plane(query.pack, object))
+        .and_then(|definition| query.pack.default_face(definition))
+        .zip(phenomenon)
+        .is_some_and(|(face, phenomenon)| face.type_line.card_types.contains(&phenomenon))
+}
+
+/// Rule 704.6f: the planar controller planeswalks away from a face-up
+/// phenomenon whose ability is no longer waiting. A planar deck without
+/// another card leaves it face up: it could only be encountered again.
+fn phenomenon_requests(
+    query: RulesQuery<'_>,
+    waiting: &[ObservedTrigger],
+) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
+    let done = face_up_planes(query).any(|id| {
+        is_phenomenon(query, id)
+            && !ability_waits(query, waiting, |source| {
+                *source == ObjectReference::Live(id)
+            })
+    });
+    let Some(player) = planar_controller(query).filter(|_| done) else {
+        return Ok(Vec::new());
+    };
+    if query
+        .optional_location(ZoneKind::Command, Some(player))
+        .is_none_or(|deck| query.objects_in(deck).is_empty())
+    {
+        return Ok(Vec::new());
+    }
+    planeswalk(query, player)
+}
+
 /// Rule 704.6e: a face-up scheme that is not ongoing goes to the bottom of its
-/// owner's deck.
+/// owner's deck. Rule 704.6f: a phenomenon that is done is left.
 pub(in crate::game) fn state_based_requests(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
@@ -172,12 +222,13 @@ pub(in crate::game) fn state_based_requests(
     let done = face_up(query)
         .filter(|id| leaves_alone(query, *id))
         .collect::<Vec<_>>();
-    if done.is_empty() || scheme_ability_waits(query, waiting) {
-        return Ok(Vec::new());
+    let mut requests = phenomenon_requests(query, waiting)?;
+    if !done.is_empty() && !scheme_ability_waits(query, waiting) {
+        for id in done {
+            requests.push(bottom_of_deck(query, id)?);
+        }
     }
-    done.into_iter()
-        .map(|id| bottom_of_deck(query, id))
-        .collect()
+    Ok(requests)
 }
 
 /// Turns a face-up scheme face down on the bottom of its owner's deck.

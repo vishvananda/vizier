@@ -106,3 +106,15 @@ fn a_scheme_watches_attacks_and_mana_from_the_command_zone() {
         compile("scheme", "Ongoing Scheme", text).expect(text);
     }
 }
+
+/// Rules 312.5 and 704.6f: "when you encounter" is the act of turning the
+/// phenomenon face up. Only the phenomenon itself names it.
+#[test]
+fn a_phenomenon_lowers_its_encounter_ability() {
+    compile(
+        "planar",
+        "Phenomenon",
+        "When you encounter Node Probe, each player draws four cards.",
+    )
+    .unwrap();
+}

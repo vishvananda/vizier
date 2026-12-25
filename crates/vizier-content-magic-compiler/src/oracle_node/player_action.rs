@@ -108,6 +108,9 @@ pub(super) fn lower(
         ir::PlayerEvent::SetsSchemeInMotion => PlayerAction::SetSchemeInMotion,
         // Rule 701.31d: the event object is the plane.
         ir::PlayerEvent::Planeswalks => PlayerAction::Planeswalk,
+        // Rule 312.5: to encounter a phenomenon is to turn it face up off a
+        // planar deck, which is the same act.
+        ir::PlayerEvent::EncountersPhenomenon => PlayerAction::Planeswalk,
         ir::PlayerEvent::PlaneswalksAway => PlayerAction::PlaneswalkAway,
         // Rule 311.7.
         ir::PlayerEvent::ChaosEnsues => PlayerAction::ChaosEnsues,
@@ -131,7 +134,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::Attacks
         | ir::PlayerEvent::Sacrifices
         | ir::PlayerEvent::UnlocksDoor
-        | ir::PlayerEvent::EncountersPhenomenon
         | ir::PlayerEvent::FullyUnlocksRoom
         | ir::PlayerEvent::Expends
         | ir::PlayerEvent::EntersUnderControl
@@ -211,6 +213,13 @@ pub(super) fn lower(
             objects,
             Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
         );
+    if matches!(player_event, ir::PlayerEvent::EncountersPhenomenon) && !about_source {
+        return Err(lowering.refuse(
+            TYPE,
+            event,
+            NodeCapability::Engine("encounter of another phenomenon"),
+        ));
+    }
     // Only the plane that leaves is read after its departure.
     if action == PlayerAction::PlaneswalkAway && !about_source {
         return Err(lowering.refuse(
