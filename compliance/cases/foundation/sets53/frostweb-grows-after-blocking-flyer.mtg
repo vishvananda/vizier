@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.sets53.frostweb_grows_after_blocking_flyer";
+case = "frostweb grows after blocking flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["603.7a", "603.7c", "509.3a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "42176320-ee7f-44c9-916e-5ee4a6108be3" as $spider { owner = A; controller = A; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$spider -> $attacker];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

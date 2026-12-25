@@ -8,6 +8,7 @@ pub(super) mod created_trigger;
 #[path = "delayed_general.rs"]
 pub(super) mod general;
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
     ActionKind, Capability, Operation, ProgramKind, ScheduleBoundaryKind, ScheduleStep, ValueType,
 };
@@ -181,6 +182,29 @@ pub(super) fn reflexive(
         super::group::PartRole::Scheduled,
     )));
     Ok(())
+}
+
+/// Whether the only object that a body names is its source. Such a body does
+/// not wait for the other creature of a combat pair.
+fn names_source_alone(body: &ir::Program) -> bool {
+    #[derive(Default)]
+    struct Reads {
+        source: bool,
+        other: bool,
+    }
+    impl Visitor for Reads {
+        fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
+            if matches!(object, ir::ObjectRef::Source) {
+                self.source = true;
+            } else {
+                self.other = true;
+            }
+            true
+        }
+    }
+    let mut reads = Reads::default();
+    body.walk(&mut reads);
+    reads.source && !reads.other
 }
 
 /// A delayed effect retains the opposing creature's incarnation from the
@@ -1085,6 +1109,7 @@ pub(super) fn lower(
                 point: ir::TurnPoint::CombatEnds
             }
         )
+        && !names_source_alone(body)
     {
         return schedule_pair(lowering, scope, subject, body);
     }

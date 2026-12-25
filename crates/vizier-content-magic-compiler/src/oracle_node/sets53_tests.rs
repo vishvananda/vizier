@@ -110,3 +110,15 @@ fn a_casting_branch_keeps_the_receipt_capture_of_each_arm() {
         "Gift a card\nReturn target creature card from your graveyard to the battlefield. Then if the gift was promised and that creature isn't legendary, create a token that's a copy of that creature, except it's 1/1.",
     );
 }
+
+#[test]
+fn a_block_trigger_can_delay_an_act_on_its_own_source() {
+    accepts(
+        "Creature — Spider",
+        "Whenever this creature blocks a creature with flying, put a +1/+1 counter on this creature at end of combat.",
+    );
+    accepts(
+        "Creature — Spider",
+        "Whenever this creature blocks a creature with flying, destroy that creature at end of combat.",
+    );
+}
