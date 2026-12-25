@@ -244,6 +244,25 @@ pub(super) fn reference_filter(
             })
             .map(|source| source.name.clone()),
     );
+    // A card that can specialize needs its five specialized versions in the
+    // same catalog (rule 701.47); a version alone needs neither the base card
+    // nor the other versions.
+    let mut specialize_versions = Vec::new();
+    for source in sources {
+        if (ids.contains(&source.oracle_id) || names.contains(&source.name))
+            && source
+                .keywords
+                .iter()
+                .any(|keyword| keyword == "Specialize")
+        {
+            for part in &source.all_parts {
+                if part.component == "combo_piece" {
+                    specialize_versions.push(part.name.clone());
+                }
+            }
+        }
+    }
+    names.extend(specialize_versions);
     let selected = meld_source_names(sources, &names);
     move |source| selected.contains(&source.name) || ids.contains(&source.oracle_id)
 }
