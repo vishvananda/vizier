@@ -111,6 +111,7 @@ fn extend_as<P: OutputPolicy>(
     order: AppendOrder,
     admitted_parent: Option<&vizier_content_magic::AdmittedCatalog>,
 ) -> Result<P::Output, CatalogCompilationError> {
+    let (named_sources, cards) = split_named_sources(parent, cards);
     let cards = crate::compiler_dungeon::with_dependencies(cards, base, Some(parent))?;
     build_admit_and_record(
         Compiler::<P> {
@@ -118,7 +119,7 @@ fn extend_as<P: OutputPolicy>(
             base,
             canonical_hash,
             text_policy,
-            assembly: Assembly::Append(parent, order),
+            assembly: Assembly::Append(parent, order, named_sources),
             admitted_parent: admitted_parent.cloned(),
         },
         cards,
@@ -126,10 +127,32 @@ fn extend_as<P: OutputPolicy>(
     .map_err(|error| error.error)
 }
 
+/// Separate the cards that the parent already holds and that a new card
+/// names. They only define a token (rule 111.11) and get no second row.
+fn split_named_sources(
+    parent: &DefinitionCatalog,
+    cards: Vec<CompiledCard>,
+) -> (Vec<CompiledCard>, Vec<CompiledCard>) {
+    let wanted = cards
+        .iter()
+        .flat_map(|card| {
+            card.named_token_dependencies()
+                .filter(|name| *name != card.card.name)
+        })
+        .map(str::to_owned)
+        .collect::<std::collections::BTreeSet<_>>();
+    cards.into_iter().partition(|card| {
+        wanted.contains(&card.card.name)
+            && card.card.local_id.is_none()
+            && parent.id_for_oracle(&card.card.oracle_id).is_some()
+    })
+}
+
 enum Assembly<'a> {
     Fresh,
     Release(&'a mut IdLedger),
-    Append(&'a DefinitionCatalog, AppendOrder),
+    /// With the cards of the parent that give a named token its definition.
+    Append(&'a DefinitionCatalog, AppendOrder, Vec<CompiledCard>),
 }
 
 struct Compiler<'a, P> {
@@ -175,8 +198,14 @@ impl<P: OutputPolicy> CatalogCompiler for Compiler<'_, P> {
             Assembly::Release(ledger) => {
                 crate::catalog_builder::build_release_catalog(cards, &ruleset, ledger)
             }
-            Assembly::Append(parent, order) => {
-                crate::catalog_builder::extension::append(parent, cards, &ruleset, order)
+            Assembly::Append(parent, order, named_sources) => {
+                crate::catalog_builder::extension::append(
+                    parent,
+                    cards,
+                    named_sources,
+                    &ruleset,
+                    order,
+                )
             }
         }
         .map_err(CatalogCompilationError::Catalog)?;

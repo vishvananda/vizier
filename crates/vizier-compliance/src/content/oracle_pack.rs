@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use vizier_content_magic::{
-    AdmittedCatalog, ArtifactError, CardCompilerInput, CardSource, CatalogCompiler,
+    AdmittedCatalog, ArtifactError, CardCompilerInput, CardSource, CatalogCompiler, CompiledCard,
     OracleGrammarSnapshot, compile_inputs, content_parts::load_pack_with_reports,
     meld_source_names,
 };
@@ -131,15 +131,55 @@ impl OraclePackCompiler {
         {
             return Ok(pack.clone());
         }
-        let pack = compile_overlay(
-            &self.base,
-            &self.admitted_base,
-            definitions,
-            named,
-            overlay_hash,
-        )?;
+        let local = definitions
+            .iter()
+            .map(local_card_input)
+            .collect::<Result<Vec<_>, _>>()?;
+        let inputs = named
+            .into_iter()
+            .map(CardCompilerInput::Oracle)
+            .chain(local)
+            .collect();
+        let mut cards =
+            compile_inputs(inputs, self.base.ruleset()).map_err(|error| pack_error(&error))?;
+        cards.extend(self.named_token_sources(&cards)?);
+        let pack = compile_overlay(&self.base, &self.admitted_base, cards, overlay_hash)?;
         self.recent_overlay = Some((overlay_hash, pack.clone()));
         Ok(pack)
+    }
+
+    /// The cards of the base that a new card names for its token (rule
+    /// 111.11): the base holds their rows, but not their sources.
+    fn named_token_sources(
+        &mut self,
+        cards: &[CompiledCard],
+    ) -> Result<Vec<CompiledCard>, ComplianceError> {
+        let wanted = cards
+            .iter()
+            .flat_map(CompiledCard::named_token_dependencies)
+            .filter(|name| self.base.id_for_name(name).is_some())
+            .collect::<BTreeSet<_>>();
+        if wanted.is_empty() {
+            return Ok(Vec::new());
+        }
+        let inputs = self
+            .fixture_sources()?
+            .iter()
+            .filter(|source| wanted.contains(source.name.as_str()))
+            .cloned()
+            .map(CardCompilerInput::Oracle)
+            .collect();
+        compile_inputs(inputs, self.base.ruleset()).map_err(|error| pack_error(&error))
+    }
+
+    fn fixture_sources(&mut self) -> Result<&[CardSource], ComplianceError> {
+        if self.fixture_sources.is_none() {
+            self.fixture_sources = Some(named_fixture_sources()?);
+        }
+        Ok(self
+            .fixture_sources
+            .as_deref()
+            .expect("initialized fixture sources"))
     }
 
     fn named_sources(&mut self, names: &[String]) -> Result<Vec<CardSource>, ComplianceError> {
@@ -147,9 +187,7 @@ impl OraclePackCompiler {
         if missing.is_empty() {
             return Ok(Vec::new());
         }
-        if self.fixture_sources.is_none() {
-            self.fixture_sources = Some(named_fixture_sources()?);
-        }
+        self.fixture_sources()?;
         Ok(self.select_sources(
             self.fixture_sources
                 .as_deref()
@@ -246,20 +284,9 @@ fn content_hash(
 fn compile_overlay(
     base: &CardPack,
     admitted_base: &OnceCell<Result<AdmittedCatalog, ArtifactError>>,
-    definitions: &[proto::LocalDefinition],
-    named: Vec<CardSource>,
+    cards: Vec<CompiledCard>,
     overlay_hash: Hash256,
 ) -> Result<CardPack, ComplianceError> {
-    let local = definitions
-        .iter()
-        .map(local_card_input)
-        .collect::<Result<Vec<_>, _>>()?;
-    let inputs = named
-        .into_iter()
-        .map(CardCompilerInput::Oracle)
-        .chain(local)
-        .collect();
-    let cards = compile_inputs(inputs, base.ruleset()).map_err(|error| pack_error(&error))?;
     let execution_hash =
         CatalogCompiler::overlay_canonical_hash(base.canonical_hash(), overlay_hash);
     // Each distinct overlay sees the same immutable parent. The append still

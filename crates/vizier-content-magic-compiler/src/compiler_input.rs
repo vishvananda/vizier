@@ -254,16 +254,18 @@ impl CompiledCard {
 
     /// Names of ordinary printed definitions this card must link in its pack.
     pub fn named_conjure_dependencies(&self) -> impl Iterator<Item = &str> {
-        // A token that only a name means is the card of that name (rule
-        // 111.11).
         self.all_abilities()
             .filter_map(|ability| ability.named_conjure.as_deref())
-            .chain(
-                self.tokens
-                    .iter()
-                    .filter(|token| token.spec.named_card)
-                    .map(|token| token.spec.name.as_str()),
-            )
+            .chain(self.named_token_dependencies())
+    }
+
+    /// Names of the cards that give a token of this card its characteristics:
+    /// a token that only a name means is the card of that name (rule 111.11).
+    pub fn named_token_dependencies(&self) -> impl Iterator<Item = &str> {
+        self.tokens
+            .iter()
+            .filter(|token| token.spec.named_card)
+            .map(|token| token.spec.name.as_str())
     }
 
     pub(crate) fn all_abilities(&self) -> impl Iterator<Item = &CompiledAbility> + Clone {

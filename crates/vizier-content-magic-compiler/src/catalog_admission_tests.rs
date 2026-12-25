@@ -162,6 +162,48 @@ fn appended_catalogs_preserve_parent_ids_and_validate_sources() {
     ));
 }
 
+/// Rule 111.11: a new card can name a card that the parent already holds.
+/// That card gives the token its definition and gets no second row.
+#[test]
+fn an_appended_card_names_a_card_of_the_parent_for_its_token() {
+    let rules = default_ruleset().unwrap();
+    let named = crate::compiler::compile_oracle_fixture(
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000000333","name":"Tarmogoyf","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Lhurgoyf","oracle_text":"","keywords":[],"power":"2","toughness":"2"}"#,
+        &rules,
+    )
+    .unwrap();
+    let parent = compile_catalog(
+        &rules,
+        vec![named.clone()],
+        None,
+        CatalogRulesTextPolicy::RequireComplete,
+    )
+    .unwrap();
+    let maker = crate::compiler::compile_oracle_fixture(
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000000332","name":"Token probe","layout":"normal","mana_cost":"{G}","type_line":"Creature — Elf","oracle_text":"Whenever this creature attacks, create a Tarmogoyf token.","keywords":[],"power":"1","toughness":"1"}"#,
+        &rules,
+    )
+    .unwrap();
+    assert_eq!(
+        maker.named_token_dependencies().collect::<Vec<_>>(),
+        ["Tarmogoyf"]
+    );
+    let extended = crate::extend_catalog(
+        &parent.catalog,
+        &parent.ruleset,
+        vec![maker.clone(), named.clone()],
+    )
+    .unwrap();
+    assert_eq!(extended.catalog.cards.len(), 2);
+    assert_eq!(extended.catalog.tokens.len(), 1);
+    assert_eq!(
+        extended.catalog.tokens[0].power,
+        Some(crate::NumberExpr::Constant(2))
+    );
+    assert!(crate::extend_catalog(&parent.catalog, &parent.ruleset, vec![maker]).is_err());
+    assert!(crate::extend_catalog(&parent.catalog, &parent.ruleset, vec![named]).is_err());
+}
+
 #[test]
 fn appended_catalogs_admit_both_parent_and_new_programs() {
     let rules = default_ruleset().unwrap();

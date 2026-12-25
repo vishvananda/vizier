@@ -148,6 +148,8 @@ pub(super) struct CatalogBuilder {
     emblems: BTreeMap<crate::LocalCardId, CardDefId>,
     emblem_bindings: BTreeMap<(FaceDefId, u32), CardDefId>,
     conjure_definitions: BTreeMap<String, CardDefId>,
+    /// Cards that the catalog already holds and that new cards name.
+    named_sources: Vec<CompiledCard>,
     deferred_continuous_programs: Vec<(ProgramId, Program)>,
     deferred_condition_programs: Vec<(ProgramId, Program)>,
     /// Each with its owner, source name and the ledger owner of its rows.
@@ -193,6 +195,7 @@ impl CatalogBuilder {
             emblems: BTreeMap::new(),
             emblem_bindings: BTreeMap::new(),
             conjure_definitions: BTreeMap::new(),
+            named_sources: Vec::new(),
             deferred_continuous_programs: Vec::new(),
             deferred_condition_programs: Vec::new(),
             deferred_linked_abilities: Vec::new(),
@@ -213,7 +216,8 @@ impl CatalogBuilder {
         cards: Vec<CompiledCard>,
     ) -> Result<(DefinitionCatalog, Vec<crate::AbilityBinding>, RowIds), CatalogError> {
         let mut tokens = collect_tokens(&cards)?;
-        let named = named_tokens::find(&cards, &tokens)?;
+        let sources = std::mem::take(&mut self.named_sources);
+        let named = named_tokens::find(cards.iter().chain(&sources), &tokens)?;
         named_tokens::bind(&mut tokens, &named);
         let abilities = cards
             .iter()

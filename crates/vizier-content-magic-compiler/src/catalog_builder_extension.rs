@@ -16,6 +16,7 @@ pub(crate) enum AppendOrder {
 pub(crate) fn append(
     parent: &DefinitionCatalog,
     mut cards: Vec<CompiledCard>,
+    named_sources: Vec<CompiledCard>,
     ruleset: &Ruleset,
     order: AppendOrder,
 ) -> Result<(DefinitionCatalog, Vec<crate::AbilityBinding>), CatalogError> {
@@ -37,5 +38,7 @@ pub(crate) fn append(
     } else {
         CatalogAssembler::from_release(catalog)
     };
-    CatalogBuilder::with_catalog(assembler, true).build(cards)
+    let mut builder = CatalogBuilder::with_catalog(assembler, true);
+    builder.named_sources = named_sources;
+    builder.build(cards)
 }

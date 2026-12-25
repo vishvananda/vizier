@@ -23,7 +23,7 @@ pub(super) struct Named<'a> {
 /// Find the card of each name among the definitions. It must be an ordinary
 /// printed card with one face, which a permanent can have.
 pub(super) fn find<'a>(
-    cards: &'a [CompiledCard],
+    cards: impl Iterator<Item = &'a CompiledCard>,
     tokens: &BTreeMap<TokenKey, &CompiledToken>,
 ) -> Result<BTreeMap<String, Named<'a>>, CatalogError> {
     let mut wanted = tokens
