@@ -378,7 +378,8 @@ fn restriction_place(
         | R::OpponentsHandsRevealed
         | R::PlayersTopCardsRevealed
         | R::MaximumHandSize { .. }
-        | R::EffectDiscardMayTopdeck => Err("guarded hand rule"),
+        | R::EffectDiscardMayTopdeck
+        | R::OpponentDiscardToBattlefield { .. } => Err("guarded hand rule"),
         // The targeting check asks the guard of the ability that states it.
         R::ControllerHasShroud => Err("guarded player shroud"),
         R::GraveyardCardsCantBeTargeted => Err("guarded graveyard targeting ban"),

@@ -400,6 +400,7 @@ mod destruction_protection;
 mod destruction_replacement;
 mod detain;
 mod discard_replacement;
+mod discard_to_battlefield;
 mod disguise;
 mod disturb;
 mod draw;

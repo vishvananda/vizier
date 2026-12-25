@@ -1482,6 +1482,24 @@ fn render_evasion_restriction(
         StaticRestriction::IncreaseLifeGain { amount } => Ok(vec![RulesTextToken::Text(format!(
             "If you would gain life, you gain that much life plus {amount} instead."
         ))]),
+        StaticRestriction::OpponentDiscardToBattlefield { amount, counter } => {
+            let counters = if amount == 0 {
+                String::new()
+            } else {
+                let kind = crate::CounterKind::from_runtime_tag(counter)
+                    .ok_or(RulesTextErrorKind::InvalidProgramShape("discard counter"))?;
+                let plural = if amount == 1 { "" } else { "s" };
+                format!(
+                    " with {amount} {} counter{plural} on it",
+                    kind.source_name()
+                )
+            };
+            Ok(vec![RulesTextToken::Text(format!(
+                "If a spell or ability an opponent controls causes you to \
+                 discard this card, put it onto the battlefield{counters} \
+                 instead of putting it into your graveyard."
+            ))])
+        }
         StaticRestriction::MultiplyLifeGain { factor } => {
             let times = if factor == 2 {
                 "twice".to_owned()

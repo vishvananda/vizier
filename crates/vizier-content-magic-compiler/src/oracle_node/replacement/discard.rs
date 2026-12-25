@@ -3,7 +3,7 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::RestrictionKind;
 
 use super::{Lowered, Lowering, NodeAbility, NodeCapability};
-use crate::oracle_node::{mechanic_cast, players};
+use crate::oracle_node::{mechanic_cast, players, vocabulary};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum DiscardEvent {
@@ -52,6 +52,83 @@ fn change_fact(instruction: &ir::Instruction) -> Option<DiscardChange> {
     } else {
         None
     }
+}
+
+/// Whether the event is "a spell or ability an opponent controls causes you
+/// to discard this card".
+fn opponent_discards_source(event: &ir::ReplacementEvent) -> bool {
+    matches!(
+        event,
+        ir::ReplacementEvent::Discard {
+            players: recipients,
+            causes: Some(ir::ObjectFilter::ControlledBy(
+                ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
+            )),
+            card: Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source)),
+            effect_only: false,
+        } if players::is_controller(recipients)
+    )
+}
+
+/// A card that enters the battlefield instead of the graveyard when an
+/// opponent makes its owner discard it, with or without counters. The card
+/// has the rule in every zone and reads it in the hand.
+pub(super) fn own_card_enters(
+    lowering: &mut Lowering,
+    event: &ir::ReplacementEvent,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    if !opponent_discards_source(event) {
+        return Err(lowering.refuse("ReplacementEvent", event, super::gaps::event(event)));
+    }
+    let mut destinations = 0;
+    let mut counters = None;
+    for instruction in &body.instructions {
+        let change = super::modification(instruction);
+        if matches!(
+            change,
+            Some(ir::EventChange::SetDestination(
+                ir::Destination::OwnersBattlefield
+            ))
+        ) {
+            destinations += 1;
+        } else if let Some(ir::EventChange::AddCounters {
+            kind,
+            amount: ir::Expr::Constant(amount),
+        }) = change
+            && counters.is_none()
+            && *amount > 0
+        {
+            let kind = vocabulary::counter_kind(lowering, kind)?;
+            counters = Some((*amount, kind.runtime_tag()));
+        } else {
+            return Err(lowering.refuse(
+                "Instruction",
+                instruction,
+                NodeCapability::Engine("no discard change but the battlefield and counters"),
+            ));
+        }
+    }
+    if destinations != 1 {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("no discard change without the battlefield"),
+        ));
+    }
+    let (amount, counter) = counters.unwrap_or((0, 0));
+    Ok(NodeAbility::Static(super::super::NodeStatic {
+        contribution: None,
+        effects: Vec::new(),
+        zones: Some(vec![crate::AbilityZone::Any]),
+        program: mechanic_cast::restriction(
+            RestrictionKind::OpponentDiscardToBattlefield,
+            &[amount, counter],
+        ),
+        grant: None,
+        additional_costs: Vec::new(),
+        event_body: None,
+    }))
 }
 
 pub(super) fn lower(
@@ -149,6 +226,39 @@ mod tests {
             let ability: ir::Ability = serde_json::from_value(value).unwrap();
             let result = super::super::lower_replacement(&mut Lowering::default(), &ability);
             assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
+        }
+    }
+
+    #[test]
+    fn a_card_enters_only_when_an_opponent_makes_its_owner_discard_it() {
+        let original = serde_json::json!({"kind":"Replacement","args":{
+            "active":"Everywhere",
+            "event":{"Discard":{
+                "players":{"kind":"One","args":{"kind":"AbilityController"}},
+                "causes":{"kind":"ControlledBy","args":{"kind":"OpponentsOf","args":{"kind":"AbilityController"}}},
+                "card":{"kind":"SameObject","args":{"kind":"Source"}},
+                "effect_only":false}},
+            "body":{"instructions":[{"kind":"Effect","args":{"operation":{"kind":"ModifyEvent","args":{"change":{"SetDestination":"OwnersBattlefield"}}},"result":0}}]}
+        }});
+        for edit in 0..5 {
+            let mut value = original.clone();
+            if edit == 1 {
+                value["args"]["event"]["Discard"]["causes"] = serde_json::Value::Null;
+            }
+            if edit == 2 {
+                value["args"]["event"]["Discard"]["causes"]["args"] =
+                    serde_json::json!({"kind":"All"});
+            }
+            if edit == 3 {
+                value["args"]["event"]["Discard"]["card"] = serde_json::Value::Null;
+            }
+            if edit == 4 {
+                value["args"]["body"]["instructions"][0]["args"]["operation"]["args"]["change"]["SetDestination"] =
+                    "Exile".into();
+            }
+            let ability: ir::Ability = serde_json::from_value(value).unwrap();
+            let result = super::super::lower_replacement(&mut Lowering::default(), &ability);
+            assert_eq!(result.is_ok(), edit == 0, "edit {edit}: {result:?}");
         }
     }
 }

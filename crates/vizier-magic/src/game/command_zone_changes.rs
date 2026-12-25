@@ -43,6 +43,12 @@ pub(super) fn stage_zone_changes_with_attachment(
         context.rules,
         &requests,
     );
+    let requests = super::super::discard_to_battlefield::replace_requests(
+        transaction.state(),
+        context.pack,
+        context.rules,
+        requests,
+    )?;
     let mut requests = super::super::aftermath::replace_stack_departures(
         transaction.state(),
         context.pack,

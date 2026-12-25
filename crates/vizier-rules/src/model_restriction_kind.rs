@@ -290,6 +290,11 @@ tagged_kinds! {
         /// The named players can't draw more than this many cards each turn
         /// (rules 101.2 and 121.1).
         DrawLimitPerTurn = 246,
+        /// A card that a spell or ability of an opponent makes its owner
+        /// discard enters the battlefield instead of going to the graveyard
+        /// (rules 614.1a and 614.6). The operands are the number and the kind
+        /// of the counters that it enters with.
+        OpponentDiscardToBattlefield = 189,
     }
 }
 
@@ -297,6 +302,7 @@ impl RestrictionKind {
     #[must_use]
     pub const fn inputs(self) -> &'static [ValueType] {
         match self {
+            Self::OpponentDiscardToBattlefield => &[ValueType::Int, ValueType::Int],
             Self::NonmanaActivationCostReduction
             | Self::IncreaseLifeGain
             | Self::MultiplyLifeGain

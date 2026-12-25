@@ -170,6 +170,11 @@ pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowe
     {
         return zone::lower(lowering, event, body);
     }
+    if matches!(active, ir::ReplacementActive::Everywhere)
+        && matches!(event, ir::ReplacementEvent::Discard { .. })
+    {
+        return discard::own_card_enters(lowering, event, body);
+    }
     // A self-replacement on the back face of a disturbed card applies
     // from every zone, including the stack (rules 113.6 and 614.1).
     if matches!(active, ir::ReplacementActive::Everywhere)

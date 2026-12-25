@@ -23,6 +23,8 @@ use damage_operands::{
 };
 #[cfg(test)]
 pub(crate) use damage_validation::attached_redirection_requires_an_unfiltered_controller_damage_replacement;
+#[path = "static_restriction_discard.rs"]
+mod discard;
 #[path = "static_restriction_life_gain.rs"]
 mod life_gain;
 #[cfg(test)]
@@ -398,6 +400,13 @@ pub enum StaticRestriction {
         maximum: MaximumHandSize,
     },
     EffectDiscardMayTopdeck,
+    /// This card enters instead of being put into its owner's graveyard
+    /// when a spell or ability of an opponent makes its owner discard it,
+    /// with `amount` counters of the kind `counter`.
+    OpponentDiscardToBattlefield {
+        amount: i64,
+        counter: i64,
+    },
     ControllerHasHexproof,
     /// The controller can't be the target of spells or abilities (rule
     /// 702.18a).
@@ -672,6 +681,9 @@ fn decode_direct_restriction(
     operations: &[Operation],
 ) -> Result<StaticRestriction, StaticRestrictionError> {
     if let Some(restriction) = life_gain::decode(operations) {
+        return restriction;
+    }
+    if let Some(restriction) = discard::decode(operations) {
         return restriction;
     }
     if let Some(restriction) = crate::static_draw_rule::decode(operations) {

@@ -1069,6 +1069,7 @@ impl MagicEngine {
                 ),
                 StaticRestriction::IncreaseLifeGain { .. }
                 | StaticRestriction::MultiplyLifeGain { .. }
+                | StaticRestriction::OpponentDiscardToBattlefield { .. }
                 | StaticRestriction::Dredge { .. }
                 | StaticRestriction::CantBlock
                 | StaticRestriction::CanBlockOnlyFlying
