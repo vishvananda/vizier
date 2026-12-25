@@ -857,7 +857,7 @@ pub(super) fn current_host(
     if (scope.triggered_mode || scope.bindings.source_departed())
         && matches!(attachment, ir::ObjectRef::Source)
     {
-        scope.uses_attached_object |= scope.triggered_mode;
+        scope.uses_attached_object |= scope.triggered_mode && !scope.bindings.source_departed();
         return attached_host(lowering, scope, object, attachment);
     }
     let gap = if !matches!(attachment, ir::ObjectRef::Source) {

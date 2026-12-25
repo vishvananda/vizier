@@ -159,3 +159,15 @@ fn bounded_number_choice_lowers_for_filters_and_sacrifice() {
         "{refused:?}"
     );
 }
+
+#[test]
+fn modal_death_trigger_lowers_joint_opponent_discard_mode() {
+    let text = "When this creature dies, choose one —\n\
+• Each opponent discards two cards and loses 2 life.\n\
+• Put target non-Dragon creature card from a graveyard onto the battlefield under your control. You lose 2 life.";
+    let abilities = audit("Creature", text);
+    assert!(
+        abilities.iter().all(|ability| ability.refusals.is_empty()),
+        "{abilities:?}"
+    );
+}

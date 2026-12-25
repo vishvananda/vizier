@@ -1933,7 +1933,11 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool) -> Scope {
                 }
             ),
         granting_object_available: lowering.origin == super::context::AbilityOrigin::Granted,
-        triggered_mode: modal && matches!(frame, Frame::Triggered { .. }),
+        triggered_mode: modal
+            && matches!(
+                frame,
+                Frame::Triggered { .. } | Frame::SourceDeparture { .. }
+            ),
         spell_mode: modal && frame == Frame::Spell,
         own_trigger: !modal
             && !lowering.created_ability
