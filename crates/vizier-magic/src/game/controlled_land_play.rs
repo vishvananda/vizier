@@ -1,13 +1,19 @@
 //! Playing the exact land named by an instruction while its spell resolves.
-use super::{InstructionContext, finish_with_play, finish_without_cast, instruction_context};
+use super::{
+    InstructionContext, finish_with_play, finish_without_cast, instruction_context, opening_events,
+};
 use crate::game::{
     CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome,
-    command::{faulted, rejected},
+    command::{InitialMutation, faulted, initial_mutations, rejected},
+    entry_operations::{self, LandPlay},
     in_flight::{InFlightAction, InFlightStage, InFlightSubject},
     land_play_permission::{can_play_during_resolution, entry_events},
     resolution_evaluation::exile_play::faces,
+    resolve::InstantResolutionEffects,
 };
-use crate::state::{DesignationState, GiftPromise, ModeId, StackChoices};
+use crate::state::{
+    CauseRef, DesignationState, GiftPromise, ModeId, ObjectReference, RulesSource, StackChoices,
+};
 use vizier_content_magic::{CardDefId, FaceDefId};
 use vizier_core::{ObjectId, PlayerId, StateRevision};
 
@@ -189,6 +195,18 @@ pub(in crate::game) fn finish(
     designations: Vec<DesignationState>,
     copy: Option<&crate::state::CopyState>,
 ) -> MagicOutcome {
+    let play = LandPlay {
+        card,
+        player: context.player,
+        face,
+        designations: &designations,
+        copy,
+    };
+    match finish_after_operations(engine, meta, context, &play) {
+        Ok(Some(outcome)) => return outcome,
+        Ok(None) => {}
+        Err(error) => return faulted(error),
+    }
     let events = match entry_events(engine, context.player, card, face, designations, copy) {
         Ok(Some(events)) => events,
         Ok(None) => return faulted(EngineFault::ZoneChange),
@@ -202,6 +220,45 @@ pub(in crate::game) fn finish(
         context.player,
         events,
     )
+}
+
+/// Finish with a land that runs an operation before it enters. `None` when it
+/// has none.
+fn finish_after_operations(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    context: InstructionContext,
+    play: &LandPlay<'_>,
+) -> Result<Option<MagicOutcome>, EngineFault> {
+    let source = context.instruction_source;
+    let opening = opening_events(engine, source, context.controller, context.player)?;
+    let Some(land) = entry_operations::land_entry(
+        engine,
+        CauseRef::Command(meta.command_id),
+        source,
+        play,
+        &[InitialMutation::Events(opening.clone())],
+    )?
+    else {
+        return Ok(None);
+    };
+    let plan = engine.instant_finish_plan(
+        source,
+        InstantResolutionEffects {
+            mutations: opening,
+            ..InstantResolutionEffects::default()
+        },
+        land.entry,
+    )?;
+    let mut initial = initial_mutations(plan);
+    // The operations follow what starts the resolution.
+    initial.mutations.splice(1..1, land.operations);
+    Ok(Some(engine.commit_prepared_initial(
+        meta,
+        RulesSource::Object(ObjectReference::Live(source)),
+        initial,
+        Some(engine.priority_starter()),
+    )))
 }
 
 impl MagicEngine {

@@ -43,51 +43,77 @@ pub(super) fn before_spell_entry(
     Ok(changes)
 }
 
-/// Play the land `object` after its operations, in one command. `None` when it
-/// has none.
-pub(super) fn play_land(
-    engine: &mut MagicEngine,
-    meta: MagicCommandMeta,
-    object: ObjectId,
-    face: Option<FaceDefId>,
-    designations: &[DesignationState],
-    copy: Option<&CopyState>,
-) -> Result<Option<MagicOutcome>, EngineFault> {
-    let abilities = match copy {
+/// One play of a land, before it is committed.
+pub(super) struct LandPlay<'a> {
+    pub(super) card: ObjectId,
+    pub(super) player: PlayerId,
+    pub(super) face: Option<FaceDefId>,
+    pub(super) designations: &'a [DesignationState],
+    pub(super) copy: Option<&'a CopyState>,
+}
+
+/// The operations of a land play and the events of its entry after them.
+pub(super) struct LandEntry {
+    pub(super) operations: Vec<InitialMutation>,
+    pub(super) entry: Vec<MagicEventKind>,
+}
+
+/// `None` when the land has no operation, or cannot enter after them.
+/// `resolver` is the object whose resolution plays the land, or the card
+/// itself. `earlier` happens before the operations.
+pub(super) fn land_entry(
+    engine: &MagicEngine,
+    cause: CauseRef,
+    resolver: ObjectId,
+    play: &LandPlay<'_>,
+    earlier: &[InitialMutation],
+) -> Result<Option<LandEntry>, EngineFault> {
+    let abilities = match play.copy {
         Some(copy) => copy.copiable.abilities.to_vec(),
         None => engine
             .rules_query()
-            .land_entry_abilities(object, meta.player, face)?,
+            .land_entry_abilities(play.card, play.player, play.face)?,
     };
-    let mut changes = mutations(engine, object, object, meta.player, &abilities)?;
-    if changes.is_empty() {
+    let operations = mutations(engine, resolver, play.card, play.player, &abilities)?;
+    if operations.is_empty() {
         return Ok(None);
     }
-    let source = RulesSource::Object(ObjectReference::Live(object));
     let (state, _) = engine.preview_initial_mutations(
         &engine.state,
-        source.clone(),
-        CauseRef::Command(meta.command_id),
-        changes.clone(),
+        RulesSource::Object(ObjectReference::Live(resolver)),
+        cause,
+        earlier.iter().chain(&operations).cloned().collect(),
     )?;
     let mut after = engine.clone();
     after.state = state;
-    let Some(mut events) = super::land_play_permission::entry_events(
+    Ok(super::land_play_permission::entry_events(
         &after,
-        meta.player,
-        object,
-        face,
-        designations.to_vec(),
-        copy,
+        play.player,
+        play.card,
+        play.face,
+        play.designations.to_vec(),
+        play.copy,
     )?
-    else {
+    .map(|entry| LandEntry { operations, entry }))
+}
+
+/// Play a land from a hand or another zone at the usual time, after its
+/// operations, in one command. `None` when it has none.
+pub(super) fn play_land(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    play: &LandPlay<'_>,
+) -> Result<Option<MagicOutcome>, EngineFault> {
+    let cause = CauseRef::Command(meta.command_id);
+    let Some(mut land) = land_entry(engine, cause, play.card, play, &[])? else {
         return Ok(None);
     };
-    events.push(engine.reset_priority_mutation(meta.player));
-    changes.push(InitialMutation::Events(events));
+    land.entry.push(engine.reset_priority_mutation(meta.player));
+    let mut changes = land.operations;
+    changes.push(InitialMutation::Events(land.entry));
     Ok(Some(engine.commit_prepared_initial(
         meta,
-        source,
+        RulesSource::Object(ObjectReference::Live(play.card)),
         InitialPlan {
             lifelink: Vec::new(),
             mutations: changes,

@@ -639,18 +639,10 @@ fn finish_with_play(
     player: PlayerId,
     events: Vec<MagicEventKind>,
 ) -> MagicOutcome {
-    let source = RulesSource::Object(ObjectReference::Live(instruction_source));
-    let mut mutations = vec![super::resolve::start_resolving(engine, instruction_source)];
-    match super::knowledge::inspected_hand_mutation(
-        engine.rules_query(),
-        &source,
-        controller,
-        player,
-    ) {
-        Ok(Some(event)) => mutations.push(event),
-        Ok(None) => {}
+    let mutations = match opening_events(engine, instruction_source, controller, player) {
+        Ok(mutations) => mutations,
         Err(error) => return faulted(error),
-    }
+    };
     engine.finish_instant_with_middle(
         meta,
         instruction_source,
@@ -660,4 +652,22 @@ fn finish_with_play(
         },
         events,
     )
+}
+
+/// What happens first when the resolution of an instruction finishes.
+fn opening_events(
+    engine: &MagicEngine,
+    instruction_source: ObjectId,
+    controller: PlayerId,
+    player: PlayerId,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let source = RulesSource::Object(ObjectReference::Live(instruction_source));
+    let mut events = vec![super::resolve::start_resolving(engine, instruction_source)];
+    events.extend(super::knowledge::inspected_hand_mutation(
+        engine.rules_query(),
+        &source,
+        controller,
+        player,
+    )?);
+    Ok(events)
 }

@@ -1,5 +1,7 @@
 //! Stage the actual exile arrivals and play them within the parent resolution.
 use super::{Prefix, Step, draw_cast, resolution_prefix, run};
+use crate::game::command::{InitialMutation, InitialPlan};
+use crate::game::entry_operations::LandPlay;
 use crate::game::in_flight::{InFlightAction, InFlightSubject};
 use crate::game::land_play_permission::can_play_during_resolution as can_play_land;
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
@@ -504,25 +506,48 @@ pub(in crate::game) fn finish_land(
         if !draw_cast::plays_lands(request) {
             return Err(EngineFault::InvalidInFlightCursor);
         }
-        let events = crate::game::land_play_permission::entry_events(
+        let land = crate::game::entry_operations::land_entry(
             engine,
-            request.player,
-            card,
-            face,
-            designations,
-            copy,
-        )?
-        .ok_or(EngineFault::ZoneChange)?;
+            CauseRef::Command(meta.command_id),
+            parent,
+            &LandPlay {
+                card,
+                player: request.player,
+                face,
+                designations: &designations,
+                copy,
+            },
+            &[],
+        )?;
+        let prefix = match land {
+            Some(land) => {
+                let mut mutations = land.operations;
+                mutations.push(InitialMutation::Events(land.entry));
+                Prefix::FinishInitial(InitialPlan {
+                    lifelink: Vec::new(),
+                    mutations,
+                    mana_activations: Vec::new(),
+                })
+            }
+            None => Prefix::FinishRequest(crate::game::command::BoundaryPlan {
+                after: crate::game::land_play_permission::entry_events(
+                    engine,
+                    request.player,
+                    card,
+                    face,
+                    designations,
+                    copy,
+                )?
+                .ok_or(EngineFault::ZoneChange)?,
+                ..Default::default()
+            }),
+        };
         if request.offer.is_some() {
             draw_cast::take_play(engine, &mut evaluation, card)?;
         } else {
             request.selected = None;
             request.drawn.retain(|&id| id != card);
         }
-        let prefix = Prefix::FinishRequest(crate::game::command::BoundaryPlan {
-            after: events,
-            ..Default::default()
-        });
         let before = engine.in_flight.clone();
         if let Some(cursor) = engine.in_flight.as_mut() {
             cursor.subject = InFlightSubject::ResolutionAbility(parent);

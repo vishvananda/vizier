@@ -147,14 +147,14 @@ impl MagicEngine {
         designations: Vec<crate::state::DesignationState>,
         copy: Option<&crate::state::CopyState>,
     ) -> MagicOutcome {
-        match super::entry_operations::play_land(
-            self,
-            meta,
-            object,
-            selected_face,
-            &designations,
+        let play = super::entry_operations::LandPlay {
+            card: object,
+            player: meta.player,
+            face: selected_face,
+            designations: &designations,
             copy,
-        ) {
+        };
+        match super::entry_operations::play_land(self, meta, &play) {
             Ok(Some(outcome)) => return outcome,
             Ok(None) => {}
             Err(error) => return faulted(error),
