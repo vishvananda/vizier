@@ -312,7 +312,8 @@ pub(super) fn ability_precedes_intrinsic_keywords(
                 crate::decode_static_operation(program),
                 Ok(crate::StaticOperation::ProtectionFromColor { .. }
                     | crate::StaticOperation::ProtectionFromMulticolored { .. }
-                    | crate::StaticOperation::ProtectionFromObjects { .. })
+                    | crate::StaticOperation::ProtectionFromObjects { .. }
+                    | crate::StaticOperation::ProtectionFromSharedColors { .. })
             ) || matches!(
                 crate::decode_static_restriction(program),
                 Ok(crate::StaticRestriction::ProtectionFromArtifacts
@@ -428,7 +429,8 @@ pub(super) fn protection_keyword_split(
                                     ..
                                 } | crate::StaticOperation::ProtectionFromMulticolored {
                                     source_attachment_exempt: false,
-                                } | crate::StaticOperation::ProtectionFromObjects { .. })
+                                } | crate::StaticOperation::ProtectionFromObjects { .. }
+                                    | crate::StaticOperation::ProtectionFromSharedColors { .. })
                             ) || matches!(
                                 crate::decode_static_restriction(program),
                                 Ok(crate::StaticRestriction::ProtectionFromArtifacts

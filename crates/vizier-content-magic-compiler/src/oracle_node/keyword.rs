@@ -408,6 +408,9 @@ fn protection_from(
     if matches!(filter, ir::ObjectFilter::Chosen(ir::ValueKind::Color)) {
         return chosen_color_protection(lowering, filter, recipient);
     }
+    if let Some(among_controlled) = shared_colors(filter, recipient.is_some()) {
+        return Ok(shared_color_protection(among_controlled, recipient));
+    }
     let artifacts = matches!(filter, ir::ObjectFilter::CardType(CardType::Artifact));
     let instants = matches!(filter, ir::ObjectFilter::CardType(CardType::Instant));
     if recipient.is_none() && (artifacts || instants) {
@@ -528,6 +531,79 @@ fn fixed_color_protection(
         "keyword.protection_from_color",
         "protection.from_color",
     )
+}
+
+/// "Protection from each of its colors", or from "each color among
+/// permanents you control", which each read finds anew. `granted` says that
+/// a static ability gives the protection to other objects, for which "it" is
+/// the recipient. The result says whether the permanents are read.
+fn shared_colors(filter: &ir::ObjectFilter, granted: bool) -> Option<bool> {
+    if let ir::ObjectFilter::SharesColorWith(object) = filter {
+        let own = if granted {
+            matches!(object, ir::ObjectRef::Affected)
+        } else {
+            matches!(object, ir::ObjectRef::Affected | ir::ObjectRef::Source)
+        };
+        return own.then_some(false);
+    }
+    let ir::ObjectFilter::SharesColorWithAny(set) = filter else {
+        return None;
+    };
+    matches!(
+        set.as_ref(),
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(
+                ir::PlayerRef::AbilityController
+            )),
+        }
+    )
+    .then_some(true)
+}
+
+fn shared_color_protection(
+    among_controlled: bool,
+    recipient: Option<&crate::StaticPermanentSelector>,
+) -> NodePart {
+    let mut emitter = Emitter::default();
+    let among = emitter.register(ValueType::Bool);
+    emitter.push(Operation::ConstBool {
+        out: among,
+        value: among_controlled,
+    });
+    emitter.push(Operation::EmitContribution {
+        kind: ContributionKind::ProtectionFromSharedColors,
+        inputs: vec![among],
+    });
+    let program = emitter.finish(ProgramKind::ContinuousContribution);
+    match recipient {
+        Some(selector) => granted_protection(selector, program),
+        None => printed_protection(
+            program,
+            Vec::new(),
+            "keyword.protection_from_shared_colors",
+            "protection.from_shared_colors",
+        ),
+    }
+}
+
+/// The object whose colors a protection that a resolution gives names.
+pub(super) fn colors_of_object(keyword: &ir::Keyword) -> Option<&ir::ObjectRef> {
+    if let ir::Keyword::WithReminder { keyword, .. } = keyword {
+        return colors_of_object(keyword);
+    }
+    let ir::Keyword::Protection(quality) = keyword else {
+        return None;
+    };
+    let ir::Protection::Objects {
+        kind: ir::ObjectKind::Any,
+        filter: ir::ObjectFilter::SharesColorWith(object),
+    } = quality.as_ref()
+    else {
+        return None;
+    };
+    (!matches!(object, ir::ObjectRef::Affected | ir::ObjectRef::Candidate)).then_some(object)
 }
 
 fn printed_multicolored() -> NodePart {

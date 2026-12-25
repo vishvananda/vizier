@@ -1053,6 +1053,7 @@ fn valid_state_selection(
                                 | crate::StaticOperation::ProtectionFromChosenColor { .. }
                                 | crate::StaticOperation::ProtectionFromMulticolored { .. }
                                 | crate::StaticOperation::ProtectionFromObjects { .. }
+                                | crate::StaticOperation::ProtectionFromSharedColors { .. }
                                 | crate::StaticOperation::CantBeBlockedByGreaterPower
                                 | crate::StaticOperation::CantBeBlockedByMoreThanOne
                                 | crate::StaticOperation::CantBeBlockedByBlockerPowerAtLeast { .. }

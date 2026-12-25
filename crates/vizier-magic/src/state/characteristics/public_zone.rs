@@ -318,6 +318,7 @@ fn perform(
         | StaticOperation::ProtectionFromChosenColor { .. }
         | StaticOperation::ProtectionFromMulticolored { .. }
         | StaticOperation::ProtectionFromObjects { .. }
+        | StaticOperation::ProtectionFromSharedColors { .. }
         | StaticOperation::LandManaProduction(..)
         | StaticOperation::ManaMultiplier(..)
         | StaticOperation::BlockableOnlyByWalls

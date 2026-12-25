@@ -366,6 +366,15 @@ pub(super) fn render_operation(
         render(catalog, selector, *source_attachment_exempt, "multicolored")
     } else if let crate::StaticOperation::ProtectionFromObjects { quality, subtypes } = operation {
         render(catalog, selector, false, &quality_words(quality, subtypes)?)
+    } else if let crate::StaticOperation::ProtectionFromSharedColors { among_controlled } =
+        operation
+    {
+        let colors = if *among_controlled {
+            "each color among permanents you control"
+        } else {
+            "each of its colors"
+        };
+        render(catalog, selector, false, colors)
     } else {
         Err(RulesTextErrorKind::InvalidProgramShape(
             "protection contribution",

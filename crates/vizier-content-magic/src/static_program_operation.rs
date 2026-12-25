@@ -184,6 +184,12 @@ pub enum StaticOperation {
     ProtectionFromMulticolored {
         source_attachment_exempt: bool,
     },
+    /// Protection from each color of the recipient, or from each color among
+    /// the permanents of the source's controller, as each read finds them
+    /// (rules 105.2 and 702.16a).
+    ProtectionFromSharedColors {
+        among_controlled: bool,
+    },
     /// Protection from each source that satisfies `quality` (rule 702.16a).
     /// `subtypes` holds the words the quality's inputs name, by position.
     ProtectionFromObjects {

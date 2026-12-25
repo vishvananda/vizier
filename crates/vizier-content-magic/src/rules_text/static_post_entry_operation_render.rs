@@ -105,7 +105,8 @@ fn render_post_entry_operation(
             )
         }
         operation @ (StaticOperation::ProtectionFromMulticolored { .. }
-        | StaticOperation::ProtectionFromObjects { .. }) => {
+        | StaticOperation::ProtectionFromObjects { .. }
+        | StaticOperation::ProtectionFromSharedColors { .. }) => {
             protection_multicolored::render_operation(catalog, contribution, &operation)
         }
         StaticOperation::BlockableOnlyByWalls => {

@@ -370,6 +370,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::TargetToughness
         | QueryKind::ObjectChosenBasicLandType
         | QueryKind::ObjectChosenColor
+        | QueryKind::ObjectColorMask
         | QueryKind::ObjectCharacteristicCount
         | QueryKind::ObjectOtherBattlefieldSubtypeCount
         | QueryKind::ObjectOtherControlledSubtypeCount

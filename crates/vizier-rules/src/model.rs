@@ -545,6 +545,9 @@ tagged_kinds! {
         /// it was activated (rules 113.7a and 602.2). The operand is the
         /// parameter that the engine binds to it; the query returns it.
         GrantingObject = 230,
+        /// The colors of the object as the runtime color bits, read from the
+        /// current or the last known object (rules 105.2 and 608.2h).
+        ObjectColorMask = 122,
     }
 }
 

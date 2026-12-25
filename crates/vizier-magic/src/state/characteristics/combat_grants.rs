@@ -6,7 +6,7 @@
 //! derive it without them.
 
 use vizier_content_magic::{
-    DefinitionCatalog, ManaColor, ManaKind, StaticOperation, decode_static_operation,
+    ColorSet, DefinitionCatalog, ManaColor, ManaKind, StaticOperation, decode_static_operation,
 };
 use vizier_core::ObjectId;
 use vizier_rules::ObjectPredicate;
@@ -129,6 +129,36 @@ pub(crate) struct ProtectionGrant {
     pub source_attachment_exempt: bool,
 }
 
+/// The colors of `object`, or those among the permanents that its controller
+/// controls. Work: one derivation, or one for each permanent.
+fn shared_colors(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    among_controlled: bool,
+) -> Result<ColorSet, CharacteristicError> {
+    if among_controlled {
+        super::vivid::colors_for_source(state, catalog, rules, object)
+    } else {
+        Ok(super::derive_characteristics_shared(state, catalog, rules, object)?.colors)
+    }
+}
+
+fn color_grants(
+    colors: ColorSet,
+    source: Option<ObjectId>,
+) -> impl Iterator<Item = ProtectionGrant> {
+    ManaColor::ALL
+        .into_iter()
+        .filter(move |color| colors.contains(*color))
+        .map(move |color| ProtectionGrant {
+            quality: ProtectionQuality::Color(color),
+            source,
+            source_attachment_exempt: false,
+        })
+}
+
 pub(crate) fn protection_grants(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -203,6 +233,12 @@ pub(crate) fn protection_grants(
                     });
                 }
             }
+            if let Ok(StaticOperation::ProtectionFromSharedColors { among_controlled }) =
+                decode_static_operation(program)
+            {
+                let colors = shared_colors(state, catalog, rules, object, among_controlled)?;
+                grants.extend(color_grants(colors, None));
+            }
             if let Ok(StaticOperation::ProtectionFromMulticolored { .. }) =
                 decode_static_operation(program)
             {
@@ -222,9 +258,21 @@ pub(crate) fn protection_grants(
                 | StaticOperation::ProtectionFromChosenColor { .. }
                 | StaticOperation::ProtectionFromMulticolored { .. }
                 | StaticOperation::ProtectionFromObjects { .. }
+                | StaticOperation::ProtectionFromSharedColors { .. }
         ) || !contribution.condition_holds(&mut query)?
         {
             continue;
+        }
+        if let StaticOperation::ProtectionFromSharedColors { among_controlled } =
+            contribution.operation
+        {
+            let of = if among_controlled {
+                contribution.source
+            } else {
+                object
+            };
+            let colors = shared_colors(state, catalog, rules, of, among_controlled)?;
+            grants.extend(color_grants(colors, Some(contribution.source)));
         }
         if let StaticOperation::ProtectionFromObjects { quality, subtypes } =
             &contribution.operation

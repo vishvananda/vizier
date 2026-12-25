@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.values44.spell_colors_refuse_a_red_bolt";
+case = "Opal Titan has protection from the color of the spell that woke it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "protection"];
+covers = ["603.4", "608.2h", "611.2c", "702.16a", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, white: 1, colorless: 2 };
+  card oracle "ce06fe83-a8c5-46b7-b30c-b8189d217741" as $titan { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $goblin;
+  A cast $bolt choosing { target_group 1 = [$titan]; };
+}

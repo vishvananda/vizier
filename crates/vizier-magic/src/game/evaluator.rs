@@ -955,6 +955,20 @@ fn evaluate_runtime_query(
             registers.insert(out.index, RuntimeValue::Int(amount));
             Ok(())
         }
+        (QueryKind::ObjectColorMask, [object]) => {
+            let object = object_value(registers, object.index)?;
+            let mut mask = 0;
+            for color in vizier_content_magic::ManaColor::ALL {
+                if queries
+                    .object_has_color(object, color)
+                    .ok_or(EvaluationError::MissingStateQuery(kind))?
+                {
+                    mask |= i64::from(color.runtime_bit());
+                }
+            }
+            registers.insert(out.index, RuntimeValue::Int(mask));
+            Ok(())
+        }
         (QueryKind::ObjectCastingManaColors, [object]) => {
             let count = queries
                 .object_casting_mana_colors(object_value(registers, object.index)?)

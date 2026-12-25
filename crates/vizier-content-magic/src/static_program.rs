@@ -686,6 +686,27 @@ fn decode_typed_intrinsic_contribution(
     }
     if let [
         Operation::ConstBool {
+            out: among_register,
+            value: among_controlled,
+        },
+        Operation::EmitContribution {
+            kind: ContributionKind::ProtectionFromSharedColors,
+            inputs,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    {
+        if among_register.value_type != vizier_rules::ValueType::Bool
+            || inputs.as_slice() != [*among_register]
+        {
+            return Err(StaticProgramError);
+        }
+        return Ok(Some(StaticOperation::ProtectionFromSharedColors {
+            among_controlled: *among_controlled,
+        }));
+    }
+    if let [
+        Operation::ConstBool {
             out: exemption_register,
             value: source_attachment_exempt,
         },

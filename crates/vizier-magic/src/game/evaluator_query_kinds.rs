@@ -9,6 +9,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::LibraryTopSharesSourceCreatureType
             | QueryKind::EmergeSacrificeToughness
             | QueryKind::ObjectChosenColor
+            | QueryKind::ObjectColorMask
             | QueryKind::SourceCanTransform
             | QueryKind::Controller
             | QueryKind::MeldCandidates

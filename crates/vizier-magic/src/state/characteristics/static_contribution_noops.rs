@@ -11,6 +11,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::ProtectionFromChosenColor { .. }
             | StaticOperation::ProtectionFromMulticolored { .. }
             | StaticOperation::ProtectionFromObjects { .. }
+            | StaticOperation::ProtectionFromSharedColors { .. }
             | StaticOperation::CounterBackedSelfPrevention { .. }
             | StaticOperation::AuraAttachmentRestriction { .. }
             | StaticOperation::ControllerChangeToOtherPlayerRestriction

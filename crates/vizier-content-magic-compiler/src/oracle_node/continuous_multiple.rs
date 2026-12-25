@@ -9,8 +9,8 @@ use super::{AFFECTED, Change, Emission};
 use super::{Effect, Lowered, Lowering, Scope};
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    CONTINUATION_VERSION, CaptureKind, CaptureSpec, IR_VERSION, Operation, Program, ProgramKind,
-    Register, ValueType,
+    CONTINUATION_VERSION, Capability, CaptureKind, CaptureSpec, IR_VERSION, Operation, Program,
+    ProgramKind, QueryKind, Register, ValueType,
 };
 
 pub(super) struct Group {
@@ -581,6 +581,42 @@ pub(super) fn color_protection(
     })
 }
 
+/// "Protection from each of that creature's colors": the colors are read once,
+/// as the effect starts (rules 608.2h and 611.2c).
+pub(super) fn object_color_protection(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    change: &ir::Change,
+    object: &ir::ObjectRef,
+) -> Lowered<Change> {
+    use super::NodeCapability;
+    // A later registration takes only the target, so no tag holds the colors.
+    if scope.before_delay {
+        return Err(lowering.refuse(
+            "Change",
+            change,
+            NodeCapability::Slot("temporary color protection"),
+        ));
+    }
+    let operand = super::super::object_refs::lower_object(lowering, scope, object)?;
+    let object = super::super::object_refs::object_of(scope, operand);
+    scope.emitter.require(Capability::StateQuery);
+    let mask = scope.emitter.register(ValueType::Int);
+    scope.emitter.read_property(
+        object,
+        Operation::Query {
+            out: mask,
+            kind: QueryKind::ObjectColorMask,
+            inputs: vec![object],
+        },
+    );
+    Ok(Change {
+        kind: Emission::ColorProtection,
+        values: vec![mask],
+        constants: None,
+    })
+}
+
 /// Prowess or flanking until end of turn: an independent instance of the
 /// ability on each recipient, with flanking's marker beside it.
 pub(super) fn keyword_instance(
@@ -690,6 +726,7 @@ pub(super) fn check_grant_recipients(
                 || matches!(word, ir::Keyword::Protection(quality)
                     if super::super::keyword::source_chosen_color(quality))
                 || super::super::keyword::color_protection(word).is_some()
+                || super::super::keyword::colors_of_object(word).is_some()
                 || super::super::keyword::granted_quality(word).is_some())
     });
     let fixed_permanents = || {

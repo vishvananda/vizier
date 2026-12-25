@@ -1683,6 +1683,13 @@ fn lower_changes(
             multiple::color_protection(lowering, scope, change, word).map(|change| vec![change])
         }
         [change @ ir::Change::GrantKeyword(word)]
+            if super::keyword::colors_of_object(word).is_some() =>
+        {
+            let object = super::keyword::colors_of_object(word).expect("guarded");
+            multiple::object_color_protection(lowering, scope, change, object)
+                .map(|change| vec![change])
+        }
+        [change @ ir::Change::GrantKeyword(word)]
             if super::keyword::granted_quality(word).is_some() =>
         {
             multiple::protection_instance(lowering, scope, change, word).map(|change| vec![change])

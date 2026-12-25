@@ -1192,6 +1192,8 @@ mod keyword_tests;
 mod keywords4_tests;
 #[cfg(test)]
 mod protection_tests;
+#[cfg(test)]
+mod values44_tests;
 
 #[cfg(test)]
 mod catalog_repair_tests;

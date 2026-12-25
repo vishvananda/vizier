@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.values44.own_color_allows_a_red_bolt_on_a_white_creature";
+case = "A white creature has no protection from red under Earnest Fellowship";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "protection"];
+covers = ["105.2", "702.16a", "702.16b"];
+
+state {
+  card oracle "26f87a39-29ed-4649-b5d8-204f6a40a41d" as $fellowship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt choosing { target_group 1 = [$lions]; };
+}

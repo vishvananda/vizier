@@ -154,7 +154,8 @@ fn protects(
                     decode_static_operation(program),
                     Ok(StaticOperation::ProtectionFromObjects { .. }
                         | StaticOperation::ProtectionFromColor { .. }
-                        | StaticOperation::ProtectionFromMulticolored { .. })
+                        | StaticOperation::ProtectionFromMulticolored { .. }
+                        | StaticOperation::ProtectionFromSharedColors { .. })
                 )
         })
 }

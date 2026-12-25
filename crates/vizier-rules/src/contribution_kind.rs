@@ -63,6 +63,10 @@ pub enum ContributionKind {
     GrantActivatedAbilitiesFromLinkedExile,
     GrantActivatedAbilitiesFromCraftedExile,
     ProtectionFromMulticolored,
+    /// Protection from a set of colors that each read takes from permanents
+    /// (rule 702.16a). The input says whether these are the permanents that
+    /// the source's controller controls; else the recipient.
+    ProtectionFromSharedColors,
     SetControllerToMonarch,
     /// Switch the affected object’s current power and toughness in layer 7d.
     SwitchPowerToughness,
@@ -108,7 +112,7 @@ pub enum ContributionKind {
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 61] = [
+    pub const ALL: [Self; 62] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
@@ -156,6 +160,7 @@ impl ContributionKind {
         Self::GrantActivatedAbilitiesFromLinkedExile,
         Self::GrantActivatedAbilitiesFromCraftedExile,
         Self::ProtectionFromMulticolored,
+        Self::ProtectionFromSharedColors,
         Self::SetControllerToMonarch,
         Self::SwitchPowerToughness,
         Self::ProtectionFromCapturedColor,
@@ -222,6 +227,7 @@ impl ContributionKind {
             Self::GrantActivatedAbilitiesFromLinkedExile => 43,
             Self::GrantActivatedAbilitiesFromCraftedExile => 46,
             Self::ProtectionFromMulticolored => 47,
+            Self::ProtectionFromSharedColors => 62,
             Self::SetControllerToMonarch => 48,
             Self::SwitchPowerToughness => 49,
             Self::ProtectionFromCapturedColor => 50,
@@ -289,6 +295,7 @@ impl ContributionKind {
             43 => Some(Self::GrantActivatedAbilitiesFromLinkedExile),
             46 => Some(Self::GrantActivatedAbilitiesFromCraftedExile),
             47 => Some(Self::ProtectionFromMulticolored),
+            62 => Some(Self::ProtectionFromSharedColors),
             48 => Some(Self::SetControllerToMonarch),
             49 => Some(Self::SwitchPowerToughness),
             50 => Some(Self::ProtectionFromCapturedColor),
@@ -386,7 +393,9 @@ impl ContributionKind {
             ],
             Self::ProtectionFromCapturedColors => &[ValueType::Object, ValueType::Int],
             Self::ProtectionFromCapturedColor => &[ValueType::Color],
-            Self::RemoveAllAbilities | Self::ProtectionFromMulticolored => &[ValueType::Bool],
+            Self::RemoveAllAbilities
+            | Self::ProtectionFromMulticolored
+            | Self::ProtectionFromSharedColors => &[ValueType::Bool],
             Self::SetControllerToCapturedPlayer => &[ValueType::Target],
         }
     }
