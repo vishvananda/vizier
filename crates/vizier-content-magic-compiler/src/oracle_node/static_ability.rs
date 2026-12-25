@@ -777,6 +777,8 @@ fn lower_contributions(
             && matches!(change, ir::Change::GrantAbility(..))
         {
             lower_recipient_change(lowering, change, creature)
+        } else if let Some(change) = super::other_members::rewrite(written, change) {
+            lower_change(lowering, &change)
         } else {
             lower_change(lowering, change)
         }

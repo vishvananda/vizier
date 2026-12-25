@@ -293,3 +293,18 @@ fn a_group_of_target_players_discards_and_loses_graveyards() {
     let error = compile("Creature", text).expect_err("the number is read at resolution");
     assert!(error.contains("group of targets"), "{error}");
 }
+
+/// A count of the other objects of the affected kind is one number for all
+/// recipients. A count that leaves out some recipients stays refused.
+#[test]
+fn a_count_of_the_other_members_is_one_number() {
+    compile(
+        "Creature",
+        "All Sliver creatures get +1/+1 for each other Sliver on the battlefield.",
+    )
+    .unwrap();
+    let text =
+        "Each creature you control gets +1/+1 for each other legendary creature you control.";
+    let error = compile("Enchantment", text).expect_err(text);
+    assert!(error.contains("each affected object"), "{error}");
+}

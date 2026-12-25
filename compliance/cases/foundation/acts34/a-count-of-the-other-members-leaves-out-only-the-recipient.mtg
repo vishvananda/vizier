@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.acts34.a_count_of_the_other_members_leaves_out_only_the_recipient";
+case = "Each member gets the bonus for all other members, and one fewer when a member dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "persistence:acts34-other-members"];
+covers = ["611.3a", "613.4c", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "85292bfb-32d7-449e-9ebb-5be828e8ecf6" as $podium { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "47657df2-0e58-46c8-87e2-cc752708a612" as $legion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "06e0459f-d691-4470-884a-27c09b6612d2" as $muscle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  A cast $bolt targeting $muscle;
+}
