@@ -191,35 +191,9 @@ pub(super) fn finish(
     if !(observed || player_read || cast_beside_source || counted) {
         return Ok(());
     }
-    // A watched tap stores the tapping player, and a hit its recipient.
-    // Neither need be "you". A body with targets binds "you" by its own rule.
-    let stored_player = match bound.observed {
-        Some(ObservedPermanent::Tapped | ObservedPermanent::ManaSource) => true,
-        Some(ObservedPermanent::Host | ObservedPermanent::DealingHost) => body.targets.is_empty(),
-        Some(
-            ObservedPermanent::Arrival
-            | ObservedPermanent::StepHost
-            | ObservedPermanent::Other
-            | ObservedPermanent::Departure
-            | ObservedPermanent::DamagedHost
-            | ObservedPermanent::CombatDealer
-            | ObservedPermanent::DamagedPermanent
-            | ObservedPermanent::DealingPermanent
-            | ObservedPermanent::DealingSource
-            | ObservedPermanent::DealingPair
-            | ObservedPermanent::DamagedCounterpart
-            | ObservedPermanent::Inherited,
-        )
-        | None => false,
-    };
-    if stored_player
-        && !player_read
-        && body
-            .program
-            .parameters
-            .iter()
-            .any(|parameter| parameter.value_type == ValueType::Player)
-    {
+    // A created ability cannot take a captured "you", so such a creator
+    // names its values by role instead.
+    if !player_read && !creates_reflexive(body) && reads_you_beside_stored_player(&bound, body) {
         bind_controller(lowering, body)?;
     }
     let capability = if player_read {
@@ -354,6 +328,38 @@ pub(super) fn creates_reflexive(body: &NodeBody) -> bool {
     })
 }
 
+/// Whether the body reads "you" and the event of the observed permanent also
+/// stores a player. A watched tap stores the tapping player, and a hit its
+/// recipient; neither need be "you". A body with targets binds "you" for a
+/// host by its own rule.
+fn reads_you_beside_stored_player(inputs: &Bound, body: &NodeBody) -> bool {
+    let stored_player = match inputs.observed {
+        Some(ObservedPermanent::Tapped | ObservedPermanent::ManaSource) => true,
+        Some(ObservedPermanent::Host | ObservedPermanent::DealingHost) => body.targets.is_empty(),
+        Some(
+            ObservedPermanent::Arrival
+            | ObservedPermanent::StepHost
+            | ObservedPermanent::Other
+            | ObservedPermanent::Departure
+            | ObservedPermanent::DamagedHost
+            | ObservedPermanent::CombatDealer
+            | ObservedPermanent::DamagedPermanent
+            | ObservedPermanent::DealingPermanent
+            | ObservedPermanent::DealingSource
+            | ObservedPermanent::DealingPair
+            | ObservedPermanent::DamagedCounterpart
+            | ObservedPermanent::Inherited,
+        )
+        | None => false,
+    };
+    stored_player
+        && body
+            .program
+            .parameters
+            .iter()
+            .any(|parameter| parameter.value_type == ValueType::Player)
+}
+
 /// Refuse a body with an input that has no role, and name the event values of
 /// a body whose ordinary binding could give one to another input.
 fn bind(
@@ -407,7 +413,9 @@ fn bind(
             || (inputs.counted_amount && inputs.amount.is_some())
             || card_beside_player
             || beside_dealer
-            || (creates_reflexive(body) && body.event_player.is_some())
+            || (creates_reflexive(body)
+                && (body.event_player.is_some()
+                    || (inputs.object.is_some() && reads_you_beside_stored_player(inputs, body))))
             // The observer of a tap for mana stores the player before the
             // permanent, so a body that reads the permanent names it.
             || (inputs.observed == Some(ObservedPermanent::ManaSource)

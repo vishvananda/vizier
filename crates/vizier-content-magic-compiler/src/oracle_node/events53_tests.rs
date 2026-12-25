@@ -246,3 +246,21 @@ fn a_group_tests_where_one_of_its_members_came_from() {
         "{reads:?}"
     );
 }
+
+#[test]
+fn a_reflexive_body_reads_the_attacker_and_you() {
+    for (type_line, text) in [
+        (
+            "Creature — Angel",
+            "Whenever a creature attacks, you may pay {3}. When you do, put a +1/+1 counter on \
+             that creature.",
+        ),
+        (
+            "Artifact — Equipment",
+            "Whenever a Samurai or Warrior you control attacks alone, you may pay {1}. When you \
+             do, attach this Equipment to it.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
