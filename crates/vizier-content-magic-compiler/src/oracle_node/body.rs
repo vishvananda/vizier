@@ -1709,7 +1709,7 @@ pub(super) fn lower_instruction(
             } else if let Some(lowered) =
                 super::player_loop::permitted_exile(lowering, scope, instruction, &rest[1..])
             {
-                lowered.map(|()| 1)
+                lowered
             } else {
                 for_each_player(lowering, scope, instruction).map(|()| 1)
             }

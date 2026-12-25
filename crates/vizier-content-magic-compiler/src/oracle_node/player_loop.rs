@@ -230,24 +230,30 @@ pub(super) fn permitted_exile(
     scope: &mut Scope,
     instruction: &ir::Instruction,
     later: &[ir::Instruction],
-) -> Option<Lowered<()>> {
+) -> Option<Lowered<usize>> {
     if scope.loop_player.is_some() {
         return None;
     }
     if let Some(result) = permits_own_part(scope, instruction) {
-        return Some(grant_own_parts(lowering, scope, instruction, result));
+        return Some(grant_own_parts(lowering, scope, instruction, result).map(|()| 1));
     }
-    let (moved, depth) = named_library_exile(instruction, later)?;
+    let (mut moved, depth) = named_library_exile(instruction, later)?;
+    let ir::Instruction::Effect { result, .. } = &mut moved else {
+        return None;
+    };
+    // "This way" names no result, so the move has no number of its own yet.
+    if result.0 == u32::MAX {
+        result.0 = THIS_WAY;
+    }
+    let result = result.clone();
     // Each card of a player's library is that player's own.
-    if let ir::Instruction::Effect { result, .. } = &moved
-        && matches!(
-            instruction,
-            ir::Instruction::ForEachPlayer {
-                players: ir::PlayerSet::All,
-                ..
-            }
-        )
-    {
+    if matches!(
+        instruction,
+        ir::Instruction::ForEachPlayer {
+            players: ir::PlayerSet::All,
+            ..
+        }
+    ) {
         scope.each_player_moves.insert(result.0);
     }
     scope.library_depth = Some(depth);
@@ -256,7 +262,73 @@ pub(super) fn permitted_exile(
     };
     let lowered = lower_program(lowering, scope, &moved);
     scope.library_depth = None;
-    Some(lowered)
+    // "The cards they exiled this way" of the next loop are those of this
+    // one. That loop is lowered here, with the move named.
+    let Some(next) = later.first().and_then(|next| named_this_way(next, &result)) else {
+        return Some(lowered.map(|()| 1));
+    };
+    Some(lowered.and_then(|()| {
+        let Some(named) = permits_own_part(scope, &next) else {
+            return Err(lowering.refuse(
+                "Instruction",
+                instruction,
+                NodeCapability::Engine("cards exiled this way by another player loop"),
+            ));
+        };
+        grant_own_parts(lowering, scope, &next, named).map(|()| 2)
+    }))
+}
+
+/// The result number of a move that only "this way" names. The grammar
+/// numbers the results from zero.
+const THIS_WAY: u32 = u32::MAX - 1;
+
+/// The loop of `instruction`, when it permits each player the cards that they
+/// exiled "this way", with `result` as that exile.
+fn named_this_way(instruction: &ir::Instruction, result: &ir::ResultId) -> Option<ir::Instruction> {
+    let mut named = instruction.clone();
+    let ir::Instruction::ForEachPlayer {
+        players: ir::PlayerSet::All,
+        binding,
+        body,
+        ..
+    } = &mut named
+    else {
+        return None;
+    };
+    let [
+        ir::Instruction::Effect {
+            operation: ir::Operation::CreateContinuousEffect { changes, .. },
+            ..
+        },
+    ] = body.instructions.as_mut_slice()
+    else {
+        return None;
+    };
+    let cards = changes.iter_mut().find_map(|change| {
+        if let ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. }) = change {
+            Some(cards)
+        } else {
+            None
+        }
+    })?;
+    let set = super::play_grant::narrowed(cards).map_or(&*cards, |(set, ..)| set);
+    let ir::ObjectSet::Earlier {
+        what: ir::EarlierObjects::Exiled,
+        by: Some(by),
+    } = set
+    else {
+        return None;
+    };
+    if !matches!(by, ir::PlayerSet::One(ir::PlayerRef::Bound(id)) if id.0 == binding.0) {
+        return None;
+    }
+    *cards = ir::ObjectSet::MovedBy {
+        result: result.clone(),
+        phase: ir::ObjectPhase::After,
+        player: ir::PlayerRef::Bound(ir::LoopBinding(binding.0)),
+    };
+    Some(named)
 }
 
 /// "Each opponent exiles the top two cards of their library" whose cards a
@@ -302,7 +374,11 @@ fn named_library_exile(
     let Ok((ir::PlayerRef::Bound(owner), depth)) = super::objects::prefix(objects) else {
         return None;
     };
-    if owner.0 != binding.0 || !qualifiers.is_empty() || !permits_result(later, result.0) {
+    let read = permits_result(later, result.0)
+        || later
+            .first()
+            .is_some_and(|next| named_this_way(next, result).is_some());
+    if owner.0 != binding.0 || !qualifiers.is_empty() || !read {
         return None;
     }
     let operation = ir::Operation::Move {
@@ -341,10 +417,19 @@ fn permits_own_part(scope: &Scope, instruction: &ir::Instruction) -> Option<u32>
     else {
         return None;
     };
-    let [ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. })] = changes.as_slice()
+    let [
+        ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. }),
+        prohibitions @ ..,
+    ] = changes.as_slice()
     else {
         return None;
     };
+    if !prohibitions
+        .iter()
+        .all(|change| matches!(change, ir::Change::PlayerRule(ir::PlayerRule::Prohibit(_))))
+    {
+        return None;
+    }
     // "The card they exiled this way" can add that the card is still there.
     let cards = super::play_grant::narrowed(cards).map_or(cards, |(set, ..)| set);
     let ir::ObjectSet::MovedBy {
@@ -356,6 +441,29 @@ fn permits_own_part(scope: &Scope, instruction: &ir::Instruction) -> Option<u32>
         return None;
     };
     (member.0 == binding.0 && scope.each_player_moves.contains(&result.0)).then_some(result.0)
+}
+
+/// "Can't play cards from their hand" is a prohibited cast and a prohibited
+/// land play, each a rule of its own.
+fn by_action(change: &ir::Change) -> Vec<ir::Change> {
+    let ir::Change::PlayerRule(ir::PlayerRule::Prohibit(ir::PlayerAction::PlayCard(
+        ir::ObjectFilter::InZone(zone),
+    ))) = change
+    else {
+        return vec![change.clone()];
+    };
+    let from = Some(zone.clone());
+    let filter = ir::ObjectFilter::Any;
+    [
+        ir::PlayerAction::CastSpell {
+            from: from.clone(),
+            filter: filter.clone(),
+        },
+        ir::PlayerAction::PlayLand { from, filter },
+    ]
+    .into_iter()
+    .map(|action| ir::Change::PlayerRule(ir::PlayerRule::Prohibit(action)))
+    .gather()
 }
 
 /// The loop of [`permits_own_part`]. The move reports its arrivals before the
@@ -379,22 +487,71 @@ fn grant_own_parts(
             NodeCapability::Engine("steps of one player inside a player loop"),
         ));
     };
-    if super::move_results::exiled_arrivals(scope, result).is_none() {
+    let Some(arrived) = super::move_results::exiled_arrivals(scope, result) else {
         return Err(lowering.refuse(
             "Instruction",
             instruction,
             NodeCapability::Engine("move arrivals of a batch that no step can report"),
         ));
-    }
+    };
     let visited = lowering.field("players", |lowering| {
         players::visited_players(lowering, scope, domain)
     })?;
+    // "And they can't ..." is said of every player, so it is one rule of all
+    // of them, made once.
+    let mut own = body.clone();
+    let mut shared = None;
+    if let [
+        ir::Instruction::Effect {
+            result: made,
+            operation,
+        },
+    ] = body.instructions.as_slice()
+        && let ir::Operation::CreateContinuousEffect {
+            source,
+            changes,
+            duration,
+            evaluation,
+            ..
+        } = operation
+        && let [permission, prohibitions @ ..] = changes.as_slice()
+        && !prohibitions.is_empty()
+    {
+        if let [
+            ir::Instruction::Effect {
+                operation: ir::Operation::CreateContinuousEffect { changes, .. },
+                ..
+            },
+        ] = own.instructions.as_mut_slice()
+        {
+            *changes = vec![permission.clone()];
+        }
+        shared = Some(ir::Program {
+            instructions: vec![ir::Instruction::Effect {
+                result: made.clone(),
+                operation: ir::Operation::CreateContinuousEffect {
+                    source: source.clone(),
+                    affected: ir::EffectSubjects::Players(ir::PlayerSet::All),
+                    changes: prohibitions.iter().flat_map(by_action).gather(),
+                    duration: duration.clone(),
+                    evaluation: evaluation.clone(),
+                },
+            }],
+        });
+    }
+    let body = &own;
     players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
         scope.loop_player = Some((binding.0, item));
+        scope.own_arrivals = Some(arrived);
         let lowered = lowering.field("body", |lowering| lower_program(lowering, scope, body));
         scope.loop_player = None;
+        scope.own_arrivals = None;
         lowered
-    })
+    })?;
+    match shared {
+        Some(shared) => lower_program(lowering, scope, &shared),
+        None => Ok(()),
+    }
 }
 
 /// Whether an effect permits cards that `result` moved. One walk over the

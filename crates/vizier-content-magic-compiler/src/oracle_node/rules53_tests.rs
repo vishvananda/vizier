@@ -182,3 +182,12 @@ fn a_loop_over_exiled_cards_permits_each_owner() {
          cards, its owner may play it until the end of their next turn.",
     );
 }
+
+#[test]
+fn a_ban_on_the_hand_stands_beside_the_cards_exiled_this_way() {
+    lowers(
+        "Artifact",
+        "{T}: Each player exiles the top seven cards of their library. Until your next turn, \
+         players may play cards they exiled this way, and they can't play cards from their hand.",
+    );
+}

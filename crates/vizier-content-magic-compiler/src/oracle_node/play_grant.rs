@@ -598,7 +598,7 @@ enum Source {
     Fixed { set: Register },
     /// The part that one player owns of the arrivals of an exile of every
     /// player's own cards.
-    Own { result: u32, player: Register },
+    Own { arrived: Register, player: Register },
     /// The cards that the choice of this instruction took from a domain whose
     /// every card is in one zone.
     Chosen {
@@ -796,11 +796,9 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
         && let Some((binding, player)) = scope.loop_player
         && binding == member.0
         && scope.each_player_moves.contains(&result.0)
+        && let Some(arrived) = scope.own_arrivals
     {
-        return Ok(Source::Own {
-            result: result.0,
-            player,
-        });
+        return Ok(Source::Own { arrived, player });
     }
     // The engine reads a permission over a whole zone only from a permanent.
     if matches!(cards, ir::ObjectSet::Zone { .. }) {
@@ -892,9 +890,7 @@ fn card_set(
     {
         return Ok(set);
     }
-    if let Source::Own { result, player } = source
-        && let Some(arrived) = move_results::exiled_arrivals(scope, result)
-    {
+    if let Source::Own { arrived, player } = source {
         let out = scope.emitter.register(ValueType::ObjectSet);
         scope
             .emitter

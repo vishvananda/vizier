@@ -680,6 +680,9 @@ pub struct Scope {
     /// The arrivals of the moves that exiled cards face down, by IR result
     /// (rule 406.3a).
     pub(super) face_down_moves: BTreeMap<u32, super::movement::face_down::FaceDownMove>,
+    /// The arrivals of the exile whose own parts the loop of this pass
+    /// permits.
+    pub(super) own_arrivals: Option<Register>,
     /// How many cards of each library "the top cards of the libraries" are
     /// in the instruction that is lowered now; `None` is one card.
     pub(super) library_depth: Option<u16>,
