@@ -540,3 +540,22 @@ fn the_creatures_that_convoked_the_source_are_read() {
     );
     assert!(!other.is_empty());
 }
+
+#[test]
+fn a_damage_watch_tests_a_condition_that_names_nothing_of_the_damage() {
+    let delirium = "Delirium \u{2014} Whenever a source you control deals noncombat damage to an \
+                    opponent, if there are four or more card types among cards in your \
+                    graveyard, this creature deals that amount of damage to target creature \
+                    that player controls.";
+    assert_eq!(
+        refusals("Creature \u{2014} Nightmare", delirium),
+        Vec::<String>::new()
+    );
+    // The observation keeps no value of the damage for the condition.
+    let damaged = refusals(
+        "Creature \u{2014} Human",
+        "Whenever this creature deals damage to a creature, if that creature was dealt excess \
+         damage this turn, draw a card.",
+    );
+    assert!(!damaged.is_empty());
+}

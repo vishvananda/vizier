@@ -1178,6 +1178,7 @@ fn lower_triggered(
         trigger.captures = named;
     }
     captures::condition_spell_payment(lowering, ability, &mut trigger, &body, condition.as_ref())?;
+    captures::check_damage_watch_condition(lowering, ability, &trigger, condition.as_ref())?;
     frame.finish_trigger(lowering, ability, &mut body.program)?;
     captures::entry_damage(lowering, ability, &mut trigger, &body, conditional)?;
     if let Some(modes) = &mut body.modes {

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.fear_delirium";
+case = "With delirium Fear of Burning Alive deals the noncombat damage again to a creature of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["207.2c", "603.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } }
+  zone A.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g1 { owner = A; } card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g2 { owner = A; } card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $g3 { owner = A; } }
+  card oracle "0ae74149-60fc-407a-8782-8865458606b5" as $fear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bolt choosing { target_group 1 = [B]; };
+  A choose for $fear choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

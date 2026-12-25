@@ -1529,19 +1529,38 @@ fn name_copied_cast_by_role(trigger: &trigger::NodeTrigger, body: &mut NodeBody)
     copies
 }
 
-/// The general damage observer tests an intervening "if" about its watcher
-/// alone (rule 603.4).
-/// Two of its watches of one ability could both see one damage, and the
-/// ability would trigger twice (rule 603.2c), so their recipients must differ.
+/// Two watches of one ability could both see one damage, and the ability
+/// would trigger twice (rule 603.2c), so their recipients must differ.
 fn check_damage_watch(
     lowering: &mut Lowering,
     ability: &ir::Ability,
     trigger: &trigger::NodeTrigger,
 ) -> Lowered<()> {
-    // The boundary tests an intervening "if" of each observed trigger. A
-    // damage observation keeps no value of its event for that test, so the
-    // condition must be one about the watcher itself.
-    let of_event = matches!(
+    let (mut watches, mut players, mut permanents, mut extended) = (0, 0, 0, false);
+    for spec in std::iter::once(&trigger.spec).chain(&trigger.alternatives) {
+        extended |= !spec.additional_events.is_empty();
+        if let crate::TriggerSubject::MatchingDamage(watch) = spec.subject {
+            watches += 1;
+            players += usize::from(watch.players != vizier_content_magic::DamagedPlayers::Excluded);
+            permanents += usize::from(watch.permanents);
+        }
+    }
+    if watches > 0 && (extended || players > 1 || permanents > 1) {
+        return Err(lowering.refuse(TYPE, ability, damage_watch_gap()));
+    }
+    Ok(())
+}
+
+/// The damage observation keeps no value of its event for an intervening "if"
+/// (rule 603.4). The condition is about the watcher, or its program names
+/// nothing of the event.
+pub(super) fn check_damage_watch_condition(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &trigger::NodeTrigger,
+    condition: Option<&vizier_rules::Program>,
+) -> Lowered<()> {
+    let printed = matches!(
         ability,
         ir::Ability::Triggered { intervening_if: Some(condition), .. }
             if !matches!(
@@ -1552,25 +1571,17 @@ fn check_damage_watch(
                 }
             )
     );
-    let (mut watches, mut players, mut permanents, mut extended) = (0, 0, 0, false);
-    for spec in std::iter::once(&trigger.spec).chain(&trigger.alternatives) {
-        extended |= !spec.additional_events.is_empty();
-        if let crate::TriggerSubject::MatchingDamage(watch) = spec.subject {
-            watches += 1;
-            players += usize::from(watch.players != vizier_content_magic::DamagedPlayers::Excluded);
-            permanents += usize::from(watch.permanents);
-        }
-    }
-    if watches > 0 && (of_event || extended || players > 1 || permanents > 1) {
-        return Err(lowering.refuse(
-            TYPE,
-            ability,
-            NodeCapability::Engine(
-                "damage watch with a condition, two events or two recipient kinds",
-            ),
-        ));
+    let watches = std::iter::once(&trigger.spec)
+        .chain(&trigger.alternatives)
+        .any(|spec| matches!(spec.subject, crate::TriggerSubject::MatchingDamage(_)));
+    if printed && watches && !condition.is_some_and(|program| program.captures.is_empty()) {
+        return Err(lowering.refuse(TYPE, ability, damage_watch_gap()));
     }
     Ok(())
+}
+
+fn damage_watch_gap() -> NodeCapability {
+    NodeCapability::Engine("damage watch with a condition, two events or two recipient kinds")
 }
 
 fn attached_counter_power_program(program: &Program) -> bool {
