@@ -4,6 +4,8 @@ use super::*;
 fn entry_value_mode_labels_cover_unique_opaque_options() {
     let mut request = mtg::ModeSelectionRequest {
         allow_repetition: false,
+        budget: None,
+        weights: vec![],
         minimum: 1,
         maximum: 1,
         modes: vec![1, 2],
@@ -52,6 +54,47 @@ fn entry_value_mode_labels_cover_unique_opaque_options() {
     }
     request.modes[0] = 2;
     assert!(validate_mode_request(&request).is_err());
+}
+
+/// "Choose up to" lets no mode be chosen (rule 700.2), and a budget has one
+/// weight for each mode.
+#[test]
+fn mode_requests_accept_a_minimum_of_none() {
+    let request = mtg::ModeSelectionRequest {
+        allow_repetition: false,
+        budget: None,
+        weights: vec![],
+        minimum: 0,
+        maximum: 1,
+        modes: vec![1, 2],
+        labels: vec![],
+    };
+    validate_mode_request(&request).expect("choose up to one");
+    let empty = mtg::ModeSelectionRequest {
+        maximum: 0,
+        ..request.clone()
+    };
+    assert!(validate_mode_request(&empty).is_err());
+    let budget = mtg::ModeSelectionRequest {
+        allow_repetition: true,
+        budget: Some(5),
+        weights: vec![2, 3],
+        maximum: 5,
+        ..request.clone()
+    };
+    validate_mode_request(&budget).expect("weights under a budget");
+    for (total, weights) in [
+        (Some(5), vec![2]),
+        (Some(5), vec![2, 0]),
+        (None, vec![2, 3]),
+    ] {
+        let bad = mtg::ModeSelectionRequest {
+            budget: total,
+            weights,
+            ..budget.clone()
+        };
+        assert!(validate_mode_request(&bad).is_err());
+    }
 }
 
 #[test]

@@ -334,6 +334,8 @@ fn maps_ordered_groups_targets_variables_and_modes() {
     );
     let request = Request::Modes(mtg::ModeSelectionRequest {
         allow_repetition: false,
+        budget: None,
+        weights: vec![],
         minimum: 1,
         maximum: 1,
         modes: vec![1, 2],
@@ -364,6 +366,36 @@ fn maps_ordered_groups_targets_variables_and_modes() {
             decision_revision,
             objects: vec![11, 9],
         },
+    );
+}
+
+/// A budget of five: two plus three is at the limit, three plus three is over
+/// it (rule 700.2i).
+#[test]
+fn mode_weights_stay_within_the_budget() {
+    let request = Request::Modes(mtg::ModeSelectionRequest {
+        allow_repetition: true,
+        budget: Some(5),
+        weights: vec![2, 3],
+        minimum: 0,
+        maximum: 5,
+        modes: vec![1, 2],
+        labels: vec![],
+    });
+    let chosen = |modes: Vec<u32>| Kind::ChooseModes(action::ModesAction { modes });
+    same_command(
+        kernel_with(Some(request.clone()), vec![]),
+        chosen(vec![1, 2]),
+        UiIntent::ChooseModes {
+            decision_id: 71,
+            decision_revision: 4,
+            modes: vec![1, 2],
+        },
+    );
+    rejects(
+        &mut kernel_with(Some(request), vec![]),
+        2,
+        &bytes(chosen(vec![2, 2])),
     );
 }
 

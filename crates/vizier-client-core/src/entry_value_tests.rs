@@ -40,6 +40,8 @@ fn entry_value_labels_reach_the_render_model_without_changing_option_ids() {
         request: Some(mtg::typed_decision::Request::Modes(
             mtg::ModeSelectionRequest {
                 allow_repetition: false,
+                budget: None,
+                weights: vec![],
                 minimum: 1,
                 maximum: 1,
                 modes: vec![1, 2],
