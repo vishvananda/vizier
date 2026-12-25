@@ -33,7 +33,7 @@ pub(super) fn lower(
                 && !matches!(&node, NodeAbility::Triggered(_))
                 && !matches!(&node, NodeAbility::Static(_))
             {
-                return Err(lowering.refuse("Ability", child, NodeCapability::Engine("Class level with a marked keyword")));
+                return Err(lowering.refuse("Ability", child, NodeCapability::Engine("Class level with another kind of ability")));
             }
             Ok(group::part(node, PartRole::ClassLevel(level)))
         });

@@ -47,3 +47,24 @@ fn a_plural_possessive_hides_no_end_of_an_inner_quotation() {
     let possessive = display("Lands have '{T}: Destroy your opponents' lands.'");
     assert_eq!(super::emblem::inner_quotation(&possessive), None);
 }
+
+#[test]
+fn a_class_level_gates_its_grant_and_not_the_granted_ability() {
+    let text = "{1}{R}: Level 2\nTreasures you control have \"{T}, Sacrifice this artifact: \
+                Add two mana of any one color.\"\n{4}{R}: Level 3\nYou have no maximum \
+                hand size.";
+    let card = compiles("Enchantment — Class", text).unwrap();
+    let granted: Vec<_> = card
+        .abilities
+        .iter()
+        .filter(|ability| !ability.intrinsic)
+        .collect();
+    assert_eq!(granted.len(), 1);
+    assert_eq!(granted[0].class_level, None);
+    // The grant itself is a printed ability of the second level.
+    assert!(
+        card.abilities
+            .iter()
+            .any(|ability| ability.intrinsic && ability.class_level == Some(2))
+    );
+}
