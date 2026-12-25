@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.sets53.sokenzan_renegade_goes_to_the_player_with_the_most_cards";
+case = "The player with more cards in hand than each other player takes Sokenzan Renegade";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "multiplayer", "triggered"];
+covers = ["603.4", "603.3b", "613.1b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
+  priority { holder = C; started_with = C; passed = []; }
+  card oracle "63f414ed-01f4-428a-b65f-5c640679d5ef" as $renegade { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc2; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

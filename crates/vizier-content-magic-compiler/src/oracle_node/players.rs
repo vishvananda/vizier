@@ -1512,7 +1512,7 @@ pub(super) fn turn_order(scope: &mut Scope) -> Register {
     set
 }
 
-/// Select at most one player, only when the greatest life total is unique.
+/// Select at most one player, only when the greatest number is unique.
 pub(super) fn unique_greatest_life(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -1536,6 +1536,9 @@ pub(super) fn unique_greatest_life(
             maximum: 1,
         });
         return Ok(leaders);
+    }
+    if let Some(leader) = super::player_extreme::leader(lowering, scope, player) {
+        return leader;
     }
     Err(lowering.refuse(
         "PlayerRef",

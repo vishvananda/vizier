@@ -496,3 +496,22 @@ fn a_count_reads_the_permanents_of_targeted_players() {
          tokens, where X is the number of creatures those opponents control.",
     );
 }
+
+#[test]
+fn the_leader_of_a_hand_or_permanent_count_takes_control() {
+    accepts(
+        "Creature — Ogre",
+        "At the beginning of your upkeep, if a player controls more creatures than each other \
+         player, the player who controls the most creatures gains control of this creature.",
+    );
+    accepts(
+        "Creature — Ogre",
+        "At the beginning of your upkeep, if a player has more cards in hand than each other \
+         player, the player who has the most cards in hand gains control of this creature.",
+    );
+    refuses(
+        "Creature — Ogre",
+        "At the beginning of your upkeep, the player who has the most cards in hand draws a \
+         card.",
+    );
+}

@@ -8,13 +8,14 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, ObjectReduction, Operation, PlayerMeasure, PlayerScope, QueryKind, Register,
+    Capability, GATHERED_PLAYERS_CAPTURE, IntegerComparison, MAXIMUM_BOUNDED_ITEMS,
+    ObjectReduction, Operation, PlayerMeasure, PlayerScope, QueryKind, Register, SelectorKind,
     ValueType,
 };
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
-use super::players;
+use super::{players, receipt};
 
 /// What is counted for each player.
 #[expect(
@@ -193,6 +194,210 @@ fn over(
     scope.emitter.require(Capability::StateQuery);
     scope.emitter.push(Operation::Query { out, kind, inputs });
     Ok(out)
+}
+
+/// "The player who has the most cards in hand" or "who controls the most
+/// creatures": at most one player, and none while two players tie for the
+/// greatest number. One pass over the players gathers those with that number,
+/// and a second keeps them only when they are one. `None` leaves another
+/// reference to the caller.
+pub(super) fn leader(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: &ir::PlayerRef,
+) -> Option<Lowered<Register>> {
+    let ir::PlayerRef::Extreme {
+        players: set,
+        number,
+        highest: true,
+    } = player
+    else {
+        return None;
+    };
+    if !matches!(set.as_ref(), ir::PlayerSet::All) {
+        return None;
+    }
+    let member = match number {
+        ir::PlayerNumber::CardsInHand => Member::Measure(PlayerMeasure::HandSize),
+        ir::PlayerNumber::Permanents(filter) => Member::Permanents((**filter).clone()),
+        ir::PlayerNumber::Life
+        | ir::PlayerNumber::Speed
+        | ir::PlayerNumber::Energy
+        | ir::PlayerNumber::UnspentMana
+        | ir::PlayerNumber::UnspentManaOf(_)
+        | ir::PlayerNumber::CardsDrawnThisTurn
+        | ir::PlayerNumber::ChosenNumber
+        | ir::PlayerNumber::TurnsBegun
+        | ir::PlayerNumber::AttractionsVisitedThisTurn
+        | ir::PlayerNumber::DescentsThisTurn
+        | ir::PlayerNumber::CardsCycledOrDiscardedThisTurn
+        | ir::PlayerNumber::DungeonsCompleted
+        | ir::PlayerNumber::CommanderColorIdentity
+        | ir::PlayerNumber::RingTemptations
+        | ir::PlayerNumber::StartingDeckSize
+        | ir::PlayerNumber::EnergyPaidOrLostThisTurn
+        | ir::PlayerNumber::DistanceFromHome
+        | ir::PlayerNumber::YearsPlayedMagic
+        | ir::PlayerNumber::HoursSleptLastNight
+        | ir::PlayerNumber::SuperHeroMediaConsumedLastMonth => return None,
+    };
+    Some(leading(lowering, scope, player, member))
+}
+
+fn leading(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: &ir::PlayerRef,
+    member: Member,
+) -> Lowered<Register> {
+    let reference = scope.controller();
+    let visited = scope.emitter.constant(i64::from(PlayerScope::All.tag()));
+    let maximum = scope
+        .emitter
+        .constant(i64::from(ObjectReduction::Maximum.tag()));
+    let (kind, inputs, counted) = match member {
+        Member::Measure(measure) => {
+            let measure = scope.emitter.constant(i64::from(measure.tag()));
+            (
+                QueryKind::PlayerExtreme,
+                vec![reference, visited, measure, maximum],
+                None,
+            )
+        }
+        Member::Permanents(filter) => {
+            let objects = permanents(lowering, scope, filter)?;
+            (
+                QueryKind::PlayerGroupExtreme,
+                vec![objects, reference, visited, maximum],
+                Some(objects),
+            )
+        }
+    };
+    let greatest = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: greatest,
+        kind,
+        inputs,
+    });
+    let order = players::turn_order(scope);
+    let tied = gathered_leaders(lowering, scope, player, (order, greatest, counted), None)?;
+    let size = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out: size,
+        kind: QueryKind::PlayerSetSize,
+        inputs: vec![tied],
+    });
+    let one = scope.emitter.constant(1);
+    let alone = compare_int(scope, IntegerComparison::Equal, size, one);
+    gathered_leaders(
+        lowering,
+        scope,
+        player,
+        (order, greatest, counted),
+        Some(alone),
+    )
+}
+
+/// The players whose number is the greatest, if `guard` holds.
+fn gathered_leaders(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: &ir::PlayerRef,
+    (order, greatest, counted): (Register, Register, Option<Register>),
+    guard: Option<Register>,
+) -> Lowered<Register> {
+    let Some(set) = receipt::gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet)
+    else {
+        return Err(lowering.refuse(
+            "PlayerRef",
+            player,
+            NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+        ));
+    };
+    players::each_player_with_order(
+        scope,
+        players::Visited::gathered(),
+        players::Timing::TurnOrder,
+        Some(order),
+        |scope, item| {
+            if let Some(guard) = guard {
+                scope.emitter.open_block();
+                capture_leader(scope, item, (greatest, counted), set);
+                let then_operations = scope.emitter.close_block();
+                scope.emitter.push(Operation::If {
+                    condition: guard,
+                    then_operations,
+                    else_operations: Vec::new(),
+                });
+            } else {
+                capture_leader(scope, item, (greatest, counted), set);
+            }
+        },
+    );
+    Ok(receipt::load(scope, set, ValueType::PlayerSet))
+}
+
+fn capture_leader(
+    scope: &mut Scope,
+    item: Register,
+    (greatest, counted): (Register, Option<Register>),
+    set: u16,
+) {
+    let number = number_of(scope, item, counted);
+    let leads = compare_int(scope, IntegerComparison::Equal, number, greatest);
+    scope.emitter.open_block();
+    scope.emitter.push(Operation::Capture {
+        capture_tag: set,
+        value: item,
+    });
+    let then_operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::If {
+        condition: leads,
+        then_operations,
+        else_operations: Vec::new(),
+    });
+}
+
+/// The cards in the hand of `item`, or the members of `counted` that it
+/// controls.
+fn number_of(scope: &mut Scope, item: Register, counted: Option<Register>) -> Register {
+    let (kind, input) = if let Some(all) = counted {
+        let own = scope.emitter.register(ValueType::ObjectSet);
+        scope.emitter.require(Capability::CandidateSelection);
+        scope.emitter.push(Operation::Select {
+            out: own,
+            selector: SelectorKind::ObjectsInSetControlledByPlayer,
+            inputs: vec![all, item],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        });
+        (QueryKind::ObjectSetSize, own)
+    } else {
+        (QueryKind::PlayerHandSize, item)
+    };
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind,
+        inputs: vec![input],
+    });
+    out
+}
+
+fn compare_int(
+    scope: &mut Scope,
+    comparison: IntegerComparison,
+    left: Register,
+    right: Register,
+) -> Register {
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out,
+        comparison,
+        left,
+        right,
+    });
+    out
 }
 
 fn permanents(
