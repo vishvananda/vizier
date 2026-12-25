@@ -8,10 +8,10 @@
 //!
 //! Work: linear in the program.
 
+use vizier_content_magic::casualty::is_marked_copy_program;
 use vizier_rules::choice_prefix::read_only;
 use vizier_rules::{
-    ActionKind, Operation, Program, Register, ValueType, actions_are_isolated_beside,
-    inspect_invocations, register_flow,
+    ActionKind, Operation, Program, Register, ValueType, inspect_invocations, register_flow,
 };
 
 use super::{Lowered, Lowering, NodeCapability, Scope, ir};
@@ -49,7 +49,7 @@ pub(super) fn admit(
             .actions
             .iter()
             .any(|site| site.kind == ActionKind::CopyStackObjectForEach);
-        if !(sites.actions_are_isolated || marked_copy(program))
+        if !(sites.actions_are_isolated || is_marked_copy_program(program))
             || sites.actions.iter().any(|site| {
                 !matches!(
                     site.kind,
@@ -71,17 +71,6 @@ pub(super) fn admit(
         Some(gap) => Err(lowering.refuse("Program", body, NodeCapability::Engine(gap))),
         None => Ok(()),
     }
-}
-
-/// Whether the program copies once beside the record of a use limit, which
-/// the copy procedure commits with its copies (rule 603.2h).
-pub(super) fn marked_copy(program: &Program) -> bool {
-    let sites = inspect_invocations(program);
-    sites
-        .actions
-        .iter()
-        .any(|site| site.kind == ActionKind::CopyStackObject)
-        && actions_are_isolated_beside(program, ActionKind::TakeAbilityAction)
 }
 
 /// A spell copies itself as its last instruction: the choice of new targets

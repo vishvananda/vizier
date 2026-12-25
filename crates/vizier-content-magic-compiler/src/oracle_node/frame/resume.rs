@@ -409,7 +409,7 @@ pub(super) fn resumable(
     }
     if suspends
         && !invocations.actions_are_isolated
-        && !super::stack_copy::marked_copy(program)
+        && !vizier_content_magic::casualty::is_marked_copy_program(program)
         && !vizier_rules::choice_prefix::one_effect(program)
         && !vizier_rules::choice_prefix::staged_sequence(program)
     {

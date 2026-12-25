@@ -151,17 +151,10 @@ fn a_copy_sits_beside_the_record_of_a_use() {
         "Enchantment",
         "Whenever you cast a noncreature spell, you may copy it. You may choose new targets for the copy.",
     );
-    // Engine gap: the decision to copy continues only the program of the
-    // copy alone, and a once-each-turn copy records its use in it.
-    let text = "Whenever you cast a noncreature spell, you may copy it. You may choose new \
-                targets for the copy. Do this only once each turn.";
-    let audit = super::tests::audit("Enchantment", text);
-    assert!(
-        audit
-            .iter()
-            .flat_map(|ability| &ability.refusals)
-            .any(|refusal| format!("{refusal:?}").contains("nested decision")),
-        "{text}"
+    admitted(
+        "Enchantment",
+        "Whenever you cast a noncreature spell, you may copy it. You may choose new \
+         targets for the copy. Do this only once each turn.",
     );
 }
 

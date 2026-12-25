@@ -63,7 +63,22 @@ pub fn is_optional_observed_copy(ability: &AbilityDefinition, program: &Program)
         && ability.resolution_sacrifice.is_none()
         && ability.resolution_object_choice.is_none()
         && ability.resolution_number_choice.is_none()
-        && (is_copy_program(program) || is_same_targets_copy_program(program))
+        && (is_copy_program(program)
+            || is_same_targets_copy_program(program)
+            || is_marked_copy_program(program))
+}
+
+/// Whether the program copies once beside the record of a use limit and has
+/// no other effect. The copy procedure commits the record with its copy, so a
+/// declined copy uses nothing (rule 603.2h).
+#[must_use]
+pub fn is_marked_copy_program(program: &Program) -> bool {
+    let sites = vizier_rules::inspect_invocations(program);
+    sites
+        .actions
+        .iter()
+        .any(|site| site.kind == ActionKind::CopyStackObject)
+        && vizier_rules::actions_are_isolated_beside(program, ActionKind::TakeAbilityAction)
 }
 
 use vizier_rules::{

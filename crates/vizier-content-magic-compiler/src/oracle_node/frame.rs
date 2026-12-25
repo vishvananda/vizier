@@ -2544,6 +2544,9 @@ fn lower_frame_once(
         && !instruction_library_search
         && !vizier_content_magic::casualty::is_copy_program(&resolution)
         && !vizier_content_magic::casualty::is_same_targets_copy_program(&resolution)
+        // The answer comes first, and the copy then asks for its new targets
+        // after the whole program.
+        && !vizier_content_magic::casualty::is_marked_copy_program(&resolution)
         && !(scope.resolution == Resolution::Triggered
             && !scope.bindings.announces()
             && vizier_content_magic::controller_draw_discard::is_program(&resolution))

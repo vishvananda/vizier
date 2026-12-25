@@ -47,3 +47,25 @@ fn a_delayed_body_keeps_its_gap_where_no_rebuild_reaches() {
         );
     }
 }
+
+/// "You may copy it" once each turn asks first, and the copy then asks for
+/// its new targets (rules 603.2h and 707.10c). A copy that the resolution
+/// aims itself is another action.
+#[test]
+fn an_optional_copy_once_each_turn_asks_before_it_copies() {
+    for (type_line, text) in [
+        (
+            "Creature",
+            "Whenever you cast a nonlegendary creature spell with flying, you may copy it, except the copy is a 1/1 Spirit in addition to its other types. Do this only once each turn.",
+        ),
+        (
+            "Enchantment",
+            "Whenever you cast a noncreature spell, you may copy it. You may choose new targets for the copy. Do this only once each turn.",
+        ),
+    ] {
+        audit(type_line, text).expect(text);
+    }
+    let text = "Whenever a player casts a spell that targets only a single creature other than this creature, you may copy that spell. The copy targets this creature.";
+    let error = audit("Creature", text).expect_err(text);
+    assert!(error.contains("nested decision"), "{error}");
+}
