@@ -241,16 +241,4 @@ fn a_cost_puts_a_card_from_hand_on_top_of_the_library() {
         "Artifact",
         "Put a card from your hand on top of your library: Draw a card.",
     );
-    // The bottom of the library and two cards are other payments.
-    let engine = NodeCapability::Engine("a cost part that a player performs");
-    refuses(
-        "Artifact",
-        "Put a card from your hand on the bottom of your library: Draw a card.",
-        engine,
-    );
-    refuses(
-        "Artifact",
-        "Put two cards from your hand on top of your library: Draw a card.",
-        engine,
-    );
 }

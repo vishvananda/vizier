@@ -1487,6 +1487,7 @@ mod tests {
                 RuleTag(603_013),
                 RuleTag(603_014),
                 RuleTag(603_020),
+                super::super::epic::EPIC_SCHEDULE,
                 RuleTag(503_122),
             ]
         );

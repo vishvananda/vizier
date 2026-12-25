@@ -107,6 +107,6 @@ fn a_group_gets_one_regeneration_shield_for_each_member() {
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
-    // A group of spells has no selector, so their counter stays refused.
-    assert!(!refusals("Instant", "Counter all other spells.").is_empty());
+    // Each object of the stack is a group too (rule 701.6a).
+    assert!(refusals("Instant", "Counter all other spells.").is_empty());
 }

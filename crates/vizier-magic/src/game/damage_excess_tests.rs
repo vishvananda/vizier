@@ -45,12 +45,13 @@ fn a_release_with_no_excess_watch_derives_nothing() {
 }
 
 #[test]
-fn excess_is_read_only_while_a_watcher_is_on_the_battlefield() {
+fn excess_is_read_in_a_release_with_a_watcher() {
+    // A card that enters later can count the damage of this turn.
     let cards = format!("{CARDS}\n{WATCHER_CARD}\n{BEAR_CARD}");
     let (engine, _, _, _, bears) =
         setup_battlefield(MatchId(*b"excess-no-watch!"), &cards, &[], &[BEAR]);
     let excess = excess_before(engine.rules_query(), &five_damage(bears[0])).unwrap();
-    assert!(excess.is_empty());
+    assert_eq!(excess.into_iter().collect::<Vec<_>>(), [(bears[0], 3)]);
 
     let (engine, _, _, _, bears) =
         setup_battlefield(MatchId(*b"excess-watched!!"), &cards, &[WATCHER], &[BEAR]);

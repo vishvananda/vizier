@@ -70,14 +70,11 @@ fn a_look_at_the_top_cards_of_some_players_stays_refused() {
     )]);
 }
 
-/// An entry program holds tapped and counters alone, so another action as a
-/// permanent enters names that limit.
+/// An entry program holds tapped, counters and a few operations on cards and
+/// permanents, so another action as a permanent enters names that limit.
 #[test]
 fn an_action_as_a_permanent_enters_names_its_gap() {
-    let found = refusals(
-        "Enchantment",
-        "As this enchantment enters, discard your hand.",
-    );
+    let found = refusals("Enchantment", "As this enchantment enters, draw a card.");
     assert!(
         found
             .iter()

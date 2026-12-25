@@ -74,13 +74,12 @@ fn an_effect_happens_as_a_permission_that_a_resolution_gave_is_used() {
         "{2}{R}: Exile the top card of your library. You may play that card this turn. When you \
          play a card this way, Node Probe deals 2 damage to each player.",
     );
-    // The effect reads the played card, so it may be about a spell only.
+    // The effect may read no fact of the played card.
     refuses(
         "Enchantment",
-        "At the beginning of your upkeep, exile the top card of your library. Until end of turn, \
-         you may play that card. When you cast a spell this way, its owner loses life equal to \
-         its mana value.",
-        NodeCapability::Engine("object of an instruction that records no receipt"),
+        "{2}{R}: Exile the top card of your library. You may play that card this turn. When you \
+         play a card this way, that card's owner loses 2 life.",
+        NodeCapability::Engine("the object of this event at its observer"),
     );
 }
 

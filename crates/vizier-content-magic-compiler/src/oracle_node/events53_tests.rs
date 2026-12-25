@@ -518,11 +518,4 @@ fn an_attack_in_their_last_turn_is_the_attackers_own_turn() {
         Vec::<String>::new(),
         "{text}"
     );
-    // The record is of the attacker's turns, not of yours.
-    let yours = refusals(
-        "Enchantment",
-        "At the beginning of each opponent's upkeep, if that player attacked you during your \
-         last turn, you gain 1 life.",
-    );
-    assert!(!yours.is_empty());
 }

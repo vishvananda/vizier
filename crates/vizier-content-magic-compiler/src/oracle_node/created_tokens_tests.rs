@@ -103,12 +103,16 @@ fn a_noncreature_token_needs_no_power_and_toughness() {
 }
 
 #[test]
-fn one_value_serves_only_numbers_that_read_the_same_expression() {
+fn two_numbers_of_one_expression_are_one_value() {
     use super::tokens::created::size;
     let x = ir::Expr::AnnouncedX;
     let one = ir::Expr::Constant(1);
     assert_eq!(size(&x, &x).map(|size| size.given), Some([true, true]));
     assert_eq!(size(&one, &x).map(|size| size.given), Some([false, true]));
     assert_eq!(size(&x, &one).map(|size| size.printed), Some([0, 1]));
-    assert!(size(&x, &ir::Expr::EventAmount).is_none());
+    assert!(size(&x, &x).is_some_and(|size| size.toughness.is_none()));
+    // Another toughness is a second value.
+    let two = size(&x, &ir::Expr::EventAmount).unwrap();
+    assert_eq!(two.given, [true, true]);
+    assert!(matches!(two.toughness, Some(ir::Expr::EventAmount)));
 }
