@@ -181,3 +181,22 @@ fn a_land_card_can_have_an_adventure_face() {
         assert_eq!(result.is_ok(), accepted, "{main}");
     }
 }
+
+#[test]
+fn a_joined_rule_keeps_its_own_lines_in_the_display() {
+    // The grammar joins two lines into one ability, which leaves the other
+    // ability without a range of its own.
+    accepts(
+        "Creature — Bird Warrior",
+        "Flying, vigilance\nCreature tokens you control have flying and vigilance.\n\
+         Embalm {4}{W}{U}",
+    );
+    accepts(
+        "Legendary Creature — Elf Warrior",
+        "You may look at the top card of your library any time.\n\
+         You may cast creature spells from the top of your library.\n\
+         {G}, {T}, Tap two untapped creatures you control: Reveal a card from your hand or the \
+         top card of your library. If you reveal a creature card this way, put it onto the \
+         battlefield. Activate only during your turn.",
+    );
+}

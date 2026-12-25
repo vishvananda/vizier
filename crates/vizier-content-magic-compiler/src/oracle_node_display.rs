@@ -112,6 +112,27 @@ fn between_neighbors<'a>(
     (!line.is_empty() && !line.contains('\n')).then_some(line)
 }
 
+/// The whole lines that the ranges of the neighbors of `index` leave. A
+/// neighbor without a range leaves them unknown.
+fn uncovered_lines<'a>(
+    text: &'a str,
+    ranges: &[Option<std::ops::Range<usize>>],
+    index: usize,
+) -> Option<&'a str> {
+    let start = match index.checked_sub(1) {
+        Some(left) => ranges.get(left)?.as_ref()?.end,
+        None => 0,
+    };
+    let end = match ranges.get(index + 1) {
+        Some(right) => right.as_ref()?.start,
+        None => text.len(),
+    };
+    let between = text.get(start..end)?;
+    let between = between.strip_prefix('\n').unwrap_or(between);
+    let between = between.strip_suffix('\n').unwrap_or(between);
+    (!between.is_empty()).then_some(between)
+}
+
 /// Attribute displays and retain the grammar's face-relative ability ranges.
 /// A missing or disjoint range cannot establish shared ownership.
 pub(super) fn attribute_with_ranges(
@@ -271,6 +292,16 @@ pub(super) fn attribute_with_ranges(
                         tokens: one.tokens,
                         spans: one.spans,
                     }
+                }
+                // A rule that the grammar joins from several lines can
+                // stand in the face without a range of its own. It owns the
+                // lines between its neighbors. The grammar must read them as
+                // precisely this AST.
+                Err(_)
+                    if abilities == reading.card.abilities.len()
+                        && let Some(lines) = uncovered_lines(&face.text, &ranges, index) =>
+                {
+                    isolated_line(index, lines)?
                 }
                 Err(error) => {
                     return Err(format!("display attribution of ability {index}: {error}"));
