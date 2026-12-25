@@ -168,6 +168,7 @@ fn caster_program(
                     event_spell: false,
                     source_attacked: false,
                 },
+                false,
             )
         })?
     };

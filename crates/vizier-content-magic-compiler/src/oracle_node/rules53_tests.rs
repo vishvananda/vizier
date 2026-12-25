@@ -1,6 +1,7 @@
 //! Costs, payments, mana and permissions: each test states an accepted
 //! reading and near readings that must still refuse.
 use super::context::NodeCapability;
+use super::frame::NodeAbility;
 use super::tests::audit;
 
 fn lowers(type_line: &str, text: &str) {
@@ -68,4 +69,45 @@ fn a_mana_ability_creates_a_watcher_of_later_casts() {
         "{T}: Add {G}. Whenever a creature dies this turn, draw a card.",
         NodeCapability::Engine("created trigger after a state change"),
     );
+}
+
+#[test]
+fn a_cost_count_over_a_zone_leaves_the_spell_out() {
+    lowers(
+        "Creature — Avatar",
+        "If there are ten or more creature cards total in all graveyards, this spell costs {6} less to cast.",
+    );
+    lowers(
+        "Instant",
+        "Delirium — This spell costs {2} less to cast if there are four or more card types among cards in your graveyard.",
+    );
+    // A printed number of cards in a hand has no filter to leave the spell
+    // out of.
+    refuses(
+        "Instant",
+        "This spell costs {2} less to cast if you have no cards in hand.",
+        NodeCapability::Engine("count of the hidden cards that a filter describes"),
+    );
+}
+
+/// How many parameters each cost condition of the text takes: the caster,
+/// and the spell only when a scan must leave it out.
+fn condition_parameters(type_line: &str, text: &str) -> Vec<usize> {
+    audit(type_line, text)
+        .iter()
+        .filter_map(|audit| match audit.lowered.as_ref() {
+            Some(NodeAbility::Group(group)) => Some(&group.parts),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|part| part.condition.as_ref())
+        .map(|program| program.parameters.len())
+        .collect()
+}
+
+#[test]
+fn a_scan_that_cannot_count_the_spell_keeps_its_condition() {
+    let text = "This spell costs {2} less to cast if there are ten or more instant and sorcery cards in your graveyard.";
+    assert_eq!(condition_parameters("Creature \u{2014} Wizard", text), [1]);
+    assert_eq!(condition_parameters("Instant", text), [2]);
 }

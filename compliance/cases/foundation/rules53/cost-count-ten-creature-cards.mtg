@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.rules53.cost_count_ten_creature_cards";
+case = "Ten creature cards in all graveyards reduce the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["static-cost", "boundary:recipient-root-order"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black = 2; colorless = 2; };
+  card oracle "2da5aa33-3794-4f83-936c-9d8640833d86" as $avatar { owner = A; zone = A.hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g0 { owner = B; zone = B.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g1 { owner = A; zone = A.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g2 { owner = B; zone = B.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g3 { owner = A; zone = A.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g4 { owner = B; zone = B.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g5 { owner = A; zone = A.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g6 { owner = B; zone = B.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g7 { owner = A; zone = A.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g8 { owner = B; zone = B.graveyard; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $g9 { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $avatar;
+}

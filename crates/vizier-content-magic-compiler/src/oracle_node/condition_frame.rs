@@ -189,13 +189,15 @@ pub(super) fn lower_entry(
 }
 
 /// A condition on casting the spell itself, which is checked before the
-/// history records that cast (rule 601.2f).
+/// history records that cast (rule 601.2f). `with_source` gives the program
+/// the spell, so that a scan can leave it out.
 pub(super) fn lower_before_cast(
     lowering: &mut Lowering,
     condition: &ir::Condition,
     frame: Frame,
+    with_source: bool,
 ) -> Lowered<Program> {
-    program(lowering, condition, frame, false, Moment::BeforeCast)
+    program(lowering, condition, frame, with_source, Moment::BeforeCast)
 }
 
 fn program(

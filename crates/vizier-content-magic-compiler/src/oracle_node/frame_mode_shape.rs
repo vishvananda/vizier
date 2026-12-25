@@ -406,6 +406,7 @@ pub(super) fn count_condition(
                     source_attacked: false,
                     live: false,
                 },
+                false,
             )
         })?)
     };

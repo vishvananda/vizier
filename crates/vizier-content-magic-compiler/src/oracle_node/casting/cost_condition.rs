@@ -8,7 +8,7 @@
 
 use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::mtg_types::CardType;
-use oracle_ir_grammar::model::visit::{Visitor, Walk};
+use oracle_ir_grammar::model::visit::{Visitor, VisitorMut, Walk, WalkMut};
 use vizier_content_magic::{ColoredCostReduction, CostTargetRole};
 use vizier_rules::{Operation, Program, ProgramKind, RestrictionKind};
 
@@ -49,7 +49,13 @@ pub(super) fn lower(
             "cost.reduction.self_if_target_matches",
         )
     } else {
-        if counts_the_spell(lowering, condition) {
+        // Only a scan that can count the spell changes, so every other
+        // condition keeps its program.
+        let rewritten = counts_the_spell(lowering, condition)
+            .then(|| leaving_the_spell_out(lowering, condition));
+        let reads_spell = rewritten.as_ref().is_some_and(|(_, scan)| *scan);
+        let condition = rewritten.as_ref().map_or(condition, |(changed, _)| changed);
+        if rewritten.is_some() && counts_the_spell(lowering, condition) {
             return Err(lowering.refuse(
                 TYPE,
                 ability,
@@ -72,6 +78,7 @@ pub(super) fn lower(
                     event_spell: false,
                     source_attacked: false,
                 },
+                reads_spell,
             )
         })?;
         (
@@ -164,19 +171,46 @@ fn target_program(
     Ok(program)
 }
 
+/// The condition with the spell left out of every scan that can count it, and
+/// whether it had such a scan. The spell is on the stack when its cost is
+/// determined.
+fn leaving_the_spell_out(lowering: &Lowering, condition: &ir::Condition) -> (ir::Condition, bool) {
+    let mut rewritten = condition.clone();
+    let mut leave = LeaveSpellOut(SpellReads::new(lowering));
+    rewritten.walk_mut(&mut leave);
+    (rewritten, leave.0.counted)
+}
+
+struct LeaveSpellOut<'a>(SpellReads<'a>);
+
+impl VisitorMut for LeaveSpellOut<'_> {
+    fn condition(&mut self, condition: &mut ir::Condition) -> bool {
+        Visitor::condition(&mut self.0, condition)
+    }
+
+    fn object_set_end(&mut self, set: &mut ir::ObjectSet) {
+        if let ir::ObjectSet::Zone { scope, filter, .. } = set
+            && self.0.can_hold_the_spell(scope)
+            && !self.0.excludes(filter)
+        {
+            self.0.counted = true;
+            let printed = std::mem::replace(filter, ir::ObjectFilter::Any);
+            *filter = ir::ObjectFilter::AllOf(vec![
+                printed,
+                ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::SameObject(
+                    ir::ObjectRef::Source,
+                ))),
+            ]);
+        }
+    }
+}
+
 /// Whether the condition can count the spell itself in a zone it is cast from.
 /// The spell has left that zone when its cost is determined (rules 601.2a and
 /// 601.2f), but the engine moves it only as the casting completes. A count is
-/// exact when the spell's printed card types cannot match its filter.
+/// exact when its filter can never match the spell.
 fn counts_the_spell(lowering: &Lowering, condition: &ir::Condition) -> bool {
-    let mut reads = SpellReads {
-        card_types: lowering
-            .printed_face
-            .as_ref()
-            .map(|face| face.card_types.as_slice()),
-        opponents: Vec::new(),
-        counted: false,
-    };
+    let mut reads = SpellReads::new(lowering);
     condition.walk(&mut reads);
     reads.counted
 }
@@ -188,7 +222,18 @@ struct SpellReads<'a> {
     counted: bool,
 }
 
-impl SpellReads<'_> {
+impl<'a> SpellReads<'a> {
+    fn new(lowering: &'a Lowering) -> Self {
+        Self {
+            card_types: lowering
+                .printed_face
+                .as_ref()
+                .map(|face| face.card_types.as_slice()),
+            opponents: Vec::new(),
+            counted: false,
+        }
+    }
+
     fn opponent(&self, player: &ir::PlayerRef) -> bool {
         matches!(player, ir::PlayerRef::Bound(binding) if self.opponents.contains(&binding.0))
     }
@@ -203,8 +248,37 @@ impl SpellReads<'_> {
         )
     }
 
+    /// Whether the zones of a scan can be where the spell is cast from.
+    fn can_hold_the_spell(&self, scope: &ir::ZoneScope) -> bool {
+        let (zone, others) = match scope {
+            ir::ZoneScope::Shared(zone) => (zone, false),
+            ir::ZoneScope::Players { zone, players } => (zone, self.opponents(players)),
+        };
+        let cast_from = match zone {
+            ir::EventZone::Battlefield => false,
+            ir::EventZone::Graveyard
+            | ir::EventZone::Hand
+            | ir::EventZone::Library
+            | ir::EventZone::Exile
+            | ir::EventZone::Stack
+            | ir::EventZone::Command
+            | ir::EventZone::Ante
+            | ir::EventZone::Outside
+            | ir::EventZone::PlanarDeck => true,
+        };
+        cast_from && !others
+    }
+
     /// Whether a card with the spell's types can never match the filter.
     fn excludes(&self, filter: &ir::ObjectFilter) -> bool {
+        if let ir::ObjectFilter::Not(other) = filter
+            && matches!(
+                other.as_ref(),
+                ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
+            )
+        {
+            return true;
+        }
         if let ir::ObjectFilter::CardType(kind) = filter {
             return self.card_types.is_some_and(|types| {
                 !types
@@ -236,26 +310,11 @@ impl Visitor for SpellReads<'_> {
     }
 
     fn object_set(&mut self, set: &ir::ObjectSet) -> bool {
-        if let ir::ObjectSet::Zone { scope, filter, .. } = set {
-            let (zone, others) = match scope {
-                ir::ZoneScope::Shared(zone) => (zone, false),
-                ir::ZoneScope::Players { zone, players } => (zone, self.opponents(players)),
-            };
-            let cast_from = match zone {
-                ir::EventZone::Battlefield => false,
-                ir::EventZone::Graveyard
-                | ir::EventZone::Hand
-                | ir::EventZone::Library
-                | ir::EventZone::Exile
-                | ir::EventZone::Stack
-                | ir::EventZone::Command
-                | ir::EventZone::Ante
-                | ir::EventZone::Outside
-                | ir::EventZone::PlanarDeck => true,
-            };
-            if cast_from && !others && !self.excludes(filter) {
-                self.counted = true;
-            }
+        if let ir::ObjectSet::Zone { scope, filter, .. } = set
+            && self.can_hold_the_spell(scope)
+            && !self.excludes(filter)
+        {
+            self.counted = true;
         }
         true
     }
