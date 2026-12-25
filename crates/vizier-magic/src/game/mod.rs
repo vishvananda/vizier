@@ -839,6 +839,7 @@ mod query_mana_value;
 use query_mana_value::meld_value as query_meld_mana_value;
 #[cfg(test)]
 pub(crate) use query_meld_mana_value::assert_combined_value;
+mod devour_count;
 pub(crate) mod entry_counter_choice;
 mod query_spell_program;
 mod query_target_bounds;

@@ -56,6 +56,7 @@ pub mod annihilator_control_program;
 pub mod attached_land_animation;
 pub mod attached_shared_type_return;
 pub mod attached_source_return;
+pub mod devour_count;
 pub mod granting_object;
 pub mod granting_object_controller;
 pub mod nontoken_death_filter;

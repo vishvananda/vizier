@@ -187,3 +187,25 @@ fn assimilate_lowers_as_a_move_and_an_effect() {
     )
     .unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// "For each creature it devoured" reads the number that the permanent
+/// recorded as it entered.
+#[test]
+fn a_devourer_reads_what_it_devoured() {
+    compile(
+        "Creature — Elemental",
+        "Devour 1\nWhen this creature enters, draw a card for each creature it devoured.",
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+}
+
+/// The record is one number, so a count of one kind of creature is refused.
+#[test]
+fn a_count_of_devoured_goblins_is_refused() {
+    compile(
+        "Creature — Dragon",
+        "Devour 1\nWhen this creature enters, it deals damage to any target equal to \
+         twice the number of Goblins it devoured.",
+    )
+    .unwrap_err();
+}

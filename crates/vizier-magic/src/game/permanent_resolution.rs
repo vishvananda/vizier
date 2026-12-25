@@ -29,6 +29,8 @@ pub(super) struct EntryExileResolution {
     pub(super) exiled: Vec<ObjectId>,
     pub(super) counters: BTreeMap<crate::state::CounterKindId, crate::state::GameInt>,
     pub(super) sacrificed: Vec<ZoneChangeRequest>,
+    /// How many permanents the entrant devoured.
+    pub(super) devoured: i64,
     pub(super) revealed: Vec<ObjectId>,
 }
 
@@ -297,7 +299,7 @@ impl MagicEngine {
         meta: MagicCommandMeta,
         object: ObjectId,
         controller: PlayerId,
-        designations: Vec<DesignationState>,
+        mut designations: Vec<DesignationState>,
         options: PermanentEntryOptions,
     ) -> MagicOutcome {
         let PermanentEntryOptions {
@@ -306,6 +308,7 @@ impl MagicEngine {
             life_payment,
             entry_exile,
         } = options;
+        super::devour_count::record(self, entry_exile.devoured, &mut designations);
         let preview = match super::resolution_evaluation::devour::sacrifices::preview(
             self,
             object,

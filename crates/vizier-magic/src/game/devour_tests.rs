@@ -167,8 +167,9 @@ fn hand_entry_freezes_the_exact_proposal() {
     assert!(!choice.candidates.contains(&entrant));
     request.answers.push(vec![choice.candidates[0]]);
     assert!(current(&engine, entrant, &request).unwrap().is_none());
-    let (counters, sacrifices, reveals) = payments(&engine, &request).unwrap();
+    let (counters, sacrifices, reveals, devoured) = payments(&engine, &request).unwrap();
     assert_eq!(counters[&entrant], GameInt::new(2));
+    assert_eq!(devoured[&entrant], 1);
     assert_eq!(sacrifices[0].object, choice.candidates[0]);
     assert!(reveals.is_empty());
 }

@@ -150,6 +150,8 @@ fn one(
                 .any(|kind| matches!(kind, CardType::Creature)),
         modal_spell: false,
         reveals_top: false,
+        // The other abilities of the token are not read here.
+        devours_other_than_creatures: true,
         optional_cost: None,
         card_types: face.card_types.to_vec(),
     };

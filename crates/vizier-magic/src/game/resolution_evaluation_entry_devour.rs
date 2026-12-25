@@ -538,9 +538,12 @@ pub(super) fn step(
     else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
-    let (counters, sacrifices, reveals) = payments(engine, request)?;
+    let (counters, sacrifices, reveals, devoured) = payments(engine, request)?;
     let mut mutations = mutations.clone();
-    visit(&mut mutations, &mut |operand| {
+    visit(&mut mutations, &mut |mut operand| {
+        if let Some(&count) = devoured.get(&operand.object()) {
+            crate::game::devour_count::record(engine, count, operand.designations());
+        }
         if let Some(&count) = counters.get(&operand.object()) {
             operand.add_counters(count)?;
         }
@@ -581,6 +584,8 @@ type EntryPayments = (
     BTreeMap<ObjectId, GameInt>,
     Vec<ZoneChangeRequest>,
     Vec<ObjectId>,
+    // What each entrant devoured.
+    BTreeMap<ObjectId, i64>,
 );
 
 fn payments(
@@ -592,6 +597,7 @@ fn payments(
     // Sacrifices and exiles, which move before the permanent enters.
     let mut moves = Vec::new();
     let mut reveals = Vec::new();
+    let mut devoured = BTreeMap::<ObjectId, i64>::new();
     for (choice, answer) in choices(engine, &request.entry)?
         .iter()
         .zip(&request.answers)
@@ -619,6 +625,7 @@ fn payments(
             .checked_add(count)
             .map_err(|_| EngineFault::ProgramEvaluation)?;
         if let EntryTake::Devour { quality, .. } = choice.take {
+            *devoured.entry(choice.entrant).or_default() += chosen;
             moves.extend(sacrifices::requests(
                 engine,
                 choice.player,
@@ -629,7 +636,7 @@ fn payments(
             reveals.extend(answer.iter().copied());
         }
     }
-    Ok((counters, moves, reveals))
+    Ok((counters, moves, reveals, devoured))
 }
 
 pub(in crate::game) fn handles(engine: &MagicEngine, command: &MagicCommand) -> bool {
@@ -700,13 +707,14 @@ pub(in crate::game) fn resume(
         designations,
     } = request.entry.clone()
     {
-        let (counters, sacrificed, revealed) = match payments(engine, request) {
+        let (counters, sacrificed, revealed, devoured) = match payments(engine, request) {
             Ok(value) => value,
             Err(error) => return faulted(error),
         };
         let mut entry = crate::game::permanent_resolution::EntryExileResolution {
             sacrificed,
             revealed,
+            devoured: devoured.get(&object).copied().unwrap_or_default(),
             ..Default::default()
         };
         if let Some(count) = counters.get(&object) {

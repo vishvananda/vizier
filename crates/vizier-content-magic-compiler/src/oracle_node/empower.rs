@@ -56,6 +56,7 @@ pub(super) fn empower(
         optional_cost: None,
         card_types: vec![CardType::Planeswalker],
         reveals_top: false,
+        devours_other_than_creatures: false,
     };
     let token = lowering.on_token(None, face, Some(&display), |token| {
         tokens::recipe(

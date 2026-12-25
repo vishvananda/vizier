@@ -127,6 +127,8 @@ pub(super) struct PrintedFace {
     /// The face plays with the top card of its controller's library
     /// revealed (rule 401.5).
     pub reveals_top: bool,
+    /// A devour ability of the face takes permanents that are no creature.
+    pub devours_other_than_creatures: bool,
 }
 
 /// Whether a static ability of the face shows the top card to everyone.
@@ -159,6 +161,29 @@ pub(super) fn reveals_top(ability: &ir::Ability) -> bool {
             )
         )
     })
+}
+
+/// Whether a devour ability takes anything but creatures (rule 702.82b).
+pub(super) fn devours_other_than_creatures(ability: &ir::Ability) -> bool {
+    if let ir::Ability::WithPresentation { ability, .. } | ir::Ability::Scoped { ability, .. } =
+        ability
+    {
+        return devours_other_than_creatures(ability);
+    }
+    matches!(
+        ability,
+        ir::Ability::Mechanic {
+            mechanic: ir::Mechanic::Devour,
+            cost: _,
+            amount: _,
+            filter,
+        } if !matches!(
+            filter.as_ref(),
+            Some(ir::ObjectFilter::CardType(
+                oracle_ir_grammar::model::mtg_types::CardType::Creature
+            ))
+        )
+    )
 }
 
 /// Whether the ability is a spell with modes. A cost branch counts for the

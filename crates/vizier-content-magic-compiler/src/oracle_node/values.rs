@@ -713,6 +713,13 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         } if scope.payment_input == Some(super::payment_input::PaidObject::CastingRevealed) => {
             object_property::revealed(lowering, scope, expr, property)
         }
+        ir::Expr::Earlier {
+            what: ir::EarlierObjects::Devoured,
+            measure: ir::ObjectMeasure::Count,
+            result: None,
+            filter,
+            by: None,
+        } => devoured(lowering, scope, expr, filter.as_deref()),
         ir::Expr::Earlier { .. }
             if let Some(read) = super::earlier_measure::of_event(scope, expr) =>
         {
@@ -994,6 +1001,44 @@ fn entry_life_paid(
         inputs: vec![source, slot, default],
     });
     Ok(amount)
+}
+
+/// How many creatures the source devoured as it entered. The record is one
+/// number, so it answers only for a face that devours creatures and a text
+/// that counts creatures.
+fn devoured(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    filter: Option<&ir::ObjectFilter>,
+) -> Lowered<Register> {
+    let creatures = matches!(filter, Some(ir::ObjectFilter::CardType(CardType::Creature)))
+        && lowering
+            .printed_face
+            .as_ref()
+            .is_some_and(|face| !face.devours_other_than_creatures);
+    if !creatures {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Engine("devoured permanents of one kind only"),
+        ));
+    }
+    let source = scope.source_object().ok_or_else(|| {
+        lowering.refuse("Expr", expr, NodeCapability::Engine("record of devoured"))
+    })?;
+    let slot = scope
+        .emitter
+        .constant(i64::from(vizier_content_magic::devour_count::SLOT));
+    let default = scope.emitter.constant(0);
+    let number = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: number,
+        kind: QueryKind::ObjectStoredInteger,
+        inputs: vec![source, slot, default],
+    });
+    Ok(number)
 }
 
 /// The untapped lands that the turn player had as the turn began.
