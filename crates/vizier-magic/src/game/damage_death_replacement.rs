@@ -333,7 +333,8 @@ struct ExileOutcome {
 
 /// Add each static exile whose outcome no candidate has. Rules with the same
 /// outcome need no choice between them (rule 616.1). A marker and the
-/// finality counters exile with no body and no record.
+/// finality counters exile with no body. Only an effect whose source reads the
+/// cards that it exiled leaves a record (rule 607.2b).
 fn static_exiles(
     query: super::query::RulesQuery<'_>,
     state: &MagicState,
@@ -345,13 +346,23 @@ fn static_exiles(
         catalog: query.pack.catalog(),
         characteristic_rules: query.characteristic_rules,
     };
-    let mut outcomes = Vec::new();
-    if !candidates.is_empty() {
-        outcomes.push(ExileOutcome {
+    let mut outcomes = candidates
+        .iter()
+        .map(|candidate| ExileOutcome {
             body: None,
-            record: None,
-        });
-    }
+            record: match candidate {
+                DeathReplacement::Exile {
+                    source: Some(source),
+                    ..
+                } => super::exile_record::reading_card(state, query.pack.catalog(), *source),
+                DeathReplacement::Exile { source: None, .. }
+                | DeathReplacement::FinalityCounter(_)
+                | DeathReplacement::GraveyardExile(..)
+                | DeathReplacement::Library { .. }
+                | DeathReplacement::ReturnToHand(_) => None,
+            },
+        })
+        .collect::<Vec<_>>();
     for exile in exiles
         .sources(state, &context, target)
         .map_err(|_| EngineFault::ZoneChange)?
