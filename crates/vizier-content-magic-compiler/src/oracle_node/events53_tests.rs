@@ -174,7 +174,8 @@ fn each_event_of_a_trigger_links_its_own_follow_up() {
         "oracle_id": "00000000-0000-4000-8000-00000000e531", "name": "Two Events",
         "layout": "normal", "mana_cost": "{1}", "type_line": "Creature — Human",
         "power": "1", "toughness": "1", "keywords": [],
-        "oracle_text": "When this creature enters or dies, you may pay {1}. When you do, draw a card.",
+        "oracle_text": "When this creature enters or attacks, you may sacrifice an artifact. When \
+                        you do, tap target creature.",
     }))
     .unwrap();
     let rules = crate::default_ruleset().unwrap();
