@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.perms53.face_down_search_cast";
+case = "The searcher casts the creature that they exiled face down from the library of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order", "persistence:perms53-face-down-search-cast"];
+covers = ["406.3", "406.3a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, green: 2 };
+  card oracle "6d56aeb1-0a50-46b6-abdb-cd6575a98dc3" as $grasp { owner = A; zone = A.hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $grasp targeting B;
+  checkpoint;
+  A choose for $grasp choice 0 = [$bear];
+  A cast $bear;
+}

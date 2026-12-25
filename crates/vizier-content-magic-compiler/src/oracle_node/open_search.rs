@@ -79,6 +79,9 @@ pub(super) fn lower(
         )?);
     }
     card_sets::found(scope, result.0, &selections);
+    if matches!(search.searcher, ir::PlayerRef::AbilityController) {
+        card_sets::searched_by_controller(scope, result.0);
+    }
     if zones.is_some() {
         let include = library_included(scope, asked);
         card_sets::searched_library(scope, result.0, include);

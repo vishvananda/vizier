@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.perms53.face_down_search_play_convoke";
+case = "A card that a search exiled face down is cast from exile with the help of a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["406.3a", "601.3", "702.51a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 9 };
+  card oracle "18e856b5-aab7-4802-8cec-1d44dd95d9f7" as $brood { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $elf { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $brood;
+  A choose for $brood choice 0 = [$bear];
+  A cast $bear;
+}

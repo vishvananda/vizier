@@ -146,9 +146,15 @@ pub(super) fn exile(
     };
     let region = resolve_region(scope, RegionKind::Exile, None);
     let controller = scope.controller();
-    // A player who looked in this resolution keeps what they know.
-    let seen = looked(scope);
-    let viewer = constant_bool(scope, seen);
+    // A player who looked in this resolution keeps what they know. A search
+    // stores no knowledge of its cards, so the move names the searcher.
+    let searched = set.is_some_and(|set| super::super::card_sets::found_by_controller(scope, set));
+    let seen = searched || looked(scope);
+    let viewer = if searched {
+        controller
+    } else {
+        constant_bool(scope, seen)
+    };
     let moved = set.and_then(|set| scope.emitter.move_arrivals(set, region, controller, None));
     let Some((operations, arrivals)) = moved else {
         return Some(Err(lowering.refuse(
@@ -216,7 +222,12 @@ fn grant_look(scope: &mut Scope, change: &ir::Change, duration: &ir::Duration) -
     let Some(result) = moved_result(objects) else {
         return false;
     };
-    let lasting = if let ir::Duration::WhileExiled(object) = duration {
+    // A player who was once allowed to look may continue to look until the
+    // card leaves exile (rule 406.3), so a permission for this turn gives the
+    // same knowledge.
+    let lasting = if matches!(duration, ir::Duration::EndOfTurn) {
+        true
+    } else if let ir::Duration::WhileExiled(object) = duration {
         object_result(object) == Some(result)
     } else if let ir::Duration::WhileAnyExiled(set) = duration {
         moved_result(set) == Some(result)

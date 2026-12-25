@@ -44,6 +44,8 @@ pub(super) struct CardSets {
     branch: Option<usize>,
     /// The result and the bound of the found cards of an open library search.
     searched: Option<(u32, u16)>,
+    /// The found cards of the searches that the controller made.
+    searched_by_controller: Vec<Register>,
     /// The cards of other choices that earlier instructions moved.
     moved_choices: Vec<Register>,
     /// The block depth of the deepest branch that moved the cards of a choice.
@@ -1273,6 +1275,19 @@ pub(super) fn found(scope: &mut Scope, result: u32, selections: &[Selection]) {
     scope.selections.insert(result, (chosen, maximum));
     scope.card_sets.choices.insert(result);
     scope.card_sets.searched = Some((result, maximum));
+}
+
+/// Record that the controller made the search of `result`, and so looked at
+/// the found cards (rule 701.23a).
+pub(super) fn searched_by_controller(scope: &mut Scope, result: u32) {
+    if let Some((found, _)) = scope.selections.get(&result).copied() {
+        scope.card_sets.searched_by_controller.push(found);
+    }
+}
+
+/// Whether `set` holds cards that the controller found in a search.
+pub(super) fn found_by_controller(scope: &Scope, set: Register) -> bool {
+    scope.card_sets.searched_by_controller.contains(&set)
 }
 
 /// Record whether the search of several zones went through the library.
