@@ -251,6 +251,50 @@ pub(super) fn bind_ready_spells(
     Ok(())
 }
 
+/// A departed copy can name a copy that is still on the stack as the object
+/// that it copied (rule 707.10). Stand such copies before the stack is
+/// installed, when no history can progress without them. The result says
+/// whether one was stood. Work: one pass over the stack.
+pub(super) fn bind_live_copies(
+    setup: &mut SemanticSetup,
+    locations: &crate::SemanticLocationBindings,
+    binder: &mut RootBinder<'_>,
+    completion: super::cost_root::RootCompletion<'_>,
+    staged: &mut StagedSpells,
+) -> Result<bool, SimulationError> {
+    let graph = binder.graph;
+    let mut stood = false;
+    for entry in &graph.stack {
+        let Some(spell) = &entry.spell else { continue };
+        if staged.placed.contains(&entry.object)
+            || binder.objects.contains_key(&spell.handle)
+            || super::opaque::cost_row(completion, spell)
+            || !super::derived::is_virtual(spell)
+        {
+            continue;
+        }
+        match super::derived::create(setup, spell, locations, binder) {
+            // It waits for a binding of its own. Nothing was staged.
+            Err(SimulationError::IncompleteKnowledge) => {
+                binder.objects.remove(&spell.handle);
+            }
+            result => {
+                let object = result?;
+                if binder
+                    .objects
+                    .insert(entry.object, object)
+                    .is_some_and(|previous| previous != object)
+                {
+                    return Err(SimulationError::InvalidObservation);
+                }
+                staged.placed.insert(entry.object);
+                stood = true;
+            }
+        }
+    }
+    Ok(stood)
+}
+
 /// A reconstructed successor can receive a different native identity during
 /// history construction. Lock the spell's receipt after those bindings settle.
 fn needs_final_cost_sources(spell: super::Row<'_>, relocated: &BTreeSet<AnalysisHandle>) -> bool {

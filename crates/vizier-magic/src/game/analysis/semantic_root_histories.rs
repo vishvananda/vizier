@@ -229,6 +229,7 @@ pub(super) fn install(
             binder.snapshots.len(),
             staged.placed.len(),
         ) == before
+            && !resolving::bind_live_copies(setup, locations, binder, completion, &mut staged)?
         {
             return Err(SimulationError::IncompleteKnowledge);
         }
