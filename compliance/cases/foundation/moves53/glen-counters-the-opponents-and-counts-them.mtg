@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.moves53.glen_counters_the_opponents_and_counts_them";
+case = "Glen Elendra's Answer counters the spells and abilities of opponents and makes a Faerie for each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["701.6a", "608.2c", "405.5"];
+
+state {
+  mana A = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  mana B = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "1c747fe2-289e-492a-a846-aa77707e2dc3" as $decay { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $own { owner = B; zone = hand; }
+  card oracle "11ed8209-2184-4416-a8f0-72de00599574" as $glen { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3;
+  }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A activate $tim ability printed 1 targeting B hold;
+  A cast $decay targeting $bear hold;
+  A pass priority;
+  B cast $own targeting A hold;
+  B cast $glen;
+}

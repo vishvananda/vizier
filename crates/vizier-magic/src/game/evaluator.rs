@@ -1422,6 +1422,18 @@ fn evaluate_state_query(
         (QueryKind::PlayerHandSize, [player]) => queries
             .player_hand_size(player_value(registers, player.index)?)
             .ok_or(EvaluationError::MissingStateQuery(kind))?,
+        (QueryKind::CounterableCount, [objects]) => {
+            let mut count: i64 = 0;
+            for object in object_set_value(registers, objects.index)? {
+                if queries
+                    .object_counterable(object)
+                    .ok_or(EvaluationError::MissingStateQuery(kind))?
+                {
+                    count += 1;
+                }
+            }
+            count
+        }
         (QueryKind::RegionObjectCount, [region]) => queries
             .region_object_count(region_value(registers, region.index)?)
             .ok_or(EvaluationError::MissingStateQuery(kind))?,

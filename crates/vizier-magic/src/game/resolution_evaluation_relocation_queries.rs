@@ -310,6 +310,9 @@ impl RuntimeQueries for Queries<'_> {
     ) -> Option<bool> {
         self.query.object_has_state(object, fact)
     }
+    fn object_counterable(&self, object: &crate::state::ObjectReference) -> Option<bool> {
+        self.query.object_counterable(object)
+    }
     fn object_stack_fact(
         &self,
         object: &crate::state::ObjectReference,

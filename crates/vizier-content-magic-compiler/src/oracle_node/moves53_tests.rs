@@ -100,3 +100,20 @@ fn a_found_card_may_go_to_the_battlefield_in_place_of_the_hand() {
         .is_none()
     );
 }
+
+#[test]
+fn a_sweep_of_the_stack_counters_or_exiles_what_a_description_names() {
+    for text in [
+        "Counter all other spells.",
+        "Counter all other spells. Draw a card for each spell countered this way.",
+        "Counter all abilities your opponents control.",
+        "Exile all other spells and counter all abilities.",
+    ] {
+        verified(text);
+    }
+    // A countered spell that goes elsewhere has no sweep.
+    assert!(
+        compile("Counter all other spells. If a spell is countered this way, exile it instead.")
+            .is_none()
+    );
+}

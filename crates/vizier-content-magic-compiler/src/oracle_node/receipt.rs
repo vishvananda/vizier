@@ -223,6 +223,9 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
         operation
     };
     move_results::remember(scope, result, operation);
+    if let Some(count) = scope.swept_now.take() {
+        scope.swept.insert(result, count);
+    }
     note_departure(scope, operation, mark);
     // "Return that card to your hand": a later number about the chosen card
     // reads it as it was, also under the result of the choice.

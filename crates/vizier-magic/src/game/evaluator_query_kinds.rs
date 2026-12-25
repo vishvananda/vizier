@@ -132,6 +132,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::TargetHasColors
             | QueryKind::CurrentObject
             | QueryKind::ObjectInformation
+            | QueryKind::CounterableCount
             | QueryKind::ImmediateSuccessor
             | QueryKind::AttachedObject
             | QueryKind::ImmediateSuccessorInRegion

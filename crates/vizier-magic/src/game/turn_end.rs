@@ -10,7 +10,10 @@
 
 use std::collections::VecDeque;
 
+use vizier_core::ObjectId;
+
 use super::core_action_plan::{CoreActionSink, CoreActionSource};
+use super::query::RulesQuery;
 use super::{EngineFault, MagicEngine};
 use crate::state::{
     Duration, MagicEventKind, ObjectReference, ObjectRole, PhaseKind, RegionPlacement, StepKind,
@@ -38,37 +41,11 @@ pub(super) fn plan(
         });
     }
     let query = engine.rules_query();
-    let exile = query.location(ZoneKind::Exile, None);
     for &object in engine.objects_in(engine.location(ZoneKind::Stack, None)) {
         if source.stack_object == ObjectReference::Live(object) {
             continue;
         }
-        let value = query.object(object).ok_or(EngineFault::StackObject)?;
-        let request = match &value.role {
-            ObjectRole::Spell(_) => {
-                let owner = query.owner(object).ok_or(EngineFault::SpellOwner)?;
-                let ordinary = super::zone_move::spell_after_stack(query, object, owner)?;
-                // A copy of a spell ceases to exist (707.10a).
-                if matches!(ordinary.destination, ZoneDestination::Retire) {
-                    ordinary
-                } else {
-                    ZoneChangeRequest::move_to(
-                        object,
-                        query.address().game,
-                        exile,
-                        RegionPlacement::Top,
-                        ObjectRole::ZoneCard,
-                    )
-                }
-            }
-            ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_) => {
-                ZoneChangeRequest::retire(object)
-            }
-            ObjectRole::ZoneCard | ObjectRole::Permanent(_) | ObjectRole::Emblem { .. } => {
-                return Err(EngineFault::InvalidStackRole);
-            }
-        };
-        sink.requests.push(request);
+        sink.requests.push(leave_for_exile(query, object)?);
     }
     let before = engine.active_flow().turn.clone();
     let mut after = super::turn::with_part(&before, PhaseKind::Ending, Some(StepKind::Cleanup))?;
@@ -100,6 +77,39 @@ pub(super) fn plan(
         });
     }
     Ok(())
+}
+
+/// The move that takes one object of the stack to exile. An ability ceases to
+/// exist.
+pub(super) fn leave_for_exile(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+) -> Result<ZoneChangeRequest, EngineFault> {
+    let value = query.object(object).ok_or(EngineFault::StackObject)?;
+    Ok(match &value.role {
+        ObjectRole::Spell(_) => {
+            let owner = query.owner(object).ok_or(EngineFault::SpellOwner)?;
+            let ordinary = super::zone_move::spell_after_stack(query, object, owner)?;
+            // A copy of a spell ceases to exist (707.10a).
+            if matches!(ordinary.destination, ZoneDestination::Retire) {
+                ordinary
+            } else {
+                ZoneChangeRequest::move_to(
+                    object,
+                    query.address().game,
+                    query.location(ZoneKind::Exile, None),
+                    RegionPlacement::Top,
+                    ObjectRole::ZoneCard,
+                )
+            }
+        }
+        ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_) => {
+            ZoneChangeRequest::retire(object)
+        }
+        ObjectRole::ZoneCard | ObjectRole::Permanent(_) | ObjectRole::Emblem { .. } => {
+            return Err(EngineFault::InvalidStackRole);
+        }
+    })
 }
 
 /// Whether a committed event is the move to the cleanup step that has not

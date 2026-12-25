@@ -864,7 +864,10 @@ fn validate_declarations(
             }
             let announced = lowered
                 .iter()
-                .filter(|other| !oracle_node::face_gates::casting_restriction(other))
+                .filter(|other| {
+                    !oracle_node::face_gates::casting_restriction(other)
+                        && !oracle_node::face_gates::uncounterable_declaration(other)
+                })
                 .count();
             if card.layout != Layout::Normal
                 || card.faces.len() != 1

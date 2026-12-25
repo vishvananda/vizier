@@ -264,6 +264,9 @@ pub(in crate::oracle_node) fn count(
     scope: &mut Scope,
     set: &ir::ObjectSet,
 ) -> Option<Lowered<Register>> {
+    if let Some(count) = super::super::stack_sweep::countered(scope, set) {
+        return Some(Ok(count));
+    }
     let named = receipt_set(scope, set)?;
     if let Some(zone) = named.zone {
         return count_reached(lowering, scope, &named, zone);

@@ -538,7 +538,9 @@ fn dispatch_operation(
             objects,
             destination,
             qualifiers,
-        } => move_objects(lowering, scope, operation, objects, destination, qualifiers),
+        } => super::stack_sweep::exile(lowering, scope, operation).unwrap_or_else(|| {
+            move_objects(lowering, scope, operation, objects, destination, qualifiers)
+        }),
         ir::Operation::Mill { players, amount } => mill(lowering, scope, players, amount),
         ir::Operation::CreateTokens {
             players,

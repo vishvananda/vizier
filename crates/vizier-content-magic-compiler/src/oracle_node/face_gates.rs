@@ -16,6 +16,16 @@ pub(crate) fn casting_restriction(ability: &NodeAbility) -> bool {
                 .is_some_and(|(_, mechanic)| mechanic == super::casting::CAST_CONDITION_MECHANIC))
 }
 
+/// "This spell can't be countered." It is a rule of the spell on the stack
+/// and announces nothing (rule 701.6a).
+pub(crate) fn uncounterable_declaration(ability: &NodeAbility) -> bool {
+    matches!(ability, NodeAbility::Static(node)
+    if matches!(
+        vizier_content_magic::decode_static_restriction(&node.program),
+        Ok(vizier_content_magic::StaticRestriction::SpellCantBeCountered)
+    ))
+}
+
 /// A cast group that leaves a flashback cast unchanged. The total cost of a
 /// flashback cast takes the additional costs and the reductions of the
 /// spell (rules 601.2f and 702.34a).

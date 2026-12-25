@@ -170,6 +170,11 @@ pub(super) fn counter(
     destination_when: Option<&ir::ObjectFilter>,
 ) -> super::context::Lowered<()> {
     use vizier_rules::ActionKind;
+    let plain =
+        destination_when.is_none() && matches!(countered_destination(destination), Ok(None));
+    if let Some(swept) = super::stack_sweep::counter(lowering, scope, operation, objects, plain) {
+        return swept;
+    }
     scope.countered_subject |= super::operation::is_event_subject(objects);
     let destination = if destination_when.is_some() {
         Err("a destination that depends on the countered spell")

@@ -257,6 +257,13 @@ impl RuntimeQueries for RulesQuery<'_> {
         Some(crate::game::cast_record::stack_targets(*self, choices))
     }
 
+    fn object_counterable(&self, object: &ObjectReference) -> Option<bool> {
+        let ObjectReference::Live(object) = object else {
+            return Some(false);
+        };
+        crate::game::stack_sweep::counterable(*self, *object).ok()
+    }
+
     fn object_stack_fact(
         &self,
         object: &ObjectReference,

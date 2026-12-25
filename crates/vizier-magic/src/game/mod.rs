@@ -294,6 +294,7 @@ mod speed;
 mod speed_tests;
 mod stack_fact;
 mod stack_object;
+mod stack_sweep;
 #[cfg(test)]
 mod station_tests;
 #[cfg(test)]

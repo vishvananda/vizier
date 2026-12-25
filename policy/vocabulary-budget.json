@@ -1298,6 +1298,24 @@
         "\"The token enters with X +1/+1 counters on it\" and a copy that \"enters with an additional +1/+1 counter on it\" (`tokens/entry_counters.rs`).",
         "A creation proposal has no operand for counters, and a counter put after the creation misses the replacement effects of the entry and the triggers that read the entering state."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "SweepStackObjects",
+      "operation": "Counter, or exile, each object of a set that is on the stack, as one instruction (rules 608.2c and 701.6a).",
+      "consumers": [
+        "\"Counter all other spells\", \"counter all abilities your opponents control\", \"exile all other spells\" (`stack_sweep.rs`).",
+        "CounterStackObject names one target, and a zone move cannot counter or make an ability cease to exist."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "CounterableCount",
+      "operation": "The number of objects of a set on the stack that countering would move (rule 701.6a).",
+      "consumers": [
+        "\"For each spell and ability countered this way\" after a sweep of the stack (`stack_sweep.rs`).",
+        "No set predicate asks whether a spell or ability can be countered, and the action reports no result."
+      ]
     }
   ]
 }

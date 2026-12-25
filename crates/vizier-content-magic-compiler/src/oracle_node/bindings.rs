@@ -975,6 +975,11 @@ pub struct Scope {
     pub(super) unnamed: BTreeSet<u32>,
     /// The counts that later instructions read, bound once for each result.
     pub(super) counted: BTreeMap<u32, super::receipt::Counted>,
+    /// The number that the sweep of the stack being lowered leaves for a
+    /// later "countered this way", until the instruction is noted.
+    pub(super) swept_now: Option<Register>,
+    /// Those numbers by their result.
+    pub(super) swept: BTreeMap<u32, Register>,
     /// The sacrificed permanent that later instructions read, by result.
     pub(super) sacrificed: BTreeMap<u32, Register>,
     /// A resolution payment's actual amount and its player, retained for a

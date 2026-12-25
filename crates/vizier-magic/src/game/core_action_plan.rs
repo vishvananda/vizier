@@ -376,6 +376,9 @@ pub(super) fn plan(
         } => {
             plan_counter_stack(query, source.controller, target, *destination, sink)?;
         }
+        CoreActionEffect::SweepStackObjects { objects, counter } => {
+            super::stack_sweep::plan(engine, source, objects, *counter, sink)?;
+        }
         CoreActionEffect::Airbend { target } => super::airbend::plan(engine, source, target, sink)?,
         CoreActionEffect::RegenerateObject { target } => {
             plan_regeneration(engine, source, target, sink)?;
@@ -1298,7 +1301,7 @@ fn plan_plot_card(
     Ok(())
 }
 
-fn plan_counter_stack(
+pub(super) fn plan_counter_stack(
     query: RulesQuery<'_>,
     controller: PlayerId,
     target: &TargetRef,

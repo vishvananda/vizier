@@ -407,6 +407,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::PlayerDamageByPermanentTypeThisTurn
         | QueryKind::CurrentObject
         | QueryKind::ObjectInformation
+        | QueryKind::CounterableCount
         | QueryKind::ImmediateSuccessor
         | QueryKind::AttachedObject
         | QueryKind::ImmediateSuccessorInRegion

@@ -305,6 +305,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(ActionKind::DetachAttachedObject));
         builder.provide_capability(Capability::CoreAction(ActionKind::AttachObjects));
         builder.provide_capability(Capability::CoreAction(ActionKind::CounterStackObjectTo));
+        builder.provide_capability(Capability::CoreAction(ActionKind::SweepStackObjects));
         builder.provide_capability(Capability::CoreAction(ActionKind::SubsetPhaseOut));
         builder.provide_capability(Capability::CoreAction(
             ActionKind::PhaseOutControlledPermanents,

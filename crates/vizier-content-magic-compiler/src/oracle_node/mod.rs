@@ -616,6 +616,7 @@ pub(crate) mod spent_mana;
 mod splice_tests;
 #[cfg(test)]
 mod stack_copies_tests;
+mod stack_sweep;
 pub(crate) mod stack_target;
 mod staged_actions;
 mod staged_choice;

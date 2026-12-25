@@ -536,6 +536,11 @@ pub(in crate::game) enum CoreActionEffect {
         player: PlayerId,
         kind: ManaKind,
     },
+    /// Counter or exile each object of this set that is on the stack.
+    SweepStackObjects {
+        objects: Vec<ObjectReference>,
+        counter: bool,
+    },
     CounterStackObject {
         target: TargetRef,
         destination: Option<vizier_rules::CounterDestination>,

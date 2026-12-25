@@ -570,6 +570,15 @@ fn evaluate_basic_action(
             ));
             Ok(())
         }
+        (ActionKind::SweepStackObjects, [objects, counter]) => {
+            effects.push(ProgramEffect::CoreAction(
+                CoreActionEffect::SweepStackObjects {
+                    objects: object_set_value(registers, objects.index)?.to_vec(),
+                    counter: bool_value(registers, counter.index)?,
+                },
+            ));
+            Ok(())
+        }
         (ActionKind::CounterStackObject, [target]) => {
             effects.push(ProgramEffect::CoreAction(
                 CoreActionEffect::CounterStackObject {

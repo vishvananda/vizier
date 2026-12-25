@@ -702,6 +702,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
             ActionKind::DestroyObjects,
             ActionKind::CounterStackObject,
             ActionKind::CounterStackObjectTo,
+            ActionKind::SweepStackObjects,
         ]
         .into_iter()
         .any(|kind| {

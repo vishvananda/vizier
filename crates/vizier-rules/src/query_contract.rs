@@ -366,6 +366,11 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             ValueType::Bool,
             None,
         ),
+        QueryKind::CounterableCount => (
+            &[ValueType::ObjectSet],
+            ValueType::Int,
+            Some(Capability::StateQuery),
+        ),
         QueryKind::RegionObjectCount => (
             &[ValueType::Region],
             ValueType::Int,

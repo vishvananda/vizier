@@ -338,6 +338,9 @@ tagged_kinds! {
         /// The object as it is, or its last known information once it has
         /// left (608.2h).
         ObjectInformation = 183,
+        /// How many objects of a set on the stack can be countered (rule
+        /// 701.6a).
+        CounterableCount = 184,
         /// Cardinality of an already materialized object set; no state lookup.
         ObjectSetSize = 36,
         TargetMatchesCharacteristics = 37,
@@ -1242,6 +1245,7 @@ tagged_kinds! {
         AttachObjects = 320 => action_contract::attach_objects_contract(),
         /// Counter a spell and put its card somewhere else (rule 701.6a).
         CounterStackObjectTo = 321 => crate::counter_destination::contract(),
+        SweepStackObjects = 1023 => crate::game_action_contract::sweep_stack(),
         /// One damage effect that a resolution creates (rules 614 and 615):
         /// prevention, redirection or a change of the amount.
         CreateDamageEffect = 410 => prevention_contract(kind),

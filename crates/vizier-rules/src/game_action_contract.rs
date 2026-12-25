@@ -110,6 +110,11 @@ pub(crate) const fn end_turn() -> ActionContract {
     game_contract(&[])
 }
 
+/// The objects of the stack and whether they are countered; else exiled.
+pub(crate) const fn sweep_stack() -> ActionContract {
+    game_contract(&[ValueType::ObjectSet, ValueType::Bool])
+}
+
 /// `AddedPhaseSet` tag.
 pub(crate) const fn add_phases() -> ActionContract {
     game_contract(&[ValueType::Int])
