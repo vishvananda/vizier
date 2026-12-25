@@ -649,6 +649,66 @@ pub(crate) fn compile(
     display: &SourceDisplay,
     ruleset: &vizier_rules::Ruleset,
 ) -> Result<Option<Vec<crate::CompiledAbility>>, String> {
+    template(ability, quoted(display), ruleset)
+}
+
+/// The abilities that a static ability grants and that create an emblem, each
+/// with its place among the grants of the line.
+pub(crate) fn granted_creators(ability: &NodeAbility) -> Vec<(usize, NodeAbility)> {
+    let NodeAbility::Static(node) = ability else {
+        return Vec::new();
+    };
+    grants(node)
+        .enumerate()
+        .filter(|(_, granted)| creates(granted))
+        .map(|(offset, granted)| (offset, granted.clone()))
+        .collect()
+}
+
+fn grants(node: &NodeStatic) -> impl Iterator<Item = &NodeAbility> {
+    node.grant.iter().flat_map(|grant| {
+        grant
+            .preceding
+            .iter()
+            .chain(std::iter::once(&grant.granted))
+            .map(|granted| &granted.ability)
+    })
+}
+
+/// Link each template to the granted ability, which is the creator (rule
+/// 113.3). The emblem's ability is quoted inside the granted quotation.
+pub(crate) fn bind_granted(
+    definitions: &mut crate::compiler_emblem::Definitions,
+    compiled: &[crate::CompiledAbility],
+    line: usize,
+    creators: Vec<(usize, NodeAbility)>,
+    ruleset: &vizier_rules::Ruleset,
+) -> Result<(), String> {
+    for (offset, ability) in creators {
+        let ordinal = super::attachment::companion_ordinal(line + offset);
+        let creator = compiled
+            .iter()
+            .find(|compiled| compiled.ordinal == ordinal)
+            .ok_or("granted emblem creator without its ability")?;
+        let quote = creator
+            .display
+            .as_ref()
+            .and_then(inner_quotation)
+            .map(|quote| vec![quote]);
+        let template = template(&ability, quote, ruleset)?
+            .ok_or("emblem creation in a granted ability that is no creator")?;
+        if !bind(definitions, std::slice::from_ref(creator), Some(template)) {
+            return Err("ambiguous emblem creator".to_owned());
+        }
+    }
+    Ok(())
+}
+
+fn template(
+    ability: &NodeAbility,
+    quotes: Option<Vec<SourceDisplay>>,
+    ruleset: &vizier_rules::Ruleset,
+) -> Result<Option<Vec<crate::CompiledAbility>>, String> {
     let body = match ability {
         NodeAbility::Spell(body) => body,
         NodeAbility::Activated(activation) => &activation.body,
@@ -659,22 +719,11 @@ pub(crate) fn compile(
             }
             return Ok(None);
         }
-        // The granted ability is a companion of its own, which the template
-        // of the printed line does not reach.
-        NodeAbility::Static(node) => {
-            let granted = node
-                .grant
-                .iter()
-                .flat_map(|grant| std::iter::once(&grant.granted).chain(&grant.preceding));
-            if granted.into_iter().any(|granted| creates(&granted.ability)) {
-                return Err("emblem creation in a granted ability".to_owned());
-            }
-            return Ok(None);
-        }
         NodeAbility::Keyword(_)
         | NodeAbility::Prototype
         | NodeAbility::DeckRule(_)
         | NodeAbility::Enchant(_)
+        | NodeAbility::Static(_)
         | NodeAbility::Replacement(_) => return Ok(None),
     };
     // A template links to the creating ability alone. A mode or a linked
@@ -689,7 +738,7 @@ pub(crate) fn compile(
         }
         return Ok(None);
     }
-    let quotes = quoted(display)
+    let quotes = quotes
         .filter(|quotes| quotes.len() == emblem.len())
         .ok_or("missing attributed emblem ability")?;
     let mut programs = Vec::new();
@@ -754,8 +803,8 @@ fn creates(ability: &NodeAbility) -> bool {
         | NodeAbility::Prototype
         | NodeAbility::DeckRule(_)
         | NodeAbility::Enchant(_)
-        | NodeAbility::Static(_)
         | NodeAbility::Replacement(_) => return false,
+        NodeAbility::Static(node) => return grants(node).any(creates),
     };
     !body.emblem.is_empty() || runs_creation(&body.program) || nested_creation(body)
 }

@@ -2614,6 +2614,7 @@ impl Assembly {
             let group = super::super::link_group::unused(index, program_line, abilities);
             let template = oracle_node::emblem::compile(&ability, &display, ruleset)
                 .map_err(|detail| refuse(coverage.clone(), None, Some(line), detail))?;
+            let granted_creators = oracle_node::emblem::granted_creators(&ability);
             let mut compiled = oracle_node::compiled::compiled_ability(
                 index,
                 program_line,
@@ -2657,6 +2658,14 @@ impl Assembly {
                     "ambiguous emblem creator",
                 ));
             }
+            oracle_node::emblem::bind_granted(
+                &mut self.emblems,
+                &compiled,
+                program_line,
+                granted_creators,
+                ruleset,
+            )
+            .map_err(|detail| refuse(coverage.clone(), None, Some(line), detail))?;
             let start = abilities.len();
             for compiled in compiled {
                 record(coverage, abilities, compiled);

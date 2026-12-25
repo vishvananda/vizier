@@ -247,19 +247,16 @@ fn an_emblem_holds_a_rule_about_its_player() {
     crate::load_cardpack(&bytes).unwrap();
 }
 
-/// The template of an emblem links to the ability of the printed line. The
-/// ability that a permanent grants is another one, so its emblem would have no
-/// template.
+/// The ability that a permanent grants is the creator of its emblem.
 #[test]
-fn a_granted_ability_creates_no_emblem_yet() {
+fn a_granted_ability_creates_its_emblem() {
     let text = "Enchant planeswalker\nEnchanted planeswalker has \"[−12]: You get an emblem \
                 with 'You may activate loyalty abilities of planeswalkers you control on any \
                 player's turn any time you could cast an instant.'\"";
-    let refusal = compiles("Enchantment — Aura", text).unwrap_err();
-    assert!(
-        refusal.contains("emblem creation in a granted ability"),
-        "{refusal}"
-    );
+    let card = compiles("Enchantment — Aura", text).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let bytes = crate::artifact::encode_structured_fixture_artifact(vec![card], &rules).unwrap();
+    crate::load_cardpack(&bytes).unwrap();
 }
 
 #[test]
