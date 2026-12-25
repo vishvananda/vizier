@@ -130,3 +130,18 @@ fn a_resolving_effect_puts_cards_onto_the_battlefield_face_down() {
         })
     }));
 }
+
+#[test]
+fn a_kicked_entry_gives_a_quoted_ability_beside_counters() {
+    let entry = |rest: &str| {
+        compiles(
+            "Creature",
+            &format!("Kicker {{2}}\nIf this creature was kicked, it enters with {rest}"),
+        )
+    };
+    let card = entry("a +1/+1 counter on it and with \"{T}: Draw a card.\"").unwrap();
+    assert!(card.abilities.iter().any(|ability| !ability.intrinsic));
+
+    // The grant goes beside a counter that gives no keyword of its own.
+    assert!(entry("a trample counter on it and with haste.").is_err());
+}

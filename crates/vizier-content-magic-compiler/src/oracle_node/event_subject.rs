@@ -980,6 +980,7 @@ fn reads_only_captures(role: super::group::PartRole) -> bool {
         | R::AttachedFight
         | R::Named(_)
         | R::SourceGrant
+        | R::EntryGrant
         | R::SourceCompanion
         | R::ContinuousGrantCompanion
         | R::RampageGrant

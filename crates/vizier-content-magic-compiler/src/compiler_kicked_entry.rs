@@ -36,41 +36,29 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {
     if effects.next().is_some() {
         return None;
     }
-    Some(guard(program, rider))
+    Some(guard(program, rider.map(Rider::Keyword)))
+}
+
+/// What a paid kicker gives the entering object besides its counters.
+#[derive(Clone, Copy)]
+pub(crate) enum Rider {
+    Keyword(crate::GrantedKeyword),
+    /// An ability of the card that it has only through this entry. The
+    /// ordinal is bound when the card gets its ability numbers.
+    Ability,
 }
 
 /// The entry program `program` also gives the entering object `keyword`.
 pub(crate) fn grant(
-    mut program: vizier_rules::Program,
+    program: vizier_rules::Program,
     keyword: crate::GrantedKeyword,
 ) -> vizier_rules::Program {
-    program.operations.pop();
-    let keyword_value = Register::new(4, ValueType::Int);
-    program
-        .required_capabilities
-        .insert(Capability::CoreAction(ActionKind::GrantEntryKeyword));
-    program.operations.extend([
-        Operation::ConstInt {
-            out: keyword_value,
-            value: keyword.runtime_tag(),
-        },
-        Operation::ApplyAction {
-            kind: ActionKind::GrantEntryKeyword,
-            inputs: vec![program.parameters[0], keyword_value],
-            continuation_slot: None,
-            item_bound: 1,
-        },
-        Operation::Return,
-    ]);
-    program
+    with_rider(program, Some(Rider::Keyword(keyword)))
 }
 
 /// The payment guards every change to the entering object, including
 /// a keyword granted alongside the counters.
-pub(crate) fn guard(
-    program: vizier_rules::Program,
-    rider: Option<crate::GrantedKeyword>,
-) -> vizier_rules::Program {
+pub(crate) fn guard(program: vizier_rules::Program, rider: Option<Rider>) -> vizier_rules::Program {
     let mut program = with_rider(program, rider);
     program.operations.pop();
     let entry = std::mem::take(&mut program.operations);
@@ -92,35 +80,59 @@ pub(crate) fn guard(
     program
 }
 
-/// The entry program with the keyword that it also grants.
+/// The entry program with what it also grants.
 pub(crate) fn with_rider(
     mut program: vizier_rules::Program,
-    rider: Option<crate::GrantedKeyword>,
+    rider: Option<Rider>,
 ) -> vizier_rules::Program {
-    if rider.is_none() {
+    let Some(rider) = rider else {
         return program;
-    }
+    };
     program.operations.pop();
-    if let Some(keyword) = rider {
-        let keyword_value = Register::new(4, ValueType::Int);
-        program
-            .required_capabilities
-            .insert(Capability::CoreAction(ActionKind::GrantEntryKeyword));
-        program.operations.extend([
-            Operation::ConstInt {
-                out: keyword_value,
-                value: keyword.runtime_tag(),
-            },
-            Operation::ApplyAction {
-                kind: ActionKind::GrantEntryKeyword,
-                inputs: vec![program.parameters[0], keyword_value],
-                continuation_slot: None,
-                item_bound: 1,
-            },
-        ]);
-    }
-    program.operations.push(Operation::Return);
+    let (kind, value) = match rider {
+        Rider::Keyword(keyword) => (ActionKind::GrantEntryKeyword, keyword.runtime_tag()),
+        Rider::Ability => (ActionKind::GrantEntryAbility, 0),
+    };
+    let operand = Register::new(4, ValueType::Int);
     program
+        .required_capabilities
+        .insert(Capability::CoreAction(kind));
+    program.operations.extend([
+        Operation::ConstInt {
+            out: operand,
+            value,
+        },
+        Operation::ApplyAction {
+            kind,
+            inputs: vec![program.parameters[0], operand],
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ]);
+    program
+}
+
+/// Name the granted ability in a program that `guard` gave an ability rider.
+pub(crate) fn bind_ability(program: &mut vizier_rules::Program, ordinal: u32) {
+    let Some(Operation::If {
+        then_operations, ..
+    }) = program
+        .operations
+        .iter_mut()
+        .find(|operation| matches!(operation, Operation::If { .. }))
+    else {
+        unreachable!("an ability rider is under the kicker guard");
+    };
+    let [
+        ..,
+        Operation::ConstInt { value, .. },
+        Operation::ApplyAction { .. },
+    ] = then_operations.as_mut_slice()
+    else {
+        unreachable!("an ability rider ends the guarded entry");
+    };
+    *value = i64::from(ordinal);
 }
 
 #[cfg(test)]

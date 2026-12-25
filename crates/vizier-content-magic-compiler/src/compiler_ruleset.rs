@@ -284,6 +284,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(ActionKind::PerformBlight));
         builder.provide_capability(Capability::CoreAction(ActionKind::Proliferate));
         builder.provide_capability(Capability::CoreAction(ActionKind::GrantEntryKeyword));
+        builder.provide_capability(Capability::CoreAction(ActionKind::GrantEntryAbility));
         builder.provide_capability(Capability::CoreAction(ActionKind::MadnessChoice));
         builder.provide_capability(Capability::CoreAction(ActionKind::MiracleChoice));
         builder.provide_capability(Capability::CoreAction(ActionKind::Cascade));

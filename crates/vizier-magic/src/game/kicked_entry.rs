@@ -1,4 +1,5 @@
-//! Entry sees the spell's kicker choice; its keyword grant is locked to the new object.
+//! Entry sees the spell's kicker choice; its grant is locked to the new object.
+use super::effect_creation::ContinuousEffectContext;
 use super::{EngineFault, MagicEngine, query::RulesQuery};
 use crate::state::{Duration, MagicEventKind, ObjectReference, ObjectRole};
 use vizier_content_magic::StaticOperation;
@@ -13,7 +14,7 @@ pub(super) fn was_kicked(query: RulesQuery<'_>, source: &ObjectReference) -> boo
     )
 }
 
-pub(super) fn append_keywords(
+pub(super) fn append_grants(
     engine: &MagicEngine,
     spell: ObjectId,
     permanent: ObjectId,
@@ -42,12 +43,16 @@ pub(super) fn append_keywords(
             .program(program)
             .and_then(|p| vizier_content_magic::decode_static_operation(p).ok());
         let Some(StaticOperation::EntersWithCountersIfKicked {
-            keyword: Some(keyword),
+            keyword,
+            ability: granted,
             ..
         }) = decoded
         else {
             continue;
         };
+        if keyword.is_none() && granted.is_none() {
+            continue;
+        }
         // "Kicked with its [cost] kicker" is the condition of the ability.
         if let Some(condition) = ability.programs.condition
             && !super::condition_program::holds_for_entry(
@@ -59,13 +64,6 @@ pub(super) fn append_keywords(
         {
             continue;
         }
-        let keyword = engine
-            .pack
-            .catalog()
-            .registries
-            .keywords
-            .id_for(keyword.oracle_name())
-            .ok_or(EngineFault::Characteristics)?;
         let created = mutations
             .iter()
             .filter(|event| matches!(event, MagicEventKind::EffectCreated(_)))
@@ -75,15 +73,40 @@ pub(super) fn append_keywords(
             .effects()
             .next_ids_with_limit(created + 1, super::MAXIMUM_LIVE_ARENA_ENTRIES)
             .map_err(|_| EngineFault::EffectIdentity)?[created];
-        let MagicEventKind::EffectCreated(mut grant) = engine.rules_query().keyword_effect(
-            id,
-            &ObjectReference::Live(permanent),
-            controller,
-            program,
-            permanent,
-            keyword,
-        ) else {
-            unreachable!("keyword grant creates an effect");
+        let target = ObjectReference::Live(permanent);
+        let event = if let Some(keyword) = keyword {
+            let keyword = engine
+                .pack
+                .catalog()
+                .registries
+                .keywords
+                .id_for(keyword.oracle_name())
+                .ok_or(EngineFault::Characteristics)?;
+            Some(
+                engine
+                    .rules_query()
+                    .keyword_effect(id, &target, controller, program, permanent, keyword),
+            )
+        } else {
+            let ordinal = granted.ok_or(EngineFault::Characteristics)?;
+            let granted = engine
+                .pack
+                .catalog()
+                .ability_on_owner(ability.owner, ordinal)
+                .ok_or(EngineFault::Characteristics)?;
+            let context = ContinuousEffectContext {
+                source_object: &target,
+                color_words: None,
+                duration_source: &target,
+                controller,
+                provenance_program: program,
+            };
+            engine
+                .rules_query()
+                .grant_ability_effect(id, context, permanent, granted, false, false)?
+        };
+        let Some(MagicEventKind::EffectCreated(mut grant)) = event else {
+            return Err(EngineFault::Characteristics);
         };
         grant.duration = Duration::Permanent;
         mutations.push(MagicEventKind::EffectCreated(grant));

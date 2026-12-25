@@ -31,12 +31,12 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
     let [incoming] = program.parameters.as_slice() else {
         return Err(StaticProgramError);
     };
-    let (entry, keyword) = match then_operations.as_slice() {
+    let (entry, keyword, ability) = match then_operations.as_slice() {
         [
             entry @ ..,
             Operation::ConstInt { out, value },
             Operation::ApplyAction {
-                kind: ActionKind::GrantEntryKeyword,
+                kind: kind @ (ActionKind::GrantEntryKeyword | ActionKind::GrantEntryAbility),
                 inputs,
                 continuation_slot: None,
                 item_bound: 1,
@@ -45,12 +45,16 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
             if out.value_type != ValueType::Int || inputs.as_slice() != [*incoming, *out] {
                 return Err(StaticProgramError);
             }
-            (
-                entry,
-                Some(crate::GrantedKeyword::from_runtime_tag(*value).ok_or(StaticProgramError)?),
-            )
+            if *kind == ActionKind::GrantEntryKeyword {
+                let keyword =
+                    crate::GrantedKeyword::from_runtime_tag(*value).ok_or(StaticProgramError)?;
+                (entry, Some(keyword), None)
+            } else {
+                let ordinal = u32::try_from(*value).map_err(|_| StaticProgramError)?;
+                (entry, None, Some(ordinal))
+            }
         }
-        entry => (entry, None),
+        entry => (entry, None, None),
     };
     let mut inner = program.clone();
     inner.operations = entry.to_vec();
@@ -64,5 +68,6 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
         counter,
         count,
         keyword,
+        ability,
     }))
 }

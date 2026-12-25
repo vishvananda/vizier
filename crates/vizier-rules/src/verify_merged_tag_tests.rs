@@ -162,6 +162,11 @@ fn merged_action_and_restriction_tags_remain_stable() {
         ActionKind::from_tag(210),
         Some(ActionKind::GrantEntryKeyword)
     );
+    assert_eq!(ActionKind::GrantEntryAbility.tag(), 998);
+    assert_eq!(
+        ActionKind::from_tag(998),
+        Some(ActionKind::GrantEntryAbility)
+    );
     assert_eq!(ActionKind::CardCopyCast.tag(), 211);
     assert_eq!(ActionKind::from_tag(211), Some(ActionKind::CardCopyCast));
     assert_eq!(ActionKind::Awaken.tag(), 212);

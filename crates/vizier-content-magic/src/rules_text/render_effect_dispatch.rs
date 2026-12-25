@@ -1,5 +1,8 @@
 use super::super::modifier_tap_render;
-use super::{CanonicalAbility, RulesTextBlock, RulesTextErrorKind, RulesTextRenderer};
+use super::{
+    CanonicalAbility, RulesTextBlock, RulesTextBlockSource, RulesTextErrorKind, RulesTextRenderer,
+    RulesTextToken,
+};
 use crate::AbilityDefinition;
 
 impl RulesTextRenderer<'_> {
@@ -16,6 +19,37 @@ impl RulesTextRenderer<'_> {
             ));
         }
         Ok(block)
+    }
+
+    /// The entry sentence, with the ability that it quotes.
+    fn render_kicked_entry(
+        &self,
+        canonical: &CanonicalAbility,
+        ability: &AbilityDefinition,
+    ) -> Result<RulesTextBlock, RulesTextErrorKind> {
+        let face = self
+            .ability_source(ability.owner)
+            .ok_or(RulesTextErrorKind::MissingFace)?;
+        let (mut tokens, quoted) =
+            super::super::kicked_entry_render::render(self.catalog, face, ability)?;
+        if let Some(ordinal) = quoted {
+            let invalid = || RulesTextErrorKind::InvalidProgramShape("kicked entry grant");
+            let granted = self
+                .catalog
+                .ability_on_owner(ability.owner, ordinal)
+                .and_then(|id| self.catalog.ability(id))
+                .ok_or_else(invalid)?;
+            let Some(RulesTextToken::Text(last)) = tokens.last_mut() else {
+                return Err(invalid());
+            };
+            *last = last.strip_suffix('.').ok_or_else(invalid)?.to_owned() + " and with \"";
+            tokens.extend(self.render_ability(granted)?.tokens);
+            tokens.push(RulesTextToken::Text("\"".to_owned()));
+        }
+        Ok(RulesTextBlock {
+            source: RulesTextBlockSource::Ability(canonical.id),
+            tokens,
+        })
     }
 
     fn render_specialized_effect(
@@ -42,6 +76,9 @@ impl RulesTextRenderer<'_> {
             return Some(self.render_venture(canonical, ability));
         }
         match mechanic {
+            "replacement.kicked_entry" => {
+                return Some(self.render_kicked_entry(canonical, ability));
+            }
             "trigger.face_up_choose_color_turn_lived_mana" => {
                 return Some(self.render_action(
                     canonical,
@@ -150,7 +187,6 @@ impl RulesTextRenderer<'_> {
                 super::super::entry_search_render::render
             }
             "trigger.source_entry_keyword" => super::super::entry_instruction_render::render,
-            "replacement.kicked_entry" => super::super::kicked_entry_render::render,
             "trigger.kicker_entry_draw" => super::kicker_render::entry_draw,
             "trigger.kicker_entry_life" => super::kicker_render::entry_life,
             "trigger.multikicker_entry_life" => super::multikicker_render::entry_life,

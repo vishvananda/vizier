@@ -14,7 +14,7 @@ pub(super) fn append(
     super::blitz::append_entry(engine, spell, permanent, mutations)?;
     super::dash::append_entry(engine, spell, permanent, mutations)?;
     super::flash_cleanup::append_entry(engine, spell, permanent, mutations)?;
-    super::kicked_entry::append_keywords(engine, spell, permanent, abilities, mutations)?;
+    super::kicked_entry::append_grants(engine, spell, permanent, abilities, mutations)?;
     if let Some(event) = super::warp::entry_schedule(engine, spell, permanent)? {
         mutations.push(event);
     }

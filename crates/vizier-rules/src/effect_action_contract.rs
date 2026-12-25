@@ -338,7 +338,7 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         ActionKind::CreateDepartureExileReplacement => departure_exile(),
         ActionKind::GainLifeEqualToDamageDealtBoundedByRecipient => damage_result_life_gain(),
         ActionKind::PutEntryCounters => entry_counters(),
-        ActionKind::GrantEntryKeyword => ActionContract {
+        ActionKind::GrantEntryKeyword | ActionKind::GrantEntryAbility => ActionContract {
             inputs: &[ValueType::Target, ValueType::Int],
             ..entry_counters()
         },

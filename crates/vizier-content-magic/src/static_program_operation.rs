@@ -156,6 +156,8 @@ pub enum StaticOperation {
         counter: CounterKind,
         count: u32,
         keyword: Option<GrantedKeyword>,
+        /// The ability of the card, by ordinal, that the entry also gives.
+        ability: Option<u32>,
     },
     EntersWithCountersIfCreatureDiedThisTurn {
         counter: CounterKind,

@@ -842,6 +842,14 @@ fn group_abilities(
                 ),
             );
         }
+        if part.role == PartRole::EntryGrant
+            && let NodeAbility::Replacement(replacement) = &mut part.ability
+        {
+            crate::compiler_kicked_entry::bind_ability(
+                &mut replacement.program,
+                super::attachment::companion_ordinal(printed.ordinal),
+            );
+        }
         add_target_grant(part.role, &mut part.ability, printed.ordinal);
         let mut part_printed = printed.clone();
         if let (Some(displays), Some(Some((header, body)))) = (&displays, sources)
@@ -994,6 +1002,7 @@ fn group_abilities(
                 | PartRole::TargetGrant { .. }
                 | PartRole::EquivalentTargetGrant
                 | PartRole::IndependentGrant(_)
+                | PartRole::EntryGrant
                 | PartRole::SourceGrant => {
                     if part.role == PartRole::RampageGrant {
                         // Render from the typed grant graph, including mutation checks.

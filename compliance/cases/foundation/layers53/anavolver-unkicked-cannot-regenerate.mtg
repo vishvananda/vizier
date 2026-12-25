@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.anavolver_unkicked_cannot_regenerate";
+case = "An unkicked Anavolver has no regeneration ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "kicker", "replacement", "persistence:layers53-anavolver-unkicked-cannot-regenerate"];
+covers = ["614.1c", "702.33e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "03a4cbe2-cf35-4c2c-b035-666f994ffd09" as $volver { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $volver choosing { choice 0 = false; choice 1 = false; };
+  checkpoint;
+  A activate $volver ability granted $volver slot 1;
+}

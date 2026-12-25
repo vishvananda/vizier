@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.layers53.barricade_kicked_attacks";
+case = "A kicked Prison Barricade attacks despite defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "kicker", "replacement", "persistence:layers53-barricade-kicked-attacks"];
+covers = ["614.1c", "702.3b", "702.33e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "8531b38a-8cc9-452b-8373-3febc733a95b" as $wall { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $wall choosing { choice 0 = true; };
+  checkpoint;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$wall] at B;
+}

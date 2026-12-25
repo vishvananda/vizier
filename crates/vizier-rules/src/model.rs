@@ -959,6 +959,7 @@ tagged_kinds! {
         RevealHandSpellDiscardByChooser = 293 => crate::hand_discard_action_contract::contract(),
         RoomDoorChange = 209 => room_action_contract::contract(),
         GrantEntryKeyword = 210 => effect_action_contract::contract(kind),
+        GrantEntryAbility = 998 => effect_action_contract::contract(kind),
         CardCopyCast = 211 => crate::copy_card_action_contract::contract(),
         Awaken = 212 => effect_action_contract::contract(kind),
         EnergyCast = 213 => energy_cast_contract::contract(),

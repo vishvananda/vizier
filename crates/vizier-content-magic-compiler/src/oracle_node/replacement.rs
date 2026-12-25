@@ -60,6 +60,7 @@ mod entry_selection;
 mod escape;
 mod event_body;
 mod gaps;
+mod kicked_entry;
 mod mana;
 mod object;
 mod player;
@@ -572,10 +573,10 @@ fn entry_instruction(
         otherwise,
     } = instruction
         && otherwise.instructions.is_empty()
-        && names_kicker_cost(condition)
+        && (kicked(condition) || kicked_entry::names_cost(condition))
     {
         return lowering.field("condition", |lowering| {
-            paid_kicker_changes(lowering, condition, then)
+            kicked_entry::lower(lowering, condition, then)
         });
     }
     if let ir::Instruction::If {
@@ -718,9 +719,6 @@ fn entry_modification(
                     entry_subtype: None,
                     tokens: Vec::new(),
                 });
-            }
-            if kicked(condition) && otherwise.instructions.is_empty() {
-                return kicked_changes(lowering, then);
             }
             if let Some(result) = death_history_counters(lowering, condition, then, otherwise) {
                 result
@@ -967,100 +965,6 @@ fn death_history_counters(
             tokens: Vec::new(),
         }),
     )
-}
-
-/// "If this creature was kicked with its [cost] kicker": the card holds the
-/// record before the permanent moves (rules 400.7d and 702.33e).
-fn names_kicker_cost(condition: &ir::Condition) -> bool {
-    matches!(
-        condition,
-        ir::Condition::ObjectMatches {
-            object: ir::ObjectRef::Source,
-            filter: ir::ObjectFilter::KickedWith(_),
-        }
-    )
-}
-
-/// The entry changes of one paid kicker cost, under the condition program that
-/// reads it.
-fn paid_kicker_changes(
-    lowering: &mut Lowering,
-    condition: &ir::Condition,
-    body: &ir::Program,
-) -> Lowered<NodeAbility> {
-    let program = entry_condition::program(lowering, condition, false)?;
-    let (mut change, rider) = counters_and_keyword(lowering, body)?;
-    // The engine grants the keyword from the kicked form, which a paid cost
-    // satisfies too (rule 702.33e).
-    if rider.is_some() {
-        change.program = crate::compiler_kicked_entry::guard(change.program, rider);
-    }
-    Ok(group::printed_parts(vec![group::NodePart {
-        condition: Some(program),
-        ..group::part(NodeAbility::Replacement(change), group::PartRole::Printed)
-    }]))
-}
-
-fn kicked_changes(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeReplacement> {
-    let (mut entry, rider) = counters_and_keyword(lowering, body)?;
-    entry.program = crate::compiler_kicked_entry::guard(entry.program, rider);
-    Ok(entry)
-}
-
-/// The counters that a kicked permanent enters with, and the keyword that the
-/// same sentence gives it.
-fn counters_and_keyword(
-    lowering: &mut Lowering,
-    body: &ir::Program,
-) -> Lowered<(NodeReplacement, Option<crate::GrantedKeyword>)> {
-    let invalid = |lowering: &mut Lowering| {
-        lowering.refuse(
-            "Program",
-            body,
-            NodeCapability::Engine("no kicked entry change but counters and one keyword"),
-        )
-    };
-    let [
-        ir::Instruction::Effect {
-            operation:
-                ir::Operation::ModifyEvent {
-                    change:
-                        change @ ir::EventChange::AddCounters {
-                            amount: ir::Expr::Constant(count),
-                            ..
-                        },
-                },
-            ..
-        },
-        rest @ ..,
-    ] = body.instructions.as_slice()
-    else {
-        return Err(invalid(lowering));
-    };
-    if *count <= 0 {
-        return Err(invalid(lowering));
-    }
-    let mut entry = entry_change(lowering, change)?;
-    let rider = match rest {
-        [] => None,
-        [
-            ir::Instruction::Effect {
-                operation:
-                    ir::Operation::ModifyEvent {
-                        change: ir::EventChange::Entry(ir::BattlefieldState::Changes(changes)),
-                    },
-                ..
-            },
-        ] if entry.counter_keyword.is_none() => {
-            let [ir::Change::GrantKeyword(keyword)] = changes.as_slice() else {
-                return Err(invalid(lowering));
-            };
-            Some(super::keyword::marker(lowering, keyword)?)
-        }
-        _ => return Err(invalid(lowering)),
-    };
-    entry.counter_keyword = entry.counter_keyword.or(rider);
-    Ok((entry, rider))
 }
 
 /// A modification of the entering event that holds no condition.

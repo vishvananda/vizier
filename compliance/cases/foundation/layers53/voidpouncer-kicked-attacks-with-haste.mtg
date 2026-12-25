@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.voidpouncer_kicked_attacks_with_haste";
+case = "A kicked Voidpouncer has two kinds of counter and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "kicker", "replacement", "persistence:layers53-voidpouncer-kicked-attacks-with-haste"];
+covers = ["614.1c", "122.1b", "702.10b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "bb4ebe30-2501-48aa-879a-2402a9eb1be7" as $eldrazi { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $eldrazi choosing { choice 0 = true; };
+  checkpoint;
+  A attack [$eldrazi] at B;
+}

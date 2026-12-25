@@ -134,6 +134,8 @@ pub enum PartRole {
     Named(&'static str),
     /// A condition on the source grants one ability at the bound ordinal.
     SourceGrant,
+    /// A kicked entry gives the permanent the companion ability.
+    EntryGrant,
     /// The activation or trigger granted to the source.
     SourceCompanion,
     /// A static ability granted by a resolving continuous effect.

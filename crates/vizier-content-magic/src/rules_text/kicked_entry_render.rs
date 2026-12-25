@@ -2,11 +2,13 @@
 use super::token::{RulesTextErrorKind, RulesTextToken};
 use crate::{AbilityDefinition, AbilitySource, DefinitionCatalog, NumberExpr, StaticOperation};
 
+/// The tokens of the entry sentence and the ordinal of the ability that it
+/// quotes, which the caller renders.
 pub(super) fn render(
     catalog: &DefinitionCatalog,
     face: AbilitySource<'_>,
     ability: &AbilityDefinition,
-) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+) -> Result<(Vec<RulesTextToken>, Option<u32>), RulesTextErrorKind> {
     let invalid = || RulesTextErrorKind::InvalidProgramShape("kicked entry counters");
     let program = ability
         .programs
@@ -17,6 +19,7 @@ pub(super) fn render(
         counter,
         count,
         keyword,
+        ability: granted,
     } = crate::decode_static_operation(program).map_err(|_| invalid())?
     else {
         return Err(invalid());
@@ -50,5 +53,5 @@ pub(super) fn render(
             + &keyword.oracle_name().to_ascii_lowercase()
             + ".";
     }
-    Ok(tokens)
+    Ok((tokens, granted))
 }
