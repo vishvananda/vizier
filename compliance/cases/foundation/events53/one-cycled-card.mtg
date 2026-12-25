@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.events53.one_cycled_card";
+case = "One cycled card does not return the card that waits for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-one-cycled-card"];
+covers = ["702.29a", "603.4", "513.1"];
+
+state {
+  mana A = { red: 2 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a86710da-e498-4ca1-832c-8ba4abd6fa46" as $phoenix { owner = A; zone = graveyard; }
+  card oracle "a08580da-e5aa-424b-86bf-d4535f3480d1" as $first { owner = A; zone = hand; }
+  card oracle "a08580da-e5aa-424b-86bf-d4535f3480d1" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A activate $first ability printed 3;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}
