@@ -21,5 +21,6 @@ state {
 actions {
   A cast $aura targeting $host;
   A activate $host ability printed 2 targeting B;
-  B choose for $aura choice 0 = [$discard1, $discard2];
+  B choose for $aura choice 0 = $discard1;
+  B choose for $aura choice 0 = $discard2;
 }

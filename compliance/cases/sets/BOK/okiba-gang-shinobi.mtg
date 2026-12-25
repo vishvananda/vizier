@@ -26,5 +26,6 @@ actions {
   A attack [$bear] at B hold;
   B block [];
   A activate $card ability printed 1 choosing { sacrifice = $bear; };
-  B choose for $card choice 0 = [$h1, $h2];
+  B choose for $card choice 0 = $h1;
+  B choose for $card choice 0 = $h2;
 }

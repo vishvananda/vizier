@@ -25,11 +25,14 @@ state {
 actions {
   A activate $dead ability printed 3;
   A attack [$card] at B;
-  B choose for $card choice 0 = [$h1];
+  B choose for $card choice 0 = $h1;
   A pass priority; B pass priority;
   A pass priority; B pass priority;
   A pass priority; B pass priority;
   A pass priority; B pass priority;
   A attack [$created_token_1] at B;
-  B choose for $created_token_1 choice 0 = [$h2, $h3, $h4, $h5];
+  B choose for $created_token_1 choice 0 = $h2;
+  B choose for $created_token_1 choice 0 = $h3;
+  B choose for $created_token_1 choice 0 = $h4;
+  B choose for $created_token_1 choice 0 = $h5;
 }

@@ -16,6 +16,6 @@ state {
 actions {
   A attack [$source] at B;
   checkpoint;
-  B choose for $source choice 0 = [$pay0];
+  B choose for $source choice 0 = $pay0;
   checkpoint;
 }

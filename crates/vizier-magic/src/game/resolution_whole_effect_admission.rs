@@ -56,7 +56,9 @@ pub(super) fn supports_context(
     invocations: &ProgramInvocations,
 ) -> bool {
     invocations.actions_are_isolated
-        && !super::super::handles(program)
+        // A resolution that first asks for a sacrifice keeps its own owner:
+        // the cursor takes no ability with one.
+        && (definition.resolution_sacrifice.is_some() || !super::super::handles(program))
         && definition.resolution_object_choice.is_none()
         && definition.resolution_payment.is_none()
         && definition.resolution_subgame.is_none()
@@ -163,10 +165,7 @@ pub(super) fn supports_invocation(
             (spell && ordinary) || copy_target::supports_ability(definition, id, invocations)
         }
         Owner::ChosenDiscard => {
-            ((spell
-                || targeted_discard_ability(definition, program)
-                || own_counted_discard(definition, program))
-                && ordinary)
+            ((spell || targeted_discard_ability(definition, program)) && ordinary)
                 || (ability
                     && definition
                         .resolution_sacrifice
@@ -176,33 +175,6 @@ pub(super) fn supports_invocation(
                         }))
         }
     })
-}
-
-/// A triggered ability without a target whose whole program is the discard of
-/// a printed number of its controller's own cards. The controller alone
-/// chooses, and the program reads nothing else.
-fn own_counted_discard(definition: &AbilityDefinition, program: &Program) -> bool {
-    use vizier_rules::Operation;
-    let [player] = program.parameters.as_slice() else {
-        return false;
-    };
-    let [
-        Operation::ConstInt { out: count, .. },
-        Operation::ApplyAction {
-            kind: ActionKind::TargetHandDiscardByChooser,
-            inputs,
-            continuation_slot: Some(0),
-            ..
-        },
-        Operation::Return,
-    ] = program.operations.as_slice()
-    else {
-        return false;
-    };
-    definition.kind == AbilityKind::Triggered
-        && definition.targets.is_empty()
-        && definition.mode_choice.is_none()
-        && inputs.as_slice() == [*player, *player, *count]
 }
 
 /// An ordinary ability owns a private counted discard only after announcing and

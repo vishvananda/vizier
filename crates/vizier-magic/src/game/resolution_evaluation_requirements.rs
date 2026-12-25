@@ -77,17 +77,11 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
     )
 }
 
-/// Whether a triggered program makes a player that no target names discard a
-/// number of cards that it computes (rules 608.2h and 701.9b). The cursor
-/// reads that number once. The work is linear in the program.
-pub(super) fn computed_untargeted_discard(program: &Program) -> bool {
-    let computed = |count: u16| {
-        program.operations.iter().any(|operation| {
-            !matches!(operation, Operation::ConstInt { .. })
-                && vizier_rules::register_flow::defines(operation)
-                    .is_some_and(|register| register.index == count)
-        })
-    };
+/// Whether a triggered program makes a player that no target names choose the
+/// cards that they discard (rule 701.9b). The instruction cursor owns that
+/// decision, whether the number is printed or computed (rule 608.2h). The work
+/// is linear in the program.
+pub(super) fn untargeted_chosen_discard(program: &Program) -> bool {
     program.kind == vizier_rules::ProgramKind::TriggerResolution
         && vizier_content_magic::decode_group_discard(program).is_none()
         && !program
@@ -99,9 +93,8 @@ pub(super) fn computed_untargeted_discard(program: &Program) -> bool {
                 operation,
                 Operation::ApplyAction {
                     kind: ActionKind::TargetHandDiscardByChooser,
-                    inputs,
                     ..
-                } if inputs.get(2).is_some_and(|count| computed(count.index))
+                }
             )
         })
 }

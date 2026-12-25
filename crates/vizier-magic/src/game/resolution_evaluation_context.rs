@@ -81,6 +81,19 @@ impl<'a> Context<'a> {
         }
     }
 
+    /// Whether the ability asks for a sacrifice as it resolves. Its own owner
+    /// runs it, without the instruction cursor.
+    pub(super) fn asks_sacrifice(&self, engine: &MagicEngine) -> bool {
+        let Self::Ability(ability) = self else {
+            return false;
+        };
+        engine
+            .pack
+            .catalog()
+            .ability(ability.definition)
+            .is_some_and(|definition| definition.resolution_sacrifice.is_some())
+    }
+
     pub(super) fn program(&self) -> ProgramId {
         match self {
             Self::Ability(ability) => ability.program,

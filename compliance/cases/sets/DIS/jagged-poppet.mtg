@@ -23,6 +23,7 @@ state {
 actions {
   A pass priority;
   B cast $shock targeting $card;
-  A choose for $card choice 0 = [$h1, $h2];
+  A choose for $card choice 0 = $h1;
+  A choose for $card choice 0 = $h2;
   A attack [$card] at B;
 }

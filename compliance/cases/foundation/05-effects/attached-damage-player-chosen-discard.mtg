@@ -26,12 +26,13 @@ actions {
   A pass priority;
   B activate $source ability printed 2 targeting A;
   checkpoint;
-  A choose for $aura choice 0 = [$first, $second];
+  A choose for $aura choice 0 = $first;
+  A choose for $aura choice 0 = $second;
   A cast "Burst of Energy" as $reset2 targeting $source;
   A pass priority;
   B activate $source ability printed 2 targeting B;
   checkpoint;
-  B choose for $aura choice 0 = [$short];
+  B choose for $aura choice 0 = $short;
   A cast "Burst of Energy" as $reset3 targeting $source;
   A pass priority;
   B activate $source ability printed 2 targeting B;

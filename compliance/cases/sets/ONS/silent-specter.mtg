@@ -33,5 +33,6 @@ actions {
   A pass priority; B pass priority;
   A activate $card ability printed 3;
   A attack [$card] at B;
-  B choose for $card choice 0 = [$h1, $h2];
+  B choose for $card choice 0 = $h1;
+  B choose for $card choice 0 = $h2;
 }

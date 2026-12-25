@@ -26,5 +26,7 @@ actions {
   checkpoint;
   A pass priority;
   B pass priority;
-  A choose for $ideas choice 0 = [$given, $l1, $l2];
+  A choose for $ideas choice 0 = $given;
+  A choose for $ideas choice 0 = $l1;
+  A choose for $ideas choice 0 = $l2;
 }

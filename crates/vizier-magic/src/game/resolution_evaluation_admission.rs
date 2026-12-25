@@ -21,8 +21,6 @@ pub(super) mod optional_hand_discard;
 
 #[path = "resolution_resource_admission.rs"]
 mod resource;
-#[path = "resolution_target_hand_discard_admission.rs"]
-mod target_hand_discard;
 #[path = "resolution_whole_effect_admission.rs"]
 mod whole;
 
@@ -89,9 +87,7 @@ pub(crate) fn verify_invocations_from(
             if hand_discard::supports(definition, id, program, invocations) == Some(true) {
                 continue;
             }
-            if optional_hand_discard::supports(definition, id, program, invocations) == Some(true)
-                || target_hand_discard::supports(definition, id, program, invocations) == Some(true)
-            {
+            if optional_hand_discard::supports(definition, id, program, invocations) == Some(true) {
                 continue;
             }
             if optional_hand_discard::supports(definition, id, program, invocations) == Some(false)

@@ -538,7 +538,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
                 .iter()
                 .all(|capability| program.required_capabilities.contains(capability))
         })
-        || requirements::computed_untargeted_discard(program)
+        || requirements::untargeted_chosen_discard(program)
         || reads_committed(program)
     {
         return true;
@@ -992,6 +992,7 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
             && !super::target_hand_search::valid_direct_cursor(engine, cursor)
             && context::Context::load(engine.rules_query(), object)
                 .ok()
+                .filter(|context| !context.asks_sacrifice(engine))
                 .and_then(|context| engine.pack.verified_program(context.program()))
                 .is_some_and(|(program, _)| handles(program))
         {

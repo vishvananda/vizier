@@ -27,7 +27,8 @@ actions {
   A pass priority;
   B pass priority;
   A assign combat_damage from $card = [$t: 4, B: 2];
-  B choose for $card choice 0 = [$h1, $h2];
+  B choose for $card choice 0 = $h1;
+  B choose for $card choice 0 = $h2;
   A pass priority;
   B pass priority;
   A pass priority;

@@ -337,11 +337,15 @@ fn chosen_discard_retains_its_sacrifice_trigger_owner() {
                 ActionKind::TargetHandDiscardByChooser
             ))
     );
-    for mutation in 0..4 {
+    // Without the sacrifice it is an ordinary trigger whose chosen discard the
+    // instruction cursor owns.
+    let mut catalog = pack.catalog().clone();
+    catalog.abilities[usize::try_from(ability.index()).unwrap()].resolution_sacrifice = None;
+    admit_release(&pack, catalog, program).expect("the cursor owns a chosen discard");
+    for mutation in 1..4 {
         let mut catalog = pack.catalog().clone();
         let definition = &mut catalog.abilities[usize::try_from(ability.index()).unwrap()];
         match mutation {
-            0 => definition.resolution_sacrifice = None,
             1 => {
                 definition.resolution_sacrifice.as_mut().unwrap().effect_on =
                     vizier_content_magic::ResolutionSacrificeOutcome::Always;

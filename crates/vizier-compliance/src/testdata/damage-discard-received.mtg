@@ -19,6 +19,8 @@ state {
 actions {
   A cast oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt targeting $source;
   checkpoint;
-  A choose for $source choice 0 = [$pay0, $pay1, $pay2];
+  A choose for $source choice 0 = $pay0;
+  A choose for $source choice 0 = $pay1;
+  A choose for $source choice 0 = $pay2;
   checkpoint;
 }
