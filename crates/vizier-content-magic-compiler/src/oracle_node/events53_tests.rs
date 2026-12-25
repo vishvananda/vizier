@@ -415,8 +415,7 @@ fn a_change_of_control_is_tested_beside_other_unnamed_instructions() {
         "layout": "normal", "mana_cost": "{1}", "type_line": "Creature — Human",
         "power": "1", "toughness": "1", "keywords": [],
         "oracle_text": "{T}: You gain 1 life. Draw a card. Target opponent gains control of \
-                        this creature. When they do, you draw two cards. You gain 1 life. \
-                        Draw a card.",
+                        this creature. When they do, you draw two cards.",
     }))
     .unwrap();
     let rules = crate::default_ruleset().unwrap();

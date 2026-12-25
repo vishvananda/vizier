@@ -182,15 +182,13 @@ fn every_kind_is_one_action_for_each_permanent() {
 }
 
 #[test]
-fn a_kind_that_a_player_must_choose_stays_refused() {
-    refused_for(
-        "Instant",
+fn a_player_can_choose_a_kind_of_counter() {
+    for text in [
         "Choose a counter on target permanent. Put another counter of that kind on it.",
-        "choosing which kind of counter to copy",
-    );
-    let text = "Remove up to five counters from target permanent.";
-    let refused = refusals("Instant", text);
-    assert!(refused.is_empty(), "{refused:?}");
+        "Remove up to five counters from target permanent.",
+    ] {
+        assert_eq!(refusals("Instant", text), Vec::<String>::new(), "{text}");
+    }
 }
 
 /// The choice and the action name no permanent of the pack, so unrelated
