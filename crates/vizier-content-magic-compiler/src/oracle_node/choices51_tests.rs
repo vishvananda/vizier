@@ -57,30 +57,26 @@ fn card_type_choice_lowers_for_all_permanent_and_listed_domains() {
     );
 }
 
-/// Discover accepts a computed limit when only read-only operations compute
-/// it (rule 701.57a). A sequence that performs another effect before discover
-/// still refuses.
+/// Discover accepts a computed limit, also after other effects of the same
+/// resolution (rules 608.2c and 701.57a).
 #[test]
-fn computed_discover_limit_lowers_with_read_only_prefix() {
-    let vortex = audit(
-        "Enchantment",
-        "Whenever you cast a creature spell with power 5 or greater, discover X, where X is that spell's mana value.",
-    );
-    assert!(
-        vortex.iter().all(|ability| ability.refusals.is_empty()),
-        "{vortex:?}"
-    );
-    let refused = audit(
-        "Instant",
-        "The owner of target artifact or creature with mana value 1 or greater shuffles it into their library. Then that player discovers X, where X is its mana value.",
-    );
-    assert!(
-        refused
-            .iter()
-            .flat_map(|ability| &ability.refusals)
-            .any(|refusal| format!("{refusal:?}").contains("discover within a sequence")),
-        "{refused:?}"
-    );
+fn computed_discover_limit_lowers_after_other_effects() {
+    for (types, text) in [
+        (
+            "Enchantment",
+            "Whenever you cast a creature spell with power 5 or greater, discover X, where X is that spell's mana value.",
+        ),
+        (
+            "Instant",
+            "The owner of target artifact or creature with mana value 1 or greater shuffles it into their library. Then that player discovers X, where X is its mana value.",
+        ),
+    ] {
+        let abilities = audit(types, text);
+        assert!(
+            abilities.iter().all(|ability| ability.refusals.is_empty()),
+            "{text}: {abilities:?}"
+        );
+    }
 }
 
 /// Token copy creation iterates over multi-player sets with `each_player`

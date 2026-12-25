@@ -196,7 +196,6 @@ fn gap(program: &Program) -> NodeCapability {
         StagedGap::Action(ActionKind::ManifestFromInspectedLibraryTop) => {
             "manifest dread within a sequence"
         }
-        StagedGap::Action(ActionKind::Discover) => "discover within a sequence",
         StagedGap::Action(ActionKind::RetargetStackObject) => "new targets within a sequence",
         StagedGap::Action(ActionKind::CopyTargetSpell) => "spell copy within a sequence",
         StagedGap::Action(ActionKind::CounterTargetUnlessControllerPays) => {
@@ -230,11 +229,10 @@ pub(in crate::oracle_node) fn unresumable(capability: NodeCapability) -> bool {
     matches!(capability, NodeCapability::Engine(slot) if UNRESUMABLE_SLOTS.contains(&slot))
 }
 
-const UNRESUMABLE_SLOTS: [&str; 26] = [
+const UNRESUMABLE_SLOTS: [&str; 25] = [
     "decision within a sequence",
     "bolster within a sequence",
     "manifest dread within a sequence",
-    "discover within a sequence",
     "new targets within a sequence",
     "spell copy within a sequence",
     "counter payment within a sequence",

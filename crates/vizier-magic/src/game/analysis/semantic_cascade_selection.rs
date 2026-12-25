@@ -94,9 +94,10 @@ pub(in crate::game::analysis) fn public_trigger_selection(
         return false;
     };
     if definition.programs.resolution == Some(ability.program)
-        && catalog
-            .program(ability.program)
-            .is_some_and(vizier_content_magic::is_computed_discover_program)
+        && catalog.program(ability.program).is_some_and(|program| {
+            vizier_content_magic::is_computed_discover_program(program)
+                || vizier_content_magic::is_staged_discover_program(program)
+        })
     {
         return public_exile_prefix(engine, object, &ability.choices);
     }

@@ -1058,7 +1058,7 @@ fn keeps_controllers(operation: &Operation) -> bool {
 }
 
 /// The actions that a rebuild can pause at after other effects.
-const STAGED_ACTIONS: [ActionKind; 21] = [
+const STAGED_ACTIONS: [ActionKind; 22] = [
     // Draw, discard and counter are one owned request sequence (701.50a).
     ActionKind::Connive,
     // The players of a clash answer inside it (rule 701.30).
@@ -1081,6 +1081,8 @@ const STAGED_ACTIONS: [ActionKind; 21] = [
     ActionKind::Populate,
     ActionKind::VentureIntoDungeon,
     ActionKind::OfferPlays,
+    // The found card is offered after the exile is committed (rule 701.57a).
+    ActionKind::Discover,
     // The chosen source is held for the effects that follow (rule 609.7).
     // `restarts_from_the_start` limits where it can wait.
     ActionKind::ChooseDamageSource,

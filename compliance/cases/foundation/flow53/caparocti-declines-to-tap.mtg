@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.flow53.caparocti_declines_to_tap";
+case = "Caparocti Sunborn does not discover when nothing is tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "discover", "persistence:flow53-caparocti-declines-to-tap"];
+covers = ["608.2d", "701.57a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 8, green: 2, red: 2, black: 2, white: 2 };
+  card oracle "7f87a770-af47-4345-8dc1-0a1e8bae75c5" as $caparocti { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small;
+    card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $big;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $libb;
+  }
+}
+
+actions {
+  A attack [$caparocti] at B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $caparocti choice 0 = false;
+}

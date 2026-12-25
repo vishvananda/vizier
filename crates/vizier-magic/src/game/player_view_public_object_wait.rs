@@ -168,6 +168,7 @@ pub(in crate::game) fn validate_pinned(
                         _ => false,
                     };
                     vizier_content_magic::is_computed_discover_program(program)
+                        || vizier_content_magic::is_staged_discover_program(program)
                         || (source_matches
                             && definition.trigger.as_ref().is_some_and(|trigger| trigger.subject == TriggerSubject::Source)
                             && ((definition.active_zones.zones == [AbilityZone::Stack]

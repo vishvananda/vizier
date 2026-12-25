@@ -70,7 +70,26 @@ pub fn is_computed_discover_program(program: &Program) -> bool {
         && prefix.iter().all(vizier_rules::choice_prefix::read_only)
 }
 
-/// Admit the pinned direct, computed-limit, or targeted-prefix procedure.
+/// Whether a discover follows or precedes other effects of a staged sequence
+/// (rules 608.2c and 701.57a). Linear in the program.
+#[must_use]
+pub fn is_staged_discover_program(program: &Program) -> bool {
+    let discovers = |operation: &Operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::Discover,
+                ..
+            }
+        )
+    };
+    vizier_rules::choice_prefix::ChoicePosition::find(&program.operations, &discovers)
+        .is_some_and(|found| !found.is_empty())
+        && vizier_rules::choice_prefix::staged_sequence(program)
+}
+
+/// Admit the pinned direct, computed-limit, staged, or targeted-prefix
+/// procedure.
 #[must_use]
 pub fn is_discover_procedure(
     catalog: &crate::DefinitionCatalog,
@@ -81,7 +100,9 @@ pub fn is_discover_procedure(
         .resolution
         .and_then(|id| catalog.program(id))
         .is_some_and(|program| {
-            discover_limit(program).is_some() || is_computed_discover_program(program)
+            discover_limit(program).is_some()
+                || is_computed_discover_program(program)
+                || is_staged_discover_program(program)
         })
         || crate::rules_text::is_targeted_discover(catalog, ability)
 }

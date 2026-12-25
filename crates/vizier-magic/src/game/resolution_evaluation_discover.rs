@@ -5,6 +5,7 @@ use crate::game::in_flight::{InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{CauseRef, DiscoverInstruction, EvaluationRequest, ProgramEvaluation};
 use vizier_core::ObjectId;
+use vizier_rules::{ActionKind, Operation};
 
 pub(in crate::game) fn instruction(engine: &MagicEngine) -> Option<DiscoverInstruction> {
     let evaluation = engine.in_flight.as_ref()?.evaluation.as_ref()?;
@@ -157,6 +158,9 @@ pub(in crate::game) fn rebuild_direct(
     object: ObjectId,
 ) -> Result<ProgramEvaluation, EngineFault> {
     let context = super::context::Context::load(engine.rules_query(), object)?;
+    if let Some(evaluation) = rebuild_staged(engine, &context, object)? {
+        return Ok(evaluation);
+    }
     let (program, _) = engine
         .pack
         .verified_program(context.program())
@@ -193,4 +197,46 @@ pub(in crate::game) fn rebuild_direct(
             limit: *limit,
         }));
     Ok(evaluation)
+}
+
+/// Rebuild a discover that a staged sequence waits at. The record of the pause
+/// gives the completed instructions (rule 608.2c), so none runs again. The
+/// result is empty for a program that is not such a sequence.
+fn rebuild_staged(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+) -> Result<Option<ProgramEvaluation>, EngineFault> {
+    let discovers = |operation: &Operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::Discover,
+                ..
+            }
+        )
+    };
+    let position = super::modal_prefix::position(engine, context, object, None, &discovers)?;
+    let mut evaluation = super::modal_prefix::rebuild(engine, object, position)?;
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    if !vizier_content_magic::is_staged_discover_program(program) {
+        return Ok(None);
+    }
+    super::staged_prefix::reach(engine, context, object, &mut evaluation, &discovers)?;
+    let chunk = context.resume(engine.rules_query(), object, &mut evaluation, u64::MAX)?;
+    let [crate::game::evaluator::ProgramEffect::ResolveDiscover { player, limit }] =
+        chunk.effects.as_slice()
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    evaluation
+        .requests
+        .push_back(EvaluationRequest::Discover(DiscoverInstruction {
+            player: *player,
+            limit: *limit,
+        }));
+    Ok(Some(evaluation))
 }

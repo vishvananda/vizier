@@ -521,7 +521,8 @@ fn evaluated_origin(
                 cursor.subject.object(),
             )
             .ok()?;
-            (rebuilt == *evaluation).then_some(SemanticObjectChoiceOrigin::Direct)
+            crate::game::resolution_evaluation::same_pending(engine, &rebuilt, evaluation)
+                .then_some(SemanticObjectChoiceOrigin::Direct)
         }
         EvaluationRequest::SourceChoice(_)
             if chosen.is_empty()

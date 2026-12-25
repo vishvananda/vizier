@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow53.contest_of_claws_without_excess_discovers_nothing";
+case = "Contest of Claws does not discover when no excess damage was dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "discover"];
+covers = ["608.2c", "120.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 8, green: 2, red: 2, black: 2, white: 2 };
+  card oracle "e30d5114-40d7-4dc5-8067-9c5e9625e097" as $contest { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hit;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $libb;
+  }
+}
+
+actions {
+  A cast $contest choosing { target_group 1 = [$mine]; target_group 2 = [$bears]; };
+}
