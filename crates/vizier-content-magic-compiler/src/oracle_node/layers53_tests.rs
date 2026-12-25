@@ -96,3 +96,20 @@ fn a_prevention_body_names_an_announced_target() {
                   Node Probe deals that much damage to any target.";
     assert!(compiles("Instant", shared).is_err());
 }
+
+#[test]
+fn a_returned_creature_can_enter_attacking_with_a_counter() {
+    let entry = "Whenever this creature attacks, return target creature card from \
+                 your graveyard to the battlefield tapped and attacking with a \
+                 finality counter on it.";
+    let card = compiles("Creature", entry).unwrap();
+    assert!(card.abilities.iter().any(|ability| {
+        ability.program.operations.iter().any(|operation| {
+            matches!(operation, vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::PutAttackingWithChoice,
+                inputs,
+                ..
+            } if inputs.len() == 5)
+        })
+    }));
+}

@@ -190,10 +190,11 @@ pub(super) fn lower(
 }
 
 /// "Tapped and attacking" with no player or permanent that the effect names:
-/// the controller of the creature chooses it (rule 508.4).
+/// the controller of the creature chooses it (rule 508.4). The creature can
+/// enter with counters of one kind.
 fn attacking(arrival: &ir::BattlefieldArrival) -> bool {
     arrival.tapped
-        && arrival.counters.is_empty()
+        && arrival.counters.len() <= 1
         && matches!(
             arrival.states.as_slice(),
             [ir::BattlefieldState::Attacking { player: None, .. }]
@@ -290,19 +291,24 @@ fn enter_attacking(
         return refuse(lowering, "attacking entry after another decision");
     }
     let controller = entry_controller(lowering, scope, controller, object)?;
+    let counters = match destination {
+        ir::MovementDestination::Battlefield { arrival, .. } => arrival.counters.as_slice(),
+        _ => &[],
+    };
+    let counters = counter_entry(lowering, scope, counters).transpose()?;
     let target = if object.value_type == ValueType::Target {
         object
     } else {
         super::super::objects::as_target(scope, object)
     };
     let region = resolve_region(scope, RegionKind::Battlefield, None);
+    let mut inputs = vec![target, region, controller];
+    if let Some((counter, count)) = counters {
+        inputs.extend([scope.emitter.constant(counter), count]);
+        scope.emitter.require(Capability::CounterChangeProposal);
+    }
     scope.emitter.mark_departure(object);
-    super::super::operation::apply(
-        scope,
-        ActionKind::PutAttackingWithChoice,
-        vec![target, region, controller],
-        1,
-    );
+    super::super::operation::apply(scope, ActionKind::PutAttackingWithChoice, inputs, 1);
     Ok(())
 }
 

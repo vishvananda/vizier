@@ -98,6 +98,8 @@ impl ProgramAction for ActionKind {
     }
     fn optional_inputs(self) -> &'static [ValueType] {
         match self {
+            // The counter kind and the number that the creature enters with.
+            Self::PutAttackingWithChoice => &[ValueType::Int, ValueType::Int],
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice

@@ -8,8 +8,8 @@ mod token_copy_exceptions;
 
 use super::{
     ActionKind, CoreActionEffect, EvaluationError, ProgramEffect, Register, RegisterFile, amass,
-    class, evaluate_object_owner, evaluate_turn_source_face_up, monstrosity, object_set_value,
-    player_value, renown, target_value,
+    class, evaluate_object_owner, evaluate_turn_source_face_up, int_value, monstrosity,
+    object_set_value, player_value, renown, target_value,
 };
 
 pub(super) fn evaluate_object_action(
@@ -134,7 +134,7 @@ pub(super) fn evaluate_object_action(
         ActionKind::Specialize => Some(match inputs {
             [target, color] => target_value(registers, target.index).and_then(|target| {
                 let target = target.clone();
-                super::int_value(registers, color.index).map(|color| {
+                int_value(registers, color.index).map(|color| {
                     effects.push(ProgramEffect::CoreAction(CoreActionEffect::Specialize {
                         target,
                         color,
@@ -169,7 +169,7 @@ pub(super) fn evaluate_object_action(
         }),
         ActionKind::ClearObjectStatus => Some(match inputs {
             [target, status] => (|| {
-                let operand = super::int_value(registers, status.index)?;
+                let operand = int_value(registers, status.index)?;
                 let status = vizier_rules::ObjectStatusRemoval::from_operand(operand)
                     .ok_or(EvaluationError::UnsupportedAction(kind))?;
                 effects.push(ProgramEffect::CoreAction(
@@ -267,10 +267,18 @@ fn put_attacking(
     registers: &RegisterFile,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    let [source, battlefield, controller] = inputs else {
-        return Err(EvaluationError::UnsupportedAction(
-            ActionKind::PutAttackingWithChoice,
-        ));
+    let unsupported = EvaluationError::UnsupportedAction(ActionKind::PutAttackingWithChoice);
+    let [source, battlefield, controller, ref counters @ ..] = *inputs else {
+        return Err(unsupported);
+    };
+    // The creature can enter with counters of one kind (rule 122.6).
+    let counter_change = match *counters {
+        [] => None,
+        [counter, amount] => Some((
+            int_value(registers, counter.index)?,
+            int_value(registers, amount.index)?,
+        )),
+        _ => return Err(unsupported),
     };
     effects.push(ProgramEffect::RelocateObject {
         target: target_value(registers, source.index)?.clone(),
@@ -282,7 +290,7 @@ fn put_attacking(
             chooses_attacked: true,
             granted: None,
             exile_on_departure: false,
-            counter_change: None,
+            counter_change,
             unearth: None,
             suspect: false,
         },
