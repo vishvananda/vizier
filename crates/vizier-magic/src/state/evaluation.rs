@@ -307,7 +307,8 @@ impl ProgramEvaluation {
                         map(reference)?;
                     }
                 }
-                EvaluationValue::Target(super::TargetRef::Object(object)) => {
+                EvaluationValue::Target(super::TargetRef::Object(object))
+                | EvaluationValue::CounterKindOptions(Some(CounterHolder::Object(object))) => {
                     current(object, &mut map)?;
                 }
                 EvaluationValue::TargetSet(targets) => {
@@ -323,9 +324,6 @@ impl ProgramEvaluation {
                             current(object, &mut map)?;
                         }
                     }
-                }
-                EvaluationValue::CounterKindOptions(Some(CounterHolder::Object(object))) => {
-                    current(object, &mut map)?;
                 }
                 EvaluationValue::CardName(_)
                 | EvaluationValue::Color(_)
