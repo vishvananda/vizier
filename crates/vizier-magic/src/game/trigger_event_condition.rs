@@ -124,6 +124,8 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::LifeGain
         | TriggerEventKind::LifeChange
         | TriggerEventKind::AttackersDeclared
+        | TriggerEventKind::BecomesBlocking
+        | TriggerEventKind::BecomesBlocked
         | TriggerEventKind::PermanentTapped
         | TriggerEventKind::BecomesUntapped
         | TriggerEventKind::AbilityActivated
@@ -156,8 +158,6 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::LandPlayed
         | TriggerEventKind::AttackerUnblocked
-        | TriggerEventKind::BecomesBlocking
-        | TriggerEventKind::BecomesBlocked
         | TriggerEventKind::ControllerChanged
         | TriggerEventKind::BecomesTarget
         | TriggerEventKind::BecomesPlotted

@@ -181,6 +181,8 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
                     | TriggerEventKind::LifeGain
                     | TriggerEventKind::LifeChange
                     | TriggerEventKind::AttackersDeclared
+                    | TriggerEventKind::BecomesBlocking
+                    | TriggerEventKind::BecomesBlocked
                     | TriggerEventKind::PermanentTapped
                     | TriggerEventKind::BecomesUntapped
                     | TriggerEventKind::AbilityActivated
@@ -192,6 +194,19 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
             || matches!(
                 spec.subject,
                 TriggerSubject::Source | TriggerSubject::Any | TriggerSubject::SimultaneousMatching
+            ))
+        // The described-subject block observer does not test a program.
+        && (!std::iter::once(spec.event)
+            .chain(spec.additional_events.iter().copied())
+            .any(|kind| {
+                matches!(
+                    kind,
+                    TriggerEventKind::BecomesBlocking | TriggerEventKind::BecomesBlocked
+                )
+            })
+            || matches!(
+                spec.subject,
+                TriggerSubject::Source | TriggerSubject::AttachedObject
             ));
     if !observed {
         return Err(lowering.refuse(
@@ -259,6 +274,8 @@ fn reads_after_event(spec: &TriggerSpec) -> bool {
                     | TriggerEventKind::LifeGain
                     | TriggerEventKind::LifeChange
                     | TriggerEventKind::AttackersDeclared
+                    | TriggerEventKind::BecomesBlocking
+                    | TriggerEventKind::BecomesBlocked
             ) || (kind == TriggerEventKind::ZoneChange
                 && spec.to_zone == Some(AbilityZone::Battlefield)
                 && spec.from_zone != Some(AbilityZone::Battlefield))

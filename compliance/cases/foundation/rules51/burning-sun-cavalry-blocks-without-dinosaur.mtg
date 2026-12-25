@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules51.burning_sun_cavalry_blocks_without_dinosaur";
+case = "Burning Sun Cavalry does not trigger when it blocks without a Dinosaur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "event-condition", "combat"];
+covers = ["509.1", "603.2", "603.2e"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9da7e8b5-887d-4174-b7aa-982fd052fcd1" as $cavalry { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; }
+}
+
+actions {
+  A attack [$bears] at B hold;
+  B block [$cavalry -> $bears];
+}

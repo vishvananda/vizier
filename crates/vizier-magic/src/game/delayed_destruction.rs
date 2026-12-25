@@ -216,7 +216,13 @@ fn delayed_combat_block_triggers(
             });
         }
     }
-    Ok(observed)
+    let mut retained = Vec::with_capacity(observed.len());
+    for entry in observed {
+        if super::trigger_condition::event::holds_in(query, &entry)? {
+            retained.push(entry);
+        }
+    }
+    Ok(retained)
 }
 
 pub(in crate::game) fn delayed_source_applies_to_each_blocker(
@@ -302,14 +308,17 @@ fn declaration_triggers(
         {
             continue;
         }
-        observed.push(super::triggers::ObservedTrigger {
+        let entry = super::triggers::ObservedTrigger {
             address: engine.state.active_flow_address(),
             ability: ability.clone(),
             source: ObjectReference::Live(source),
             controller,
             caused_by,
             captured: combat_role_capture::capture(combat, source, &trigger.captures)?,
-        });
+        };
+        if super::trigger_condition::event::holds_in(engine.rules_query(), &entry)? {
+            observed.push(entry);
+        }
     }
     super::combat_attached_triggers::observe_declaration(
         engine,
