@@ -72,7 +72,7 @@ pub(super) fn players(
 
 /// The cause that a player observer names: who controls the spell or ability,
 /// or the description of a spell.
-fn player_cause(
+pub(super) fn player_cause(
     lowering: &mut Lowering,
     objects: &Filter,
 ) -> Lowered<Option<TriggerObservationCondition>> {
@@ -91,7 +91,7 @@ fn player_cause(
             return Err(refused(lowering));
         };
         return Ok((controller != TriggerControllerScope::Any).then_some(
-            TriggerObservationCondition::TargetedBy {
+            TriggerObservationCondition::StackCause {
                 spells_only: false,
                 controller,
                 spell: None,
@@ -121,7 +121,7 @@ fn player_cause(
         Some(filter) => Some(Box::new(described_spell(lowering, &filter)?)),
         None => None,
     };
-    Ok(Some(TriggerObservationCondition::TargetedBy {
+    Ok(Some(TriggerObservationCondition::StackCause {
         spells_only: true,
         controller: TriggerControllerScope::Any,
         spell: described,
@@ -190,7 +190,7 @@ fn cause(
             && let Some(controller) = trigger::scope_of(players)
         {
             return Ok((controller != TriggerControllerScope::Any).then_some(
-                TriggerObservationCondition::TargetedBy {
+                TriggerObservationCondition::StackCause {
                     spells_only: false,
                     controller,
                     spell: None,
@@ -206,7 +206,7 @@ fn cause(
         } else {
             Some(Box::new(described_spell(lowering, spells)?))
         };
-        Some(TriggerObservationCondition::TargetedBy {
+        Some(TriggerObservationCondition::StackCause {
             spells_only: true,
             controller: TriggerControllerScope::Any,
             spell,
@@ -366,7 +366,7 @@ mod tests {
                 .unwrap()
                 .spec
                 .observation_condition,
-            Some(TriggerObservationCondition::TargetedBy {
+            Some(TriggerObservationCondition::StackCause {
                 spells_only: true,
                 controller: TriggerControllerScope::Any,
                 spell: None,

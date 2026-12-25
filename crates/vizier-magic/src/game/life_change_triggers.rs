@@ -122,6 +122,24 @@ fn collect_change(
     Ok(())
 }
 
+/// Whether the spell or ability that resolves now, and so causes the change,
+/// is one that the observer describes (rule 603.2). A cost or a turn-based
+/// action has no such cause.
+fn caused(
+    query: RulesQuery<'_>,
+    ability: &vizier_content_magic::AbilityDefinition,
+    source: &ObjectReference,
+    controller: PlayerId,
+) -> Result<bool, EngineFault> {
+    let Some(resolving) = query.active_flow().stack.resolving.as_ref() else {
+        return Ok(false);
+    };
+    let Some(by) = super::counter_actor::resolving_controller(query) else {
+        return Ok(false);
+    };
+    super::ward_triggers::stack_cause_fits(query, (resolving, by), (source, controller), ability)
+}
+
 /// Observe one change of a life total for one ability of one source.
 fn observe(
     query: RulesQuery<'_>,
@@ -162,9 +180,15 @@ fn observe(
         || trigger.exclude_source
         || trigger.subject != TriggerSubject::Any
         || trigger.object_filter.is_some()
-        || trigger.observation_condition.is_some()
+        || !matches!(
+            trigger.observation_condition,
+            None | Some(vizier_content_magic::TriggerObservationCondition::StackCause { .. })
+        )
     {
         return Err(EngineFault::TriggerConditionProgramUnhandled);
+    }
+    if trigger.observation_condition.is_some() && !caused(query, ability, source, controller)? {
+        return Ok(());
     }
     let mut captured = match (event, trigger.captures.as_slice()) {
         (TriggerEventKind::LifeGain | TriggerEventKind::LifeChange, []) => Vec::new(),

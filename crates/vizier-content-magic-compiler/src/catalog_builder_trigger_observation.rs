@@ -70,12 +70,12 @@ pub(super) fn lower(
                     .transpose()?,
             ),
         ),
-        crate::TriggerObservationCondition::TargetedBy {
+        crate::TriggerObservationCondition::StackCause {
             spells_only,
             controller,
             spell,
         } => Ok(
-            vizier_content_magic::TriggerObservationCondition::TargetedBy {
+            vizier_content_magic::TriggerObservationCondition::StackCause {
                 spells_only: *spells_only,
                 controller: *controller,
                 spell: spell
@@ -144,6 +144,9 @@ pub(super) fn lower(
         }
         crate::TriggerObservationCondition::CausedByOpponent => {
             Ok(vizier_content_magic::TriggerObservationCondition::CausedByOpponent)
+        }
+        crate::TriggerObservationCondition::CausedByOpponentToOwnZone => {
+            Ok(vizier_content_magic::TriggerObservationCondition::CausedByOpponentToOwnZone)
         }
         crate::TriggerObservationCondition::CountersBy(scope) => {
             Ok(vizier_content_magic::TriggerObservationCondition::CountersBy(*scope))

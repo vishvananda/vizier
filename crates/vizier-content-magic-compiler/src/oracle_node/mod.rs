@@ -235,6 +235,7 @@ mod entwine_tests;
 mod event_activated;
 mod event_attack;
 pub(crate) mod event_becomes_target;
+mod event_cause;
 mod event_combat_cost;
 mod event_condition;
 #[cfg(test)]

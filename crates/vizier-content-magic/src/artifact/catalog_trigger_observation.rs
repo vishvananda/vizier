@@ -99,7 +99,7 @@ pub(super) fn encode(
             encoder.u8(214);
             encoder.option(predicate.as_deref(), super::encode_target_predicate)
         }
-        TriggerObservationCondition::TargetedBy {
+        TriggerObservationCondition::StackCause {
             spells_only,
             controller,
             spell,
@@ -145,6 +145,10 @@ pub(super) fn encode(
         }
         TriggerObservationCondition::CausedByOpponent => {
             encoder.u8(210);
+            Ok(())
+        }
+        TriggerObservationCondition::CausedByOpponentToOwnZone => {
+            encoder.u8(253);
             Ok(())
         }
         TriggerObservationCondition::CountersBy(scope) => {
@@ -231,7 +235,7 @@ pub(super) fn decode(
                 .option(super::decode_target_predicate)?
                 .map(Box::new),
         )),
-        202 => Ok(TriggerObservationCondition::TargetedBy {
+        202 => Ok(TriggerObservationCondition::StackCause {
             spells_only: decoder.bool()?,
             controller: super::decode_trigger_controller_scope(decoder.u8()?)?,
             spell: decoder
@@ -276,6 +280,7 @@ pub(super) fn decode(
         206 => Ok(TriggerObservationCondition::LeavesWithoutDying),
         208 => Ok(TriggerObservationCondition::Exploited),
         210 => Ok(TriggerObservationCondition::CausedByOpponent),
+        253 => Ok(TriggerObservationCondition::CausedByOpponentToOwnZone),
         213 => Ok(TriggerObservationCondition::FirstAttackThisTurn),
         215 => Ok(TriggerObservationCondition::FirstForObjectThisTurn),
         209 => Ok(TriggerObservationCondition::CountersBy(

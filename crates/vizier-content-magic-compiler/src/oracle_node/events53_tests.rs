@@ -357,3 +357,36 @@ fn a_duration_ends_at_a_later_act_of_any_player() {
         "{copy:?}"
     );
 }
+
+#[test]
+fn an_observer_reads_the_spell_or_ability_that_causes_its_event() {
+    for text in [
+        "Whenever a spell or ability an opponent controls causes a land to be put into your \
+         graveyard from the battlefield, return that card to the battlefield.",
+        "Whenever a white instant or sorcery spell causes you to gain life, draw a card.",
+    ] {
+        assert_eq!(
+            refusals("Enchantment", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_caused_shuffle_is_refused() {
+    // The grammar gives both texts one tree, so neither can be read.
+    for text in [
+        "Whenever a spell or ability causes a player to shuffle their library, draw a card.",
+        "Whenever a spell or ability causes its controller to shuffle their library, that \
+         player puts a card from their hand on top of their library.",
+    ] {
+        let refused = refusals("Enchantment", text);
+        assert!(
+            refused
+                .iter()
+                .any(|refusal| refusal.contains("cause of an event at observation")),
+            "{text}: {refused:?}"
+        );
+    }
+}

@@ -48,6 +48,7 @@ pub(super) fn hash(
         Some(crate::TriggerObservationCondition::OriginNotBattlefield) => hash.tag(207),
         Some(crate::TriggerObservationCondition::Exploited) => hash.tag(208),
         Some(crate::TriggerObservationCondition::CausedByOpponent) => hash.tag(210),
+        Some(crate::TriggerObservationCondition::CausedByOpponentToOwnZone) => hash.tag(253),
         Some(crate::TriggerObservationCondition::FirstAttackThisTurn) => hash.tag(213),
         Some(crate::TriggerObservationCondition::FirstForObjectThisTurn) => hash.tag(215),
         Some(crate::TriggerObservationCondition::CountersBy(scope)) => {
@@ -131,7 +132,7 @@ pub(super) fn hash(
                 super::hash_target_predicate(hash, predicate);
             }
         }
-        Some(crate::TriggerObservationCondition::TargetedBy {
+        Some(crate::TriggerObservationCondition::StackCause {
             spells_only,
             controller,
             spell,

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.a_white_sorcery_that_gains_life_makes_firesong_deal_damage";
+case = "Life from a white sorcery makes Firesong and Sunspeaker deal three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-a-white-sorcery-that-gains-life-makes-firesong-deal-damage"];
+covers = ["119.3", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "fffaa634-42a0-4038-b027-24f28754fec7" as $song { owner = A; controller = A; zone = battlefield; }
+  card oracle "30870ee5-6ad7-48a9-983e-d3b018f2344f" as $nectar { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $nectar;
+  A choose for $song choice 0 = B;
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1057,6 +1057,7 @@ pub(super) fn attack_observation_holds(
             | vizier_content_magic::TriggerObservationCondition::LeavesWithoutDying
             | vizier_content_magic::TriggerObservationCondition::OriginNotBattlefield
             | vizier_content_magic::TriggerObservationCondition::CausedByOpponent
+            | vizier_content_magic::TriggerObservationCondition::CausedByOpponentToOwnZone
             | vizier_content_magic::TriggerObservationCondition::CountersBy(_)
             | vizier_content_magic::TriggerObservationCondition::Exploited
             | vizier_content_magic::TriggerObservationCondition::NotDeclaredAsAttacker
@@ -1074,7 +1075,7 @@ pub(super) fn attack_observation_holds(
             | vizier_content_magic::TriggerObservationCondition::AttackGroup { .. }
             | vizier_content_magic::TriggerObservationCondition::ActsOn(_)
             | vizier_content_magic::TriggerObservationCondition::DamagedPermanent(_)
-            | vizier_content_magic::TriggerObservationCondition::TargetedBy { .. },
+            | vizier_content_magic::TriggerObservationCondition::StackCause { .. },
         ) => false,
     })
 }

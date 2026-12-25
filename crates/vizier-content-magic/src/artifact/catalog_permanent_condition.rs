@@ -1042,11 +1042,16 @@ pub(super) fn validate_trigger(
     // (rule 603.4), so both can apply.
     if let crate::TriggerObservationCondition::CausedByOpponent = condition {
         return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::ZoneChange
-            && trigger.from_zone == Some(crate::AbilityZone::Hand)
-            && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Discard)
+            && trigger.event == crate::TriggerEventKind::ZoneChange)
             .then_some(())
             .ok_or(ArtifactError::InvalidReference);
+    }
+    if let crate::TriggerObservationCondition::CausedByOpponentToOwnZone = condition {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && trigger.event == crate::TriggerEventKind::ZoneChange
+            && trigger.to_zone == Some(crate::AbilityZone::Graveyard))
+        .then_some(())
+        .ok_or(ArtifactError::InvalidReference);
     }
     if let crate::TriggerObservationCondition::CountersBy(scope) = condition {
         return (ability.kind == crate::AbilityKind::Triggered
@@ -1239,22 +1244,27 @@ fn cast_or_target_observer(
         ));
     }
     // The targeting observers test the cause of the target.
-    if let crate::TriggerObservationCondition::TargetedBy {
+    if let crate::TriggerObservationCondition::StackCause {
         spells_only,
         controller,
         spell,
     } = condition
     {
+        // A life gain reads the spell or ability that resolves, and its
+        // scope names the player who gains.
+        let targeting = trigger.event == crate::TriggerEventKind::BecomesTarget
+            // The scope of a player observer names the targeted player.
+            && (trigger.subject == crate::TriggerSubject::TargetedPlayer
+                || matches!(
+                    trigger.subject,
+                    crate::TriggerSubject::Source | crate::TriggerSubject::Any
+                ) && trigger.controller_scope == crate::TriggerControllerScope::Any);
+        let gain = trigger.event == crate::TriggerEventKind::LifeGain
+            && trigger.subject == crate::TriggerSubject::Any;
         return Ok(Some(
             ability.kind == crate::AbilityKind::Triggered
-                && trigger.event == crate::TriggerEventKind::BecomesTarget
+                && (targeting || gain)
                 && trigger.additional_events.is_empty()
-                // The scope of a player observer names the targeted player.
-                && (trigger.subject == crate::TriggerSubject::TargetedPlayer
-                    || matches!(
-                        trigger.subject,
-                        crate::TriggerSubject::Source | crate::TriggerSubject::Any
-                    ) && trigger.controller_scope == crate::TriggerControllerScope::Any)
                 && matches!(
                     controller,
                     crate::TriggerControllerScope::Any

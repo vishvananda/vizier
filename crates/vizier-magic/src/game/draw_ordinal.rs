@@ -39,6 +39,7 @@ pub(super) fn matches(
             | TriggerObservationCondition::LeavesWithoutDying
             | TriggerObservationCondition::OriginNotBattlefield
             | TriggerObservationCondition::CausedByOpponent
+            | TriggerObservationCondition::CausedByOpponentToOwnZone
             | TriggerObservationCondition::FirstAttackThisTurn
             | TriggerObservationCondition::FirstForObjectThisTurn
             | TriggerObservationCondition::CountersBy(_)
@@ -49,7 +50,7 @@ pub(super) fn matches(
             | TriggerObservationCondition::CardPlayedOutsideHand
             | TriggerObservationCondition::ActsOn(_)
             | TriggerObservationCondition::DamagedPermanent(_)
-            | TriggerObservationCondition::TargetedBy { .. },
+            | TriggerObservationCondition::StackCause { .. },
         ) => false,
     }
 }

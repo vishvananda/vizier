@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.a_land_you_destroy_yourself_stays_in_the_graveyard";
+case = "Your own spell is not a spell that an opponent controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-a-land-you-destroy-yourself-stays-in-the-graveyard"];
+covers = ["603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93" as $ground { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $rain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rain targeting $land hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

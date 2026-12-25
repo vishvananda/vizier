@@ -926,6 +926,7 @@ fn lower_triggered(
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Lowering));
     };
 
+    let (event, cause) = super::event_cause::split(event);
     super::event_attack::mark_other_player(lowering, event, intervening_if.as_ref(), body);
     let joined = joined_event(lowering, event, intervening_if.as_ref(), limits);
     let observed_condition = joined.is_some();
@@ -959,6 +960,11 @@ fn lower_triggered(
     let unlimited = lowering.field("limits", |lowering| {
         trigger::limit(lowering, limits, trigger.as_mut().ok())
     });
+    if let Some(cause) = cause {
+        lowering.field("event", |lowering| {
+            super::event_cause::attach(lowering, event, trigger.as_mut().ok(), cause)
+        })?;
+    }
     let modes = trigger::check_modes(lowering, trigger.as_ref().ok(), announcement);
     if unconditional
         && limits.total.is_none()

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events53.a_controller_who_attacks_the_enchanted_player_draws_once";
+case = "The controller attacks the enchanted player and draws one card only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-a-controller-who-attacks-the-enchanted-player-draws-once"];
+covers = ["303.4b", "508.3b", "603.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c6f76fa7-095e-4bfe-a38c-5c4531880880" as $verbosity { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine2 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs0 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs1 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs2 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other0 { owner = C; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other1 { owner = C; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other2 { owner = C; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other3 { owner = C; } }
+}
+
+actions {
+  A cast $verbosity targeting C;
+  A attack [$knight] at C hold;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

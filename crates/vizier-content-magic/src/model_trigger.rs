@@ -1080,6 +1080,8 @@ pub enum TriggerObservationCondition {
     /// A spell or ability that an opponent of the ability's controller
     /// controls causes the discard.
     CausedByOpponent,
+    /// `CausedByOpponent` and `ToSourceControllersZone` for one move.
+    CausedByOpponentToOwnZone,
     /// The source of the ability was not declared as an attacker earlier in
     /// the turn: "attacks for the first time each turn" (rule 508.3a).
     FirstAttackThisTurn,
@@ -1133,7 +1135,7 @@ pub enum TriggerObservationCondition {
     /// The spell or ability that chose this permanent as a target is one that
     /// the trigger describes (CR 603.2): a spell alone, its controller against
     /// the observer's, and for a spell its characteristics.
-    TargetedBy {
+    StackCause {
         spells_only: bool,
         controller: TriggerControllerScope,
         spell: Option<Box<crate::TargetPredicate>>,

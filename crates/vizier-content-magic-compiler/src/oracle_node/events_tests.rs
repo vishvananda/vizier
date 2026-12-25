@@ -362,7 +362,7 @@ fn the_cause_of_a_target_is_tested_at_the_targeting_observer() {
         let trigger = trigger_of("Creature", text);
         assert_eq!(trigger.event, TriggerEventKind::BecomesTarget, "{text}");
         assert_eq!(trigger.subject, subject, "{text}");
-        let Some(TriggerObservationCondition::TargetedBy {
+        let Some(TriggerObservationCondition::StackCause {
             spells_only: spells,
             controller: by,
             spell,

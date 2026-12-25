@@ -420,13 +420,14 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::LeavesWithoutDying
             | TriggerObservationCondition::OriginNotBattlefield
             | TriggerObservationCondition::CausedByOpponent
+            | TriggerObservationCondition::CausedByOpponentToOwnZone
             | TriggerObservationCondition::FirstAttackThisTurn
                     | TriggerObservationCondition::FirstForObjectThisTurn
             | TriggerObservationCondition::CountersBy(_)
             | TriggerObservationCondition::Exploited
             | TriggerObservationCondition::NotDeclaredAsAttacker
             | TriggerObservationCondition::ActsOn(_)
-            | TriggerObservationCondition::TargetedBy { .. } => false,
+            | TriggerObservationCondition::StackCause { .. } => false,
         });
     (!observed).then_some("emblem trigger observation")
 }

@@ -622,9 +622,13 @@ fn source_controllers_zone_holds(
             return false;
         }
     }
-    if trigger.observation_condition
-        == Some(vizier_content_magic::TriggerObservationCondition::ToSourceControllersZone)
-    {
+    if matches!(
+        trigger.observation_condition,
+        Some(
+            vizier_content_magic::TriggerObservationCondition::ToSourceControllersZone
+                | vizier_content_magic::TriggerObservationCondition::CausedByOpponentToOwnZone
+        )
+    ) {
         let kind = match trigger.to_zone {
             Some(AbilityZone::Graveyard) => ZoneKind::Graveyard,
             Some(AbilityZone::Hand) => ZoneKind::Hand,
@@ -687,9 +691,13 @@ pub(super) fn trigger_matches(
     }
     // "A spell or ability an opponent controls causes you to discard" (rules
     // 603.2 and 701.9).
-    if trigger.observation_condition
-        == Some(vizier_content_magic::TriggerObservationCondition::CausedByOpponent)
-        && !caused_by_opponent(query, source.controller)
+    if matches!(
+        trigger.observation_condition,
+        Some(
+            vizier_content_magic::TriggerObservationCondition::CausedByOpponent
+                | vizier_content_magic::TriggerObservationCondition::CausedByOpponentToOwnZone
+        )
+    ) && !caused_by_opponent(query, source.controller)
     {
         return Ok(false);
     }
@@ -1163,6 +1171,7 @@ pub(super) fn spell_cast_matches(
             vizier_content_magic::TriggerObservationCondition::HauntedCreatureDies
             | vizier_content_magic::TriggerObservationCondition::FromSourceControllersZone
             | vizier_content_magic::TriggerObservationCondition::ToSourceControllersZone
+            | vizier_content_magic::TriggerObservationCondition::CausedByOpponentToOwnZone
             | vizier_content_magic::TriggerObservationCondition::DrawOrdinal(_)
             | vizier_content_magic::TriggerObservationCondition::ExceptFirstDrawOfDrawStep
             | vizier_content_magic::TriggerObservationCondition::ManaSpentReaches(_)
@@ -1184,7 +1193,7 @@ pub(super) fn spell_cast_matches(
             | vizier_content_magic::TriggerObservationCondition::SourceHasKeyword(_)
             | vizier_content_magic::TriggerObservationCondition::ActsOn(_)
             | vizier_content_magic::TriggerObservationCondition::DamagedPermanent(_)
-            | vizier_content_magic::TriggerObservationCondition::TargetedBy { .. },
+            | vizier_content_magic::TriggerObservationCondition::StackCause { .. },
         ) => false,
     };
     let controller_matches = match trigger.controller_scope {

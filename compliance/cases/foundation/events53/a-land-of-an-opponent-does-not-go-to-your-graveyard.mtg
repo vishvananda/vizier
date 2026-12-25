@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.a_land_of_an_opponent_does_not_go_to_your_graveyard";
+case = "A land that goes to another graveyard does not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-a-land-of-an-opponent-does-not-go-to-your-graveyard"];
+covers = ["400.3", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93" as $ground { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $rain { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $rain targeting $land hold;
+  checkpoint;
+  B pass priority; A pass priority;
+}

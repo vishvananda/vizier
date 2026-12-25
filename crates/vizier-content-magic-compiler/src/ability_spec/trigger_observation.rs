@@ -42,6 +42,7 @@ pub enum TriggerObservationCondition {
     NotDeclaredAsAttacker,
     OriginNotBattlefield,
     CausedByOpponent,
+    CausedByOpponentToOwnZone,
     /// "Attacks for the first time each turn", said of the source.
     FirstAttackThisTurn,
     FirstForObjectThisTurn,
@@ -81,7 +82,7 @@ pub enum TriggerObservationCondition {
     DamagedPermanent(Box<crate::TargetSpecPredicate>),
     /// The spell or ability that chose this permanent as a target is one that
     /// the trigger describes (CR 603.2).
-    TargetedBy {
+    StackCause {
         spells_only: bool,
         controller: vizier_content_magic::TriggerControllerScope,
         spell: Option<Box<crate::TargetSpecPredicate>>,
@@ -125,6 +126,7 @@ impl TriggerObservationCondition {
             | Self::LeavesWithoutDying
             | Self::OriginNotBattlefield
             | Self::CausedByOpponent
+            | Self::CausedByOpponentToOwnZone
             | Self::FirstAttackThisTurn
             | Self::FirstForObjectThisTurn
             | Self::Exploited
@@ -146,7 +148,7 @@ impl TriggerObservationCondition {
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
             | Self::ActsOn(_)
-            | Self::TargetedBy { .. } => Some(self),
+            | Self::StackCause { .. } => Some(self),
         }
     }
 
@@ -193,6 +195,7 @@ impl TriggerObservationCondition {
             | Self::LeavesWithoutDying
             | Self::OriginNotBattlefield
             | Self::CausedByOpponent
+            | Self::CausedByOpponentToOwnZone
             | Self::FirstAttackThisTurn
             | Self::FirstForObjectThisTurn
             | Self::Exploited
@@ -214,7 +217,7 @@ impl TriggerObservationCondition {
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
             | Self::ActsOn(_)
-            | Self::TargetedBy { .. } => None,
+            | Self::StackCause { .. } => None,
         }
     }
 
@@ -222,7 +225,7 @@ impl TriggerObservationCondition {
     fn observed_predicate(&self) -> Option<&crate::TargetSpecPredicate> {
         if let Some(Self::DamagedPermanent(predicate)) = self.observation() {
             Some(predicate)
-        } else if let Some(Self::TargetedBy { spell, .. }) = self.observation() {
+        } else if let Some(Self::StackCause { spell, .. }) = self.observation() {
             spell.as_deref()
         } else if let Some(Self::ActsOn(predicate)) = self.observation() {
             predicate.as_deref()
@@ -254,6 +257,7 @@ impl TriggerObservationCondition {
             | Self::LeavesWithoutDying
             | Self::OriginNotBattlefield
             | Self::CausedByOpponent
+            | Self::CausedByOpponentToOwnZone
             | Self::FirstAttackThisTurn
             | Self::FirstForObjectThisTurn
             | Self::Exploited
@@ -275,7 +279,7 @@ impl TriggerObservationCondition {
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
             | Self::ActsOn(_)
-            | Self::TargetedBy { .. } => None,
+            | Self::StackCause { .. } => None,
         }
     }
 }

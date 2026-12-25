@@ -141,7 +141,23 @@ fn describes_cause(
     controller: PlayerId,
     ability: &AbilityDefinition,
 ) -> Result<bool, EngineFault> {
-    let Some(TriggerObservationCondition::TargetedBy {
+    stack_cause_fits(
+        query,
+        (&ObjectReference::Live(observed.stack), observed.controller),
+        (&ObjectReference::Live(source), controller),
+        ability,
+    )
+}
+
+/// Whether a spell or ability on the stack is one that this observer of
+/// `source` describes as the cause of its event (rule 603.2).
+pub(super) fn stack_cause_fits(
+    query: RulesQuery<'_>,
+    (stack, stack_controller): (&ObjectReference, PlayerId),
+    (source, controller): (&ObjectReference, PlayerId),
+    ability: &AbilityDefinition,
+) -> Result<bool, EngineFault> {
+    let Some(TriggerObservationCondition::StackCause {
         spells_only,
         controller: caused_by,
         spell,
@@ -152,17 +168,17 @@ fn describes_cause(
     else {
         return Ok(true);
     };
-    let Some(stack) = query.object(observed.stack) else {
+    let Some(object) = query.reference_object(stack) else {
         return Ok(false);
     };
-    if *spells_only && !matches!(stack.role, ObjectRole::Spell(_)) {
+    if *spells_only && !matches!(object.role, ObjectRole::Spell(_)) {
         return Ok(false);
     }
     let cause_fits = match caused_by {
         TriggerControllerScope::Any => true,
-        TriggerControllerScope::SourceController => observed.controller == controller,
+        TriggerControllerScope::SourceController => stack_controller == controller,
         TriggerControllerScope::OpponentOfSourceController => {
-            query.players_are_opponents(controller, observed.controller)
+            query.players_are_opponents(controller, stack_controller)
         }
         TriggerControllerScope::AttachedController | TriggerControllerScope::ChosenPlayer => {
             return Err(EngineFault::TriggerConditionProgramUnhandled);
@@ -177,14 +193,13 @@ fn describes_cause(
     else {
         return Err(EngineFault::TriggerConditionProgramUnhandled);
     };
-    let source = ObjectReference::Live(source);
-    let substitutions = super::text_words::ability_substitutions(query, &source, ability.id);
+    let substitutions = super::text_words::ability_substitutions(query, source, ability.id);
     Ok(cause_fits
         && super::query::bound_predicate_holds(
             query,
             controller,
-            Some(&source),
-            &ObjectReference::Live(observed.stack),
+            Some(source),
+            stack,
             (predicate, inputs.as_slice()),
             &substitutions,
         ))

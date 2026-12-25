@@ -259,6 +259,7 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
                     | TriggerObservationCondition::LeavesWithoutDying
                     | TriggerObservationCondition::OriginNotBattlefield
                     | TriggerObservationCondition::CausedByOpponent
+                    | TriggerObservationCondition::CausedByOpponentToOwnZone
                     | TriggerObservationCondition::FirstAttackThisTurn
                     | TriggerObservationCondition::FirstForObjectThisTurn
                     | TriggerObservationCondition::CountersBy(_)
