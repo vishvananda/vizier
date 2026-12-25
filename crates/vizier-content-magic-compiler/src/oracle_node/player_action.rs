@@ -319,7 +319,7 @@ PlayerAction::ManifestDread | PlayerAction::Clash | PlayerAction::WinClash |
 PlayerAction::SolveCase | PlayerAction::PayCumulativeUpkeep |
 PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying |
 PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural |
-PlayerAction::Planeswalk | PlayerAction::ChaosEnsues, None) => Some(None),
+PlayerAction::Planeswalk | PlayerAction::ChaosEnsues | PlayerAction::CounterSpell, None) => Some(None),
         (
             PlayerAction::Scry
             | PlayerAction::Surveil
@@ -355,7 +355,8 @@ PlayerAction::Planeswalk | PlayerAction::ChaosEnsues, None) => Some(None),
             | PlayerAction::SetSchemeInMotion
             | PlayerAction::Planeswalk
             | PlayerAction::PlaneswalkAway
-            | PlayerAction::ChaosEnsues,
+            | PlayerAction::ChaosEnsues
+            | PlayerAction::CounterSpell,
             _,
         ) => None,
     };

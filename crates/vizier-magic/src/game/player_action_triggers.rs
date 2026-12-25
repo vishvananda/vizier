@@ -75,9 +75,10 @@ pub(super) fn collect(
             set_in_motion(state, pack, transition).is_some()
                 || planeswalked(state, pack, transition).is_some()
         }),
-        MagicEventKind::KeywordActionPerformed { action, .. } => {
-            *action == PerformedKeywordAction::ChaosEnsues
-        }
+        MagicEventKind::KeywordActionPerformed { action, .. } => matches!(
+            *action,
+            PerformedKeywordAction::ChaosEnsues | PerformedKeywordAction::CounterSpell
+        ),
         _ => false,
     };
     if !(pack.watches_any_player_action() || deck)
@@ -281,6 +282,7 @@ fn performed(
                     (PlayerAction::DeclineCumulativeUpkeep, None)
                 }
                 PerformedKeywordAction::ChaosEnsues => (PlayerAction::ChaosEnsues, None),
+                PerformedKeywordAction::CounterSpell => (PlayerAction::CounterSpell, None),
                 PerformedKeywordAction::BottomWhileScry => {
                     (PlayerAction::BottomWhileScrying, count)
                 }
@@ -710,7 +712,8 @@ fn matches(
                     | PlayerAction::SetSchemeInMotion
                     | PlayerAction::Planeswalk
                     | PlayerAction::PlaneswalkAway
-                    | PlayerAction::ChaosEnsues,
+                    | PlayerAction::ChaosEnsues
+                    | PlayerAction::CounterSpell,
                 None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
             ) | (
                 PlayerAction::Expend,

@@ -383,7 +383,8 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::Enlist
             | PerformedKeywordAction::Explore
             | PerformedKeywordAction::ChaosEnsues
-            | PerformedKeywordAction::VisitAttraction => {}
+            | PerformedKeywordAction::VisitAttraction
+            | PerformedKeywordAction::CounterSpell => {}
         }
     } else if let MagicEventKind::Surveilled {
         game,

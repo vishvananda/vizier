@@ -736,9 +736,38 @@ fn finish_resolution_ability(
     payment_change: Option<MagicEventKind>,
 ) -> MagicOutcome {
     let mut requests = Vec::new();
+    let mut countered = None;
     if !paid {
         match engine.counter_request(&TargetRef::Object(payment.target)) {
-            Ok(Some(request)) => requests.push(request),
+            Ok(Some(request)) => {
+                if engine
+                    .rules_query()
+                    .object(payment.target)
+                    .is_some_and(|o| matches!(o.role, crate::state::ObjectRole::Spell(_)))
+                    && let Some(actor) = engine
+                        .rules_query()
+                        .active_flow()
+                        .stack
+                        .resolving
+                        .as_ref()
+                        .and_then(|resolving| {
+                            super::trigger_reference::reference_controller(
+                                engine.rules_query(),
+                                resolving,
+                            )
+                        })
+                {
+                    countered = Some(MagicEventKind::KeywordActionPerformed {
+                        game: engine.rules_query().address().game,
+                        player: actor,
+                        action: crate::state::PerformedKeywordAction::CounterSpell,
+                        object: None,
+                        other: None,
+                        amount: 0,
+                    });
+                }
+                requests.push(request);
+            }
             Ok(None) => {}
             Err(error) => return faulted(error),
         }
@@ -751,7 +780,7 @@ fn finish_resolution_ability(
             BoundaryPlan {
                 before: source_plan.mutations,
                 before_zone_change_batches: source_plan.zone_change_batches,
-                middle: payment_change.into_iter().collect(),
+                middle: payment_change.into_iter().chain(countered).collect(),
                 zone_change_batches: (!requests.is_empty())
                     .then_some(requests)
                     .into_iter()
@@ -770,7 +799,7 @@ fn finish_resolution_ability(
             finalize: true,
             source_plan,
             payment_change: payment_change.into_iter().collect(),
-            mutations: Vec::new(),
+            mutations: countered.into_iter().collect(),
             after: Vec::new(),
             damage: super::prevention::DamageResolution::Complete {
                 damage: None,
@@ -849,7 +878,23 @@ fn finish(
             },
             UnpaidOutcome::CounterTarget => {
                 match engine.counter_request(&TargetRef::Object(payment.target)) {
-                    Ok(Some(request)) => zone_change_batches.push(vec![request]),
+                    Ok(Some(request)) => {
+                        if engine
+                            .rules_query()
+                            .object(payment.target)
+                            .is_some_and(|o| matches!(o.role, crate::state::ObjectRole::Spell(_)))
+                        {
+                            before.push(MagicEventKind::KeywordActionPerformed {
+                                game: engine.rules_query().address().game,
+                                player: spell.controller,
+                                action: crate::state::PerformedKeywordAction::CounterSpell,
+                                object: None,
+                                other: None,
+                                amount: 0,
+                            });
+                        }
+                        zone_change_batches.push(vec![request]);
+                    }
                     Ok(None) => {}
                     Err(error) => return faulted(error),
                 }

@@ -263,6 +263,8 @@ pub enum PlayerAction {
     PlaneswalkAway,
     /// Chaos ensued for the planar controller (CR 311.7).
     ChaosEnsues,
+    /// A player's spell or ability countered a spell (CR 701.6a).
+    CounterSpell,
 }
 
 impl PlayerAction {
@@ -303,7 +305,8 @@ impl PlayerAction {
             | Self::SetSchemeInMotion
             | Self::Planeswalk
             | Self::PlaneswalkAway
-            | Self::ChaosEnsues => false,
+            | Self::ChaosEnsues
+            | Self::CounterSpell => false,
         }
     }
 
@@ -351,6 +354,7 @@ impl PlayerAction {
             Self::Planeswalk => 31,
             Self::PlaneswalkAway => 32,
             Self::ChaosEnsues => 33,
+            Self::CounterSpell => 34,
         }
     }
 
@@ -390,6 +394,7 @@ impl PlayerAction {
             31 => Some(Self::Planeswalk),
             32 => Some(Self::PlaneswalkAway),
             33 => Some(Self::ChaosEnsues),
+            34 => Some(Self::CounterSpell),
             _ => None,
         }
     }

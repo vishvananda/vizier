@@ -348,7 +348,8 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 | PerformedKeywordAction::BottomWhileScry
                 | PerformedKeywordAction::Explore
                 | PerformedKeywordAction::ChaosEnsues
-                | PerformedKeywordAction::VisitAttraction => None,
+                | PerformedKeywordAction::VisitAttraction
+                | PerformedKeywordAction::CounterSpell => None,
             };
             acts.extend(act.map(|act| Act::new(act, *first, *second)));
         }

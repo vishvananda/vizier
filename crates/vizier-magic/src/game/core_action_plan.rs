@@ -370,7 +370,7 @@ pub(super) fn plan(
             target,
             destination,
         } => {
-            plan_counter_stack(query, target, *destination, sink)?;
+            plan_counter_stack(query, source.controller, target, *destination, sink)?;
         }
         CoreActionEffect::Airbend { target } => super::airbend::plan(engine, source, target, sink)?,
         CoreActionEffect::RegenerateObject { target } => {
@@ -1277,11 +1277,26 @@ fn plan_plot_card(
 
 fn plan_counter_stack(
     query: RulesQuery<'_>,
+    controller: PlayerId,
     target: &TargetRef,
     destination: Option<vizier_rules::CounterDestination>,
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
     if let Some(request) = super::zone_move::counter_request(query, target)? {
+        if let Ok(id) = crate::game::object_target(target)
+            && query
+                .object(id)
+                .is_some_and(|object| matches!(object.role, ObjectRole::Spell(_)))
+        {
+            sink.mutations.push(MagicEventKind::KeywordActionPerformed {
+                game: query.address().game,
+                player: controller,
+                action: crate::state::PerformedKeywordAction::CounterSpell,
+                object: None,
+                other: None,
+                amount: 0,
+            });
+        }
         sink.requests.push(match destination {
             None => request,
             Some(destination) => {
