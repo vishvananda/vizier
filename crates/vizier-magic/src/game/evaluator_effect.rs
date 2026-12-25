@@ -135,6 +135,11 @@ pub(in crate::game) enum CoreActionEffect {
     },
     /// Rules 311.7 and 701.31: `player` planeswalks, or chaos ensues. Only the
     /// planar controller does either.
+    /// Rule 701.51.
+    OpenAttraction {
+        player: PlayerId,
+        count: u32,
+    },
     Planar {
         player: PlayerId,
         chaos: bool,

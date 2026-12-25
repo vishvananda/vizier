@@ -114,11 +114,13 @@ impl CompiledCard {
                 CardDeckRestriction::CommanderPair(_) => 12,
                 CardDeckRestriction::CommanderDeck(_) => 13,
                 CardDeckRestriction::CopyLimit(_) => 14,
+                CardDeckRestriction::AttractionLights(_) => 15,
             });
             match restriction {
                 CardDeckRestriction::CommanderPair(pairing) => hash.tag(pairing.code()),
                 CardDeckRestriction::CommanderDeck(allowance) => hash.tag(allowance.code()),
                 CardDeckRestriction::CopyLimit(limit) => hash.tag(*limit),
+                CardDeckRestriction::AttractionLights(lights) => hash.tag(*lights),
                 CardDeckRestriction::RequiresAnte
                 | CardDeckRestriction::CanBeCommander
                 | CardDeckRestriction::UnlimitedCopies

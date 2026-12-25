@@ -644,12 +644,13 @@ fn zone_path(value: &proto::ZoneRef) -> Result<String, ComplianceError> {
         Ok(proto::ZoneKind::Command) => "command",
         Ok(proto::ZoneKind::SchemeDeck) => "scheme_deck",
         Ok(proto::ZoneKind::PlanarDeck) => "planar_deck",
+        Ok(proto::ZoneKind::AttractionDeck) => "attraction_deck",
         Ok(proto::ZoneKind::Ante) => "ante",
         _ => return Err(fault("unsupported zone reference")),
     };
     if matches!(
         name,
-        "library" | "hand" | "graveyard" | "scheme_deck" | "planar_deck"
+        "library" | "hand" | "graveyard" | "scheme_deck" | "planar_deck" | "attraction_deck"
     ) {
         let player = value
             .player

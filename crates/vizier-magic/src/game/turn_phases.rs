@@ -297,6 +297,11 @@ impl MagicEngine {
                 Ok(lore) => mutations.extend(lore),
                 Err(error) => return faulted(error),
             }
+            // Rule 703.4g.
+            match self.roll_to_visit_events(player) {
+                Ok(events) => mutations.extend(events),
+                Err(error) => return faulted(error),
+            }
             // Rule 904.9 is a turn-based action of the same moment.
             match self.set_in_motion_events(player) {
                 Ok(events) => mutations.extend(events),

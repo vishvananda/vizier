@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.attractions.open_two";
+case = "To open two Attractions puts the top two cards of the Attraction deck onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attractions"];
+covers = ["701.51b", "717.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "aaf6b3ed-2396-46d7-a32d-7d24cc2eb449" as $step { owner = A; zone = hand; }
+  zone A.attraction_deck bottom_to_top {
+    card oracle "6efcf15a-2204-486f-9cff-7311054dcee0" as $coaster { owner = A; lights = [2, 6]; }
+    card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $booth { owner = A; lights = [3, 6]; }
+    card oracle "f104a6a2-1d98-48c7-90f8-eed94eab0ca0" as $bin { owner = A; lights = [4, 6]; }
+  }
+}
+
+actions {
+  A cast $step hold;
+  A pass priority;
+  B pass priority;
+}

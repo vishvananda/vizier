@@ -29,6 +29,7 @@ pub(super) fn append(card: &CardDefinition, report: &mut RulesTextRenderReport) 
             CardDeckRestriction::CommanderDeck(allowance) => Some(allowance.sentence()),
             CardDeckRestriction::RequiresAnte
             | CardDeckRestriction::CopyLimit(_)
+            | CardDeckRestriction::AttractionLights(_)
             | CardDeckRestriction::CanBeCommander
             | CardDeckRestriction::UnlimitedCopies => None,
         };

@@ -1,8 +1,13 @@
-//! Format setup designates physical cards, not card definitions or eligibility.
+//! Format setup designates physical cards, not card definitions or eligibility:
+//! commanders, and the lit numbers of Attraction cards.
 use crate::ComplianceError;
 use std::collections::BTreeMap;
-use vizier_core::{ObjectId, PlayerId};
-use vizier_magic::state::{DesignationOccurrenceId, MagicStateRecord, Timestamp};
+use vizier_content_magic::CardDeckRestriction;
+use vizier_core::{CheckedI64, ObjectId, PlayerId};
+use vizier_magic::state::{
+    ATTRACTION_LIGHTS, DesignationOccurrenceId, DesignationState, Duration, MagicStateRecord,
+    RuleTag, RulesSource, Timestamp, TypedValue,
+};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 pub(super) fn apply(
@@ -56,6 +61,62 @@ pub(super) fn apply(
             .get_mut(component)
             .expect("checked component")
             .designations = after;
+    }
+    Ok(())
+}
+
+/// Rule 717.1: each Attraction card shows the lit numbers of one printing.
+pub(super) fn light_attractions(
+    record: &mut MagicStateRecord,
+    state: &proto::StateDescriptor,
+    objects: &BTreeMap<String, ObjectId>,
+    pack: &vizier_magic::CardPack,
+) -> Result<(), ComplianceError> {
+    for descriptor in &state.objects {
+        if descriptor.attraction_lights.is_empty() {
+            continue;
+        }
+        let bits = descriptor
+            .attraction_lights
+            .iter()
+            .fold(0_u8, |bits, number| bits | (1 << number));
+        let component = record
+            .objects()
+            .get(objects[&descriptor.alias])
+            .and_then(|object| object.representation.card_like())
+            .and_then(|card| card.components().first().copied())
+            .ok_or_else(|| ComplianceError::invalid("lit numbers belong to a physical card"))?;
+        let card = record
+            .components
+            .get(component)
+            .ok_or_else(|| ComplianceError::fault("missing Attraction component"))?;
+        let printed = pack
+            .catalog()
+            .card(card.definition)
+            .is_some_and(|definition| {
+                definition
+                    .deck_restrictions
+                    .contains(&CardDeckRestriction::AttractionLights(bits))
+            });
+        if !printed {
+            return Err(ComplianceError::invalid(
+                "no printing of this card shows these lit numbers",
+            ));
+        }
+        record
+            .components
+            .get_mut(component)
+            .expect("checked component")
+            .designations
+            .push(DesignationState {
+                id: DesignationOccurrenceId(u64::from(component.index()) + 1),
+                kind: ATTRACTION_LIGHTS,
+                slot: 0,
+                value: TypedValue::Integer(CheckedI64::new(i64::from(bits))),
+                source: RulesSource::Rule(RuleTag(717)),
+                created_at: Timestamp(0),
+                duration: Duration::Permanent,
+            });
     }
     Ok(())
 }

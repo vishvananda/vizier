@@ -227,6 +227,10 @@ fn frame_location(subject: &FrameSyntaxSubject) -> String {
         FrameSyntaxSubject::DeckRestriction(CardDeckRestriction::CopyLimit(_)) => {
             "deck-restriction.copy-limit".into()
         }
+        // No card text states the lights, so no frame binds them.
+        FrameSyntaxSubject::DeckRestriction(CardDeckRestriction::AttractionLights(_)) => {
+            "deck-restriction.attraction-lights".into()
+        }
         FrameSyntaxSubject::PartnerWith(_) => "deck-restriction.partner-with".into(),
         FrameSyntaxSubject::BestowCost => "cost.bestow".into(),
         FrameSyntaxSubject::BuybackCost => "cost.buyback".into(),

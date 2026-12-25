@@ -288,7 +288,8 @@ fn performed(
                 PerformedKeywordAction::Crew
                 | PerformedKeywordAction::Saddle
                 | PerformedKeywordAction::Enlist
-                | PerformedKeywordAction::Explore => return performed,
+                | PerformedKeywordAction::Explore
+                | PerformedKeywordAction::VisitAttraction => return performed,
             };
             performed.push(Performed {
                 object: *object,

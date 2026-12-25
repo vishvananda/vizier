@@ -336,6 +336,7 @@ fn local_card_input(
         scryfall_uri: None,
         all_parts: Vec::new(),
         card_faces: Vec::new(),
+        attraction_light_sets: Vec::new(),
         audit_sidecar: std::collections::BTreeMap::new(),
     };
     if let Some((name, mana, typ, text)) = prepare_face {

@@ -616,12 +616,14 @@ pub fn lower_keyword(
             game_action::lower(lowering, scope, operation, actor, action)
         }
         ir::KeywordAction::RingTempts => super::ring::tempt(lowering, scope, operation, actor),
+        ir::KeywordAction::OpenAttraction { times } => {
+            super::attraction::open(lowering, scope, action, actor, times.as_ref())
+        }
         ir::KeywordAction::EmpowerJace { amount } => {
             super::empower::empower(lowering, scope, operation, actor, amount)
         }
         ir::KeywordAction::EndCombat
         | ir::KeywordAction::TapOrUntap { .. }
-        | ir::KeywordAction::OpenAttraction { .. }
         | ir::KeywordAction::GetTickets { .. }
         | ir::KeywordAction::Awaken { .. }
         | ir::KeywordAction::Suspect { .. }

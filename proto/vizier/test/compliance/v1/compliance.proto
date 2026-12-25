@@ -255,6 +255,7 @@ enum ZoneKind {
   ZONE_KIND_SCHEME_DECK = 10;
   // A player's planar deck: a hidden, ordered part of the command zone.
   ZONE_KIND_PLANAR_DECK = 11;
+  ZONE_KIND_ATTRACTION_DECK = 12;
 }
 
 enum ZoneOrder {
@@ -309,6 +310,8 @@ message ObjectDescriptor {
   optional string commander = 22;
   // Observation only: printed copy-limit exception for this definition.
   optional bool unlimited_copies = 23;
+  // Format setup: the lit numbers of the printing of an Attraction card.
+  repeated uint32 attraction_lights = 24;
 }
 
 message DefinitionRef {

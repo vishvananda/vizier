@@ -74,7 +74,8 @@ fn records_history(event: &MagicEventKind) -> bool {
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist
             | PerformedKeywordAction::Explore
-            | PerformedKeywordAction::ChaosEnsues => false,
+            | PerformedKeywordAction::ChaosEnsues
+            | PerformedKeywordAction::VisitAttraction => false,
         },
         // A new record of a block.
         MagicEventKind::PlayerDesignationsChanged { before, after, .. } => {

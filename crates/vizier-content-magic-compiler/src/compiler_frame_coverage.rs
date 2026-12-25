@@ -68,9 +68,16 @@ fn required(
             .iter()
             .map(|restriction| (None, FrameSyntaxSubject::CastingRestriction(*restriction))),
     );
+    // The lit numbers come from the printings, not from a clause of the text.
     required.extend(
         deck_restrictions
             .iter()
+            .filter(|restriction| {
+                !matches!(
+                    restriction,
+                    vizier_content_magic::CardDeckRestriction::AttractionLights(_)
+                )
+            })
             .map(|restriction| (None, FrameSyntaxSubject::DeckRestriction(*restriction))),
     );
     required.extend(

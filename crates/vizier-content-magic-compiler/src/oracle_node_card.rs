@@ -2975,7 +2975,9 @@ pub(super) fn compile(
     )?;
     compiled.selection_names = link_inputs.card_names;
     compiled.emblems = emblems;
-    if let Err(detail) = crate::oracle_node::command_card::place(&mut compiled) {
+    if let Err(detail) = crate::oracle_node::command_card::place(&mut compiled)
+        .and_then(|()| crate::oracle_node::attraction::check(&compiled))
+    {
         let location = Some((0, compiled.card.faces[0].oracle_text.len()));
         return Err(refuse(compiled.coverage, location, None, detail));
     }

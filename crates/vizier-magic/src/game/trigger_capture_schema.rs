@@ -615,6 +615,7 @@ fn matches_event(
         | TriggerEventKind::Transforms
         | TriggerEventKind::Mutates
         | TriggerEventKind::Specializes
+        | TriggerEventKind::AttractionVisited
         | TriggerEventKind::CountersPlaced(_)
         | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
@@ -645,7 +646,8 @@ fn matches_event(
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::Mutates
-        | TriggerEventKind::Specializes => values.is_empty(),
+        | TriggerEventKind::Specializes
+        | TriggerEventKind::AttractionVisited => values.is_empty(),
         // An act supplies its number to a program that reads it.
         TriggerEventKind::PlayerAction(action) => {
             values.is_empty() || action.has_amount() && matches!(values, [Integer(_)])

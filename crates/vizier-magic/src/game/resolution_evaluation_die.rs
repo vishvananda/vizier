@@ -171,7 +171,10 @@ fn highest_natural(view: &MagicEngine, player: PlayerId, sides: u32) -> MagicEve
 }
 
 /// The dice that the player's permanents add to one roll.
-fn extra_dice(view: &MagicEngine, player: PlayerId) -> Result<u32, EngineFault> {
+pub(in crate::game) fn extra_dice(
+    view: &MagicEngine,
+    player: PlayerId,
+) -> Result<u32, EngineFault> {
     let query = view.rules_query();
     let mut extra = 0;
     for &source in query.battlefield_ability_sources(query.location(ZoneKind::Battlefield, None)) {

@@ -114,6 +114,7 @@ pub(super) fn render_attached_destroy(
         | TriggerEventKind::PhasesOut
         | TriggerEventKind::Mutates
         | TriggerEventKind::Specializes
+        | TriggerEventKind::AttractionVisited
         | TriggerEventKind::ObjectAct(_) => false,
     };
     if !valid_shape

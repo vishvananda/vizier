@@ -512,34 +512,13 @@ pub(super) fn lower_room(
     room: vizier_content_magic::dungeon::DungeonRoomId,
     ability: &ir::Ability,
 ) -> Lowered<NodeAbility> {
-    let lowered = if let ir::Ability::DungeonRoom { body, .. } = ability {
-        lowering.field("body", |lowering| lower_ability(lowering, body))?
+    let body = if let ir::Ability::DungeonRoom { body, .. } = ability {
+        lowering.field("body", |lowering| {
+            super::attraction::resolution_only(lowering, body)
+        })?
     } else {
-        lower_ability(lowering, ability)?
+        super::attraction::resolution_only(lowering, ability)?
     };
-    let unsupported = NodeCapability::Slot("room resolution");
-    let NodeAbility::Spell(mut body) = lowered else {
-        return Err(lowering.refuse(TYPE, ability, unsupported));
-    };
-    if body.program.kind != ProgramKind::Resolution
-        || !body.additional_costs.is_empty()
-        || body.target_count_cost_increase.is_some()
-        || body.cast_spell.is_some()
-        || body.spell_payment.is_some()
-        || body.damage_payment.is_some()
-        || body.payment_capture.is_some()
-        || body.payment.is_some()
-        || body.payment_branches.is_some()
-        || body.modes.is_some()
-        || body.optional_resolution
-        || body.controller_sacrifice.is_some()
-        || body.scheduled.is_some()
-        || !body.emblem.is_empty()
-        || body.effect_body.is_some()
-    {
-        return Err(lowering.refuse(TYPE, ability, unsupported));
-    }
-    body.program.kind = ProgramKind::TriggerResolution;
     Ok(NodeAbility::Triggered(Box::new(NodeTriggered {
         trigger: NodeTrigger::single(crate::compiler_dungeon::room_trigger(room), false),
         body,
@@ -719,13 +698,9 @@ pub fn lower_ability(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<
         ir::Ability::Named(..) | ir::Ability::Primitive { .. } => {
             gap(lowering, ability, "rule that the grammar has not reduced")
         }
-        // Rule 717.1: two printings of one Attraction can light different
-        // numbers, and the card source keeps the Oracle card only.
-        ir::Ability::Visit { .. } => gap(
-            lowering,
-            ability,
-            "attraction visit without the lit numbers of the printing",
-        ),
+        ir::Ability::Visit { body, prize } => {
+            super::attraction::visit(lowering, ability, body, prize.as_deref())
+        }
         ir::Ability::DungeonRoom { .. } => {
             gap(lowering, ability, "dungeon room outside its dungeon")
         }

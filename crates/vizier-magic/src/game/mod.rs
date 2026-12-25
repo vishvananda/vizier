@@ -867,6 +867,7 @@ mod recipient_history_publisher;
 pub use recipient_history_publisher::RecipientHistoryPublisher;
 mod recipient_history_rebind;
 pub use recipient_history_rebind::{RecipientHistoryRebind, RecipientHistoryRebindRecord};
+mod attraction;
 mod celebration;
 pub(crate) mod infusion;
 mod recipient_hand;

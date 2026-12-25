@@ -110,6 +110,7 @@ pub fn build_fixture(
         &pack,
     )?;
     commander::apply(&mut state_record, state, &players, &object_ids, &pack)?;
+    commander::light_attractions(&mut state_record, state, &object_ids, &pack)?;
     apply_zone_order(&mut state_record, state, &players, &object_ids)?;
     apply_mana(
         &mut state_record,
@@ -797,7 +798,7 @@ fn is_deck_region(region: &vizier_magic::state::RegionState) -> bool {
 const fn is_deck_zone(kind: proto::ZoneKind) -> bool {
     matches!(
         kind,
-        proto::ZoneKind::SchemeDeck | proto::ZoneKind::PlanarDeck
+        proto::ZoneKind::SchemeDeck | proto::ZoneKind::PlanarDeck | proto::ZoneKind::AttractionDeck
     )
 }
 
@@ -1028,9 +1029,10 @@ fn map_zone(value: proto::ZoneKind) -> Result<ZoneKind, ComplianceError> {
         proto::ZoneKind::Graveyard => Ok(ZoneKind::Graveyard),
         proto::ZoneKind::Stack => Ok(ZoneKind::Stack),
         proto::ZoneKind::Exile => Ok(ZoneKind::Exile),
-        proto::ZoneKind::Command | proto::ZoneKind::SchemeDeck | proto::ZoneKind::PlanarDeck => {
-            Ok(ZoneKind::Command)
-        }
+        proto::ZoneKind::Command
+        | proto::ZoneKind::SchemeDeck
+        | proto::ZoneKind::PlanarDeck
+        | proto::ZoneKind::AttractionDeck => Ok(ZoneKind::Command),
         proto::ZoneKind::Ante => Ok(ZoneKind::Ante),
         proto::ZoneKind::Extension | proto::ZoneKind::Unspecified => Err(
             ComplianceError::unsupported("extension or unspecified zone"),

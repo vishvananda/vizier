@@ -4,6 +4,7 @@ use super::super::triggers::DepartureLimits;
 use super::{
     BoundaryContext, CommittedEvent, EngineFault, EventTransaction, MagicEventKind, PlayerId,
 };
+use crate::state::PerformedKeywordAction;
 use vizier_content_magic::TriggerEventKind;
 
 pub(super) fn collect_boundary_zone_triggers(
@@ -55,6 +56,20 @@ pub(super) fn collect_boundary_zone_triggers(
             transaction.state(),
             context.queries,
             *change,
+            event.sequence,
+            context.observed_triggers,
+        )?;
+    }
+    if let MagicEventKind::KeywordActionPerformed {
+        action: PerformedKeywordAction::VisitAttraction,
+        object: Some(object),
+        ..
+    } = &event.kind
+    {
+        crate::game::attraction::collect(
+            transaction.state(),
+            context.queries,
+            *object,
             event.sequence,
             context.observed_triggers,
         )?;

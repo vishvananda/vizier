@@ -56,8 +56,8 @@ pub(super) fn bind_deck_restriction(
     position: (usize, usize, usize),
 ) -> Option<FrameSyntax> {
     use crate::CardDeckRestriction::{
-        CanBeCommander, CommanderDeck, CommanderPair, CopyLimit, Partner, RequiresAnte,
-        UnlimitedCopies,
+        AttractionLights, CanBeCommander, CommanderDeck, CommanderPair, CopyLimit, Partner,
+        RequiresAnte, UnlimitedCopies,
     };
     use vizier_content_text::syntax::Recognized;
 
@@ -88,7 +88,7 @@ pub(super) fn bind_deck_restriction(
             crate::compiler_commander_rules::copy_limit_registry()
         }
         CanBeCommander | RequiresAnte | UnlimitedCopies | Partner(_) | CommanderPair(_)
-        | CommanderDeck(_) | CopyLimit(_) => return None,
+        | CommanderDeck(_) | CopyLimit(_) | AttractionLights(_) => return None,
     };
     let [form] = registry.forms() else {
         return None;

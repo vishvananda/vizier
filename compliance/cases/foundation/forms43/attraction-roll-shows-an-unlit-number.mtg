@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.attractions.roll_shows_an_unlit_number";
+case = "A roll that shows no lit number visits no Attraction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["boundary:recipient-root-order", "foundation:5", "attractions"];
+covers = ["701.52a", "717.4", "717.5"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $booth { owner = A; controller = A; zone = battlefield; lights = [2, 6]; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; }
+  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

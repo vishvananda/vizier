@@ -22,6 +22,7 @@ pub(super) fn evaluate(
         )),
         ActionKind::MakeDayOrNight => Some(set_day_night(inputs, registers, effects)),
         ActionKind::PlanarAction => Some(planar_action(inputs, registers, effects)),
+        ActionKind::OpenAttraction => Some(open_attraction(inputs, registers, effects)),
         ActionKind::TakeAbilityAction => Some(take_ability_action(inputs, registers, effects)),
         ActionKind::Ascend => Some(crate::game::ascend::evaluate_action(
             inputs, registers, effects,
@@ -34,6 +35,26 @@ pub(super) fn evaluate(
         )),
         _ => None,
     }
+}
+
+/// Rule 701.51: the number is how many Attractions the player opens.
+fn open_attraction(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let refused = EvaluationError::UnsupportedAction(ActionKind::OpenAttraction);
+    let [player, count] = inputs else {
+        return Err(refused);
+    };
+    let count = u32::try_from(super::int_value(registers, count.index)?).map_err(|_| refused)?;
+    effects.push(ProgramEffect::CoreAction(
+        super::CoreActionEffect::OpenAttraction {
+            player: super::player_value(registers, player.index)?,
+            count,
+        },
+    ));
+    Ok(())
 }
 
 /// Rules 311.7 and 701.31: the number 1 planeswalks and the number 2 makes

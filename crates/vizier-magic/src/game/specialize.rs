@@ -6,7 +6,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{AbilityKind, AbilityTrait, AbilityZone, TriggerEventKind};
-use vizier_core::EventSeq;
+use vizier_core::{EventSeq, ObjectId};
 
 use super::EngineFault;
 use super::evaluator::RuntimeQueries;
@@ -123,6 +123,24 @@ pub(super) fn collect(
     } else {
         return Ok(());
     };
+    collect_own(
+        &query,
+        (object, zone),
+        TriggerEventKind::Specializes,
+        caused_by,
+        output,
+    )
+}
+
+/// The abilities of the object that watch this event of the object itself
+/// and function in this zone.
+pub(super) fn collect_own(
+    query: &RulesQuery<'_>,
+    (object, zone): (ObjectId, AbilityZone),
+    event: TriggerEventKind,
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
     let characteristics = query
         .current_characteristics_shared(object)
         .map_err(|_| EngineFault::Characteristics)?;
@@ -130,7 +148,6 @@ pub(super) fn collect(
         .controller
         .or_else(|| query.object_owner(&ObjectReference::Live(object)))
         .ok_or(EngineFault::CreatureOwner)?;
-    let event = TriggerEventKind::Specializes;
     for ability in query
         .ability_instances(object, &characteristics.abilities, |ability| {
             ability

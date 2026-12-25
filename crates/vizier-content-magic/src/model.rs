@@ -1440,6 +1440,10 @@ pub enum CardDeckRestriction {
     CommanderDeck(crate::CommanderAllowance),
     /// "A deck can have up to N cards named NAME."
     CopyLimit(u8),
+    /// The lit numbers that one printing of this Attraction shows, as bits
+    /// one to six (rule 717.1). A card in an Attraction deck shows one set of
+    /// its definition.
+    AttractionLights(u8),
 }
 
 /// The form of a partner ability. Different forms cannot be combined

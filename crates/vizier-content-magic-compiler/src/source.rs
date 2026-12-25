@@ -54,6 +54,10 @@ pub struct CardSource {
     pub all_parts: Vec<CardComponentSource>,
     #[serde(default)]
     pub card_faces: Vec<CardFaceSource>,
+    /// For an Attraction, each set of lit numbers that one of its printings
+    /// shows.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attraction_light_sets: Vec<Vec<u8>>,
     #[serde(flatten)]
     pub audit_sidecar: BTreeMap<String, Value>,
 }
@@ -420,11 +424,25 @@ fn normalize_source(
             source_uri: source.scryfall_uri,
         },
         unconsumed_source_keys,
-        deck_restrictions: BTreeSet::new(),
+        deck_restrictions: attraction_lights(&source.attraction_light_sets),
         partner_with: None,
         casting_restrictions: BTreeSet::new(),
         dungeon,
     })
+}
+
+/// One restriction for each set of lit numbers. A number that no die shows is
+/// dropped.
+fn attraction_lights(sets: &[Vec<u8>]) -> BTreeSet<crate::CardDeckRestriction> {
+    sets.iter()
+        .map(|set| {
+            let bits = set
+                .iter()
+                .filter(|number| (1..=6).contains(*number))
+                .fold(0_u8, |bits, number| bits | (1 << number));
+            crate::CardDeckRestriction::AttractionLights(bits)
+        })
+        .collect()
 }
 
 /// Order the source's keywords as the text prints them.

@@ -284,6 +284,8 @@ pub enum PerformedKeywordAction {
     Explore,
     /// CR 311.7: chaos ensued for the planar controller.
     ChaosEnsues,
+    /// CR 701.52a: a roll to visit visited the object.
+    VisitAttraction,
 }
 
 impl PerformedKeywordAction {
@@ -307,6 +309,7 @@ impl PerformedKeywordAction {
             Self::RollHighestNatural => 15,
             Self::Explore => 16,
             Self::ChaosEnsues => 17,
+            Self::VisitAttraction => 18,
         }
     }
 
@@ -330,6 +333,7 @@ impl PerformedKeywordAction {
             15 => Some(Self::RollHighestNatural),
             16 => Some(Self::Explore),
             17 => Some(Self::ChaosEnsues),
+            18 => Some(Self::VisitAttraction),
             _ => None,
         }
     }

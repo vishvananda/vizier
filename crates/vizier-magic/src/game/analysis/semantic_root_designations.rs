@@ -239,7 +239,11 @@ pub(super) fn root_designations(
                 TypedValue::CardName(_) => {
                     designation.kind == crate::state::CHOSEN_CARD_NAME_DESIGNATION
                 }
-                TypedValue::Integer(level) => (designation.kind == crate::state::CAST_COSTS_DESIGNATION
+                TypedValue::Integer(level) => (designation.kind == crate::state::ATTRACTION_LIGHTS
+                    && (0..128).contains(&level.get()) && designation.slot == 0
+                    && designation.duration == Duration::Permanent
+                    && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(717)))
+                    || (designation.kind == crate::state::CAST_COSTS_DESIGNATION
                     && crate::game::cast_costs::valid_record(level.get()) && designation.slot == 0
                     && designation.duration == Duration::Permanent
                     && designation.source == SemanticCostSource::Rule(crate::game::cast_costs::RULE))

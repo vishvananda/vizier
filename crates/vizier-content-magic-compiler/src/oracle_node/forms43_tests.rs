@@ -66,3 +66,47 @@ fn a_card_that_can_specialize_needs_its_versions() {
         Some(crate::CatalogError::IncompleteSpecializeFamily)
     );
 }
+
+#[test]
+fn an_attraction_is_opened_by_one_action_with_its_number() {
+    for text in ["Open an Attraction.", "Open two Attractions."] {
+        let card = compile("Sorcery", text).unwrap();
+        assert!(
+            card.abilities[0]
+                .program
+                .operations
+                .iter()
+                .any(|operation| matches!(
+                    operation,
+                    Operation::ApplyAction {
+                        kind: ActionKind::OpenAttraction,
+                        ..
+                    }
+                )),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_visit_without_lit_numbers_and_unread_attraction_acts_are_refused() {
+    for (type_line, text, gap) in [
+        (
+            "Artifact — Attraction",
+            "Visit — Draw a card.",
+            "engine:attraction",
+        ),
+        (
+            "Sorcery",
+            "Roll to visit your Attractions.",
+            "no roll to visit as an instruction",
+        ),
+    ] {
+        let result = compile(type_line, text);
+        let audits = super::tests::audit(type_line, text);
+        assert!(
+            format!("{result:?}{audits:?}").contains(gap),
+            "{type_line}: {result:?} {audits:?}"
+        );
+    }
+}

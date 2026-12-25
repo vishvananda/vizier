@@ -150,6 +150,7 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::Mutates
         | TriggerEventKind::Specializes
+        | TriggerEventKind::AttractionVisited
         | TriggerEventKind::RoomFullyUnlocked
         | TriggerEventKind::RoomDoorUnlocked => true,
         TriggerEventKind::EvidenceCollected

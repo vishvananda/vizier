@@ -49,7 +49,7 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
             base_work: 1,
             per_item_work: 1,
         },
-        ActionKind::PlanarAction => ActionContract {
+        ActionKind::PlanarAction | ActionKind::OpenAttraction => ActionContract {
             inputs: &[ValueType::Player, ValueType::Int],
             required_capabilities: &[],
             allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],

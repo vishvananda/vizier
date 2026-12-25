@@ -13,11 +13,9 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         // phase.
         A::EndCombat => "no procedure that ends the combat phase",
         A::TapOrUntap { .. } => "no mandatory choice to tap or untap",
-        // Every Attraction has a visit ability, and its lit numbers belong to
-        // the printing (rule 717.1), so no Attraction deck can be built.
-        A::OpenAttraction { .. } | A::VisitAttractions | A::ClaimPrize => {
-            "no attraction deck without the lit numbers of each printing"
-        }
+        A::OpenAttraction { .. } => "no counted opening of Attractions",
+        A::VisitAttractions => "no roll to visit as an instruction",
+        A::ClaimPrize => "no prize of an Attraction",
         A::GetTickets { .. } => "no ticket counters or stickers",
         A::Awaken { .. } => "no awaken action outside the awaken cost",
         A::Planeswalk

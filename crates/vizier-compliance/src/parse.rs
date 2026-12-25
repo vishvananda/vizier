@@ -346,6 +346,18 @@ fn parse_zone(
     ))
 }
 
+fn parse_lights(values: &[Token], field: &Statement) -> Result<Vec<u32>, ComplianceError> {
+    list_items(values, field)?
+        .iter()
+        .map(|item| {
+            u32::try_from(single_integer(&item, field)?)
+                .ok()
+                .filter(|number| (1..=6).contains(number))
+                .ok_or_else(|| invalid_at(&field.span, "a lit number is from 1 to 6"))
+        })
+        .collect()
+}
+
 fn parse_player(
     statement: &Statement,
     version: u32,
@@ -452,6 +464,7 @@ fn parse_object(statement: &Statement) -> Result<proto::ObjectDescriptor, Compli
             "phased_out" => object.phased_out = boolean(values, field)?,
             "damage" => object.damage = single_integer(values, field)?,
             "counters" => object.counters = parse_counters(values, field)?,
+            "lights" => object.attraction_lights = parse_lights(values, field)?,
             "controlled_since" => object.controlled_since = controlled_since(values, field)?,
             "face" => {
                 scalar_text(values, field)?
@@ -1441,6 +1454,7 @@ fn zone_kind(value: &str, statement: &Statement) -> Result<proto::ZoneKind, Comp
         "ante" => Ok(proto::ZoneKind::Ante),
         "scheme_deck" => Ok(proto::ZoneKind::SchemeDeck),
         "planar_deck" => Ok(proto::ZoneKind::PlanarDeck),
+        "attraction_deck" => Ok(proto::ZoneKind::AttractionDeck),
         _ => Err(invalid_at(&statement.span, "unknown zone")),
     }
 }

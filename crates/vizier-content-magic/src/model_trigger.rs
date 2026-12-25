@@ -92,6 +92,8 @@ pub enum TriggerEventKind {
     ObjectAct(ObjectAct),
     /// The card of the source becomes a specialized version.
     Specializes,
+    /// A roll to visit visited the source (rule 702.159).
+    AttractionVisited,
 }
 
 /// The acts of one object on another that a trigger can watch. The first
@@ -492,6 +494,7 @@ impl TriggerEventKind {
             Self::PhasesOut => 40,
             Self::Mutates => 59,
             Self::Specializes => 70,
+            Self::AttractionVisited => 71,
             Self::BecomesMonstrous => 36,
             Self::ZoneChange => 1,
             Self::SpellCast => 2,

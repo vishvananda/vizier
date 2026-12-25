@@ -194,7 +194,11 @@ fn hash_cards(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                 crate::CardDeckRestriction::CommanderPair(_) => 12,
                 crate::CardDeckRestriction::CommanderDeck(_) => 13,
                 crate::CardDeckRestriction::CopyLimit(_) => 14,
+                crate::CardDeckRestriction::AttractionLights(_) => 15,
             });
+            if let crate::CardDeckRestriction::AttractionLights(lights) = restriction {
+                hash.tag(*lights);
+            }
             if let crate::CardDeckRestriction::CopyLimit(limit) = restriction {
                 hash.tag(*limit);
             }

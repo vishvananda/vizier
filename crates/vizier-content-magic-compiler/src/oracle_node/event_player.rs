@@ -107,6 +107,7 @@ fn observer_supplies(
         | TriggerEventKind::ObjectAct(_)
         | TriggerEventKind::Mutates
         | TriggerEventKind::Specializes
+        | TriggerEventKind::AttractionVisited
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::CombatBlock

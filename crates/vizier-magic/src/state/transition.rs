@@ -392,7 +392,8 @@ pub fn propose_zone_changes(
     context: &ZoneChangeContext<'_>,
     requests: &[ZoneChangeRequest],
 ) -> Result<ZoneChangeBatch, ZoneChangeError> {
-    let requests = graveyard_exile::replace_requests(state, context, requests)?;
+    let mut requests = graveyard_exile::replace_requests(state, context, requests)?;
+    super::attraction::keep_in_command_zone(state, context.catalog, requests.to_mut());
     let vizier_engine::transition::ZoneChangePlan { game, transitions } =
         vizier_engine::transition::propose_zone_changes(state, context, &requests)?;
     let relations = relation_transitions(state, &transitions);

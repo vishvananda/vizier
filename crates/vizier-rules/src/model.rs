@@ -1255,6 +1255,7 @@ tagged_kinds! {
         /// A card becomes its specialized version of a color, or with color
         /// -1 it unspecializes. The change is perpetual.
         Specialize = 1040 => effect_action_contract::contract(kind),
+        OpenAttraction = 1041 => effect_action_contract::contract(kind),
     }
 }
 

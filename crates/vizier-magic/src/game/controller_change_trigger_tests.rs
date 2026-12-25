@@ -458,6 +458,7 @@ fn source(
         scryfall_uri: None,
         all_parts: Vec::new(),
         card_faces: Vec::new(),
+        attraction_light_sets: Vec::new(),
         audit_sidecar: std::collections::BTreeMap::new(),
     }
 }

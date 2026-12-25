@@ -551,9 +551,13 @@ fn encode_card(
             crate::CardDeckRestriction::CommanderPair(_) => 12,
             crate::CardDeckRestriction::CommanderDeck(_) => 13,
             crate::CardDeckRestriction::CopyLimit(_) => 14,
+            crate::CardDeckRestriction::AttractionLights(_) => 15,
         });
         if let crate::CardDeckRestriction::CopyLimit(limit) = restriction {
             encoder.u8(*limit);
+        }
+        if let crate::CardDeckRestriction::AttractionLights(lights) = restriction {
+            encoder.u8(*lights);
         }
         if let crate::CardDeckRestriction::CommanderPair(pairing) = restriction {
             encoder.u8(pairing.code());
@@ -630,6 +634,7 @@ fn decode_card(decoder: &mut Decoder<'_>, local: bool) -> Result<CardDefinition,
                         .ok_or_else(|| unknown("commander_allowance", code))
                 }
                 14 => Ok(crate::CardDeckRestriction::CopyLimit(decoder.u8()?)),
+                15 => Ok(crate::CardDeckRestriction::AttractionLights(decoder.u8()?)),
                 tag => Err(unknown("card_deck_restriction", tag)),
             })?
             .into_iter()

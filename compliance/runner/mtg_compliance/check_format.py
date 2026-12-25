@@ -200,11 +200,19 @@ _ZONE_KINDS = {
     "ante": "ZONE_KIND_ANTE",
     "scheme_deck": "ZONE_KIND_SCHEME_DECK",
     "planar_deck": "ZONE_KIND_PLANAR_DECK",
+    "attraction_deck": "ZONE_KIND_ATTRACTION_DECK",
 }
-_SCOPED_ZONES = {"library", "hand", "graveyard", "scheme_deck", "planar_deck"}
+_SCOPED_ZONES = {
+    "library",
+    "hand",
+    "graveyard",
+    "scheme_deck",
+    "planar_deck",
+    "attraction_deck",
+}
 # Only a player of a variant game has this zone, so no observation requires it.
-_VARIANT_DECKS = {"scheme_deck", "planar_deck"}
-_ORDERED_ZONES = {"library", "stack", "scheme_deck", "planar_deck"}
+_VARIANT_DECKS = {"scheme_deck", "planar_deck", "attraction_deck"}
+_ORDERED_ZONES = {"library", "stack", *_VARIANT_DECKS}
 _UNSCOPED_ZONES = set(_ZONE_KINDS) - _SCOPED_ZONES
 
 _ENUMS = {

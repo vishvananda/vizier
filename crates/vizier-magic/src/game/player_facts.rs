@@ -382,7 +382,8 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist
             | PerformedKeywordAction::Explore
-            | PerformedKeywordAction::ChaosEnsues => {}
+            | PerformedKeywordAction::ChaosEnsues
+            | PerformedKeywordAction::VisitAttraction => {}
         }
     } else if let MagicEventKind::Surveilled {
         game,

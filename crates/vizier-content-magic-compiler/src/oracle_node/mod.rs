@@ -33,6 +33,7 @@ mod attached_damage;
 mod attached_vehicle_tests;
 pub(crate) mod attachment;
 mod attack_cap;
+pub(crate) mod attraction;
 mod aura_combat;
 mod backup;
 mod bargain;
