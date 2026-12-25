@@ -496,7 +496,9 @@ fn sources(damage: &ir::DamageEvent, choice: Option<ChosenDamageSource>) -> Opti
     } else if let ir::ObjectFilter::SameObject(
         object @ (ir::ObjectRef::Source
         | ir::ObjectRef::EventSubject
-        | ir::ObjectRef::Target { .. }),
+        | ir::ObjectRef::Target { .. }
+        | ir::ObjectRef::Bound(_)
+        | ir::ObjectRef::Result { .. }),
     ) = &damage.sources
     {
         // The reference names one permanent or one spell.
@@ -644,7 +646,11 @@ fn described_set(
     if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode) {
         return Ok(None);
     }
-    let lowered = filter::lower_filter(lowering, scope, filter)?;
+    let reads = filter::Reads {
+        source: true,
+        ..filter::Reads::default()
+    };
+    let lowered = filter::lower_reading(lowering, scope, reads, filter)?;
     if lowered.predicate.is_none() {
         return Ok(None);
     }

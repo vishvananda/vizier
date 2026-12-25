@@ -254,3 +254,34 @@ fn resolving_effects_count_battlefield_objects_relative_to_each_affected_creatur
         assert_node(type_line, text);
     }
 }
+
+#[test]
+fn damage_prevention_reads_source_identity_and_bound_source_objects() {
+    for (type_line, text) in [
+        (
+            "Creature — Frog",
+            "Flash\nWhen this creature enters, prevent all combat damage that other creatures would \
+             deal this turn.",
+        ),
+        (
+            "Enchantment",
+            "Sacrifice this enchantment: Prevent all combat damage a creature of your choice would \
+             deal this turn.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+
+    let refused = format!(
+        "{:?}",
+        audit(
+            "Instant",
+            "Prevent all combat damage that would be dealt by creatures other than target creature \
+             this turn.",
+        )
+    );
+    assert!(
+        refused.contains("a stored test that compares with a chosen target"),
+        "unexpected refusal: {refused}"
+    );
+}
