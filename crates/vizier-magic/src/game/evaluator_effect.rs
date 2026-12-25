@@ -841,7 +841,7 @@ pub(in crate::game) enum ProgramEffect {
         player: PlayerId,
         domain: vizier_rules::ScalarChoiceKind,
         result: u16,
-        counter_source: Option<vizier_core::ObjectId>,
+        counter_source: Option<crate::state::CounterHolder>,
     },
     ConsultLibraryForNamedCard {
         player: PlayerId,

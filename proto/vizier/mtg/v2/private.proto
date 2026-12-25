@@ -1506,7 +1506,11 @@ message EvaluationValue {
     EvaluationCounterKinds counter_kind_options = 27;
   }
 }
-message EvaluationCounterKinds { optional vizier.core.v1.ObjectId source = 1; }
+message EvaluationCounterKinds {
+  optional vizier.core.v1.ObjectId source = 1;
+  // The player whose counters the choice names, instead of a permanent.
+  optional vizier.core.v1.PlayerId player = 120;
+}
 message EvaluationTargets { repeated vizier.mtg.v2.Target values = 1; }
 message EvaluationObjects { repeated vizier.mtg.v2.ObjectReference values = 1; }
 message EvaluationPlayers { repeated vizier.core.v1.PlayerId values = 1; }
@@ -1622,6 +1626,7 @@ message EvaluationValueChoice {
   uint32 domain = 2;
   uint32 result = 3;
   optional vizier.core.v1.ObjectId counter_source = 4;
+  optional vizier.core.v1.PlayerId counter_player = 120;
 }
 
 message InFlightBoundaryDamage {

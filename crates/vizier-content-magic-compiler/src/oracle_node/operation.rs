@@ -2376,6 +2376,7 @@ mod move_counters;
 mod remove_counters;
 use double_counters::double_counters;
 pub(super) use move_counters::smaller as smaller_number;
+pub(super) use remove_counters::choose_kind;
 use remove_counters::remove_counters;
 pub(super) use remove_counters::{marked_land_removal, replacement_event_removal};
 

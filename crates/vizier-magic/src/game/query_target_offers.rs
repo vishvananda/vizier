@@ -373,6 +373,7 @@ impl RulesQuery<'_> {
             | Domain::PermanentOrPlayer
             | Domain::PermanentOrOpponent
             | Domain::AnyPermanentOrPlayer
+            | Domain::AnyPermanentOrOpponent
             | Domain::ExiledWithSource
             | Domain::CommanderIdentity => {}
         }

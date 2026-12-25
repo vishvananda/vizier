@@ -218,7 +218,9 @@ fn continuation() -> EvaluationContinuation {
         )));
     value.registers.values.extend([
         Some(EvaluationValue::CounterKind(CounterKindId(14))),
-        Some(EvaluationValue::CounterKindOptions(Some(id(60)))),
+        Some(EvaluationValue::CounterKindOptions(Some(
+            crate::state::CounterHolder::Object(id(60)),
+        ))),
     ]);
     value.state.validated_targets = BTreeSet::from([1, 2]);
     value.state.invalid_registers = BTreeSet::from([3]);
@@ -779,7 +781,9 @@ fn requests() -> VecDeque<EvaluationRequest> {
             player: PlayerId(1),
             domain: vizier_rules::ScalarChoiceKind::CounterKind,
             result: 4,
-            counter_source: Some(ObjectId::from_parts(53, 1)),
+            counter_source: Some(crate::state::CounterHolder::Object(ObjectId::from_parts(
+                53, 1,
+            ))),
         }),
         EvaluationRequest::Draw(DrawInstruction {
             player: PlayerId(2),

@@ -314,35 +314,49 @@ fn remove_chosen(scope: &mut Scope, target: Register, number: i64, up_to: bool) 
     };
     for place in 0..number {
         let place = scope.emitter.constant(place);
-        let options = scope.emitter.register(ValueType::DecisionOptionSet);
-        let kind = scope.emitter.register(ValueType::CounterKind);
-        scope.emitter.require(Capability::CandidateSelection);
-        scope.emitter.require(Capability::PlayerDecision);
-        scope.emitter.push(Operation::Select {
-            out: options,
-            selector: SelectorKind::CounterKindsToRemove,
-            inputs: vec![target, count, place],
-            maximum: MAXIMUM_BOUNDED_ITEMS,
-        });
-        let continuation_slot = scope.emitter.continuation();
-        scope.emitter.push(Operation::Choose {
-            out: kind,
-            player: controller,
-            options,
-            kind: DecisionKind::CounterKind,
-            continuation_slot,
-            maximum: 1,
-        });
-        let tag = scope.emitter.register(ValueType::Int);
-        scope.emitter.require(Capability::StateQuery);
-        scope.emitter.push(Operation::Query {
-            out: tag,
-            kind: QueryKind::CounterKindTag,
-            inputs: vec![kind],
-        });
+        let tag = choose_kind(scope, target, count, place);
         let delta = scope.emitter.constant(-1);
         change(scope, target, tag, delta);
     }
+}
+
+/// The controller chooses one kind of counter on a permanent or a player.
+/// It is the choice number `place` of `count`; past the count, or without a
+/// counter, nothing is asked and what reads the kind does not run.
+pub(in crate::oracle_node) fn choose_kind(
+    scope: &mut Scope,
+    target: Register,
+    count: Register,
+    place: Register,
+) -> Register {
+    let controller = scope.controller();
+    let options = scope.emitter.register(ValueType::DecisionOptionSet);
+    let kind = scope.emitter.register(ValueType::CounterKind);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.require(Capability::PlayerDecision);
+    scope.emitter.push(Operation::Select {
+        out: options,
+        selector: SelectorKind::CounterKindsToRemove,
+        inputs: vec![target, count, place],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    let continuation_slot = scope.emitter.continuation();
+    scope.emitter.push(Operation::Choose {
+        out: kind,
+        player: controller,
+        options,
+        kind: DecisionKind::CounterKind,
+        continuation_slot,
+        maximum: 1,
+    });
+    let tag = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: tag,
+        kind: QueryKind::CounterKindTag,
+        inputs: vec![kind],
+    });
+    tag
 }
 
 /// A stated number of one kind from each recipient. A removal of more than is

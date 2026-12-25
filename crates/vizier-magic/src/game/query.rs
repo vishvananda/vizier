@@ -617,7 +617,7 @@ fn domain_admits_player(
         TargetObjectDomain::PermanentOrPlayer | TargetObjectDomain::AnyPermanentOrPlayer => {
             engine.player_is_playing(player)
         }
-        TargetObjectDomain::PermanentOrOpponent => {
+        TargetObjectDomain::PermanentOrOpponent | TargetObjectDomain::AnyPermanentOrOpponent => {
             engine.player_is_playing(player) && engine.players_are_opponents(controller, player)
         }
         TargetObjectDomain::Permanent
@@ -652,7 +652,9 @@ fn target_object_matches_for_event(
     // Recheck membership at resolution as well as during announcement
     // (rule 608.2b). A new object in a different zone is not this target.
     let in_domain = match domain {
-        TargetObjectDomain::Permanent | TargetObjectDomain::AnyPermanentOrPlayer => engine
+        TargetObjectDomain::Permanent
+        | TargetObjectDomain::AnyPermanentOrPlayer
+        | TargetObjectDomain::AnyPermanentOrOpponent => engine
             .object(object)
             .is_some_and(|state| matches!(state.role, ObjectRole::Permanent(_))),
         TargetObjectDomain::Graveyard => zone_card_matches_with_subtypes(

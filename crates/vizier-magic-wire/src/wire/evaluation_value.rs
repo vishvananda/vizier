@@ -9,10 +9,40 @@ use super::{
     decode_reference, decode_target, encode_basic_land_type_decision, encode_location,
     encode_player, encode_reference, encode_target, required,
 };
-use crate::state::EvaluationValue;
+use crate::state::{CounterHolder, EvaluationValue};
 
 #[path = "evaluation_duration.rs"]
 mod duration;
+
+/// The permanent whose counters a choice names.
+pub(super) fn counter_object(source: CounterHolder) -> Option<vizier_core::ObjectId> {
+    match source {
+        CounterHolder::Object(object) => Some(object),
+        CounterHolder::Player(_) => None,
+    }
+}
+
+/// The player whose counters a choice names.
+pub(super) fn counter_player(source: CounterHolder) -> Option<vizier_core::PlayerId> {
+    match source {
+        CounterHolder::Player(player) => Some(player),
+        CounterHolder::Object(_) => None,
+    }
+}
+
+pub(super) fn decode_counter_source(
+    object: Option<vizier_protocol::vizier::core::v1::ObjectId>,
+    player: Option<vizier_protocol::vizier::core::v1::PlayerId>,
+) -> Result<Option<CounterHolder>, WireError> {
+    match (object, player) {
+        (Some(object), None) => Ok(Some(CounterHolder::Object(super::decode_object_id(
+            object,
+        )?))),
+        (None, Some(player)) => Ok(Some(CounterHolder::Player(super::decode_player(player)))),
+        (None, None) => Ok(None),
+        (Some(_), Some(_)) => Err(invalid()),
+    }
+}
 
 pub(super) fn encode(value: &EvaluationValue) -> private::EvaluationValue {
     use private::evaluation_value::Kind;
@@ -38,7 +68,9 @@ pub(super) fn encode(value: &EvaluationValue) -> private::EvaluationValue {
             }
             EvaluationValue::CounterKindOptions(source) => {
                 Kind::CounterKindOptions(private::EvaluationCounterKinds {
-                    source: source.map(super::encode_object_id),
+                    source: source
+                        .and_then(|source| counter_object(source).map(super::encode_object_id)),
+                    player: source.and_then(|source| counter_player(source).map(encode_player)),
                 })
             }
             EvaluationValue::PendingChoice(value) => Kind::PendingChoice(value.wire_tag()),
@@ -102,7 +134,7 @@ pub(super) fn decode(value: private::EvaluationValue) -> Result<EvaluationValue,
             EvaluationValue::CounterKind(crate::state::CounterKindId(value.value))
         }
         Kind::CounterKindOptions(options) => EvaluationValue::CounterKindOptions(
-            options.source.map(super::decode_object_id).transpose()?,
+            decode_counter_source(options.source, options.player)?,
         ),
         Kind::PendingChoice(value) => {
             EvaluationValue::PendingChoice(super::decision_value::domain(value)?)

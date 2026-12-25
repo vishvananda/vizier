@@ -4,6 +4,31 @@ use vizier_core::{CanonicalEncode, CanonicalHasher};
 use vizier_rules::{DurationKind, DurationPlayer};
 
 use super::hash::hash_len;
+
+/// A register marks what holds the counters; `tag(0)` is nothing.
+fn hash_counter_register(hash: &mut CanonicalHasher, source: super::CounterHolder) {
+    match source {
+        super::CounterHolder::Object(object) => {
+            hash.tag(1);
+            hash.value(&object);
+        }
+        super::CounterHolder::Player(player) => {
+            hash.tag(2);
+            hash.value(&player);
+        }
+    }
+}
+
+/// A request writes an object as its plain value and marks a player.
+fn hash_counter_request(hash: &mut CanonicalHasher, source: super::CounterHolder) {
+    match source {
+        super::CounterHolder::Object(object) => hash.value(&object),
+        super::CounterHolder::Player(player) => {
+            hash.bytes(b"counter-player-v1");
+            hash.value(&player);
+        }
+    }
+}
 use super::hash_entity::{hash_duration_condition, hash_location};
 use super::{
     EvaluatedProposal, EvaluatedZoneMove, EvaluationBranch, EvaluationContinuation,
@@ -312,7 +337,7 @@ impl CanonicalEncode for super::EvaluationRequest {
                 }
                 hash.u32(u32::from(request.result));
                 if let Some(source) = request.counter_source {
-                    hash.value(&source);
+                    hash_counter_request(hash, source);
                 }
             }
 
@@ -473,10 +498,7 @@ impl CanonicalEncode for EvaluationValue {
             Self::CounterKindOptions(source) => {
                 hash.tag(33);
                 match source {
-                    Some(source) => {
-                        hash.tag(1);
-                        hash.value(source);
-                    }
+                    Some(source) => hash_counter_register(hash, *source),
                     None => hash.tag(0),
                 }
             }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.counter-choice-player";
+case = "Animation Module gives a player one more counter of the chosen kind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:counter-choice-player"];
+covers = ["122.1", "608.2d"];
+
+state {
+  mana A = { colorless: 3 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "af42079b-a3c0-448c-9bb2-b915252e87a9" as $module { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player A { counters = {"poison": 2}; }
+  player B { counters = {"poison": 3, "energy": 2}; }
+}
+
+actions {
+  A activate $module ability printed 2 targeting B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $module choice 0 = "energy";
+}

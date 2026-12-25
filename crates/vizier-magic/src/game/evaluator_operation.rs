@@ -324,8 +324,8 @@ fn evaluate_choice(
             vizier_rules::ValueType::DecisionOptionSet,
         )? {
             RuntimeValue::DecisionOptions(domain) => (*domain, None),
-            RuntimeValue::CounterKindOptions(Some(object)) => {
-                (vizier_rules::ScalarChoiceKind::CounterKind, Some(*object))
+            RuntimeValue::CounterKindOptions(Some(source)) => {
+                (vizier_rules::ScalarChoiceKind::CounterKind, Some(*source))
             }
             RuntimeValue::CounterKindOptions(None)
                 if *kind == vizier_rules::DecisionKind::CounterKind =>

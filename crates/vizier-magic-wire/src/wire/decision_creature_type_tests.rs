@@ -105,7 +105,7 @@ fn counter_kind_round_trips_in_public_and_retained_choices() {
         assert_eq!(domain(8).unwrap(), choice.domain());
         for value in [
             choice.evaluation_value(),
-            EvaluationValue::CounterKindOptions(Some(donor)),
+            EvaluationValue::CounterKindOptions(Some(crate::state::CounterHolder::Object(donor))),
             EvaluationValue::CounterKindOptions(None),
         ] {
             assert_eq!(

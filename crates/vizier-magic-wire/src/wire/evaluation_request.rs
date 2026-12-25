@@ -29,6 +29,7 @@ use crate::state::{
 #[path = "evaluation_clash.rs"]
 pub(super) mod clash;
 use super::damage;
+use super::value::{counter_object, counter_player, decode_counter_source};
 
 #[path = "evaluation_object_selection.rs"]
 mod object_selection;
@@ -286,7 +287,12 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
                     player: Some(encode_player(request.player)),
                     domain: request.domain.wire_tag(),
                     result: u32::from(request.result),
-                    counter_source: request.counter_source.map(encode_object_id),
+                    counter_source: request
+                        .counter_source
+                        .and_then(|source| counter_object(source).map(encode_object_id)),
+                    counter_player: request
+                        .counter_source
+                        .and_then(|source| counter_player(source).map(encode_player)),
                 })
             }
             EvaluationRequest::Damage(request) => {
@@ -600,7 +606,10 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
                 player: decode_player(required(request.player, "choice.player")?),
                 domain: super::super::decision_value::domain(request.domain)?,
                 result: super::index16(request.result)?,
-                counter_source: request.counter_source.map(decode_object_id).transpose()?,
+                counter_source: decode_counter_source(
+                    request.counter_source,
+                    request.counter_player,
+                )?,
             })
         }
         private::evaluation_request::Kind::Damage(request) => {

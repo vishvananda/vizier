@@ -380,8 +380,11 @@ fn validate_target_predicate_order(
             } => {
                 // "Target permanent or player" has no condition on the
                 // permanent.
-                if *domain != crate::TargetObjectDomain::AnyPermanentOrPlayer
-                    || !inputs.is_empty()
+                if !matches!(
+                    domain,
+                    crate::TargetObjectDomain::AnyPermanentOrPlayer
+                        | crate::TargetObjectDomain::AnyPermanentOrOpponent
+                ) || !inputs.is_empty()
                     || *predicate != vizier_rules::ObjectPredicate::All(Vec::new())
                 {
                     validate_matching_predicate(predicate, inputs, subtype_count)?;

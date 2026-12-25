@@ -11,7 +11,7 @@ use vizier_rules::{
 
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability, Refused};
-use super::super::operation::{apply, propose, smaller_number};
+use super::super::operation::{apply, choose_kind, propose, smaller_number};
 use super::super::{object_refs, objects, vocabulary};
 
 /// How many counters of the named kind each recipient gets.
@@ -44,9 +44,10 @@ pub(in crate::oracle_node) fn lower(
         (None, ir::CounterCopies::OneOfEachKind) => {
             return another_of_each(lowering, scope, operation, from, to);
         }
-        (None, ir::CounterCopies::One | ir::CounterCopies::UpToOne) => {
-            Err("choosing which kind of counter to copy")
+        (None, ir::CounterCopies::One) => {
+            return another_of_chosen(lowering, scope, operation, from, to);
         }
+        (None, ir::CounterCopies::UpToOne) => Err("choosing which kind of counter to copy"),
         (Some(_), ir::CounterCopies::UpToOne) => Err("an optional copied counter"),
         (_, ir::CounterCopies::OneMissing) => {
             Err("choosing a counter of a kind that the recipient lacks")
@@ -111,6 +112,36 @@ fn another_of_each(
         ActionKind::GiveAnotherOfEachCounter,
         vec![recipient],
         MAXIMUM_BOUNDED_ITEMS,
+    );
+    Ok(())
+}
+
+/// "Choose a counter on target permanent or player. Give that permanent or
+/// player another counter of that kind": the controller chooses the kind as
+/// the instruction resolves (rules 608.2d and 122.1). Without a counter
+/// nothing is asked (rule 609.3).
+fn another_of_chosen(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    from: &ir::CounterSource,
+    to: &ir::Recipients,
+) -> Lowered<()> {
+    let missing = "choosing which kind of counter to copy";
+    let target = same_target(from, to)
+        .and_then(|(slot, index)| scope.bindings.target(slot, index))
+        .filter(|_| scope.loop_player.is_none())
+        .ok_or_else(|| gap(lowering, operation, missing))?;
+    let recipient = objects::as_target(scope, target.register);
+    let one = scope.emitter.constant(1);
+    let place = scope.emitter.constant(0);
+    let tag = choose_kind(scope, recipient, one, place);
+    let delta = scope.emitter.constant(1);
+    propose(
+        scope,
+        ProposalKind::CounterChange,
+        Capability::CounterChangeProposal,
+        &[recipient, tag, delta],
     );
     Ok(())
 }

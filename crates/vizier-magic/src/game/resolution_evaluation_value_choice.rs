@@ -4,10 +4,9 @@ use super::Step;
 use crate::game::in_flight::{InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
-    CauseRef, Color, DecisionValue, EvaluationRequest, EvaluationValue, ProgramEvaluation,
-    ValueChoiceInstruction,
+    CauseRef, Color, CounterHolder, DecisionValue, EvaluationRequest, EvaluationValue,
+    ProgramEvaluation, TargetRef, ValueChoiceInstruction,
 };
-use vizier_core::ObjectId;
 use vizier_rules::{Operation, ScalarChoiceKind};
 
 pub(super) fn program_chooses(operations: &[Operation]) -> bool {
@@ -33,26 +32,55 @@ fn amounts(held: i64) -> Vec<DecisionValue> {
     (0..=most).map(DecisionValue::VoteOption).collect()
 }
 
+/// The kinds of counters on a permanent or a player (rule 122.1).
+fn counter_kinds(engine: &MagicEngine, source: Option<CounterHolder>) -> Vec<DecisionValue> {
+    let counters = source.and_then(|source| match source {
+        CounterHolder::Object(object) => engine
+            .rules_query()
+            .object(object)
+            .filter(|object| {
+                matches!(&object.role, crate::state::ObjectRole::Permanent(permanent)
+                    if !permanent.phased_out)
+            })
+            .map(|object| &object.counters),
+        CounterHolder::Player(player) => engine
+            .rules_query()
+            .player_is_playing(player)
+            .then(|| engine.player(player))
+            .flatten()
+            .map(|player| &player.counters),
+    });
+    counters
+        .filter(|counters| counters.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
+        .map_or_else(Vec::new, |counters| {
+            counters
+                .keys()
+                .copied()
+                .map(DecisionValue::CounterKind)
+                .collect()
+        })
+}
+
 pub(super) fn candidates(
     engine: &MagicEngine,
     request: ValueChoiceInstruction,
 ) -> Vec<DecisionValue> {
     match request.domain {
-        ScalarChoiceKind::CounterKind => request.counter_source
-            .and_then(|object| engine.rules_query().object(object))
-            .filter(|object| matches!(&object.role, crate::state::ObjectRole::Permanent(permanent) if !permanent.phased_out)
-                && object.counters.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
-            .map_or_else(Vec::new, |object| object.counters.keys().copied().map(DecisionValue::CounterKind).collect()),
+        ScalarChoiceKind::CounterKind => counter_kinds(engine, request.counter_source),
         ScalarChoiceKind::VoteOption => Vec::new(),
         // A payer can pay only what they have (rules 118.3 and 119.4).
-        ScalarChoiceKind::EnergyAmount => engine.player(request.player).map_or_else(Vec::new, |state| {
-            amounts(
-                state
-                    .counters
-                    .get(&crate::game::counter_kind::ENERGY_COUNTER)
-                    .map_or(0, |count| count.get()),
-            )
-        }),
+        ScalarChoiceKind::EnergyAmount => {
+            engine
+                .player(request.player)
+                .map_or_else(Vec::new, |state| {
+                    amounts(
+                        state
+                            .counters
+                            .get(&crate::game::counter_kind::ENERGY_COUNTER)
+                            .map_or(0, |count| count.get()),
+                    )
+                })
+        }
         ScalarChoiceKind::LifeAmount => engine
             .player(request.player)
             .map_or_else(Vec::new, |state| amounts(state.life.get())),
@@ -80,7 +108,8 @@ pub(super) fn candidates(
             .participating_players()
             .into_iter()
             .filter(|player| {
-                player.0 < vizier_rules::PLAYER_SUBSET_BITS && u32::from(mask) & (1 << player.0) != 0
+                player.0 < vizier_rules::PLAYER_SUBSET_BITS
+                    && u32::from(mask) & (1 << player.0) != 0
             })
             .map(DecisionValue::Player)
             .collect(),
@@ -182,7 +211,7 @@ fn validate_counter_source(
     engine: &MagicEngine,
     evaluation: &ProgramEvaluation,
     request: ValueChoiceInstruction,
-    source: ObjectId,
+    source: CounterHolder,
 ) -> Result<(), EngineFault> {
     let invalid = EngineFault::InvalidInFlightCursor;
     let (program, _) = engine
@@ -231,9 +260,10 @@ fn validate_counter_source(
         || registers.get(usize::from(options.index))
             != Some(&Some(EvaluationValue::CounterKindOptions(Some(source))))
         || registers.get(usize::from(donor.index))
-            != Some(&Some(EvaluationValue::Target(
-                crate::state::TargetRef::Object(source),
-            )))
+            != Some(&Some(EvaluationValue::Target(match source {
+                CounterHolder::Object(object) => TargetRef::Object(object),
+                CounterHolder::Player(player) => TargetRef::Player(player),
+            })))
     {
         return Err(invalid);
     }
@@ -262,7 +292,7 @@ pub(super) fn validate(
 
 pub(super) fn step(
     view: &MagicEngine,
-    object: ObjectId,
+    object: vizier_core::ObjectId,
     evaluation: &mut ProgramEvaluation,
     cause: CauseRef,
     request: ValueChoiceInstruction,
@@ -292,7 +322,7 @@ pub(super) fn step(
 /// random source picks among the candidates, and no player is asked.
 fn draw(
     view: &MagicEngine,
-    object: ObjectId,
+    object: vizier_core::ObjectId,
     evaluation: &mut ProgramEvaluation,
     cause: CauseRef,
     request: ValueChoiceInstruction,

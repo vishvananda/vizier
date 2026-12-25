@@ -2184,6 +2184,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         )
     }
 
+    fn player_counter_kind_count(&self, player: PlayerId) -> Option<usize> {
+        Some(self.player(player)?.counters.len())
+    }
+
     fn damage_until_lethal(
         &self,
         target: &crate::state::TargetRef,

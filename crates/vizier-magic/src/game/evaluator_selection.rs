@@ -557,11 +557,12 @@ fn evaluate_counter_kinds(
         });
     }
     Ok(RuntimeValue::CounterKindOptions(
-        (count != 0).then_some(*object),
+        (count != 0).then_some(crate::state::CounterHolder::Object(*object)),
     ))
 }
 
-/// The kinds that one of several removals offers from a permanent.
+/// The kinds that one of several choices offers from a permanent or a
+/// player (rule 122.1).
 fn evaluate_removable_kinds(
     queries: &dyn RuntimeQueries,
     donor: Register,
@@ -569,16 +570,25 @@ fn evaluate_removable_kinds(
     maximum: u16,
     registers: &RegisterFile,
 ) -> Result<RuntimeValue, EvaluationError> {
-    let TargetRef::Object(object) = super::target_value(registers, donor.index)? else {
-        return Err(EvaluationError::UnsupportedOperation(
-            "Select counters of nonobject target",
-        ));
+    use crate::state::CounterHolder;
+    let donor = match super::target_value(registers, donor.index)? {
+        TargetRef::Object(object) => CounterHolder::Object(*object),
+        TargetRef::Player(player) => CounterHolder::Player(*player),
+        TargetRef::Team(_) => {
+            return Err(EvaluationError::UnsupportedOperation(
+                "Select counters of a team",
+            ));
+        }
+    };
+    // A permanent or a player that left has no counters to remove.
+    let kinds = match donor {
+        CounterHolder::Object(object) => queries.object_counter_kind_count(object),
+        CounterHolder::Player(player) => queries.player_counter_kind_count(player),
     };
     if int_value(registers, place.index)? >= int_value(registers, count.index)? {
         return Ok(RuntimeValue::CounterKindOptions(None));
     }
-    // A permanent that left has no counters to remove.
-    let kinds = queries.object_counter_kind_count(*object).unwrap_or(0);
+    let kinds = kinds.unwrap_or(0);
     if kinds > usize::from(maximum) {
         return Err(EvaluationError::SelectionBoundExceeded {
             maximum,
@@ -586,7 +596,7 @@ fn evaluate_removable_kinds(
         });
     }
     Ok(RuntimeValue::CounterKindOptions(
-        (kinds != 0).then_some(*object),
+        (kinds != 0).then_some(donor),
     ))
 }
 

@@ -1118,12 +1118,14 @@ fn decode_target_predicate_leaf(
             colors: decode_mana_colors(decoder)?,
         },
         12 => super::TargetPredicate::PermanentSubtypes(decode_ids(decoder)?),
-        94..=97 | 100..=102 | 106 | 107 | 111 | 141 => super::TargetPredicate::ObjectMatching {
-            domain: crate::TargetObjectDomain::from_predicate_tag(tag)
-                .ok_or_else(|| unknown("target_predicate", tag))?,
-            predicate: vizier_content_codec::decode_predicate(decoder)?,
-            inputs: decode_target_inputs(decoder)?,
-        },
+        94..=97 | 100..=102 | 106 | 107 | 111 | 141 | 171 => {
+            super::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::from_predicate_tag(tag)
+                    .ok_or_else(|| unknown("target_predicate", tag))?,
+                predicate: vizier_content_codec::decode_predicate(decoder)?,
+                inputs: decode_target_inputs(decoder)?,
+            }
+        }
         110 => super::TargetPredicate::KindsMatching {
             kinds: decode_target_kinds(decoder)?,
             inputs: decode_target_inputs(decoder)?,

@@ -1135,6 +1135,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn object_counter_kind_count(&self, object: vizier_core::ObjectId) -> Option<usize> {
         self.query.object_counter_kind_count(object)
     }
+    fn player_counter_kind_count(&self, player: PlayerId) -> Option<usize> {
+        RuntimeQueries::player_counter_kind_count(&self.query, player)
+    }
 
     fn spell_object_targets(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
         RuntimeQueries::spell_object_targets(&self.query, object)

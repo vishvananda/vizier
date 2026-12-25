@@ -302,3 +302,18 @@ fn a_duplicate_follows_the_card_that_an_instruction_sacrificed_or_hid() {
     let token = kicked.replace("nontoken, nonland", "nonland");
     assert!(compiles("Instant", &token).is_err());
 }
+
+#[test]
+fn counter_words_take_a_permanent_or_a_player_as_one_target() {
+    for text in [
+        "Remove up to five counters from target artifact, creature, planeswalker, or \
+         opponent.",
+        "Choose a counter on target permanent or player. Give that permanent or player \
+         another counter of that kind.",
+    ] {
+        compiles("Sorcery", text).unwrap();
+    }
+    // Every counter from a permanent or a player is another removal.
+    let every = "Remove all counters from target creature or opponent.";
+    assert!(compiles("Sorcery", every).is_err());
+}

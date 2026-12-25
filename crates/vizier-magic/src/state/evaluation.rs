@@ -8,6 +8,13 @@ use vizier_rules::{DurationKind, ScheduleBoundaryKind};
 
 use super::{EvaluatedProposal, ManaRequirement, ObjectLocation, ObjectReference, TargetRef};
 
+/// What has the counters of which a player chooses a kind (rule 122.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CounterHolder {
+    Object(ObjectId),
+    Player(PlayerId),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EvaluationValue {
     Bool(bool),
@@ -15,7 +22,7 @@ pub enum EvaluationValue {
     Color(super::Color),
     BasicLandType(vizier_content_magic::BasicLandType),
     DecisionOptions(vizier_rules::ScalarChoiceKind),
-    CounterKindOptions(Option<ObjectId>),
+    CounterKindOptions(Option<CounterHolder>),
     CounterKind(super::CounterKindId),
     PendingChoice(vizier_rules::ScalarChoiceKind),
     Int(i64),
@@ -317,11 +324,13 @@ impl ProgramEvaluation {
                         }
                     }
                 }
-                EvaluationValue::CounterKindOptions(Some(object)) => current(object, &mut map)?,
+                EvaluationValue::CounterKindOptions(Some(CounterHolder::Object(object))) => {
+                    current(object, &mut map)?;
+                }
                 EvaluationValue::CardName(_)
                 | EvaluationValue::Color(_)
                 | EvaluationValue::BasicLandType(_)
-                | EvaluationValue::CounterKindOptions(None)
+                | EvaluationValue::CounterKindOptions(None | Some(CounterHolder::Player(_)))
                 | EvaluationValue::CounterKind(_)
                 | EvaluationValue::DecisionOptions(_)
                 | EvaluationValue::PendingChoice(_)
@@ -907,7 +916,7 @@ pub struct ValueChoiceInstruction {
     pub player: PlayerId,
     pub domain: vizier_rules::ScalarChoiceKind,
     pub result: u16,
-    pub counter_source: Option<ObjectId>,
+    pub counter_source: Option<CounterHolder>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

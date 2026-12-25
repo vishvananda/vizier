@@ -1050,6 +1050,9 @@ pub(in crate::game) trait RuntimeQueries {
     fn object_counter_kind_count(&self, _object: ObjectId) -> Option<usize> {
         None
     }
+    fn player_counter_kind_count(&self, _player: PlayerId) -> Option<usize> {
+        None
+    }
     fn void_condition(&self) -> Option<bool> {
         None
     }

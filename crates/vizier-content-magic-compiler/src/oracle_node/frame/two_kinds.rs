@@ -59,9 +59,9 @@ pub(super) fn lower(
     Some(join(lowering, frame, selection, &options))
 }
 
-/// "Target permanent or player", for one more counter of each kind: the
-/// same words act on whichever is chosen, so the body of the permanent takes
-/// a target of either (rule 115.1).
+/// "Target permanent or player" and "target creature, planeswalker or
+/// opponent", for words about counters: they act on whichever is chosen, so
+/// the body of the permanent takes a target of either (rule 115.1).
 fn permanent_or_player(
     lowering: &mut Lowering,
     frame: Frame,
@@ -71,89 +71,148 @@ fn permanent_or_player(
         return None;
     };
     let permanent = slot(&first.announcement)?;
-    let player = second.announcement.targets.as_slice();
-    let [player] = player else {
+    let [player] = second.announcement.targets.as_slice() else {
+        return None;
+    };
+    let domain = if matches!(player.players, Some(ir::PlayerSet::All)) {
+        Domain::AnyPermanentOrPlayer
+    } else if matches!(
+        player.players,
+        Some(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController))
+    ) {
+        Domain::AnyPermanentOrOpponent
+    } else {
         return None;
     };
     if kind(permanent) != Some(Kind::Permanent)
-        || !matches!(permanent.filter, ir::ObjectFilter::Any)
         || !matches!(player.kind, ir::TargetKind::Player)
-        || !matches!(player.players, Some(ir::PlayerSet::All))
         || !matches!(player.filter, ir::ObjectFilter::Any)
         || player.slot.0 != permanent.slot.0
-        || !matches!(permanent.count, ir::Count::Exactly(ir::Expr::Constant(1)))
-        || !matches!(player.count, ir::Count::Exactly(ir::Expr::Constant(1)))
+        || !same_one(&permanent.count, &player.count)
         || player.distribute.is_some()
         || !player.constraints.is_empty()
         || player.chooser.is_some()
         || second.announcement.modes.is_some()
         || first.requires.is_some()
         || second.requires.is_some()
-        || !another_of_each_on(first, false)
-        || !another_of_each_on(second, true)
     {
         return None;
     }
-    Some(lower_mode(lowering, frame, first).and_then(|mut body| {
-        let (Some(mut spec), true) = (body.targets.pop(), body.targets.is_empty()) else {
-            return Err(lowering.refuse(
-                "TargetSpec",
-                permanent,
-                NodeCapability::Engine("one target slot over two kinds of object"),
-            ));
-        };
-        spec.predicate = TargetSpecPredicate::ObjectMatching {
-            domain: Domain::AnyPermanentOrPlayer,
-            predicate: ObjectPredicate::All(Vec::new()),
-            inputs: Vec::new(),
-        };
-        body.targets.push(spec);
-        Ok(body)
-    }))
+    let act = counter_act(first, false)?;
+    if counter_act(second, true) != Some(act) {
+        return None;
+    }
+    Some(either_of(lowering, frame, first, permanent, domain))
 }
 
-/// The mode gives its one target another counter of each kind on it.
-fn another_of_each_on(mode: &ir::Mode, player: bool) -> bool {
+fn either_of(
+    lowering: &mut Lowering,
+    frame: Frame,
+    first: &ir::Mode,
+    permanent: &ir::TargetSpec,
+    domain: Domain,
+) -> Lowered<NodeBody> {
+    let (_, predicate, inputs) = predicate(lowering, permanent, Kind::Permanent)?;
+    let mut body = lower_mode(lowering, frame, first)?;
+    let (Some(mut spec), true, true) = (
+        body.targets.pop(),
+        body.targets.is_empty(),
+        inputs.is_empty(),
+    ) else {
+        return Err(lowering.refuse(
+            "TargetSpec",
+            permanent,
+            NodeCapability::Engine("one target slot over two kinds of object"),
+        ));
+    };
+    spec.predicate = TargetSpecPredicate::ObjectMatching {
+        domain,
+        predicate,
+        inputs,
+    };
+    body.targets.push(spec);
+    Ok(body)
+}
+
+/// Both say "target X", or both "up to one target X".
+fn same_one(first: &ir::Count, second: &ir::Count) -> bool {
+    let one = |count: &ir::Expr| matches!(count, ir::Expr::Constant(1));
+    if let (ir::Count::Exactly(first), ir::Count::Exactly(second))
+    | (ir::Count::UpTo(first), ir::Count::UpTo(second)) = (first, second)
+    {
+        one(first) && one(second)
+    } else {
+        false
+    }
+}
+
+/// What one option does with the counters of its target.
+#[derive(PartialEq)]
+enum CounterAct<'a> {
+    /// Another counter of each kind, or of a chosen kind.
+    More(&'a ir::CounterCopies),
+    /// Remove a number, or up to a number, of counters of kinds that are
+    /// chosen.
+    Remove { up_to: bool, number: i64 },
+}
+
+/// The one instruction of a mode that acts on the counters of its target.
+fn counter_act(mode: &ir::Mode, player: bool) -> Option<CounterAct<'_>> {
     let [instruction] = mode.body.instructions.as_slice() else {
-        return false;
+        return None;
     };
-    let ir::Instruction::Effect {
-        operation:
-            ir::Operation::DuplicateCounters {
-                from: ir::CounterSource::On(from),
-                to,
-                copies: ir::CounterCopies::OneOfEachKind,
-                kind: None,
-            },
-        ..
-    } = instruction
+    let ir::Instruction::Effect { operation, .. } = instruction else {
+        return None;
+    };
+    if let ir::Operation::DuplicateCounters {
+        from: ir::CounterSource::On(from),
+        to,
+        copies: copies @ (ir::CounterCopies::OneOfEachKind | ir::CounterCopies::One),
+        kind: None,
+    } = operation
+    {
+        // The words that receive are the words that give.
+        return (its_target(from, player) && its_target(to, player))
+            .then_some(CounterAct::More(copies));
+    }
+    let ir::Operation::RemoveCounters { removals } = operation else {
+        return None;
+    };
+    let [
+        ir::CounterRemoval {
+            player: ir::PlayerRef::AbilityController,
+            recipients,
+            amount: ir::CounterAmount::Count(count),
+            kind: None,
+            selection: None,
+        },
+    ] = removals.as_slice()
     else {
-        return false;
+        return None;
     };
-    let recipient = if player {
+    let (number, up_to) = if let ir::Count::Exactly(ir::Expr::Constant(number)) = count {
+        (*number, false)
+    } else if let ir::Count::UpTo(ir::Expr::Constant(number)) = count {
+        (*number, true)
+    } else {
+        return None;
+    };
+    its_target(recipients, player).then_some(CounterAct::Remove { up_to, number })
+}
+
+/// The recipients are the one target of the mode.
+fn its_target(recipients: &ir::Recipients, player: bool) -> bool {
+    if player {
         matches!(
-            to,
+            recipients,
             ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::Target { index: 0, .. }))
         )
     } else {
         matches!(
-            to,
+            recipients,
             ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { index: 0, .. }))
         )
-    };
-    // The words that receive are the words that give.
-    let gives = if player {
-        matches!(
-            from,
-            ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::Target { index: 0, .. }))
-        )
-    } else {
-        matches!(
-            from,
-            ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { index: 0, .. }))
-        )
-    };
-    recipient && gives
+    }
 }
 
 /// The one target of an option: "target X" or "up to one target X".
