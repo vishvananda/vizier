@@ -443,9 +443,11 @@ fn quality_holds(
             ObjectNumber::ColorCount => {
                 comparison.holds(i64::from(colors.bits().count_ones()), *value)
             }
-            ObjectNumber::Power | ObjectNumber::Toughness | ObjectNumber::PowerPlusToughness => {
-                return Err(EngineFault::AbilityDefinition);
-            }
+            ObjectNumber::Power
+            | ObjectNumber::Toughness
+            | ObjectNumber::PowerPlusToughness
+            | ObjectNumber::BasePower
+            | ObjectNumber::BaseToughness => return Err(EngineFault::AbilityDefinition),
         },
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)

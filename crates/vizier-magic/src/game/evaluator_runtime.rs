@@ -772,6 +772,10 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
     fn object_toughness(&self, object: &ObjectReference) -> Option<i64>;
+    /// The base power and toughness of rule 208.4b.
+    fn object_base_power_toughness(&self, _object: &ObjectReference) -> Option<(i64, i64)> {
+        None
+    }
     fn object_power(&self, _object: &ObjectReference) -> Option<i64> {
         None
     }

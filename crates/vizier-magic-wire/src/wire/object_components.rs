@@ -489,6 +489,7 @@ pub(crate) fn encode_characteristics(
         controller,
         power,
         toughness,
+        base,
         loyalty,
         defense,
         text_substitutions,
@@ -513,6 +514,8 @@ pub(crate) fn encode_characteristics(
         controller: controller.map(encode_player),
         power: power.map(vizier_core::CheckedI64::get),
         toughness: toughness.map(vizier_core::CheckedI64::get),
+        base_power: base.map(|(power, _)| power.get()),
+        base_toughness: base.map(|(_, toughness)| toughness.get()),
         loyalty: loyalty.map(vizier_core::CheckedI64::get),
         defense: defense.map(vizier_core::CheckedI64::get),
         text_substitutions: text_substitutions
@@ -579,6 +582,7 @@ pub(crate) fn decode_characteristics(
         controller: value.controller.map(decode_player),
         power: value.power.map(Into::into),
         toughness: value.toughness.map(Into::into),
+        base: decode_base(value.base_power, value.base_toughness)?,
         loyalty: value.loyalty.map(Into::into),
         defense: value.defense.map(Into::into),
         text_substitutions: value
@@ -602,6 +606,20 @@ pub(crate) fn decode_characteristics(
             .map(|value| decode_land_type(value, "characteristics.landwalk_snow_land_types"))
             .collect::<Result<_, _>>()?,
     })
+}
+
+fn decode_base(
+    power: Option<i64>,
+    toughness: Option<i64>,
+) -> Result<Option<(vizier_core::CheckedI64, vizier_core::CheckedI64)>, WireError> {
+    match (power, toughness) {
+        (Some(power), Some(toughness)) => Ok(Some((power.into(), toughness.into()))),
+        (None, None) => Ok(None),
+        (Some(_), None) | (None, Some(_)) => Err(WireError::new(
+            WireErrorKind::MissingField,
+            "characteristics.base",
+        )),
+    }
 }
 
 fn decode_land_type(value: i32, field: &'static str) -> Result<LandType, WireError> {
@@ -674,6 +692,7 @@ mod tests {
             controller: Some(vizier_core::PlayerId(1)),
             power: None,
             toughness: None,
+            base: None,
             loyalty: None,
             defense: None,
             text_substitutions: vec![

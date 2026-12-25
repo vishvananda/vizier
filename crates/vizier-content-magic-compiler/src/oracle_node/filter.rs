@@ -2236,7 +2236,7 @@ fn damage_record(damage: &ir::DamageEvent) -> Result<Record<'_>, &'static str> {
 }
 
 /// A characteristic of the candidate, read where the filter is evaluated
-/// (rules 202.3 and 208). Base values need a different read.
+/// (rules 202.3, 208 and 208.4b).
 pub(super) fn property_number(
     lowering: &mut Lowering,
     property: &ir::Property,
@@ -2249,9 +2249,9 @@ pub(super) fn property_number(
         Property::ManaValue => Ok(ObjectNumber::ManaValue),
         Property::ColorCount => Ok(ObjectNumber::ColorCount),
         Property::TotalPowerAndToughness => Ok(ObjectNumber::PowerPlusToughness),
+        Property::BasePower => Ok(ObjectNumber::BasePower),
+        Property::BaseToughness => Ok(ObjectNumber::BaseToughness),
         Property::SpellX
-        | Property::BasePower
-        | Property::BaseToughness
         | Property::Loyalty
         | Property::CreatureTypeCount
         | Property::CardTypeCount
@@ -2265,14 +2265,11 @@ pub(super) fn property_number(
         | Property::RegenerationsThisTurn
         | Property::GenericManaInCost
         | Property::ManaColorsCouldProduce
-        | Property::CounterCount => {
-            let gap = if let Property::BasePower | Property::BaseToughness = property {
-                "a read of power or toughness before counters and modifications"
-            } else {
-                "a predicate that reads this number of an object"
-            };
-            Err(lowering.refuse("Property", property, NodeCapability::Engine(gap)))
-        }
+        | Property::CounterCount => Err(lowering.refuse(
+            "Property",
+            property,
+            NodeCapability::Engine("a predicate that reads this number of an object"),
+        )),
         // The record of a card holds what intensify added, and no object
         // predicate reads it with the printed starting number.
         Property::Intensity => Err(lowering.refuse(

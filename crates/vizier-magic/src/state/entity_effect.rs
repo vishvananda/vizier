@@ -435,6 +435,9 @@ pub struct CurrentCharacteristics {
     pub controller: Option<PlayerId>,
     pub power: Option<GameInt>,
     pub toughness: Option<GameInt>,
+    /// The base power and toughness (rule 208.4b), only where a later effect
+    /// or counter made the current values differ from them.
+    pub base: Option<(GameInt, GameInt)>,
     pub loyalty: Option<GameInt>,
     pub defense: Option<GameInt>,
     pub text_substitutions: Vec<TextWordSubstitution>,
@@ -444,6 +447,23 @@ pub struct CurrentCharacteristics {
     )>,
     pub landwalk_land_types: Vec<vizier_content_magic::LandType>,
     pub landwalk_snow_land_types: Vec<vizier_content_magic::LandType>,
+}
+
+impl CurrentCharacteristics {
+    /// The base power and toughness (rule 208.4b). An undefined number is
+    /// zero (rule 208.5).
+    #[must_use]
+    pub fn base_power_toughness(&self) -> (i64, i64) {
+        self.base.map_or_else(
+            || {
+                (
+                    self.power.map_or(0, GameInt::get),
+                    self.toughness.map_or(0, GameInt::get),
+                )
+            },
+            |(power, toughness)| (power.get(), toughness.get()),
+        )
+    }
 }
 
 pub type RelationSnapshot<O = ObjectId> =

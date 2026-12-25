@@ -98,6 +98,12 @@ pub(in crate::game) fn object_number(
     match number {
         ObjectNumber::Power => queries.object_power(object),
         ObjectNumber::Toughness => queries.object_toughness(object),
+        ObjectNumber::BasePower => queries
+            .object_base_power_toughness(object)
+            .map(|(power, _)| power),
+        ObjectNumber::BaseToughness => queries
+            .object_base_power_toughness(object)
+            .map(|(_, toughness)| toughness),
         ObjectNumber::ManaValue => queries.object_mana_value(object),
         ObjectNumber::PowerPlusToughness => queries
             .object_power(object)?
@@ -849,14 +855,17 @@ impl Context<'_> {
     ) -> Result<bool, EvaluationError> {
         use vizier_rules::ObjectNumber;
         match number {
-            ObjectNumber::Power | ObjectNumber::Toughness | ObjectNumber::PowerPlusToughness => {
-                self.queries
-                    .object_has_any_region_card_type(
-                        object,
-                        &[RegionCardType::Permanent(PermanentType::Creature)],
-                    )
-                    .ok_or(EvaluationError::MissingPredicateQuery)
-            }
+            ObjectNumber::Power
+            | ObjectNumber::Toughness
+            | ObjectNumber::PowerPlusToughness
+            | ObjectNumber::BasePower
+            | ObjectNumber::BaseToughness => self
+                .queries
+                .object_has_any_region_card_type(
+                    object,
+                    &[RegionCardType::Permanent(PermanentType::Creature)],
+                )
+                .ok_or(EvaluationError::MissingPredicateQuery),
             ObjectNumber::ManaValue | ObjectNumber::ColorCount => Ok(true),
         }
     }

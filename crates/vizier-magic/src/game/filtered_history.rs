@@ -604,10 +604,10 @@ pub(super) fn count(
         match moves.reduction {
             HistoryReduction::Count => total = total.checked_add(1)?,
             HistoryReduction::Total(number) => {
-                total = total.checked_add(recorded_number(change, number))?;
+                total = total.checked_add(recorded_number(change, number)?)?;
             }
             HistoryReduction::Greatest(number) => {
-                let value = recorded_number(change, number);
+                let value = recorded_number(change, number)?;
                 greatest = Some(greatest.map_or(value, |held| held.max(value)));
             }
             HistoryReduction::CardTypes => {
@@ -764,14 +764,16 @@ fn selects(event: HistoryEvent, looks_back: bool, change: &HistoryMove) -> bool 
     }
 }
 
-fn recorded_number(change: &HistoryMove, number: ObjectNumber) -> i64 {
-    match number {
+/// A record keeps no base numbers, and no catalog reduces them.
+fn recorded_number(change: &HistoryMove, number: ObjectNumber) -> Option<i64> {
+    Some(match number {
         ObjectNumber::Power => change.power,
         ObjectNumber::Toughness => change.toughness,
         ObjectNumber::PowerPlusToughness => change.power.saturating_add(change.toughness),
         ObjectNumber::ManaValue => change.mana_value,
         ObjectNumber::ColorCount => i64::from(change.colors.count_ones()),
-    }
+        ObjectNumber::BasePower | ObjectNumber::BaseToughness => return None,
+    })
 }
 
 /// The permanent that a cast spell became (rule 400.7), read from the facts

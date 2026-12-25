@@ -42,6 +42,7 @@ fn characteristic_id_sequences_survive_inline_storage_spill_and_wire() {
             controller: None,
             power: None,
             toughness: None,
+            base: None,
             loyalty: None,
             defense: None,
             text_substitutions: vec![],

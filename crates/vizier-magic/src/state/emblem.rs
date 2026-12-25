@@ -93,6 +93,7 @@ pub(crate) fn retained_metadata(
         controller: Some(controller),
         power: None,
         toughness: None,
+        base: None,
         loyalty: None,
         defense: None,
         text_substitutions: Vec::new(),

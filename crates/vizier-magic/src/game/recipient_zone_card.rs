@@ -68,6 +68,7 @@ pub(crate) fn values(
         controller: None,
         power: number(face.power.as_ref()),
         toughness: number(face.toughness.as_ref()),
+        base: None,
         loyalty: None,
         defense: None,
         text_substitutions: Vec::new(),

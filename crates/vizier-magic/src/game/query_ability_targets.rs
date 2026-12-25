@@ -799,6 +799,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::object_toughness(&self.query, object)
     }
 
+    fn object_base_power_toughness(&self, object: &ObjectReference) -> Option<(i64, i64)> {
+        RuntimeQueries::object_base_power_toughness(&self.query, object)
+    }
+
     fn object_power(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::object_power(&self.query, object)
     }

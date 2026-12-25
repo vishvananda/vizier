@@ -1,0 +1,30 @@
+//! Accepted readings and near misses of entry and damage replacements.
+use super::{CompilePath, tests::probe_source};
+
+fn compiles(type_line: &str, text: &str) -> Result<crate::CompiledCard, String> {
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source = probe_source(type_line, text);
+    let (path, result) = grammar.compile_with_path(&source, &rules);
+    if path == CompilePath::Node {
+        result.map_err(|refusal| format!("{refusal:?}"))
+    } else {
+        Err(format!("{path:?}: {result:?}"))
+    }
+}
+
+#[test]
+fn a_filter_reads_base_power_and_toughness() {
+    for text in [
+        "Whenever another creature you control with base power 1 enters, it gains \
+         haste until end of turn.",
+        "When this creature enters, draw a card for each creature you control with \
+         base power and toughness 2/2.",
+    ] {
+        compiles("Creature — Otter", text).unwrap();
+    }
+    // A selector of a static ability reads inside the layers, where no base
+    // number is kept.
+    let anthem = "Creatures you control with base power 1 get +1/+1.";
+    assert!(compiles("Enchantment", anthem).is_err());
+}

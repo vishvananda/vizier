@@ -1687,6 +1687,21 @@ impl RuntimeQueries for RulesQuery<'_> {
         }
     }
 
+    fn object_base_power_toughness(&self, object: &ObjectReference) -> Option<(i64, i64)> {
+        match object {
+            ObjectReference::Live(object) => Some(
+                self.measured_characteristics(*object)
+                    .ok()?
+                    .base_power_toughness(),
+            ),
+            ObjectReference::LastKnown(last_known) => Some(
+                self.last_known(*last_known)?
+                    .characteristics
+                    .base_power_toughness(),
+            ),
+        }
+    }
+
     fn object_power(&self, object: &ObjectReference) -> Option<i64> {
         match object {
             // CR 208.5: an undefined power is zero when a rule needs it.

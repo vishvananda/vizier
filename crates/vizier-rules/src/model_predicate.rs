@@ -12,6 +12,11 @@ pub enum ObjectNumber {
     ColorCount,
     /// The sum of the current power and toughness of one object.
     PowerPlusToughness,
+    /// The power after the effects that set it, and before the counters and
+    /// effects that modify it (rule 208.4b).
+    BasePower,
+    /// The toughness that [`Self::BasePower`] reads for power.
+    BaseToughness,
 }
 
 impl ObjectNumber {
@@ -23,6 +28,8 @@ impl ObjectNumber {
             Self::ManaValue => 3,
             Self::ColorCount => 4,
             Self::PowerPlusToughness => 27,
+            Self::BasePower => 107,
+            Self::BaseToughness => 108,
         }
     }
 
@@ -34,6 +41,8 @@ impl ObjectNumber {
             3 => Some(Self::ManaValue),
             4 => Some(Self::ColorCount),
             27 => Some(Self::PowerPlusToughness),
+            107 => Some(Self::BasePower),
+            108 => Some(Self::BaseToughness),
             _ => None,
         }
     }

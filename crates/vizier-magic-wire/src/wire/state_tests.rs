@@ -324,6 +324,7 @@ fn temporary_absence_snapshot_and_reference_round_trip() {
             controller: Some(PlayerId(1)),
             power: Some(3_i64.into()),
             toughness: Some(6_i64.into()),
+            base: None,
             loyalty: None,
             defense: None,
             text_substitutions: Vec::new(),

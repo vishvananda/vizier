@@ -15,6 +15,7 @@ pub(super) fn apply(
     effects: &[layer_order::ApplicableEffectPart<'_>],
     current: &mut CurrentCharacteristics,
     include_retained: bool,
+    base_values: &mut Option<super::super::power_toughness::Values>,
 ) -> Result<usize, CharacteristicError> {
     let set_layer = ContinuousLayer::PowerToughness(PowerToughnessLayer::Set);
     let counters = ContinuousLayer::PowerToughness(PowerToughnessLayer::Counters);
@@ -99,6 +100,10 @@ pub(super) fn apply(
         }
         let time = (effect.layer == set_layer).then_some(effect.timestamp);
         record.apply_before(set_layer, time, application.catalog, current);
+        // The base numbers stand before the first later change (rule 208.4b).
+        if effect.layer > set_layer {
+            base_values.get_or_insert((current.power, current.toughness));
+        }
         if effect.layer >= counters {
             return Ok(index);
         }
@@ -116,6 +121,7 @@ pub(super) fn apply(
         }
     }
     record.apply_before(set_layer, None, application.catalog, current);
+    base_values.get_or_insert((current.power, current.toughness));
     Ok(effects.len())
 }
 

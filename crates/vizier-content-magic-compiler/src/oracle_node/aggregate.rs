@@ -454,7 +454,11 @@ fn members(
         ));
     }
     let creature_number = match number {
-        ObjectNumber::Power | ObjectNumber::Toughness | ObjectNumber::PowerPlusToughness => true,
+        ObjectNumber::Power
+        | ObjectNumber::Toughness
+        | ObjectNumber::PowerPlusToughness
+        | ObjectNumber::BasePower
+        | ObjectNumber::BaseToughness => true,
         ObjectNumber::ManaValue | ObjectNumber::ColorCount => false,
     };
     if number == ObjectNumber::ManaValue && owned_commanders(objects) {

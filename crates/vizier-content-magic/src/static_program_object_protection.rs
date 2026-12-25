@@ -33,9 +33,11 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
         ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Compare { number, .. } => match number {
             ObjectNumber::ManaValue | ObjectNumber::ColorCount => true,
-            ObjectNumber::Power | ObjectNumber::Toughness | ObjectNumber::PowerPlusToughness => {
-                false
-            }
+            ObjectNumber::Power
+            | ObjectNumber::Toughness
+            | ObjectNumber::PowerPlusToughness
+            | ObjectNumber::BasePower
+            | ObjectNumber::BaseToughness => false,
         },
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }

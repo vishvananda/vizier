@@ -927,6 +927,12 @@ fn hash_current_characteristics<H: StateHasher>(hash: &mut H, value: &CurrentCha
     );
     hash_option_u32(hash, value.controller.map(|player| player.0));
     hash_characteristic_mana_and_landwalk(hash, value);
+    // Only base numbers that differ are part of the traversal.
+    if let Some((power, toughness)) = value.base {
+        hash.tag(9);
+        hash.u64(power.get().cast_unsigned());
+        hash.u64(toughness.get().cast_unsigned());
+    }
     if !value.text_substitutions.is_empty() {
         hash.tag(1);
         hash.u64(
@@ -1036,6 +1042,7 @@ mod tests {
             controller: None,
             power: None,
             toughness: None,
+            base: None,
             loyalty: None,
             defense: None,
             text_substitutions: Vec::new(),

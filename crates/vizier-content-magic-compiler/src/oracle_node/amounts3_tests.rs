@@ -185,13 +185,12 @@ fn total_power_and_toughness_is_one_number_of_a_candidate() {
         "{B}",
         "Destroy target creature with total power and toughness 5 or less.",
     );
-    // Base power is another read, which the engine does not have.
-    let (path, card) = compile(
+    // Base power is another number (rule 208.4b).
+    lowers(
         "Instant",
         "{B}",
         "Destroy target creature with base power 2 or less.",
     );
-    assert!(path != CompilePath::Node || card.is_none());
 }
 
 /// "The greatest mana value among creatures they control" is each player's

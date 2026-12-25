@@ -235,9 +235,9 @@ fn numeric_target_refuses_unread_properties_tests_and_comparisons() {
     };
     for (property, test, form) in [
         (
-            Property::BasePower,
+            Property::Loyalty,
             compare(Comparison::Equal),
-            "Property::BasePower",
+            "Property::Loyalty",
         ),
         (
             Property::ManaValue,

@@ -23,8 +23,9 @@ impl CharacteristicEffectApplication<'_> {
         effects: &[layer_order::ApplicableEffectPart<'_>],
         current: &mut CurrentCharacteristics,
         include_retained: bool,
+        base: &mut Option<super::power_toughness::Values>,
     ) -> Result<usize, CharacteristicError> {
-        static_base::apply(self, query, effects, current, include_retained)
+        static_base::apply(self, query, effects, current, include_retained, base)
     }
 
     pub(super) fn apply_before_counter_sublayer(

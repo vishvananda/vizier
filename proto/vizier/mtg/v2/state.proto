@@ -840,6 +840,10 @@ message CurrentCharacteristics {
   repeated ManaTypeReplacement mana_replacements = 12;
   repeated LandType landwalk_land_types = 13;
   repeated LandType landwalk_snow_land_types = 14;
+  // The base power and toughness (rule 208.4b), only where they differ from
+  // the current numbers. Both are present or neither.
+  optional sint64 base_power = 145;
+  optional sint64 base_toughness = 146;
 }
 
 message ManaTypeReplacement {

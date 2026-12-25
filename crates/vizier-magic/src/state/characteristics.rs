@@ -449,11 +449,13 @@ fn derive_modified_layers(
         include_turn_effects || lasts_past_this_turn(duration)
     })?;
     apply_characteristic_defining_power_toughness(state, catalog, rules, object_id, &mut current)?;
+    let mut base = None;
     let counter_boundary = effect_application.apply_with_static_base_before_counters(
         query,
         &effects,
         &mut current,
         include_turn_effects,
+        &mut base,
     )?;
     // A layer-7c modifier can depend on a keyword lost in layer 6.
     keyword_removal::apply(state, catalog, rules, object_id, &mut current, &effects);
@@ -470,6 +472,7 @@ fn derive_modified_layers(
         effect_application.apply(&effects[counter_boundary..], &mut current, None)?;
     }
     power_toughness::finish(catalog, &mut current);
+    power_toughness::record_base(&mut current, base);
     Ok(current)
 }
 pub use memo::{MemoEpoch, MemoVerification};
@@ -642,6 +645,7 @@ pub(crate) fn base_characteristics(
         controller: role_controller(&object.role),
         power: values.power,
         toughness: values.toughness,
+        base: None,
         loyalty: values.loyalty,
         defense: values.defense,
         text_substitutions: Vec::new(),

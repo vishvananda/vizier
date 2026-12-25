@@ -171,6 +171,8 @@ mod earthbend;
 mod emit;
 mod energy_payment;
 #[cfg(test)]
+mod entries53_tests;
+#[cfg(test)]
 mod event_bodies_tests;
 #[cfg(test)]
 mod event_programs_tests;

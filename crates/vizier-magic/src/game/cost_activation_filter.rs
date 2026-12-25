@@ -230,6 +230,10 @@ impl RuntimeQueries for ActivationQuery<'_> {
         RuntimeQueries::object_toughness(&self.query, object)
     }
 
+    fn object_base_power_toughness(&self, object: &ObjectReference) -> Option<(i64, i64)> {
+        RuntimeQueries::object_base_power_toughness(&self.query, object)
+    }
+
     fn object_chosen_basic_land_type(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::object_chosen_basic_land_type(&self.query, object)
     }

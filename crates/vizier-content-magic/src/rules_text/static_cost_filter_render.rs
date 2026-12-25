@@ -247,6 +247,8 @@ fn clause(
                 ObjectNumber::ManaValue => "mana value",
                 ObjectNumber::ColorCount => "number of colors",
                 ObjectNumber::PowerPlusToughness => "total power and toughness",
+                ObjectNumber::BasePower => "base power",
+                ObjectNumber::BaseToughness => "base toughness",
             };
             let bound = match comparison {
                 IntegerComparison::Equal => format!("{value}"),
