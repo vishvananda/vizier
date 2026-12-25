@@ -242,7 +242,7 @@ fn finish_after_operations(
     else {
         return Ok(None);
     };
-    let plan = engine.instant_finish_plan(
+    let finish = engine.instant_finish_plan(
         source,
         InstantResolutionEffects {
             mutations: opening,
@@ -250,7 +250,7 @@ fn finish_after_operations(
         },
         land.entry,
     )?;
-    let mut initial = initial_mutations(plan);
+    let mut initial = initial_mutations(finish);
     // The operations follow what starts the resolution.
     initial.mutations.splice(1..1, land.operations);
     Ok(Some(engine.commit_prepared_initial(

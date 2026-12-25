@@ -704,25 +704,19 @@ impl Context<'_> {
                 .object_has_state(object, *fact)
                 .ok_or_else(missing)?,
             ObjectPredicate::DamagedThisTurnBy(input) => {
-                let PredicateInput::Object(source) = self.input(*input)? else {
-                    return Err(missing());
-                };
+                let source = self.object(*input)?;
                 queries
                     .object_was_damaged_by(object, source)
                     .ok_or_else(missing)?
             }
             ObjectPredicate::ConvokedSource(input) => {
-                let PredicateInput::Object(source) = self.input(*input)? else {
-                    return Err(missing());
-                };
+                let source = self.object(*input)?;
                 queries
                     .object_convoked(object, source)
                     .ok_or_else(missing)?
             }
             ObjectPredicate::DamagedPlayerThisTurn(input) => {
-                let PredicateInput::Player(player) = self.input(*input)? else {
-                    return Err(missing());
-                };
+                let player = self.player(*input)?;
                 queries
                     .object_damaged_player(object, player)
                     .ok_or_else(missing)?
@@ -921,6 +915,19 @@ impl Context<'_> {
             .get(usize::from(input))
             .copied()
             .ok_or(EvaluationError::MissingPredicateQuery)
+    }
+
+    fn object(&self, input: u16) -> Result<&ObjectReference, EvaluationError> {
+        match self.input(input)? {
+            PredicateInput::Object(object) => Ok(object),
+            PredicateInput::Player(_)
+            | PredicateInput::Objects(_)
+            | PredicateInput::Subtype(_)
+            | PredicateInput::SubtypeName(_)
+            | PredicateInput::Int(_)
+            | PredicateInput::Color(_)
+            | PredicateInput::CardName(_) => Err(EvaluationError::MissingPredicateQuery),
+        }
     }
 
     fn player(&self, input: u16) -> Result<PlayerId, EvaluationError> {
