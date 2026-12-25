@@ -384,7 +384,8 @@ impl RestrictionKind {
             | Self::TapPowerBonus
             | Self::SpellLimitPerTurn
             | Self::DrawLimitPerTurn
-            | Self::OpponentDiscardToBattlefield => &[ValueType::Int, ValueType::Int],
+            | Self::OpponentDiscardToBattlefield
+            | Self::KeywordCostOffer => &[ValueType::Int, ValueType::Int],
             Self::CantBlockAttackerPowerAtLeastUnlessPaid
             | Self::CantBlockAttackerColorPowerAtLeast
             | Self::MaximumHandSize
@@ -406,7 +407,6 @@ impl RestrictionKind {
                 &[ValueType::Int, ValueType::Int]
             }
             Self::SpellCostOffer => &[ValueType::Int; 10],
-            Self::KeywordCostOffer => &[ValueType::Int, ValueType::Int],
             Self::SpellCostAdjustmentColored | Self::ActivatedAbilityCostModification => &[
                 ValueType::Int,
                 ValueType::Int,
