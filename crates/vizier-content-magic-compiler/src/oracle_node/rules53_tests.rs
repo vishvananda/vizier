@@ -242,3 +242,25 @@ fn a_cost_puts_a_card_from_hand_on_top_of_the_library() {
         "Put a card from your hand on top of your library: Draw a card.",
     );
 }
+
+#[test]
+fn a_cost_takes_one_object_of_the_announced_mana_value() {
+    lowers(
+        "Artifact Creature \u{2014} Construct",
+        "{T}, Sacrifice an artifact with mana value X: Return target artifact card with mana value less than X from your graveyard to the battlefield.",
+    );
+    lowers(
+        "Enchantment",
+        "{X}, Discard a card with mana value X: This enchantment deals X damage to any target.",
+    );
+    lowers(
+        "Artifact",
+        "Discard a card with mana value X: Counter target spell with mana value X.",
+    );
+    // Two objects would have to share one value.
+    refuses(
+        "Artifact",
+        "Discard two cards with mana value X: You gain X life.",
+        NodeCapability::Engine("computed bound in a filter that the engine evaluates alone"),
+    );
+}

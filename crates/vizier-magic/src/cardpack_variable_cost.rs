@@ -15,6 +15,9 @@ pub(super) fn has_variable(cost: &Cost) -> bool {
         Cost::RemoveSourceCounters { count, .. } | Cost::ReturnPermanentsToHand { count, .. } => {
             super::number_uses_chosen_x(count)
         }
+        Cost::DiscardMatching { object, .. } => object
+            .inputs
+            .contains(&vizier_content_magic::TargetPredicateInput::ChosenX),
         Cost::SacrificePermanentWithManaValue { mana_value, .. } => {
             super::number_uses_chosen_x(mana_value)
         }
@@ -59,7 +62,6 @@ pub(super) fn has_variable(cost: &Cost) -> bool {
         | Cost::UntapPermanentCount { .. }
         | Cost::TapCreaturesTotalPower { .. }
         | Cost::DiscardLastCardDrawnThisTurn
-        | Cost::DiscardMatching { .. }
         | Cost::Alternatives { .. }
         | Cost::RemoveCountersExact { .. }
         | Cost::RemoveAnyCounters { .. }

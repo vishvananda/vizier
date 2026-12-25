@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules53.cost_value_x_sacrifice";
+case = "A sacrificed artifact of mana value X bounds the returned artifact card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["107.3a", "601.2b", "601.2c", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4ebce651-ef95-4a96-b720-a23757d641c8" as $welder { owner = A; zone = battlefield; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = battlefield; }
+  card oracle "a2529491-7389-4cfa-92d2-145eda779603" as $ingot { owner = A; zone = battlefield; }
+  zone A.graveyard bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; } card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $equal { owner = A; } }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_a { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_b { owner = B; } }
+}
+
+actions {
+  A activate $welder ability printed 1 choosing { target_group 1 = [$ring]; variable x = 2; sacrifice = $stone; };
+}

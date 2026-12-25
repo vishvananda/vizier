@@ -217,9 +217,12 @@ pub(super) fn selection_predicate(
                                 subtype,
                             )?)
                         }
+                        // A cost names the X that its payer announced.
+                        crate::TargetSpecPredicateInput::ChosenX => {
+                            vizier_content_magic::TargetPredicateInput::ChosenX
+                        }
                         // A selection is made while its ability resolves.
-                        crate::TargetSpecPredicateInput::ChosenX
-                        | crate::TargetSpecPredicateInput::Counted(_)
+                        crate::TargetSpecPredicateInput::Counted(_)
                         | crate::TargetSpecPredicateInput::EventPlayer
                         | crate::TargetSpecPredicateInput::SourceSuccessor
                         | crate::TargetSpecPredicateInput::EventSuccessor

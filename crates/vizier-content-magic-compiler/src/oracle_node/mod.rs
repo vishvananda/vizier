@@ -132,6 +132,7 @@ mod cost_alternatives;
 #[cfg(test)]
 mod cost_branches_tests;
 mod cost_gaps;
+mod cost_mana_value;
 mod cost_parts_library;
 pub(crate) mod cost_x;
 mod counted_cost;

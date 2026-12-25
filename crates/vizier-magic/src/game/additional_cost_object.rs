@@ -155,6 +155,9 @@ impl MagicEngine {
             AdditionalCostDefinition::DiscardMatching {
                 object: matching, ..
             } => {
+                let chosen =
+                    super::super::query_target_bounds::selection(matching, &choices.variables);
+                let matching = chosen.as_ref().unwrap_or(matching);
                 super::chosen_discard::eligible(self, player, subject, object)
                     && self.additional_cost_card_matches(player, subject, matching, object)
             }

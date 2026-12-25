@@ -1062,19 +1062,15 @@ impl MagicEngine {
             .as_ref()
             .and_then(|range| range.values.as_ref())
         {
-            let mut listed = values
+            let listed = values
                 .iter()
                 .copied()
                 .filter(|value| *value >= minimum && *value <= maximum && payable(*value));
-            let Some(first) = listed.next() else {
-                return Ok(None);
-            };
-            let last = listed.next_back().unwrap_or(first);
-            return Ok(Some(PendingVariable::interval(
+            // Only a listed value states an object that the payer holds.
+            return Ok(PendingVariable::from_sorted_values(
                 VariableId(0),
-                CheckedI64::new(first),
-                CheckedI64::new(last),
-            )));
+                listed.map(CheckedI64::new).collect(),
+            ));
         }
         if !payable(minimum) {
             return Ok(None);

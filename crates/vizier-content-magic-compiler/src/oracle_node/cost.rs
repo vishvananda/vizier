@@ -594,6 +594,11 @@ pub fn lower_sacrifice(
         };
         return Err(lowering.refuse("CostPart", part, gap));
     };
+    if count == 1
+        && let Some(rest) = super::cost_mana_value::split(filter)
+    {
+        return super::cost_mana_value::sacrifice(lowering, &rest);
+    }
     let (pool, another) = split_another(filter);
     let token = token_subtype(lowering, pool)?;
     // "Another" and several tokens of one subtype use the object predicate.
@@ -1681,6 +1686,12 @@ pub fn lower_discard(
             NodeCapability::Engine("a discard cost of a computed number of cards"),
         ));
     };
+    if count == 1
+        && !random
+        && let Some(rest) = super::cost_mana_value::split(filter)
+    {
+        return super::cost_mana_value::discard(lowering, &rest);
+    }
     let extension = match (filter, random) {
         (Filter::Any, true) => AdditionalCostExtension::DiscardRandomCards(count),
         (Filter::Any, false) if count == 1 => AdditionalCostExtension::DiscardChosenCard,

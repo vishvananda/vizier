@@ -1274,6 +1274,10 @@ fn announces_x(cost: &NodeActivation) -> bool {
             .additional_costs
             .iter()
             .any(super::counted_cost::reads_x)
+        || cost
+            .additional_costs
+            .iter()
+            .any(super::cost_mana_value::reads_x)
 }
 
 fn lower_activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {

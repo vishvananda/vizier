@@ -113,7 +113,36 @@ impl MagicEngine {
                     values: Some(values),
                 })
             }
+            [cost @ AdditionalCostDefinition::DiscardMatching { count: 1, object }]
+                if object
+                    .inputs
+                    .contains(&vizier_content_magic::TargetPredicateInput::ChosenX) =>
+            {
+                Some(self.discard_value_range(player, subject, cost))
+            }
             _ => None,
+        }
+    }
+
+    /// The mana values of the cards that the payer can discard, in order. One
+    /// pass over the hand.
+    fn discard_value_range(
+        &self,
+        player: PlayerId,
+        subject: crate::game::in_flight::InFlightSubject,
+        cost: &AdditionalCostDefinition,
+    ) -> ChosenXCostRange {
+        let mut values = self
+            .pending_typed_discard_objects(player, subject, cost, &StackChoices::default())
+            .into_iter()
+            .filter_map(|card| self.hand_card_mana_value(card))
+            .collect::<Vec<_>>();
+        values.sort_unstable();
+        values.dedup();
+        ChosenXCostRange {
+            minimum: *values.first().unwrap_or(&1),
+            maximum: *values.last().unwrap_or(&0),
+            values: Some(values),
         }
     }
 }

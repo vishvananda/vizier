@@ -776,7 +776,8 @@ fn valid_selector_predicate(definition: &crate::SelectionPredicateDefinition) ->
                 .inputs
                 .get(usize::from(index))
                 .is_some_and(|input| {
-                    // Only a target reads a computed value.
+                    // Only a target reads a computed value, and a cost the X
+                    // that its payer announced.
                     Some(value_type)
                         == match input {
                             crate::TargetPredicateInput::Source
@@ -792,8 +793,8 @@ fn valid_selector_predicate(definition: &crate::SelectionPredicateDefinition) ->
                             crate::TargetPredicateInput::SourceTimesKicked
                             | crate::TargetPredicateInput::EventAmount
                             | crate::TargetPredicateInput::EventObject(_)
+                            | crate::TargetPredicateInput::ChosenX
                             | crate::TargetPredicateInput::Counted { .. } => Some(ValueType::Int),
-                            crate::TargetPredicateInput::ChosenX => None,
                         }
                 })
         });

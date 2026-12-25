@@ -91,9 +91,10 @@ pub(super) fn encode_selection_predicate(
                 encode_id(encoder, *program);
                 encoder.u32(u32::from(*register));
             }
+            // A cost names the X that its payer announced.
+            crate::TargetPredicateInput::ChosenX => encoder.u8(4),
             // A selection is made while its ability resolves.
-            crate::TargetPredicateInput::ChosenX
-            | crate::TargetPredicateInput::EventPlayer
+            crate::TargetPredicateInput::EventPlayer
             | crate::TargetPredicateInput::SourceSuccessor
             | crate::TargetPredicateInput::EventSuccessor
             | crate::TargetPredicateInput::DefendingPlayer
@@ -116,6 +117,7 @@ pub(super) fn decode_selection_predicate(
         inputs: decoder.vec(|decoder| match decoder.u8()? {
             1 => Ok(crate::TargetPredicateInput::Controller),
             3 => Ok(crate::TargetPredicateInput::Source),
+            4 => Ok(crate::TargetPredicateInput::ChosenX),
             2 => Ok(crate::TargetPredicateInput::Subtype(decode_id(decoder)?)),
             5 => Ok(crate::TargetPredicateInput::Counted {
                 program: decode_id(decoder)?,

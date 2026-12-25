@@ -132,6 +132,39 @@ pub(super) fn read(
     })
 }
 
+/// The card predicate of a cost with the announced X stated. Before X is
+/// chosen each card can satisfy the comparison for some X (rule 601.2b).
+pub(super) fn selection(
+    matching: &SelectionPredicateDefinition,
+    variables: &BTreeMap<VariableId, GameInt>,
+) -> Option<SelectionPredicateDefinition> {
+    if !matching.inputs.contains(&TargetPredicateInput::ChosenX) {
+        return None;
+    }
+    let x = variables
+        .get(&VariableId(0))
+        .map_or(Bound::Open, |x| Bound::Value(x.get()));
+    let bounds = matching
+        .inputs
+        .iter()
+        .map(|input| (*input == TargetPredicateInput::ChosenX).then_some(x))
+        .collect::<Vec<_>>();
+    Some(SelectionPredicateDefinition {
+        predicate: bounded(&matching.predicate, &bounds),
+        inputs: matching
+            .inputs
+            .iter()
+            .map(|input| {
+                if *input == TargetPredicateInput::ChosenX {
+                    TargetPredicateInput::Controller
+                } else {
+                    input.clone()
+                }
+            })
+            .collect(),
+    })
+}
+
 fn computed(input: &TargetPredicateInput) -> bool {
     match input {
         TargetPredicateInput::ChosenX
