@@ -125,3 +125,22 @@ fn graveyard_to_shuffled_library_replacement_lowers() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn spell_cost_rule_with_cast_by_controller_and_chosen_value_lowers() {
+    for (type_line, text) in [
+        (
+            "Creature — Human Advisor",
+            "As this creature enters, choose a noncreature, nonland card name.\n\
+             Your opponents can't cast spells with the chosen name.\n\
+             Spells with the chosen name you cast cost {2} less to cast.",
+        ),
+        (
+            "Creature — Human Advisor",
+            "As this creature enters, choose a color.\n\
+             Spells of the chosen color you cast cost {2} less to cast.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

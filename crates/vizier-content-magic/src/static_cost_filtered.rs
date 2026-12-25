@@ -209,9 +209,10 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
             Reading::RuleAnnouncement => true,
         },
         ObjectPredicate::CastFrom { owner, by, .. } => {
-            matches!(reading, Reading::Announcement | Reading::RuleAnnouncement)
-                && by.is_none()
-                && !matches!(owner, CastZoneOwner::Player(_))
+            matches!(reading, Reading::RuleAnnouncement)
+                || (matches!(reading, Reading::Announcement)
+                    && by.is_none()
+                    && !matches!(owner, CastZoneOwner::Player(_)))
         }
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Subtype(_)
