@@ -278,6 +278,16 @@ fn trigger_event_player(
         }
     } else if by_role && super::super::event_player::supplied(trigger) {
         EventPlayer::Requested
+    } else if single
+        && unconditional
+        && spec.event == TriggerEventKind::AttackersDeclared
+        && spec.additional_events.is_empty()
+        && trigger.captures.is_none()
+        && spec.subject != TriggerSubject::Source
+        && super::super::group_trigger::is_described(spec)
+        && targets_of_the_attacked(announcement)
+    {
+        EventPlayer::Defender(None)
     } else if unconditional && whole_declaration(trigger) {
         EventPlayer::CaptureOnRead
     } else if single
@@ -390,6 +400,18 @@ fn trigger_event_player(
     } else {
         EventPlayer::Unavailable
     }
+}
+
+/// Whether a target is controlled by the defending player of the creature
+/// that attacked (rule 508.5), whom the trigger then keeps.
+fn targets_of_the_attacked(announcement: &ir::Announcement) -> bool {
+    use ir::ObjectFilter as F;
+    announcement.targets.iter().any(|target| {
+        matches!(&target.filter, F::AllOf(filters) if filters.iter().any(|filter| {
+            matches!(filter, F::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::DefendingPlayerOf(attacker)))
+                if matches!(attacker.as_ref(), ir::ObjectRef::EventSubject))
+        }))
+    })
 }
 
 /// A grouped declaration that names its player in the trigger itself: one

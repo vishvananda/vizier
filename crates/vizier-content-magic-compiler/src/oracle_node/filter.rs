@@ -1068,6 +1068,15 @@ impl Inputs {
             // target's check then takes from the ability.
             players::lower_player(lowering, scope, player)?;
             Input::EventPlayer
+        } else if self.reads.target
+            && attacked_defender(player)
+            && let super::bindings::EventPlayer::Defender(defender) = scope.event_player
+        {
+            // The read makes the trigger keep the defender of the creature
+            // of the event, which the target's check takes from the ability.
+            let defender = defender.unwrap_or_else(|| scope.emitter.parameter(ValueType::Player));
+            scope.event_player = super::bindings::EventPlayer::Defender(Some(defender));
+            Input::EventPlayer
         } else if self.reads.target && source_defender(player) {
             Input::DefendingPlayer
         } else if self.reads.target && matches!(player, ir::PlayerRef::Active) {
@@ -1085,6 +1094,12 @@ fn attached_defender(scope: &Scope, player: &ir::PlayerRef) -> bool {
     matches!(player, ir::PlayerRef::DefendingPlayerOf(attacker)
         if matches!(attacker.as_ref(), ir::ObjectRef::EventSubject))
         && scope.subject_role == super::event_subject::Role::AttachedAttacker
+}
+
+/// "Defending player" of the attack of the creature of the event (508.5).
+fn attacked_defender(player: &ir::PlayerRef) -> bool {
+    matches!(player, ir::PlayerRef::DefendingPlayerOf(attacker)
+        if matches!(attacker.as_ref(), ir::ObjectRef::EventSubject))
 }
 
 /// "Defending player" of the source's own attack (rule 508.5).

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.sets53.nazahn_taps_a_creature_of_the_player_that_the_equipped_creature_attacks";
+case = "Nazahn taps a creature of the player that the equipped creature attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "targets", "multiplayer"];
+covers = ["508.5", "508.5a", "603.3d"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, red: 2, colorless: 4 };
+  card oracle "a3a6c024-43de-4f5c-a1d6-c48a0c96a43b" as $nazahn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bee { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cee { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc2; }
+}
+
+actions {
+  A activate $splitter ability printed 2 targeting $two;
+  A pass priority; B pass priority; C pass priority;
+  A attack [$two -> C, $one] at B hold;
+  A choose for $nazahn choice 0 = [$cee];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $nazahn choice 0 = true;
+}

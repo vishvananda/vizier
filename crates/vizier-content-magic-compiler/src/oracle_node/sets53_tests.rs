@@ -440,3 +440,17 @@ fn a_count_of_targets_reads_the_kicks_of_the_source_or_the_attacked_opponents() 
          control, where X is the number of opponents you attacked this turn.",
     );
 }
+
+#[test]
+fn a_target_of_the_player_that_a_described_creature_attacks() {
+    accepts(
+        "Creature — Human",
+        "Whenever a creature you control with a +1/+1 counter on it attacks, tap target \
+         creature defending player controls.",
+    );
+    accepts(
+        "Enchantment",
+        "Whenever a creature you control attacks alone, tap up to one target creature \
+         defending player controls.",
+    );
+}

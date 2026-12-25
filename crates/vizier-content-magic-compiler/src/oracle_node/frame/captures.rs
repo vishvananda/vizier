@@ -102,6 +102,8 @@ pub(super) fn bind_event_captures(
     body: &NodeBody,
     // A requested player is named by role, so it takes no capture.
     requested: bool,
+    // The body reads the defender of the described creature that attacked.
+    attacked: bool,
 ) -> Lowered<()> {
     use crate::{TriggerCapture, TriggerEventKind};
     bind_stack_capture(lowering, ability, trigger, body)?;
@@ -286,7 +288,7 @@ pub(super) fn bind_event_captures(
             trigger.captures = Some(Vec::new());
         }
     } else if body.event_player.is_some() && !requested {
-        if super::event_frame::whole_declaration(trigger) {
+        if super::event_frame::whole_declaration(trigger) && !attacked {
             trigger.captures = Some(vec![TriggerCapture::AttackingPlayer]);
         } else if trigger.spec.event == TriggerEventKind::SpellCast {
             trigger.captures = Some(vec![TriggerCapture::SpellCaster]);
@@ -1450,7 +1452,14 @@ pub(super) fn trigger_inputs(
     {
         super::bind_controller(lowering, body)?;
     }
-    bind_event_captures(lowering, ability, trigger, body, requested)?;
+    let attacked = matches!(
+        frame,
+        Frame::Triggered {
+            event_player: super::EventPlayer::Defender(_),
+            ..
+        }
+    );
+    bind_event_captures(lowering, ability, trigger, body, requested, attacked)?;
     // A later binding must not replace the capture of the card.
     if body.event_successor_read
         && trigger.captures.as_deref() != Some(&[crate::TriggerCapture::ZoneChangeSuccessor])
