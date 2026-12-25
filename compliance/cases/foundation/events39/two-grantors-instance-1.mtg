@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events39.two_grantors_instance_1";
+case = "Two Rakdos Riteknives on one creature give it two abilities, and ability 1 puts its counter on its own Riteknife";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granting-object", "persistence:events39-two-knives-1"];
+covers = ["201.5a", "113.2c", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  card oracle "43a2bd01-3fce-4191-a08a-1e379c7770b0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "43a2bd01-3fce-4191-a08a-1e379c7770b0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $first ability printed 3 targeting $bearer;
+  A activate $second ability printed 3 targeting $bearer;
+  A activate $bearer ability printed 1 hold choosing { sacrifice = $food; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}
