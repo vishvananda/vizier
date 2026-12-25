@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.moves53.instinct_puts_the_revealed_creature_onto_the_battlefield";
+case = "Killer Instinct puts a revealed creature card onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["400.7", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "bbf90463-280a-413e-b8a3-4577dcf11e54" as $instinct { owner = A; zone = battlefield; controller = A; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bottom;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

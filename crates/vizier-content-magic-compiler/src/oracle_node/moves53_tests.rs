@@ -2,12 +2,16 @@
 use vizier_rules::Program;
 
 fn compile(oracle_text: &str) -> Option<Program> {
+    compiled("Sorcery", oracle_text)
+}
+
+fn compiled(type_line: &str, oracle_text: &str) -> Option<Program> {
     let source: crate::CardSource = serde_json::from_value(serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-00000000f053",
         "name": "Node Probe",
         "layout": "normal",
         "mana_cost": "{1}",
-        "type_line": "Sorcery",
+        "type_line": type_line,
         "oracle_text": oracle_text,
         "keywords": [],
     }))
@@ -67,4 +71,15 @@ fn later_instructions_read_the_cards_of_a_hand_that_was_seen() {
     ] {
         verified(text);
     }
+}
+
+#[test]
+fn the_one_revealed_card_is_a_new_permanent_that_can_gain_haste() {
+    let program = compiled(
+        "Enchantment",
+        "At the beginning of your upkeep, reveal the top card of your library. If it's a \
+         creature card, put it onto the battlefield. That creature gains haste until end of \
+         turn. Sacrifice it at the beginning of the next end step.",
+    );
+    assert!(program.is_some());
 }
