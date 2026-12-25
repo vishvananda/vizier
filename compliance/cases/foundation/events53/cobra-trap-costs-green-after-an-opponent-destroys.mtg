@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events53.cobra_trap_costs_green_after_an_opponent_destroys";
+case = "Cobra Trap costs one green mana after an opponent destroys your artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-cobra-trap-costs-green-after-an-opponent-destroys"];
+covers = ["118.9", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "d26b27db-a567-4631-b4b6-7294222fbdd1" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "f3953f48-01c0-4647-9e4a-d70708d01e33" as $trap { owner = A; zone = hand; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $nat { owner = B; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  B cast $nat targeting $mine;
+  B pass priority;
+  A cast $trap hold choosing { mode_group 1 = [mode 2]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

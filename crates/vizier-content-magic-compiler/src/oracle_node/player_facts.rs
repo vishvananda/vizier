@@ -5,7 +5,7 @@
 //! records that keep it. A count is read only where the program has changed
 //! nothing, so it cannot miss an earlier instruction of its own.
 
-use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_rules::{
     Capability, IntegerComparison, Operation, PlayerFact, QueryKind, Register, ValueType,
 };
@@ -195,6 +195,13 @@ fn history<'a>(
         | ir::HistoryWindow::SinceLastTurnOf(_)
         | ir::HistoryWindow::LastTurnOf(_) => return None,
     }
+    if let ir::EventSpec::Caused {
+        cause,
+        event: inner,
+    } = event
+    {
+        return lost_to_opponent(cause, inner, measure).map(|fact| vec![fact]);
+    }
     if let Some(fact) = counters_put(event, measure) {
         return Some(vec![fact]);
     }
@@ -211,6 +218,49 @@ fn history<'a>(
     let second = this_turn(second, measure)?;
     let looks = |fact| matches!(fact, PlayerFact::Scries | PlayerFact::Surveils);
     (looks(first.0) && looks(second.0) && first.0 != second.0).then(|| vec![first, second])
+}
+
+/// "Was destroyed this turn by a spell or ability an opponent controlled", and
+/// the same for a creature spell that was countered. The engine marks these
+/// two facts only, each for the player who lost the object.
+fn lost_to_opponent<'a>(
+    cause: &ir::ObjectFilter,
+    event: &'a ir::EventSpec,
+    measure: &ir::HistoryMeasure,
+) -> Option<Fact<'a>> {
+    use ir::ObjectFilter as F;
+    let opponents = matches!(
+        cause,
+        F::ControlledBy(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController))
+    );
+    let ir::EventSpec::Object {
+        event: act,
+        objects: F::AllOf(parts),
+    } = event
+    else {
+        return None;
+    };
+    if !opponents || !matches!(measure, ir::HistoryMeasure::Occurrences) {
+        return None;
+    }
+    if matches!(act, ir::ObjectEvent::Destroyed)
+        && let [F::Not(excluded), F::ControlledBy(players)] = parts.as_slice()
+        && matches!(excluded.as_ref(), F::CardType(CardType::Creature))
+    {
+        return Some((PlayerFact::NoncreaturesDestroyedByOpponents, players));
+    }
+    if matches!(act, ir::ObjectEvent::Countered)
+        && let [
+            F::CardType(CardType::Creature),
+            F::Cast {
+                by: Some(by),
+                from: None,
+            },
+        ] = parts.as_slice()
+    {
+        return Some((PlayerFact::CreatureSpellsCounteredByOpponents, by));
+    }
+    None
 }
 
 /// "If you put a counter on a creature this turn". The history keeps one

@@ -66,6 +66,12 @@ pub enum PlayerTally {
     /// after their last turn. A turn that begins records it again, until a
     /// turn of that player ends.
     CombatDamagedSinceTheirTurn,
+    /// One noncreature permanent of the player that an opponent's spell or
+    /// ability destroyed (rule 701.8).
+    NoncreatureDestroyedByOpponent,
+    /// One creature spell of the player that an opponent's spell or ability
+    /// countered (rule 701.6a).
+    CreatureSpellCounteredByOpponent,
     /// The turns that began for the player, without the first turn of the
     /// game (rule 500.1). The one fact of the game holds the number so far.
     TurnsBegunInGame,
@@ -101,6 +107,8 @@ impl PlayerTally {
             Self::Cycled => 88,
             Self::PlayedFromExile => 89,
             Self::CombatDamagedSinceTheirTurn => 91,
+            Self::NoncreatureDestroyedByOpponent => 130,
+            Self::CreatureSpellCounteredByOpponent => 131,
             Self::TurnsBegunInGame => 138,
         }
     }
@@ -133,7 +141,9 @@ impl PlayerTally {
             | Self::Explored
             | Self::Cycled
             | Self::PlayedFromExile
-            | Self::CombatDamagedSinceTheirTurn => false,
+            | Self::CombatDamagedSinceTheirTurn
+            | Self::NoncreatureDestroyedByOpponent
+            | Self::CreatureSpellCounteredByOpponent => false,
         }
     }
 
@@ -165,6 +175,8 @@ impl PlayerTally {
             88 => Some(Self::Cycled),
             89 => Some(Self::PlayedFromExile),
             91 => Some(Self::CombatDamagedSinceTheirTurn),
+            130 => Some(Self::NoncreatureDestroyedByOpponent),
+            131 => Some(Self::CreatureSpellCounteredByOpponent),
             138 => Some(Self::TurnsBegunInGame),
             _ => None,
         }

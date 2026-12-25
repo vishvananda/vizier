@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.cobra_trap_counts_a_destruction_that_ends_in_exile";
+case = "An artifact that an opponent destroys and Rest in Peace exiles was destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-cobra-trap-counts-a-destruction-that-ends-in-exile"];
+covers = ["118.9", "614.1", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "d26b27db-a567-4631-b4b6-7294222fbdd1" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "f3953f48-01c0-4647-9e4a-d70708d01e33" as $trap { owner = A; zone = hand; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $nat { owner = B; zone = hand; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rest { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  B cast $nat targeting $mine;
+  B pass priority;
+  checkpoint;
+  A cast $trap hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+}

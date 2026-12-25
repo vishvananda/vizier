@@ -701,6 +701,8 @@ tagged_kinds! {
         CombatDamagedSinceTheirTurn = 91,
         /// Turns this player has begun in this game (rule 500.1).
         TurnsBegun = 138,
+        NoncreaturesDestroyedByOpponents = 130,
+        CreatureSpellsCounteredByOpponents = 131,
     }
 }
 

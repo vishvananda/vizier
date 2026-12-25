@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.events53.cobra_trap_costs_full_mana_on_the_next_turn";
+case = "The destruction of an earlier turn does not reduce the cost of Cobra Trap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-cobra-trap-costs-full-mana-on-the-next-turn"];
+covers = ["118.9", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "d26b27db-a567-4631-b4b6-7294222fbdd1" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "f3953f48-01c0-4647-9e4a-d70708d01e33" as $trap { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $nat { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $their0 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $their1 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $their2 { owner = B; } }
+  mana A = { green: 1 };
+}
+
+actions {
+  B cast $nat targeting $mine;
+  B pass priority;
+  B attack [] at A;
+  A attack [] at B;
+  checkpoint;
+  A cast $trap choosing { mode_group 1 = [mode 2]; };
+}

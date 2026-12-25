@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.events53.summoning_trap_counts_the_counter_of_an_ability";
+case = "A creature spell that the activated ability of an opponent counters counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-summoning-trap-counts-the-counter-of-an-ability"];
+covers = ["603.2", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "2faa8dc1-0370-458c-9aef-44f81a9b5cd5" as $trap { owner = A; zone = hand; }
+  card oracle "2d70b4fe-7aaf-4ffd-920c-023b44707e1f" as $chancellor { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own2 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own3 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own4 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $own5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $found { owner = A; } }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $bears hold;
+  A pass priority;
+  B activate $chancellor ability printed 1 targeting $bears choosing { sacrifice = $chancellor; };
+  checkpoint;
+  A payment cancel;
+  A cast $trap choosing { mode_group 1 = [mode 2]; };
+  A choose for $trap choice 0 = $found;
+  A choose for $trap choice 0 = ordered [1, 2, 3, 4, 5, 6];
+}

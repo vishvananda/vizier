@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.a_land_sacrificed_to_an_opponents_spell_returns";
+case = "A land creature that the spell of an opponent makes its controller sacrifice comes back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-a-land-sacrificed-to-an-opponents-spell-returns"];
+covers = ["603.2", "603.10a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93" as $ground { owner = A; controller = A; zone = battlefield; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "058917c1-21ab-488a-9f9c-591c55f3c596" as $edict { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $edict targeting A;
+  checkpoint;
+  B pass priority; A pass priority;
+  checkpoint;
+  B pass priority; A pass priority;
+}

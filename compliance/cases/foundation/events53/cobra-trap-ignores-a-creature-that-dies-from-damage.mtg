@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.cobra_trap_ignores_a_creature_that_dies_from_damage";
+case = "A creature that dies from damage does not reduce the cost of Cobra Trap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-cobra-trap-ignores-a-creature-that-dies-from-damage"];
+covers = ["118.9", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "f3953f48-01c0-4647-9e4a-d70708d01e33" as $trap { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  B cast $bolt targeting $bears;
+  B pass priority;
+  checkpoint;
+  A cast $trap choosing { mode_group 1 = [mode 2]; };
+}

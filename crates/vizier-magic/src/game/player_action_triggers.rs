@@ -297,7 +297,9 @@ fn performed(
                 | PerformedKeywordAction::Enlist
                 | PerformedKeywordAction::Explore
                 | PerformedKeywordAction::VisitAttraction
-                | PerformedKeywordAction::PlayLandFromExile => return performed,
+                | PerformedKeywordAction::PlayLandFromExile
+                | PerformedKeywordAction::LoseNoncreatureToOpponent
+                | PerformedKeywordAction::LoseCreatureSpellToOpponent => return performed,
             };
             performed.push(Performed {
                 object: *object,

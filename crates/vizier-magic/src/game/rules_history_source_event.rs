@@ -62,7 +62,9 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
             PerformedKeywordAction::Scry
             | PerformedKeywordAction::SearchLibrary
             | PerformedKeywordAction::Explore
-            | PerformedKeywordAction::PlayLandFromExile => true,
+            | PerformedKeywordAction::PlayLandFromExile
+            | PerformedKeywordAction::LoseNoncreatureToOpponent
+            | PerformedKeywordAction::LoseCreatureSpellToOpponent => true,
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
             | PerformedKeywordAction::RollHighestNatural

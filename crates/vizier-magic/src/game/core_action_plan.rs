@@ -1289,6 +1289,8 @@ fn plan_counter_stack(
                 .object(id)
                 .is_some_and(|object| matches!(object.role, ObjectRole::Spell(_)))
         {
+            sink.mutations
+                .extend(super::opponent_marks::countered(query, id, controller)?);
             sink.mutations.push(MagicEventKind::KeywordActionPerformed {
                 game: query.address().game,
                 player: controller,

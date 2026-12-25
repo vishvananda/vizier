@@ -443,6 +443,7 @@ fn plan_with_effect_ids(
             ))
         })
         .collect::<Result<Vec<_>, EngineFault>>()?;
+    let destroyed_count = requests.len();
     for aura in hook.sacrificed {
         if let Some(request) =
             super::sacrifice::request(query, &crate::state::TargetRef::Object(aura))?
@@ -450,8 +451,17 @@ fn plan_with_effect_ids(
             requests.push(request);
         }
     }
+    let destroyed = requests
+        .iter()
+        .take(destroyed_count)
+        .map(|request| request.object)
+        .collect::<Vec<_>>();
+    let mut mutations = planned.mutations;
+    if by_effect {
+        mutations.extend(super::opponent_marks::destroyed(query, &destroyed)?);
+    }
     Ok(super::resolve::DestructionPlan {
-        mutations: planned.mutations,
+        mutations,
         requests,
     })
 }

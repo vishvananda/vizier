@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.a_land_that_dies_from_damage_of_an_opponent_stays";
+case = "A land creature that a state-based action puts into the graveyard does not return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-a-land-that-dies-from-damage-of-an-opponent-stays"];
+covers = ["603.2", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93" as $ground { owner = A; controller = A; zone = battlefield; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bolt targeting $arbor hold;
+  checkpoint;
+  B pass priority; A pass priority;
+}

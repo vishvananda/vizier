@@ -736,7 +736,7 @@ fn finish_resolution_ability(
     payment_change: Option<MagicEventKind>,
 ) -> MagicOutcome {
     let mut requests = Vec::new();
-    let mut countered = None;
+    let mut countered = Vec::new();
     if !paid {
         match engine.counter_request(&TargetRef::Object(payment.target)) {
             Ok(Some(request)) => {
@@ -744,20 +744,19 @@ fn finish_resolution_ability(
                     .rules_query()
                     .object(payment.target)
                     .is_some_and(|o| matches!(o.role, crate::state::ObjectRole::Spell(_)))
-                    && let Some(actor) = engine
-                        .rules_query()
-                        .active_flow()
-                        .stack
-                        .resolving
-                        .as_ref()
-                        .and_then(|resolving| {
-                            super::trigger_reference::reference_controller(
-                                engine.rules_query(),
-                                resolving,
-                            )
-                        })
+                    // A declined payment ends the resolution before its
+                    // record is set, so the ability names its own controller.
+                    && let Some(actor) = engine.rules_query().controller(object)
                 {
-                    countered = Some(MagicEventKind::KeywordActionPerformed {
+                    match super::opponent_marks::countered(
+                        engine.rules_query(),
+                        payment.target,
+                        actor,
+                    ) {
+                        Ok(found) => countered.extend(found),
+                        Err(error) => return faulted(error),
+                    }
+                    countered.push(MagicEventKind::KeywordActionPerformed {
                         game: engine.rules_query().address().game,
                         player: actor,
                         action: crate::state::PerformedKeywordAction::Counter,
@@ -799,7 +798,7 @@ fn finish_resolution_ability(
             finalize: true,
             source_plan,
             payment_change: payment_change.into_iter().collect(),
-            mutations: countered.into_iter().collect(),
+            mutations: countered,
             after: Vec::new(),
             damage: super::prevention::DamageResolution::Complete {
                 damage: None,
@@ -884,6 +883,14 @@ fn finish(
                             .object(payment.target)
                             .is_some_and(|o| matches!(o.role, crate::state::ObjectRole::Spell(_)))
                         {
+                            match super::opponent_marks::countered(
+                                engine.rules_query(),
+                                payment.target,
+                                spell.controller,
+                            ) {
+                                Ok(found) => before.extend(found),
+                                Err(error) => return faulted(error),
+                            }
                             before.push(MagicEventKind::KeywordActionPerformed {
                                 game: engine.rules_query().address().game,
                                 player: spell.controller,

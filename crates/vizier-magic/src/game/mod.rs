@@ -578,6 +578,7 @@ mod mode_chooser;
 mod modes_chosen;
 mod object_change;
 mod open_decision;
+mod opponent_marks;
 mod spent_mana_sources;
 pub use open_decision::OpenDecision;
 mod paradigm;

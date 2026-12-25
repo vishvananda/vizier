@@ -71,6 +71,12 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
         PlayerFact::LibrarySearches => (PlayerTally::LibrarySearched, false),
         PlayerFact::Explorations => (PlayerTally::Explored, false),
         PlayerFact::CardsCycled => (PlayerTally::Cycled, false),
+        PlayerFact::NoncreaturesDestroyedByOpponents => {
+            (PlayerTally::NoncreatureDestroyedByOpponent, false)
+        }
+        PlayerFact::CreatureSpellsCounteredByOpponents => {
+            (PlayerTally::CreatureSpellCounteredByOpponent, false)
+        }
         PlayerFact::CardsPlayedFromExile => (PlayerTally::PlayedFromExile, false),
         PlayerFact::CombatDamagedSinceTheirTurn => {
             return Some(i64::from(super::turn_history::this_turn(query).any(
@@ -407,6 +413,14 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             }
             PerformedKeywordAction::Explore => {
                 push(state, *game, (*player, PlayerTally::Explored, one), facts);
+            }
+            PerformedKeywordAction::LoseNoncreatureToOpponent => {
+                let lost = (*player, PlayerTally::NoncreatureDestroyedByOpponent, one);
+                push(state, *game, lost, facts);
+            }
+            PerformedKeywordAction::LoseCreatureSpellToOpponent => {
+                let lost = (*player, PlayerTally::CreatureSpellCounteredByOpponent, one);
+                push(state, *game, lost, facts);
             }
             PerformedKeywordAction::PlayLandFromExile => {
                 let played = (*player, PlayerTally::PlayedFromExile, one);

@@ -294,6 +294,12 @@ pub enum PerformedKeywordAction {
     GiveGift,
     /// CR 701.57: the player discovered. The amount is the number.
     Discover,
+    /// The player, not the actor: an opponent's spell or ability destroyed a
+    /// noncreature permanent of theirs (CR 701.8).
+    LoseNoncreatureToOpponent,
+    /// The player, not the actor: an opponent's spell or ability countered a
+    /// creature spell that they cast (CR 701.6a).
+    LoseCreatureSpellToOpponent,
 }
 
 impl PerformedKeywordAction {
@@ -322,6 +328,8 @@ impl PerformedKeywordAction {
             Self::PlayLandFromExile => 20,
             Self::GiveGift => 22,
             Self::Discover => 23,
+            Self::LoseNoncreatureToOpponent => 24,
+            Self::LoseCreatureSpellToOpponent => 25,
         }
     }
 
@@ -350,6 +358,8 @@ impl PerformedKeywordAction {
             20 => Some(Self::PlayLandFromExile),
             22 => Some(Self::GiveGift),
             23 => Some(Self::Discover),
+            24 => Some(Self::LoseNoncreatureToOpponent),
+            25 => Some(Self::LoseCreatureSpellToOpponent),
             _ => None,
         }
     }
