@@ -1928,7 +1928,11 @@ fn lower_change(
             if triggered_grant::is_triggered(ability)
                 && super::casting_grant::read(ability).is_none() =>
         {
-            triggered_grant::lower(lowering, scope, change, ability)
+            if subject.is_some_and(|object| triggered_grant::is_cast_spell(scope, object)) {
+                triggered_grant::recorded(lowering, scope, change, ability)
+            } else {
+                triggered_grant::lower(lowering, scope, change, ability)
+            }
         }
         ir::Change::GrantAbility(ability) if super::casting_grant::read(ability).is_some() => {
             match super::casting_grant::read(ability) {

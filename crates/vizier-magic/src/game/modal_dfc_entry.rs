@@ -2,7 +2,7 @@ use vizier_content_magic::{AbilityDefId, CardDefId};
 use vizier_core::ObjectId;
 
 use super::MagicEngine;
-use crate::state::ObjectState;
+use crate::state::{ObjectRole, ObjectState};
 
 pub(super) fn abilities_for_entry(
     engine: &MagicEngine,
@@ -24,7 +24,37 @@ pub(super) fn abilities_for_entry(
         .map(|ability| ability.id)
         .collect();
     abilities.extend(gained(engine.state.objects().get(object)));
+    abilities.extend(granted_on_the_stack(engine, object, &abilities));
     abilities
+}
+
+/// What an effect gives the permanent spell `object`: the permanent enters
+/// with these abilities too (rules 400.7a and 614.12).
+fn granted_on_the_stack(
+    engine: &MagicEngine,
+    object: ObjectId,
+    held: &[AbilityDefId],
+) -> Vec<AbilityDefId> {
+    let spell = engine
+        .state
+        .objects()
+        .get(object)
+        .is_some_and(|state| matches!(state.role, ObjectRole::Spell(_)));
+    if !spell {
+        return Vec::new();
+    }
+    engine
+        .rules_query()
+        .current_characteristics(object)
+        .map(|current| {
+            current
+                .abilities
+                .iter()
+                .copied()
+                .filter(|ability| !held.contains(ability))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// What the card has perpetually gained, which applies to its own entry.

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.gained_sunburst";
+case = "An artifact creature spell gains sunburst and counts the colors spent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast-trigger", "gained-ability", "boundary:recipient-root-order"];
+covers = ["400.7a", "603.6a", "614.12", "702.44a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "cbd76b22-d04e-48e7-bcab-c7f5466d67d8" as $artillery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "645571f1-a775-4834-8b79-8852d38c9587" as $soldier { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $soldier;
+}

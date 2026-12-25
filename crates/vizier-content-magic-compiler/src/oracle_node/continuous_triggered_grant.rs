@@ -9,6 +9,7 @@
 //! list as a printed one.
 
 use crate::gather::Gather as _;
+use crate::oracle_node::event_subject::Role;
 use oracle_ir_grammar::model::ir;
 
 use super::{Change, Effect};
@@ -412,10 +413,11 @@ pub(super) fn check(
         matches!(change, ir::Change::GrantAbility(ability)
                 if is_triggered(ability) && super::super::casting_grant::read(ability).is_none())
     });
-    if !grants_trigger
-        || (matches!(effect.evaluation, ir::EffectEvaluation::Snapshot)
-            && permanents(lowering, scope, effect.affected))
-    {
+    let fixed = matches!(effect.evaluation, ir::EffectEvaluation::Snapshot)
+        && (permanents(lowering, scope, effect.affected)
+            || matches!(effect.affected, ir::EffectSubjects::Objects(ir::ObjectSet::One(object))
+                if is_cast_spell(scope, object)));
+    if !grants_trigger || fixed {
         return Ok(());
     }
     Err(lowering.refuse(
@@ -423,6 +425,15 @@ pub(super) fn check(
         operation,
         NodeCapability::Engine("granted ability on a set that is not of fixed permanents"),
     ))
+}
+
+/// The spell of a cast trigger. The permanent that it becomes keeps what it
+/// gained on the stack (rule 400.7a), and enters with it (rule 614.12).
+pub(super) fn is_cast_spell(scope: &Scope, object: &ir::ObjectRef) -> bool {
+    matches!(
+        object,
+        ir::ObjectRef::EventSubject | ir::ObjectRef::EventStackObject
+    ) && scope.subject_role == Role::CastSpell
 }
 
 /// Whether every recipient is a permanent. A spell or a card outside the

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.gained_bloodthirst";
+case = "A Vampire creature spell gains bloodthirst and enters with counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cast-trigger", "gained-ability", "boundary:recipient-root-order"];
+covers = ["400.7a", "603.6a", "614.12", "702.54a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "d8560ee9-8cbb-440b-a132-e102a1eb3e89" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $child { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $child;
+}

@@ -215,3 +215,17 @@ fn a_card_that_died_is_permitted_as_its_adventure() {
 fn compleated_is_a_declaration_that_the_entry_reads() {
     lowers("Legendary Planeswalker \u{2014} Jace", "Compleated");
 }
+
+#[test]
+fn a_cast_spell_gains_an_entry_ability() {
+    lowers(
+        "Artifact",
+        "Whenever you cast an artifact creature spell, it gains sunburst.",
+    );
+    // A card in a graveyard is no spell of a cast trigger.
+    refuses(
+        "Creature \u{2014} Human",
+        "Whenever this creature attacks, target creature card in your graveyard gains bloodthirst 3.",
+        NodeCapability::Engine("granted ability on a set that is not of fixed permanents"),
+    );
+}
