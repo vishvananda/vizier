@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.flow53.seedtime_after_an_opponents_blue_spell";
+case = "Seedtime gives an extra turn after an opponent cast a blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "turn"];
+covers = ["500.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "3ba50802-57d0-450e-9e2f-a46a09d2f6bb" as $seedtime { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b1; }
+}
+
+actions {
+  A pass priority;
+  B cast $opt hold;
+  B pass priority;
+  A pass priority;
+  B choose for $opt choice 0 = [];
+  A cast $seedtime;
+}

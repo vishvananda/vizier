@@ -138,6 +138,14 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
             },
         });
     }
+    if let ir::Condition::ExistsPlayer {
+        players,
+        binding,
+        condition,
+    } = condition
+    {
+        return some_player(players, binding.0, condition);
+    }
     // Only a set that the player count reads is a count of one player.
     if let ir::Condition::PlayerIn { player, players } = condition
         && matches!(
@@ -158,6 +166,63 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
             upkeep
         } else {
             ir::Condition::AllOf(vec![ir::Condition::PlayerIsActive(player.clone()), upkeep])
+        });
+    }
+    None
+}
+
+/// "An opponent cast a blue spell": some member of a set did it exactly when
+/// the set as one did it. Some member is the active player when the set has
+/// the active player in it.
+fn some_player(
+    players: &ir::PlayerSet,
+    bound: u32,
+    inner: &ir::Condition,
+) -> Option<ir::Condition> {
+    let names_bound =
+        |found: &ir::PlayerRef| matches!(found, ir::PlayerRef::Bound(id) if id.0 == bound);
+    if let ir::Condition::PlayerIsActive(player) = inner
+        && names_bound(player)
+        && matches!(
+            players,
+            ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController)
+                | ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+        )
+    {
+        return Some(named_in(&ir::PlayerRef::Active, players));
+    }
+    // At least one spell of one member is at least one spell of the set.
+    if let ir::Condition::Compare { left, test } = inner
+        && let ir::Expr::EventHistory {
+            event,
+            measure: ir::HistoryMeasure::Occurrences,
+            window,
+        } = left
+        && let ir::EventSpec::Spell {
+            event,
+            players: ir::PlayerSet::One(caster),
+            spells,
+        } = event.as_ref()
+        && names_bound(caster)
+        && matches!(
+            test,
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(1),
+            }
+        )
+    {
+        return Some(ir::Condition::Compare {
+            left: ir::Expr::EventHistory {
+                event: Box::new(ir::EventSpec::Spell {
+                    event: event.clone(),
+                    players: players.clone(),
+                    spells: spells.clone(),
+                }),
+                measure: ir::HistoryMeasure::Occurrences,
+                window: window.clone(),
+            },
+            test: test.clone(),
         });
     }
     None
