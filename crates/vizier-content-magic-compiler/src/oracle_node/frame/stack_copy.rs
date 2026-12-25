@@ -7,11 +7,13 @@
 //! can come before it. The copy of each new target commits no payment.
 //!
 //! Work: linear in the program.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::casualty::is_marked_copy_program;
 use vizier_rules::choice_prefix::read_only;
 use vizier_rules::{
-    ActionKind, Operation, Program, Register, ValueType, inspect_invocations, register_flow,
+    ActionKind, Operation, Program, ProgramKind, ProposalKind, Register, ValueType,
+    inspect_invocations, register_flow,
 };
 
 use super::{Lowered, Lowering, NodeCapability, Scope, ir};
@@ -49,7 +51,11 @@ pub(super) fn admit(
             .actions
             .iter()
             .any(|site| site.kind == ActionKind::CopyStackObjectForEach);
-        if !(sites.actions_are_isolated || is_marked_copy_program(program))
+        let beside_ok = !each
+            && scope.payment.is_none()
+            && scope.observed_stack_object.is_some()
+            && is_beside_copy_program(program);
+        if !(sites.actions_are_isolated || is_marked_copy_program(program) || beside_ok)
             || sites.actions.iter().any(|site| {
                 !matches!(
                     site.kind,
@@ -70,6 +76,119 @@ pub(super) fn admit(
     match gap {
         Some(gap) => Err(lowering.refuse("Program", body, NodeCapability::Engine(gap))),
         None => Ok(()),
+    }
+}
+
+/// Whether a triggered-ability program holds one copy of an observed stack
+/// object beside only use marks and non-waiting counter, life, or draw
+/// proposals (rules 603.2h and 608.2c).
+pub(super) fn is_beside_copy_program(program: &Program) -> bool {
+    program.kind == ProgramKind::TriggerResolution
+        && inspect_invocations(program)
+            .actions
+            .iter()
+            .any(|site| site.kind == ActionKind::CopyStackObject)
+        && admits_beside_copy(&program.operations, 0).is_some_and(|copies| copies <= 1)
+}
+
+/// Whether `operations` contain at most one `CopyStackObject` on any path
+/// beside only use marks and non-waiting proposals that do not allocate object
+/// identities or move the observed spell.
+///
+/// Returns the maximum copy count across paths starting from `copies`.
+fn admits_beside_copy(operations: &[Operation], mut copies: u8) -> Option<u8> {
+    for operation in operations {
+        copies = admit_beside_op(operation, copies)?;
+    }
+    Some(copies)
+}
+
+fn admit_beside_op(operation: &Operation, copies: u8) -> Option<u8> {
+    match operation {
+        Operation::ApplyAction { kind, .. } => {
+            if *kind == ActionKind::CopyStackObject {
+                (copies == 0).then_some(1)
+            } else if *kind == ActionKind::TakeAbilityAction || kind.is_resolving_spell_exit() {
+                Some(copies)
+            } else {
+                None
+            }
+        }
+        Operation::ProposeEvent { kind, .. } => {
+            let allowed = match kind {
+                ProposalKind::CounterChange | ProposalKind::LifeChange => true,
+                ProposalKind::Draw => copies > 0,
+                ProposalKind::Damage
+                | ProposalKind::ZoneMove
+                | ProposalKind::CreateToken
+                | ProposalKind::CreateTokenCopy
+                | ProposalKind::Discard
+                | ProposalKind::TapState
+                | ProposalKind::Reveal
+                | ProposalKind::RecordChosenValue
+                | ProposalKind::DestroyObjects => false,
+            };
+            allowed.then_some(copies)
+        }
+        Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } => {
+            let then_copies = admits_beside_copy(then_operations, copies)?;
+            let else_copies = admits_beside_copy(else_operations, copies)?;
+            Some(then_copies.max(else_copies))
+        }
+        Operation::ConstInt { .. }
+        | Operation::ConstBool { .. }
+        | Operation::ConstDuration { .. }
+        | Operation::ConstScheduleBoundary { .. }
+        | Operation::ConstEntryValueDomain { .. }
+        | Operation::ConstVoteDomain { .. }
+        | Operation::ConstCapturedRule { .. }
+        | Operation::ConstCombatMembership { .. }
+        | Operation::AsObjectSet { .. }
+        | Operation::ConstSubtype { .. }
+        | Operation::LoadCapture { .. }
+        | Operation::Query { .. }
+        | Operation::ResolveRegion { .. }
+        | Operation::Select { .. }
+        | Operation::SelectMatching { .. }
+        | Operation::SelectEntering { .. }
+        | Operation::CountMoves { .. }
+        | Operation::AggregateObjects { .. }
+        | Operation::ValidateTarget { .. }
+        | Operation::CalculateCost { .. }
+        | Operation::Capture { .. }
+        | Operation::CheckedSubtractFloorZero { .. }
+        | Operation::CheckedAdd { .. }
+        | Operation::CheckedSubtract { .. }
+        | Operation::CompareInt { .. }
+        | Operation::CheckedDivide { .. }
+        | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. }
+        | Operation::CheckedMultiply { .. }
+        | Operation::AsTarget { .. }
+        | Operation::Return
+        | Operation::Fail { .. } => Some(copies),
+        Operation::ForEach { .. }
+        | Operation::Simultaneous { .. }
+        | Operation::Choose { .. }
+        | Operation::PayCost { .. }
+        | Operation::ChooseOutsideCard { .. }
+        | Operation::ProposeEventWithResult { .. }
+        | Operation::ProposeZoneMoveThen { .. }
+        | Operation::ReplaceDamage { .. }
+        | Operation::NativeCall { .. }
+        | Operation::EmitContribution { .. }
+        | Operation::EmitSpellCostAdjustment { .. }
+        | Operation::ChangeSpell { .. }
+        | Operation::EmitPlayPermission { .. }
+        | Operation::EmitProtection { .. }
+        | Operation::EmitProhibition { .. }
+        | Operation::EmitGraveyardExile { .. }
+        | Operation::EmitDamageRule { .. }
+        | Operation::EmitRestriction { .. } => None,
     }
 }
 

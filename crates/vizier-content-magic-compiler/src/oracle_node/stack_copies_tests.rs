@@ -136,10 +136,27 @@ fn each_branch_of_a_copy_reads_one_captured_spell() {
 }
 
 #[test]
-fn a_copy_beside_another_effect_is_refused() {
+fn a_copy_beside_non_waiting_proposals_lowers() {
+    for (type_line, text) in [
+        (
+            "Creature — Dragon",
+            "Whenever you cast an instant or sorcery spell that targets an artifact or land, copy that spell. You may choose new targets for the copy. Put two +1/+1 counters on Node Probe.",
+        ),
+        (
+            "Creature — Human Scientist",
+            "Whenever you cast a creature spell with mana value equal to Node Probe's power, copy that spell, except the copy isn't legendary. Then put a +1/+1 counter on Node Probe.",
+        ),
+        (
+            "Enchantment",
+            "Whenever you cast an instant or sorcery spell, you gain 2 life, then copy that spell. You may choose new targets for the copy.",
+        ),
+    ] {
+        let card = lowered(type_line, text);
+        assert_eq!(shape(copying(&card)), (1, 1), "{text}");
+    }
     refused(
-        "Creature — Dragon",
-        "Whenever you cast an instant or sorcery spell that targets an artifact or land, copy that spell. You may choose new targets for the copy. Put two +1/+1 counters on Node Probe.",
+        "Creature — Goblin Wizard",
+        "Whenever you cast an instant or sorcery spell, flip a coin. If you lose the flip, return that spell to its owner's hand. If you win the flip, copy that spell, and you may choose new targets for the copy.",
         "another effect beside a copy of an observed spell",
     );
 }
