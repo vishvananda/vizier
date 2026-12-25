@@ -68,3 +68,20 @@ fn activation_cost_changes_for_loyalty_and_ninjutsu_lower() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn spell_cost_reductions_for_non_owned_and_shared_subtype_lower() {
+    for (type_line, text) in [
+        (
+            "Legendary Creature — Aetherborn Rogue",
+            "Spells you cast but don't own cost {1} less to cast.",
+        ),
+        (
+            "Creature — Illusion",
+            "Creature spells you cast that share a creature type with this creature cost {1} less \
+             to cast.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

@@ -5,7 +5,7 @@
 
 use vizier_rules::{
     CastZoneOwner, EntryValueKind, ObjectNumber, ObjectPredicate, ObjectStateFact, Operation,
-    RestrictionKind, ValueType,
+    RestrictionKind, SharedWith, ValueType,
 };
 
 use crate::{
@@ -245,6 +245,12 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
             | ObjectNumber::Toughness
             | ObjectNumber::PowerPlusToughness => creature,
         },
+        ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_) => {
+            reading == Reading::RuleAnnouncement
+        }
+        ObjectPredicate::Shares { with, .. } => {
+            reading == Reading::RuleAnnouncement && *with == SharedWith::Object
+        }
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
@@ -253,7 +259,6 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
-        | ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
@@ -278,7 +283,6 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::BlockRelation { .. }
-        | ObjectPredicate::Shares { .. }
         | ObjectPredicate::OnStack(_)
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CardName(_) => false,

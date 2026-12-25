@@ -89,6 +89,9 @@ pub(super) fn matches_face_down(
     let query = engine.rules_query();
     let mut spell = face_down_spell(query);
     spell.kicked = Some(false);
+    spell.object = Some(object);
+    spell.owner = query.owner(object);
+    spell.others = Some(query);
     spell.origin = query
         .object(object)
         .and_then(|state| super::cast_record::origin_read(query, state.location, caster));
@@ -219,8 +222,11 @@ pub(super) fn announced<'a>(
             .pack
             .mana_value(face_id, variables)
             .map(crate::state::GameInt::get);
-        return AsCast::face(query.pack, face_id, mana_value)
-            .map(|spell| spell.reading(query.magic_state()));
+        return AsCast::face(query.pack, face_id, mana_value).map(|mut spell| {
+            spell.object = Some(object);
+            spell.owner = query.owner(object);
+            spell.reading(query.magic_state())
+        });
     }
     let state = query.object(object)?;
     let card = state.representation.card_like()?;
@@ -260,7 +266,8 @@ pub(super) fn announced<'a>(
         targets: None,
         origin: None,
         others: None,
-        owner: None,
+        object: Some(object),
+        owner: query.owner(object),
     })
 }
 
@@ -474,6 +481,9 @@ pub(super) struct AsCast<'a> {
     others: Option<RulesQuery<'a>>,
     /// The owner of a card that a recipient reads outside the battlefield.
     owner: Option<PlayerId>,
+    /// The announced spell object itself, so a shared-quality test against
+    /// another object delegates that other object's read to `others`.
+    object: Option<ObjectId>,
 }
 
 fn printed_number(value: Option<&NumberExpr>) -> Option<i64> {
@@ -516,6 +526,7 @@ impl<'a> AsCast<'a> {
             origin: None,
             others: None,
             owner: None,
+            object: None,
         })
     }
 
@@ -543,6 +554,7 @@ impl<'a> AsCast<'a> {
             origin: None,
             others: None,
             owner: Some(owner),
+            object: None,
         }
     }
 
@@ -569,6 +581,7 @@ impl<'a> AsCast<'a> {
             origin: None,
             others: None,
             owner: None,
+            object: None,
         }
     }
 
@@ -598,6 +611,7 @@ impl<'a> AsCast<'a> {
             origin: None,
             others: None,
             owner: None,
+            object: None,
         }
     }
 
@@ -758,10 +772,20 @@ impl RuntimeQueries for AsCast<'_> {
     }
     fn object_shared_values(
         &self,
-        _: &ObjectReference,
+        object: &ObjectReference,
         quality: vizier_rules::SharedQuality,
     ) -> Option<Vec<QualityValue>> {
+        if let Some(self_object) = self.object
+            && *object != ObjectReference::Live(self_object)
+        {
+            return self.others.as_ref()?.object_shared_values(object, quality);
+        }
         Some(self.shared_values_as_cast(quality))
+    }
+    fn players_are_opponents(&self, left: PlayerId, right: PlayerId) -> Option<bool> {
+        self.others
+            .as_ref()
+            .map(|others| others.players_are_opponents(left, right))
     }
     fn cards_exiled_with(&self, source: &ObjectReference) -> Option<Vec<ObjectReference>> {
         RuntimeQueries::cards_exiled_with(self.others.as_ref()?, source)

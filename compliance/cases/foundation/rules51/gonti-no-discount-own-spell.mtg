@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules51.gonti_no_discount_own_spell";
+case = "Gonti, Canny Acquisitor does not reduce the cost of a spell its controller owns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "static", "cost"];
+covers = ["601.2f", "108.3"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7923ef4a-b1be-4f6a-b17b-4eab101390de" as $gonti { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; }
+}
+
+actions {
+  A cast $bears;
+}
