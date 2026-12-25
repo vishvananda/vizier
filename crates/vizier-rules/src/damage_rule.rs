@@ -29,6 +29,8 @@ pub enum DamageChange {
     HalveRoundedDown,
     /// The damage is not dealt, which is not prevention.
     Cancel,
+    /// The source deals this much damage instead (rule 614.1a).
+    Set(u32),
     /// Prevent all the damage, then run the event body of the ability for
     /// what was prevented (rule 615.5).
     PreventAllForBody,
@@ -63,7 +65,8 @@ impl DamageChange {
             | Self::Subtract(_)
             | Self::HalveRoundedUp
             | Self::HalveRoundedDown
-            | Self::Cancel => false,
+            | Self::Cancel
+            | Self::Set(_) => false,
         }
     }
 
@@ -87,6 +90,7 @@ impl DamageChange {
             Self::HalveRoundedUp => Replace(amount / 2 + amount % 2),
             Self::HalveRoundedDown => Replace(amount / 2),
             Self::Cancel => Replace(0),
+            Self::Set(dealt) => Replace(i64::from(dealt)),
         })
     }
 
@@ -105,7 +109,8 @@ impl DamageChange {
             Self::Prevent(count)
             | Self::PreventAllBut(count)
             | Self::Add(count)
-            | Self::Subtract(count) => count > 0,
+            | Self::Subtract(count)
+            | Self::Set(count) => count > 0,
             Self::Multiply(times) => times > 1,
         }
     }
@@ -126,6 +131,7 @@ impl DamageChange {
             Self::Cancel => (10, 0),
             Self::PreventAllForBody => (13, 0),
             Self::PreventAllForBodyOfDamage => (14, 0),
+            Self::Set(dealt) => (15, dealt),
         }
     }
 
@@ -145,6 +151,7 @@ impl DamageChange {
             (10, 0) => Some(Self::Cancel),
             (13, 0) => Some(Self::PreventAllForBody),
             (14, 0) => Some(Self::PreventAllForBodyOfDamage),
+            (15, dealt) => Some(Self::Set(dealt)),
             _ => None,
         }
     }
@@ -232,11 +239,50 @@ pub struct DamageMatch<I> {
     pub objects: Option<DamageParty<I>>,
 }
 
+/// The amounts of one damage part that a rule reads, as "3 or more damage".
+/// The amount is the one that the part has when the rule would apply (rule
+/// 616.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DamageThreshold {
+    AtLeast(u32),
+    AtMost(u32),
+}
+
+impl DamageThreshold {
+    #[must_use]
+    pub const fn admits(self, amount: i64) -> bool {
+        match self {
+            Self::AtLeast(bound) => amount >= bound as i64,
+            Self::AtMost(bound) => amount <= bound as i64,
+        }
+    }
+
+    /// The operands, as the program holds them.
+    #[must_use]
+    pub const fn tags(self) -> (u8, u32) {
+        match self {
+            Self::AtLeast(bound) => (1, bound),
+            Self::AtMost(bound) => (2, bound),
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tags(form: u8, bound: u32) -> Option<Self> {
+        match (form, bound) {
+            (1, 1..) => Some(Self::AtLeast(bound)),
+            (2, 1..) => Some(Self::AtMost(bound)),
+            _ => None,
+        }
+    }
+}
+
 /// A rule that changes each damage part that some event describes. It applies
 /// once to the damage that one player or object takes (rules 614.5 and 616.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DamageRule<I> {
     pub events: Vec<DamageMatch<I>>,
+    /// The amounts that the events name. `None` is every amount.
+    pub threshold: Option<DamageThreshold>,
     pub change: DamageChange,
     /// The counters that change on the rule's source as the rule applies.
     pub counters: Option<DamageCounters>,
@@ -322,6 +368,7 @@ impl<I> DamageRule<I> {
     /// The same rule with each input mapped. `None` when `map` refuses one.
     pub fn try_map<J>(&self, mut map: impl FnMut(&I) -> Option<J>) -> Option<DamageRule<J>> {
         Some(DamageRule {
+            threshold: self.threshold,
             events: self
                 .events
                 .iter()

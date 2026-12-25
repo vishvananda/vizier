@@ -144,7 +144,7 @@ pub use damage_prevention::{
 };
 pub use damage_rule::{
     DamageAmountChange, DamageChange, DamageCounterCount, DamageCounters, DamageMatch, DamageParty,
-    DamageRule, DamageSourceKind, MAXIMUM_DAMAGE_RULE_EVENTS,
+    DamageRule, DamageSourceKind, DamageThreshold, MAXIMUM_DAMAGE_RULE_EVENTS,
 };
 pub use draw_rule::{
     DrawRule, DrawRulePlayer, DrawRuleStep, MAXIMUM_DRAW_RULE_CARDS, MAXIMUM_DRAW_RULE_STEPS,

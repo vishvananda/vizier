@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.callous_giant_reads_each_source_alone";
+case = "Two blockers that deal 2 each are both prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "persistence:layers53-callous-giant-reads-each-source-alone"];
+covers = ["510.2", "615.1", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7a2336ff-c8ed-4daa-b182-403c21bc8133" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$giant] at B hold;
+  B block [$first -> $giant, $second -> $giant];
+  checkpoint;
+  A assign combat_damage from $giant = [$first: 2, $second: 2];
+}

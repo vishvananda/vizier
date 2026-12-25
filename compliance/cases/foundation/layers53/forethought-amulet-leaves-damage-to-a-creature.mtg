@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.layers53.forethought_amulet_leaves_damage_to_a_creature";
+case = "An instant deals all of its damage to a creature of the Amulet player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1a"];
+
+state {
+  card oracle "0edf0988-9ed8-4fe6-aa47-4921870f05a8" as $amulet { owner = B; controller = B; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting $air;
+}

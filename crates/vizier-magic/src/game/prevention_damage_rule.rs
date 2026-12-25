@@ -124,7 +124,13 @@ impl<'r> Bound<'r> {
         events: &[&DamageMatch<DamageRuleInput>],
         recipient: &DamageRecipient,
     ) -> Result<bool, EngineFault> {
-        if recipient_amount(recipient) <= CheckedI64::ZERO {
+        let amount = recipient_amount(recipient);
+        if amount <= CheckedI64::ZERO
+            || !self
+                .rule
+                .threshold
+                .is_none_or(|threshold| threshold.admits(amount.get()))
+        {
             return Ok(false);
         }
         for event in events {

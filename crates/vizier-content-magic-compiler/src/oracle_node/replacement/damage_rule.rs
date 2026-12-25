@@ -6,7 +6,7 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     DamageChange, DamageCounterCount, DamageCounters, DamageMatch, DamageParty, DamageRule,
-    DamageSourceKind, Operation, ProgramKind, ProtectedPlayers, Register,
+    DamageSourceKind, DamageThreshold, Operation, ProgramKind, ProtectedPlayers, Register,
 };
 
 use super::prevention::{damage_kind, protected_players};
@@ -77,6 +77,9 @@ fn beside_event_amount<'a>(left: &'a ir::Expr, right: &'a ir::Expr) -> Option<&'
 }
 
 fn set_amount(value: &ir::Expr) -> Option<DamageChange> {
+    if let Some(amount) = constant(value) {
+        return Some(DamageChange::Set(amount));
+    }
     if let Some(rounding) = half_event_amount(value) {
         return Some(match rounding {
             ir::Rounding::Up => DamageChange::HalveRoundedUp,
@@ -99,6 +102,20 @@ fn set_amount(value: &ir::Expr) -> Option<DamageChange> {
         return Some(DamageChange::Subtract(constant(right)?));
     }
     None
+}
+
+fn threshold(comparison: &ir::Comparison, amount: &ir::Expr) -> Option<DamageThreshold> {
+    let bound = constant(amount).filter(|bound| *bound > 0)?;
+    match comparison {
+        ir::Comparison::GreaterOrEqual => Some(DamageThreshold::AtLeast(bound)),
+        ir::Comparison::LessOrEqual => Some(DamageThreshold::AtMost(bound)),
+        ir::Comparison::Equal
+        | ir::Comparison::NotEqual
+        | ir::Comparison::Greater
+        | ir::Comparison::Less
+        | ir::Comparison::SameParity
+        | ir::Comparison::DifferentParity => None,
+    }
 }
 
 /// The one damage recipient is the rule's own source.
@@ -211,6 +228,24 @@ pub(super) fn lower(
     }
     let mut scope = Scope::default();
     scope.bindings.source = SourceBinding::Available;
+    // "3 or more damage" bounds the amount of the event that it describes.
+    let (event, threshold) = if let ir::ReplacementEvent::Measured {
+        event,
+        comparison,
+        amount,
+    } = event
+    {
+        let Some(threshold) = threshold(comparison, amount) else {
+            return Err(lowering.refuse(
+                "ReplacementEvent",
+                event,
+                NodeCapability::Engine("no damage rule for this bound of the amount"),
+            ));
+        };
+        (event.as_ref(), Some(threshold))
+    } else {
+        (event, None)
+    };
     let events = if let ir::ReplacementEvent::Damage(damage) = event {
         vec![damage_match(lowering, &mut scope, damage)?]
     } else if let ir::ReplacementEvent::Either(alternatives) = event {
@@ -235,6 +270,7 @@ pub(super) fn lower(
     };
     let rule = DamageRule {
         events,
+        threshold,
         change,
         counters,
     };

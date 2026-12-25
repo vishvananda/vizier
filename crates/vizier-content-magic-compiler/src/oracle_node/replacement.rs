@@ -139,10 +139,11 @@ pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowe
         return point_damage(lowering, point, body);
     }
     if matches!(active, ir::ReplacementActive::Battlefield)
-        && matches!(
+        && (matches!(
             event,
             ir::ReplacementEvent::Damage(_) | ir::ReplacementEvent::Either(_)
-        )
+        ) || matches!(event, ir::ReplacementEvent::Measured { event, .. }
+            if matches!(event.as_ref(), ir::ReplacementEvent::Damage(_))))
     {
         return battlefield::lower(lowering, event, body);
     }

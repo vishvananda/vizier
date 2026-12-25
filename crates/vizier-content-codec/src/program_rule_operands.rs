@@ -1,6 +1,6 @@
 use vizier_rules::{
     DamageChange, DamageCounters, DamageMatch, DamageParty, DamageRule, DamageSourceKind,
-    OperationIr as Operation, PreventedDamage, ProtectedPlayers, Register,
+    DamageThreshold, OperationIr as Operation, PreventedDamage, ProtectedPlayers, Register,
 };
 // Stable typed rule metadata and scalar-object collection construction.
 
@@ -14,9 +14,17 @@ pub(crate) fn encode_damage_rule<E: From<CodecError>>(
     rule: &DamageRule<Register>,
 ) -> Result<(), E> {
     let (change, value) = rule.change.tags();
-    // The high bit of the change tag says that counters follow the events.
-    encoder.u8(change | if rule.counters.is_some() { 0x80 } else { 0 });
+    // The two high bits of the change tag say that counters follow the events
+    // and that a threshold follows the value.
+    encoder.u8(change
+        | if rule.counters.is_some() { 0x80 } else { 0 }
+        | if rule.threshold.is_some() { 0x40 } else { 0 });
     encoder.u32(value);
+    if let Some(threshold) = rule.threshold {
+        let (form, bound) = threshold.tags();
+        encoder.u8(form);
+        encoder.u32(bound);
+    }
     encode_vec(encoder, &rule.events, |encoder, event| {
         encoder.i64(event.damage.tag());
         encoder.u8(event.source_kind.tag());
@@ -54,9 +62,18 @@ fn decode_damage_rule<E: From<CodecError>>(
     decoder: &mut Decoder<'_, E>,
 ) -> Result<DamageRule<Register>, E> {
     let tag = decoder.u8()?;
-    let (tag, counted) = (tag & 0x7f, tag & 0x80 != 0);
+    let (tag, counted, measured) = (tag & 0x3f, tag & 0x80 != 0, tag & 0x40 != 0);
     let change = DamageChange::from_tags(tag, decoder.u32()?)
         .ok_or_else(|| unknown::<E>("damage_change", tag))?;
+    let threshold = if measured {
+        let form = decoder.u8()?;
+        Some(
+            DamageThreshold::from_tags(form, decoder.u32()?)
+                .ok_or_else(|| unknown::<E>("damage_threshold", form))?,
+        )
+    } else {
+        None
+    };
     let events = decoder.vec(|decoder| {
         let damage = PreventedDamage::from_tag(decoder.i64()?)
             .ok_or_else(|| unknown::<E>("damage_kind", u8::MAX))?;
@@ -87,6 +104,7 @@ fn decode_damage_rule<E: From<CodecError>>(
     };
     Ok(DamageRule {
         events,
+        threshold,
         change,
         counters,
     })

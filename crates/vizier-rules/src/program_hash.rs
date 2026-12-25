@@ -589,9 +589,19 @@ impl CanonicalEncode for crate::ContributionKind {
 
 fn hash_damage_rule(hash: &mut CanonicalHasher, rule: &crate::DamageRule<Register>) {
     let (change, value) = rule.change.tags();
-    // The high bit of the change tag says that counters follow the events.
-    hash.tag(change | if rule.counters.is_some() { 0x80 } else { 0 });
+    // The two high bits of the change tag say that counters follow the events
+    // and that a threshold follows the value.
+    hash.tag(
+        change
+            | if rule.counters.is_some() { 0x80 } else { 0 }
+            | if rule.threshold.is_some() { 0x40 } else { 0 },
+    );
     hash.u32(value);
+    if let Some(threshold) = rule.threshold {
+        let (form, bound) = threshold.tags();
+        hash.tag(form);
+        hash.u32(bound);
+    }
     hash_len(hash, rule.events.len());
     for event in &rule.events {
         hash.i64(event.damage.tag());

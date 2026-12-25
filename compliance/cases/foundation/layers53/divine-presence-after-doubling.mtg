@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.divine_presence_after_doubling";
+case = "The damaged player doubles first and then reduces to 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "persistence:layers53-divine-presence-after-doubling"];
+covers = ["614.1a", "614.5", "616.1"];
+
+state {
+  card oracle "ff9a5529-83bd-46a8-b20b-235a5fd26d93" as $presence { owner = B; controller = B; zone = battlefield; }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $furnace { owner = A; controller = A; zone = battlefield; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 4 };
+}
+
+actions {
+  A cast $axe targeting B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B choose for $furnace choice 0 = 1;
+}
