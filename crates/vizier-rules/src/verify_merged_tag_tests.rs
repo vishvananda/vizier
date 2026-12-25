@@ -127,6 +127,8 @@ fn merged_action_and_restriction_tags_remain_stable() {
     assert_eq!(ActionKind::TokenCreationWithSourceAttachment.tag(), 199);
     assert_eq!(ActionKind::PlanarAction.tag(), 992);
     assert_eq!(ActionKind::from_tag(992), Some(ActionKind::PlanarAction));
+    assert_eq!(ActionKind::RecordGivenGift.tag(), 993);
+    assert_eq!(ActionKind::from_tag(993), Some(ActionKind::RecordGivenGift));
     assert_eq!(ActionKind::BecomeMonarch.tag(), 200);
     assert_eq!(ActionKind::from_tag(200), Some(ActionKind::BecomeMonarch));
     for (kind, tag) in [

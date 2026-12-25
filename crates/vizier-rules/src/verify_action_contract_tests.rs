@@ -44,6 +44,8 @@ pub(super) fn assert_core_action_contracts() {
                 | ActionKind::ProcessStart
                 // Ending the turn names no object or player.
                 | ActionKind::EndTheTurn
+                // The controller of the resolving ability is the player who gives.
+                | ActionKind::RecordGivenGift
         ) {
             assert!(!kind.contract().inputs.is_empty(), "{kind:?}");
         }
