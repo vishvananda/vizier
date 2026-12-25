@@ -279,3 +279,23 @@ fn scavenge_reads_a_power_that_the_card_defines() {
     let undefined = diagnostics("Trample");
     assert!(!undefined.is_empty(), "nothing defines the power");
 }
+
+#[test]
+fn a_counter_recipient_is_chosen_among_targets_or_returned_cards() {
+    accepts(
+        "Sorcery",
+        "Tap up to two target creatures. Put a stun counter on either of them. Then put a stun \
+         counter on either of them.",
+    );
+    accepts(
+        "Sorcery",
+        "Return up to two target creature cards with total mana value 3 or less from your \
+         graveyard to the battlefield. Put a deathtouch counter on either of them. Then put a \
+         menace counter on either of them.",
+    );
+    refuses(
+        "Creature — Human",
+        "Whenever this creature deals combat damage to a player, choose a suspended card you own \
+         and remove that many time counters from it.",
+    );
+}

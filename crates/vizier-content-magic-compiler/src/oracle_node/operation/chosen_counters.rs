@@ -139,6 +139,46 @@ pub(super) fn chosen_permanent(
         .map(|(chosen, _)| chosen)
 }
 
+/// Whether each member of the set is a permanent: a set of the battlefield,
+/// an announced group of permanent targets, or the cards that an earlier move
+/// put onto the battlefield.
+fn permanents(scope: &Scope, set: &ir::ObjectSet) -> bool {
+    if let ir::ObjectSet::Targets(slot) = set {
+        return scope
+            .bindings
+            .group(slot.0)
+            .is_some_and(|group| group.permanent);
+    }
+    if let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::After,
+    } = set
+    {
+        return receipt::destination(scope, result.0)
+            == Some(vizier_rules::RegionKind::Battlefield);
+    }
+    matches!(
+        set,
+        ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Permanent,
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield)
+                | ir::ZoneScope::Players {
+                    zone: ir::EventZone::Battlefield,
+                    ..
+                },
+            ..
+        }
+    )
+}
+
+fn outside<T>(lowering: &mut Lowering, selection: &ir::SelectionChoice) -> Lowered<T> {
+    Err(lowering.refuse(
+        "SelectionChoice",
+        selection,
+        NodeCapability::Engine("a chosen counter recipient outside the battlefield"),
+    ))
+}
+
 /// The chosen permanents, and how many there can be. `held` keeps the
 /// permanents with a counter of the kind, or with any counter.
 #[expect(
@@ -152,25 +192,12 @@ fn choose_recipients(
     selection: &ir::SelectionChoice,
     held: Option<Option<crate::CounterKind>>,
 ) -> Lowered<(Register, u16)> {
-    let ir::Recipients::Objects(
-        set @ ir::ObjectSet::Zone {
-            kind: ir::ObjectKind::Permanent,
-            scope:
-                ir::ZoneScope::Shared(ir::EventZone::Battlefield)
-                | ir::ZoneScope::Players {
-                    zone: ir::EventZone::Battlefield,
-                    ..
-                },
-            ..
-        },
-    ) = recipients
-    else {
-        return Err(lowering.refuse(
-            "SelectionChoice",
-            selection,
-            NodeCapability::Engine("a chosen counter recipient outside the battlefield"),
-        ));
+    let ir::Recipients::Objects(set) = recipients else {
+        return outside(lowering, selection);
     };
+    if !permanents(scope, set) {
+        return outside(lowering, selection);
+    }
     // The second value says whether the choice must take that many.
     let (number, required) = match &selection.count {
         ir::Count::Exactly(number) | ir::Count::AsManyAsCan(number) => (Some(number), true),
