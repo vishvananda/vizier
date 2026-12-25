@@ -273,60 +273,82 @@ fn priority_and_triggers(
                 before: value.combat.clone().map(Box::new),
                 after: None,
             });
-            let holder = recipient(value.turn.player.id()).ok_or(EngineFault::DecisionRouting)?;
-            priority = PriorityState::Window {
-                holder,
-                started_with: holder,
-                passed: Vec::new(),
-                revision: StateRevision(
-                    state
-                        .revision
-                        .0
-                        .checked_add(1)
-                        .ok_or(EngineFault::RevisionOverflow)?,
-                ),
-            };
-        }
-        match &mut priority {
-            PriorityState::Window {
-                holder,
-                started_with,
-                passed,
-                ..
-            } => {
-                *holder = recipient(*holder).ok_or(EngineFault::DecisionRouting)?;
-                if conceded {
-                    // Conceding breaks the sequence of passes even if another
-                    // player holds priority (CR 104.3a, 117.4).
-                    *started_with = *holder;
-                    passed.clear();
-                } else {
-                    *started_with = recipient(*started_with).ok_or(EngineFault::DecisionRouting)?;
-                    passed.retain(|player| !departed.contains(player));
-                }
-                if priority != value.priority
-                    && let PriorityState::Window { revision, .. } = &mut priority
-                {
-                    *revision = StateRevision(
+            priority = if let Some(holder) = recipient(value.turn.player.id()) {
+                PriorityState::Window {
+                    holder,
+                    started_with: holder,
+                    passed: Vec::new(),
+                    revision: StateRevision(
                         state
                             .revision
                             .0
                             .checked_add(1)
                             .ok_or(EngineFault::RevisionOverflow)?,
-                    );
+                    ),
+                }
+            } else {
+                PriorityState::Unavailable
+            };
+        }
+        let next_priority = match &priority {
+            PriorityState::Window {
+                holder,
+                started_with,
+                passed,
+                revision,
+            } => {
+                if let (Some(next_holder), Some(next_started)) = (
+                    recipient(*holder),
+                    if conceded {
+                        recipient(*holder)
+                    } else {
+                        recipient(*started_with)
+                    },
+                ) {
+                    let mut next_passed = if conceded {
+                        Vec::new()
+                    } else {
+                        passed
+                            .iter()
+                            .copied()
+                            .filter(|player| !departed.contains(player))
+                            .collect()
+                    };
+                    let mut next = PriorityState::Window {
+                        holder: next_holder,
+                        started_with: next_started,
+                        passed: std::mem::take(&mut next_passed),
+                        revision: *revision,
+                    };
+                    if next != value.priority
+                        && let PriorityState::Window { revision, .. } = &mut next
+                    {
+                        *revision = StateRevision(
+                            state
+                                .revision
+                                .0
+                                .checked_add(1)
+                                .ok_or(EngineFault::RevisionOverflow)?,
+                        );
+                    }
+                    next
+                } else {
+                    // Every remaining player departed simultaneously (draw).
+                    PriorityState::Unavailable
                 }
             }
-            PriorityState::TriggerPlacement { holder } => {
-                *holder = recipient(*holder).ok_or(EngineFault::DecisionRouting)?;
-            }
-            PriorityState::Unavailable => {}
-        }
-        if priority != value.priority {
+            PriorityState::TriggerPlacement { holder } => recipient(*holder)
+                .map_or(PriorityState::Unavailable, |holder| {
+                    PriorityState::TriggerPlacement { holder }
+                }),
+            PriorityState::Unavailable => PriorityState::Unavailable,
+        };
+        if next_priority != value.priority {
             events.push(MagicEventKind::PriorityChanged {
                 game,
                 flow,
                 before: value.priority.clone(),
-                after: priority,
+                after: next_priority,
             });
         }
         let mut pending = value.pending_triggers.clone();

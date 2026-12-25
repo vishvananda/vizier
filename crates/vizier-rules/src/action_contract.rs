@@ -23,6 +23,10 @@ pub trait ProgramAction: Copy + std::fmt::Debug + Eq + Ord + std::hash::Hash + '
     fn repeats_program(self) -> bool {
         false
     }
+    /// Whether homogeneous calls of this action may batch inside `Simultaneous`.
+    fn batches_simultaneously(self) -> bool {
+        false
+    }
     /// Optional operands form one complete tail after the required inputs.
     /// Partial tails and all other arities are refused by the shared verifier.
     fn optional_inputs(self) -> &'static [ValueType] {
@@ -79,6 +83,9 @@ impl ProgramAction for ActionKind {
     }
     fn repeats_program(self) -> bool {
         matches!(self, Self::RepeatProcess | Self::RepeatProcessCapped)
+    }
+    fn batches_simultaneously(self) -> bool {
+        self == Self::LoseGame
     }
     fn optional_tail_may_stop(self) -> bool {
         matches!(

@@ -73,18 +73,36 @@ pub enum EvaluatedProposal {
     ZoneMoveBatch {
         moves: Vec<EvaluatedZoneMove>,
     },
+    LoseGame(PlayerId),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SimultaneousProposalKind {
+    Proposal(vizier_rules::ProposalKind),
+    LoseGame,
 }
 
 impl EvaluatedProposal {
-    /// Only scalar proposals can be assembled into a homogeneous batch.
+    /// Only scalar proposals and batched game losses can join a homogeneous batch.
     #[must_use]
-    pub const fn simultaneous_kind(&self) -> Option<vizier_rules::ProposalKind> {
+    pub const fn simultaneous_kind(&self) -> Option<SimultaneousProposalKind> {
         match self {
-            Self::CounterChange { .. } => Some(vizier_rules::ProposalKind::CounterChange),
-            Self::Damage { .. } => Some(vizier_rules::ProposalKind::Damage),
-            Self::ZoneMove(_) => Some(vizier_rules::ProposalKind::ZoneMove),
-            Self::LifeChange { .. } => Some(vizier_rules::ProposalKind::LifeChange),
-            Self::CreateToken(_) => Some(vizier_rules::ProposalKind::CreateToken),
+            Self::CounterChange { .. } => Some(SimultaneousProposalKind::Proposal(
+                vizier_rules::ProposalKind::CounterChange,
+            )),
+            Self::Damage { .. } => Some(SimultaneousProposalKind::Proposal(
+                vizier_rules::ProposalKind::Damage,
+            )),
+            Self::ZoneMove(_) => Some(SimultaneousProposalKind::Proposal(
+                vizier_rules::ProposalKind::ZoneMove,
+            )),
+            Self::LifeChange { .. } => Some(SimultaneousProposalKind::Proposal(
+                vizier_rules::ProposalKind::LifeChange,
+            )),
+            Self::CreateToken(_) => Some(SimultaneousProposalKind::Proposal(
+                vizier_rules::ProposalKind::CreateToken,
+            )),
+            Self::LoseGame(_) => Some(SimultaneousProposalKind::LoseGame),
             Self::CounterChangeBatch { .. }
             | Self::DamageBatch { .. }
             | Self::Draw { .. }

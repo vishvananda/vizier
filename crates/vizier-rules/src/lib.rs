@@ -185,7 +185,7 @@ pub use scalar_choice::{
     BRANCH_OPTIONS, BRANCH_SUBSET_MASKS, CARD_TYPE_SUBSET_MASKS, COLOR_SUBSET_MASKS,
     MAXIMUM_POSSIBLE_BRANCHES, NUMBER_RANGE_MAX, PLAYER_SUBSET_BITS, ScalarChoiceKind,
 };
-pub use simultaneous::simultaneous_proposal_kind;
+pub use simultaneous::{simultaneous_loses_game, simultaneous_proposal_kind};
 mod prohibition;
 pub use prohibition::{
     ActivationAllowance, ActivationClass, AttackCap, BlockEvasion, DeclarationCap, LiveRule,

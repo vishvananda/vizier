@@ -58,6 +58,9 @@ impl Group {
                 count,
                 tapped,
             }),
+            ProgramEffect::CoreAction(super::CoreActionEffect::LoseGame { player }) => {
+                EvaluatedProposal::LoseGame(player)
+            }
             _ => {
                 return Err(EvaluationError::UnsupportedOperation(
                     "effect group proposal",
@@ -124,11 +127,15 @@ impl Group {
                         EvaluatedProposal::DamageBatch { recipients },
                     )]);
                 }
-                // Life changes and creations have no batch form. Each one
-                // stays an effect of this one commit (rule 608.2f).
+                // Life changes, creations and game losses have no batch form.
+                // Each one stays an effect of this one commit (rule 608.2f).
                 if matches!(
                     effects.first(),
-                    Some(EvaluatedProposal::LifeChange { .. } | EvaluatedProposal::CreateToken(_))
+                    Some(
+                        EvaluatedProposal::LifeChange { .. }
+                            | EvaluatedProposal::CreateToken(_)
+                            | EvaluatedProposal::LoseGame(_)
+                    )
                 ) {
                     return effects.iter().map(scalar_effect).collect();
                 }
@@ -188,6 +195,9 @@ fn scalar_effect(proposal: &EvaluatedProposal) -> Result<ProgramEffect, Evaluati
             tapped: creation.tapped,
             attacking: TokenAttack::Not,
         }),
+        EvaluatedProposal::LoseGame(player) => Ok(ProgramEffect::CoreAction(
+            super::CoreActionEffect::LoseGame { player: *player },
+        )),
         EvaluatedProposal::CounterChange { .. }
         | EvaluatedProposal::CounterChangeBatch { .. }
         | EvaluatedProposal::Damage { .. }

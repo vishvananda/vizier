@@ -126,7 +126,12 @@ impl Continuation {
                     effects,
                 }),
             ) => {
-                let kind = vizier_rules::simultaneous_proposal_kind(operations);
+                let kind = vizier_rules::simultaneous_proposal_kind(operations)
+                    .map(crate::state::SimultaneousProposalKind::Proposal)
+                    .or_else(|| {
+                        vizier_rules::simultaneous_loses_game(operations)
+                            .then_some(crate::state::SimultaneousProposalKind::LoseGame)
+                    });
                 if maximum != stored
                     || effects.len() > usize::from(*maximum)
                     || kind.is_none()

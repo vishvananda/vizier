@@ -24,3 +24,28 @@ fn first(operations: &[Operation], depth: usize) -> Option<ProposalKind> {
         _ => None,
     })
 }
+
+/// Whether an already-verified simultaneous block batches `LoseGame` actions.
+#[must_use]
+pub fn simultaneous_loses_game(operations: &[Operation]) -> bool {
+    loses_game(operations, 0)
+}
+
+fn loses_game(operations: &[Operation], depth: usize) -> bool {
+    if depth > crate::MAXIMUM_OPERATION_DEPTH {
+        return false;
+    }
+    operations.iter().any(|operation| match operation {
+        Operation::ApplyAction {
+            kind: crate::ActionKind::LoseGame,
+            ..
+        } => true,
+        Operation::ForEach { operations, .. } => loses_game(operations, depth + 1),
+        Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } => loses_game(then_operations, depth + 1) || loses_game(else_operations, depth + 1),
+        _ => false,
+    })
+}

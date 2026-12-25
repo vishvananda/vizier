@@ -253,7 +253,9 @@ pub(crate) use created_watcher_index::{
     CREATED_NEXT_SCHEDULE, CREATED_WATCH_SCHEDULE, CreatedWatcherIndexCache,
 };
 pub use entity::*;
-pub use evaluated_proposal::{EvaluatedProposal, EvaluatedTokenCreation, EvaluatedZoneMove};
+pub use evaluated_proposal::{
+    EvaluatedProposal, EvaluatedTokenCreation, EvaluatedZoneMove, SimultaneousProposalKind,
+};
 pub use evaluation::*;
 pub use evaluation_clash::*;
 pub use evaluation_damage::*;

@@ -1658,12 +1658,21 @@ fn boundary_priority(
         let Some(holder) = holder else {
             return Ok(None);
         };
-        let holder = crate::game::player_departure::priority_recipient(
+        let Some(holder) = crate::game::player_departure::priority_recipient(
             state,
             state.active_game_id(),
             holder,
-        )
-        .ok_or(EngineFault::DecisionRouting)?;
+        ) else {
+            // Every player has lost before state-based actions finish the draw.
+            return Ok((before != PriorityState::Unavailable).then_some(
+                MagicEventKind::PriorityChanged {
+                    game: state.active_game_id(),
+                    flow,
+                    before,
+                    after: PriorityState::Unavailable,
+                },
+            ));
+        };
         if placement_pending {
             PriorityState::TriggerPlacement { holder }
         } else {

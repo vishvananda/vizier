@@ -84,6 +84,7 @@ variant_names!(proposal_name, PROPOSALS, EvaluatedProposal, {
     EvaluatedProposal::ZoneMoveBatch { .. } => zone_move_batch,
     EvaluatedProposal::LifeChange { .. } => life_change,
     EvaluatedProposal::CreateToken(_) => create_token,
+    EvaluatedProposal::LoseGame(_) => lose_game,
 });
 
 variant_names!(request_name, REQUESTS, EvaluationRequest, {

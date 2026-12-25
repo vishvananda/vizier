@@ -185,6 +185,7 @@ pub(super) fn return_target(
         | EvaluatedProposal::Draw { .. }
         | EvaluatedProposal::LifeChange { .. }
         | EvaluatedProposal::CreateToken(_)
+        | EvaluatedProposal::LoseGame(_)
         | EvaluatedProposal::ZoneMoveBatch { .. } => None,
     }
 }

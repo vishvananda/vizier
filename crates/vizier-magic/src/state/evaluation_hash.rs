@@ -718,6 +718,10 @@ impl CanonicalEncode for EvaluatedProposal {
                 hash.u32(u32::from(creation.count));
                 hash.bool(creation.tapped);
             }
+            Self::LoseGame(player) => {
+                hash.tag(10);
+                hash.u32(player.0);
+            }
         }
     }
 }

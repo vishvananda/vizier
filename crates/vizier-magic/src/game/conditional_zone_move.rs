@@ -24,7 +24,8 @@ fn plan(
             | EvaluatedProposal::CounterChange { .. }
             | EvaluatedProposal::CounterChangeBatch { .. }
             | EvaluatedProposal::LifeChange { .. }
-            | EvaluatedProposal::CreateToken(_) => {
+            | EvaluatedProposal::CreateToken(_)
+            | EvaluatedProposal::LoseGame(_) => {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
             EvaluatedProposal::ZoneMove(movement) => {

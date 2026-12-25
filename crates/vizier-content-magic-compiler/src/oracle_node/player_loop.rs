@@ -36,6 +36,8 @@ struct Part {
     tokens: bool,
     /// Damage, which the source deals to all of its recipients at once.
     damage: bool,
+    /// Game losses, which all matching players suffer at once (rule 104.3e).
+    losses: bool,
     /// Continuous effects, one for each object of the part (rule 611.2c).
     effects: bool,
     /// The body ends in a shuffle instruction of its own.
@@ -434,7 +436,12 @@ fn one_part_each(
     let once = matches!(
         body.instructions.as_slice(),
         [ir::Instruction::Effect {
-            operation: ir::Operation::CreateTokens { .. } | ir::Operation::SetLifeTotal { .. },
+            operation: ir::Operation::CreateTokens { .. }
+                | ir::Operation::SetLifeTotal { .. }
+                | ir::Operation::Keyword {
+                    action: ir::KeywordAction::LoseGame,
+                    ..
+                },
             ..
         }]
     );
@@ -473,13 +480,26 @@ fn one_part_each(
     };
     // Damage of all parts is one event, also when it is the whole program
     // (rule 608.2f). Every amount is read before it (rule 608.2h).
-    if part.damage {
-        if part.moves || part.life || part.shuffles || part.tokens || part.effects {
-            return Err(lowering.refuse(
-                "Instruction",
-                instruction,
-                NodeCapability::Engine("one batch of different effects over several players"),
-            ));
+    // Damage and directed game loss are each one simultaneous event across
+    // all affected players (rules 104.3e, 104.4b, and 608.2f). Directed game
+    // loss is contracted for trigger resolution alone.
+    if part.damage || part.losses {
+        let wrong_shape = (part.damage && part.losses)
+            || part.moves
+            || part.life
+            || part.shuffles
+            || part.tokens
+            || part.effects;
+        let gap = if wrong_shape {
+            "one batch of different effects over several players"
+        } else if part.losses && scope.resolution != Resolution::Triggered && !scope.triggered_mode
+        {
+            "one batch of this action over several players"
+        } else {
+            ""
+        };
+        if !gap.is_empty() {
+            return Err(lowering.refuse("Instruction", instruction, NodeCapability::Engine(gap)));
         }
         let each = operations.pop().into_iter().gather();
         operations.push(Operation::Simultaneous {
@@ -675,6 +695,12 @@ fn combine(operations: Vec<Operation>, part: &mut Part) -> Result<Vec<Operation>
                 part.effects = true;
             }
             Operation::ApplyAction { kind, inputs, .. } => {
+                if *kind == ActionKind::LoseGame {
+                    require_own(part, inputs)?;
+                    part.losses = true;
+                    combined.push(operation);
+                    continue;
+                }
                 if *kind != ActionKind::ShuffleLibrary {
                     return Err("one batch of this action over several players");
                 }

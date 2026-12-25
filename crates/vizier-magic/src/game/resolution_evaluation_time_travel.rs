@@ -149,6 +149,7 @@ pub(in crate::game) fn recover(
             | EvaluatedProposal::Draw { .. }
             | EvaluatedProposal::LifeChange { .. }
             | EvaluatedProposal::CreateToken(_)
+            | EvaluatedProposal::LoseGame(_)
             | EvaluatedProposal::ZoneMove(_)
             | EvaluatedProposal::ZoneMoveBatch { .. } => None,
         });

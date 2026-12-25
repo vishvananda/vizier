@@ -1572,6 +1572,7 @@ message EvaluatedProposal {
     EvaluatedCounterChanges counter_change_batch = 7;
     EvaluatedLifeChange life_change = 8;
     EvaluatedTokenCreation token_creation = 9;
+    vizier.core.v1.PlayerId lose_game = 10;
   }
 }
 message EvaluatedLifeChange { vizier.core.v1.PlayerId player = 1; sint64 amount = 2; }

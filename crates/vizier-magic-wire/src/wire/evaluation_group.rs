@@ -105,6 +105,7 @@ fn encode_proposal(value: &EvaluatedProposal) -> private::EvaluatedProposal {
                     moves: moves.iter().map(encode_move).collect(),
                 })
             }
+            EvaluatedProposal::LoseGame(player) => Kind::LoseGame(encode_player(*player)),
         }),
     }
 }
@@ -176,6 +177,7 @@ fn decode_proposal(value: private::EvaluatedProposal) -> Result<EvaluatedProposa
                     .collect::<Result<_, _>>()?,
             }
         }
+        Kind::LoseGame(player) => EvaluatedProposal::LoseGame(decode_player(player)),
     })
 }
 
@@ -230,6 +232,7 @@ pub(super) fn decode(value: private::EvaluationGroup) -> Result<EvaluationGroup,
                         | EvaluatedProposal::CounterChangeBatch { .. }
                         | EvaluatedProposal::LifeChange { .. }
                         | EvaluatedProposal::CreateToken(_)
+                        | EvaluatedProposal::LoseGame(_)
                 )
             }) {
                 return Err(invalid());

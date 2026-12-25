@@ -1431,13 +1431,19 @@ fn verify_simultaneous<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribut
     Ok((work, Flow::Continues))
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SimultaneousKind<A> {
+    Proposal(ProposalKind),
+    Action(A),
+}
+
 fn simultaneous_operations_are_homogeneous<
     Q: ProgramQuery<A>,
     A: ProgramAction,
     C: ProgramContribution,
 >(
     operations: &[Operation<Q, A, C>],
-    expected: &mut Option<ProposalKind>,
+    expected: &mut Option<SimultaneousKind<A>>,
 ) -> Result<(), VerificationError> {
     for operation in operations {
         match operation {
@@ -1450,13 +1456,24 @@ fn simultaneous_operations_are_homogeneous<
                     | ProposalKind::CreateToken),
                 ..
             } => {
-                if expected.is_some_and(|previous| previous != *kind) {
+                let item = SimultaneousKind::Proposal(*kind);
+                if expected.is_some_and(|previous| previous != item) {
                     return Err(VerificationError::new(
                         VerificationErrorKind::InvalidSimultaneousOperation,
                         "a simultaneous block cannot mix proposal kinds",
                     ));
                 }
-                *expected = Some(*kind);
+                *expected = Some(item);
+            }
+            Operation::ApplyAction { kind, .. } if kind.batches_simultaneously() => {
+                let item = SimultaneousKind::Action(*kind);
+                if expected.is_some_and(|previous| previous != item) {
+                    return Err(VerificationError::new(
+                        VerificationErrorKind::InvalidSimultaneousOperation,
+                        "a simultaneous block cannot mix proposal kinds",
+                    ));
+                }
+                *expected = Some(item);
             }
             Operation::ProposeEvent { .. }
             | Operation::ProposeEventWithResult { .. }
@@ -1482,7 +1499,7 @@ fn simultaneous_operations_are_homogeneous<
             | Operation::Fail { .. } => {
                 return Err(VerificationError::new(
                     VerificationErrorKind::InvalidSimultaneousOperation,
-                    "simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change or token creation proposals",
+                    "simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change, token creation proposals or batched game-loss actions",
                 ));
             }
             Operation::If {

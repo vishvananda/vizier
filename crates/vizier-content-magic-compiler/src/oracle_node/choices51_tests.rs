@@ -289,3 +289,30 @@ fn narrowed_player_choice_lowers_with_player_subset() {
         "{refused:?}"
     );
 }
+
+/// Triggered player loops of `LoseGame` batch simultaneously (rules 104.3e and
+/// 104.4b). Spell-resolution `LoseGame` batches remain refused because
+/// `ActionKind::LoseGame` is contracted for triggers alone.
+#[test]
+fn triggered_player_loop_batches_lose_game() {
+    let text = "At the beginning of your upkeep, choose one —\n\
+• Each player with exactly 13 life loses the game, then each player gains 1 life.\n\
+• Each player with exactly 13 life loses the game, then each player loses 1 life.";
+    let abilities = audit("Enchantment", text);
+    assert!(
+        abilities.iter().all(|ability| ability.refusals.is_empty()),
+        "{abilities:?}"
+    );
+    let refused = audit(
+        "Sorcery",
+        "Each player with exactly 13 life loses the game.",
+    );
+    assert!(
+        refused
+            .iter()
+            .flat_map(|ability| &ability.refusals)
+            .any(|refusal| format!("{refusal:?}")
+                .contains("one batch of this action over several players")),
+        "{refused:?}"
+    );
+}
