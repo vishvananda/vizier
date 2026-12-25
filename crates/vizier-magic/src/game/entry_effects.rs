@@ -14,7 +14,7 @@ use super::evaluator::{ProgramCapture, ProgramCaptureValue};
 use super::query::RulesQuery;
 use crate::state::{
     CauseRef, EffectId, EffectState, EvaluatedZoneMove, MagicEventKind, ObjectReference,
-    ObjectRole, RuleTag, RulesSource, TargetRef, ZoneChangeRequest,
+    ObjectRole, RuleTag, RulesSource, TargetRef, Timestamp, ZoneChangeRequest, ZoneDestination,
 };
 
 const RULE: RuleTag = RuleTag(611_200);
@@ -129,9 +129,14 @@ pub(super) fn plan_move(
     arrivals: &[EffectState],
     movement: &EvaluatedZoneMove,
 ) -> Result<Option<ZoneChangeRequest>, EngineFault> {
-    with_arrivals(engine, arrivals, |engine| {
+    let now = engine.next_timestamp();
+    let mut request = with_arrivals(engine, arrivals, |engine| {
         super::zone_move::plan_evaluated(engine, movement)
-    })
+    })?;
+    if let Some(request) = &mut request {
+        entering_at(request, now);
+    }
+    Ok(request)
 }
 
 /// The moves of a set, as the arrival effects present them.
@@ -140,7 +145,25 @@ pub(super) fn plan_batch(
     arrivals: &[EffectState],
     moves: Vec<EvaluatedZoneMove>,
 ) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
-    with_arrivals(engine, arrivals, |engine| {
+    let now = engine.next_timestamp();
+    let mut requests = with_arrivals(engine, arrivals, |engine| {
         super::zone_move::plan_batch(engine, moves)
-    })
+    })?;
+    for request in &mut requests {
+        entering_at(request, now);
+    }
+    Ok(requests)
+}
+
+/// A move that was planned where the arrival effects are staged has the time
+/// of that preview, which is one later for each effect. The move commits at
+/// the time of the plan, and a permanent cannot enter after it (rule 613.7d).
+pub(super) fn entering_at(request: &mut ZoneChangeRequest, now: Timestamp) {
+    if let ZoneDestination::Move { role, .. } = &mut request.destination
+        && let ObjectRole::Permanent(permanent) = role.as_mut()
+    {
+        permanent.controlled_since = now;
+        permanent.tap_state_epoch = now;
+        permanent.battlefield_timestamp = now;
+    }
 }

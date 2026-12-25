@@ -4,10 +4,29 @@ use vizier_content_magic::{AbilityDefinition, ProgramId};
 use vizier_core::{ObjectId, PlayerId};
 
 use crate::game::command::BoundaryPlan;
-use crate::game::evaluator::{ProgramEffect, sequence::Chunk};
+use crate::game::evaluator::{
+    ProgramEffect,
+    sequence::{Chunk, Stop},
+};
 use crate::game::query::{AbilityTargetQueries, RulesQuery};
 use crate::game::{EngineFault, MagicEngine};
-use crate::state::{ObjectReference, ObjectRole, ProgramEvaluation, SpellState, StackAbilityState};
+use crate::state::{
+    EvaluatedProposal, EvaluatedZoneMove, ObjectReference, ObjectRole, ProgramEvaluation,
+    SpellState, StackAbilityState, TargetRef,
+};
+
+/// The object that a slice ending in an arrival effect waits to see move.
+fn arrival_of(chunk: &Chunk) -> Option<TargetRef> {
+    if chunk.complete || chunk.stop != Stop::Effect {
+        return None;
+    }
+    match chunk.effects.last() {
+        Some(ProgramEffect::EntryContinuousEffect { movement, .. }) => {
+            Some(movement.target.clone())
+        }
+        Some(_) | None => None,
+    }
+}
 
 pub(super) enum Context<'a> {
     Ability(AbilityView<'a>),
@@ -192,7 +211,51 @@ impl<'a> Context<'a> {
         })
     }
 
+    /// The next instructions up to one that has an effect. An effect that
+    /// begins with an arrival comes with the move of that arrival (rule
+    /// 611.2e): it names the object that the move makes, so it can neither
+    /// be committed before the move nor be left out of an entry that waits.
+    /// Only a move of that one object joins it. Every other step keeps its
+    /// own slice.
     pub(super) fn resume(
+        &self,
+        query: RulesQuery<'_>,
+        object: ObjectId,
+        evaluation: &mut ProgramEvaluation,
+        work: u64,
+    ) -> Result<Chunk, EngineFault> {
+        let mut chunk = self.resume_one(query, object, evaluation, work)?;
+        let Some(arrival) = arrival_of(&chunk) else {
+            return Ok(chunk);
+        };
+        // The slice does not end between the two.
+        let mut ahead = evaluation.clone();
+        let mut effects = Vec::new();
+        loop {
+            let next = self.resume_one(query, object, &mut ahead, u64::MAX)?;
+            let moves = matches!(
+                next.effects.as_slice(),
+                [ProgramEffect::Proposal(EvaluatedProposal::ZoneMove(
+                    EvaluatedZoneMove { target, .. },
+                )) | ProgramEffect::RelocateObject { target, .. }] if *target == arrival
+            );
+            let again = !next.complete && arrival_of(&next).as_ref() == Some(&arrival);
+            if !moves && !again {
+                return Ok(chunk);
+            }
+            effects.extend(next.effects);
+            if moves {
+                chunk.effects.extend(effects);
+                chunk.complete = next.complete;
+                chunk.fizzled = next.fizzled;
+                chunk.stop = next.stop;
+                *evaluation = ahead;
+                return Ok(chunk);
+            }
+        }
+    }
+
+    fn resume_one(
         &self,
         query: RulesQuery<'_>,
         object: ObjectId,

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow53.a_risen_tribute_creature_is_asked_of_the_opponent";
+case = "Rise from the Grave returns a tribute creature that the opponent may pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "entry-replacement"];
+covers = ["205.1b", "611.2e", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 4 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "4e769107-0f32-4181-9e57-ffebc2228d3a" as $rise { owner = A; zone = hand; }
+  card oracle "f1072af9-9e6f-45ce-8c4b-8e678e7da8ce" as $back { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $rise targeting $back;
+  A choose for $rise choice 0 = B;
+  B choose for $rise choice 0 = 1;
+  A pass priority; B pass priority;
+}

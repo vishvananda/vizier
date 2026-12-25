@@ -65,6 +65,7 @@ pub(super) fn plan(
             return Ok(None);
         }
     }
+    let now = engine.rules_query().next_timestamp();
     let request =
         super::entry_effects::with_arrivals(engine.rules_query(), relocation.arrivals, |query| {
             super::zone_move::plan_with_tapped(
@@ -80,6 +81,7 @@ pub(super) fn plan(
     let Some(mut request) = request else {
         return Ok(None);
     };
+    super::entry_effects::entering_at(&mut request, now);
     // "With counters" is part of entry, so ETB observations and entry
     // replacements see the complete successor. Keep the shared counter math.
     if let Some((counter, amount)) = relocation.followups.counter_change {

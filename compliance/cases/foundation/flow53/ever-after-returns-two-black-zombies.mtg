@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow53.ever_after_returns_two_black_zombies";
+case = "Ever After returns two creature cards as black Zombies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "entry-replacement"];
+covers = ["205.1b", "611.2e", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 4 };
+  card oracle "86be501c-6f05-4ce0-adb0-7adb135bfb93" as $after { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $elf { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $after hold choosing { target_group 1 = [$bear, $elf]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
