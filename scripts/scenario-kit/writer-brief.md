@@ -560,7 +560,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   list of the open questions below.
 - "You may sacrifice ...", "you may exile eight cards ..." on resolution, declined: `A cancel decision;`. If the question comes from an enters trigger, cast with `hold` and give two pairs of passes first; without `hold` the run stops with "suspended for a rules choice". The line `choice 0 = [];` is refused there (`illegal_object_decision`), and a case
   that stops at it proves nothing (Promise of Aclazotz, Emeritus of Ideation).
-- "You may attach an Equipment you control to it" (Vow to Erebor): `A choose $card = [$axe];`, a list, without `true` before it.
+- "You may attach an Equipment you control to it" (Vow to Erebor): `A choose for $card choice 0 = [$axe];`, a list, without `true` before it.
 - `PASS refused: object-group answer is outside the pending choice` is a good refusal if the legal partner answers in the same form. If the run calls it a **setup error** (Black Sun's Twilight), it is no proof. Make a legal case in which the not
   eligible object is the only one, and state that it stays where it is.
 - A choice of **one** object on resolution that is not eligible (`choice 0 = $six;` for "a spell with mana value 5 or less") is refused as `illegal;` on both boundaries, so
@@ -772,11 +772,11 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Has **base** power 4" on a creature with the printed power 0 gives the same as +4/+0. Activate the ability twice (still 4), or start with another power.
 - A fact must not depend on which land the automatic payment taps ("if that mana is spent on ...", a Forum beside a Forest): give a mana pool and one land with which only one payment is possible.
 - "Unless any player pays": the active player is asked first, so `A payment cancel;` stands before the payment lines of B (Nakaya Shade).
-- "For each opponent, ... up to one target creature that player controls" in a trigger: one line for each opponent, `A choose $card = [$x]; A choose $card choice 1 = [$y];`, with `[]` for none. One list with both is refused.
+- "For each opponent, ... up to one target creature that player controls" in a trigger: one line for each opponent, `A choose for $card choice 0 = [$x]; A choose for $card choice 1 = [$y];`, with `[]` for none. One list with both is refused.
 - "Whenever this creature deals combat damage to a player, you may pay ...": attack with `hold`, both pass, `B block [];`, both pass (damage), both pass (the trigger resolves), and only then `A payment cancel;` or the
   payment. Without the passes both answers are refused. That is too long for the legal partner of a block case: show flying another way there (Lure on the card and a ground creature of B with `B block [];`, or `Fault Line`).
 - A token that the text does not name has the name of its subtypes and the word "Token" (111.4): `$created_token_1.name = "Insect Token";`.
-- "Target opponent sacrifices ..., discards a card, and loses 3 life": A names the target first (`A choose $card = B;`), then after the passes B answers each part with its own line. The discard is a single object, `B choose $card = $h1;`, and not a list.
+- "Target opponent sacrifices ..., discards a card, and loses 3 life": A names the target first (`A choose for $card choice 0 = B;`), then after the passes B answers each part with its own line. The discard is a single object, `B choose for $card choice 0 = $h1;`, and not a list.
 - Storm: new targets for all copies are answers to the one storm ability, one for each copy: `A choose $created_ability_1 = B; A choose $created_ability_1 choice 1 = B;`. Storm counts the spells of every player that were cast before it this turn.
 - First strike: `$card.damage = 0;` is also true for a creature that has died. State `$card.zone = battlefield;` with it, or take a blocker whose damage the creature would survive.
 - "Can't lose the game", "can't win the game": an opponent wins with four *Biovisionary* (`./scn helper Biovisionary`) at the beginning of any end step. Four triggers need `ordered [1, 2, 3, 4]`. Then `result.ended = false;`.
@@ -828,7 +828,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "You may **sacrifice** a creature. If you do" on resolution has two forms. If one form is refused, try the other one:
   a list only, always seen with "**another** creature": yes is `A choose for $card choice 0 = [$x];`, no is `A cancel decision;` (`true`, `false`, `[]` and `payment cancel` are wrong);
   or yes or no first: `choice 0 = true;` and then the object as `[$x]` or `$x` ("a permanent" and the mode of Witherbloom Charm: `$x`), no is `choice 0 = false;` (`A cancel decision;` is refused there).
-  "You may sacrifice **it**" (the source itself): the bare object, `A choose $card = $card;`, and `A cancel decision;` for no.
+  "You may sacrifice **it**" (the source itself): the bare object, `A choose for $card choice 0 = $card;`, and `A cancel decision;` for no.
   "That player may sacrifice a creature. If they don't": first `choice 0 = true` or `false`, then after yes `choice 0 = $x;`. "Sacrifices an artifact of their
   choice" as a trigger: `choice 0 = $x;` without brackets, also with one artifact only. If one form is refused, try the other one once and go on.
 - Counters at the start: `counters = {"+1/+1": 2};` in the card's block.
@@ -1086,7 +1086,7 @@ line, each parked case with one sentence, each skip, each changed fact, and what
 - "You may put a card ... onto the battlefield": answer `choice 0 = true;` first, then `choice 0 = $land;`.
   "Each opponent may put a card ... onto the battlefield" (Iwamori) and "each other player may return a creature card from their graveyard" (Enslaved Horror) take one list without a yes: `B choose for $card choice 0 = [$x];`, or `[]` for no.
 - **Evoke**: a card with evoke asks for the way of casting also when it is cast for its mana cost: `choosing { mode_group 1 = [mode 1]; }`.
-- "That player discards two cards" (or "that many") of a **trigger** takes a list, also for one card: `B choose $card = [$h1];`.
+- "That player discards two cards" (or "that many") of a **trigger** takes a list, also for one card: `B choose for $card choice 0 = [$h1];`.
 - After the answer to a madness trigger the **active** player passes first, also when the other player owns the card.
 - A mana ability that is activated in combat (*Ashnod's Altar*) runs on like any other action: give it `hold`.
 - A creature with flash that blocks or that is cast after an attack is paid with untapped lands: the mana of the state is gone by then.
