@@ -2148,6 +2148,7 @@ pub(super) enum Region {
     /// The graveyards of a set of players.
     GraveyardsOf(Register),
     Exile,
+    Command,
 }
 
 pub(super) fn select_region(
@@ -2176,6 +2177,10 @@ pub(super) fn select_region(
         Region::Exile => (
             SelectorKind::ObjectsInRegion,
             movement::resolve_region(scope, RegionKind::Exile, None),
+        ),
+        Region::Command => (
+            SelectorKind::ObjectsInRegion,
+            movement::resolve_region(scope, RegionKind::Command, None),
         ),
         Region::GraveyardsOf(players) => {
             scope.emitter.require(Capability::RegionQuery);

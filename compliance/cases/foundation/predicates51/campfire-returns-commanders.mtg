@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.predicates51.campfire_returns_commanders_from_command_and_graveyard";
+case = "Campfire puts owned commanders from both command zone and graveyard into hand and shuffles the remaining graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "predicates"];
+covers = ["404.1", "408.1", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "011ff7a5-6bce-4784-a19b-e74f7b49b8f1" as $fire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $cmd { owner = A; zone = command; commander = A; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $grave_cmd { owner = A; zone = graveyard; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $fire ability printed 2;
+}

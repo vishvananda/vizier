@@ -31,6 +31,7 @@ enum Zone {
     Hand,
     Library,
     Exile,
+    Command,
 }
 
 /// The players whose cards a selection holds.
@@ -103,6 +104,7 @@ pub(super) fn card_zone_only(zone: &ir::EventZone) -> bool {
             | ir::EventZone::Library
             | ir::EventZone::Graveyard
             | ir::EventZone::Exile
+            | ir::EventZone::Command
     )
 }
 
@@ -157,9 +159,9 @@ fn card_zone(zone: &ir::ZoneScope) -> Option<(Zone, Option<&ir::PlayerSet>)> {
         ir::EventZone::Hand => Zone::Hand,
         ir::EventZone::Library => Zone::Library,
         ir::EventZone::Exile => Zone::Exile,
+        ir::EventZone::Command => Zone::Command,
         ir::EventZone::Battlefield
         | ir::EventZone::Stack
-        | ir::EventZone::Command
         | ir::EventZone::Ante
         | ir::EventZone::Outside
         | ir::EventZone::PlanarDeck => return None,
@@ -415,8 +417,8 @@ fn select_part(lowering: &mut Lowering, scope: &mut Scope, part: &ir::ObjectSet)
             let mut selected = selected?;
             let (region, owners, owned_by) = region?;
             let mut terms = Vec::new();
-            // A token in exile is not a card (rules 111.6 and 704.5d).
-            if cards == Zone::Exile {
+            // A token in exile or command is not a card (rules 111.6 and 704.5d).
+            if matches!(cards, Zone::Exile | Zone::Command) {
                 terms.push(ObjectPredicate::Not(Box::new(ObjectPredicate::Token)));
             }
             if let Some((player, test)) = owned_by {
@@ -508,12 +510,14 @@ fn region(
             let owner = lowering.field("players", |lowering| {
                 players::lower_single_player(lowering, scope, set)
             })?;
-            let owned_by = (cards == Zone::Exile).then_some((owner, OwnerTest::Is));
+            let owned_by =
+                matches!(cards, Zone::Exile | Zone::Command).then_some((owner, OwnerTest::Is));
             let region = match cards {
                 Zone::Graveyard => Region::Graveyard(owner),
                 Zone::Hand => Region::Hand(owner),
                 Zone::Library => Region::Library(owner),
                 Zone::Exile => Region::Exile,
+                Zone::Command => Region::Command,
             };
             Ok((region, Owners::One(owner), owned_by))
         }
@@ -538,6 +542,7 @@ fn every_player(lowering: &mut Lowering, zone: &ir::ZoneScope, cards: Zone) -> L
     match cards {
         Zone::Graveyard => Ok(Region::AllGraveyards),
         Zone::Exile => Ok(Region::Exile),
+        Zone::Command => Ok(Region::Command),
         Zone::Hand | Zone::Library => Err(lowering.refuse(
             "ZoneScope",
             zone,

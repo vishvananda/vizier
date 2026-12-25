@@ -135,3 +135,25 @@ fn off_battlefield_card_filters_read_chosen_and_exile_states() {
         assert_node(type_line, text);
     }
 }
+
+#[test]
+fn command_zone_card_sets_lower_for_moves_and_unions() {
+    for (type_line, text) in [
+        (
+            "Land",
+            "{T}, Sacrifice this land: Put your commander into your hand from the command zone.",
+        ),
+        (
+            "Artifact",
+            "{2}, {T}, Exile this artifact: Put all commanders you own from the command zone and \
+             from your graveyard into your hand. Then shuffle your graveyard into your library.",
+        ),
+        (
+            "Artifact",
+            "{T}, Put a soul counter on this artifact: Put your commander into your hand from the \
+             command zone. Then you lose 3 life for each soul counter on this artifact.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}
