@@ -1311,6 +1311,20 @@ impl Emitter {
         !self.departures.is_empty()
     }
 
+    /// Whether each earlier operation is known to leave in its zone every
+    /// object that is none of `named`, nor the object or one-member set read
+    /// from one of them. The work is linear in the body.
+    pub(super) fn moves_only(&self, named: &[Register]) -> bool {
+        let mut names = named.iter().map(|register| register.index).collect();
+        self.departures
+            .keys()
+            .all(|index| named.iter().any(|register| register.index == *index))
+            && self.operations[self.prelude_end..]
+                .iter()
+                .chain(self.blocks.iter().flatten())
+                .all(|operation| moves_no_other(operation, &mut names))
+    }
+
     /// Whether an earlier instruction moved `object`.
     pub(super) fn departed(&self, object: Register) -> bool {
         self.departures.contains_key(&object.index)
@@ -2220,4 +2234,58 @@ impl Emitter {
             operations: self.operations,
         }
     }
+}
+
+/// The operations are listed by what they are known to do: an operation that
+/// this does not name could move any object.
+fn moves_no_other(operation: &Operation, names: &mut BTreeSet<u16>) -> bool {
+    use vizier_rules::{ActionKind, ProposalKind, QueryKind};
+    if let Operation::Query {
+        out,
+        kind: QueryKind::TargetObject,
+        inputs,
+    } = operation
+        && inputs
+            .first()
+            .is_some_and(|read| names.contains(&read.index))
+    {
+        names.insert(out.index);
+    }
+    if let Operation::AsObjectSet { out, input } = operation
+        && names.contains(&input.index)
+    {
+        names.insert(out.index);
+    }
+    let still = vizier_rules::choice_prefix::read_only(operation)
+        || matches!(
+            operation,
+            Operation::Choose { .. }
+                | Operation::If { .. }
+                | Operation::ForEach { .. }
+                | Operation::Simultaneous { .. }
+                | Operation::ProposeEvent {
+                    kind: ProposalKind::Draw
+                        | ProposalKind::LifeChange
+                        | ProposalKind::CounterChange,
+                    ..
+                }
+                | Operation::ApplyAction {
+                    kind: ActionKind::LoseGame | ActionKind::WinGame,
+                    ..
+                }
+        )
+        || matches!(
+            operation,
+            Operation::ProposeEvent { kind: ProposalKind::ZoneMove, inputs }
+            | Operation::ProposeEventWithResult {
+                kind: ProposalKind::ZoneMove,
+                inputs,
+                ..
+            } if inputs.first().is_some_and(|moved| names.contains(&moved.index))
+        );
+    still
+        && vizier_rules::register_flow::blocks(operation)
+            .into_iter()
+            .flatten()
+            .all(|nested| moves_no_other(nested, names))
 }

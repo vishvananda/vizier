@@ -1701,6 +1701,14 @@ impl Bindings {
             .any(|target| target.register == register)
     }
 
+    /// The registers of the announced targets.
+    pub(super) fn target_registers(&self) -> Vec<Register> {
+        self.targets
+            .values()
+            .map(|target| target.register)
+            .collect()
+    }
+
     #[must_use]
     pub fn target(&self, slot: u16, index: u16) -> Option<TargetBinding> {
         self.targets.get(&(slot, index)).copied()

@@ -181,3 +181,15 @@ fn a_kicked_entry_renders_the_ability_that_it_quotes() {
         "{rendered}"
     );
 }
+
+#[test]
+fn a_source_shuffle_follows_instructions_that_cannot_move_the_source() {
+    let shuffle = "Node Probe's owner shuffles Node Probe into their library.";
+    compiles("Creature", &format!("{{1}}: Draw a card. {shuffle}")).unwrap();
+
+    // The source could be the sacrificed or destroyed creature, which this
+    // instruction would then have to find again.
+    for first in ["Sacrifice a creature.", "Destroy all creatures."] {
+        assert!(compiles("Creature", &format!("{{1}}: {first} {shuffle}")).is_err());
+    }
+}

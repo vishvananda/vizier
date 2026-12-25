@@ -21,6 +21,8 @@ use super::{TYPE, plain_card_arrival, resolve_region};
 /// "This creature's owner shuffles it into their library". The library is
 /// shuffled also when the source has left the zone it was in (rule 701.24c),
 /// so the source is read without a validation that would end the resolution.
+/// Earlier instructions may move announced targets only: after a move of the
+/// source, this instruction would have to find it again (rule 400.7j).
 pub(in super::super) fn shuffled_source(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -37,7 +39,7 @@ pub(in super::super) fn shuffled_source(
     };
     if !matches!(objects, ir::ObjectSet::One(ir::ObjectRef::Source))
         || scope.resolution == Resolution::Spell
-        || !scope.emitter.body_is_empty()
+        || !scope.emitter.moves_only(&scope.bindings.target_registers())
     {
         return None;
     }
