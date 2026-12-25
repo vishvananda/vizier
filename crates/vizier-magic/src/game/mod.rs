@@ -771,6 +771,7 @@ mod phyrexian_payment;
 #[path = "phyrexian_spell_payment.rs"]
 mod phyrexian_spell_payment;
 mod planeswalker_loyalty;
+mod play_gate;
 mod play_grant;
 mod play_permission;
 mod player_action_triggers;

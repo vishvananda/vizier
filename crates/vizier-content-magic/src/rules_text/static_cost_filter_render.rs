@@ -84,8 +84,13 @@ pub(super) fn play_permissions(
             (PlayFrequency::OnceEachTurn, PlayWindow::AnyTurn) => "Once each turn, you may",
             (PlayFrequency::Unlimited, PlayWindow::OwnTurn) => "During your turn, you may",
             (PlayFrequency::Unlimited, PlayWindow::AnyTurn) => "You may",
-            // A static permission states no count of uses.
-            (PlayFrequency::Total(_), PlayWindow::OwnTurn | PlayWindow::AnyTurn) => {
+            // A static permission states no count of uses, and only a grant
+            // asks about the game.
+            (PlayFrequency::Total(_), _)
+            | (
+                _,
+                PlayWindow::Attacked(_) | PlayWindow::AttackedWithSource | PlayWindow::Controls,
+            ) => {
                 return Err(RulesTextErrorKind::InvalidProgramShape("play permission"));
             }
         };

@@ -1,0 +1,192 @@
+//! The condition of a granted permission to play cards: "During any turn you
+//! attacked with a Rogue, you may cast that card" and "you may play it if you
+//! control a Kavu" (rule 601.3). The window is a term of the permission. Its
+//! predicate and its words are in the program that made the grant, so the
+//! effect stores nothing more, and the condition is asked each time the
+//! permission is read.
+//!
+//! Work: one visit of each instruction of the granting program, then one pass
+//! over the facts of the turn or over the permanents.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_content_magic::TargetPredicateInput;
+use vizier_core::PlayerId;
+use vizier_rules::{
+    HistoryEvent, HistoryMoveQuery, HistoryReduction, ObjectPredicate, Operation, PlayWindow,
+    Register,
+};
+
+use super::evaluator::PredicateInput;
+use super::query::RulesQuery;
+use crate::state::{EffectState, HistoryFactKind, ObjectReference, RulesSource, ZoneKind};
+
+/// What a gated permission asks: its window, predicate and word operands.
+type Gate<'a> = (PlayWindow, Option<&'a ObjectPredicate>, &'a [Register]);
+
+/// The first gated permission of the program: a program makes at most one.
+fn gate(operations: &[Operation]) -> Option<Gate<'_>> {
+    operations.iter().find_map(|operation| {
+        if let Operation::EmitPlayPermission {
+            permission,
+            predicate,
+            inputs,
+        } = operation
+        {
+            // The words come before the cards, the player and the duration.
+            let words = inputs
+                .len()
+                .checked_sub(3)
+                .and_then(|end| inputs.get(..end))?;
+            permission
+                .window
+                .is_gated()
+                .then_some((permission.window, predicate.as_ref(), words))
+        } else if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            gate(then_operations).or_else(|| gate(else_operations))
+        } else if let Operation::ForEach { operations, .. }
+        | Operation::Simultaneous { operations, .. }
+        | Operation::ProposeZoneMoveThen { operations, .. } = operation
+        {
+            gate(operations)
+        } else {
+            None
+        }
+    })
+}
+
+/// The constant subtype word of a register.
+fn word(operations: &[Operation], register: Register) -> Option<&str> {
+    operations.iter().find_map(|operation| {
+        if let Operation::ConstSubtype { out, value } = operation
+            && *out == register
+        {
+            Some(value.as_str())
+        } else if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            word(then_operations, register).or_else(|| word(else_operations, register))
+        } else if let Operation::ForEach { operations, .. }
+        | Operation::Simultaneous { operations, .. }
+        | Operation::ProposeZoneMoveThen { operations, .. } = operation
+        {
+            word(operations, register)
+        } else {
+            None
+        }
+    })
+}
+
+/// Whether the source attacked this turn, also if it left the battlefield
+/// since.
+fn attacked(query: RulesQuery<'_>, source: &ObjectReference) -> bool {
+    let mut facts = super::turn_history::this_turn(query);
+    while let Some(fact) = facts.next() {
+        if let HistoryFactKind::Moved { object, change } = fact
+            && change.attacked
+            && object.as_ref() == Some(source)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Whether `player` controls a permanent that the predicate accepts.
+fn controls(
+    query: RulesQuery<'_>,
+    source: &RulesSource,
+    player: PlayerId,
+    predicate: &ObjectPredicate,
+    words: &[&str],
+) -> bool {
+    let Some(words) = words
+        .iter()
+        .map(|word| {
+            query
+                .pack
+                .catalog()
+                .registries
+                .subtypes
+                .id_for(word)
+                .map(TargetPredicateInput::Subtype)
+        })
+        .collect::<Option<Vec<_>>>()
+    else {
+        return false;
+    };
+    let source = if let RulesSource::Object(source) = source {
+        Some(source)
+    } else {
+        None
+    };
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    query.objects_in(battlefield).iter().any(|object| {
+        query.controller(*object) == Some(player)
+            && super::query::bound_predicate_holds(
+                query,
+                player,
+                source,
+                &ObjectReference::Live(*object),
+                (predicate, &words),
+                &[],
+            )
+    })
+}
+
+/// Whether the permission of `effect` applies to `player` now. A grant without
+/// a condition always does.
+pub(super) fn open(query: RulesQuery<'_>, effect: &EffectState, player: PlayerId) -> bool {
+    let Some(program) = query.pack.catalog().program(effect.program) else {
+        return true;
+    };
+    let Some((window, predicate, registers)) = gate(&program.operations) else {
+        return true;
+    };
+    let Some(words) = registers
+        .iter()
+        .map(|register| word(&program.operations, *register))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return false;
+    };
+    match window {
+        PlayWindow::AnyTurn | PlayWindow::OwnTurn => true,
+        // Only the creatures of the active player attack, so the attackers of
+        // this turn are the player's when the turn is theirs.
+        PlayWindow::Attacked(count) => {
+            let words = words
+                .iter()
+                .map(|word| PredicateInput::SubtypeName(word))
+                .collect::<Vec<_>>();
+            query.active_flow().turn.player.active() == Some(player)
+                && super::filtered_history::count(
+                    query,
+                    HistoryMoveQuery {
+                        event: HistoryEvent::Attack,
+                        reduction: HistoryReduction::Count,
+                    },
+                    predicate,
+                    &words,
+                    &[],
+                )
+                .is_some_and(|attackers| attackers >= i64::from(count))
+        }
+        PlayWindow::AttackedWithSource => {
+            let RulesSource::Object(source) = &effect.source else {
+                return false;
+            };
+            query.active_flow().turn.player.active() == Some(player) && attacked(query, source)
+        }
+        PlayWindow::Controls => predicate
+            .is_some_and(|predicate| controls(query, &effect.source, player, predicate, &words)),
+    }
+}

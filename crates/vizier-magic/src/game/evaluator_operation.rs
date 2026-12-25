@@ -501,7 +501,9 @@ fn grant_play(
             zone: permission.zone,
             actions: permission.actions,
             terms: permission.terms,
-            predicate: predicate.cloned(),
+            // A gated permission asks its predicate as it is read, not of
+            // the cards as it is granted.
+            predicate: predicate.filter(|_| !permission.window.is_gated()).cloned(),
             uses: match permission.frequency {
                 vizier_rules::PlayFrequency::Total(uses) => Some(uses),
                 vizier_rules::PlayFrequency::Unlimited

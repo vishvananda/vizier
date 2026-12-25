@@ -21,6 +21,7 @@ use super::bindings::{Extent, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::Payment;
 use super::objects::Objects;
+use super::play_condition;
 use super::{body, filter, move_results, paid, play_grant, play_terms, players, zone_groups};
 
 /// "You may cast ...": the offer asks, so the instruction needs no separate
@@ -468,6 +469,7 @@ fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferT
     let read = play_terms::read(Some(terms), None).and_then(|mut read| {
         read.price_in_life();
         let gap = [
+            (read.condition.is_some(), play_condition::GAP),
             (read.limit.is_some(), play_terms::USE_LIMIT),
             (read.during.is_some(), play_terms::TURNS),
             (read.added.is_some(), play_terms::ADDED_COST),

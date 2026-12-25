@@ -169,6 +169,69 @@ pub enum PlayFrequency {
 pub enum PlayWindow {
     AnyTurn,
     OwnTurn,
+    /// "During any turn you attacked with three or more creatures": this turn
+    /// of the permitted player, once at least this many of their attackers
+    /// satisfied the predicate of the grant as they were declared. No
+    /// predicate is every attacker. A grant alone states it, as the next two.
+    Attacked(u8),
+    /// "During any turn you attacked with this creature": this turn of the
+    /// permitted player, once the source of the grant attacked.
+    AttackedWithSource,
+    /// "You may play it if you control a Kavu": while the permitted player
+    /// controls a permanent that satisfies the predicate of the grant.
+    Controls,
+}
+
+/// The largest count of attackers that a permission window can name.
+pub const MAXIMUM_WINDOW_ATTACKERS: u8 = 9;
+
+impl PlayWindow {
+    /// Whether the permission asks about the game each time it is used.
+    #[must_use]
+    pub const fn is_gated(self) -> bool {
+        match self {
+            Self::AnyTurn | Self::OwnTurn => false,
+            Self::Attacked(_) | Self::AttackedWithSource | Self::Controls => true,
+        }
+    }
+
+    /// The operand tag, with the bit of the life payment. Zero is the tag of
+    /// a count that no permission names: no decoder takes it.
+    const fn tag(self, life: bool) -> u8 {
+        let code = match self {
+            Self::AnyTurn => 1,
+            Self::OwnTurn => 2,
+            Self::AttackedWithSource => 5,
+            Self::Controls => 7,
+            Self::Attacked(count) => {
+                if count == 0 || count > MAXIMUM_WINDOW_ATTACKERS {
+                    return 0;
+                }
+                8 + 2 * count
+            }
+        };
+        match self {
+            // The first two windows have the tags 1 and 2, and 3 and 4 with
+            // the life payment.
+            Self::AnyTurn | Self::OwnTurn => code + if life { 2 } else { 0 },
+            Self::Attacked(_) | Self::AttackedWithSource | Self::Controls => {
+                code + if life { 1 } else { 0 }
+            }
+        }
+    }
+
+    const fn from_tag(tag: u8) -> Option<(Self, bool)> {
+        Some(match tag {
+            1 => (Self::AnyTurn, false),
+            2 => (Self::OwnTurn, false),
+            3 => (Self::AnyTurn, true),
+            4 => (Self::OwnTurn, true),
+            5 | 6 => (Self::AttackedWithSource, tag == 6),
+            7 | 8 => (Self::Controls, tag == 8),
+            10..=27 => (Self::Attacked((tag - 8) / 2), tag % 2 == 1),
+            0 | 9 | 28.. => return None,
+        })
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -233,7 +296,20 @@ impl PlayPermission {
                             PlayFrequency::Total(uses) => uses > 0 && uses <= 253,
                             PlayFrequency::OnceEachTurn => false,
                         }
-                        && matches!(self.window, PlayWindow::AnyTurn)
+                        && match self.window {
+                            PlayWindow::AnyTurn => true,
+                            PlayWindow::OwnTurn => false,
+                            // A use count would be spent through a closed
+                            // window.
+                            PlayWindow::AttackedWithSource | PlayWindow::Controls => {
+                                matches!(self.frequency, PlayFrequency::Unlimited)
+                            }
+                            PlayWindow::Attacked(count) => {
+                                count > 0
+                                    && count <= MAXIMUM_WINDOW_ATTACKERS
+                                    && matches!(self.frequency, PlayFrequency::Unlimited)
+                            }
+                        }
                 }
                 PlayZone::LibraryTop => false,
             },
@@ -244,6 +320,10 @@ impl PlayPermission {
                     && matches!(self.terms.entry, EntryTerm::None)
             }
         };
+        // Only a granted permission asks about the game when it is used.
+        if self.window.is_gated() && !matches!(self.cards, PlayPermissionCards::Granted) {
+            return false;
+        }
         zone && match self.frequency {
             PlayFrequency::Unlimited => true,
             PlayFrequency::OnceEachTurn => matches!(self.actions, PlayActions::Spells),
@@ -273,12 +353,7 @@ impl PlayPermission {
                 // `is_supported` keeps the count in the tag's range.
                 PlayFrequency::Total(uses) => uses.saturating_add(2),
             },
-            match (self.window, self.terms.life) {
-                (PlayWindow::AnyTurn, false) => 1,
-                (PlayWindow::OwnTurn, false) => 2,
-                (PlayWindow::AnyTurn, true) => 3,
-                (PlayWindow::OwnTurn, true) => 4,
-            },
+            self.window.tag(self.terms.life),
         ]
     }
 
@@ -331,12 +406,8 @@ impl PlayPermission {
         let Some(mut terms) = PlayTerms::from_code(code) else {
             return None;
         };
-        let (window, life) = match window {
-            1 => (PlayWindow::AnyTurn, false),
-            2 => (PlayWindow::OwnTurn, false),
-            3 => (PlayWindow::AnyTurn, true),
-            4 => (PlayWindow::OwnTurn, true),
-            _ => return None,
+        let Some((window, life)) = PlayWindow::from_tag(window) else {
+            return None;
         };
         terms.life = life;
         let actions = match actions {

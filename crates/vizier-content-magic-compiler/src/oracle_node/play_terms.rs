@@ -60,6 +60,7 @@ pub(super) struct Read<'a> {
     /// The spells that get the entry term.
     pub entry_spells: Option<&'a ir::ObjectFilter>,
     pub cast_filter: Option<&'a ir::ObjectFilter>,
+    pub condition: Option<&'a ir::Condition>,
 }
 
 /// The error is the engine gap that the first unread term needs.
@@ -75,6 +76,7 @@ pub(super) fn read<'a>(
         alternate: None,
         entry_spells: None,
         cast_filter: None,
+        condition: None,
     };
     if let Some(ir::PlayTerms {
         limit,
@@ -117,9 +119,7 @@ pub(super) fn read<'a>(
             ) => return Err("spending rule for one kind of mana"),
         };
         read.terms.exiles = *into_exile;
-        if condition.is_some() {
-            return Err("condition of a permission");
-        }
+        read.condition = condition.as_ref();
         if !effects.is_empty() {
             let (entry, spells) = entry_effect(effects).ok_or(EFFECT)?;
             read.terms.entry = entry;

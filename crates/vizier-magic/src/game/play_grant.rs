@@ -219,6 +219,9 @@ fn card_in_zone(
 struct Grant {
     code: i64,
     terms: PlayTerms,
+    /// Whether the condition of the permission holds now. A card that a
+    /// closed permission names can still be looked at.
+    open: bool,
 }
 
 /// The active grants of `player` for this incarnation.
@@ -255,8 +258,18 @@ fn grants(
                 terms: u8::try_from(terms.get())
                     .ok()
                     .and_then(PlayTerms::from_code)?,
+                open: super::play_gate::open(engine, effect, player),
             })
         })
+}
+
+/// The grants of `player` for this incarnation that apply now.
+fn open_grants(
+    engine: RulesQuery<'_>,
+    player: PlayerId,
+    object: ObjectId,
+) -> impl Iterator<Item = Grant> {
+    grants(engine, player, object).filter(|grant| grant.open)
 }
 
 /// The grants that permit this face.
@@ -267,7 +280,7 @@ fn permitting(
     face: FaceDefId,
 ) -> impl Iterator<Item = Grant> {
     let definition = engine.card_definition(object);
-    grants(engine.rules_query(), player, object).filter(move |grant| {
+    open_grants(engine.rules_query(), player, object).filter(move |grant| {
         definition
             .is_some_and(|definition| code_permits(&engine.pack, definition, grant.code, face))
     })
@@ -289,6 +302,7 @@ pub(super) fn spend(
             && matches!(effect.captured.first(),
                 Some(TypedValue::Object(ObjectReference::Live(card))) if *card == object)
             && engine.duration_active(&effect.duration)
+            && super::play_gate::open(engine, effect, player)
     };
     let mut counted = None::<&EffectState>;
     for (_, effect) in engine.effects() {
@@ -432,7 +446,7 @@ pub(super) fn may_cast_paid(engine: &MagicEngine, player: PlayerId, object: Obje
 /// into a graveyard. A grant without that term lets the player avoid it.
 pub(super) fn exiles(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     awaits_cast(engine, object) && {
-        let mut grants = grants(engine.rules_query(), player, object).peekable();
+        let mut grants = open_grants(engine.rules_query(), player, object).peekable();
         grants.peek().is_some() && grants.all(|grant| grant.terms.exiles)
     }
 }
@@ -452,7 +466,7 @@ fn price(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Price {
         return Price::Mana;
     }
     let mut price = None;
-    for grant in grants(engine.rules_query(), player, object) {
+    for grant in open_grants(engine.rules_query(), player, object) {
         if grant.terms.free {
             return Price::Free;
         }
@@ -534,7 +548,7 @@ pub(super) fn mana(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> 
     if !awaits_cast(engine, object) {
         return GrantMana::Normal;
     }
-    grants(engine.rules_query(), player, object)
+    open_grants(engine.rules_query(), player, object)
         .map(|grant| grant.terms.mana)
         .max()
         .unwrap_or(GrantMana::Normal)

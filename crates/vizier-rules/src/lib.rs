@@ -195,8 +195,8 @@ pub use prohibition::{
 mod spell_change;
 mod spell_cost;
 pub use play_permission::{
-    EntryTerm, GrantMana, PlayActions, PlayFrequency, PlayPermission, PlayPermissionCards,
-    PlayTerms, PlayWindow, PlayZone,
+    EntryTerm, GrantMana, MAXIMUM_WINDOW_ATTACKERS, PlayActions, PlayFrequency, PlayPermission,
+    PlayPermissionCards, PlayTerms, PlayWindow, PlayZone,
 };
 pub use spell_change::{
     CastOrigin, MAXIMUM_SPELL_CHANGES, NextSpell, SpellAbility, SpellAffinity, SpellChange,

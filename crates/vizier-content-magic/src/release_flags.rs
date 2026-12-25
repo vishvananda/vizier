@@ -5,7 +5,7 @@
 
 use vizier_rules::{
     ActionKind, CapturedRuleKind, HistoryEvent, ObjectPredicate, ObjectStateFact, Operation,
-    PlayerFact, QueryKind, RestrictionKind, SpellFrequency, StandingSpan,
+    PlayWindow, PlayerFact, QueryKind, RestrictionKind, SpellFrequency, StandingSpan,
 };
 
 use crate::{
@@ -720,9 +720,13 @@ fn reads_player_fact(operations: &[Operation], fact: PlayerFact) -> bool {
 /// Whether an operation counts moves, asks about the first spell of a turn, or
 /// selects cards by how they arrived.
 fn reads_moves(operation: &Operation) -> bool {
-    // Damage is recorded whether or not a program reads it.
+    // Damage is recorded whether or not a program reads it. A permission for
+    // turns with an attack reads the recorded attackers.
     matches!(operation, Operation::CountMoves { moves, .. }
         if moves.event != HistoryEvent::DamageTaken)
+        || matches!(operation, Operation::EmitPlayPermission { permission, .. }
+            if matches!(permission.window,
+                PlayWindow::Attacked(_) | PlayWindow::AttackedWithSource))
         || matches!(operation, Operation::ChangeSpell { next: Some(next), .. }
             if next.standing.is_some_and(|rule| rule.frequency == SpellFrequency::FirstEachTurn))
         || matches!(operation, Operation::SelectMatching { predicate, .. }

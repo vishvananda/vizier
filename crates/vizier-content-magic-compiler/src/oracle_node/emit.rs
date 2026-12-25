@@ -115,6 +115,18 @@ pub struct Emitter {
 }
 
 impl Emitter {
+    /// Whether the program grants a permission to play cards already; with
+    /// `gated`, one with a condition.
+    pub(super) fn grants_play(&self, gated: bool) -> bool {
+        let grant = |operation: &Operation| {
+            matches!(operation, Operation::EmitPlayPermission { permission, .. }
+                if !gated || permission.window.is_gated())
+        };
+        std::iter::once(&self.operations)
+            .chain(&self.blocks)
+            .any(|block| vizier_content_magic::any_operation(block, &grant))
+    }
+
     /// Replace a source conversion and its independently lowered token
     /// proposal with the deployed conversion-success procedure.
     pub(super) fn convert_then_token(

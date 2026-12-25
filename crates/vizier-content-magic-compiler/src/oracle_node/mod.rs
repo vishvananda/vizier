@@ -211,6 +211,7 @@ mod piles;
 mod play_cards;
 #[cfg(test)]
 mod play_cards_tests;
+mod play_condition;
 mod play_grant;
 mod play_terms;
 mod player_rule;

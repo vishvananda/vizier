@@ -26,7 +26,7 @@ use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapabili
 use crate::oracle_node::frame::NodeAbility;
 use crate::oracle_node::group::NodePart;
 use crate::oracle_node::rule_change::offered_cost;
-use crate::oracle_node::{casting, exile_record, filter, play_terms};
+use crate::oracle_node::{casting, exile_record, filter, play_condition, play_terms};
 use crate::{AbilityZone, AdditionalCostSpec, PermanentType};
 
 fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> Refused {
@@ -175,6 +175,9 @@ fn permitted(
     stated: &Stated<'_>,
     read: &play_terms::Read<'_>,
 ) -> Lowered<StaticPermission> {
+    if read.condition.is_some() {
+        return Err(gap(lowering, rule, play_condition::GAP));
+    }
     let &Stated {
         cards,
         origins,

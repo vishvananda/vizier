@@ -22,7 +22,7 @@ use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability, Refused};
 use super::continuous::Effect;
 use super::objects::{self, Objects};
-use super::{move_results, play_terms, players};
+use super::{move_results, play_condition, play_terms, players};
 
 fn gap(lowering: &mut Lowering, rule: &ir::PlayerRule, name: &'static str) -> Refused {
     lowering.refuse("PlayerRule", rule, NodeCapability::Engine(name))
@@ -120,8 +120,9 @@ fn grant(
     // "Once each turn" of an effect that ends with the turn is that many
     // uses.
     let turn_only = matches!(effect.duration, ir::Duration::EndOfTurn);
-    let (terms, frequency) = grant_terms(terms.as_deref(), cast_effects.as_deref(), turn_only)
-        .map_err(|name| gap(lowering, rule, name))?;
+    let (terms, frequency, condition) =
+        grant_terms(terms.as_deref(), cast_effects.as_deref(), turn_only)
+            .map_err(|name| gap(lowering, rule, name))?;
     let stated = Stated {
         cards,
         origins: Some(&origins.0),
@@ -129,6 +130,7 @@ fn grant(
         filter,
         terms,
         frequency,
+        condition,
     };
     emit(lowering, scope, effect, rule, &stated)
 }
@@ -184,7 +186,7 @@ pub(super) fn limited_action(
         return None;
     }
     Some((|| {
-        let (terms, frequency) = grant_terms(Some(terms.as_ref()), None, false)
+        let (terms, frequency, condition) = grant_terms(Some(terms.as_ref()), None, false)
             .map_err(|name| gap(lowering, rule, name))?;
         if frequency != PlayFrequency::Unlimited {
             return Err(gap(lowering, rule, play_terms::USE_LIMIT));
@@ -196,6 +198,7 @@ pub(super) fn limited_action(
             filter: &ir::ObjectFilter::Any,
             terms,
             frequency: PlayFrequency::Total(uses),
+            condition,
         };
         emit(lowering, scope, effect, rule, &stated)
     })())
@@ -210,6 +213,7 @@ struct Stated<'a> {
     filter: &'a ir::ObjectFilter,
     terms: PlayTerms,
     frequency: PlayFrequency,
+    condition: Option<&'a ir::Condition>,
 }
 
 fn emit(
@@ -226,6 +230,7 @@ fn emit(
         filter,
         terms,
         frequency,
+        condition,
     } = stated;
     let ir::EffectSubjects::Players(ir::PlayerSet::One(player)) = effect.affected else {
         return Err(gap(lowering, rule, "permission for another set of players"));
@@ -315,6 +320,26 @@ fn emit(
         .gather();
     let (predicate, words) =
         super::library_access::permission_predicate(lowering, rule, conjuncts)?;
+    let (window, predicate, words) = if let Some(condition) = condition {
+        // The window takes the one predicate of the instruction, and a count
+        // of uses would be spent through a closed window.
+        let Some(stated) = lowering.field("condition", |lowering| {
+            play_condition::read(lowering, scope, condition)
+        })?
+        else {
+            return Err(gap(lowering, rule, play_condition::GAP));
+        };
+        if predicate.is_some() || !words.is_empty() || frequency != PlayFrequency::Unlimited {
+            return Err(gap(lowering, rule, play_condition::GAP));
+        }
+        (stated.window, stated.predicate, stated.words)
+    } else {
+        (PlayWindow::AnyTurn, predicate, words)
+    };
+    // The engine finds the condition of a grant by its program.
+    if scope.emitter.grants_play(false) && window.is_gated() || scope.emitter.grants_play(true) {
+        return Err(gap(lowering, rule, play_condition::GAP));
+    }
 
     let mut inputs = Vec::with_capacity(words.len() + 3);
     for value in words {
@@ -338,7 +363,7 @@ fn emit(
             cards: PlayPermissionCards::Granted,
             actions,
             frequency,
-            window: PlayWindow::AnyTurn,
+            window,
             terms,
         },
         predicate,
@@ -347,13 +372,16 @@ fn emit(
     Ok(())
 }
 
+/// The terms of a grant, its count of uses and its condition.
+type Granted<'a> = (PlayTerms, PlayFrequency, Option<&'a ir::Condition>);
+
 /// The terms that the casting code applies to a granted permission. The
 /// error is the engine gap that another term needs.
-fn grant_terms(
-    terms: Option<&ir::PlayTerms>,
-    cast_effects: Option<&[ir::PermissionCastEffect]>,
+fn grant_terms<'a>(
+    terms: Option<&'a ir::PlayTerms>,
+    cast_effects: Option<&'a [ir::PermissionCastEffect]>,
     turn_only: bool,
-) -> Result<(PlayTerms, PlayFrequency), &'static str> {
+) -> Result<Granted<'a>, &'static str> {
     let mut read = play_terms::read(terms, cast_effects)?;
     read.price_in_life();
     let uses = match read.limit {
@@ -390,7 +418,7 @@ fn grant_terms(
     if read.terms.entry != EntryTerm::None {
         return Err(play_terms::ENTRY);
     }
-    Ok((read.terms, frequency))
+    Ok((read.terms, frequency, read.condition))
 }
 
 /// Where the permitted cards are.
