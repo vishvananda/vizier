@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.grammar_029.weirding_second_declines";
+case = "The draw stays denied when a player after the payer of Zur's Weirding declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "draw", "life-payment", "multiplayer", "replacement-effect"];
+covers = ["101.4", "119.4", "121.1", "614.1"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, C, A]; }
+  card oracle "c6eaa147-3566-43a9-999a-d58b877496f5" as $weirding { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $remaining;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $weirding choice 0 = true;
+  C choose for $weirding choice 0 = false;
+}

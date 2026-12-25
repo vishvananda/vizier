@@ -189,25 +189,28 @@ fn an_offer_in_turn_order_stops_at_the_first_payer() {
     }
 }
 
-/// The consequence has no register for the player who paid or for what they
-/// paid. In a triggered ability the grammar binds "that player" to the
-/// player of the event, so that reading is refused and not performed.
+/// The consequence has no register for the player who paid. In a triggered
+/// ability the grammar binds "that player" to the player of the event, so
+/// that reading is refused and not performed. It reads no single discarded
+/// card where several players can discard.
 #[test]
 fn a_consequence_about_the_payer_stays_refused() {
-    for (text, gap) in [
-        (
-            "When this creature enters, any player may pay 5 life. If a player does, that player \
-             draws a card.",
-            "the player who paid",
-        ),
-        (
-            "When this creature enters, any player may discard a card. If a player does, you \
-             gain life equal to the discarded card's mana value.",
-            "what the accepting player paid",
-        ),
-    ] {
-        refused("Creature", text, gap);
-    }
+    refused(
+        "Creature",
+        "When this creature enters, any player may pay 5 life. If a player does, that player \
+         draws a card.",
+        "the player who paid",
+    );
+    let source = probe_source(
+        "Creature",
+        "When this creature enters, any player may discard a card. If a player does, you gain \
+         life equal to the discarded card's mana value.",
+    );
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Unselected);
+    assert!(card.is_err());
 }
 
 /// Each player pays or chooses in their own visit, and one action after the
@@ -344,8 +347,8 @@ fn ordered_choices_and_a_sacrifice_or_life_loss_compile() {
         ),
         (
             "Creature — Ogre",
-            "At the beginning of your end step, each player loses 4 life unless that player \
-             sacrifices a nontoken creature of their choice.",
+            "At the beginning of your end step, each player loses 4 life unless they sacrifice \
+             a nontoken creature of their choice.",
         ),
     ] {
         let source = probe_source(type_line, text);

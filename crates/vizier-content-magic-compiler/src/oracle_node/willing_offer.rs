@@ -1,10 +1,13 @@
 //! "Any player may [pay a cost]. If a player does, ...": each player in turn
-//! order from the active player is offered the cost until one pays it (rules
-//! 101.4 and 118.12a). One loop makes the offers and gathers the payer. The
-//! consequence is an ordinary instruction after the loop, so it runs once.
+//! order from the active player is offered the cost (rules 101.4 and 118.12a).
+//! A batch offers it to every player, also after another player paid. The first
+//! willing player ends the other form. One loop makes the offers and gathers
+//! the payers. What several players sacrifice or discard leaves in one event
+//! after the last choice. The consequence is an ordinary instruction after
+//! that, so it runs once.
 //!
 //! Work: linear in the players. Each visit reads its own candidates once, and
-//! no visit after the payment reads any.
+//! no visit after the first willing player reads any.
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
 
 use super::super::Resolution;
@@ -12,15 +15,27 @@ use super::super::{
     IntegerComparison, Lowered, Lowering, NodeCapability, Operation, Payment, QueryKind, Register,
     Scope, ValueType, ir,
 };
-use super::{Unread, branch_on, consequence, offer, outcomes, payment_cost, payment_cost::Terms};
+use super::{
+    Taken, Unread, branch_on, consequence, gathering, gathers, offer, outcomes, payment_cost,
+    payment_cost::Terms, take_gathered,
+};
 use crate::oracle_node::{paid, players, receipt};
 use vizier_rules::GATHERED_PLAYERS_CAPTURE;
 
-pub(super) fn lower(
+/// Who is offered the cost after a player paid it.
+#[derive(Clone, Copy)]
+pub(in crate::oracle_node) enum Offers<'a> {
+    /// Nobody. The payer is the first willing player.
+    UntilPaid,
+    /// Every other player too. The cost names its payer with this binding.
+    Everyone(&'a ir::LoopBinding),
+}
+
+pub(in crate::oracle_node) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
     pair: &Payment<'_>,
-    set: &ir::PlayerSet,
+    (set, offers): (&ir::PlayerSet, Offers<'_>),
 ) -> Lowered<()> {
     let refuse = |lowering: &mut Lowering, gap| Err(lowering.refuse("PlayerRef", pair.player, gap));
     if !matches!(
@@ -66,12 +81,39 @@ pub(super) fn lower(
     let visited = lowering.field("players", |lowering| {
         players::visited_players(lowering, scope, set)
     })?;
-    players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
-        scope.willing = Some(item);
-        let lowered = visit(lowering, scope, pair, (item, payers));
-        scope.willing = None;
-        lowered
-    })?;
+    let together = matches!(offers, Offers::Everyone(_)) && gathers(lowering, scope, pair);
+    let mut taken = Taken::default();
+    players::each_player(
+        scope,
+        visited,
+        players::Timing::TurnOrder,
+        |scope, item| match offers {
+            Offers::UntilPaid => {
+                scope.willing = Some(item);
+                let open = nobody(scope, payers);
+                let lowered = branch_on(
+                    lowering,
+                    scope,
+                    open,
+                    |lowering, scope| visit(lowering, scope, pair, (item, payers)),
+                    |_, _| Ok(()),
+                );
+                scope.willing = None;
+                lowered
+            }
+            Offers::Everyone(binding) => {
+                scope.loop_player = Some((binding.0, item));
+                let lowered = if together {
+                    wait(lowering, scope, pair, (item, payers)).map(|paid| taken = paid)
+                } else {
+                    visit(lowering, scope, pair, (item, payers))
+                };
+                scope.loop_player = None;
+                lowered
+            }
+        },
+    )?;
+    take_gathered(scope, taken);
     let none = nobody(scope, payers);
     branch_on(
         lowering,
@@ -113,54 +155,76 @@ impl Visitor for EventPlayer {
     }
 }
 
-/// Offer the cost to the visited player while nobody has paid it.
+/// Offer the cost to the visited player. What the player gives up waits for
+/// the choices of the others (rule 101.4).
+fn wait(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    pair: &Payment<'_>,
+    (item, set): (Register, u16),
+) -> Lowered<Taken> {
+    let record = |_: &mut Lowering, scope: &mut Scope| {
+        scope.emitter.push(Operation::Capture {
+            capture_tag: set,
+            value: item,
+        });
+        Ok(())
+    };
+    gathering(
+        lowering,
+        scope,
+        pair,
+        Taken::default(),
+        (&record, &|_, _| Ok(())),
+    )
+    .unwrap_or_else(|| {
+        Err(lowering.refuse(
+            "PlayerRef",
+            pair.player,
+            NodeCapability::Engine("payment gathered from several players"),
+        ))
+    })
+}
+
+/// Offer the cost to the visited player and record one who pays it.
 fn visit(
     lowering: &mut Lowering,
     scope: &mut Scope,
     pair: &Payment<'_>,
     (item, set): (Register, u16),
 ) -> Lowered<()> {
-    let open = nobody(scope, set);
-    branch_on(
+    let terms = Terms {
+        player: pair.player,
+        optional: true,
+        partial: false,
+    };
+    let costs = match payment_cost::read(lowering, scope, terms, pair.cost) {
+        Ok(costs) => costs,
+        Err(Unread::Cost) => {
+            let gap = crate::oracle_node::cost_gaps::offered(pair.cost);
+            return Err(lowering.refuse("PlayerRef", pair.player, gap));
+        }
+        Err(Unread::Instruction(operation)) => {
+            return Err(lowering.refuse(
+                "Operation",
+                operation,
+                NodeCapability::Engine("payment possibility of this instruction"),
+            ));
+        }
+    };
+    offer(
         lowering,
         scope,
-        open,
-        |lowering, scope| {
-            let terms = Terms {
-                player: pair.player,
-                optional: true,
-                partial: false,
-            };
-            let costs = match payment_cost::read(lowering, scope, terms, pair.cost) {
-                Ok(costs) => costs,
-                Err(Unread::Cost) => {
-                    let gap = crate::oracle_node::cost_gaps::offered(pair.cost);
-                    return Err(lowering.refuse("PlayerRef", pair.player, gap));
-                }
-                Err(Unread::Instruction(operation)) => {
-                    return Err(lowering.refuse(
-                        "Operation",
-                        operation,
-                        NodeCapability::Engine("payment possibility of this instruction"),
-                    ));
-                }
-            };
-            offer(
-                lowering,
-                scope,
-                pair,
-                (&costs, None, false),
-                &|_, scope| {
-                    scope.emitter.push(Operation::Capture {
-                        capture_tag: set,
-                        value: item,
-                    });
-                    Ok(())
-                },
-                &|_, _| Ok(()),
-            )
+        pair,
+        (&costs, None, false),
+        &|_, scope| {
+            scope.emitter.push(Operation::Capture {
+                capture_tag: set,
+                value: item,
+            });
+            Ok(())
         },
-        |_, _| Ok(()),
+        &|_, _| Ok(()),
     )
 }
 

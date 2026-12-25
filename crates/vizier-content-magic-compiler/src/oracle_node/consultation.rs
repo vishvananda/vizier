@@ -10,8 +10,16 @@ use vizier_rules::{
 pub(super) enum Stage {
     Named,
     Exiled(u32),
-    Revealed { count: u32, result: u32 },
-    Collected { count: u32, result: u32 },
+    Revealed {
+        count: u32,
+        result: u32,
+    },
+    /// `taken` is the move that put the found card into the hand.
+    Collected {
+        count: u32,
+        result: u32,
+        taken: u32,
+    },
 }
 
 pub(super) fn start(scope: &mut Scope, op: &ir::Operation) -> bool {
@@ -44,6 +52,12 @@ pub(super) fn start(scope: &mut Scope, op: &ir::Operation) -> bool {
 fn named(set: &ir::ObjectSet, result: u32) -> bool {
     matches!(set, ir::ObjectSet::Matching { objects, filter: ir::ObjectFilter::Chosen(ir::ValueKind::CardName) }
         if matches!(objects.as_ref(), ir::ObjectSet::Observed(id) if id.0 == result))
+}
+
+/// The cards that the move `taken` took: "all other cards" leaves them out.
+fn moved(set: &ir::ObjectSet, taken: u32) -> bool {
+    matches!(set, ir::ObjectSet::Union(sets)
+        if matches!(sets.as_slice(), [ir::ObjectSet::Transition { result, phase: ir::ObjectPhase::Before }] if result.0 == taken))
 }
 
 pub(super) fn step(lowering: &mut Lowering, scope: &mut Scope, op: &ir::Operation) -> Lowered<()> {
@@ -138,9 +152,21 @@ pub(super) fn step(lowering: &mut Lowering, scope: &mut Scope, op: &ir::Operatio
             {
                 return Err(invalid(lowering));
             }
-            scope.consultation = Some(Stage::Collected { count, result });
+            let taken = scope
+                .result
+                .filter(|id| *id != u32::MAX)
+                .ok_or_else(|| invalid(lowering))?;
+            scope.consultation = Some(Stage::Collected {
+                count,
+                result,
+                taken,
+            });
         }
-        Stage::Collected { count, result } => {
+        Stage::Collected {
+            count,
+            result,
+            taken,
+        } => {
             let O::Move {
                 objects:
                     S::InZone {
@@ -161,7 +187,7 @@ pub(super) fn step(lowering: &mut Lowering, scope: &mut Scope, op: &ir::Operatio
                 || !qualifiers.is_empty()
                 || !arrival.counters.is_empty()
                 || !arrival.states.is_empty()
-                || !matches!(objects.as_ref(), S::Difference { objects, excluding } if matches!(objects.as_ref(), S::Observed(id) if id.0 == result) && named(excluding, result))
+                || !matches!(objects.as_ref(), S::Difference { objects, excluding } if matches!(objects.as_ref(), S::Observed(id) if id.0 == result) && moved(excluding, taken))
             {
                 return Err(invalid(lowering));
             }
@@ -264,8 +290,8 @@ mod tests {
             {"kind":"Effect","args":{"result":4_294_967_295_u32,"operation":{"kind":"ChooseValue","args":{"choosers":{"kind":"One","args":{"kind":"AbilityController"}},"kind":"CardName","terms":{"count":{"Exactly":{"kind":"Constant","args":1}},"except":[],"options":[{"kind":"Term","args":{"family":"CardsInOracle","form":"AnyOracleCard","operands":[]}}],"ordered":false,"random":false,"secret":false,"unchosen":false}}}}},
             {"kind":"Effect","args":{"result":4_294_967_294_u32,"operation":{"kind":"Move","args":{"destination":{"Exile":{"arrival":{"counters":[],"states":[]},"visibility":"FaceUp"}},"objects":{"kind":"Take","args":{"count":{"kind":"Constant","args":6},"from":"Top","objects":{"kind":"Zone","args":{"filter":{"kind":"Any"},"kind":"Card","scope":{"Players":{"players":{"kind":"One","args":{"kind":"AbilityController"}},"zone":"Library"}}}}}},"qualifiers":[]}}}},
             {"kind":"Effect","args":{"result":0,"operation":{"kind":"RevealUntil","args":{"at_most":null,"count":{"kind":"Constant","args":1},"filter":{"kind":"Chosen","args":"CardName"},"library":{"kind":"AbilityController"}}}}},
-            {"kind":"Effect","args":{"result":4_294_967_293_u32,"operation":{"kind":"Move","args":{"destination":{"OwnersHand":{"counters":[],"states":[]}},"objects":{"kind":"Matching","args":{"filter":{"kind":"Chosen","args":"CardName"},"objects":{"kind":"Observed","args":0}}},"qualifiers":[]}}}},
-            {"kind":"Effect","args":{"result":4_294_967_292_u32,"operation":{"kind":"Move","args":{"destination":{"Exile":{"arrival":{"counters":[],"states":[]},"visibility":"FaceUp"}},"objects":{"kind":"InZone","args":{"objects":{"kind":"Difference","args":{"excluding":{"kind":"Matching","args":{"filter":{"kind":"Chosen","args":"CardName"},"objects":{"kind":"Observed","args":0}}},"objects":{"kind":"Observed","args":0}}},"zone":"Library"}},"qualifiers":[]}}}}
+            {"kind":"Effect","args":{"result":1,"operation":{"kind":"Move","args":{"destination":{"OwnersHand":{"counters":[],"states":[]}},"objects":{"kind":"Matching","args":{"filter":{"kind":"Chosen","args":"CardName"},"objects":{"kind":"Observed","args":0}}},"qualifiers":[]}}}},
+            {"kind":"Effect","args":{"result":4_294_967_292_u32,"operation":{"kind":"Move","args":{"destination":{"Exile":{"arrival":{"counters":[],"states":[]},"visibility":"FaceUp"}},"objects":{"kind":"InZone","args":{"objects":{"kind":"Difference","args":{"excluding":{"kind":"Union","args":[{"kind":"Transition","args":{"phase":"Before","result":1}}]},"objects":{"kind":"Observed","args":0}}},"zone":"Library"}},"qualifiers":[]}}}}
         ])
     }
 
@@ -291,7 +317,7 @@ mod tests {
         assert!(!lower(bad));
         let mut bad = instructions();
         bad[4]["args"]["operation"]["args"]["objects"]["args"]["objects"]["args"]["excluding"]["args"]
-            ["filter"]["args"] = "Color".into();
+            [0]["args"]["result"] = 0.into();
         assert!(!lower(bad));
         let mut bad = instructions();
         bad.as_array_mut().unwrap().pop();

@@ -12,7 +12,7 @@ use super::super::{
     context::{Lowered, Lowering, NodeCapability},
     object_refs, objects, values,
 };
-use super::{Payment, Resolution, Scope};
+use super::{Payment, Scope};
 
 /// The action accepts fixed generic mana, the frame's announced X, its
 /// existing encoded colored-or-generic alternative, or generic mana that the
@@ -304,55 +304,6 @@ fn add(scope: &mut Scope, left: Register, right: Register) -> Register {
         .emitter
         .push(Operation::CheckedAdd { out, left, right });
     out
-}
-
-/// "Any player pays": each player in turn order from the active player is
-/// offered the payment until one pays (rules 101.4 and 118.12a). The engine
-/// makes that offer for an ability and starts it with a captured player if the
-/// ability has one, so only an activated ability, which captures none, lowers.
-pub(super) fn any_player(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    operation: &ir::Operation,
-    pair: &Payment<'_>,
-) -> Option<Lowered<()>> {
-    if !matches!(pair.player, ir::PlayerRef::FirstWilling(players)
-        if matches!(players.as_ref(), ir::PlayerSet::All))
-        || scope.resolution != Resolution::Activated
-        || scope.payment.is_some()
-        || !pair.otherwise.instructions.is_empty()
-        || pair.then.instructions.is_empty()
-    {
-        return None;
-    }
-    let [ir::CostPart::Mana(symbols)] = pair.cost.parts.as_slice() else {
-        return None;
-    };
-    Some(offer_any_player(lowering, scope, operation, pair, symbols))
-}
-
-fn offer_any_player(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    operation: &ir::Operation,
-    pair: &Payment<'_>,
-    symbols: &[ir::ManaSymbol],
-) -> Lowered<()> {
-    let cost = super::payment::fixed_mana(lowering, operation, symbols)?;
-    super::payment_effect(lowering, scope, operation, pair.then, false, false)?;
-    scope.payment = Some(crate::ResolutionPaymentSpec {
-        cost: crate::ResolutionPaymentCostSpec::Fixed(cost),
-        payer: crate::TriggerPlayer::AnyPlayer,
-        effect_on: if pair.negated {
-            crate::ResolutionPaymentOutcome::Declined
-        } else {
-            crate::ResolutionPaymentOutcome::Paid
-        },
-        repetition: vizier_content_magic::ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: Vec::new(),
-    });
-    Ok(())
 }
 
 /// Both consequences name the same controller as the payment. The action

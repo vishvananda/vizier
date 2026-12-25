@@ -2,6 +2,7 @@
 use std::sync::OnceLock;
 
 use super::{projected_view, truth};
+use crate::game::analysis::AnalysisHandle;
 use crate::game::analysis::simulation_actions::Context;
 use crate::game::semantic_setup::SemanticSetup;
 use crate::game::test_support::Driver;
@@ -252,6 +253,24 @@ fn public_draw_declines_rebuild_multiplayer_roots_and_checkpoint_futures() {
                     projected_view(&rebuilt, viewer).recipient().graph(),
                     projected_view(&native, viewer).recipient().graph()
                 );
+                // A payment does not end the offers: each later player still
+                // answers, and the life is paid after the last answer.
+                while let Some(next) = native.pending_replacement_decision() {
+                    assert_eq!(native.player(viewer).unwrap().life, before);
+                    let player = projected_view(&native, next.player);
+                    let graph = player.recipient().graph();
+                    let choice = graph.pending_draw_replacement.as_ref().unwrap();
+                    let paid = choice.prior.iter().filter(|prior| prior.source.is_some());
+                    assert_eq!(paid.count(), usize::from(pay));
+                    complete(&native, graph);
+                    assert_payment_root(&native, next.player);
+                    answer(&mut native, false);
+                    answer(&mut rebuilt, false);
+                    assert_eq!(
+                        projected_view(&rebuilt, viewer).recipient().graph(),
+                        projected_view(&native, viewer).recipient().graph()
+                    );
+                }
                 assert_eq!(
                     native.player(viewer).unwrap().life.get(),
                     before.get() - if pay { 2 } else { 0 }
@@ -307,7 +326,7 @@ fn public_draw_progress_refuses_forged_chooser_prefix_and_offer() {
                 choice.prior.pop();
             }
             1 => choice.prior.push(choice.prior[0]),
-            2 => choice.prior[0].source = Some(choice.options[0]),
+            2 => choice.prior[0].source = Some(AnalysisHandle(u64::MAX)),
             3 => choice.prior[0].player = viewer,
             4 => choice.prior[0].occurrence = 1,
             5 => choice.decision_player = choice.draw_player,

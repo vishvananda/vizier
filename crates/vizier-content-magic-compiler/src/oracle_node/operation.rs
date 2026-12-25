@@ -234,12 +234,13 @@ pub(super) fn draw_replacement_fact(
     {
         return Some(Fact::RevealTop { result, player });
     }
-    if let ir::Operation::PayCost {
-        player,
+    if let ir::Operation::BatchOptionalPayments {
+        players: ir::PlayerSet::OthersThan(ir::PlayerRef::EventSubject),
+        opportunities: ir::Expr::Constant(1),
+        binding: _,
         cost,
-        optional: true,
+        declined: None,
     } = operation
-        && matches!(player, ir::PlayerRef::FirstWilling(others) if matches!(others.as_ref(), ir::PlayerSet::OthersThan(ir::PlayerRef::EventSubject)))
         && let [ir::CostPart::Life(ir::Expr::Constant(life))] = cost.parts.as_slice()
         && *life > 0
         && u32::try_from(*life).is_ok()

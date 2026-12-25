@@ -214,9 +214,6 @@ pub fn lower_at(
     if let Some(result) = payment::target_mana_value(lowering, scope, instruction) {
         return (1, result);
     }
-    if let Some(result) = payment::opponent(lowering, scope, instruction) {
-        return (1, result);
-    }
     if scope.in_repeated_choice {
         return (
             1,
@@ -242,6 +239,18 @@ pub fn lower_at(
         operation: operation @ ir::Operation::BatchOptionalPayments { .. },
     } = instruction
     {
+        if let Some(lowered) = lowering.at(PathStep::Index(index), |lowering| {
+            lowering.field("operation", |lowering| {
+                batch_payment(
+                    lowering,
+                    scope,
+                    (operation, result),
+                    instructions.get(index + 1),
+                )
+            })
+        }) {
+            return (2, lowered);
+        }
         return (
             1,
             lowering.at(PathStep::Index(index), |lowering| {
@@ -504,6 +513,67 @@ fn counter_payment_consumer(
 
 /// Consume the receipt only in the continuation supported by the deployed
 /// action. The consumer owns its condition and paid branch independently.
+/// "Any player may [pay a cost]. If a player does, ...": each player of the
+/// set gets the offer once, and the test comes after all offers. `None` is the
+/// damage of a triggered ability, whose decision has an owner of its own, and
+/// a payment without its test.
+fn batch_payment(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (operation, result): (&ir::Operation, &ir::ResultId),
+    consumer: Option<&ir::Instruction>,
+) -> Option<Lowered<()>> {
+    let ir::Operation::BatchOptionalPayments {
+        players,
+        opportunities: ir::Expr::Constant(1),
+        binding,
+        cost,
+        declined: None,
+    } = operation
+    else {
+        return None;
+    };
+    let Some(ir::Instruction::If {
+        condition,
+        then,
+        otherwise,
+    }) = consumer
+    else {
+        return None;
+    };
+    let negated = tests_payment(condition, result)?;
+    if scope.resolution == Resolution::Triggered
+        && matches!(
+            cost.parts.as_slice(),
+            [ir::CostPart::PlayerAction { .. } | ir::CostPart::Choice(_)]
+        )
+    {
+        return None;
+    }
+    if scope.extent == Extent::Step {
+        return Some(Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("a payment as one step of another owner's sequence"),
+        )));
+    }
+    let pair = Payment {
+        receipt: result.0,
+        player: &ir::PlayerRef::Bound(binding.clone()),
+        cost,
+        optional: true,
+        negated,
+        then,
+        otherwise,
+    };
+    Some(accepted_payment::lower_batch(
+        lowering,
+        scope,
+        &pair,
+        (players, binding),
+    ))
+}
+
 fn batch_payment_consumer(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -2241,9 +2311,6 @@ fn payment(
         );
     }
     if sole && let Some(result) = super::card_payment::lower(lowering, scope, operation, pair) {
-        return result;
-    }
-    if sole && let Some(result) = payment_forms::any_player(lowering, scope, operation, pair) {
         return result;
     }
     accepted_payment::lower(lowering, scope, pair).unwrap_or_else(|| {

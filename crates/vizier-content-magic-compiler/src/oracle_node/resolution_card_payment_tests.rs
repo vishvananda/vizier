@@ -151,6 +151,7 @@ fn a_payment_can_take_any_graveyard_and_can_follow_an_instruction() {
     for text in [
         "Whenever this creature attacks, you may exile a creature card from a graveyard. If you do, draw a card.",
         "Whenever this creature attacks, draw a card. You may exile a card from your graveyard. If you do, draw a card.",
+        "Whenever this creature attacks, you may exile a card from your graveyard. When you do, draw a card.",
     ] {
         let (_, result) = grammar.compile_with_path(&source(text), &rules);
         assert!(result.is_ok(), "{text}: {result:?}");
@@ -165,7 +166,6 @@ fn unrepresented_card_payments_stay_refused() {
         "Whenever this creature attacks, you may exile all cards from your graveyard. If you do, draw a card.",
         "Whenever this creature attacks, you may exile any number of cards from your graveyard. If you do, draw a card.",
         "Whenever this creature attacks, you may exile X cards from your graveyard. If you do, draw a card.",
-        "Whenever this creature attacks, you may exile a card from your graveyard. When you do, draw a card.",
         "Whenever this creature attacks, defending player may exile a card from their graveyard. If they do, draw a card.",
     ] {
         let (_, result) = grammar.compile_with_path(&source(text), &rules);

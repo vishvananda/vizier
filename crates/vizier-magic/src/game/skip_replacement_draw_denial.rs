@@ -163,7 +163,9 @@ impl DenialOffer {
 
 pub(super) enum DenialAnswer {
     Continue,
-    Denied(RevealedDrawDenial),
+    /// The payments of the players who deny the draw, in the order of the
+    /// offers.
+    Denied(Vec<RevealedDrawDenial>),
     OtherReplacement,
     /// The chosen body happens in place of the draw.
     Replaced(BodyRule),
@@ -222,9 +224,13 @@ pub(super) struct DenialProgress {
     /// Applied bodies of this draw and of the draws that led to it.
     replaced_by: Vec<(ObjectId, ProgramId, u16)>,
     active: Option<RevealRule>,
+    /// The players who answered the offer of the active source for this draw.
+    asked: Vec<PlayerId>,
+    /// Their payments. One payment denies the draw, but each other player
+    /// still gets the offer.
+    paid: Vec<RevealedDrawDenial>,
     /// The cards that the earlier draws of this request dredged.
     dredged: Vec<ObjectId>,
-    declined: usize,
     queue: VecDeque<Pending>,
     queued: usize,
     /// The state after the earlier draws of this request, where a condition of
@@ -277,7 +283,8 @@ impl DenialProgress {
                 self.applied = revealed_by;
                 self.replaced_by = bodies;
                 self.active = None;
-                self.declined = 0;
+                self.asked.clear();
+                self.paid.clear();
                 Queued::Draw { original }
             }
             Pending::Step(step) => Queued::Step(step),
@@ -302,7 +309,35 @@ impl DenialProgress {
     fn apply_rule(&mut self, rule: RevealRule) {
         self.applied.push(rule.source);
         self.active = Some(rule);
-        self.declined = 0;
+        self.asked.clear();
+        self.paid.clear();
+    }
+
+    /// The next player in APNAP order who can pay for the active source and
+    /// did not answer its offer yet.
+    fn next_payer(
+        &self,
+        engine: &MagicEngine,
+        drawing: PlayerId,
+        rule: RevealRule,
+    ) -> Option<RevealedDrawDenial> {
+        engine
+            .players_in_apnap_order()
+            .into_iter()
+            .find(|candidate| {
+                *candidate != drawing
+                    && !self.asked.contains(candidate)
+                    && engine.player(*candidate).is_some_and(|state| {
+                        let committed = self.committed.get(candidate).copied().unwrap_or(0);
+                        state.life.get().saturating_sub(committed) >= rule.life
+                    })
+            })
+            .map(|payer| RevealedDrawDenial {
+                payer,
+                source: rule.source,
+                program: rule.program,
+                life: rule.life,
+            })
     }
 
     /// Put the body of `rule` in place of the current draw.
@@ -436,24 +471,8 @@ impl DenialProgress {
     ) -> Result<DenialOffer, EngineFault> {
         loop {
             if let Some(rule) = self.active {
-                let payer = engine
-                    .players_in_apnap_order()
-                    .into_iter()
-                    .filter(|candidate| {
-                        *candidate != drawing
-                            && engine.player(*candidate).is_some_and(|state| {
-                                let committed = self.committed.get(candidate).copied().unwrap_or(0);
-                                state.life.get().saturating_sub(committed) >= rule.life
-                            })
-                    })
-                    .nth(self.declined);
-                if let Some(payer) = payer {
-                    return Ok(DenialOffer::Payment(RevealedDrawDenial {
-                        payer,
-                        source: rule.source,
-                        program: rule.program,
-                        life: rule.life,
-                    }));
+                if let Some(denial) = self.next_payer(engine, drawing, rule) {
+                    return Ok(DenialOffer::Payment(denial));
                 }
                 self.active = None;
             }
@@ -505,6 +524,8 @@ impl DenialProgress {
 
     pub fn answer(
         &mut self,
+        engine: &MagicEngine,
+        drawing: PlayerId,
         offer: DenialOffer,
         answer: &RuleReplacementSelection,
     ) -> Result<DenialAnswer, EngineFault> {
@@ -536,16 +557,24 @@ impl DenialProgress {
                 Err(EngineFault::InvalidInFlightChoices)
             }
             DenialOffer::Payment(denial) => {
-                if answer.selected.is_none() {
-                    self.declined += 1;
+                self.asked.push(denial.payer);
+                if answer.selected.is_some() {
+                    if source != Some(denial.source)
+                        || answer.applied_program != Some(denial.program)
+                    {
+                        return Err(EngineFault::InvalidInFlightChoices);
+                    }
+                    *self.committed.entry(denial.payer).or_default() += denial.life;
+                    self.paid.push(denial);
+                }
+                let open = self
+                    .active
+                    .is_some_and(|rule| self.next_payer(engine, drawing, rule).is_some());
+                if open || self.paid.is_empty() {
                     return Ok(DenialAnswer::Continue);
                 }
-                if source != Some(denial.source) || answer.applied_program != Some(denial.program) {
-                    return Err(EngineFault::InvalidInFlightChoices);
-                }
-                *self.committed.entry(denial.payer).or_default() += denial.life;
                 self.consumed += 1;
-                Ok(DenialAnswer::Denied(denial))
+                Ok(DenialAnswer::Denied(std::mem::take(&mut self.paid)))
             }
             DenialOffer::Replace(_) => Err(EngineFault::InvalidInFlightChoices),
             DenialOffer::None => {

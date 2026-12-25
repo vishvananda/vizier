@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.grammar_029.troll_one_declines";
+case = "One opponent declines, the next one sacrifices, and Clackbridge Troll gives its controller one draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sacrifice", "multiplayer", "persistence:grammar-029-troll-one-declines"];
+covers = ["101.4", "118.12a", "608.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "9c2f25af-0b16-488d-9249-026a84bdb27f" as $troll { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B choose for $troll choice 0 = false;
+  checkpoint;
+  C choose for $troll choice 0 = true;
+  C choose for $troll choice 0 = $second;
+}

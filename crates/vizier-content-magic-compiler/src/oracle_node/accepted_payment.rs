@@ -102,7 +102,8 @@ pub(super) fn lower(
         return None;
     }
     if let ir::PlayerRef::FirstWilling(set) = pair.player {
-        return Some(willing_offer::lower(lowering, scope, pair, set));
+        let offers = willing_offer::Offers::UntilPaid;
+        return Some(willing_offer::lower(lowering, scope, pair, (set, offers)));
     }
     if let Some(offer) = super::super::play_cards::lower_payment(lowering, scope, pair) {
         return Some(offer);
@@ -132,6 +133,18 @@ pub(super) fn lower(
             NodeCapability::Engine(untested(operation)),
         ))),
     }
+}
+
+/// Offer the cost to each player of a set. The consequence reads after the
+/// offers whether a player paid.
+pub(super) fn lower_batch(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    pair: &Payment<'_>,
+    (set, binding): (&ir::PlayerSet, &ir::LoopBinding),
+) -> Lowered<()> {
+    let offers = willing_offer::Offers::Everyone(binding);
+    willing_offer::lower(lowering, scope, pair, (set, offers))
 }
 
 /// The engine part that the test of an untested instruction lacks.

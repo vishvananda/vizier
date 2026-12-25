@@ -417,8 +417,6 @@ pub struct Scope {
     pub(super) step_host_payment: Option<(u32, crate::ManaCostExpr)>,
     /// Source ante payment and its exact receipt while lowering its continuation.
     pub(super) source_ante_payment: Option<(u32, Register, Register, bool)>,
-    /// A first-willing opponent payment awaiting its conditional receipt.
-    pub(super) opponent_payment: Option<(u32, crate::ManaCostExpr)>,
     /// The declined continuation is being lowered against the captured host.
     pub(super) step_host_payment_branch: bool,
     /// A face-down top-library exile awaiting its scheduled successor move.

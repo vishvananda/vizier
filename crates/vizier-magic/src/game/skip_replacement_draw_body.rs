@@ -220,25 +220,27 @@ pub(super) fn ordered(
                     mutations.push(InitialMutation::Reveal(card));
                 }
             }
-            DrawStep::Denied(denial, owner, card) => {
+            DrawStep::Denied(denials, owner, card) => {
                 if let Some(card) = card
                     && revealed.insert(card)
                 {
                     mutations.push(InitialMutation::Reveal(card));
                 }
-                let payment = super::super::additional_cost::life_payment_mutation(
-                    engine
-                        .player(denial.payer)
-                        .ok_or(EngineFault::DrawPlayer)?
-                        .life,
-                    engine.state.active_game_id(),
-                    denial.payer,
-                    &projected,
-                    u32::try_from(denial.life).map_err(|_| EngineFault::DrawPlayer)?,
-                )
-                .ok_or(EngineFault::DrawPlayer)?;
-                projected.push(payment.clone());
-                mutations.push(InitialMutation::Events(vec![payment]));
+                for denial in denials {
+                    let payment = super::super::additional_cost::life_payment_mutation(
+                        engine
+                            .player(denial.payer)
+                            .ok_or(EngineFault::DrawPlayer)?
+                            .life,
+                        engine.state.active_game_id(),
+                        denial.payer,
+                        &projected,
+                        u32::try_from(denial.life).map_err(|_| EngineFault::DrawPlayer)?,
+                    )
+                    .ok_or(EngineFault::DrawPlayer)?;
+                    projected.push(payment.clone());
+                    mutations.push(InitialMutation::Events(vec![payment]));
+                }
                 if let Some(card) = card {
                     mutations.push(InitialMutation::ZoneChanges(vec![
                         ZoneChangeRequest::move_to(

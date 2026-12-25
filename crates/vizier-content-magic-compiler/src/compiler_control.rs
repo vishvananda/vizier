@@ -381,9 +381,19 @@ mod tests {
             panic!("two control activations");
         };
         assert!(payment.spec.effects.is_empty() && tapped.spec.effects.is_empty());
-        assert!(payment.program.operations.iter().any(|op| matches!(
-            op, Operation::If { then_operations, else_operations, .. } if else_operations.is_empty()
-                && then_operations.iter().any(|step| matches!(step, Operation::ConstDuration { value: DurationKind::WhileSource, .. }))
+        let offers = payment
+            .program
+            .operations
+            .iter()
+            .position(|op| matches!(op, Operation::ForEach { .. }))
+            .expect("each opponent gets the offer");
+        let unpaid = &payment.program.operations[offers + 1..];
+        assert!(vizier_content_magic::any_operation(unpaid, &|op| matches!(
+            op,
+            Operation::ConstDuration {
+                value: DurationKind::WhileSource,
+                ..
+            }
         )));
         assert!(tapped.program.operations.iter().any(|op| matches!(
             op,
@@ -392,25 +402,7 @@ mod tests {
                 ..
             }
         )));
-        let payment_stage = payment
-            .spec
-            .resolution_payment
-            .as_ref()
-            .expect("opponent payment stage");
-        assert!(matches!(
-            (
-                &payment_stage.cost,
-                payment_stage.payer,
-                payment_stage.effect_on,
-                payment_stage.repetition,
-            ),
-            (
-                crate::ResolutionPaymentCostSpec::Fixed(crate::ManaCostExpr { symbols }),
-                crate::TriggerPlayer::FirstWillingOpponent,
-                crate::ResolutionPaymentOutcome::Declined,
-                crate::ResolutionPaymentRepetition::Once,
-            ) if symbols == &[crate::ManaSymbol::Generic(2)]
-        ));
+        assert!(payment.spec.resolution_payment.is_none());
         assert!(
             payment
                 .program

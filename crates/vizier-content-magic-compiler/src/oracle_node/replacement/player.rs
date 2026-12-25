@@ -627,7 +627,7 @@ mod draw_tests {
             "active":"Battlefield","event":{"Player":{"event":"Draw","players":{"kind":"All"}}},
             "body":{"instructions":[cancel.clone(),
                 {"kind":"Effect","args":{"result":4,"operation":{"kind":"Reveal","args":{"objects":top.clone()}}}},
-                {"kind":"Effect","args":{"result":5,"operation":{"kind":"PayCost","args":{"optional":true,"player":{"kind":"FirstWilling","args":{"kind":"OthersThan","args":{"kind":"EventSubject"}}},"cost":{"parts":[{"Life":{"kind":"Constant","args":2}}]}}}}},
+                {"kind":"Effect","args":{"result":5,"operation":{"kind":"BatchOptionalPayments","args":{"binding":0,"declined":null,"opportunities":{"kind":"Constant","args":1},"players":{"kind":"OthersThan","args":{"kind":"EventSubject"}},"cost":{"parts":[{"Life":{"kind":"Constant","args":2}}]}}}}},
                 {"kind":"If","args":{"condition":{"kind":"PaymentChosen","args":5},
                     "then":{"instructions":[cancel.clone(),{"kind":"Effect","args":{"result":6,"operation":{"kind":"Move","args":{"objects":top,"destination":{"OwnersGraveyard":{"counters":[],"states":[]}},"qualifiers":[]}}}}]},
                     "otherwise":{"instructions":[cancel,{"kind":"Effect","args":{"result":7,"operation":{"kind":"Draw","args":{"players":{"kind":"One","args":{"kind":"EventSubject"}},"amount":{"kind":"Constant","args":1}}}}}]}}}
@@ -644,8 +644,8 @@ mod draw_tests {
                     ["args"]["objects"]["args"]["scope"]["Players"]["zone"] = "Graveyard".into();
             }
             if edit == 3 {
-                value["args"]["body"]["instructions"][2]["args"]["operation"]["args"]["optional"] =
-                    false.into();
+                value["args"]["body"]["instructions"][2]["args"]["operation"]["args"]["opportunities"]
+                    ["args"] = 2.into();
             }
             if edit == 4 {
                 value["args"]["body"]["instructions"][2]["args"]["operation"]["args"]["cost"]["parts"]

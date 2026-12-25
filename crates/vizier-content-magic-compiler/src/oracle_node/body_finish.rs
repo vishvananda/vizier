@@ -157,13 +157,6 @@ pub(super) fn check(
             NodeCapability::Binding("unconsumed step payment"),
         ));
     }
-    if scope.extent == Extent::Whole && scope.opponent_payment.is_some() {
-        result = Err(lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Binding("unconsumed opponent payment"),
-        ));
-    }
     if scope.extent == Extent::Whole && scope.source_ante_payment.is_some() {
         result = Err(lowering.refuse(
             "Program",

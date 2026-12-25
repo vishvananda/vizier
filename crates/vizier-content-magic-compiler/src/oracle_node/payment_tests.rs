@@ -106,22 +106,24 @@ fn opponent_payment_control_compiles_to_node_program_and_catalog() {
         compiler.audit_nodes(&source)
     );
     let card = result.unwrap();
+    assert!(
+        card.abilities
+            .iter()
+            .all(|ability| ability.spec.resolution_payment.is_none())
+    );
     let ability = card
         .abilities
         .iter()
-        .find(|a| a.spec.resolution_payment.is_some())
+        .find(|ability| !ability.continuous_programs.is_empty())
         .unwrap();
-    let payment = ability.spec.resolution_payment.as_ref().unwrap();
-    assert_eq!(payment.payer, crate::TriggerPlayer::FirstWillingOpponent);
-    assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
-    if let crate::ResolutionPaymentCostSpec::Fixed(cost) = &payment.cost {
-        assert_eq!(cost.symbols, [crate::ManaSymbol::Generic(2)]);
-    } else {
-        panic!("fixed mana payment");
-    }
-    assert!(ability.program.operations.iter().any(|op| matches!(op,
-        vizier_rules::Operation::If { then_operations, .. } if then_operations.iter().any(|inner| matches!(inner,
-            vizier_rules::Operation::ConstDuration { value: vizier_rules::DurationKind::WhileSource, .. })))));
+    // The program offers the payment to each opponent and reads the payers
+    // once, after the last offer.
+    assert_eq!(
+        format!("{:?}", ability.program)
+            .matches("PlayerSetSize")
+            .count(),
+        1
+    );
     assert_eq!(
         vizier_content_magic::decode_static_operation(&ability.continuous_programs[0]).unwrap(),
         vizier_content_magic::StaticOperation::SetCapturedController {
@@ -132,54 +134,6 @@ fn opponent_payment_control_compiles_to_node_program_and_catalog() {
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
-    assert!(catalog.abilities.iter().any(|a| {
-        a.resolution_payment.as_ref().is_some_and(|p| {
-            p.payer == crate::TriggerPlayer::FirstWillingOpponent
-                && p.effect_on == crate::ResolutionPaymentOutcome::Declined
-        })
-    }));
-}
-
-#[test]
-fn opponent_payment_requires_matching_declined_receipt() {
-    use crate::oracle_node::bindings::{Extent, Resolution, Scope};
-    let mut scope = Scope {
-        resolution: Resolution::Activated,
-        extent: Extent::Whole,
-        ..Scope::default()
-    };
-    let target = scope.emitter.target(vizier_rules::ValueType::Target);
-    scope.bindings.bind_target(0, 0, target, true);
-    let producer: ir::Instruction = serde_json::from_value(serde_json::json!({"kind":"Effect","args":{"result":4,"operation":{"kind":"PayCost","args":{"player":{"kind":"FirstWilling","args":{"kind":"OpponentsOf","args":{"kind":"AbilityController"}}},"cost":{"parts":[{"Mana":[{"Generic":2}]}]},"optional":true}}}})).unwrap();
-    assert!(
-        opponent(&mut Lowering::default(), &mut scope, &producer)
-            .unwrap()
-            .is_ok()
-    );
-    scope.final_step = true;
-    let consumer: ir::Instruction = serde_json::from_value(serde_json::json!({"kind":"If","args":{"condition":{"kind":"Not","args":{"kind":"PaymentChosen","args":5}},"then":{"instructions":[]},"otherwise":{"instructions":[]}}})).unwrap();
-    assert!(
-        opponent(&mut Lowering::default(), &mut scope, &consumer)
-            .unwrap()
-            .is_err()
-    );
-    let mut incomplete = Scope {
-        resolution: Resolution::Activated,
-        ..Scope::default()
-    };
-    let target = incomplete.emitter.target(vizier_rules::ValueType::Target);
-    incomplete.bindings.bind_target(0, 0, target, true);
-    let program = ir::Program {
-        instructions: vec![producer],
-    };
-    assert!(
-        super::super::super::body::lower_program(
-            &mut Lowering::default(),
-            &mut incomplete,
-            &program
-        )
-        .is_err()
-    );
 }
 
 #[test]

@@ -38,7 +38,11 @@ pub(super) enum DrawReplacementPlan {
 #[derive(Clone)]
 enum DrawStep {
     Kept(crate::state::DrawInstruction),
-    Denied(RevealedDrawDenial, vizier_core::PlayerId, Option<ObjectId>),
+    Denied(
+        Vec<RevealedDrawDenial>,
+        vizier_core::PlayerId,
+        Option<ObjectId>,
+    ),
     Skipped(ObjectId),
     Dredged(Vec<InitialMutation>),
     LoseLife(vizier_core::PlayerId, u32),
@@ -400,7 +404,7 @@ pub(super) fn plan_draw_replacements(
                     occurrence: draw_denial::occurrence(bodies, original_index, sub)?,
                 };
                 // One draw collects an answer from each player the denial is
-                // offered to until someone pays or every one of them declines.
+                // offered to. A payment does not end the offers.
                 let outcome = loop {
                     if let Some(selection) = selections
                         .get(selection_index)
@@ -414,12 +418,16 @@ pub(super) fn plan_draw_replacements(
                         selection_index += 1;
                         let offset = progress.consumed;
                         let offer = progress.offer(engine, instruction.player, context)?;
-                        match progress.answer(offer, selection)? {
+                        match progress.answer(engine, instruction.player, offer, selection)? {
                             DenialAnswer::Continue => continue,
-                            DenialAnswer::Denied(denial) => {
+                            DenialAnswer::Denied(denials) => {
                                 let card =
                                     library_card_from_top(engine, instruction.player, offset);
-                                draw_steps.push(DrawStep::Denied(denial, instruction.player, card));
+                                draw_steps.push(DrawStep::Denied(
+                                    denials,
+                                    instruction.player,
+                                    card,
+                                ));
                                 break DrawOutcome::Replaced;
                             }
                             DenialAnswer::Replaced(rule) => {
@@ -799,7 +807,7 @@ pub(super) fn pending_revealed_draws(engine: &MagicEngine) -> Option<Vec<ObjectI
         let context = draw_context(engine, *player, pending_turn_draw_step(engine));
         let offer = progress.offer(engine, *player, context).ok()?;
         if matches!(offer, DenialOffer::Order(_)) {
-            progress.answer(offer, selection).ok()?;
+            progress.answer(engine, *player, offer, selection).ok()?;
         }
         if progress.revealed()
             && let Some(card) = library_card_from_top(engine, *player, progress.consumed)
@@ -933,7 +941,7 @@ fn denial_progress(
         }
         let context = draw_context(engine, *drawing, pending_turn_draw_step(engine));
         let offer = progress.offer(engine, *drawing, context)?;
-        match progress.answer(offer, selection)? {
+        match progress.answer(engine, *drawing, offer, selection)? {
             DenialAnswer::Continue => {}
             DenialAnswer::Denied(_) => settled = true,
             DenialAnswer::Replaced(rule) => {

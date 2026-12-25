@@ -136,17 +136,26 @@ fn a_targeted_trigger_offers_its_payment() {
     assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Paid);
 }
 
+/// How often the first program reads the size of the set of payers. An offer
+/// that ends at the first payer reads it before each offer too.
+fn payer_reads(card: &CompiledCard) -> usize {
+    format!("{:?}", card.abilities[0].program)
+        .matches("PlayerSetSize")
+        .count()
+}
+
 #[test]
 fn an_activated_ability_asks_any_player() {
     let card = compiled(
         "Creature — Zombie",
         "{B}: This creature gets +1/+1 until end of turn unless any player pays {2}.",
     );
-    let payment = card.abilities[0].spec.resolution_payment.as_ref().unwrap();
-    assert_eq!(payment.payer, crate::TriggerPlayer::AnyPlayer);
-    assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
+    // The program offers the payment to every player and reads the payers once,
+    // after the last offer.
+    assert!(card.abilities[0].spec.resolution_payment.is_none());
+    assert_eq!(payer_reads(&card), 1);
     // A triggered ability that only sacrifices its source unless a player pays
-    // has the same record.
+    // has a payment record.
     let card = compiled(
         "Enchantment",
         "At the beginning of your upkeep, sacrifice this enchantment unless any player pays {2}.",
@@ -154,14 +163,14 @@ fn an_activated_ability_asks_any_player() {
     let payment = card.abilities[0].spec.resolution_payment.as_ref().unwrap();
     assert_eq!(payment.payer, crate::TriggerPlayer::AnyPlayer);
     assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
-    // A spell has no resolution payment record, so its program makes the
-    // offers itself.
+    // A spell makes the same offers.
     let text = "Target creature gets +1/+1 until end of turn. That creature gets an additional +4/+4 until end of turn unless any player pays {2}.";
     let card = compiled("Instant", text);
     assert!(
         card.abilities[0].spec.resolution_payment.is_none(),
         "{text}"
     );
+    assert_eq!(payer_reads(&card), 1);
     // The record of the triggered form takes generic mana only.
     let text =
         "At the beginning of your upkeep, sacrifice this enchantment unless any player pays {U}.";

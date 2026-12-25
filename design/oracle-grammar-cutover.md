@@ -11,12 +11,33 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.29.0
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s243-g0.29.0-r4)
+uses AST schema 243, Oracle IR 0.20.0 and Oracle IR Contract 0.22.1. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.27.0, 39 of 34,896 faces have a changed
+reading. The releases 0.28.0 and 0.29.0 close issues
+[93](https://github.com/vishvananda/oracle-grammar/issues/93) and
+[94](https://github.com/vishvananda/oracle-grammar/issues/94).
+
+- "Any player may [pay a cost]. If a player does, ..." is
+  `Operation::BatchOptionalPayments` on 31 more faces. Each player of the set
+  gets the offer once in turn order, also after another player paid. What
+  several players sacrifice or discard leaves in one event after the last
+  offer. The consequence reads then whether a player paid. The cases
+  `grammar-029/*` prove it for damage, sacrifices and the denied draw of
+  Zur's Weirding.
+- `PlayerRef::FirstWilling` stays on Sin Prodder, whose ruling ends the
+  offers at the first player who accepts, and on Breathstealer's Crypt.
+- "All other cards revealed this way" excludes what the move before took
+  (Demonic Consultation, Divining Witch, Will Riker).
+
 ## Oracle Grammar 0.27.0
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s243-g0.27.0-r4)
-uses AST schema 243, Oracle IR 0.20.0 and Oracle IR Contract 0.22.0. The
-[snapshot manifest](../research/snapshot-manifest.json) pins the same
-December 19 source. About 575 of 34,896 faces have a changed
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s243-g0.27.0-r4)
+uses AST schema 243, Oracle IR 0.20.0 and Oracle IR Contract 0.22.0. It
+has the same December 19 source. About 575 of 34,896 faces have a changed
 reading. The release closes issues 83 to 92.
 
 - A replacement of "damage would be dealt to" a recipient has one event for
