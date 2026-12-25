@@ -8,8 +8,8 @@
   },
   "card_count": 296,
   "status_counts": {
-    "parsed": 254,
-    "unsupported": 42
+    "parsed": 256,
+    "unsupported": 40
   },
   "cards": [
     {
@@ -2182,33 +2182,9 @@
     {
       "name": "Searing Barb",
       "oracle_id": "9a1622a5-c982-407b-a158-7b8ad9238aac",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "See Double",
@@ -2405,38 +2381,9 @@
     {
       "name": "Tandem Takedown",
       "oracle_id": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to a target that can be a player]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Tangled Skyline",
@@ -3628,63 +3575,6 @@
     {
       "rank": 29,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Kogla and Yidaro",
-          "oracle_id": "fe8c2b7e-f80d-4acb-a976-edcf436a78a9"
-        },
-        {
-          "name": "Searing Barb",
-          "oracle_id": "9a1622a5-c982-407b-a158-7b8ad9238aac"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to a target that can be a player]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 2,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 105,
-      "blocked_cards": [
-        {
-          "name": "Tandem Takedown",
-          "oracle_id": "e8b0edb8-6a69-4760-9bcd-969c6c898a16"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability beside another change]",
       "semantic_fragments": [
         "ability:activated"
@@ -3706,7 +3596,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Kogla and Yidaro",
+          "oracle_id": "fe8c2b7e-f80d-4acb-a976-edcf436a78a9"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -3729,7 +3642,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -3755,7 +3668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
       "semantic_fragments": [
@@ -3781,7 +3694,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::convokecount at abilities[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:creatures that convoked a spell]",
       "semantic_fragments": [
@@ -3804,7 +3717,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -3832,7 +3745,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -3860,7 +3773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::convoke at abilities[{number}].event.spells [engine:keyword that a rule gives to a spell]",
       "semantic_fragments": [
@@ -3883,7 +3796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:activation record of an object]",
       "semantic_fragments": [
@@ -3909,33 +3822,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tandem Takedown",
-          "oracle_id": "e8b0edb8-6a69-4760-9bcd-969c6c898a16"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::protectedby at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:battle protector]",
       "semantic_fragments": [
@@ -3961,7 +3848,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::protectedby at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:battle protector]",
       "semantic_fragments": [
@@ -3984,7 +3871,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -4007,7 +3894,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -4030,35 +3917,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Searing Barb",
-          "oracle_id": "9a1622a5-c982-407b-a158-7b8ad9238aac"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4084,7 +3943,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4110,7 +3969,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4136,7 +3995,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].body.cards.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4162,7 +4021,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
       "semantic_fragments": [
@@ -4190,7 +4049,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -4213,7 +4072,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -4236,7 +4095,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4259,7 +4118,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4282,7 +4141,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects [engine:second object choice in one resolution]",
       "semantic_fragments": [
@@ -4305,7 +4164,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:choice of a color or colorless]",
       "semantic_fragments": [
@@ -4331,7 +4190,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -4357,7 +4216,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution among a bounded number of objects]",
       "semantic_fragments": [
@@ -4380,7 +4239,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -4403,7 +4262,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -4426,7 +4285,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -4449,7 +4308,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
       "semantic_fragments": [
@@ -4472,7 +4331,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
       "semantic_fragments": [
@@ -4495,7 +4354,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -4577,9 +4436,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 36,
+      "blocked_count": 35,
       "complete_unlock_count": 31,
-      "score": 34646,
+      "score": 34546,
       "blocked_cards": [
         {
           "name": "Ancient Imperiosaur",
@@ -4715,11 +4574,6 @@
           "name": "Scrappy Bruiser",
           "oracle_id": "2976f47b-9626-4934-bcee-7ee7f57944c3",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Searing Barb",
-          "oracle_id": "9a1622a5-c982-407b-a158-7b8ad9238aac",
-          "remaining_blocker_count": 1
         },
         {
           "name": "See Double",
@@ -4901,7 +4755,6 @@
         "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
         "expr::countobjects at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
         "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:activation record of an object]",
-        "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::protectedby at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:battle protector]",
         "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
@@ -4912,9 +4765,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 7,
+      "blocked_count": 6,
       "complete_unlock_count": 4,
-      "score": 4711,
+      "score": 4610,
       "blocked_cards": [
         {
           "name": "Cut Short",
@@ -4940,11 +4793,6 @@
           "name": "Rampaging Raptor",
           "oracle_id": "450a07f5-709c-48a6-aaa8-ddbd7da4fd2e",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tandem Takedown",
-          "oracle_id": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Tiller of Flesh",
@@ -4980,34 +4828,21 @@
       "ability_clauses": [
         "expr::eventamount at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:amount of this damage at its observer]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation [engine:amount of this damage at its observer]",
-        "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
-        "objectset::damage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
-        "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to a target that can be a player]"
+        "objectset::damage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage",
-        "TargetSpec"
+        "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 405,
+      "score": 203,
       "blocked_cards": [
         {
           "name": "Doomskar Warrior",
           "oracle_id": "7ac00312-8963-4fee-8561-1a54e533adbb",
           "remaining_blocker_count": 8
-        },
-        {
-          "name": "Searing Barb",
-          "oracle_id": "9a1622a5-c982-407b-a158-7b8ad9238aac",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Tandem Takedown",
-          "oracle_id": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Zurgo and Ojutai",

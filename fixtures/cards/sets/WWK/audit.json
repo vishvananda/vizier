@@ -8,8 +8,8 @@
   },
   "card_count": 145,
   "status_counts": {
-    "parsed": 135,
-    "unsupported": 10
+    "parsed": 137,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -609,34 +609,9 @@
     {
       "name": "Marshal's Anthem",
       "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Mire's Toll",
@@ -1163,34 +1138,9 @@
     {
       "name": "Voyager Drake",
       "oracle_id": "b2e68a8c-cf07-4c2c-8e23-7602a8ccf831",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:this action on a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Walking Atlas",
@@ -1370,36 +1320,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Marshal's Anthem",
-          "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a"
-        },
-        {
-          "name": "Voyager Drake",
-          "oracle_id": "b2e68a8c-cf07-4c2c-8e23-7602a8ccf831"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
       "semantic_fragments": [
         "ability:activated"
@@ -1421,7 +1341,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
       "semantic_fragments": [
@@ -1444,59 +1364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Voyager Drake",
-          "oracle_id": "b2e68a8c-cf07-4c2c-8e23-7602a8ccf831"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Marshal's Anthem",
-          "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1522,7 +1390,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no shared amount of damage over described recipients]",
       "semantic_fragments": [
@@ -1552,7 +1420,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -1580,7 +1448,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -1609,78 +1477,6 @@
   "semantic_clusters": [
     {
       "rank": 1,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "ability::triggered at abilities[{number}] [engine:entry kick count beside targets, tokens or a condition]",
-        "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-        "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:this action on a group of targets]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:this action on a group of targets]",
-        "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5507,
-      "blocked_cards": [
-        {
-          "name": "Bloodhusk Ritualist",
-          "oracle_id": "93e1d3a6-e12f-4a0a-be0f-fbf568d89f1a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Marshal's Anthem",
-          "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Strength of the Tajuru",
-          "oracle_id": "132401fb-6754-4190-9c85-1e57e7f63ed6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Voyager Drake",
-          "oracle_id": "b2e68a8c-cf07-4c2c-8e23-7602a8ccf831",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bloodhusk Ritualist",
-          "oracle_id": "93e1d3a6-e12f-4a0a-be0f-fbf568d89f1a"
-        },
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
-        },
-        {
-          "name": "Marshal's Anthem",
-          "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a"
-        },
-        {
-          "name": "Strength of the Tajuru",
-          "oracle_id": "132401fb-6754-4190-9c85-1e57e7f63ed6"
-        },
-        {
-          "name": "Voyager Drake",
-          "oracle_id": "b2e68a8c-cf07-4c2c-8e23-7602a8ccf831"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1734,6 +1530,57 @@
         {
           "name": "Rumbling Aftershocks",
           "oracle_id": "851a2214-5f87-4e5b-b099-1c5c90784a97"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "ability::triggered at abilities[{number}] [engine:entry kick count beside targets, tokens or a condition]",
+        "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
+        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:this action on a group of targets]",
+        "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3304,
+      "blocked_cards": [
+        {
+          "name": "Bloodhusk Ritualist",
+          "oracle_id": "93e1d3a6-e12f-4a0a-be0f-fbf568d89f1a",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Comet Storm",
+          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Strength of the Tajuru",
+          "oracle_id": "132401fb-6754-4190-9c85-1e57e7f63ed6",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Bloodhusk Ritualist",
+          "oracle_id": "93e1d3a6-e12f-4a0a-be0f-fbf568d89f1a"
+        },
+        {
+          "name": "Comet Storm",
+          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
+        },
+        {
+          "name": "Strength of the Tajuru",
+          "oracle_id": "132401fb-6754-4190-9c85-1e57e7f63ed6"
         }
       ]
     },

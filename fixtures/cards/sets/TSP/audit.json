@@ -1190,25 +1190,19 @@
       "name": "Magus of the Jar",
       "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:every player's hidden cards in one selection]",
-          "semantic_fragments": [
-            "ability:activated"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "provisional_route": "A"
         }
       ]
     },
@@ -2772,6 +2766,37 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Magus of the Jar",
+          "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Magus of the Jar",
+          "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event condition]",
       "semantic_fragments": [
         "ability:activated",
@@ -2801,7 +2826,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::inorder at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:a reveal of filtered cards before a random discard]",
       "semantic_fragments": [
@@ -2834,7 +2859,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
       "semantic_fragments": [
@@ -2862,7 +2887,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::damagelifefloor at abilities[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -2895,7 +2920,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
@@ -2923,7 +2948,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no body run as damage is replaced]",
       "semantic_fragments": [
@@ -2956,7 +2981,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:program of this paid combat action]",
       "semantic_fragments": [
@@ -2984,7 +3009,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].ability [engine:no replacement of this destruction]",
       "semantic_fragments": [
@@ -3012,7 +3037,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}] [engine:counted amount of a spell cost change]",
       "semantic_fragments": [
@@ -3040,7 +3065,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
@@ -3074,7 +3099,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no capture of both the departed permanent and its card]",
       "semantic_fragments": [
@@ -3102,7 +3127,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -3125,7 +3150,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
       "semantic_fragments": [
@@ -3148,7 +3173,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile from any graveyard by more than card types]",
       "semantic_fragments": [
@@ -3176,7 +3201,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:count of the steps of a turn]",
       "semantic_fragments": [
@@ -3199,7 +3224,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]",
       "semantic_fragments": [
@@ -3226,7 +3251,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].changes[{number}].power [engine:counter count of each affected object]",
       "semantic_fragments": [
@@ -3249,7 +3274,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].changes[{number}].toughness [engine:counter count of each affected object]",
       "semantic_fragments": [
@@ -3272,7 +3297,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::chooseone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
       "semantic_fragments": [
@@ -3298,7 +3323,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -3321,7 +3346,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of another turn or since one]",
       "semantic_fragments": [
@@ -3347,7 +3372,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3370,7 +3395,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -3393,7 +3418,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3419,7 +3444,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3437,29 +3462,6 @@
         {
           "name": "Trickbind",
           "oracle_id": "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Magus of the Jar",
-          "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1"
         }
       ],
       "unlocked_cards": []
@@ -3618,29 +3620,6 @@
     {
       "rank": 42,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:every player's hidden cards in one selection]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Magus of the Jar",
-          "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
         "ability:activated",
@@ -3686,7 +3665,6 @@
         "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object recorded by an earlier instruction]",
         "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects [engine:library move sequence across steps]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
@@ -3696,14 +3674,13 @@
         "program at abilities[{number}] [engine:program of this paid combat action]",
         "replacementevent::object at abilities[{number}].ability [engine:no replacement of this destruction]",
         "spellcostmodifier::reduce at abilities[{number}] [engine:counted amount of a spell cost change]",
-        "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:every player's hidden cards in one selection]"
+        "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 16,
-      "score": 18026,
+      "blocked_count": 19,
+      "complete_unlock_count": 15,
+      "score": 16924,
       "blocked_cards": [
         {
           "name": "Conflagrate",
@@ -3743,11 +3720,6 @@
         {
           "name": "Locket of Yesterdays",
           "oracle_id": "bfbfa8c1-5b03-40bb-8a4c-aedb768cb023",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Magus of the Jar",
-          "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1",
           "remaining_blocker_count": 0
         },
         {
@@ -3830,10 +3802,6 @@
         {
           "name": "Locket of Yesterdays",
           "oracle_id": "bfbfa8c1-5b03-40bb-8a4c-aedb768cb023"
-        },
-        {
-          "name": "Magus of the Jar",
-          "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1"
         },
         {
           "name": "Nightshade Assassin",
@@ -3938,6 +3906,46 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event condition]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Magus of the Jar",
+          "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Saffi Eriksdotter",
+          "oracle_id": "84ba3e2c-ea96-470b-92c6-b937dc87549b",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Magus of the Jar",
+          "oracle_id": "d547275a-bc31-4c05-9db3-27b5efe47bb1"
+        },
+        {
+          "name": "Saffi Eriksdotter",
+          "oracle_id": "84ba3e2c-ea96-470b-92c6-b937dc87549b"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "choice:choose"
       ],
       "ability_clauses": [
@@ -3977,7 +3985,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -4014,7 +4022,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:discard"
@@ -4047,36 +4055,6 @@
         {
           "name": "Dementia Sliver",
           "oracle_id": "d09b57c5-255b-41a5-959b-90d0fdc9752c"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event condition]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Saffi Eriksdotter",
-          "oracle_id": "84ba3e2c-ea96-470b-92c6-b937dc87549b",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Saffi Eriksdotter",
-          "oracle_id": "84ba3e2c-ea96-470b-92c6-b937dc87549b"
         }
       ]
     },

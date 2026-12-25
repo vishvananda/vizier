@@ -222,12 +222,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::changespell at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -1884,29 +1887,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::changespell at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cherished Hatchling",
-          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
         "ability:activated",
@@ -1928,6 +1908,32 @@
         {
           "name": "Slaughter the Strong",
           "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Cherished Hatchling",
+          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
         }
       ],
       "unlocked_cards": []
@@ -1969,7 +1975,6 @@
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operand::term at abilities[{number}].changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
-        "operation::changespell at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:this effect on an object]",
         "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
         "program at abilities[{number}].announcement.modes.options[{number}].body [engine:decision within a sequence]"
@@ -1977,8 +1982,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8910,
+      "complete_unlock_count": 7,
+      "score": 7909,
       "blocked_cards": [
         {
           "name": "Azor, the Lawbringer",
@@ -1993,7 +1998,7 @@
         {
           "name": "Cherished Hatchling",
           "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Crafty Cutpurse",
@@ -2036,10 +2041,6 @@
           "oracle_id": "1534d90f-fc88-42dc-bf01-8b0986485e78"
         },
         {
-          "name": "Cherished Hatchling",
-          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
-        },
-        {
           "name": "Crafty Cutpurse",
           "oracle_id": "2ef53e18-0baf-4eee-b671-4c19b464cbfb"
         },
@@ -2068,17 +2069,23 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "objectset::created at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]"
+        "objectset::created at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken",
         "ProposalKind::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1101,
+      "score": 1202,
       "blocked_cards": [
+        {
+          "name": "Cherished Hatchling",
+          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b",
+          "remaining_blocker_count": 1
+        },
         {
           "name": "Tilonalli's Summoner",
           "oracle_id": "830d3450-18e7-4bac-b330-3906ef5e4514",

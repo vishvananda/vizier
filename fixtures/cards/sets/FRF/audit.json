@@ -8,8 +8,8 @@
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 162,
-    "unsupported": 18
+    "parsed": 163,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -478,34 +478,9 @@
     {
       "name": "Elite Scaleguard",
       "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Enhanced Awareness",
@@ -2030,32 +2005,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Elite Scaleguard",
-          "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
         "ability:activated"
@@ -2077,7 +2026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.affected.objects [engine:host of an attachment that no ability of the face states]",
       "semantic_fragments": [
@@ -2100,7 +2049,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2123,7 +2072,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -2146,7 +2095,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2169,7 +2118,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2192,7 +2141,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2215,7 +2164,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.body.instructions[{number}].operation [engine:a prepared library action with this count or chooser]",
       "semantic_fragments": [
@@ -2241,7 +2190,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -2259,32 +2208,6 @@
         {
           "name": "Archfiend of Depravity",
           "oracle_id": "af247e2f-b271-4f5b-ab98-4579d2c17c21"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Elite Scaleguard",
-          "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
         }
       ],
       "unlocked_cards": []
@@ -2454,37 +2377,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Elite Scaleguard",
-          "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Elite Scaleguard",
-          "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token",
         "action:damage"
       ],
@@ -2515,7 +2407,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -2547,7 +2439,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -2578,7 +2470,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

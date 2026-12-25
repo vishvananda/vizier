@@ -1044,18 +1044,6 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
           "semantic_fragments": [
             "ability:activated",
@@ -1128,17 +1116,8 @@
       "name": "Scars of the Veteran",
       "oracle_id": "5f0ad09f-a9ee-42df-b32d-9d842ce5dd00",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "expr::damagepreventedby at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].amount [engine:amount of prevented damage]",
@@ -1754,38 +1733,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1195,
-      "blocked_cards": [
-        {
-          "name": "Scars of the Veteran",
-          "oracle_id": "5f0ad09f-a9ee-42df-b32d-9d842ce5dd00"
-        },
-        {
-          "name": "Storm Elemental",
-          "oracle_id": "f1fee486-660e-4356-896e-671e8b675ad8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Storm Elemental",
-          "oracle_id": "f1fee486-660e-4356-896e-671e8b675ad8"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.limits [engine:this set of activators]",
       "semantic_fragments": [
         "ability:activated"
@@ -1808,6 +1755,34 @@
         {
           "name": "Martyrdom",
           "oracle_id": "f6a6da20-52c8-4921-9884-29d3a3051b0d"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Storm Elemental",
+          "oracle_id": "f1fee486-660e-4356-896e-671e8b675ad8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Storm Elemental",
+          "oracle_id": "f1fee486-660e-4356-896e-671e8b675ad8"
         }
       ]
     },
@@ -2815,32 +2790,6 @@
     {
       "rank": 41,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Primitive Justice",
-          "oracle_id": "cf38ac6e-e370-4ca5-90cd-26a1b812c63a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::subtype at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:predicate over a last-known object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2862,7 +2811,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2885,7 +2834,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2908,7 +2857,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2931,7 +2880,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recipientobject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the damaged object at its observer]",
       "semantic_fragments": [
@@ -2959,7 +2908,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2982,7 +2931,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
       "semantic_fragments": [
@@ -3005,7 +2954,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -3028,7 +2977,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -3054,7 +3003,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3077,7 +3026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3103,7 +3052,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3129,7 +3078,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -3152,7 +3101,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3175,7 +3124,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3198,7 +3147,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
       "semantic_fragments": [
@@ -3224,7 +3173,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -3250,7 +3199,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
       "semantic_fragments": [
@@ -3273,7 +3222,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -3346,9 +3295,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 29,
+      "blocked_count": 28,
       "complete_unlock_count": 23,
-      "score": 25937,
+      "score": 25837,
       "blocked_cards": [
         {
           "name": "Ashnod's Cylix",
@@ -3429,11 +3378,6 @@
           "name": "Phyrexian Portal",
           "oracle_id": "1a3ce329-ee48-4abc-b820-b43e9e68eae9",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Scars of the Veteran",
-          "oracle_id": "5f0ad09f-a9ee-42df-b32d-9d842ce5dd00",
-          "remaining_blocker_count": 2
         },
         {
           "name": "Soldevi Sentry",
@@ -3600,7 +3544,6 @@
       "ability_clauses": [
         "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
         "expr::eventhistory at abilities[{number}].announcement.targets[{number}].players.intersection[{number}].matching.left [engine:history of a window other than this turn]",
-        "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
         "objectset::targets at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
         "playerref::target at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
@@ -3614,7 +3557,7 @@
       "provisional_route": "A",
       "blocked_count": 5,
       "complete_unlock_count": 3,
-      "score": 3509,
+      "score": 3508,
       "blocked_cards": [
         {
           "name": "Ashnod's Cylix",
@@ -3759,7 +3702,7 @@
         {
           "name": "Primitive Justice",
           "oracle_id": "cf38ac6e-e370-4ca5-90cd-26a1b812c63a",
-          "remaining_blocker_count": 4
+          "remaining_blocker_count": 3
         },
         {
           "name": "Taste of Paradise",
@@ -3787,7 +3730,7 @@
         {
           "name": "Primitive Justice",
           "oracle_id": "cf38ac6e-e370-4ca5-90cd-26a1b812c63a",
-          "remaining_blocker_count": 4
+          "remaining_blocker_count": 3
         },
         {
           "name": "Taste of Paradise",
@@ -3818,7 +3761,7 @@
         {
           "name": "Scars of the Veteran",
           "oracle_id": "5f0ad09f-a9ee-42df-b32d-9d842ce5dd00",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []
@@ -3846,7 +3789,7 @@
         {
           "name": "Scars of the Veteran",
           "oracle_id": "5f0ad09f-a9ee-42df-b32d-9d842ce5dd00",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

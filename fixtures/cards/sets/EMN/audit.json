@@ -8,8 +8,8 @@
   },
   "card_count": 208,
   "status_counts": {
-    "parsed": 194,
-    "unsupported": 14
+    "parsed": 195,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -1077,19 +1077,9 @@
     {
       "name": "Providence",
       "oracle_id": "43b164d5-2bff-4a03-a4fa-16ffad7e3164",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Prying Questions",
@@ -1919,34 +1909,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Providence",
-          "oracle_id": "43b164d5-2bff-4a03-a4fa-16ffad7e3164"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Providence",
-          "oracle_id": "43b164d5-2bff-4a03-a4fa-16ffad7e3164"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}] [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
         "ability:activated",
@@ -1978,7 +1940,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2001,7 +1963,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -2024,7 +1986,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no extra turn after the next turn]",
       "semantic_fragments": [
@@ -2047,7 +2009,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2070,7 +2032,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
       "semantic_fragments": [
@@ -2093,7 +2055,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2134,14 +2096,13 @@
         "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
         "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-        "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 10,
-      "score": 11013,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9912,
       "blocked_cards": [
         {
           "name": "Emrakul, the Promised End",
@@ -2156,11 +2117,6 @@
         {
           "name": "Nahiri's Wrath",
           "oracle_id": "420091b5-b966-4233-877d-e9143481e97e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Providence",
-          "oracle_id": "43b164d5-2bff-4a03-a4fa-16ffad7e3164",
           "remaining_blocker_count": 0
         },
         {
@@ -2206,10 +2162,6 @@
         {
           "name": "Nahiri's Wrath",
           "oracle_id": "420091b5-b966-4233-877d-e9143481e97e"
-        },
-        {
-          "name": "Providence",
-          "oracle_id": "43b164d5-2bff-4a03-a4fa-16ffad7e3164"
         },
         {
           "name": "Ride Down",

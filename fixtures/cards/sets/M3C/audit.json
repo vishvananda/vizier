@@ -8,8 +8,8 @@
   },
   "card_count": 320,
   "status_counts": {
-    "parsed": 277,
-    "unsupported": 43
+    "parsed": 279,
+    "unsupported": 41
   },
   "cards": [
     {
@@ -137,37 +137,9 @@
     {
       "name": "Angelic Aberration",
       "oracle_id": "60d0c941-39f6-4144-abef-02b0a84d602e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:record of the objects that this instruction changed]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::basepower at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::basetoughness at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Anger",
@@ -1141,57 +1113,9 @@
     {
       "name": "Grenzo, Havoc Raiser",
       "oracle_id": "80788290-1569-4c7f-b263-b4da7b31a9d1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Grisly Salvage",
@@ -4318,32 +4242,6 @@
     {
       "rank": 50,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grenzo, Havoc Raiser",
-          "oracle_id": "80788290-1569-4c7f-b263-b4da7b31a9d1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 51,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
         "ability:activated"
@@ -4365,7 +4263,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:paid objects that the payment did not record]",
       "semantic_fragments": [
@@ -4388,7 +4286,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4411,7 +4309,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4434,30 +4332,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:record of the objects that this instruction changed]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Angelic Aberration",
-          "oracle_id": "60d0c941-39f6-4144-abef-02b0a84d602e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 56,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -4480,7 +4355,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -4503,7 +4378,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:land type choice from this list]",
       "semantic_fragments": [
@@ -4529,7 +4404,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -4555,7 +4430,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:removing all counters from a player]",
       "semantic_fragments": [
@@ -4579,56 +4454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grenzo, Havoc Raiser",
-          "oracle_id": "80788290-1569-4c7f-b263-b4da7b31a9d1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 62,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grenzo, Havoc Raiser",
-          "oracle_id": "80788290-1569-4c7f-b263-b4da7b31a9d1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 63,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4651,7 +4477,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4674,35 +4500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grenzo, Havoc Raiser",
-          "oracle_id": "80788290-1569-4c7f-b263-b4da7b31a9d1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 66,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -4725,7 +4523,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -4748,7 +4546,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4771,7 +4569,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -4789,52 +4587,6 @@
         {
           "name": "Summary Dismissal",
           "oracle_id": "f69d65e0-4d8a-4e27-b4dd-dd8c50acb8eb"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 70,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::basepower at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Angelic Aberration",
-          "oracle_id": "60d0c941-39f6-4144-abef-02b0a84d602e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 71,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::basetoughness at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Angelic Aberration",
-          "oracle_id": "60d0c941-39f6-4144-abef-02b0a84d602e"
         }
       ],
       "unlocked_cards": []
@@ -4882,36 +4634,27 @@
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:paid objects that the payment did not record]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:record of the objects that this instruction changed]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:a spending trigger that also watches abilities or one turn]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
-        "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-        "property::basepower at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-        "property::basetoughness at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of getting energy]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 34,
-      "complete_unlock_count": 27,
-      "score": 30450,
+      "blocked_count": 32,
+      "complete_unlock_count": 26,
+      "score": 29246,
       "blocked_cards": [
         {
           "name": "Aether Refinery",
           "oracle_id": "9e9cde32-0568-44bc-a00a-9709f15c1350",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Angelic Aberration",
-          "oracle_id": "60d0c941-39f6-4144-abef-02b0a84d602e",
           "remaining_blocker_count": 0
         },
         {
@@ -4963,11 +4706,6 @@
           "name": "Gluttonous Hellkite",
           "oracle_id": "3093796d-c429-4c79-a33a-31226e00b12c",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grenzo, Havoc Raiser",
-          "oracle_id": "80788290-1569-4c7f-b263-b4da7b31a9d1",
-          "remaining_blocker_count": 3
         },
         {
           "name": "Hourglass of the Lost",
@@ -5079,10 +4817,6 @@
         {
           "name": "Aether Refinery",
           "oracle_id": "9e9cde32-0568-44bc-a00a-9709f15c1350"
-        },
-        {
-          "name": "Angelic Aberration",
-          "oracle_id": "60d0c941-39f6-4144-abef-02b0a84d602e"
         },
         {
           "name": "Barrowgoyf",
@@ -5436,26 +5170,19 @@
       "ability_clauses": [
         "modeselection at abilities[{number}].ability.announcement.modes [engine:one target slot over two kinds of object]",
         "objectfilter::targetableby at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:legal targets of a spell]",
-        "objectfilter::targetableby at abilities[{number}].intervening_if.condition.left.countobjects.zone.filter.allof[{number}] [engine:legal targets of a spell]",
-        "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
-        "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]"
+        "objectfilter::targetableby at abilities[{number}].intervening_if.condition.left.countobjects.zone.filter.allof[{number}] [engine:legal targets of a spell]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 305,
+      "score": 203,
       "blocked_cards": [
         {
           "name": "Exterminator Magmarch",
           "oracle_id": "f42c0b5b-7a86-4f79-a5d3-859ec25ed870",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Grenzo, Havoc Raiser",
-          "oracle_id": "80788290-1569-4c7f-b263-b4da7b31a9d1",
           "remaining_blocker_count": 2
         },
         {
@@ -5468,38 +5195,6 @@
     },
     {
       "rank": 10,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:face-down top exile that only a delayed trigger can read]",
-        "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Grenzo, Havoc Raiser",
-          "oracle_id": "80788290-1569-4c7f-b263-b4da7b31a9d1",
-          "remaining_blocker_count": 3
-        },
-        {
-          "name": "Ugin, the Ineffable",
-          "oracle_id": "18bdc181-9592-4147-81fb-7f83ce137f70",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -5525,6 +5220,32 @@
           "name": "Selective Obliteration",
           "oracle_id": "9f95027a-5f04-48b4-99a0-8913be3a520a",
           "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 11,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:face-down top exile that only a delayed trigger can read]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Ugin, the Ineffable",
+          "oracle_id": "18bdc181-9592-4147-81fb-7f83ce137f70",
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

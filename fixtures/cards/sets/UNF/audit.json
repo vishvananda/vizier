@@ -2267,15 +2267,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:schedule at that step or turn]",
+          "ability_clause": "objectset::transition at abilities[{number}].body.body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.inset [engine:move arrivals of an instruction that states no receipt]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -5601,6 +5598,29 @@
     {
       "rank": 91,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::transition at abilities[{number}].body.body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.inset [engine:move arrivals of an instruction that states no receipt]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Storybook Ride",
+          "oracle_id": "53032819-917e-4777-b37f-7cc1ac196940"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 92,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
         "ability:activated"
@@ -5622,7 +5642,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 92,
+      "rank": 93,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:word choice during a resolution]",
       "semantic_fragments": [
@@ -5648,7 +5668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 93,
+      "rank": 94,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -5669,32 +5689,6 @@
         {
           "name": "Comet, Stellar Pup",
           "oracle_id": "e7c67480-1816-4071-9eab-a1d1b535a344"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 94,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:schedule at that step or turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Storybook Ride",
-          "oracle_id": "53032819-917e-4777-b37f-7cc1ac196940"
         }
       ],
       "unlocked_cards": []
@@ -6330,6 +6324,7 @@
         "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::one at abilities[{number}].affected.objects [engine:host of an attachment that no ability of the face states]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::transition at abilities[{number}].body.body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.inset [engine:move arrivals of an instruction that states no receipt]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
         "operation::addphases at abilities[{number}].body.body.instructions[{number}].operation [engine:effect at the start of an added phase]",
         "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging text boxes]",
@@ -6370,7 +6365,7 @@
       "provisional_route": "D",
       "blocked_count": 94,
       "complete_unlock_count": 80,
-      "score": 89496,
+      "score": 89497,
       "blocked_cards": [
         {
           "name": "\"Lifetime\" Pass Holder",
@@ -6735,7 +6730,7 @@
         {
           "name": "Storybook Ride",
           "oracle_id": "53032819-917e-4777-b37f-7cc1ac196940",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Swinging Ship",
@@ -7300,26 +7295,20 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:schedule at that step or turn]",
         "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1202,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Myra the Magnificent",
           "oracle_id": "4f0c3154-1917-4bb5-9ba2-446943a88808",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Storybook Ride",
-          "oracle_id": "53032819-917e-4777-b37f-7cc1ac196940",
-          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": [

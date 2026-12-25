@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 244,
-    "unsupported": 10
+    "parsed": 245,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -331,19 +331,9 @@
     {
       "name": "Clever Impersonator",
       "oracle_id": "d4ec0df9-a4a3-48cf-a0aa-b1aea5c49142",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crackling Doom",
@@ -2011,34 +2001,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Clever Impersonator",
-          "oracle_id": "d4ec0df9-a4a3-48cf-a0aa-b1aea5c49142"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Clever Impersonator",
-          "oracle_id": "d4ec0df9-a4a3-48cf-a0aa-b1aea5c49142"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
       "semantic_fragments": [
         "ability:activated",
@@ -2068,7 +2030,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:conditional created trigger]",
       "semantic_fragments": [
@@ -2099,7 +2061,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::either at abilities[{number}] [engine:no static damage change of these alternative events]",
       "semantic_fragments": [
@@ -2132,7 +2094,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
       "semantic_fragments": [
@@ -2160,7 +2122,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::ownactivationcost at abilities[{number}].changes[{number}].rule [engine:activation cost change by a property of the target]",
       "semantic_fragments": [
@@ -2191,7 +2153,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
       "semantic_fragments": [
@@ -2214,7 +2176,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2237,7 +2199,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2273,20 +2235,14 @@
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
         "objectfilter::allof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]",
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6608,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5507,
       "blocked_cards": [
-        {
-          "name": "Clever Impersonator",
-          "oracle_id": "d4ec0df9-a4a3-48cf-a0aa-b1aea5c49142",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Herald of Anafenza",
           "oracle_id": "889d1056-4d3d-42f0-96f2-16529a4a94e3",
@@ -2314,10 +2270,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Clever Impersonator",
-          "oracle_id": "d4ec0df9-a4a3-48cf-a0aa-b1aea5c49142"
-        },
         {
           "name": "Herald of Anafenza",
           "oracle_id": "889d1056-4d3d-42f0-96f2-16529a4a94e3"

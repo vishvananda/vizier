@@ -8,8 +8,8 @@
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 247,
-    "unsupported": 32
+    "parsed": 248,
+    "unsupported": 31
   },
   "cards": [
     {
@@ -518,19 +518,9 @@
     {
       "name": "Dragonhawk, Fate's Tempest",
       "oracle_id": "f7f435bc-1716-4412-9505-a1f2f2d83d08",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation [engine:cards of a move read after another card moved]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dreamdew Entrancer",
@@ -2746,34 +2736,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation [engine:cards of a move read after another card moved]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dragonhawk, Fate's Tempest",
-          "oracle_id": "f7f435bc-1716-4412-9505-a1f2f2d83d08"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dragonhawk, Fate's Tempest",
-          "oracle_id": "f7f435bc-1716-4412-9505-a1f2f2d83d08"
-        }
-      ]
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
         "ability:activated",
@@ -2806,7 +2768,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -2834,7 +2796,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
@@ -2862,7 +2824,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -2890,7 +2852,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:target validated after a decision]",
       "semantic_fragments": [
@@ -2921,7 +2883,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2949,7 +2911,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
       "semantic_fragments": [
@@ -2988,7 +2950,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
       "semantic_fragments": [
@@ -3027,7 +2989,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
       "semantic_fragments": [
@@ -3054,7 +3016,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cardtype::kindred at abilities[{number}].body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
       "semantic_fragments": [
@@ -3077,7 +3039,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -3100,7 +3062,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -3123,7 +3085,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3146,7 +3108,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3169,7 +3131,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -3195,7 +3157,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3218,7 +3180,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -3248,7 +3210,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3274,7 +3236,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3300,7 +3262,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:cards that one branch moved]",
       "semantic_fragments": [
@@ -3323,7 +3285,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3346,7 +3308,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3369,7 +3331,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3392,7 +3354,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3415,7 +3377,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -3465,7 +3427,6 @@
         "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:cards that one branch moved]",
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation [engine:cards of a move read after another card moved]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
@@ -3478,9 +3439,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 28,
-      "complete_unlock_count": 28,
-      "score": 30830,
+      "blocked_count": 27,
+      "complete_unlock_count": 27,
+      "score": 29729,
       "blocked_cards": [
         {
           "name": "Alania, Divergent Storm",
@@ -3505,11 +3466,6 @@
         {
           "name": "Curious Forager",
           "oracle_id": "30af656a-99ab-4e0a-81fe-3cdb0ea6a0cc",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dragonhawk, Fate's Tempest",
-          "oracle_id": "f7f435bc-1716-4412-9505-a1f2f2d83d08",
           "remaining_blocker_count": 0
         },
         {
@@ -3643,10 +3599,6 @@
         {
           "name": "Curious Forager",
           "oracle_id": "30af656a-99ab-4e0a-81fe-3cdb0ea6a0cc"
-        },
-        {
-          "name": "Dragonhawk, Fate's Tempest",
-          "oracle_id": "f7f435bc-1716-4412-9505-a1f2f2d83d08"
         },
         {
           "name": "Eluge, the Shoreless Sea",

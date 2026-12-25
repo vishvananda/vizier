@@ -953,12 +953,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::changespell at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -6534,12 +6537,15 @@
     {
       "rank": 30,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::changespell at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
-        "ability:activated"
+        "ability:activated",
+        "action:create-token"
       ],
-      "likely_primitives": [],
-      "provisional_route": "B",
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -6795,7 +6801,6 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:zone order after an earlier instruction of the program]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-        "operation::changespell at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
         "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
@@ -6812,8 +6817,8 @@
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 20,
-      "complete_unlock_count": 18,
-      "score": 20034,
+      "complete_unlock_count": 17,
+      "score": 19033,
       "blocked_cards": [
         {
           "name": "Ainok Guide",
@@ -6838,7 +6843,7 @@
         {
           "name": "Cherished Hatchling",
           "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Combat Celebrant",
@@ -6934,10 +6939,6 @@
           "oracle_id": "08e2fead-53e9-445b-8fd1-c108bb09d81c"
         },
         {
-          "name": "Cherished Hatchling",
-          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
-        },
-        {
           "name": "Combat Celebrant",
           "oracle_id": "5e15ff93-99a0-4000-918e-4bd2c257188d"
         },
@@ -6998,7 +6999,8 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]"
+        "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken",
@@ -7006,14 +7008,19 @@
         "ProposalKind::ZoneMove"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1101,
+      "score": 1202,
       "blocked_cards": [
         {
           "name": "Brimaz, King of Oreskos",
           "oracle_id": "49471b65-be9d-4ded-b2e5-dfc81b306b54",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Cherished Hatchling",
+          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b",
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [

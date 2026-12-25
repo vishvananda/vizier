@@ -8,8 +8,8 @@
   },
   "card_count": 312,
   "status_counts": {
-    "parsed": 281,
-    "unsupported": 31
+    "parsed": 282,
+    "unsupported": 30
   },
   "cards": [
     {
@@ -1740,28 +1740,9 @@
     {
       "name": "Rapid Augmenter",
       "oracle_id": "098a43e3-341d-4b27-8c17-ef5990e21b0a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::basepower at abilities[{number}].event.objects.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rapid Hybridization",
@@ -2200,7 +2181,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::basepower at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
+          "ability_clause": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2209,25 +2190,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::basepower at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::basetoughness at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::basetoughness at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
+          "ability_clause": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2677,7 +2640,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
+          "ability_clause": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2686,7 +2649,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::basepower at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
+          "ability_clause": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3222,6 +3185,33 @@
     {
       "rank": 19,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 195,
+      "blocked_cards": [
+        {
+          "name": "Sword of the Squeak",
+          "oracle_id": "6ede28a7-57ea-47d6-a5fb-b0f061da2689"
+        },
+        {
+          "name": "Zinnia, Valley's Voice",
+          "oracle_id": "d8c16a3a-dd9d-410c-a5d5-06339a89970f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerstate at abilities[{number}].ability.body.instructions[{number}].players.intersection[{number}].matching [engine:no read of whether a player can draw]",
       "semantic_fragments": [
         "ability:activated",
@@ -3248,7 +3238,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].amount.countplayers.matching [engine:no receipt of what one player's visit did here]",
       "semantic_fragments": [
@@ -3271,7 +3261,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.count.countplayers.matching [engine:no receipt of what one player's visit did here]",
       "semantic_fragments": [
@@ -3294,7 +3284,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.players.matching [engine:no receipt of what one player's visit did here]",
       "semantic_fragments": [
@@ -3317,7 +3307,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::extracombat at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -3340,7 +3330,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
       "semantic_fragments": [
@@ -3363,7 +3353,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
       "semantic_fragments": [
@@ -3386,7 +3376,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 27,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Sword of the Squeak",
+          "oracle_id": "6ede28a7-57ea-47d6-a5fb-b0f061da2689"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
       "semantic_fragments": [
@@ -3409,7 +3422,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
       "semantic_fragments": [
@@ -3432,7 +3445,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3455,30 +3468,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rapid Augmenter",
-          "oracle_id": "098a43e3-341d-4b27-8c17-ef5990e21b0a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -3501,7 +3491,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3524,7 +3514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3552,7 +3542,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3575,7 +3565,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3598,7 +3588,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3621,7 +3611,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3644,7 +3634,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
@@ -3670,7 +3660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:removal of a set from combat]",
       "semantic_fragments": [
@@ -3693,7 +3683,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3716,7 +3706,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3739,7 +3729,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
       "semantic_fragments": [
@@ -3762,7 +3752,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -3785,7 +3775,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3808,7 +3798,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copy at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:defender that an instruction gives a new attacker]",
       "semantic_fragments": [
@@ -3826,144 +3816,6 @@
         {
           "name": "Echoing Assault",
           "oracle_id": "d15dba3a-3b85-43fb-b5f3-c4d8d1e23b1d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 45,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::basepower at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Sword of the Squeak",
-          "oracle_id": "6ede28a7-57ea-47d6-a5fb-b0f061da2689"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::basepower at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Zinnia, Valley's Voice",
-          "oracle_id": "d8c16a3a-dd9d-410c-a5d5-06339a89970f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 47,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::basepower at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Sword of the Squeak",
-          "oracle_id": "6ede28a7-57ea-47d6-a5fb-b0f061da2689"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 48,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::basepower at abilities[{number}].event.objects.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Rapid Augmenter",
-          "oracle_id": "098a43e3-341d-4b27-8c17-ef5990e21b0a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 49,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::basetoughness at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Sword of the Squeak",
-          "oracle_id": "6ede28a7-57ea-47d6-a5fb-b0f061da2689"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 50,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::basetoughness at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Sword of the Squeak",
-          "oracle_id": "6ede28a7-57ea-47d6-a5fb-b0f061da2689"
         }
       ],
       "unlocked_cards": []
@@ -3986,6 +3838,8 @@
         "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
         "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
+        "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
+        "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
@@ -3995,7 +3849,6 @@
         "objectfilter::madeby at abilities[{number}].intervening_if.filter.not [engine:record of the permanents that an ability made]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:object that granted the ability]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:selection that no choice of this program records]",
@@ -4015,19 +3868,13 @@
         "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
         "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
-        "property::basepower at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-        "property::basepower at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-        "property::basepower at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-        "property::basepower at abilities[{number}].event.objects.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-        "property::basetoughness at abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
-        "property::basetoughness at abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].anyof[{number}].property [engine:a read of power or toughness before counters and modifications]",
         "tokenrecipe::copy at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:defender that an instruction gives a new attacker]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 30,
-      "complete_unlock_count": 27,
-      "score": 30046,
+      "blocked_count": 29,
+      "complete_unlock_count": 26,
+      "score": 28941,
       "blocked_cards": [
         {
           "name": "Arthur, Marigold Knight",
@@ -4127,11 +3974,6 @@
         {
           "name": "Rain of Riches",
           "oracle_id": "ef1e2d3d-e977-4729-9430-eba6242e5dfe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rapid Augmenter",
-          "oracle_id": "098a43e3-341d-4b27-8c17-ef5990e21b0a",
           "remaining_blocker_count": 0
         },
         {
@@ -4252,10 +4094,6 @@
         {
           "name": "Rain of Riches",
           "oracle_id": "ef1e2d3d-e977-4729-9430-eba6242e5dfe"
-        },
-        {
-          "name": "Rapid Augmenter",
-          "oracle_id": "098a43e3-341d-4b27-8c17-ef5990e21b0a"
         },
         {
           "name": "Rites of Flourishing",

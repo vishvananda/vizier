@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 224,
-    "unsupported": 10
+    "parsed": 225,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -1590,26 +1590,9 @@
     {
       "name": "Tar Fiend",
       "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::earlier at abilities[{number}].body.instructions[{number}].operation [engine:count that the source holds for targeted discard]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Tezzeret the Seeker",
@@ -1854,41 +1837,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation [engine:count that the source holds for targeted discard]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tar Fiend",
-          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tar Fiend",
-          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::damagedby at abilities[{number}].body.instructions[{number}].operation.event.zonechange.objects.allof[{number}] [engine:recipients of an earlier damage instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -1920,7 +1868,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:library search has no single place]",
       "semantic_fragments": [
@@ -1948,7 +1896,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -1976,7 +1924,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2008,7 +1956,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.cards [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2031,7 +1979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2054,7 +2002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2077,7 +2025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2100,7 +2048,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::namedafteroneeach at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2123,7 +2071,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2270,38 +2218,6 @@
     },
     {
       "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "expr::earlier at abilities[{number}].body.instructions[{number}].operation [engine:count that the source holds for targeted discard]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Tar Fiend",
-          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tar Fiend",
-          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
-        }
-      ]
-    },
-    {
-      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"

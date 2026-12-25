@@ -8,8 +8,8 @@
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 164,
-    "unsupported": 16
+    "parsed": 165,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1241,22 +1241,9 @@
     {
       "name": "Squealing Devil",
       "oracle_id": "9a5b404c-b55f-47ad-8f5d-322a1ec6650f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Stalking Vengeance",
@@ -1773,37 +1760,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Squealing Devil",
-          "oracle_id": "9a5b404c-b55f-47ad-8f5d-322a1ec6650f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Squealing Devil",
-          "oracle_id": "9a5b404c-b55f-47ad-8f5d-322a1ec6650f"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
       "semantic_fragments": [
         "ability:activated"
@@ -1830,7 +1786,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this life gain for these players]",
       "semantic_fragments": [
@@ -1858,7 +1814,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]",
       "semantic_fragments": [
@@ -1889,7 +1845,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.ability [engine:a forecast cost beyond mana and the reveal]",
       "semantic_fragments": [
@@ -1917,7 +1873,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::statewithplayer at abilities[{number}].event [engine:state trigger that captures a player]",
       "semantic_fragments": [
@@ -1940,7 +1896,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object that any permanent is attached to]",
       "semantic_fragments": [
@@ -1966,7 +1922,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:kind of the activated abilities of an object]",
       "semantic_fragments": [
@@ -1992,7 +1948,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
       "semantic_fragments": [
@@ -2018,7 +1974,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
       "semantic_fragments": [
@@ -2044,7 +2000,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:attached permanent as an operand of this test]",
       "semantic_fragments": [
@@ -2067,7 +2023,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2090,7 +2046,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2116,7 +2072,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2142,7 +2098,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2165,7 +2121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -2188,7 +2144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2382,16 +2338,15 @@
         "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
         "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "program at abilities[{number}] [engine:a payment during resolution beside these targets]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2307,
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1206,
       "blocked_cards": [
         {
           "name": "Magewright's Stone",
@@ -2402,21 +2357,12 @@
           "name": "Simic Guildmage",
           "oracle_id": "8b70d296-2756-4bda-b51e-f93be395fce7",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Squealing Devil",
-          "oracle_id": "9a5b404c-b55f-47ad-8f5d-322a1ec6650f",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
           "name": "Magewright's Stone",
           "oracle_id": "9e500094-c430-4c10-89cc-97f4f18b08bc"
-        },
-        {
-          "name": "Squealing Devil",
-          "oracle_id": "9a5b404c-b55f-47ad-8f5d-322a1ec6650f"
         }
       ]
     },

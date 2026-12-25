@@ -8,8 +8,8 @@
   },
   "card_count": 170,
   "status_counts": {
-    "parsed": 151,
-    "unsupported": 19
+    "parsed": 156,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -262,87 +262,37 @@
     {
       "name": "Chancellor of the Annex",
       "oracle_id": "85c0a376-da6f-4f69-853c-a093708d0952",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chancellor of the Dross",
       "oracle_id": "8ce2a750-1137-4f8d-803c-9aac30db4193",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chancellor of the Forge",
       "oracle_id": "0aedf049-db6b-420e-80e7-591ed38d4fba",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chancellor of the Spires",
       "oracle_id": "e766a7ec-2761-453b-bfba-956de7b5e125",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chancellor of the Tangle",
       "oracle_id": "2a521811-7106-4531-b69c-631e207b8988",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Conversion Chamber",
@@ -1477,66 +1427,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 5495,
-      "blocked_cards": [
-        {
-          "name": "Chancellor of the Annex",
-          "oracle_id": "85c0a376-da6f-4f69-853c-a093708d0952"
-        },
-        {
-          "name": "Chancellor of the Dross",
-          "oracle_id": "8ce2a750-1137-4f8d-803c-9aac30db4193"
-        },
-        {
-          "name": "Chancellor of the Forge",
-          "oracle_id": "0aedf049-db6b-420e-80e7-591ed38d4fba"
-        },
-        {
-          "name": "Chancellor of the Spires",
-          "oracle_id": "e766a7ec-2761-453b-bfba-956de7b5e125"
-        },
-        {
-          "name": "Chancellor of the Tangle",
-          "oracle_id": "2a521811-7106-4531-b69c-631e207b8988"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Chancellor of the Annex",
-          "oracle_id": "85c0a376-da6f-4f69-853c-a093708d0952"
-        },
-        {
-          "name": "Chancellor of the Dross",
-          "oracle_id": "8ce2a750-1137-4f8d-803c-9aac30db4193"
-        },
-        {
-          "name": "Chancellor of the Forge",
-          "oracle_id": "0aedf049-db6b-420e-80e7-591ed38d4fba"
-        },
-        {
-          "name": "Chancellor of the Spires",
-          "oracle_id": "e766a7ec-2761-453b-bfba-956de7b5e125"
-        },
-        {
-          "name": "Chancellor of the Tangle",
-          "oracle_id": "2a521811-7106-4531-b69c-631e207b8988"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:restriction on the mana that pays a spell]",
       "semantic_fragments": [
         "ability:activated"
@@ -1563,7 +1453,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:mandatory cast during a resolution]",
       "semantic_fragments": [
@@ -1591,7 +1481,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::aggregate at abilities[{number}].changes[{number}] [engine:two counts in one static change]",
       "semantic_fragments": [
@@ -1619,7 +1509,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.then[{number}] [engine:no static damage change of this kind]",
       "semantic_fragments": [
@@ -1652,7 +1542,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -1680,7 +1570,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to remove]",
       "semantic_fragments": [
@@ -1708,7 +1598,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
       "semantic_fragments": [
@@ -1736,7 +1626,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -1764,7 +1654,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]",
       "semantic_fragments": [
@@ -1792,7 +1682,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manawithx at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
       "semantic_fragments": [
@@ -1815,7 +1705,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
       "semantic_fragments": [
@@ -1838,7 +1728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -1861,7 +1751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -1884,7 +1774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
       "semantic_fragments": [
@@ -1907,7 +1797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].affected.objects.zone.filter [engine:static selector that reads a fact which its own layer changes]",
       "semantic_fragments": [
@@ -1930,7 +1820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -1956,7 +1846,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a protection quality]",
       "semantic_fragments": [
@@ -1979,7 +1869,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -2002,7 +1892,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -2025,7 +1915,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2048,7 +1938,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2071,7 +1961,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2120,14 +2010,13 @@
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
         "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-        "program at abilities[{number}].body [engine:pregame action other than beginning the game on the battlefield]",
         "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
-      "complete_unlock_count": 17,
-      "score": 18821,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13320,
       "blocked_cards": [
         {
           "name": "Apostle's Blessing",
@@ -2152,31 +2041,6 @@
         {
           "name": "Cathedral Membrane",
           "oracle_id": "0297eeb2-47ec-4f9a-b1ad-4e7286994f00",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chancellor of the Annex",
-          "oracle_id": "85c0a376-da6f-4f69-853c-a093708d0952",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chancellor of the Dross",
-          "oracle_id": "8ce2a750-1137-4f8d-803c-9aac30db4193",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chancellor of the Forge",
-          "oracle_id": "0aedf049-db6b-420e-80e7-591ed38d4fba",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chancellor of the Spires",
-          "oracle_id": "e766a7ec-2761-453b-bfba-956de7b5e125",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chancellor of the Tangle",
-          "oracle_id": "2a521811-7106-4531-b69c-631e207b8988",
           "remaining_blocker_count": 0
         },
         {
@@ -2236,26 +2100,6 @@
         {
           "name": "Cathedral Membrane",
           "oracle_id": "0297eeb2-47ec-4f9a-b1ad-4e7286994f00"
-        },
-        {
-          "name": "Chancellor of the Annex",
-          "oracle_id": "85c0a376-da6f-4f69-853c-a093708d0952"
-        },
-        {
-          "name": "Chancellor of the Dross",
-          "oracle_id": "8ce2a750-1137-4f8d-803c-9aac30db4193"
-        },
-        {
-          "name": "Chancellor of the Forge",
-          "oracle_id": "0aedf049-db6b-420e-80e7-591ed38d4fba"
-        },
-        {
-          "name": "Chancellor of the Spires",
-          "oracle_id": "e766a7ec-2761-453b-bfba-956de7b5e125"
-        },
-        {
-          "name": "Chancellor of the Tangle",
-          "oracle_id": "2a521811-7106-4531-b69c-631e207b8988"
         },
         {
           "name": "Gremlin Mine",

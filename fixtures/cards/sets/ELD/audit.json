@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 276,
-    "unsupported": 9
+    "parsed": 277,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -1118,19 +1118,9 @@
     {
       "name": "Mirrormade",
       "oracle_id": "79a71fe5-38ce-4bb5-aea0-c9b9a856d397",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mistford River Turtle",
@@ -2197,34 +2187,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mirrormade",
-          "oracle_id": "79a71fe5-38ce-4bb5-aea0-c9b9a856d397"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mirrormade",
-          "oracle_id": "79a71fe5-38ce-4bb5-aea0-c9b9a856d397"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
         "ability:activated"
@@ -2251,7 +2213,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
       "semantic_fragments": [
@@ -2279,7 +2241,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2310,7 +2272,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2338,7 +2300,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2364,7 +2326,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2390,7 +2352,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2416,7 +2378,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2439,7 +2401,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2474,15 +2436,14 @@
         "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::one at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
         "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 7,
-      "complete_unlock_count": 7,
-      "score": 7708,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6607,
       "blocked_cards": [
         {
           "name": "Banish into Fable",
@@ -2497,11 +2458,6 @@
         {
           "name": "Irencrag Feat",
           "oracle_id": "2d550e17-7340-4b11-8b25-1d4f1a58f82f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mirrormade",
-          "oracle_id": "79a71fe5-38ce-4bb5-aea0-c9b9a856d397",
           "remaining_blocker_count": 0
         },
         {
@@ -2532,10 +2488,6 @@
         {
           "name": "Irencrag Feat",
           "oracle_id": "2d550e17-7340-4b11-8b25-1d4f1a58f82f"
-        },
-        {
-          "name": "Mirrormade",
-          "oracle_id": "79a71fe5-38ce-4bb5-aea0-c9b9a856d397"
         },
         {
           "name": "Mysterious Pathlighter",

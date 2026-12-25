@@ -8,8 +8,8 @@
   },
   "card_count": 144,
   "status_counts": {
-    "parsed": 129,
-    "unsupported": 15
+    "parsed": 131,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -92,22 +92,9 @@
     {
       "name": "Call the Coppercoats",
       "oracle_id": "73d8c33d-916a-4220-96ae-9622aad36210",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Canopy Vista",
@@ -630,19 +617,9 @@
     {
       "name": "Lux Artillery",
       "oracle_id": "cbd76b22-d04e-48e7-bcab-c7f5466d67d8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mace of the Valiant",
@@ -1387,34 +1364,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Lux Artillery",
-          "oracle_id": "cbd76b22-d04e-48e7-bcab-c7f5466d67d8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lux Artillery",
-          "oracle_id": "cbd76b22-d04e-48e7-bcab-c7f5466d67d8"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -1441,7 +1390,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission that a resolution makes]",
       "semantic_fragments": [
@@ -1469,38 +1418,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Call the Coppercoats",
-          "oracle_id": "73d8c33d-916a-4220-96ae-9622aad36210"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Call the Coppercoats",
-          "oracle_id": "73d8c33d-916a-4220-96ae-9622aad36210"
-        }
-      ]
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]",
       "semantic_fragments": [
@@ -1528,7 +1446,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:a cost part that moves a spell]",
       "semantic_fragments": [
@@ -1551,7 +1469,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -1574,7 +1492,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::aggregate at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -1597,7 +1515,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
@@ -1620,7 +1538,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
       "semantic_fragments": [
@@ -1643,7 +1561,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1666,7 +1584,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1689,7 +1607,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1712,7 +1630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1738,7 +1656,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -1761,7 +1679,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].ownedby [engine:object predicate for this set of owners]",
       "semantic_fragments": [
@@ -1787,7 +1705,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1830,7 +1748,6 @@
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:a choice for each attachment host]",
-        "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
         "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission that a resolution makes]",
@@ -1839,9 +1756,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 13,
-      "complete_unlock_count": 13,
-      "score": 14319,
+      "blocked_count": 12,
+      "complete_unlock_count": 12,
+      "score": 13218,
       "blocked_cards": [
         {
           "name": "Chiss-Goria, Forge Tyrant",
@@ -1866,11 +1783,6 @@
         {
           "name": "Ixhel, Scion of Atraxa",
           "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lux Artillery",
-          "oracle_id": "cbd76b22-d04e-48e7-bcab-c7f5466d67d8",
           "remaining_blocker_count": 0
         },
         {
@@ -1931,10 +1843,6 @@
           "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec"
         },
         {
-          "name": "Lux Artillery",
-          "oracle_id": "cbd76b22-d04e-48e7-bcab-c7f5466d67d8"
-        },
-        {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
         },
@@ -1972,22 +1880,16 @@
       ],
       "ability_clauses": [
         "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-        "playerset::intersection at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].ownedby [engine:object predicate for this set of owners]",
-        "playerset::targets at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]"
+        "playerset::intersection at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].ownedby [engine:object predicate for this set of owners]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2203,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1102,
       "blocked_cards": [
-        {
-          "name": "Call the Coppercoats",
-          "oracle_id": "73d8c33d-916a-4220-96ae-9622aad36210",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Geth's Summons",
           "oracle_id": "c345be5e-243d-44c8-a7c7-280bdb235223",
@@ -1995,10 +1897,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Call the Coppercoats",
-          "oracle_id": "73d8c33d-916a-4220-96ae-9622aad36210"
-        },
         {
           "name": "Geth's Summons",
           "oracle_id": "c345be5e-243d-44c8-a7c7-280bdb235223"

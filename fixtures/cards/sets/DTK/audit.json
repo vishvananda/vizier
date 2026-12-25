@@ -1151,7 +1151,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
+          "ability_clause": "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2088,6 +2088,34 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Narset Transcendent",
+          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Narset Transcendent",
+          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::repeated at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -2114,7 +2142,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::subtype at abilities[{number}].changes[{number}].rule.blocksdespite [engine:block permission against described attackers]",
       "semantic_fragments": [
@@ -2142,7 +2170,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -2166,34 +2194,6 @@
         {
           "name": "Revealing Wind",
           "oracle_id": "905a6d6c-5ef8-4afa-89bb-9d85a854743f"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Narset Transcendent",
-          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Narset Transcendent",
-          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
         }
       ]
     },
@@ -2687,6 +2687,7 @@
       ],
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
+        "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
         "condition::ascast at abilities[{number}].condition.anyof[{number}] [engine:no record of what was shown as a spell was cast]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:an entry condition cannot read the entering permanent]",
         "costpart::repeated at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
@@ -2703,7 +2704,6 @@
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the object of this event at its observer]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.affected.objects.one [engine:new object that a cost payment made]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
-        "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::keywordcost at abilities[{number}].ability.changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
         "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of a paid object]"

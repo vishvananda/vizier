@@ -8,8 +8,8 @@
   },
   "card_count": 121,
   "status_counts": {
-    "parsed": 115,
-    "unsupported": 6
+    "parsed": 116,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -379,22 +379,9 @@
     {
       "name": "Grinning Totem",
       "oracle_id": "fa798a3d-7797-4795-b251-a45f0429d169",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Hail Storm",
@@ -1005,37 +992,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Grinning Totem",
-          "oracle_id": "fa798a3d-7797-4795-b251-a45f0429d169"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Grinning Totem",
-          "oracle_id": "fa798a3d-7797-4795-b251-a45f0429d169"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendcoloras at abilities[{number}].changes[{number}] [engine:no payment reads this mana spending permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -1062,7 +1018,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1085,7 +1041,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -1111,7 +1067,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger for an untap of the source with these operands]",
       "semantic_fragments": [
@@ -1141,7 +1097,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
       "semantic_fragments": [
@@ -1169,7 +1125,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1195,7 +1151,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -1274,34 +1230,23 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
         "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
       "blocked_cards": [
         {
           "name": "Giant Oyster",
           "oracle_id": "062b4d84-5ba3-417b-b8e1-65afce7b05e3",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Grinning Totem",
-          "oracle_id": "fa798a3d-7797-4795-b251-a45f0429d169",
-          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": [
-        {
-          "name": "Grinning Totem",
-          "oracle_id": "fa798a3d-7797-4795-b251-a45f0429d169"
-        }
-      ]
+      "unlocked_cards": []
     },
     {
       "rank": 3,

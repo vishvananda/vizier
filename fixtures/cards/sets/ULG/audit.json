@@ -487,25 +487,19 @@
       "name": "Memory Jar",
       "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::players at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:every player's hidden cards in one selection]",
-          "semantic_fragments": [
-            "ability:activated"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "provisional_route": "A"
         }
       ]
     },
@@ -1232,6 +1226,37 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Memory Jar",
+          "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Memory Jar",
+          "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
       "semantic_fragments": [
         "ability:activated"
@@ -1258,7 +1283,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:step payment continuation]",
       "semantic_fragments": [
@@ -1286,7 +1311,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]",
       "semantic_fragments": [
@@ -1317,7 +1342,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]",
       "semantic_fragments": [
@@ -1343,52 +1368,6 @@
           "oracle_id": "22ba474e-f6e6-450d-a4cf-0739f0b51079"
         }
       ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Memory Jar",
-          "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:every player's hidden cards in one selection]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Memory Jar",
-          "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1402,17 +1381,15 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the activation cost object after its payment]",
         "objectfilter::cast at abilities[{number}].event.object.objects [engine:counter spell event observer]",
         "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
         "program at abilities[{number}].body.instructions [engine:step payment continuation]",
-        "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]",
-        "zonescope::players at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:every player's hidden cards in one selection]"
+        "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8809,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7707,
       "blocked_cards": [
         {
           "name": "Damping Engine",
@@ -1427,11 +1404,6 @@
         {
           "name": "Goblin Welder",
           "oracle_id": "9fc28e1f-f4ea-4bf8-9442-a36dba3b3b29",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Memory Jar",
-          "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f",
           "remaining_blocker_count": 0
         },
         {
@@ -1469,10 +1441,6 @@
           "oracle_id": "9fc28e1f-f4ea-4bf8-9442-a36dba3b3b29"
         },
         {
-          "name": "Memory Jar",
-          "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f"
-        },
-        {
           "name": "Multani's Presence",
           "oracle_id": "adad1be7-8d3d-4857-a3b0-be33db4c5746"
         },
@@ -1497,16 +1465,22 @@
         "action:create-token"
       ],
       "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
         "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
+        {
+          "name": "Memory Jar",
+          "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f",
+          "remaining_blocker_count": 0
+        },
         {
           "name": "Viashino Bey",
           "oracle_id": "d9c9b933-74f4-4898-bbb8-2da76b86ccda",
@@ -1514,6 +1488,10 @@
         }
       ],
       "unlocked_cards": [
+        {
+          "name": "Memory Jar",
+          "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f"
+        },
         {
           "name": "Viashino Bey",
           "oracle_id": "d9c9b933-74f4-4898-bbb8-2da76b86ccda"
