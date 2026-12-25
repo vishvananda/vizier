@@ -2297,7 +2297,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
+          "ability_clause": "operation::reflexivetrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:staged reflexive trigger]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2670,34 +2670,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Valentin, Dean of the Vein // Lisette, Dean of the Root",
-          "oracle_id": "6e1aa07a-5d9b-4daf-8dc4-c1717360855f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Valentin, Dean of the Vein // Lisette, Dean of the Root",
-          "oracle_id": "6e1aa07a-5d9b-4daf-8dc4-c1717360855f"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
         "ability:activated"
@@ -2724,7 +2696,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:a mode choice that can be declined]",
       "semantic_fragments": [
@@ -2752,7 +2724,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -2780,7 +2752,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:controller or origin of an entry this turn]",
       "semantic_fragments": [
@@ -2808,7 +2780,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].ability.body.instructions[{number}].operation.filter [engine:targets of an object that is not on the stack]",
       "semantic_fragments": [
@@ -2839,7 +2811,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].changes[{number}] [engine:offer of a spell that its targets make cheaper]",
       "semantic_fragments": [
@@ -2870,7 +2842,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -2898,7 +2870,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -2926,7 +2898,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -2954,7 +2926,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:exiled cards that a creation links to its token]",
       "semantic_fragments": [
@@ -2991,7 +2963,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -3022,7 +2994,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -3050,7 +3022,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
       "semantic_fragments": [
@@ -3074,6 +3046,34 @@
         {
           "name": "Dragon's Approach",
           "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4"
+        }
+      ]
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:staged reflexive trigger]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Valentin, Dean of the Vein // Lisette, Dean of the Root",
+          "oracle_id": "6e1aa07a-5d9b-4daf-8dc4-c1717360855f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Valentin, Dean of the Vein // Lisette, Dean of the Root",
+          "oracle_id": "6e1aa07a-5d9b-4daf-8dc4-c1717360855f"
         }
       ]
     },
@@ -3671,7 +3671,6 @@
         "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
         "eventspec::causestrigger at abilities[{number}].event [engine:observer of the abilities that an event makes trigger]",
         "eventspec::spell at abilities[{number}].event.events[{number}] [engine:observer of a copied spell alone]",
-        "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
         "modeselection at abilities[{number}].announcement.modes [engine:a mode choice that can be declined]",
@@ -3687,6 +3686,7 @@
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
         "operation::playersdo at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:an action of several players beside its operands]",
+        "operation::reflexivetrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:staged reflexive trigger]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",

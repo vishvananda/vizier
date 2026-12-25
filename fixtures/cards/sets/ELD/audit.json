@@ -613,15 +613,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
           "semantic_fragments": [
             "ability:activated"
@@ -2262,6 +2253,34 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Fires of Invention",
+          "oracle_id": "27e27681-9221-4e64-8c78-e153a86bc6e0"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Fires of Invention",
+          "oracle_id": "27e27681-9221-4e64-8c78-e153a86bc6e0"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
         "ability:activated",
@@ -2291,7 +2310,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2319,7 +2338,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2345,7 +2364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2366,29 +2385,6 @@
         {
           "name": "Drown in the Loch",
           "oracle_id": "0f264e5b-264e-4e97-9a8d-8ae1d6a286ce"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fires of Invention",
-          "oracle_id": "27e27681-9221-4e64-8c78-e153a86bc6e0"
         }
       ],
       "unlocked_cards": []
@@ -2464,29 +2460,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fires of Invention",
-          "oracle_id": "27e27681-9221-4e64-8c78-e153a86bc6e0"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2497,7 +2470,6 @@
       ],
       "ability_clauses": [
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-        "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::state at abilities[{number}].ability.event.allof[{number}] [engine:adventure of a permanent that can be a copy]",
         "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::one at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
@@ -2510,7 +2482,7 @@
       "provisional_route": "D",
       "blocked_count": 7,
       "complete_unlock_count": 7,
-      "score": 7709,
+      "score": 7708,
       "blocked_cards": [
         {
           "name": "Banish into Fable",

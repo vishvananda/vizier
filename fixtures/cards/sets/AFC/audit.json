@@ -8,8 +8,8 @@
   },
   "card_count": 275,
   "status_counts": {
-    "parsed": 242,
-    "unsupported": 33
+    "parsed": 243,
+    "unsupported": 32
   },
   "cards": [
     {
@@ -530,28 +530,9 @@
     {
       "name": "Curse of Verbosity",
       "oracle_id": "c6f76fa7-095e-4bfe-a38c-5c4531880880",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::one at abilities[{number}].event [engine:attack group of a described player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Danse Macabre",
@@ -3708,29 +3689,6 @@
     {
       "rank": 45,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Verbosity",
-          "oracle_id": "c6f76fa7-095e-4bfe-a38c-5c4531880880"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::notedfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
         "ability:activated",
@@ -3755,30 +3713,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::one at abilities[{number}].event [engine:attack group of a described player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Verbosity",
-          "oracle_id": "c6f76fa7-095e-4bfe-a38c-5c4531880880"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
       "semantic_fragments": [
@@ -3801,7 +3736,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3863,18 +3798,16 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:several dice with ignored results]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:ability or other effect that a permitted spell gets]",
         "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no granted spell ability for one spell by its ordinal]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-        "playerset::one at abilities[{number}].event [engine:attack group of a described player]",
         "rulechange::prohibit at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 27,
-      "complete_unlock_count": 25,
-      "score": 27738,
+      "blocked_count": 26,
+      "complete_unlock_count": 24,
+      "score": 26636,
       "blocked_cards": [
         {
           "name": "Arcane Endeavor",
@@ -3899,11 +3832,6 @@
         {
           "name": "Clay Golem",
           "oracle_id": "8773c2ea-ef41-4403-bb52-07f0d70d9bbe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Curse of Verbosity",
-          "oracle_id": "c6f76fa7-095e-4bfe-a38c-5c4531880880",
           "remaining_blocker_count": 0
         },
         {
@@ -4028,10 +3956,6 @@
         {
           "name": "Clay Golem",
           "oracle_id": "8773c2ea-ef41-4403-bb52-07f0d70d9bbe"
-        },
-        {
-          "name": "Curse of Verbosity",
-          "oracle_id": "c6f76fa7-095e-4bfe-a38c-5c4531880880"
         },
         {
           "name": "Danse Macabre",

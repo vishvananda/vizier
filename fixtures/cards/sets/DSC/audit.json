@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 262,
-    "unsupported": 44
+    "parsed": 263,
+    "unsupported": 43
   },
   "cards": [
     {
@@ -2350,19 +2350,9 @@
     {
       "name": "They Came from the Pipes",
       "oracle_id": "1b8870fd-2d8a-42af-8173-b747d8d4c04f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body [engine:manifest dread within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Thirst for Meaning",
@@ -3552,34 +3542,6 @@
     {
       "rank": 30,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body [engine:manifest dread within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "They Came from the Pipes",
-          "oracle_id": "1b8870fd-2d8a-42af-8173-b747d8d4c04f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "They Came from the Pipes",
-          "oracle_id": "1b8870fd-2d8a-42af-8173-b747d8d4c04f"
-        }
-      ]
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
       "semantic_fragments": [
         "ability:activated"
@@ -3606,7 +3568,7 @@
       ]
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternateduring at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
       "semantic_fragments": [
@@ -3634,7 +3596,7 @@
       ]
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3661,7 +3623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -3684,7 +3646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -3712,7 +3674,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].ability.event.events[{number}] [engine:land that a play observation does not name]",
       "semantic_fragments": [
@@ -3735,7 +3697,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -3758,7 +3720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this operation over several players]",
       "semantic_fragments": [
@@ -3781,7 +3743,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
       "semantic_fragments": [
@@ -3804,7 +3766,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3827,7 +3789,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
@@ -3850,7 +3812,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3873,7 +3835,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -3896,7 +3858,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -3919,7 +3881,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -3942,7 +3904,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation [engine:no operand for the battlefield permanents of this instruction]",
       "semantic_fragments": [
@@ -3968,7 +3930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -3991,7 +3953,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -4017,7 +3979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
       "semantic_fragments": [
@@ -4040,7 +4002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -4063,7 +4025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -4086,7 +4048,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -4109,7 +4071,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -4132,7 +4094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -4155,7 +4117,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4228,7 +4190,6 @@
         "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
         "playerset::intersection at abilities[{number}].event.event [engine:turn count of the player who acts at observation]",
         "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-        "program at abilities[{number}].ability.body [engine:manifest dread within a sequence]",
         "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
         "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
         "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
@@ -4237,9 +4198,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 41,
-      "complete_unlock_count": 38,
-      "score": 42149,
+      "blocked_count": 40,
+      "complete_unlock_count": 37,
+      "score": 41048,
       "blocked_cards": [
         {
           "name": "Aminatou's Augury",
@@ -4412,11 +4373,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "They Came from the Pipes",
-          "oracle_id": "1b8870fd-2d8a-42af-8173-b747d8d4c04f",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Ursine Monstrosity",
           "oracle_id": "647feda9-2876-4430-902f-10dc1f4f99a9",
           "remaining_blocker_count": 0
@@ -4575,10 +4531,6 @@
         {
           "name": "Tectonic Giant",
           "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1"
-        },
-        {
-          "name": "They Came from the Pipes",
-          "oracle_id": "1b8870fd-2d8a-42af-8173-b747d8d4c04f"
         },
         {
           "name": "Ursine Monstrosity",

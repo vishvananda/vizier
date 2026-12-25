@@ -8,8 +8,8 @@
   },
   "card_count": 193,
   "status_counts": {
-    "parsed": 172,
-    "unsupported": 21
+    "parsed": 173,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -1450,19 +1450,9 @@
     {
       "name": "The Spot, Living Portal",
       "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Thwip!",
@@ -2115,34 +2105,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Spot, Living Portal",
-          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Spot, Living Portal",
-          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
       "semantic_fragments": [
         "ability:activated"
@@ -2164,7 +2126,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.then[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -2187,7 +2149,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -2210,7 +2172,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
       "semantic_fragments": [
@@ -2233,7 +2195,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2256,7 +2218,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2279,7 +2241,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -2305,7 +2267,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
       "semantic_fragments": [
@@ -2328,7 +2290,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2351,7 +2313,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2401,14 +2363,13 @@
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-        "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]"
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 16,
-      "score": 17722,
+      "blocked_count": 16,
+      "complete_unlock_count": 15,
+      "score": 16621,
       "blocked_cards": [
         {
           "name": "Arachne, Psionic Weaver",
@@ -2489,11 +2450,6 @@
           "name": "The Soul Stone",
           "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "The Spot, Living Portal",
-          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2556,10 +2512,6 @@
         {
           "name": "The Soul Stone",
           "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f"
-        },
-        {
-          "name": "The Spot, Living Portal",
-          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
         }
       ]
     },

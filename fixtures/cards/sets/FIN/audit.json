@@ -8,8 +8,8 @@
   },
   "card_count": 312,
   "status_counts": {
-    "parsed": 277,
-    "unsupported": 35
+    "parsed": 278,
+    "unsupported": 34
   },
   "cards": [
     {
@@ -2074,34 +2074,9 @@
     {
       "name": "The Darkness Crystal",
       "oracle_id": "660f370a-b25b-4ea5-b765-7abf96899c1c",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "The Earth Crystal",
@@ -3670,32 +3645,6 @@
     {
       "rank": 37,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Darkness Crystal",
-          "oracle_id": "660f370a-b25b-4ea5-b765-7abf96899c1c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -3717,33 +3666,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Darkness Crystal",
-          "oracle_id": "660f370a-b25b-4ea5-b765-7abf96899c1c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3771,7 +3694,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -3794,7 +3717,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3817,7 +3740,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attachchosen at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}] [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -3840,7 +3763,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
       "semantic_fragments": [
@@ -3863,7 +3786,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.event.players [engine:this player relation at the observer of an act]",
       "semantic_fragments": [
@@ -3886,7 +3809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtypeedit::clear at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
       "semantic_fragments": [
@@ -4216,47 +4139,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "targetspec at abilities[{number}] [engine:a different operation for each kind of one target]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2203,
-      "blocked_cards": [
-        {
-          "name": "Sorceress's Schemes",
-          "oracle_id": "945e56b9-709f-4bb3-8a6b-0a04d9202a03",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "The Darkness Crystal",
-          "oracle_id": "660f370a-b25b-4ea5-b765-7abf96899c1c",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sorceress's Schemes",
-          "oracle_id": "945e56b9-709f-4bb3-8a6b-0a04d9202a03"
-        },
-        {
-          "name": "The Darkness Crystal",
-          "oracle_id": "660f370a-b25b-4ea5-b765-7abf96899c1c"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -4291,7 +4173,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",
@@ -4324,7 +4206,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -4351,6 +4233,36 @@
         {
           "name": "Ancient Adamantoise",
           "oracle_id": "e6873252-653a-47a8-99b7-b2ef70aa1f7f"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "targetspec at abilities[{number}] [engine:a different operation for each kind of one target]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Sorceress's Schemes",
+          "oracle_id": "945e56b9-709f-4bb3-8a6b-0a04d9202a03",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Sorceress's Schemes",
+          "oracle_id": "945e56b9-709f-4bb3-8a6b-0a04d9202a03"
         }
       ]
     },

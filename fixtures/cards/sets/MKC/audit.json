@@ -8,8 +8,8 @@
   },
   "card_count": 304,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 46
+    "parsed": 259,
+    "unsupported": 45
   },
   "cards": [
     {
@@ -429,28 +429,9 @@
     {
       "name": "Curse of Opulence",
       "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Darien, King of Kjeldor",
@@ -4494,29 +4475,6 @@
     {
       "rank": 60,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 61,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.union[{number}].one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
         "ability:activated"
@@ -4538,7 +4496,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].changes[{number}].power.countplayers.intersection[{number}].matching.test.value.numerator [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -4561,7 +4519,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].changes[{number}].toughness.countplayers.intersection[{number}].matching.test.value.numerator [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -4584,30 +4542,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 65,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::othersthan at abilities[{number}].event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -4630,7 +4565,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -4653,7 +4588,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 65,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -4676,7 +4611,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 66,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
       "semantic_fragments": [
@@ -4699,7 +4634,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
+      "rank": 67,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4722,7 +4657,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 70,
+      "rank": 68,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",
       "semantic_fragments": [
@@ -4745,7 +4680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::player at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no vote for a player]",
       "semantic_fragments": [
@@ -4768,7 +4703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::basepower at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.zone.filter.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
       "semantic_fragments": [
@@ -4791,7 +4726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 73,
+      "rank": 71,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::basepower at abilities[{number}].event.object.objects.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
       "semantic_fragments": [
@@ -4814,7 +4749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 74,
+      "rank": 72,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::basetoughness at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.zone.filter.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
       "semantic_fragments": [
@@ -4837,7 +4772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 75,
+      "rank": 73,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::basetoughness at abilities[{number}].event.object.objects.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
       "semantic_fragments": [
@@ -4906,7 +4841,6 @@
         "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
         "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
         "operation::vote at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
-        "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
         "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.union[{number}].one [engine:memory of a player that an earlier part named]",
         "playerref::prior at abilities[{number}].changes[{number}].power.countplayers.intersection[{number}].matching.test.value.numerator [engine:memory of a player that an earlier part named]",
         "playerref::prior at abilities[{number}].changes[{number}].toughness.countplayers.intersection[{number}].matching.test.value.numerator [engine:memory of a player that an earlier part named]",
@@ -4914,7 +4848,6 @@
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
-        "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
         "playerset::othersthan at abilities[{number}].event.players [engine:trigger controller scope for this set of players]",
         "property::basepower at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.zone.filter.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
         "property::basepower at abilities[{number}].event.object.objects.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
@@ -4930,9 +4863,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 39,
-      "complete_unlock_count": 33,
-      "score": 36960,
+      "blocked_count": 38,
+      "complete_unlock_count": 32,
+      "score": 35858,
       "blocked_cards": [
         {
           "name": "Aerial Extortionist",
@@ -4947,11 +4880,6 @@
         {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc",
           "remaining_blocker_count": 0
         },
         {
@@ -5142,10 +5070,6 @@
         {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
-        },
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
         },
         {
           "name": "Darien, King of Kjeldor",

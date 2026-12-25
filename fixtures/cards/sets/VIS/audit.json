@@ -8,8 +8,8 @@
   },
   "card_count": 167,
   "status_counts": {
-    "parsed": 140,
-    "unsupported": 27
+    "parsed": 141,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -57,19 +57,9 @@
     {
       "name": "Bogardan Phoenix",
       "oracle_id": "72586a7a-3c73-4012-8664-1db0f268eb60",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Brass-Talon Chimera",
@@ -1977,34 +1967,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Bogardan Phoenix",
-          "oracle_id": "72586a7a-3c73-4012-8664-1db0f268eb60"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bogardan Phoenix",
-          "oracle_id": "72586a7a-3c73-4012-8664-1db0f268eb60"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of the untap step action]",
       "semantic_fragments": [
         "ability:activated",
@@ -2037,7 +1999,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:lethal damage counted for each source]",
       "semantic_fragments": [
@@ -2070,7 +2032,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -2103,7 +2065,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::enchant at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -2126,7 +2088,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::setlandtype at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:land type replacement from a chosen type]",
       "semantic_fragments": [
@@ -2149,7 +2111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::throughnextturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -2172,7 +2134,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -2195,7 +2157,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.matching.left [engine:record of this event]",
       "semantic_fragments": [
@@ -2218,7 +2180,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
       "semantic_fragments": [
@@ -2241,7 +2203,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:filter that an earlier choice made]",
       "semantic_fragments": [
@@ -2264,7 +2226,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthchosen at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:order of a choice]",
       "semantic_fragments": [
@@ -2287,7 +2249,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2310,7 +2272,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2333,7 +2295,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -2356,7 +2318,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2379,7 +2341,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2402,7 +2364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.recipients.players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2425,7 +2387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseandpay at abilities[{number}].body.instructions[{number}] [engine:an untap payment of objects with this description]",
       "semantic_fragments": [
@@ -2455,7 +2417,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation[{number}] [engine:land type choice from this list]",
       "semantic_fragments": [
@@ -2481,7 +2443,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2507,7 +2469,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
       "semantic_fragments": [
@@ -2535,7 +2497,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
@@ -2563,7 +2525,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -2591,7 +2553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
@@ -2617,7 +2579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",
       "semantic_fragments": [
@@ -2669,21 +2631,15 @@
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
         "playerrule::activationtiming at abilities[{number}].changes[{number}] [engine:activation timing of a rule]",
-        "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
         "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:counted, nonmana or described combat cost]",
         "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 15,
-      "score": 17025,
+      "blocked_count": 19,
+      "complete_unlock_count": 14,
+      "score": 15924,
       "blocked_cards": [
-        {
-          "name": "Bogardan Phoenix",
-          "oracle_id": "72586a7a-3c73-4012-8664-1db0f268eb60",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Brood of Cockroaches",
           "oracle_id": "7a22d694-29d1-4e7b-8fca-d7008aede489",
@@ -2781,10 +2737,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Bogardan Phoenix",
-          "oracle_id": "72586a7a-3c73-4012-8664-1db0f268eb60"
-        },
         {
           "name": "Brood of Cockroaches",
           "oracle_id": "7a22d694-29d1-4e7b-8fca-d7008aede489"

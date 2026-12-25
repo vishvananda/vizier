@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 240,
-    "unsupported": 31
+    "parsed": 242,
+    "unsupported": 29
   },
   "cards": [
     {
@@ -963,19 +963,9 @@
     {
       "name": "Jace, the Perfected Mind",
       "oracle_id": "03dafab4-841f-41cb-8f2e-8188f5177837",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "compleated",
-          "semantic_fragments": [
-            "keyword:compleated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jawbone Duelist",
@@ -1344,19 +1334,9 @@
     {
       "name": "Nissa, Ascended Animist",
       "oracle_id": "9c8845d6-fa65-4731-b348-dc724fc2d285",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "compleated",
-          "semantic_fragments": [
-            "keyword:compleated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Norn's Wellspring",
@@ -2279,10 +2259,10 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "compleated",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtypeedit::replace at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
           "semantic_fragments": [
-            "keyword:compleated"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -2362,50 +2342,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "compleated",
-      "semantic_fragments": [
-        "keyword:compleated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "prerequisite_reuse": 3,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 3315,
-      "blocked_cards": [
-        {
-          "name": "Jace, the Perfected Mind",
-          "oracle_id": "03dafab4-841f-41cb-8f2e-8188f5177837"
-        },
-        {
-          "name": "Nissa, Ascended Animist",
-          "oracle_id": "9c8845d6-fa65-4731-b348-dc724fc2d285"
-        },
-        {
-          "name": "Vraska, Betrayal's Sting",
-          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Jace, the Perfected Mind",
-          "oracle_id": "03dafab4-841f-41cb-8f2e-8188f5177837"
-        },
-        {
-          "name": "Nissa, Ascended Animist",
-          "oracle_id": "9c8845d6-fa65-4731-b348-dc724fc2d285"
-        },
-        {
-          "name": "Vraska, Betrayal's Sting",
-          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unpayable_cost",
       "normalized_template": "phyrexian cost {mana}",
       "semantic_fragments": [
@@ -2444,7 +2380,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
       "semantic_fragments": [
@@ -2472,7 +2408,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::scoped at abilities[{number}].ability [engine:zone scope or condition on a group or keyword ability]",
       "semantic_fragments": [
@@ -2500,7 +2436,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cardtype::kindred at abilities[{number}].ability.body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
       "semantic_fragments": [
@@ -2528,7 +2464,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].cost [engine:counters taken from a source that the same cost moves]",
       "semantic_fragments": [
@@ -2556,7 +2492,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:toxic value]",
       "semantic_fragments": [
@@ -2584,7 +2520,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -2612,7 +2548,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::subtract at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:computed repetition of a decision]",
       "semantic_fragments": [
@@ -2640,7 +2576,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
       "semantic_fragments": [
@@ -2668,7 +2604,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.attachments.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -2696,7 +2632,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:attachments of an object after it moved]",
       "semantic_fragments": [
@@ -2727,7 +2663,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:one chosen color for this effect in this position]",
       "semantic_fragments": [
@@ -2758,7 +2694,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
       "semantic_fragments": [
@@ -2786,7 +2722,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -2814,7 +2750,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no prevention body of an ability with targets]",
       "semantic_fragments": [
@@ -2847,7 +2783,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -2875,7 +2811,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::counters at abilities[{number}].event [engine:no replacement of counter placement]",
       "semantic_fragments": [
@@ -2903,7 +2839,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of proliferating]",
       "semantic_fragments": [
@@ -2927,6 +2863,34 @@
         {
           "name": "Tekuthal, Inquiry Dominus",
           "oracle_id": "4716ab91-30e6-4c63-8389-a9db8f9414d8"
+        }
+      ]
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "subtypeedit::replace at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Vraska, Betrayal's Sting",
+          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Vraska, Betrayal's Sting",
+          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
         }
       ]
     },
@@ -3447,13 +3411,14 @@
         "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
         "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
         "replacementevent::counters at abilities[{number}].event [engine:no replacement of counter placement]",
-        "replacementevent::player at abilities[{number}] [engine:no replacement of proliferating]"
+        "replacementevent::player at abilities[{number}] [engine:no replacement of proliferating]",
+        "subtypeedit::replace at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 22,
-      "complete_unlock_count": 18,
-      "score": 20227,
+      "blocked_count": 23,
+      "complete_unlock_count": 19,
+      "score": 21328,
       "blocked_cards": [
         {
           "name": "All Will Be One",
@@ -3561,6 +3526,11 @@
           "remaining_blocker_count": 0
         },
         {
+          "name": "Vraska, Betrayal's Sting",
+          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d",
+          "remaining_blocker_count": 0
+        },
+        {
           "name": "Zenith Chronicler",
           "oracle_id": "9fed6494-3bdd-4bc6-901f-da5fb623b152",
           "remaining_blocker_count": 1
@@ -3638,47 +3608,6 @@
         {
           "name": "Viral Spawning",
           "oracle_id": "9945c7eb-97a9-42df-a051-1ea514973280"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
-        "keyword:compleated"
-      ],
-      "ability_clauses": [
-        "compleated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3301,
-      "blocked_cards": [
-        {
-          "name": "Jace, the Perfected Mind",
-          "oracle_id": "03dafab4-841f-41cb-8f2e-8188f5177837",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Nissa, Ascended Animist",
-          "oracle_id": "9c8845d6-fa65-4731-b348-dc724fc2d285",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vraska, Betrayal's Sting",
-          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Jace, the Perfected Mind",
-          "oracle_id": "03dafab4-841f-41cb-8f2e-8188f5177837"
-        },
-        {
-          "name": "Nissa, Ascended Animist",
-          "oracle_id": "9c8845d6-fa65-4731-b348-dc724fc2d285"
         },
         {
           "name": "Vraska, Betrayal's Sting",
@@ -3687,7 +3616,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -3734,7 +3663,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "cost:phyrexian"
       ],
@@ -3773,7 +3702,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3817,7 +3746,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "replacement:prevention"
@@ -3848,7 +3777,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "scope:object-set"

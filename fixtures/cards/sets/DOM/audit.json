@@ -8,8 +8,8 @@
   },
   "card_count": 265,
   "status_counts": {
-    "parsed": 248,
-    "unsupported": 17
+    "parsed": 249,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -636,19 +636,9 @@
     {
       "name": "Firesong and Sunspeaker",
       "oracle_id": "fffaa634-42a0-4038-b027-24f28754fec7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Forebear's Blade",
@@ -2162,34 +2152,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Firesong and Sunspeaker",
-          "oracle_id": "fffaa634-42a0-4038-b027-24f28754fec7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Firesong and Sunspeaker",
-          "oracle_id": "fffaa634-42a0-4038-b027-24f28754fec7"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of a computed amount]",
       "semantic_fragments": [
         "ability:activated"
@@ -2216,7 +2178,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:counters on a moved set in exile]",
       "semantic_fragments": [
@@ -2253,7 +2215,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
       "semantic_fragments": [
@@ -2281,7 +2243,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -2309,7 +2271,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2337,7 +2299,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card after other effects]",
       "semantic_fragments": [
@@ -2368,7 +2330,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
       "semantic_fragments": [
@@ -2401,7 +2363,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -2432,7 +2394,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
       "semantic_fragments": [
@@ -2460,7 +2422,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -2488,7 +2450,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -2521,7 +2483,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::chosen at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object chosen by a linked ability]",
       "semantic_fragments": [
@@ -2544,7 +2506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
       "semantic_fragments": [
@@ -2567,7 +2529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2590,7 +2552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2613,7 +2575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2636,7 +2598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
       "semantic_fragments": [
@@ -2659,7 +2621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2694,7 +2656,6 @@
       "ability_clauses": [
         "ability::withpresentation at [engine:more than one ability grant beneath one printed ability]",
         "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen type in addition to the other types]",
-        "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
         "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of a computed amount]",
         "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
         "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
@@ -2710,9 +2671,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12215,
+      "blocked_count": 11,
+      "complete_unlock_count": 10,
+      "score": 11114,
       "blocked_cards": [
         {
           "name": "Corrosive Ooze",
@@ -2737,11 +2698,6 @@
         {
           "name": "Demonlord Belzenlok",
           "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Firesong and Sunspeaker",
-          "oracle_id": "fffaa634-42a0-4038-b027-24f28754fec7",
           "remaining_blocker_count": 0
         },
         {
@@ -2791,10 +2747,6 @@
         {
           "name": "Demonlord Belzenlok",
           "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c"
-        },
-        {
-          "name": "Firesong and Sunspeaker",
-          "oracle_id": "fffaa634-42a0-4038-b027-24f28754fec7"
         },
         {
           "name": "Gaea's Blessing",

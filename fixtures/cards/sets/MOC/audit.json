@@ -8,8 +8,8 @@
   },
   "card_count": 338,
   "status_counts": {
-    "parsed": 305,
-    "unsupported": 33
+    "parsed": 307,
+    "unsupported": 31
   },
   "cards": [
     {
@@ -452,28 +452,9 @@
     {
       "name": "Curse of Opulence",
       "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cutthroat Negotiator",
@@ -2541,19 +2522,9 @@
     {
       "name": "Teferi's Talent",
       "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_layout",
-          "ability_clause": "normal",
-          "semantic_fragments": [
-            "ability:unsupported_layout"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Temple of Abandon",
@@ -3334,34 +3305,6 @@
     },
     {
       "rank": 15,
-      "gap_kind": "unsupported_layout",
-      "normalized_template": "normal",
-      "semantic_fragments": [
-        "ability:unsupported_layout"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "E",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Teferi's Talent",
-          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Teferi's Talent",
-          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
-        }
-      ]
-    },
-    {
-      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote after another instruction of the program]",
       "semantic_fragments": [
@@ -3400,7 +3343,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
       "semantic_fragments": [
@@ -3439,7 +3382,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3466,7 +3409,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -3489,7 +3432,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -3512,7 +3455,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
       "semantic_fragments": [
@@ -3535,7 +3478,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
       "semantic_fragments": [
@@ -3558,7 +3501,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::batch at abilities[{number}].ability.ability.event [engine:attack observer outside the battlefield]",
       "semantic_fragments": [
@@ -3581,7 +3524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -3604,7 +3547,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:a second or restricted choice of land mana]",
       "semantic_fragments": [
@@ -3627,7 +3570,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
       "semantic_fragments": [
@@ -3650,7 +3593,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3673,7 +3616,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3699,7 +3642,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3722,7 +3665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].ability.abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3750,7 +3693,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3778,7 +3721,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3801,7 +3744,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.cards [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3824,7 +3767,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3847,30 +3790,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3893,7 +3813,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3916,30 +3836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -3962,7 +3859,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3985,7 +3882,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -4011,7 +3908,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].ability.abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -4034,7 +3931,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -4090,11 +3987,9 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no planar deck]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
-        "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission for this set of cards]",
-        "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
         "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
         "replacementevent::object at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
         "replacementevent::player at abilities[{number}] [engine:no planar deck]",
@@ -4105,9 +4000,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 31,
-      "complete_unlock_count": 30,
-      "score": 33138,
+      "blocked_count": 30,
+      "complete_unlock_count": 29,
+      "score": 32036,
       "blocked_cards": [
         {
           "name": "Chaos Warp",
@@ -4117,11 +4012,6 @@
         {
           "name": "Coveted Jewel",
           "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc",
           "remaining_blocker_count": 0
         },
         {
@@ -4275,10 +4165,6 @@
           "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
         },
         {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
-        },
-        {
           "name": "Dance with Calamity",
           "oracle_id": "615b4189-e800-408b-99e0-71ae7089b937"
         },
@@ -4421,33 +4307,6 @@
     },
     {
       "rank": 3,
-      "semantic_fragments": [
-        "ability:unsupported_layout"
-      ],
-      "ability_clauses": [
-        "normal"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "E",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Teferi's Talent",
-          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Teferi's Talent",
-          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
-        }
-      ]
-    },
-    {
-      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"

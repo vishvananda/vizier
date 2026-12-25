@@ -8,8 +8,8 @@
   },
   "card_count": 265,
   "status_counts": {
-    "parsed": 243,
-    "unsupported": 22
+    "parsed": 244,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -1679,34 +1679,9 @@
     {
       "name": "Role Reversal",
       "oracle_id": "8be783b2-7394-411a-8ab5-a8fffe8d714c",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::shares at abilities[{number}].announcement.targets[{number}].filter [engine:comparison with an object of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Rubblebelt Rioters",
@@ -2848,32 +2823,6 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::shares at abilities[{number}].announcement.targets[{number}].filter [engine:comparison with an object of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Role Reversal",
-          "oracle_id": "8be783b2-7394-411a-8ab5-a8fffe8d714c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].objects.one [engine:the object of this event in this frame]",
       "semantic_fragments": [
         "ability:activated"
@@ -2895,7 +2844,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2918,7 +2867,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2944,7 +2893,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2967,7 +2916,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2990,7 +2939,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -3013,33 +2962,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Role Reversal",
-          "oracle_id": "8be783b2-7394-411a-8ab5-a8fffe8d714c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -3062,7 +2985,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3085,7 +3008,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
@@ -3113,7 +3036,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::targetabledespite at abilities[{number}].changes[{number}] [engine:targeting despite a keyword]",
       "semantic_fragments": [
@@ -3139,7 +3062,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:cost reduction of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3162,7 +3085,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -3188,7 +3111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::nocommonproperty at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3415,9 +3338,7 @@
       "ability_clauses": [
         "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
         "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:history of a combat or of the game]",
-        "objectfilter::shares at abilities[{number}].announcement.targets[{number}].filter [engine:comparison with an object of an announcement or a rule]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
         "playerrule::targetabledespite at abilities[{number}].changes[{number}] [engine:targeting despite a keyword]",
         "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]"
       ],
@@ -3425,9 +3346,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
-      "complete_unlock_count": 3,
-      "score": 3407,
+      "blocked_count": 3,
+      "complete_unlock_count": 2,
+      "score": 2305,
       "blocked_cards": [
         {
           "name": "Kaya, Bane of the Dead",
@@ -3440,11 +3361,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Role Reversal",
-          "oracle_id": "8be783b2-7394-411a-8ab5-a8fffe8d714c",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Storrev, Devkarin Lich",
           "oracle_id": "159098f1-172f-408e-a962-86763a29a8e1",
           "remaining_blocker_count": 0
@@ -3454,10 +3370,6 @@
         {
           "name": "Kaya, Bane of the Dead",
           "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e"
-        },
-        {
-          "name": "Role Reversal",
-          "oracle_id": "8be783b2-7394-411a-8ab5-a8fffe8d714c"
         },
         {
           "name": "Storrev, Devkarin Lich",

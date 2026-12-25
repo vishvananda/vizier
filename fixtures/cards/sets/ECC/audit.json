@@ -1214,10 +1214,10 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "compleated",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "subtypeedit::replace at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
           "semantic_fragments": [
-            "keyword:compleated"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1256,34 +1256,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "compleated",
-      "semantic_fragments": [
-        "keyword:compleated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 3,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1115,
-      "blocked_cards": [
-        {
-          "name": "Vraska, Betrayal's Sting",
-          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vraska, Betrayal's Sting",
-          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
       "semantic_fragments": [
@@ -1311,7 +1283,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]",
       "semantic_fragments": [
@@ -1344,7 +1316,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
       "semantic_fragments": [
@@ -1372,7 +1344,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1400,7 +1372,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
       "semantic_fragments": [
@@ -1428,7 +1400,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -1459,7 +1431,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -1483,6 +1455,34 @@
         {
           "name": "Muldrotha, the Gravetide",
           "oracle_id": "e4625704-1d52-44e4-804f-2f45644d76ac"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "subtypeedit::replace at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Vraska, Betrayal's Sting",
+          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Vraska, Betrayal's Sting",
+          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
         }
       ]
     },
@@ -1678,13 +1678,14 @@
         "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
         "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
-        "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]"
+        "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
+        "subtypeedit::replace at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 6,
-      "score": 6809,
+      "blocked_count": 9,
+      "complete_unlock_count": 7,
+      "score": 7910,
       "blocked_cards": [
         {
           "name": "Ashling, the Limitless",
@@ -1725,6 +1726,11 @@
           "name": "Realmwalker",
           "oracle_id": "b81eaa2f-0554-41c6-bdf6-d1cb73b8f56f",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Vraska, Betrayal's Sting",
+          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d",
+          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1751,6 +1757,10 @@
         {
           "name": "Realmwalker",
           "oracle_id": "b81eaa2f-0554-41c6-bdf6-d1cb73b8f56f"
+        },
+        {
+          "name": "Vraska, Betrayal's Sting",
+          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
         }
       ]
     },
@@ -1818,33 +1828,6 @@
     {
       "rank": 4,
       "semantic_fragments": [
-        "keyword:compleated"
-      ],
-      "ability_clauses": [
-        "compleated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Vraska, Betrayal's Sting",
-          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vraska, Betrayal's Sting",
-          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
         "ability:activated",
         "action:create-token"
       ],
@@ -1869,7 +1852,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -1896,7 +1879,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

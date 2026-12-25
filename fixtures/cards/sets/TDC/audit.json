@@ -8,8 +8,8 @@
   },
   "card_count": 373,
   "status_counts": {
-    "parsed": 336,
-    "unsupported": 37
+    "parsed": 337,
+    "unsupported": 36
   },
   "cards": [
     {
@@ -598,28 +598,9 @@
     {
       "name": "Curse of Opulence",
       "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Curse of the Swine",
@@ -4274,29 +4255,6 @@
     {
       "rank": 40,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 41,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -4318,7 +4276,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.players.intersection[{number}].othersthan [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4341,7 +4299,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -4364,7 +4322,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4392,30 +4350,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4438,7 +4373,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target after a divided amount]",
       "semantic_fragments": [
@@ -4464,7 +4399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -4510,7 +4445,6 @@
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-        "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.players.intersection[{number}].othersthan [engine:the player of this event at its observer]",
         "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
@@ -4518,7 +4452,6 @@
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:ability or other effect that a permitted spell gets]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
-        "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
         "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:the player of a loop outside its visit]",
         "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
         "program at abilities[{number}].ability.body [engine:voting continuation]",
@@ -4529,9 +4462,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 29,
-      "complete_unlock_count": 23,
-      "score": 25932,
+      "blocked_count": 28,
+      "complete_unlock_count": 22,
+      "score": 24830,
       "blocked_cards": [
         {
           "name": "Ainok Strike Leader",
@@ -4556,11 +4489,6 @@
         {
           "name": "Crawling Sensation",
           "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc",
           "remaining_blocker_count": 0
         },
         {
@@ -4699,10 +4627,6 @@
         {
           "name": "Crawling Sensation",
           "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
-        },
-        {
-          "name": "Curse of Opulence",
-          "oracle_id": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc"
         },
         {
           "name": "Dauthi Voidwalker",

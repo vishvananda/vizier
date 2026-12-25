@@ -212,7 +212,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from one kind of source object]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1361,6 +1361,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Crypsis",
+          "oracle_id": "6077e650-32f9-4954-8286-9c8a3f3227ae"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Crypsis",
+          "oracle_id": "6077e650-32f9-4954-8286-9c8a3f3227ae"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
       "semantic_fragments": [
         "ability:activated",
@@ -1394,7 +1422,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1418,34 +1446,6 @@
         {
           "name": "Perplexing Chimera",
           "oracle_id": "7d075b8a-a606-4590-b52b-b4ef3a9e342f"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from one kind of source object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Crypsis",
-          "oracle_id": "6077e650-32f9-4954-8286-9c8a3f3227ae"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Crypsis",
-          "oracle_id": "6077e650-32f9-4954-8286-9c8a3f3227ae"
         }
       ]
     },
@@ -1640,9 +1640,9 @@
         "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
         "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:player loop in a chosen order or direction]",
+        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
         "objectfilter::inpile at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:object pile]",
         "operation::exchange at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-        "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from one kind of source object]",
         "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]",
         "rulechange::unique at abilities[{number}].ability.changes[{number}].rule [engine:block only by every creature of the defending player]"
       ],

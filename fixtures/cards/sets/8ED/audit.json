@@ -8,8 +8,8 @@
   },
   "card_count": 342,
   "status_counts": {
-    "parsed": 336,
-    "unsupported": 6
+    "parsed": 337,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -1737,28 +1737,9 @@
     {
       "name": "Sacred Ground",
       "oracle_id": "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sacred Nectar",
@@ -2627,52 +2608,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sacred Ground",
-          "oracle_id": "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sacred Ground",
-          "oracle_id": "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
       "semantic_fragments": [
         "ability:activated",
@@ -2706,17 +2641,15 @@
       "ability_clauses": [
         "ability::triggered at abilities[{number}] [engine:decision in a triggered mana ability]",
         "change::replaceword at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
-        "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
-        "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]",
         "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 5,
-      "score": 5607,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4505,
       "blocked_cards": [
         {
           "name": "Defense Grid",
@@ -2731,11 +2664,6 @@
         {
           "name": "Okk",
           "oracle_id": "f835a8d3-e117-4669-9952-6e9ce13b35fa",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sacred Ground",
-          "oracle_id": "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93",
           "remaining_blocker_count": 0
         },
         {
@@ -2757,10 +2685,6 @@
         {
           "name": "Okk",
           "oracle_id": "f835a8d3-e117-4669-9952-6e9ce13b35fa"
-        },
-        {
-          "name": "Sacred Ground",
-          "oracle_id": "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93"
         },
         {
           "name": "Sanctimony",

@@ -8,8 +8,8 @@
   },
   "card_count": 313,
   "status_counts": {
-    "parsed": 275,
-    "unsupported": 38
+    "parsed": 281,
+    "unsupported": 32
   },
   "cards": [
     {
@@ -498,19 +498,9 @@
     {
       "name": "Contest of Claws",
       "oracle_id": "e30d5114-40d7-4dc5-8067-9c5e9625e097",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Coralhelm Commander",
@@ -658,19 +648,9 @@
     {
       "name": "Dinosaur Egg",
       "oracle_id": "ac4d5a97-6177-4eac-b0f2-cf10531ad879",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].body [engine:decision within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dire Fleet Daredevil",
@@ -1448,19 +1428,9 @@
     {
       "name": "Mimic Vat",
       "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mind Stone",
@@ -1635,19 +1605,9 @@
     {
       "name": "Pantlaza, Sun-Favored",
       "oracle_id": "b828ba28-e98d-498b-9ab4-d4aa7143e407",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body [engine:discover within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Path of Ancestry",
@@ -1690,19 +1650,9 @@
     {
       "name": "Port Razer",
       "oracle_id": "653e4b68-3184-4352-ac91-127f7e6d7c12",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "attackdefenders::players at abilities[{number}].changes[{number}].rule.attack [engine:attack ban that protects these players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Port of Karfell",
@@ -2658,24 +2608,9 @@
     {
       "name": "Windfall",
       "oracle_id": "08becc07-28bc-4a2f-a6b0-28a2998d2f50",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:greatest number that one player discarded]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Worn Powerstone",
@@ -2923,34 +2858,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "attackdefenders::players at abilities[{number}].changes[{number}].rule.attack [engine:attack ban that protects these players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Port Razer",
-          "oracle_id": "653e4b68-3184-4352-ac91-127f7e6d7c12"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Port Razer",
-          "oracle_id": "653e4b68-3184-4352-ac91-127f7e6d7c12"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
         "ability:activated"
@@ -2977,7 +2884,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
       "semantic_fragments": [
@@ -3005,40 +2912,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:greatest number that one player discarded]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Windfall",
-          "oracle_id": "08becc07-28bc-4a2f-a6b0-28a2998d2f50"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Windfall",
-          "oracle_id": "08becc07-28bc-4a2f-a6b0-28a2998d2f50"
-        }
-      ]
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
       "semantic_fragments": [
@@ -3066,7 +2940,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
       "semantic_fragments": [
@@ -3094,7 +2968,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3122,7 +2996,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3150,7 +3024,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -3178,7 +3052,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3206,7 +3080,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -3234,7 +3108,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -3265,7 +3139,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -3293,7 +3167,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].ability.body.instructions[{number}].operation [engine:decision inside a loop over objects]",
       "semantic_fragments": [
@@ -3321,7 +3195,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -3349,7 +3223,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::holder at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].controlledby [engine:selector of the player who holds a designation]",
       "semantic_fragments": [
@@ -3377,7 +3251,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagerecipients at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countplayers [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -3410,119 +3284,7 @@
       ]
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mimic Vat",
-          "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mimic Vat",
-          "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8"
-        }
-      ]
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body [engine:discover within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Pantlaza, Sun-Favored",
-          "oracle_id": "b828ba28-e98d-498b-9ab4-d4aa7143e407"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Pantlaza, Sun-Favored",
-          "oracle_id": "b828ba28-e98d-498b-9ab4-d4aa7143e407"
-        }
-      ]
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Contest of Claws",
-          "oracle_id": "e30d5114-40d7-4dc5-8067-9c5e9625e097"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Contest of Claws",
-          "oracle_id": "e30d5114-40d7-4dc5-8067-9c5e9625e097"
-        }
-      ]
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].body [engine:decision within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dinosaur Egg",
-          "oracle_id": "ac4d5a97-6177-4eac-b0f2-cf10531ad879"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dinosaur Egg",
-          "oracle_id": "ac4d5a97-6177-4eac-b0f2-cf10531ad879"
-        }
-      ]
-    },
-    {
-      "rank": 27,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of exploring]",
       "semantic_fragments": [
@@ -3550,7 +3312,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::asevent at abilities[{number}] [engine:replacement of an event other than entry]",
       "semantic_fragments": [
@@ -3573,7 +3335,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::craft::list at abilities[{number}].ability [engine:craft material of combined or related properties]",
       "semantic_fragments": [
@@ -3596,7 +3358,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::copyof at abilities[{number}].changes[{number}] [engine:copy that this static effect makes]",
       "semantic_fragments": [
@@ -3619,7 +3381,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::targetcount at abilities[{number}].limits.modifiers.condition [engine:no count of the targets that pass a test]",
       "semantic_fragments": [
@@ -3645,7 +3407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].cause [engine:cause event that a trigger rule does not hold]",
       "semantic_fragments": [
@@ -3673,7 +3435,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -3696,7 +3458,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3719,7 +3481,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.chapters[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -3742,7 +3504,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:attacking entry with a player that the effect names]",
       "semantic_fragments": [
@@ -3765,7 +3527,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::arrivedthisturn at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}] [engine:origin zone of a graveyard arrival]",
       "semantic_fragments": [
@@ -3791,7 +3553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}] [engine:discard or cycling record of a card]",
       "semantic_fragments": [
@@ -3821,7 +3583,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3844,7 +3606,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3870,7 +3632,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3893,7 +3655,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::librarytops at abilities[{number}].body.instructions[{number}].operation.objects [engine:library tops of all players here]",
       "semantic_fragments": [
@@ -3917,7 +3679,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3940,7 +3702,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3963,7 +3725,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3989,7 +3751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -4015,7 +3777,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
@@ -4038,7 +3800,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -4061,7 +3823,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -4084,7 +3846,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -4110,7 +3872,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4145,7 +3907,6 @@
         "ability::craft::list at abilities[{number}].ability [engine:craft material of combined or related properties]",
         "ability::modified at abilities[{number}].ability [engine:keyword with an added condition]",
         "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-        "attackdefenders::players at abilities[{number}].changes[{number}].rule.attack [engine:attack ban that protects these players]",
         "change::copyof at abilities[{number}].changes[{number}] [engine:copy that this static effect makes]",
         "change::replaceword at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
         "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
@@ -4171,18 +3932,14 @@
         "playerref::holder at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].controlledby [engine:selector of the player who holds a designation]",
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
         "playerset::intersection at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
-        "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
-        "program at abilities[{number}].ability.body [engine:discover within a sequence]",
-        "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
-        "program at abilities[{number}].body.instructions[{number}].body [engine:decision within a sequence]",
         "replacementevent::object at abilities[{number}] [engine:no replacement of exploring]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 29,
-      "complete_unlock_count": 28,
-      "score": 30937,
+      "blocked_count": 24,
+      "complete_unlock_count": 23,
+      "score": 25432,
       "blocked_cards": [
         {
           "name": "Azure Fleet Admiral",
@@ -4195,18 +3952,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Contest of Claws",
-          "oracle_id": "e30d5114-40d7-4dc5-8067-9c5e9625e097",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Descendants' Path",
           "oracle_id": "ba13cbdb-8043-4c1b-8a85-084c86886ac8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dinosaur Egg",
-          "oracle_id": "ac4d5a97-6177-4eac-b0f2-cf10531ad879",
           "remaining_blocker_count": 0
         },
         {
@@ -4235,11 +3982,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Mimic Vat",
-          "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845",
           "remaining_blocker_count": 0
@@ -4260,18 +4002,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Pantlaza, Sun-Favored",
-          "oracle_id": "b828ba28-e98d-498b-9ab4-d4aa7143e407",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Port Razer",
-          "oracle_id": "653e4b68-3184-4352-ac91-127f7e6d7c12",
           "remaining_blocker_count": 0
         },
         {
@@ -4340,16 +4072,8 @@
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
         },
         {
-          "name": "Contest of Claws",
-          "oracle_id": "e30d5114-40d7-4dc5-8067-9c5e9625e097"
-        },
-        {
           "name": "Descendants' Path",
           "oracle_id": "ba13cbdb-8043-4c1b-8a85-084c86886ac8"
-        },
-        {
-          "name": "Dinosaur Egg",
-          "oracle_id": "ac4d5a97-6177-4eac-b0f2-cf10531ad879"
         },
         {
           "name": "Hakbal of the Surging Soul",
@@ -4368,10 +4092,6 @@
           "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
         },
         {
-          "name": "Mimic Vat",
-          "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8"
-        },
-        {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
         },
@@ -4388,16 +4108,8 @@
           "oracle_id": "9b0c6b77-69df-4330-86a7-8dc4666abd38"
         },
         {
-          "name": "Pantlaza, Sun-Favored",
-          "oracle_id": "b828ba28-e98d-498b-9ab4-d4aa7143e407"
-        },
-        {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        },
-        {
-          "name": "Port Razer",
-          "oracle_id": "653e4b68-3184-4352-ac91-127f7e6d7c12"
         },
         {
           "name": "Progenitor's Icon",
@@ -4540,44 +4252,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:greatest number that one player discarded]",
-        "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}] [engine:discard or cycling record of a card]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Ghost of Ramirez DePietro",
-          "oracle_id": "07fe0fb5-cf34-4ba4-a3f3-ac0cc919bf91",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Windfall",
-          "oracle_id": "08becc07-28bc-4a2f-a6b0-28a2998d2f50",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Windfall",
-          "oracle_id": "08becc07-28bc-4a2f-a6b0-28a2998d2f50"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:exile"
       ],
       "ability_clauses": [
@@ -4611,7 +4285,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -4639,6 +4313,33 @@
           "oracle_id": "29931e18-9dac-46fe-b9a4-72d838d79882"
         }
       ]
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:discard"
+      ],
+      "ability_clauses": [
+        "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}] [engine:discard or cycling record of a card]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
+        "ProposalKind::Discard",
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Ghost of Ramirez DePietro",
+          "oracle_id": "07fe0fb5-cf34-4ba4-a3f3-ac0cc919bf91",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": []
     },
     {
       "rank": 7,

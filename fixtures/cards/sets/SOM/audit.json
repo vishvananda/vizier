@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 222,
-    "unsupported": 12
+    "parsed": 223,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -878,19 +878,9 @@
     {
       "name": "Mimic Vat",
       "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mindslaver",
@@ -2016,34 +2006,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mimic Vat",
-          "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mimic Vat",
-          "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].body.instructions[{number}].operation.event [engine:observer of this player act]",
       "semantic_fragments": [
         "ability:activated"
@@ -2065,7 +2027,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2088,7 +2050,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2111,7 +2073,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -2134,7 +2096,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordaction::unattach at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:unattach other than as the source enters]",
       "semantic_fragments": [
@@ -2160,7 +2122,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2183,7 +2145,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2206,7 +2168,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2248,14 +2210,13 @@
         "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]",
         "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-        "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-        "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]"
+        "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 10,
-      "score": 11114,
+      "blocked_count": 10,
+      "complete_unlock_count": 9,
+      "score": 10013,
       "blocked_cards": [
         {
           "name": "Fulgent Distraction",
@@ -2270,11 +2231,6 @@
         {
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mimic Vat",
-          "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8",
           "remaining_blocker_count": 0
         },
         {
@@ -2325,10 +2281,6 @@
         {
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4"
-        },
-        {
-          "name": "Mimic Vat",
-          "oracle_id": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8"
         },
         {
           "name": "Mindslaver",
