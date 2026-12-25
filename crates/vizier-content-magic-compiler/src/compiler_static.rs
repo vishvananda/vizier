@@ -128,7 +128,7 @@ pub(super) use restriction_programs::{
 };
 pub(super) use untap::{
     static_optional_source_untap_program, static_players_skip_untap_steps_program,
-    static_untap_maximum_program, static_untap_restriction_program,
+    static_untap_maximum_program, static_untap_restriction_program, untap_limit_program,
 };
 #[path = "compiler_static_programs.rs"]
 mod programs;

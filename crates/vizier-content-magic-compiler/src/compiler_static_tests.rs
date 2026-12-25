@@ -1107,7 +1107,11 @@ fn untap_maximum_compiles_without_card_identity() {
     assert_eq!(
         crate::decode_static_restriction(&node.abilities[0].program),
         Ok(crate::StaticRestriction::UntapMaximum {
-            permanent_type: PermanentType::Land,
+            permanents: crate::UntapLimited {
+                permanent_type: Some(PermanentType::Land),
+                nonbasic: false,
+            },
+            players: crate::StaticPlayerReference::EachPlayer,
             maximum: 1,
             source_tap_condition: SourceTapCondition::Untapped,
         })
@@ -1119,7 +1123,11 @@ fn untap_maximum_compiles_without_card_identity() {
     assert_eq!(
         crate::decode_static_restriction(&node.abilities[0].program),
         Ok(crate::StaticRestriction::UntapMaximum {
-            permanent_type: PermanentType::Creature,
+            permanents: crate::UntapLimited {
+                permanent_type: Some(PermanentType::Creature),
+                nonbasic: false,
+            },
+            players: crate::StaticPlayerReference::EachPlayer,
             maximum: 1,
             source_tap_condition: SourceTapCondition::Any,
         })
@@ -1131,7 +1139,11 @@ fn untap_maximum_compiles_without_card_identity() {
     assert_eq!(
         crate::decode_static_restriction(&node.abilities[0].program),
         Ok(crate::StaticRestriction::UntapMaximum {
-            permanent_type: PermanentType::Artifact,
+            permanents: crate::UntapLimited {
+                permanent_type: Some(PermanentType::Artifact),
+                nonbasic: false,
+            },
+            players: crate::StaticPlayerReference::EachPlayer,
             maximum: 1,
             source_tap_condition: SourceTapCondition::Any,
         })

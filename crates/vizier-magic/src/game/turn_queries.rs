@@ -1,7 +1,8 @@
 //! Untap choices share the same borrowed queries over live or staged state.
 
 use vizier_content_magic::{
-    BasicLandType, GrantedKeyword, PermanentType, StaticRestriction, UntapRestrictionSubject,
+    BasicLandType, GrantedKeyword, PermanentType, StaticRestriction, UntapLimited,
+    UntapRestrictionSubject,
 };
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
@@ -429,16 +430,14 @@ impl<'a> UntapQuery<'a> {
         for object in &chosen {
             let mut constrained = false;
             for limit in &plan.limits {
-                constrained |= self
-                    .rules
-                    .object_has_permanent_type(*object, limit.permanent_type)?;
+                constrained |= self.untap_limit_counts(*object, limit.permanents)?;
             }
             if !constrained {
                 return Err(EngineFault::InvalidInFlightCursor);
             }
         }
         for limit in &plan.limits {
-            let selected_count = self.count_matching_permanents(&chosen, limit.permanent_type)?;
+            let selected_count = self.count_matching_permanents(&chosen, limit.permanents)?;
             if selected_count > usize::from(limit.maximum) {
                 return Err(EngineFault::InvalidInFlightCursor);
             }
@@ -448,14 +447,20 @@ impl<'a> UntapQuery<'a> {
             let mut candidates = Vec::new();
             for object in &eligible {
                 if chosen.contains(object)
-                    || !self
-                        .rules
-                        .object_has_permanent_type(*object, limit.permanent_type)?
+                    || !self.untap_limit_counts(*object, limit.permanents)?
                     || !self.selection_respects_limits(*object, &chosen, &plan.limits)?
                 {
                     continue;
                 }
                 candidates.push(*object);
+            }
+            // No decision is open when one limit takes each candidate.
+            if plan.limits.len() == 1
+                && candidates.len() <= usize::from(limit.maximum) - selected_count
+            {
+                chosen.append(&mut candidates);
+                chosen.sort_unstable();
+                continue;
             }
             match candidates.as_slice() {
                 [] => {}
@@ -475,17 +480,39 @@ impl<'a> UntapQuery<'a> {
         Ok(UntapSelectionProgress::Complete(chosen))
     }
 
+    fn untap_limit_counts(
+        &self,
+        object: ObjectId,
+        permanents: UntapLimited,
+    ) -> Result<bool, EngineFault> {
+        if let Some(permanent_type) = permanents.permanent_type
+            && !self
+                .rules
+                .object_has_permanent_type(object, permanent_type)?
+        {
+            return Ok(false);
+        }
+        if !permanents.nonbasic {
+            return Ok(true);
+        }
+        let basic = self
+            .rules
+            .pack
+            .supertype_id(vizier_content_magic::Supertype::Basic);
+        let characteristics = self
+            .rules
+            .current_characteristics_shared(object)
+            .map_err(|_| EngineFault::Characteristics)?;
+        Ok(basic.is_none_or(|basic| !characteristics.type_line.supertypes.contains(&basic)))
+    }
+
     fn count_matching_permanents(
         &self,
         objects: &[ObjectId],
-        permanent_type: PermanentType,
+        permanents: UntapLimited,
     ) -> Result<usize, EngineFault> {
         objects.iter().try_fold(0_usize, |count, object| {
-            Ok(count
-                + usize::from(
-                    self.rules
-                        .object_has_permanent_type(*object, permanent_type)?,
-                ))
+            Ok(count + usize::from(self.untap_limit_counts(*object, permanents)?))
         })
     }
 
@@ -496,10 +523,8 @@ impl<'a> UntapQuery<'a> {
         limits: &[UntapMaximum],
     ) -> Result<bool, EngineFault> {
         for limit in limits {
-            if self
-                .rules
-                .object_has_permanent_type(candidate, limit.permanent_type)?
-                && self.count_matching_permanents(chosen, limit.permanent_type)?
+            if self.untap_limit_counts(candidate, limit.permanents)?
+                && self.count_matching_permanents(chosen, limit.permanents)?
                     >= usize::from(limit.maximum)
             {
                 return Ok(false);
@@ -515,10 +540,7 @@ impl<'a> UntapQuery<'a> {
         chosen: &[ObjectId],
     ) -> Result<bool, EngineFault> {
         for limit in limits {
-            if self
-                .rules
-                .object_has_permanent_type(object, limit.permanent_type)?
-            {
+            if self.untap_limit_counts(object, limit.permanents)? {
                 return Ok(chosen.contains(&object));
             }
         }

@@ -212,8 +212,8 @@ pub(super) fn player_rules(
             RestrictionKind::PlayersCantPlayLands,
         )));
     }
-    if matches!(players, ir::PlayerSet::All)
-        && let Some(program) = super::guarded::untap_limit(changes, crate::SourceTapCondition::Any)
+    if let Some(program) =
+        super::guarded::untap_limit(players, changes, crate::SourceTapCondition::Any)
     {
         return Ok(restriction(program));
     }

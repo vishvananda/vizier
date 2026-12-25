@@ -277,7 +277,11 @@ pub(super) fn turn_rule(
             },
         ] = then
     {
-        untap_limit(changes, crate::SourceTapCondition::Untapped)?
+        untap_limit(
+            &ir::PlayerSet::All,
+            changes,
+            crate::SourceTapCondition::Untapped,
+        )?
     } else if matches!(object, ObjectRef::Source)
         && matches!(filter, ir::ObjectFilter::Tapped)
         && skip_turn(then)
@@ -420,23 +424,76 @@ fn skip_turn(then: &[ir::Ability]) -> bool {
 }
 
 pub(super) fn untap_limit(
+    players: &ir::PlayerSet,
     changes: &[ir::Change],
     tap: crate::SourceTapCondition,
 ) -> Option<vizier_rules::Program> {
+    use vizier_content_magic::StaticPlayerReference as Players;
     let [
         ir::Change::PlayerRule(ir::PlayerRule::UntapLimit {
-            permanents: ir::ObjectFilter::CardType(kind),
-            amount: ir::Expr::Constant(1),
+            permanents,
+            amount: ir::Expr::Constant(amount),
         }),
     ] = changes
     else {
         return None;
     };
-    Some(crate::compiler_static::static_untap_maximum_program(
-        super::vocabulary::permanent_type(kind)?,
-        1,
+    let players = if matches!(players, ir::PlayerSet::All) {
+        Players::EachPlayer
+    } else if matches!(
+        players,
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    ) {
+        Players::Opponents
+    } else if matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    ) {
+        Players::SourceController
+    } else {
+        return None;
+    };
+    let maximum = u16::try_from(*amount).ok().filter(|amount| *amount > 0)?;
+    Some(crate::compiler_static::untap_limit_program(
+        untap_limited(permanents)?,
+        players,
+        maximum,
         tap,
     ))
+}
+
+/// Each permanent, a permanent type, or the nonbasic permanents of a type.
+fn untap_limited(filter: &ir::ObjectFilter) -> Option<vizier_content_magic::UntapLimited> {
+    let limited = |permanent_type, nonbasic| vizier_content_magic::UntapLimited {
+        permanent_type,
+        nonbasic,
+    };
+    if matches!(filter, ir::ObjectFilter::Any) {
+        return Some(limited(None, false));
+    }
+    if let ir::ObjectFilter::CardType(kind) = filter {
+        return Some(limited(
+            Some(super::vocabulary::permanent_type(kind)?),
+            false,
+        ));
+    }
+    let ir::ObjectFilter::AllOf(parts) = filter else {
+        return None;
+    };
+    let [
+        ir::ObjectFilter::CardType(kind),
+        ir::ObjectFilter::Not(excluded),
+    ] = parts.as_slice()
+    else {
+        return None;
+    };
+    let ir::ObjectFilter::Supertype(supertype) = excluded.as_ref() else {
+        return None;
+    };
+    (super::vocabulary::supertype(supertype) == vizier_content_magic::Supertype::Basic)
+        .then(|| super::vocabulary::permanent_type(kind))
+        .flatten()
+        .map(|kind| limited(Some(kind), true))
 }
 
 /// Count only actual battlefield-to-graveyard moves (rules 701.7 and

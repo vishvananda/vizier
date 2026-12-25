@@ -1145,8 +1145,8 @@ impl MagicEngine {
                 "Choose a card from your library".to_owned()
             } else if target_hand_search {
                 "Choose the next card to put on top".to_owned()
-            } else if let Some(permanent_type) = untap_choice {
-                Self::untap_choice_prompt(permanent_type).to_owned()
+            } else if let Some(permanents) = untap_choice {
+                Self::untap_choice_prompt(permanents).to_owned()
             } else if optional {
                 "Choose an attacking creature for the blocker".to_owned()
             } else {
@@ -1164,13 +1164,21 @@ impl MagicEngine {
         })
     }
 
-    fn untap_choice_prompt(permanent_type: PermanentType) -> &'static str {
-        match permanent_type {
-            PermanentType::Creature => "Choose a creature to untap",
-            PermanentType::Land => "Choose a land to untap",
-            PermanentType::Artifact | PermanentType::Enchantment | PermanentType::Planeswalker => {
-                "Choose a permanent to untap"
-            }
+    fn untap_choice_prompt(permanents: vizier_content_magic::UntapLimited) -> &'static str {
+        match (permanents.permanent_type, permanents.nonbasic) {
+            (Some(PermanentType::Creature), false) => "Choose a creature to untap",
+            (Some(PermanentType::Land), false) => "Choose a land to untap",
+            (Some(PermanentType::Land), true) => "Choose a nonbasic land to untap",
+            (
+                Some(
+                    PermanentType::Creature
+                    | PermanentType::Artifact
+                    | PermanentType::Enchantment
+                    | PermanentType::Planeswalker,
+                )
+                | None,
+                _,
+            ) => "Choose a permanent to untap",
         }
     }
 

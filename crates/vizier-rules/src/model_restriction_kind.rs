@@ -21,6 +21,9 @@ tagged_kinds! {
         DoesNotUntapCreaturePowerAtLeast = 8,
         UntapMaximum = 9,
         PlayersSkipUntapSteps = 10,
+        /// An untap limit on another set of permanents, or for another set of
+        /// players, than `UntapMaximum` states.
+        UntapMaximumOf = 177,
         CantPhaseIn = 212,
         CantPhaseOut = 213,
         OptionalSkipTurnWhileTapped = 11,
@@ -436,6 +439,13 @@ impl RestrictionKind {
             | Self::ActivatedAbilityCostIncrease => {
                 &[ValueType::Int, ValueType::Int, ValueType::Int]
             }
+            Self::UntapMaximumOf => &[
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+            ],
             Self::MayAssignCombatDamageAsUnblocked
             | Self::AttacksEachCombatIfAble
             | Self::AssignCombatDamageUsingToughness

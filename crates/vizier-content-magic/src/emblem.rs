@@ -108,6 +108,7 @@ pub(crate) fn valid_template(catalog: &DefinitionCatalog, definition: CardDefId)
                         AbilityKind::Static => {
                             valid_static(catalog, ability)
                                 || valid_hand_size(catalog, ability)
+                                || valid_untap_limit(catalog, ability)
                                 || valid_permission(catalog, ability)
                                 || valid_cost_modifier(catalog, ability)
                         }
@@ -154,6 +155,23 @@ fn valid_hand_size(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> 
                         player: StaticPlayerReference::SourceController
                             | StaticPlayerReference::Opponents
                             | StaticPlayerReference::EachPlayer,
+                        ..
+                    })
+                )
+            })
+        })
+}
+
+/// An untap limit, which the untap step reads from the command zone
+/// (rule 502.3).
+fn valid_untap_limit(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    restricts_only(ability)
+        && ability.programs.continuous.iter().all(|id| {
+            catalog.program(*id).is_some_and(|program| {
+                matches!(
+                    crate::decode_static_restriction(program),
+                    Ok(StaticRestriction::UntapMaximum {
+                        source_tap_condition: crate::SourceTapCondition::Any,
                         ..
                     })
                 )

@@ -609,7 +609,7 @@ pub use static_restriction::{
     PERMANENT_DAMAGE_SOURCE_BIT, SpellLimitSubject, StaticDamageCardType, StaticDamageCondition,
     StaticDamageOutcome, StaticDamageRecipient, StaticDamageSource, StaticPlayerReference,
     StaticRestriction, StaticRestrictionError, StaticTargetingOrigin,
-    UNBLOCKED_CREATURE_DAMAGE_SOURCE, decode_static_restriction,
+    UNBLOCKED_CREATURE_DAMAGE_SOURCE, UntapLimited, decode_static_restriction,
 };
 pub use teamwork::decode_teamwork;
 pub use text_word::TextWordDomain;

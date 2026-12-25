@@ -526,8 +526,9 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
         }
         return (!emblem_selector(selector)).then_some("emblem static selector");
     }
-    // A maximum hand size changes no permanent, and the reader of play
-    // permissions and static cost modifiers find an emblem's rule themselves.
+    // A maximum hand size or an untap limit changes no permanent, and the
+    // readers of play permissions and static cost modifiers find an emblem's
+    // rule themselves.
     if contribution.is_none()
         && (matches!(
             vizier_content_magic::decode_static_restriction(program),
@@ -537,6 +538,9 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
                     | StaticPlayerReference::EachPlayer,
                 ..
             })
+        ) || matches!(
+            vizier_content_magic::decode_static_restriction(program),
+            Ok(StaticRestriction::UntapMaximum { .. })
         ) || vizier_content_magic::has_static_play_permission(program)
             || vizier_content_magic::emblem_cost_modifier_supported(program))
     {

@@ -129,3 +129,14 @@ fn mana_from_a_source_with_a_quality_is_counted() {
         NodeCapability::Engine("quality of a source of mana"),
     );
 }
+
+#[test]
+fn an_untap_limit_states_its_permanents_and_players() {
+    for text in [
+        "You can't untap more than one land during your untap step.",
+        "Players can't untap more than one nonbasic land during their untap steps.",
+        "As long as this artifact is untapped, players can't untap more than two permanents during their untap steps.",
+    ] {
+        lowers("Artifact", text);
+    }
+}

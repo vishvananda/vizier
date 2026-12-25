@@ -176,6 +176,35 @@ const fn source_tap_condition_tag(condition: SourceTapCondition) -> i64 {
     }
 }
 
+/// The older form states one permanent of one type for each player. Each
+/// other limit states its permanents and its players.
+pub(crate) fn untap_limit_program(
+    permanents: vizier_content_magic::UntapLimited,
+    players: vizier_content_magic::StaticPlayerReference,
+    maximum: u16,
+    source_tap_condition: SourceTapCondition,
+) -> Program {
+    match permanents.permanent_type {
+        Some(permanent_type)
+            if !permanents.nonbasic
+                && maximum == 1
+                && players == vizier_content_magic::StaticPlayerReference::EachPlayer =>
+        {
+            static_untap_maximum_program(permanent_type, maximum, source_tap_condition)
+        }
+        permanent_type => crate::compiler_effects::constant_restriction_program(
+            vec![
+                permanent_type.map_or(0, |kind| i64::from(kind.runtime_bit())),
+                i64::from(permanents.nonbasic),
+                players.runtime_tag(),
+                i64::from(maximum),
+                source_tap_condition_tag(source_tap_condition),
+            ],
+            RestrictionKind::UntapMaximumOf,
+        ),
+    }
+}
+
 pub(crate) fn static_players_skip_untap_steps_program() -> Program {
     crate::compiler_effects::constant_restriction_program(
         Vec::new(),

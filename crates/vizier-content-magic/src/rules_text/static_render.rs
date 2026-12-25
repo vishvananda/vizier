@@ -1361,13 +1361,15 @@ fn render_evasion_restriction(
             Ok(render_optional_source_untap(catalog, face))
         }
         StaticRestriction::UntapMaximum {
-            permanent_type,
+            permanents,
+            players,
             maximum,
             source_tap_condition,
         } => render_untap_maximum(
             catalog,
             face,
-            permanent_type,
+            permanents,
+            players,
             maximum,
             source_tap_condition,
         ),

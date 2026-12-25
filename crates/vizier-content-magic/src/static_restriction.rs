@@ -124,6 +124,14 @@ impl StaticPlayerReference {
     }
 }
 
+/// The permanents that an untap limit counts (rule 502.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UntapLimited {
+    /// `None` counts each permanent.
+    pub permanent_type: Option<PermanentType>,
+    pub nonbasic: bool,
+}
+
 /// The subjects of a per-turn cast limit are resolved from the live source.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpellLimitSubject {
@@ -375,7 +383,9 @@ pub enum StaticRestriction {
     },
     MayChooseNotToUntapSource,
     UntapMaximum {
-        permanent_type: PermanentType,
+        permanents: UntapLimited,
+        /// The players whose untap steps the limit binds.
+        players: StaticPlayerReference,
         maximum: u16,
         source_tap_condition: SourceTapCondition,
     },
@@ -854,7 +864,70 @@ fn decode_direct_restriction(
                 .filter(|maximum| *maximum == 1)
                 .ok_or(StaticRestrictionError)?;
             Ok(StaticRestriction::UntapMaximum {
-                permanent_type,
+                permanents: UntapLimited {
+                    permanent_type: Some(permanent_type),
+                    nonbasic: false,
+                },
+                players: StaticPlayerReference::EachPlayer,
+                maximum,
+                source_tap_condition: source_tap_condition(*source_condition)?,
+            })
+        }
+        [
+            Operation::ConstInt {
+                out: type_register,
+                value: permanent_type,
+            },
+            Operation::ConstInt {
+                out: nonbasic_register,
+                value: nonbasic,
+            },
+            Operation::ConstInt {
+                out: players_register,
+                value: players,
+            },
+            Operation::ConstInt {
+                out: maximum_register,
+                value: maximum,
+            },
+            Operation::ConstInt {
+                out: source_condition_register,
+                value: source_condition,
+            },
+            Operation::EmitRestriction { kind, inputs },
+            Operation::Return,
+        ] if *kind == RestrictionKind::UntapMaximumOf
+            && inputs.as_slice()
+                == [
+                    *type_register,
+                    *nonbasic_register,
+                    *players_register,
+                    *maximum_register,
+                    *source_condition_register,
+                ] =>
+        {
+            let permanent_type = match *permanent_type {
+                0 => None,
+                bit => Some(decode_permanent_type(bit)?),
+            };
+            let nonbasic = match *nonbasic {
+                0 => false,
+                1 => true,
+                _ => return Err(StaticRestrictionError),
+            };
+            let players = StaticPlayerReference::from_runtime_tag(*players)
+                .filter(|players| *players != StaticPlayerReference::ChosenPlayer)
+                .ok_or(StaticRestrictionError)?;
+            let maximum = u16::try_from(*maximum)
+                .ok()
+                .filter(|maximum| *maximum > 0)
+                .ok_or(StaticRestrictionError)?;
+            Ok(StaticRestriction::UntapMaximum {
+                permanents: UntapLimited {
+                    permanent_type,
+                    nonbasic,
+                },
+                players,
                 maximum,
                 source_tap_condition: source_tap_condition(*source_condition)?,
             })

@@ -1,4 +1,6 @@
-use vizier_content_magic::{PermanentType, StaticRestriction, TriggerCapture};
+use vizier_content_magic::{
+    PermanentType, StaticPlayerReference, StaticRestriction, TriggerCapture, UntapLimited,
+};
 use vizier_core::{CheckedI64, ObjectId, PlayerId, StateRevision};
 
 use super::boundary::BoundaryTransition;
@@ -502,7 +504,7 @@ impl MagicEngine {
         let limits = if skip_untap {
             Vec::new()
         } else {
-            untap_limits(&restrictions)
+            self.untap_limits(&restrictions, next)
         };
         let optional_sources = if skip_untap {
             Vec::new()
@@ -1041,7 +1043,7 @@ impl MagicEngine {
         &self,
         source: ObjectId,
         chosen: &[ObjectId],
-    ) -> Option<PermanentType> {
+    ) -> Option<UntapLimited> {
         let plan = self.untap_step_plan().ok()?;
         let UntapSelectionProgress::Choice(choice) =
             self.untap_selection_progress(&plan, chosen.to_vec()).ok()?
@@ -1049,7 +1051,7 @@ impl MagicEngine {
             return None;
         };
         (untap_limit_source_matches(&plan, choice.limit, source) && choice.chosen == chosen)
-            .then_some(choice.limit.permanent_type)
+            .then_some(choice.limit.permanents)
     }
 
     pub(super) fn finish_suspended_untap(
@@ -1195,7 +1197,7 @@ impl UntapStepPlan {
 #[derive(Debug, Clone, Copy)]
 pub(super) struct UntapMaximum {
     pub(super) source: ObjectId,
-    pub(super) permanent_type: PermanentType,
+    pub(super) permanents: UntapLimited,
     pub(super) maximum: u16,
 }
 
@@ -1222,47 +1224,82 @@ fn untap_limit_source_matches(plan: &UntapStepPlan, limit: UntapMaximum, source:
                 && matches!(
                     restriction.restriction,
                     StaticRestriction::UntapMaximum {
-                        permanent_type,
+                        permanents,
                         maximum,
                         ..
-                    } if permanent_type == limit.permanent_type && maximum == limit.maximum
+                    } if permanents == limit.permanents && maximum == limit.maximum
                 )
         })
 }
 
-fn untap_limits(restrictions: &[LiveStaticRestriction]) -> Vec<UntapMaximum> {
-    let mut limits = PermanentType::ALL
-        .into_iter()
-        .filter_map(|permanent_type| {
-            restrictions
-                .iter()
-                .filter_map(|restriction| match restriction.restriction {
-                    StaticRestriction::UntapMaximum {
-                        permanent_type: restricted_type,
-                        maximum,
-                        ..
-                    } if restricted_type == permanent_type => Some(UntapMaximum {
-                        source: restriction.source,
-                        permanent_type,
-                        maximum,
-                    }),
-                    _ => None,
-                })
-                .min_by_key(|limit| (limit.maximum, limit.source))
-        })
-        .collect::<Vec<_>>();
-    limits.sort_by_key(|limit| (untap_type_order(limit.permanent_type), limit.source));
-    limits
+impl MagicEngine {
+    /// One limit for each set of counted permanents: the least of those that
+    /// bind the player whose untap step it is.
+    fn untap_limits(
+        &self,
+        restrictions: &[LiveStaticRestriction],
+        next: PlayerId,
+    ) -> Vec<UntapMaximum> {
+        let mut limits = Vec::<UntapMaximum>::new();
+        for restriction in restrictions {
+            let StaticRestriction::UntapMaximum {
+                permanents,
+                players,
+                maximum,
+                ..
+            } = restriction.restriction
+            else {
+                continue;
+            };
+            let you = || {
+                restriction
+                    .fixed_player
+                    .or_else(|| self.rules_query().controller(restriction.source))
+            };
+            let binds = match players {
+                StaticPlayerReference::EachPlayer => true,
+                StaticPlayerReference::SourceController => you() == Some(next),
+                StaticPlayerReference::Opponents => you().is_some_and(|controller| {
+                    super::query::players_are_opponents(&self.state, controller, next)
+                }),
+                StaticPlayerReference::ChosenPlayer => false,
+            };
+            if !binds {
+                continue;
+            }
+            let found = UntapMaximum {
+                source: restriction.source,
+                permanents,
+                maximum,
+            };
+            match limits
+                .iter_mut()
+                .find(|limit| limit.permanents == permanents)
+            {
+                Some(limit) if (found.maximum, found.source) < (limit.maximum, limit.source) => {
+                    *limit = found;
+                }
+                Some(_) => {}
+                None => limits.push(found),
+            }
+        }
+        limits.sort_by_key(|limit| (untap_order(limit.permanents), limit.source));
+        limits
+    }
 }
 
-const fn untap_type_order(permanent_type: PermanentType) -> u8 {
-    match permanent_type {
-        PermanentType::Land => 0,
-        PermanentType::Creature => 1,
-        PermanentType::Artifact => 2,
-        PermanentType::Enchantment => 3,
-        PermanentType::Planeswalker => 4,
-    }
+/// A limit on each permanent is chosen first: the player is then free to take
+/// any permanents that the narrower limits allow.
+const fn untap_order(permanents: UntapLimited) -> (u8, bool) {
+    let order = match permanents.permanent_type {
+        None => 0,
+        Some(PermanentType::Land) => 1,
+        Some(PermanentType::Creature) => 2,
+        Some(PermanentType::Artifact) => 3,
+        Some(PermanentType::Enchantment) => 4,
+        Some(PermanentType::Planeswalker) => 5,
+    };
+    (order, permanents.nonbasic)
 }
 
 pub(super) fn opening_complete_mutations(
