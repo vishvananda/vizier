@@ -452,111 +452,10 @@ pub fn lower_player(
                 && matches!(object.as_ref(), ir::ObjectRef::AttachedTo(attachment)
                     if matches!(attachment.as_ref(), ir::ObjectRef::Source)) =>
         {
-            let host = lowering.field("ControllerOf", |lowering| {
-                super::attachment::attached_host_object(
-                    lowering,
-                    scope,
-                    object,
-                    &ir::ObjectRef::Source,
-                )
-            })?;
-            scope.reads_attached_value |= scope.static_value;
-            Ok(query_player(
-                scope,
-                QueryKind::Controller,
-                Capability::ControllerQuery,
-                host,
-            ))
+            controller_of_live_host(lowering, scope, object)
         }
-        ir::PlayerRef::ControllerOf(object) => {
-            if let Some(subject) = super::references::object(lowering, scope, object) {
-                return Ok(query_player(
-                    scope,
-                    QueryKind::Controller,
-                    Capability::ControllerQuery,
-                    subject?,
-                ));
-            }
-            let object = lowering.field("ControllerOf", |lowering| {
-                super::objects::lower_object(lowering, scope, object)
-            })?;
-            Ok(query_player(
-                scope,
-                QueryKind::TargetController,
-                Capability::StateQuery,
-                object,
-            ))
-        }
-        ir::PlayerRef::OwnerOf(object) => {
-            if matches!(object.as_ref(), ir::ObjectRef::EventSubject)
-                && let Some(card) = super::event_successor::arrived_card(scope)
-            {
-                return Ok(query_player(
-                    scope,
-                    QueryKind::ObjectOwner,
-                    Capability::OwnerQuery,
-                    card,
-                ));
-            }
-            if matches!(object.as_ref(), ir::ObjectRef::Affected)
-                && let Some(item) = scope.affected_item
-            {
-                return Ok(query_player(
-                    scope,
-                    QueryKind::ObjectOwner,
-                    Capability::OwnerQuery,
-                    item,
-                ));
-            }
-            // Ownership is a property of the source's last-known incarnation,
-            // including when the source itself caused a departure trigger.
-            if matches!(object.as_ref(), ir::ObjectRef::Source)
-                && scope.bindings.source_departed()
-                && let Some(source) = scope.bindings.source_characteristics(&mut scope.emitter)
-            {
-                return Ok(query_player(
-                    scope,
-                    QueryKind::ObjectOwner,
-                    Capability::OwnerQuery,
-                    source,
-                ));
-            }
-            if let ir::ObjectRef::AttachedToCurrentOrLastKnown(attachment) = object.as_ref() {
-                if scope.source_entry || scope.attachment_source_entry {
-                    return Err(lowering.refuse(
-                        "ObjectRef",
-                        object,
-                        NodeCapability::Engine("record of the attachment as the source entered"),
-                    ));
-                }
-                let host = lowering.field("OwnerOf", |lowering| {
-                    super::attachment::attached_host_object(lowering, scope, object, attachment)
-                })?;
-                return Ok(query_player(
-                    scope,
-                    QueryKind::ObjectOwner,
-                    Capability::OwnerQuery,
-                    host,
-                ));
-            }
-            if let Some(subject) = super::references::object(lowering, scope, object) {
-                return Ok(query_player(
-                    scope,
-                    QueryKind::ObjectOwner,
-                    Capability::OwnerQuery,
-                    subject?,
-                ));
-            }
-            let object = lowering.field("OwnerOf", |lowering| {
-                super::objects::lower_object(lowering, scope, object)
-            })?;
-            Ok(query_player(
-                scope,
-                QueryKind::Owner,
-                Capability::OwnerQuery,
-                object,
-            ))
-        }
+        ir::PlayerRef::ControllerOf(object) => controller_of(lowering, scope, object),
+        ir::PlayerRef::OwnerOf(object) => owner_of(lowering, scope, object),
         // Each player in turn order makes the choice until one does it (rule
         // 101.4). Only the offer itself has a player that this names.
         ir::PlayerRef::FirstWilling(..) => scope.willing.ok_or_else(|| {
@@ -619,6 +518,125 @@ pub fn lower_player(
             NodeCapability::Engine(missing_player(player)),
         )),
     }
+}
+
+/// The controller of the permanent that the source is attached to now.
+fn controller_of_live_host(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    object: &ir::ObjectRef,
+) -> Lowered<Register> {
+    let host = lowering.field("ControllerOf", |lowering| {
+        super::attachment::attached_host_object(lowering, scope, object, &ir::ObjectRef::Source)
+    })?;
+    scope.reads_attached_value |= scope.static_value;
+    Ok(query_player(
+        scope,
+        QueryKind::Controller,
+        Capability::ControllerQuery,
+        host,
+    ))
+}
+
+/// The controller of the object that `object` names.
+fn controller_of(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    object: &ir::ObjectRef,
+) -> Lowered<Register> {
+    if let Some(subject) = super::references::object(lowering, scope, object) {
+        return Ok(query_player(
+            scope,
+            QueryKind::Controller,
+            Capability::ControllerQuery,
+            subject?,
+        ));
+    }
+    let object = lowering.field("ControllerOf", |lowering| {
+        super::objects::lower_object(lowering, scope, object)
+    })?;
+    Ok(query_player(
+        scope,
+        QueryKind::TargetController,
+        Capability::StateQuery,
+        object,
+    ))
+}
+
+/// The owner of the object that `object` names (rule 108.3).
+fn owner_of(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    object: &ir::ObjectRef,
+) -> Lowered<Register> {
+    if matches!(object, ir::ObjectRef::EventSubject)
+        && let Some(card) = super::event_successor::arrived_card(scope)
+    {
+        return Ok(query_player(
+            scope,
+            QueryKind::ObjectOwner,
+            Capability::OwnerQuery,
+            card,
+        ));
+    }
+    if matches!(object, ir::ObjectRef::Affected)
+        && let Some(item) = scope.affected_item
+    {
+        return Ok(query_player(
+            scope,
+            QueryKind::ObjectOwner,
+            Capability::OwnerQuery,
+            item,
+        ));
+    }
+    // Ownership is a property of the source's last-known incarnation,
+    // including when the source itself caused a departure trigger.
+    if matches!(object, ir::ObjectRef::Source)
+        && scope.bindings.source_departed()
+        && let Some(source) = scope.bindings.source_characteristics(&mut scope.emitter)
+    {
+        return Ok(query_player(
+            scope,
+            QueryKind::ObjectOwner,
+            Capability::OwnerQuery,
+            source,
+        ));
+    }
+    if let ir::ObjectRef::AttachedToCurrentOrLastKnown(attachment) = object {
+        if scope.source_entry || scope.attachment_source_entry {
+            return Err(lowering.refuse(
+                "ObjectRef",
+                object,
+                NodeCapability::Engine("record of the attachment as the source entered"),
+            ));
+        }
+        let host = lowering.field("OwnerOf", |lowering| {
+            super::attachment::attached_host_object(lowering, scope, object, attachment)
+        })?;
+        return Ok(query_player(
+            scope,
+            QueryKind::ObjectOwner,
+            Capability::OwnerQuery,
+            host,
+        ));
+    }
+    if let Some(subject) = super::references::object(lowering, scope, object) {
+        return Ok(query_player(
+            scope,
+            QueryKind::ObjectOwner,
+            Capability::OwnerQuery,
+            subject?,
+        ));
+    }
+    let object = lowering.field("OwnerOf", |lowering| {
+        super::objects::lower_object(lowering, scope, object)
+    })?;
+    Ok(query_player(
+        scope,
+        QueryKind::Owner,
+        Capability::OwnerQuery,
+        object,
+    ))
 }
 
 /// The player next to `of` in seat order: turn order goes to the left.
