@@ -86,6 +86,76 @@ pub(super) fn holds_for_player(
     )
 }
 
+/// The integer that an inline read-only `program` leaves in `register` for
+/// `source` and its `player`. A source that is gone or a program that refuses
+/// counts nothing (rules 509.1b and 613.11).
+pub(crate) fn count_inline(
+    state: &MagicState,
+    rules: &CharacteristicRules,
+    program: &Program,
+    register: u16,
+    source: ObjectId,
+    player: PlayerId,
+) -> Result<i64, CharacteristicError> {
+    if program.kind != ProgramKind::TriggerCondition {
+        return Err(CharacteristicError::ConditionProgram);
+    }
+    let pack = rules
+        .pack
+        .as_ref()
+        .ok_or(CharacteristicError::UnknownDefinition)?;
+    let game = state
+        .objects()
+        .get(source)
+        .ok_or(CharacteristicError::UnknownObject)?
+        .game;
+    let address = state
+        .active_or_enclosing_flow(game)
+        .ok_or(CharacteristicError::UnknownObject)?
+        .address();
+    let query = RulesQuery::for_flow(state, address, pack, rules)
+        .map_err(|_| CharacteristicError::UnknownObject)?
+        .for_guard(&[]);
+    let verification = pack
+        .ruleset()
+        .verify(program)
+        .map_err(|_| CharacteristicError::ConditionProgram)?;
+    let source_ref = ObjectReference::Live(source);
+    let Some(parameters) = parameters(query, program, &source_ref, player)
+        .map_err(|_| CharacteristicError::ConditionProgram)?
+    else {
+        return Ok(0);
+    };
+    let mut continuation = EvaluationContinuation::new(
+        program,
+        parameters,
+        verification.register_count,
+        verification.worst_case_work,
+    )
+    .map_err(|_| CharacteristicError::ConditionProgram)?;
+    let chunk = match continuation.resume(&query, pack.ruleset(), program, sequence::Mode::Drain) {
+        Ok(chunk) => chunk,
+        Err(EvaluationError::ExplicitFailure(_)) => return Ok(0),
+        Err(_) => return Err(CharacteristicError::ConditionProgram),
+    };
+    if !chunk.complete || chunk.stop != sequence::Stop::Complete || !chunk.effects.is_empty() {
+        return Err(CharacteristicError::ConditionProgram);
+    }
+    if continuation.state.invalid_registers.contains(&register) {
+        return Ok(0);
+    }
+    match continuation
+        .registers
+        .values
+        .get_mut(usize::from(register))
+        .and_then(Option::take)
+    {
+        None => Ok(0),
+        Some(RuntimeValue::Int(value)) => Ok(value),
+        Some(_) => Err(CharacteristicError::ConditionProgram),
+    }
+}
+
 /// The integer that a read-only `program` leaves in `register` for `source`
 /// and its `player`. A source that is gone and a program that refuses count
 /// nothing. One call runs one program.

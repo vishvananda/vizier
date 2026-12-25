@@ -34,6 +34,12 @@ pub enum RuleOperand {
     HostToughness,
     /// A count that the card states.
     Number(i64),
+    /// A read-only program over the rule's source and its controller that
+    /// yields the integer bound in `register` (rules 509.1b and 613.11).
+    Counted {
+        program: Box<Program>,
+        register: u16,
+    },
 }
 
 /// What a register of the program holds.
@@ -45,13 +51,7 @@ enum Held {
 
 /// `None` is every other program, which keeps its own owner.
 pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
-    if program.kind != ProgramKind::ContinuousContribution
-        || !program.captures.is_empty()
-        || program
-            .required_capabilities
-            .iter()
-            .any(|capability| *capability != Capability::StateQuery)
-    {
+    if program.kind != ProgramKind::ContinuousContribution || !program.captures.is_empty() {
         return None;
     }
     let [
@@ -66,10 +66,26 @@ pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
     else {
         return None;
     };
-    if let ProhibitedAct::ByPlayer(rule) = *act {
+    let simple_caps = program
+        .required_capabilities
+        .iter()
+        .all(|capability| *capability == Capability::StateQuery);
+    if matches!(act, ProhibitedAct::ByPlayer(_)) {
+        if !simple_caps {
+            return None;
+        }
+        let ProhibitedAct::ByPlayer(rule) = *act else {
+            return None;
+        };
         return by_player(program, reads, rule, predicate.as_ref(), inputs);
     }
-    if let ProhibitedAct::BeTargeted(by) = *act {
+    if matches!(act, ProhibitedAct::BeTargeted(_)) {
+        if !simple_caps {
+            return None;
+        }
+        let ProhibitedAct::BeTargeted(by) = *act else {
+            return None;
+        };
         return targeted(program, reads, by, predicate.as_ref(), inputs);
     }
     if !matches!(
@@ -81,7 +97,11 @@ pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
         return None;
     }
     let predicate = predicate.as_ref()?;
-    let operands = operands(program, reads, inputs)?;
+    let operands = if simple_caps {
+        operands(program, reads, inputs).or_else(|| counted_operands(program, reads, inputs))?
+    } else {
+        counted_operands(program, reads, inputs)?
+    };
     if !crate::related_predicate_is_supported(predicate, &operands) {
         return None;
     }
@@ -205,6 +225,66 @@ pub(crate) fn operands(
             Held::Operand(operand) => Some(operand.clone()),
             Held::Source => Some(RuleOperand::Source),
             Held::Host => None,
+        })
+        .collect()
+}
+
+fn counted_operands(
+    program: &Program,
+    reads: &[Operation],
+    inputs: &[Register],
+) -> Option<Vec<RuleOperand>> {
+    let mut operations = reads.to_vec();
+    operations.push(Operation::Return);
+    let counted = Program {
+        version: program.version,
+        continuation_version: program.continuation_version,
+        kind: ProgramKind::TriggerCondition,
+        parameters: program.parameters.clone(),
+        captures: Vec::new(),
+        required_capabilities: program.required_capabilities.clone(),
+        operations,
+    };
+    if !crate::guards_declared_rule(&counted) {
+        return None;
+    }
+    let mut words = Vec::new();
+    let mut numbers = Vec::new();
+    for operation in reads {
+        if let Operation::ConstSubtype { out, value } = operation
+            && out.value_type == ValueType::Subtype
+            && !value.is_empty()
+        {
+            words.push((*out, value.clone()));
+        } else if let Operation::ConstInt { out, value } = operation
+            && out.value_type == ValueType::Int
+        {
+            numbers.push((*out, *value));
+        }
+    }
+    inputs
+        .iter()
+        .map(|input| {
+            if program.parameters.contains(input) {
+                if input.value_type == ValueType::Object {
+                    Some(RuleOperand::Source)
+                } else if input.value_type == ValueType::Player {
+                    Some(RuleOperand::You)
+                } else {
+                    None
+                }
+            } else if let Some((_, word)) = words.iter().find(|(out, _)| out == input) {
+                Some(RuleOperand::Word(word.clone()))
+            } else if let Some((_, value)) = numbers.iter().find(|(out, _)| out == input) {
+                Some(RuleOperand::Number(*value))
+            } else if input.value_type == ValueType::Int {
+                Some(RuleOperand::Counted {
+                    program: Box::new(counted.clone()),
+                    register: input.index,
+                })
+            } else {
+                None
+            }
         })
         .collect()
 }

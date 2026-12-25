@@ -120,7 +120,10 @@ pub(super) fn described_prevents(
                 | vizier_content_magic::RuleOperand::SourceToughness
                 | vizier_content_magic::RuleOperand::HostPower
                 | vizier_content_magic::RuleOperand::HostToughness
-                | vizier_content_magic::RuleOperand::Number(_) => Err(EngineFault::Characteristics),
+                | vizier_content_magic::RuleOperand::Number(_)
+                | vizier_content_magic::RuleOperand::Counted { .. } => {
+                    Err(EngineFault::Characteristics)
+                }
             })
             .collect::<Result<Vec<_>, _>>()?;
         if predicate_holds(query, object, predicate, &inputs, &[]).unwrap_or(true) {

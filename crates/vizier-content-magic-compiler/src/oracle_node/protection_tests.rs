@@ -55,7 +55,8 @@ fn qualities(node: &crate::CompiledCard) -> Vec<(ObjectPredicate, Vec<String>)> 
                         | vizier_content_magic::RuleOperand::SourceToughness
                         | vizier_content_magic::RuleOperand::HostPower
                         | vizier_content_magic::RuleOperand::HostToughness
-                        | vizier_content_magic::RuleOperand::Number(_) => None,
+                        | vizier_content_magic::RuleOperand::Number(_)
+                        | vizier_content_magic::RuleOperand::Counted { .. } => None,
                     })
                     .collect();
                 Some((quality, subtypes))

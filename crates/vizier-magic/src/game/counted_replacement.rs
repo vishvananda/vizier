@@ -327,7 +327,8 @@ impl CountRules {
                     | RuleOperand::SourcePower
                     | RuleOperand::SourceToughness
                     | RuleOperand::HostPower
-                    | RuleOperand::HostToughness => Err(EngineFault::AbilityDefinition),
+                    | RuleOperand::HostToughness
+                    | RuleOperand::Counted { .. } => Err(EngineFault::AbilityDefinition),
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let tokens = if body.rule.names_tokens() {

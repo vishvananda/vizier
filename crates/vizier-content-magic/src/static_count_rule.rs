@@ -60,7 +60,8 @@ fn rule(
             | RuleOperand::SourcePower
             | RuleOperand::SourceToughness
             | RuleOperand::HostPower
-            | RuleOperand::HostToughness => None,
+            | RuleOperand::HostToughness
+            | RuleOperand::Counted { .. } => None,
         })
         .collect::<Option<Vec<_>>>()?;
     let rule = CountRule::from_operands(&stated)?;
@@ -70,7 +71,8 @@ fn rule(
         | RuleOperand::SourcePower
         | RuleOperand::SourceToughness
         | RuleOperand::HostPower
-        | RuleOperand::HostToughness => false,
+        | RuleOperand::HostToughness
+        | RuleOperand::Counted { .. } => false,
     });
     if !readable
         || predicate

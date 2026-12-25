@@ -54,7 +54,8 @@ fn subtype_word(operands: &[RuleOperand], input: u16) -> Result<&str, RulesTextE
             | RuleOperand::SourceToughness
             | RuleOperand::HostPower
             | RuleOperand::HostToughness
-            | RuleOperand::Number(_),
+            | RuleOperand::Number(_)
+            | RuleOperand::Counted { .. },
         )
         | None => Err(INVALID),
     }

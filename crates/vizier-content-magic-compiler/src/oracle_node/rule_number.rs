@@ -9,10 +9,27 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{Capability, Operation, QueryKind, Register, ValueType};
 
-use super::bindings::Scope;
+use super::bindings::{Scope, SourceBinding};
+use super::context::Lowering;
 
 /// `None` is every other expression, which keeps its owner.
-pub(super) fn lower(scope: &mut Scope, value: &ir::Expr) -> Option<Register> {
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    value: &ir::Expr,
+) -> Option<Register> {
+    if let Some(register) = source_stat(scope, value) {
+        return Some(register);
+    }
+    if scope.bindings.source != SourceBinding::Available {
+        return None;
+    }
+    // Check purity in a scratch scope before emitting into the rule program.
+    lowering.trial(|lowering| super::target_bound::counted(lowering, value))?;
+    lowering.trial(|lowering| super::values::lower_int(lowering, scope, value))
+}
+
+fn source_stat(scope: &mut Scope, value: &ir::Expr) -> Option<Register> {
     let ir::Expr::ObjectProperty {
         object, property, ..
     } = value

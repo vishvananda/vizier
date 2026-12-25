@@ -71,7 +71,8 @@ fn timed(engine: &MagicEngine, members: &[ObjectId]) -> Vec<Requirement> {
                     | RuleOperand::SourceToughness
                     | RuleOperand::HostPower
                     | RuleOperand::HostToughness
-                    | RuleOperand::Source => None,
+                    | RuleOperand::Source
+                    | RuleOperand::Counted { .. } => None,
                 })
                 .collect::<Option<Vec<_>>>()?;
             Some(Requirement {

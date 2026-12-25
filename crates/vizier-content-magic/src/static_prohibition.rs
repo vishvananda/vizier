@@ -121,6 +121,7 @@ pub fn related_predicate_is_supported(
                     | RuleOperand::SourceToughness
                     | RuleOperand::HostPower
                     | RuleOperand::HostToughness
+                    | RuleOperand::Counted { .. }
             )
         );
     }

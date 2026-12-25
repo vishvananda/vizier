@@ -352,3 +352,12 @@ fn earlier_sacrificed_reads_a_mandatory_sacrifice_cost_only() {
         "unexpected refusal: {refused}"
     );
 }
+
+#[test]
+fn static_block_rules_evaluate_counted_comparison_bounds() {
+    assert_node(
+        "Creature — Kraken",
+        "Creatures with power less than the number of Islands you control can't block this \
+         creature.",
+    );
+}

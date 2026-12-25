@@ -56,7 +56,7 @@ pub(super) fn bound(
         }));
     }
     if reads.rule_numbers
-        && let Some(register) = super::rule_number::lower(scope, value)
+        && let Some(register) = super::rule_number::lower(lowering, scope, value)
     {
         return Ok(Bound::Computed(register));
     }

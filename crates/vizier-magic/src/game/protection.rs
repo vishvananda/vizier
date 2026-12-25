@@ -276,7 +276,8 @@ pub(super) fn object_quality_holds(
             | RuleOperand::SourceToughness
             | RuleOperand::HostPower
             | RuleOperand::HostToughness
-            | RuleOperand::Number(_) => Err(EngineFault::AbilityDefinition),
+            | RuleOperand::Number(_)
+            | RuleOperand::Counted { .. } => Err(EngineFault::AbilityDefinition),
         })
         .collect::<Result<Vec<_>, _>>()?;
     quality_holds(&quality.predicate, colors, &|atom| {
@@ -323,7 +324,8 @@ fn token_quality_holds(
                 | RuleOperand::SourceToughness
                 | RuleOperand::HostPower
                 | RuleOperand::HostToughness
-                | RuleOperand::Number(_),
+                | RuleOperand::Number(_)
+                | RuleOperand::Counted { .. },
             )
             | None => Err(EngineFault::AbilityDefinition),
         },

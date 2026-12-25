@@ -321,7 +321,8 @@ pub(crate) fn combat_participation_restrictions_for_player(
                         | RuleOperand::SourceToughness
                         | RuleOperand::HostPower
                         | RuleOperand::HostToughness
-                        | RuleOperand::Source => None,
+                        | RuleOperand::Source
+                        | RuleOperand::Counted { .. } => None,
                     })
                     .collect(),
                 you: contribution.source_controller,
@@ -674,6 +675,11 @@ fn described_block(
                 RuleOperand::HostPower => BlockOperand::Number(numbers(host())?.0),
                 RuleOperand::HostToughness => BlockOperand::Number(numbers(host())?.1),
                 RuleOperand::Number(number) => BlockOperand::Number(*number),
+                RuleOperand::Counted { program, register } => {
+                    BlockOperand::Number(crate::game::condition_program::count_inline(
+                        state, rules, program, *register, source, you,
+                    )?)
+                }
                 // The decoder admits the source in a count rule alone.
                 RuleOperand::Source => return Err(CharacteristicError::UnknownEffectOperation),
             })
