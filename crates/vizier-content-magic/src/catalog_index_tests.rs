@@ -70,6 +70,42 @@ fn appended_indexes_match_reconstruction_and_preserve_first_entries() {
 }
 
 #[test]
+fn a_linked_role_names_the_first_ability_of_its_owner_and_group() {
+    let base = catalog();
+    let link = |group, role| Some(crate::AbilityLink { group, role });
+    let (reference, custom) = (AbilityLinkRole::LinkedReference, AbilityLinkRole::Custom(1));
+    let mut builder = CatalogAssembler::from_catalog(base.clone());
+    let mut ids = Vec::new();
+    for linked in [
+        link(7001, reference),
+        link(7001, custom),
+        link(7001, custom),
+        link(7002, reference),
+    ] {
+        let mut ability = base.abilities[0].clone();
+        let index = u32::try_from(base.abilities.len() + ids.len()).unwrap();
+        ability.id = AbilityDefId::from_index(index);
+        ability.link = linked;
+        ids.push(ability.id);
+        builder.push_ability(ability);
+    }
+    let actual = builder.finish().unwrap();
+    assert_eq!(
+        actual.linked_ability_with_role(ids[0], custom),
+        Some(ids[1])
+    );
+    assert_eq!(
+        actual.linked_ability_with_role(ids[2], reference),
+        Some(ids[0])
+    );
+    assert_eq!(actual.linked_ability_with_role(ids[3], custom), None);
+    assert_eq!(
+        actual.linked_ability_with_role(ids[3], reference),
+        Some(ids[3])
+    );
+}
+
+#[test]
 fn incremental_indexes_preserve_refusal_and_owner_error_order() {
     let mut base = catalog();
     base.abilities[0].link = Some(AbilityLink {

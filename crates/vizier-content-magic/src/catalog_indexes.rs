@@ -18,6 +18,7 @@ pub(crate) struct CatalogIndexes {
     names: BTreeMap<CardNameId, CardDefId>,
     owner_ordinals: BTreeMap<(AbilityOwner, u32), AbilityDefId>,
     pairs: BTreeMap<(AbilityOwner, u32), AbilityDefId>,
+    link_groups: BTreeMap<(AbilityOwner, u32), Vec<AbilityDefId>>,
     conjurable_definitions: BTreeSet<CardDefId>,
 }
 
@@ -28,6 +29,7 @@ impl PartialEq for CatalogIndexes {
             && self.names == other.names
             && self.owner_ordinals == other.owner_ordinals
             && self.pairs == other.pairs
+            && self.link_groups == other.link_groups
             && self.conjurable_definitions == other.conjurable_definitions
     }
 }
@@ -81,6 +83,12 @@ impl CatalogIndexes {
             self.owner_ordinals
                 .entry((ability.owner, ability.ordinal))
                 .or_insert(ability.id);
+            if let Some(link) = ability.link {
+                self.link_groups
+                    .entry((ability.owner, link.group))
+                    .or_default()
+                    .push(ability.id);
+            }
             if let Some(link) = ability
                 .link
                 .filter(|link| link.role == AbilityLinkRole::Pair)
@@ -135,5 +143,11 @@ impl CatalogIndexes {
     }
     pub(crate) fn linked_pair(&self, owner: AbilityOwner, group: u32) -> Option<AbilityDefId> {
         self.pairs.get(&(owner, group)).copied()
+    }
+    /// The abilities of one link group of an owner, in catalog order.
+    pub(crate) fn link_group(&self, owner: AbilityOwner, group: u32) -> &[AbilityDefId] {
+        self.link_groups
+            .get(&(owner, group))
+            .map_or(&[], Vec::as_slice)
     }
 }

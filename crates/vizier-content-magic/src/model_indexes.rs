@@ -100,16 +100,15 @@ impl DefinitionCatalog {
     ) -> Option<AbilityDefId> {
         let definition = self.ability(ability)?;
         let link = definition.link?;
-        let expected = super::AbilityLink {
-            group: link.group,
-            role,
-        };
-        self.abilities
+        self.indexes
+            .link_group(definition.owner, link.group)
             .iter()
-            .find(|candidate| {
-                candidate.owner == definition.owner && candidate.link == Some(expected)
+            .copied()
+            .find(|id| {
+                self.ability(*id)
+                    .and_then(|candidate| candidate.link)
+                    .is_some_and(|candidate| candidate.role == role)
             })
-            .map(|candidate| candidate.id)
     }
 
     #[must_use]
