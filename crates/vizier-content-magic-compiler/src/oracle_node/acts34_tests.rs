@@ -308,3 +308,24 @@ fn a_count_of_the_other_members_is_one_number() {
     let error = compile("Enchantment", text).expect_err(text);
     assert!(error.contains("each affected object"), "{error}");
 }
+
+/// "That creature" of "up to one target creature" is the set of the targets
+/// that are still legal, so a delayed trigger holds that set (rule 603.7c).
+#[test]
+fn a_delayed_trigger_holds_the_targets_of_a_group() {
+    compile(
+        "Creature",
+        "Whenever you attack, up to one target attacking creature can't be blocked this turn. At the beginning of the next end step, return that creature to its owner's hand. If you do, create a 1/1 white Soldier creature token.",
+    )
+    .unwrap();
+    // The held targets are no decision of the delayed ability.
+    let error = compile(
+        "Creature",
+        "Whenever you attack, up to one target attacking creature can't be blocked this turn. At the beginning of the next end step, return that creature to its owner's hand. If you do, a creature of your choice an opponent controls perpetually gets -1/-0.",
+    )
+    .expect_err("a choice in a delayed body");
+    assert!(
+        error.contains("delayed trigger body with a decision or payment"),
+        "{error}"
+    );
+}

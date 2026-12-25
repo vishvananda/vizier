@@ -6,6 +6,10 @@
 //! the ordinary operation owners, with that set as the result of the move; a
 //! card that left its zone before the trigger resolves is dropped first (rule
 //! 400.7). Work: one walk of the body and of its program.
+//!
+//! "That creature" of a group of targets, such as of "up to one target
+//! creature", is held the same way: the creator captures the targets that are
+//! still legal, which can be none (rule 608.2b).
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use std::collections::BTreeSet;
@@ -14,16 +18,26 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
     Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, Operation, ProgramKind,
-    RegionKind, SCHEDULED_SET_CAPTURE, ScheduleBoundaryKind, ScheduleStep, SelectorKind, ValueType,
+    RegionKind, Register, SCHEDULED_SET_CAPTURE, ScheduleBoundaryKind, ScheduleStep, SelectorKind,
+    ValueType,
 };
 
-use super::super::bindings::{Extent, Resolution, Scope};
+use super::super::bindings::{Extent, Resolution, Scope, TargetGroup};
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::objects::Objects;
 
-/// The results whose objects a body names as a set.
+/// The results and the target slots whose objects a body names as a set.
 #[derive(Default)]
-struct Moved(BTreeSet<u32>);
+struct Moved(BTreeSet<u32>, BTreeSet<u16>);
+
+/// The set that the creator captures for its body.
+#[derive(Clone, Copy)]
+enum Held {
+    /// The objects that one earlier move put somewhere.
+    Arrivals(u32),
+    /// The permanents of one group of targets.
+    Targets(u16),
+}
 
 impl Visitor for Moved {
     fn object_set(&mut self, set: &ir::ObjectSet) -> bool {
@@ -34,6 +48,9 @@ impl Visitor for Moved {
         } = set
         {
             self.0.insert(result.0);
+        }
+        if let ir::ObjectSet::Targets(slot) = set {
+            self.1.insert(slot.0);
         }
         true
     }
@@ -56,9 +73,25 @@ pub(super) fn register(
             || scope.battlefield_transition_producers.contains_key(result)
             || scope.batch_moves.contains_key(result)
     });
-    let result = moved.0.pop_first()?;
-    let refusal = if !moved.0.is_empty() {
+    moved.1.retain(|slot| {
+        scope
+            .bindings
+            .group(*slot)
+            .is_some_and(|group| group.permanent)
+    });
+    let sets = moved.0.len() + moved.1.len();
+    let held = match moved.0.pop_first() {
+        Some(result) => Held::Arrivals(result),
+        None => Held::Targets(moved.1.pop_first()?),
+    };
+    // A move of the creator can leave a target as another object (rule
+    // 400.7j), which the group does not name.
+    let moved_target = matches!(held, Held::Targets(_))
+        && super::super::delayed_captures::moves_objects(scope.emitter.effects());
+    let refusal = if sets > 1 {
         Some("delayed trigger of the cards of two moves")
+    } else if moved_target {
+        Some("delayed trigger of an object after a move")
     } else if scope.scheduled.is_some() {
         Some("second linked payload")
     } else if scope.loop_player.is_some() {
@@ -79,7 +112,7 @@ pub(super) fn register(
             NodeCapability::Engine(gap),
         )));
     }
-    Some(schedule(lowering, scope, operation, body, boundary, result))
+    Some(schedule(lowering, scope, operation, body, boundary, held))
 }
 
 fn schedule(
@@ -88,37 +121,23 @@ fn schedule(
     operation: &ir::Operation,
     body: &ir::Program,
     boundary: ScheduleBoundaryKind,
-    result: u32,
+    held: Held,
 ) -> Lowered<()> {
-    // The note of the instruction states where it put the objects. A single
-    // target that moved without a note went where its producer records.
-    let region = super::super::receipt::destination(scope, result).or_else(|| {
-        if scope.battlefield_transition_producers.contains_key(&result) {
-            Some(RegionKind::Battlefield)
-        } else {
-            scope
-                .transition_producers
-                .contains(&result)
-                .then_some(RegionKind::Exile)
+    let (set, region) = match held {
+        Held::Arrivals(result) => arrivals(lowering, scope, operation, result)?,
+        Held::Targets(slot) => {
+            let group = scope.bindings.group(slot).ok_or_else(|| {
+                lowering.refuse(
+                    "Operation",
+                    operation,
+                    NodeCapability::Engine("delayed trigger of this target"),
+                )
+            })?;
+            (group.objects, RegionKind::Battlefield)
         }
-    });
+    };
     let invalid = |lowering: &mut Lowering, gap: &'static str| {
         lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
-    };
-    // A graveyard belongs to one player, and a view holds no card of a hand.
-    let Some(region @ (RegionKind::Battlefield | RegionKind::Exile)) = region else {
-        return Err(invalid(
-            lowering,
-            "delayed trigger of arrivals in this zone",
-        ));
-    };
-    let moved = ir::ObjectSet::Transition {
-        result: ir::ResultId(result),
-        phase: ir::ObjectPhase::After,
-    };
-    let Objects::Set(set, _) = super::super::objects::lower_objects(lowering, scope, &moved)?
-    else {
-        return Err(invalid(lowering, "delayed trigger of one moved object"));
     };
     let mut later = Scope {
         resolution: Resolution::Triggered,
@@ -135,9 +154,26 @@ fn schedule(
         inputs: vec![captured, zone],
         maximum: MAXIMUM_BOUNDED_ITEMS,
     });
-    later
-        .transitions_after
-        .insert(result, (present, MAXIMUM_BOUNDED_ITEMS));
+    match held {
+        Held::Arrivals(result) => {
+            later
+                .transitions_after
+                .insert(result, (present, MAXIMUM_BOUNDED_ITEMS));
+        }
+        Held::Targets(slot) => {
+            let maximum = scope.bindings.group(slot).map_or(1, |group| group.maximum);
+            // The payload holds the objects and announces no target.
+            later.bindings.bind_group(
+                slot,
+                TargetGroup {
+                    targets: present,
+                    objects: present,
+                    maximum,
+                    permanent: true,
+                },
+            );
+        }
+    }
     lowering.field("body", |lowering| {
         super::super::body::lower_program(lowering, &mut later, body)?;
         super::super::event_successor::check_order(lowering, &later, body)
@@ -202,4 +238,44 @@ fn schedule(
     scope.scheduled = Some(Box::new(scheduled));
     super::general::register(scope, boundary);
     Ok(())
+}
+
+/// The set that one earlier move reports, and the zone that it reached.
+fn arrivals(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    result: u32,
+) -> Lowered<(Register, RegionKind)> {
+    // The note of the instruction states where it put the objects. A single
+    // target that moved without a note went where its producer records.
+    let region = super::super::receipt::destination(scope, result).or_else(|| {
+        if scope.battlefield_transition_producers.contains_key(&result) {
+            Some(RegionKind::Battlefield)
+        } else {
+            scope
+                .transition_producers
+                .contains(&result)
+                .then_some(RegionKind::Exile)
+        }
+    });
+    let invalid = |lowering: &mut Lowering, gap: &'static str| {
+        lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
+    };
+    // A graveyard belongs to one player, and a view holds no card of a hand.
+    let Some(region @ (RegionKind::Battlefield | RegionKind::Exile)) = region else {
+        return Err(invalid(
+            lowering,
+            "delayed trigger of arrivals in this zone",
+        ));
+    };
+    let moved = ir::ObjectSet::Transition {
+        result: ir::ResultId(result),
+        phase: ir::ObjectPhase::After,
+    };
+    let Objects::Set(set, _) = super::super::objects::lower_objects(lowering, scope, &moved)?
+    else {
+        return Err(invalid(lowering, "delayed trigger of one moved object"));
+    };
+    Ok((set, region))
 }

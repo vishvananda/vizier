@@ -433,7 +433,7 @@ fn singleton(later: &mut Scope, value: Register) -> Register {
 }
 
 /// Whether any operation proposes to move or to sacrifice a permanent.
-fn moves_objects<'a>(operations: impl IntoIterator<Item = &'a Operation>) -> bool {
+pub(super) fn moves_objects<'a>(operations: impl IntoIterator<Item = &'a Operation>) -> bool {
     operations.into_iter().any(|operation| {
         let moves = if let Operation::ProposeEvent { kind, .. }
         | Operation::ProposeEventWithResult { kind, .. } = operation

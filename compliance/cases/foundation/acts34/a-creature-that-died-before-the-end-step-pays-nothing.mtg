@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.acts34.a_creature_that_died_before_the_end_step_pays_nothing";
+case = "A target that died before the end step is not returned and no token is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["400.7", "603.7c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "b5c21cb0-95fc-4056-9c69-d1eba3bc853b" as $alora { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  A choose for $alora choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+  A cast $bolt targeting $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

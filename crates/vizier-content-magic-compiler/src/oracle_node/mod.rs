@@ -438,6 +438,7 @@ mod operation;
 #[cfg(test)]
 mod operations_tests;
 pub(crate) mod ordered_targets;
+mod other_members;
 mod outside;
 #[cfg(test)]
 mod outside_tests;
@@ -475,9 +476,7 @@ mod player_events2_tests;
 mod player_events_tests;
 mod player_extreme;
 mod player_facts;
-mod other_members;
 mod player_loop;
-mod villainous_loop;
 #[cfg(test)]
 mod player_loop_tests;
 #[cfg(test)]
@@ -595,9 +594,9 @@ mod target_chooser;
 mod target_count_gap;
 mod target_division;
 mod target_groups;
-mod targeted_players;
 mod target_player;
 mod target_relations;
+mod targeted_players;
 pub(crate) mod targets;
 #[cfg(test)]
 mod targets3_tests;
@@ -624,6 +623,7 @@ mod turned_face_up;
 mod union_sets;
 mod untap_share;
 pub(crate) mod values;
+mod villainous_loop;
 pub(crate) mod vocabulary;
 pub(crate) mod voting;
 mod voting_choices;
