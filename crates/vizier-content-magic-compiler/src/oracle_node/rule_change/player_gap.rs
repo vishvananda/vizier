@@ -112,7 +112,7 @@ fn prohibited(action: &ir::PlayerAction) -> &'static str {
     match action {
         A::Draw => "optional or replaced draw",
         A::GainLife => "life gain of this player set",
-        A::LoseLife => "life loss has no single place",
+        A::LoseLife => "life loss of this player set",
         A::WinGame => "game win of this player set",
         A::LoseGame { .. } => "game loss for this reason",
         A::SearchLibraries => "library search has no single place",

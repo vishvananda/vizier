@@ -371,3 +371,11 @@ fn protection_from_each_opponent_reads_the_controller() {
                   the chosen player.";
     assert!(compiles("Creature", chosen).is_err());
 }
+
+#[test]
+fn a_timed_rule_forbids_life_loss() {
+    compiles("Instant", "You can't lose life this turn.").unwrap();
+    compiles("Instant", "Players can't lose life this turn.").unwrap();
+    // No single reader knows the objects that cause a loss.
+    assert!(compiles("Instant", "You can't search libraries this turn.").is_err());
+}

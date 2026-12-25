@@ -399,6 +399,7 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         ProhibitedAct::BlockAffected
         | ProhibitedAct::CastSpell(_)
         | ProhibitedAct::GainLife(_)
+        | ProhibitedAct::LoseLife(_)
         | ProhibitedAct::LoseGame(_)
         | ProhibitedAct::WinGame(_)
         | ProhibitedAct::Block

@@ -2,8 +2,8 @@
 //! the amount once, from 0 to their life total, and the payment binds it for
 //! the consequence (rules 119.4, 118.3b and 118.12).
 
+use super::PendingVariable;
 use super::query::RulesQuery;
-use super::{PendingVariable, rule_query_effect};
 use crate::state::{GameInt, MagicEventKind, StackChoices, VariableId};
 use vizier_content_magic::ResolutionPaymentCost;
 use vizier_core::{ObjectId, PlayerId};
@@ -43,11 +43,7 @@ pub(super) fn choice(query: RulesQuery<'_>, object: ObjectId) -> Option<PendingV
     if !query.player_is_playing(payer) {
         return None;
     }
-    let locked = rule_query_effect::player_has_rule(
-        query,
-        payer,
-        rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED,
-    );
+    let locked = super::life_gain_prohibition::payment_locked(query, payer);
     let maximum = if locked {
         0
     } else {

@@ -18,6 +18,24 @@ impl LifeChangeHooks for Hooks<'_> {
     }
 }
 
+/// Whether a rule says that the player cannot lose life (rule 119.8).
+pub(super) fn loss_prohibited(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+) -> Result<bool, EngineFault> {
+    super::prohibition::player_prohibited(query, player, super::prohibition::PlayerAct::LoseLife)
+}
+
+/// Whether no amount of life but zero leaves the player, so none can be
+/// paid (rules 119.4b and 119.8).
+pub(super) fn payment_locked(query: RulesQuery<'_>, player: PlayerId) -> bool {
+    super::rule_query_effect::player_has_rule(
+        query,
+        player,
+        super::rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED,
+    ) || loss_prohibited(query, player).unwrap_or(true)
+}
+
 pub(super) fn gain_allowed(query: RulesQuery<'_>, player: PlayerId) -> Result<bool, EngineFault> {
     Hooks(query).gain_allowed(&player)
 }
@@ -35,6 +53,9 @@ pub(super) fn change(
             super::rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED,
         )
     {
+        return Ok(None);
+    }
+    if amount < 0 && loss_prohibited(query, player)? {
         return Ok(None);
     }
     vizier_engine::life_change::change(&Hooks(query), &player, before.get(), amount)
@@ -67,7 +88,7 @@ pub(super) fn allowed(query: RulesQuery<'_>, event: &MagicEventKind) -> Result<b
         return if after > before {
             Hooks(query).gain_allowed(player)
         } else {
-            Ok(true)
+            loss_prohibited(query, *player).map(|prohibited| !prohibited)
         };
     }
     Ok(true)

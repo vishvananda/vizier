@@ -178,6 +178,7 @@ pub(super) fn player_act(
         ir::PlayerAction::GainLife if !matches!(players, ir::PlayerSet::All) => {
             Named::Act(ProhibitedAct::GainLife)
         }
+        ir::PlayerAction::LoseLife => Named::Act(ProhibitedAct::LoseLife),
         ir::PlayerAction::LoseGame { reason: None } => Named::Act(ProhibitedAct::LoseGame),
         ir::PlayerAction::WinGame => Named::Act(ProhibitedAct::WinGame),
         ir::PlayerAction::Draw => Named::Act(ProhibitedAct::Draw),
@@ -189,7 +190,6 @@ pub(super) fn player_act(
         }
         ir::PlayerAction::GainLife
         | ir::PlayerAction::LoseGame { reason: Some(_) }
-        | ir::PlayerAction::LoseLife
         | ir::PlayerAction::SearchLibraries
         | ir::PlayerAction::BecomeMonarch
         | ir::PlayerAction::ReceiveCounters(Some(_))

@@ -81,14 +81,21 @@ pub(super) fn exchange_after<'b>(
     let before_second = life_before(query, prior, second)?;
     // An exchange cannot happen partially: if either total would change but
     // that player cannot change life totals, neither player exchanges.
+    // Nor does it happen where the player with the higher total cannot lose
+    // life (rule 119.8).
+    let higher = if before_first > before_second {
+        first
+    } else {
+        second
+    };
     if before_first != before_second
-        && [first, second].into_iter().any(|player| {
+        && ([first, second].into_iter().any(|player| {
             super::rule_query_effect::player_has_rule(
                 query,
                 player,
                 super::rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED,
             )
-        })
+        }) || super::life_gain_prohibition::loss_prohibited(query, higher)?)
     {
         return Ok(None);
     }

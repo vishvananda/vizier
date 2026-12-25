@@ -94,11 +94,7 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
             return Some(i64::from(super::monarch::holder(query) == Some(player)));
         }
         PlayerFact::PayableLife => {
-            let locked = super::rule_query_effect::player_has_rule(
-                query,
-                player,
-                super::rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED,
-            );
+            let locked = super::life_gain_prohibition::payment_locked(query, player);
             let life = query.player(player)?.life.get();
             return Some(if locked { 0 } else { life.max(0) });
         }

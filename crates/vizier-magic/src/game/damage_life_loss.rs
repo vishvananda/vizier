@@ -71,19 +71,33 @@ pub(super) fn record(
             });
         }
     }
-    if floors.is_empty() {
-        return Ok(());
+    let mut kept = Vec::new();
+    for player in losses.keys() {
+        // A player who cannot lose life takes the damage and loses nothing
+        // (rule 119.8), also where the life total cannot change.
+        if super::life_gain_prohibition::payment_locked(query, *player) {
+            kept.push(*player);
+        }
     }
-    for (player, mut floors) in floors {
+    for (player, losses) in &mut losses {
+        if kept.contains(player) {
+            damage.results.push(DamageLifeLoss {
+                game,
+                player: *player,
+                amount: CheckedI64::ZERO,
+            });
+            continue;
+        }
+        let player = *player;
+        let Some(mut floors) = floors.remove(&player) else {
+            continue;
+        };
         let before = query
             .player(player)
             .ok_or(EngineFault::TriggerPlayer)?
             .life
             .get();
         let simultaneous_gain = simultaneous_gain(query, gains, player)?;
-        let losses = losses
-            .get_mut(&player)
-            .expect("floors only for damage recipients");
         let raw = total_loss(losses);
         // Multiple source-independent floors reduce to the highest applicable threshold.
         floors.sort_by_key(|floor| std::cmp::Reverse(floor.minimum));

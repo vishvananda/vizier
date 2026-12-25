@@ -108,12 +108,7 @@ pub(super) fn can_pay_life<'a>(
     cost: u64,
 ) -> bool {
     let engine = engine.into();
-    (cost == 0
-        || !super::rule_query_effect::player_has_rule(
-            engine,
-            player,
-            super::rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED,
-        ))
+    (cost == 0 || !super::life_gain_prohibition::payment_locked(engine, player))
         && engine
             .player(player)
             .is_some_and(|state| life_covers_cost(state.life.get(), cost))

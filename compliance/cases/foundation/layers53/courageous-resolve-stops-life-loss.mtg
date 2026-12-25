@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers53.courageous-resolve-stops-life-loss";
+case = "A spell that makes a player lose life does nothing to a player who cannot lose life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["119.8", "101.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 5; }
+  mana A = { white: 8 };
+  zone A.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $top; }
+  mana B = { black: 1 };
+  card oracle "3f7452aa-b075-47d9-b61f-061d61c7d1b4" as $resolve { owner = A; zone = hand; }
+  card oracle "d9f2c571-b357-4d4d-94c5-fd47551bb842" as $bump { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $resolve choosing { target_group 1 = []; };
+  B cast $bump targeting A;
+}

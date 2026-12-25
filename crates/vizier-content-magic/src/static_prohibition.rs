@@ -363,6 +363,7 @@ pub(crate) fn restriction(
             crate::activation_source_predicate_is_supported,
         ),
         ProhibitedAct::GainLife(_)
+        | ProhibitedAct::LoseLife(_)
         | ProhibitedAct::LoseGame(_)
         | ProhibitedAct::WinGame(_)
         | ProhibitedAct::Activate(_, None)

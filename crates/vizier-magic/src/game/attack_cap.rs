@@ -98,6 +98,7 @@ impl Caps {
                     ProhibitedAct::BlockAffected
                     | ProhibitedAct::CastSpell(_)
                     | ProhibitedAct::GainLife(_)
+                    | ProhibitedAct::LoseLife(_)
                     | ProhibitedAct::LoseGame(_)
                     | ProhibitedAct::WinGame(_)
                     | ProhibitedAct::Block

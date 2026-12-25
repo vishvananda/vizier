@@ -24,6 +24,7 @@ use crate::state::{CopiableValues, ObjectReference, ObjectRole};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum PlayerAct {
     GainLife,
+    LoseLife,
     LoseGame,
     WinGame,
     /// Getting counters that are not poison counters.
@@ -64,6 +65,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
     };
     match *prohibited {
         ProhibitedAct::GainLife(players) => (act == PlayerAct::GainLife).then_some(players),
+        ProhibitedAct::LoseLife(players) => (act == PlayerAct::LoseLife).then_some(players),
         ProhibitedAct::LoseGame(players) => (act == PlayerAct::LoseGame).then_some(players),
         ProhibitedAct::WinGame(players) => (act == PlayerAct::WinGame).then_some(players),
         // A rule about each kind of counter covers poison counters too.
@@ -446,6 +448,7 @@ fn cast_forbidden(
         | ProhibitedAct::EntersUncastExiled
         | ProhibitedAct::CounterSpell(_)
         | ProhibitedAct::GainLife(_)
+        | ProhibitedAct::LoseLife(_)
         | ProhibitedAct::LoseGame(_)
         | ProhibitedAct::WinGame(_)
         | ProhibitedAct::Activate(..)
