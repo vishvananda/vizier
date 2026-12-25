@@ -100,7 +100,10 @@ pub(super) fn frame_by_role(
     let single = trigger.alternatives.is_empty();
     let source_changes_zone =
         spec.event == TriggerEventKind::ZoneChange && spec.subject == TriggerSubject::Source;
-    let departs = single && source_changes_zone && spec.from_zone == Some(AbilityZone::Battlefield);
+    let departs = single
+        && source_changes_zone
+        && (spec.from_zone == Some(AbilityZone::Battlefield)
+            || (spec.from_zone.is_none() && spec.to_zone == Some(AbilityZone::Graveyard)));
     let host_departs = staged::attached_departure(trigger);
     if host_departs && staged::aura_successor(host, trigger, unconditional, announcement, body) {
         trigger.spec.zone_change_reason = crate::ZoneChangeReasonFilter::DiesOrExiled;

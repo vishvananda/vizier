@@ -285,3 +285,16 @@ fn damage_prevention_reads_source_identity_and_bound_source_objects() {
         "unexpected refusal: {refused}"
     );
 }
+
+#[test]
+fn graveyard_from_anywhere_triggers_read_the_source_owner() {
+    assert_node(
+        "Legendary Creature — Eldrazi",
+        "When this creature is put into a graveyard from anywhere, its owner shuffles their \
+         graveyard into their library.",
+    );
+    assert_node(
+        "Legendary Creature — Eldrazi",
+        "When this creature is put into a graveyard from anywhere, you gain 1 life.",
+    );
+}
