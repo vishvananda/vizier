@@ -134,3 +134,9 @@ fn a_mode_can_make_the_opponent_sacrifice() {
         "Choose one —\n• Each opponent sacrifices an artifact of their choice.\n• Each opponent sacrifices an enchantment of their choice.",
     );
 }
+
+#[test]
+fn an_affinity_for_a_described_permanent_counts_those_you_control() {
+    accepts("Creature — Kraken", "Affinity for snow lands");
+    accepts("Creature — Construct", "Affinity for artifact creatures");
+}

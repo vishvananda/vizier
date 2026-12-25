@@ -254,6 +254,28 @@ fn conditional(
     }
 }
 
+/// "This spell costs {1} less to cast for each" permanent of the quality that
+/// you control.
+pub(super) fn reduced_for_each_controlled(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    quality: &ir::ObjectFilter,
+) -> Lowered<NodeAbility> {
+    let controlled = ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(vec![
+            quality.clone(),
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+        ]),
+    };
+    let each = ir::ManaReduction {
+        color: None,
+        amount: ir::Expr::CountObjects(Box::new(controlled)),
+    };
+    reduction::lower(lowering, ability, &[each])
+}
+
 /// One casting rule of a card.
 pub(super) fn lower(
     lowering: &mut Lowering,

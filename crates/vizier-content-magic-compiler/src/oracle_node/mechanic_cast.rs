@@ -287,6 +287,20 @@ pub(super) fn affinity(
     else {
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Slot("affinity parameter")));
     };
+    // An affinity for any other permanent is the counted cost reduction that
+    // its reminder text states (rule 702.41a).
+    if !matches!(
+        filter,
+        ir::ObjectFilter::CardType(_) | ir::ObjectFilter::Token | ir::ObjectFilter::Subtype(_)
+    ) {
+        let mut counted = super::casting::reduced_for_each_controlled(lowering, ability, filter)?;
+        if let NodeAbility::Group(group) = &mut counted {
+            group.kind = GroupKind::Cast;
+            group.keyword = "Affinity";
+            group.listed = true;
+        }
+        return Ok(counted);
+    }
     let quality = lowering.field("filter", |lowering| affinity_quality(lowering, filter))?;
     let program = match &quality {
         crate::AffinityQuality::PermanentType(kind) => restriction(

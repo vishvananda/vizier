@@ -48,14 +48,9 @@ fn affinity_qualities_render_from_the_linked_catalog() {
 
 #[test]
 fn affinity_does_not_erase_extra_quality_constraints() {
+    // The extra quality stays in the count, not in a permanent type.
     let audits = super::tests::audit("Creature — Kraken", "Affinity for snow lands");
-    assert!(
-        audits.iter().flat_map(|a| &a.refusals).any(|r| r.capability
-            == super::NodeCapability::Engine(
-                "affinity that tests each permanent with a predicate"
-            )),
-        "{audits:?}"
-    );
+    assert!(audits.iter().all(|a| a.refusals.is_empty()), "{audits:?}");
 }
 
 #[test]
