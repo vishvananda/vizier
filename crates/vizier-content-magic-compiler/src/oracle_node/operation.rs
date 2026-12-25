@@ -949,9 +949,6 @@ fn create_effect(
     {
         return players_do::control(lowering, scope, operation);
     }
-    if super::movement::face_down::look_permission(scope, operation) {
-        return Ok(());
-    }
     if let ir::Operation::CreateContinuousEffect {
         source,
         affected,
@@ -960,6 +957,13 @@ fn create_effect(
         evaluation,
     } = operation
     {
+        let stripped =
+            super::movement::face_down::take_look_permissions(scope, affected, changes, duration);
+        let changes = match stripped.as_deref() {
+            Some([]) => return Ok(()),
+            Some(rest) => rest,
+            None => changes.as_slice(),
+        };
         if let Some(lowered) = super::temporary_requirement::create(lowering, scope, operation) {
             return lowered;
         }

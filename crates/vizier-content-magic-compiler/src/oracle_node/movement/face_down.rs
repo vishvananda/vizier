@@ -106,26 +106,40 @@ pub(super) fn exile(
     Some(Ok(()))
 }
 
-/// "You may look at that card for as long as it remains exiled": the
+/// "You may look at that card for as long as it remains exiled", alone or
+/// alongside other rules of the same effect ("look at and play"): the
 /// permission is part of the move that made the card face down (rule 406.3a),
-/// and the knowledge ends when the card leaves exile.
-pub(in super::super) fn look_permission(scope: &mut Scope, operation: &ir::Operation) -> bool {
-    let ir::Operation::CreateContinuousEffect {
-        source: _,
-        affected: ir::EffectSubjects::Players(players),
-        changes,
-        duration,
-        evaluation: _,
-    } = operation
-    else {
-        return false;
+/// and the knowledge ends when the card leaves exile. Returns `None` when
+/// no change is a look permission of a face-down exile of this program.
+pub(in super::super) fn take_look_permissions(
+    scope: &mut Scope,
+    affected: &ir::EffectSubjects,
+    changes: &[ir::Change],
+    duration: &ir::Duration,
+) -> Option<Vec<ir::Change>> {
+    let ir::EffectSubjects::Players(players) = affected else {
+        return None;
     };
-    let [
-        ir::Change::PlayerRule(ir::PlayerRule::Visibility {
-            objects,
-            audience: ir::VisibilityAudience::AffectedPlayer,
-        }),
-    ] = changes.as_slice()
+    if !super::super::players::is_controller(players) {
+        return None;
+    }
+    let mut took = false;
+    let mut rest = Vec::with_capacity(changes.len());
+    for change in changes {
+        if grant_look(scope, change, duration) {
+            took = true;
+        } else {
+            rest.push(change.clone());
+        }
+    }
+    took.then_some(rest)
+}
+
+fn grant_look(scope: &mut Scope, change: &ir::Change, duration: &ir::Duration) -> bool {
+    let ir::Change::PlayerRule(ir::PlayerRule::Visibility {
+        objects,
+        audience: ir::VisibilityAudience::AffectedPlayer,
+    }) = change
     else {
         return false;
     };
@@ -142,7 +156,7 @@ pub(in super::super) fn look_permission(scope: &mut Scope, operation: &ir::Opera
     let Some(moved) = scope.face_down_moves.get(&result).copied() else {
         return false;
     };
-    if !lasting || !super::super::players::is_controller(players) {
+    if !lasting {
         return false;
     }
     let controller = scope.controller();

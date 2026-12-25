@@ -1412,3 +1412,5 @@ mod scenario_faults2_tests;
 #[cfg(test)]
 #[path = "scenario-faults_tests.rs"]
 mod scenario_faults_tests;
+#[cfg(test)]
+mod sets52_tests;

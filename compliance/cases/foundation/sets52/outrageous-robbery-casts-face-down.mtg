@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets52.outrageous_robbery_casts_face_down";
+case = "Outrageous Robbery exiles an opponent's top card face down and lets its controller cast it with any mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "persistence:sets52-outrageous-robbery-casts-face-down"];
+covers = ["406.3a", "406.3b", "601.3", "611.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "5b194438-6946-45dd-8d77-c9de8c115d09" as $robbery { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+  mana A = { black: 4, white: 1 };
+}
+
+actions {
+  A cast $robbery choosing { variable x = 1; target_group 1 = [B]; };
+  checkpoint;
+  A cast $bears;
+}
