@@ -67,27 +67,9 @@ fn request(cursor: &InFlightAction) -> Option<&SimultaneousSacrificeInstruction>
 }
 
 pub(in crate::game) fn supports(engine: &MagicEngine, object: ObjectId) -> bool {
-    // The program of a modal ability is that of its first printed mode, so
-    // read the selected mode that sacrifices.
     Context::load(engine.rules_query(), object)
         .ok()
-        .and_then(|context| {
-            let query = engine.rules_query();
-            let modes = super::modal::occurrences(query, &context);
-            (1..=modes)
-                .filter_map(|ordinal| {
-                    super::modal::occurrence_program(query, &context, ordinal).ok()
-                })
-                .map(|(program, _)| program)
-                .find(|program| {
-                    program
-                        .required_capabilities
-                        .contains(&vizier_rules::Capability::CoreAction(
-                            vizier_rules::ActionKind::SimultaneousSacrifice,
-                        ))
-                })
-                .or_else(|| engine.pack.catalog().program(context.program()))
-        })
+        .and_then(|context| engine.pack.catalog().program(context.program()))
         .is_some_and(|program| {
             // The node frame validates an announced player. The choice can
             // be reconstructed from a single isolated action with no prior
@@ -563,10 +545,11 @@ pub(super) fn initial(
     object: ObjectId,
 ) -> Result<ProgramEvaluation, EngineFault> {
     let context = Context::load(engine.rules_query(), object)?;
+    let mut evaluation = context.new_evaluation(engine.rules_query())?;
     if !supports(engine, object) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
-    let sacrifices = |operation: &vizier_rules::Operation| {
+    super::staged_prefix::reach(engine, &context, object, &mut evaluation, &|operation| {
         matches!(
             operation,
             vizier_rules::Operation::ApplyAction {
@@ -574,11 +557,7 @@ pub(super) fn initial(
                 ..
             }
         )
-    };
-    // A later mode waits without the earlier ones (rule 608.2c).
-    let mode = super::modal_prefix::position(engine, &context, object, None, &sacrifices)?;
-    let mut evaluation = super::modal_prefix::rebuild(engine, object, mode)?;
-    super::staged_prefix::reach(engine, &context, object, &mut evaluation, &sacrifices)?;
+    })?;
     let chunk = context.resume(engine.rules_query(), object, &mut evaluation, u64::MAX)?;
     if chunk.complete || chunk.fizzled {
         return Err(EngineFault::InvalidInFlightCursor);

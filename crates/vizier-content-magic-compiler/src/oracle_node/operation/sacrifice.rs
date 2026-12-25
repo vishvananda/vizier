@@ -1136,6 +1136,12 @@ fn choose_sacrifice(
     } else {
         None
     };
+    // The action of the closed domains is rebuilt from the program of the
+    // whole ability. A mode asks by the players' selection, as a counted one
+    // does, so each occurrence of a mode is rebuilt from its own program.
+    if scope.resolution == Resolution::Other && (scope.spell_mode || scope.triggered_mode) {
+        return chosen_sacrifice(lowering, scope, operation, players, objects, ONE);
+    }
     // A lone sacrifice by the controller or the opponents has its own program.
     if scope.extent == Extent::Whole && !targeted_spell {
         if let Some(group) = group
@@ -1157,8 +1163,7 @@ fn choose_sacrifice(
                 return Ok(());
             }
         }
-        // A mode resolves as its own ability.
-        if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode) {
+        if scope.resolution == Resolution::Other {
             return Err(lowering.refuse(
                 "PlayerSet",
                 players,
