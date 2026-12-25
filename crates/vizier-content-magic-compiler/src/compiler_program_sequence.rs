@@ -1,7 +1,7 @@
 //! Compose typed resolution programs with disjoint local registers.
 use crate::AbilitySpec;
 use std::collections::{BTreeMap, BTreeSet};
-use vizier_rules::{Operation, Program, Register};
+use vizier_rules::{CaptureSpec, Operation, Program, Register, ValueType};
 pub(crate) fn sequence(spec: &AbilitySpec) -> Option<Program> {
     if let Some(program) = crate::compiler::lower_one_effect_spec(spec) {
         return Some(program);
@@ -89,31 +89,78 @@ pub(crate) fn bind_placed(
         bindings.insert(parameter.index, mapped);
     }
     let offset = next;
+    let relocated = |r: Register| {
+        bindings
+            .get(&r.index)
+            .copied()
+            .unwrap_or_else(|| Register::new(r.index + offset, r.value_type))
+    };
     let mut operations = branch.operations;
     crate::compiler_schedule::plan::maximum_register_index(&Program {
         operations: operations.clone(),
         ..primary.clone()
     })
     .checked_add(offset)?;
-    crate::compiler_program_remap::operations(
-        &mut operations,
-        &|r| {
-            bindings
-                .get(&r.index)
-                .copied()
-                .unwrap_or_else(|| Register::new(r.index + offset, r.value_type))
-        },
-        slot_offset,
-    );
+    crate::compiler_program_remap::operations(&mut operations, &relocated, slot_offset);
     primary
         .required_capabilities
         .extend(branch.required_capabilities);
-    for capture in branch.captures {
+    let mut tags = BTreeMap::new();
+    for mut capture in branch.captures {
+        let moved = receipt_capture_tag(capture, &relocated);
+        if moved != capture.tag {
+            tags.insert(capture.tag, moved);
+            capture.tag = moved;
+        }
         if !primary.captures.contains(&capture) {
             primary.captures.push(capture);
         }
     }
+    retag_loads(&mut operations, &tags);
     Some(operations)
+}
+
+/// The capture of a move or destruction receipt has the register of the
+/// receipt in its tag, so it moves with that register.
+fn receipt_capture_tag(capture: CaptureSpec, relocated: &impl Fn(Register) -> Register) -> u16 {
+    let receipt = |index| relocated(Register::new(index, ValueType::ObjectSet));
+    if let Some(index) = capture.tag.checked_sub(0x8000)
+        && index < 0x4000
+        && vizier_rules::zone_move_arrivals_capture(receipt(index)).is_some()
+        && Some(capture)
+            == vizier_rules::zone_move_arrivals_capture(Register::new(index, ValueType::ObjectSet))
+    {
+        0x8000 + receipt(index).index
+    } else if vizier_rules::holds_graveyard_departures(capture.tag) {
+        let index = capture.tag - 0xc000;
+        vizier_rules::graveyard_departures_capture(receipt(index))
+            .map_or(capture.tag, |moved| moved.tag)
+    } else {
+        capture.tag
+    }
+}
+
+fn retag_loads(operations: &mut [Operation], tags: &BTreeMap<u16, u16>) {
+    for operation in operations {
+        if let Operation::LoadCapture { capture_tag, .. } = operation {
+            if let Some(tag) = tags.get(capture_tag) {
+                *capture_tag = *tag;
+            }
+        } else if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            retag_loads(then_operations, tags);
+            retag_loads(else_operations, tags);
+        } else if let Operation::ForEach { operations, .. }
+        | Operation::Simultaneous { operations, .. }
+        | Operation::ProposeZoneMoveThen { operations, .. } = operation
+        {
+            retag_loads(operations, tags);
+        }
+    }
 }
 
 pub(super) fn continuation_slots(operations: &[Operation]) -> BTreeSet<u16> {

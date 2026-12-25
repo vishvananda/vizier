@@ -102,3 +102,11 @@ fn a_targeting_rule_can_name_sources_that_opponents_control() {
         "This creature can't be the target of abilities from artifact sources.",
     );
 }
+
+#[test]
+fn a_casting_branch_keeps_the_receipt_capture_of_each_arm() {
+    accepts(
+        "Sorcery",
+        "Gift a card\nReturn target creature card from your graveyard to the battlefield. Then if the gift was promised and that creature isn't legendary, create a token that's a copy of that creature, except it's 1/1.",
+    );
+}
