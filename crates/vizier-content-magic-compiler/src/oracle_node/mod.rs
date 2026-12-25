@@ -507,6 +507,8 @@ mod players;
 #[cfg(test)]
 mod players2_tests;
 pub(crate) mod power_damage;
+#[cfg(test)]
+mod predicates51_tests;
 pub(crate) mod public_choice;
 pub(crate) mod rampage;
 #[cfg(test)]

@@ -422,6 +422,20 @@ impl RulesQuery<'_> {
                 source_controller,
                 &mut candidates,
             ),
+            // Linear in the source's exile record (CR 607.2a), not all of exile.
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::ExiledWithSource,
+                ..
+            } => {
+                if let Some(cards) =
+                    super::evaluator::RuntimeQueries::cards_exiled_with(self, source)
+                {
+                    candidates.extend(cards.into_iter().filter_map(|card| match card {
+                        ObjectReference::Live(id) => Some(Target::Object(id)),
+                        ObjectReference::LastKnown(_) => None,
+                    }));
+                }
+            }
             TargetPredicate::KindsMatching { kinds, .. } => {
                 for (domain, _) in kinds {
                     self.push_domain_candidates(*domain, source_controller, &mut candidates);

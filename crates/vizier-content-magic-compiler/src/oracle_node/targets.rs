@@ -1419,26 +1419,42 @@ fn lower_target(
         // A domain can name the graveyard even when the filter adds no
         // zone condition, as in "target card from a graveyard".
         let graveyard = reads.arrivals;
-        let predicate = filter::lower_target_reading(lowering, scope, reads, &target.filter)?;
-        let lowered = if per_player(chooser)
-            && matches!(&target.filter, ir::ObjectFilter::Not(excluded)
-                if matches!(excluded.as_ref(), ir::ObjectFilter::CardType(CardType::Land)))
-            && target.players.is_none()
-        {
-            Some((
-                ValueType::Target,
-                crate::compiler_zone_move::nonland_permanent_predicate(),
-            ))
-        } else if graveyard || predicate.zone.is_some() || exiled_card(target) {
-            card_predicate(target, predicate)
-        } else if let Some(kinds) = ability_kinds(&target.kind)
-            && target.players.is_none()
-        {
-            stack_object_matching(kinds, predicate)
-        } else if spell_or_permanent(&target.kind) && target.players.is_none() {
-            spell_or_permanent_matching(predicate)
+        let lowered = if let Some(rest) = exiled_with_source_filter(target) {
+            let mut predicate = filter::lower_target_reading(lowering, scope, reads, &rest)?;
+            if predicate.zone.is_none() || matches!(predicate.zone, Some(CardZone::Exile)) {
+                predicate.zone = None;
+                if predicate.predicate.is_none() {
+                    predicate.predicate = Some(ObjectPredicate::All(Vec::new()));
+                }
+                matching(
+                    vizier_content_magic::TargetObjectDomain::ExiledWithSource,
+                    predicate,
+                )
+            } else {
+                None
+            }
         } else {
-            target_predicate(&target.kind, target.players.as_ref(), predicate)
+            let predicate = filter::lower_target_reading(lowering, scope, reads, &target.filter)?;
+            if per_player(chooser)
+                && matches!(&target.filter, ir::ObjectFilter::Not(excluded)
+                    if matches!(excluded.as_ref(), ir::ObjectFilter::CardType(CardType::Land)))
+                && target.players.is_none()
+            {
+                Some((
+                    ValueType::Target,
+                    crate::compiler_zone_move::nonland_permanent_predicate(),
+                ))
+            } else if graveyard || predicate.zone.is_some() || exiled_card(target) {
+                card_predicate(target, predicate)
+            } else if let Some(kinds) = ability_kinds(&target.kind)
+                && target.players.is_none()
+            {
+                stack_object_matching(kinds, predicate)
+            } else if spell_or_permanent(&target.kind) && target.players.is_none() {
+                spell_or_permanent_matching(predicate)
+            } else {
+                target_predicate(&target.kind, target.players.as_ref(), predicate)
+            }
         };
         Ok(lowered)
     });
@@ -1810,6 +1826,40 @@ fn lower_count(
 fn exiled_card(target: &ir::TargetSpec) -> bool {
     matches!(&target.kind, ir::TargetKind::Object(domain)
         if domain.kind == ir::ObjectKind::Card && domain.zones == [ir::EventZone::Exile])
+}
+
+/// Strip `ExiledWith(Source)` from an exile-card target filter so the target
+/// uses `TargetObjectDomain::ExiledWithSource` (rule 607.2a).
+fn exiled_with_source_filter(target: &ir::TargetSpec) -> Option<ir::ObjectFilter> {
+    if target.players.is_some() || !exiled_card(target) {
+        return None;
+    }
+    if matches!(
+        target.filter,
+        ir::ObjectFilter::ExiledWith(ir::ObjectRef::Source)
+    ) {
+        return Some(ir::ObjectFilter::Any);
+    }
+    let ir::ObjectFilter::AllOf(parts) = &target.filter else {
+        return None;
+    };
+    let mut found = false;
+    let mut rest = Vec::with_capacity(parts.len());
+    for part in parts {
+        if matches!(part, ir::ObjectFilter::ExiledWith(ir::ObjectRef::Source)) {
+            found = true;
+        } else {
+            rest.push(part.clone());
+        }
+    }
+    if !found {
+        return None;
+    }
+    Some(match rest.len() {
+        0 => ir::ObjectFilter::Any,
+        1 => rest.remove(0),
+        _ => ir::ObjectFilter::AllOf(rest),
+    })
 }
 
 /// A card that is face down in exile has no characteristics (rule 406.3),

@@ -87,4 +87,8 @@ fn compares_exiled(predicate: &ObjectPredicate) -> bool {
 #[must_use]
 pub fn targets_read_exile_record(ability: &AbilityDefinition) -> bool {
     crate::release_flags::a_target_or_trigger_tests(ability, compares_exiled)
+        || crate::release_flags::a_target_domain(
+            ability,
+            crate::TargetObjectDomain::ExiledWithSource,
+        )
 }

@@ -772,6 +772,41 @@ pub(crate) fn a_target_or_trigger_tests(
             .any(|group| target_tests(&group.predicate, test))
 }
 
+/// Whether any target of the ability (direct or on a mode) draws from `domain`.
+pub(crate) fn a_target_domain(
+    ability: &AbilityDefinition,
+    wanted: crate::TargetObjectDomain,
+) -> bool {
+    ability
+        .targets
+        .iter()
+        .chain(
+            ability
+                .mode_choice
+                .iter()
+                .flat_map(|choice| &choice.modes)
+                .flat_map(|mode| &mode.targets),
+        )
+        .any(|group| target_uses_domain(&group.predicate, wanted))
+}
+
+fn target_uses_domain(target: &TargetPredicate, wanted: crate::TargetObjectDomain) -> bool {
+    if let TargetPredicate::SameController(each)
+    | TargetPredicate::SameOwner(each)
+    | TargetPredicate::Related { inner: each, .. }
+    | TargetPredicate::UpToCount { inner: each, .. } = target
+    {
+        return target_uses_domain(each, wanted);
+    }
+    if let TargetPredicate::KindsMatching { kinds, .. } = target {
+        return kinds.iter().any(|(domain, _)| *domain == wanted);
+    }
+    matches!(
+        target,
+        TargetPredicate::ObjectMatching { domain, .. } if *domain == wanted
+    )
+}
+
 fn target_tests(target: &TargetPredicate, test: fn(&ObjectPredicate) -> bool) -> bool {
     if let TargetPredicate::SameController(each)
     | TargetPredicate::SameOwner(each)
