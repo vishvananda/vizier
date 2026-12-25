@@ -140,9 +140,10 @@ pub fn lower_scoped(
             return Err(lowering.refuse(TYPE, ability, NodeCapability::Slot("plot trigger scope")));
         }
         vec![AbilityZone::Exile]
-    } else if describes_own_zones(&inner) {
+    } else if describes_own_zones(&inner) || command_and_battlefield_cost(&zones, &inner) {
         // The engine reads the characteristics that a card states for itself
-        // from each zone that it can be in (rule 113.6).
+        // from each zone that it can be in (rule 113.6), and command-zone
+        // cost modifiers from cards in the command zone.
         zones
     } else {
         if zones.iter().any(|zone| {
@@ -936,6 +937,16 @@ fn describes_own_zones(ability: &NodeAbility) -> bool {
         .as_ref()
         .and_then(|contribution| contribution.selector.object_relation.zone_domain())
         .is_some_and(|domain| domain.subject == vizier_content_magic::StaticZoneSubject::Source)
+}
+
+fn command_and_battlefield_cost(zones: &[AbilityZone], ability: &NodeAbility) -> bool {
+    matches!(
+        zones,
+        [AbilityZone::Command, AbilityZone::Battlefield]
+            | [AbilityZone::Battlefield, AbilityZone::Command]
+    ) && matches!(ability, NodeAbility::Static(node)
+        if node.contribution.is_none()
+            && vizier_content_magic::decode_static_cost_modifier(&node.program).is_ok())
 }
 
 fn ability_zone(lowering: &mut Lowering, zone: &ir::EventZone) -> Lowered<AbilityZone> {

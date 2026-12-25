@@ -363,15 +363,24 @@ impl MagicEngine {
             };
             // Each instance of a granted cost rule changes the cost once more.
             // An emblem's abilities never change (rule 114.5).
+            let in_command_zone = self.state.objects().get(source).is_some_and(|object| {
+                matches!(object.role, ObjectRole::ZoneCard)
+                    && object.location == self.location(crate::state::ZoneKind::Command, None)
+            });
             let has_modifier = |ability: &vizier_content_magic::AbilityDefinition| {
-                ability
-                    .programs
-                    .continuous
-                    .iter()
-                    .filter_map(|program| self.pack.catalog().program(*program))
-                    .any(|program| decode_static_cost_modifier(program).is_ok())
+                (!in_command_zone
+                    || ability
+                        .active_zones
+                        .zones
+                        .contains(&vizier_content_magic::AbilityZone::Command))
+                    && ability
+                        .programs
+                        .continuous
+                        .iter()
+                        .filter_map(|program| self.pack.catalog().program(*program))
+                        .any(|program| decode_static_cost_modifier(program).is_ok())
             };
-            let instances = if emblem_abilities.is_some() {
+            let instances = if emblem_abilities.is_some() || in_command_zone {
                 ability_ids
                     .iter()
                     .filter_map(|id| self.pack.catalog().ability(*id))
@@ -682,9 +691,9 @@ impl MagicEngine {
         if !self.pack.has_static_cost_modifiers() {
             return Vec::new();
         }
-        let emblems = self.emblem_static_cost_sources();
+        let command_sources = self.command_static_cost_sources();
         if !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield() {
-            return emblems;
+            return command_sources;
         }
         let mut candidates = self.static_ability_source_candidates(|ability| {
             ability
@@ -694,7 +703,7 @@ impl MagicEngine {
                 .filter_map(|program| self.pack.catalog().program(*program))
                 .any(|program| decode_static_cost_modifier(program).is_ok())
         });
-        candidates.sources.extend(emblems);
+        candidates.sources.extend(command_sources);
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_static_cost_source_query(
             candidates.objects_scanned,
@@ -713,16 +722,58 @@ impl MagicEngine {
             .map(|face| face.abilities.as_slice())
     }
 
-    fn emblem_static_cost_sources(&self) -> Vec<ObjectId> {
+    /// The player who controls a cost-modifier source, or the owner of a card
+    /// whose ability functions in the command zone (rule 109.4a).
+    pub(super) fn cost_source_controller(&self, source: ObjectId) -> Option<PlayerId> {
+        let object = self.state.objects().get(source)?;
+        if matches!(object.role, ObjectRole::ZoneCard)
+            && object.location == self.location(crate::state::ZoneKind::Command, None)
+        {
+            return self.owner(source);
+        }
+        self.controller(source)
+    }
+
+    fn command_static_cost_sources(&self) -> Vec<ObjectId> {
         let command = self.location(crate::state::ZoneKind::Command, None);
         let mut sources = Vec::new();
         for source in self.objects_in(command).iter().copied() {
-            let Some(abilities) = self.emblem_abilities(source) else {
+            if let Some(abilities) = self.emblem_abilities(source) {
+                if abilities
+                    .iter()
+                    .filter_map(|ability| self.pack.catalog().ability(*ability))
+                    .flat_map(|ability| ability.programs.continuous.iter())
+                    .filter_map(|program| self.pack.catalog().program(*program))
+                    .any(|program| decode_static_cost_modifier(program).is_ok())
+                {
+                    sources.push(source);
+                }
+                continue;
+            }
+            let Some(object) = self.state.objects().get(source) else {
                 continue;
             };
-            if abilities
+            if !matches!(object.role, ObjectRole::ZoneCard) {
+                continue;
+            }
+            let Ok(characteristics) = derive_characteristics_shared(
+                &self.state,
+                self.pack.catalog(),
+                &self.characteristic_rules,
+                source,
+            ) else {
+                continue;
+            };
+            if characteristics
+                .abilities
                 .iter()
                 .filter_map(|ability| self.pack.catalog().ability(*ability))
+                .filter(|ability| {
+                    ability
+                        .active_zones
+                        .zones
+                        .contains(&vizier_content_magic::AbilityZone::Command)
+                })
                 .flat_map(|ability| ability.programs.continuous.iter())
                 .filter_map(|program| self.pack.catalog().program(*program))
                 .any(|program| decode_static_cost_modifier(program).is_ok())

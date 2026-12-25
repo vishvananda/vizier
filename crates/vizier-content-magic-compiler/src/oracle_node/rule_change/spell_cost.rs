@@ -315,11 +315,18 @@ fn filtered_adjustment(
     let Some(payer) = caster(players) else {
         return Err(refuse(lowering, modifier));
     };
-    // Cost modifiers are read from permanents (rule 611.3).
+    // Cost modifiers are read from permanents (rule 611.3), or from a card
+    // with an eminence-style rule in the command zone or on the battlefield.
+    let command_and_battlefield = matches!(
+        lowering.zones.as_deref(),
+        Some([crate::AbilityZone::Command, crate::AbilityZone::Battlefield])
+            | Some([crate::AbilityZone::Battlefield, crate::AbilityZone::Command])
+    ) && count.is_none();
     if !matches!(
         lowering.zones.as_deref(),
         None | Some([crate::AbilityZone::Battlefield])
-    ) {
+    ) && !command_and_battlefield
+    {
         return Err(refuse(lowering, modifier));
     }
     // The rule's permanent supplies the entry choice that a filter names.

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules51.ur_dragon_command_zone_no_discount_non_dragon";
+case = "The Ur-Dragon in the command zone does not reduce the cost of a non-Dragon spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "eminence", "command-zone", "cost-reduction"];
+covers = ["109.4a", "113.6", "601.2f"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981" as $ur_dragon { owner = A; zone = command; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; }
+}
+
+actions {
+  A cast $bears;
+}

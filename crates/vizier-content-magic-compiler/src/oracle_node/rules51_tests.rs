@@ -212,3 +212,15 @@ fn emblem_spell_cost_reduction_lowers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn eminence_other_subtype_spell_cost_reduction_lowers() {
+    assert_eq!(
+        refusals(
+            "Legendary Creature — Dragon Avatar",
+            "Eminence — As long as Node Probe is in the command zone or on the battlefield, \
+             other Dragon spells you cast cost {1} less to cast.",
+        ),
+        Vec::<String>::new()
+    );
+}

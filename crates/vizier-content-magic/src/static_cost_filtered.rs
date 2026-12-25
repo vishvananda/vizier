@@ -259,6 +259,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         ObjectPredicate::Shares { with, .. } => {
             reading == Reading::RuleAnnouncement && *with == SharedWith::Object
         }
+        ObjectPredicate::SameObject(_) => reading == Reading::RuleAnnouncement,
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
@@ -267,7 +268,6 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
-        | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }

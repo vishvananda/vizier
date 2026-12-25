@@ -101,18 +101,15 @@ pub(super) fn matches_face_down(
 fn payer_applies(engine: &MagicEngine, filter: &Filter<'_>, caster: Option<PlayerId>) -> bool {
     match filter.payer {
         SpellCostPayer::Any => true,
-        SpellCostPayer::SourceController => {
-            caster.is_some_and(|player| engine.controller(filter.source) == Some(player))
-        }
-        SpellCostPayer::Opponent => {
-            caster
-                .zip(engine.controller(filter.source))
-                .is_some_and(|(player, controller)| {
-                    engine
-                        .rules_query()
-                        .players_are_opponents(controller, player)
-                })
-        }
+        SpellCostPayer::SourceController => caster
+            .is_some_and(|player| engine.cost_source_controller(filter.source) == Some(player)),
+        SpellCostPayer::Opponent => caster
+            .zip(engine.cost_source_controller(filter.source))
+            .is_some_and(|(player, controller)| {
+                engine
+                    .rules_query()
+                    .players_are_opponents(controller, player)
+            }),
     }
 }
 
@@ -147,7 +144,7 @@ fn describes_from(
     };
     // The inputs after the words are the source, whose choice an atom reads,
     // and the controller, whom a test of the targets reads.
-    let controller = engine.controller(filter.source);
+    let controller = engine.cost_source_controller(filter.source);
     let source_object = ObjectReference::Live(filter.source);
     let mut inputs = filter
         .words
