@@ -503,11 +503,11 @@ fn grant_play(
     predicate: Option<&vizier_rules::ObjectPredicate>,
     inputs: &[Register],
 ) -> Result<ProgramEffect, EvaluationError> {
-    let (mut inputs, mut used) = (inputs, None);
+    let (mut inputs, mut on_use) = (inputs, None);
     if let [rest @ .., ability] = inputs
         && ability.value_type == ValueType::Ability
     {
-        (inputs, used) = (rest, Some(ability_value(registers, ability.index)?));
+        (inputs, on_use) = (rest, Some(ability_value(registers, ability.index)?));
     }
     let [words @ .., cards, player, duration] = inputs else {
         return Err(EvaluationError::UnsupportedOperation("EmitPlayPermission"));
@@ -521,7 +521,7 @@ fn grant_play(
                 duration.index,
                 vizier_rules::ValueType::Duration,
             )?)?,
-            used,
+            used: on_use,
             zone: permission.zone,
             actions: permission.actions,
             terms: permission.terms,

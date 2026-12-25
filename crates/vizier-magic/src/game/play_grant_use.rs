@@ -60,11 +60,11 @@ fn names_play(captured: &[TypedValue], card: ObjectId, player: PlayerId) -> bool
 }
 
 /// The registrations that watch a play of this card by this player.
-fn watching<'a>(
-    engine: RulesQuery<'a>,
+fn watching(
+    engine: RulesQuery<'_>,
     card: ObjectId,
     player: PlayerId,
-) -> impl Iterator<Item = (&'a EffectState, AbilityDefId)> {
+) -> impl Iterator<Item = (&EffectState, AbilityDefId)> {
     engine.effects().filter_map(move |(_, effect)| {
         let EffectKind::DelayedTrigger(delayed) = &effect.kind else {
             return None;

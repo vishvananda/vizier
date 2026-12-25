@@ -356,7 +356,8 @@ impl ContributionKind {
             | Self::SetBaseToughness
             | Self::SetBasePowerToughnessToCounterCount
             | Self::GrantKeywordsFromSet
-            | Self::SetCreatureTypesFromSet => &[ValueType::Int],
+            | Self::SetCreatureTypesFromSet
+            | Self::ProtectionKeepsAttachments => &[ValueType::Int],
             Self::SetCreatureType
             | Self::SetSourceChosenColor
             | Self::GrantActivatedAbilitiesFromLandCardsInGraveyards
@@ -403,7 +404,6 @@ impl ContributionKind {
             | Self::ProtectionFromMulticolored
             | Self::ProtectionFromSharedColors => &[ValueType::Bool],
             Self::SetControllerToCapturedPlayer => &[ValueType::Target],
-            Self::ProtectionKeepsAttachments => &[ValueType::Int],
         }
     }
 }
