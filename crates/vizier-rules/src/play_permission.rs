@@ -57,6 +57,9 @@ pub struct PlayTerms {
     /// The spell is cast without paying its mana cost (rule 118.9), which
     /// makes each announced X zero (rule 107.3b).
     pub free: bool,
+    /// A permitted spell is cast by paying life equal to its mana value
+    /// rather than paying its mana cost (rules 118.9 and 119.4). X is zero.
+    pub life: bool,
     pub mana: GrantMana,
     /// A permitted spell that would be put into a graveyard is exiled
     /// instead (rule 614.1a).
@@ -77,18 +80,25 @@ pub enum GrantMana {
 impl PlayTerms {
     pub const NORMAL: Self = Self {
         free: false,
+        life: false,
         mana: GrantMana::Normal,
         exiles: false,
         entry: EntryTerm::None,
     };
 
-    /// The number of codes of the terms.
-    const CODES: u8 = 72;
+    /// The number of codes of the terms with a mana price. As many follow for
+    /// a price in life.
+    const MANA_CODES: u8 = 72;
 
     /// A small code: the mana term, with three more for a free cast, six more
-    /// for a spell that is exiled and twelve for each entry term.
+    /// for a spell that is exiled, twelve for each entry term and 72 for a
+    /// price in life.
     #[must_use]
     pub const fn code(self) -> u8 {
+        self.mana_price_code() + if self.life { Self::MANA_CODES } else { 0 }
+    }
+
+    const fn mana_price_code(self) -> u8 {
         let mana = match self.mana {
             GrantMana::Normal => 0,
             GrantMana::AnyColor => 1,
@@ -108,9 +118,11 @@ impl PlayTerms {
     /// Refuses every unknown code.
     #[must_use]
     pub const fn from_code(code: u8) -> Option<Self> {
-        if code >= Self::CODES {
+        if code >= 2 * Self::MANA_CODES {
             return None;
         }
+        let life = code >= Self::MANA_CODES;
+        let code = code % Self::MANA_CODES;
         let mana = match code % 3 {
             0 => GrantMana::Normal,
             1 => GrantMana::AnyColor,
@@ -126,6 +138,7 @@ impl PlayTerms {
         };
         Some(Self {
             free: code % 6 >= 3,
+            life,
             mana,
             exiles: code % 12 >= 6,
             entry,
@@ -194,7 +207,8 @@ impl PlayPermission {
     /// entry term. A term changes casts, not land plays.
     #[must_use]
     pub const fn is_supported(self) -> bool {
-        let keeps_mana = !self.terms.free && matches!(self.terms.mana, GrantMana::Normal);
+        let keeps_mana =
+            !self.terms.free && !self.terms.life && matches!(self.terms.mana, GrantMana::Normal);
         let zone = match self.cards {
             PlayPermissionCards::OwnCard => match self.zone {
                 PlayZone::Graveyard | PlayZone::Exile => {
@@ -213,6 +227,7 @@ impl PlayPermission {
             PlayPermissionCards::Granted => match self.zone {
                 PlayZone::Exile | PlayZone::Graveyard => {
                     matches!(self.terms.entry, EntryTerm::None)
+                        && !(self.terms.free && self.terms.life)
                         && match self.frequency {
                             PlayFrequency::Unlimited => true,
                             PlayFrequency::Total(uses) => uses > 0 && uses <= 253,
@@ -225,6 +240,7 @@ impl PlayPermission {
             PlayPermissionCards::ExiledWith => {
                 matches!(self.zone, PlayZone::Exile)
                     && !self.terms.free
+                    && !self.terms.life
                     && matches!(self.terms.entry, EntryTerm::None)
             }
         };
@@ -257,9 +273,11 @@ impl PlayPermission {
                 // `is_supported` keeps the count in the tag's range.
                 PlayFrequency::Total(uses) => uses.saturating_add(2),
             },
-            match self.window {
-                PlayWindow::AnyTurn => 1,
-                PlayWindow::OwnTurn => 2,
+            match (self.window, self.terms.life) {
+                (PlayWindow::AnyTurn, false) => 1,
+                (PlayWindow::OwnTurn, false) => 2,
+                (PlayWindow::AnyTurn, true) => 3,
+                (PlayWindow::OwnTurn, true) => 4,
             },
         ]
     }
@@ -268,7 +286,7 @@ impl PlayPermission {
     /// granted permission with cost terms have the tags 1 to 14; every other
     /// combination is from 16.
     const fn cards_tag(self) -> u8 {
-        let code = self.terms.code();
+        let code = self.terms.mana_price_code();
         match self.cards {
             PlayPermissionCards::OwnCard if code == 0 => 1,
             PlayPermissionCards::ZoneCards if code == 0 => 2,
@@ -307,9 +325,20 @@ impl PlayPermission {
             ),
             0 | 15 | 244.. => return None,
         };
-        let Some(terms) = PlayTerms::from_code(code) else {
+        if code >= PlayTerms::MANA_CODES {
+            return None;
+        }
+        let Some(mut terms) = PlayTerms::from_code(code) else {
             return None;
         };
+        let (window, life) = match window {
+            1 => (PlayWindow::AnyTurn, false),
+            2 => (PlayWindow::OwnTurn, false),
+            3 => (PlayWindow::AnyTurn, true),
+            4 => (PlayWindow::OwnTurn, true),
+            _ => return None,
+        };
+        terms.life = life;
         let actions = match actions {
             1 => PlayActions::Lands,
             2 => PlayActions::Spells,
@@ -321,11 +350,6 @@ impl PlayPermission {
             2 => PlayFrequency::OnceEachTurn,
             0 => return None,
             tag => PlayFrequency::Total(tag - 2),
-        };
-        let window = match window {
-            1 => PlayWindow::AnyTurn,
-            2 => PlayWindow::OwnTurn,
-            _ => return None,
         };
         let permission = Self {
             zone,

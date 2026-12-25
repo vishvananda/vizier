@@ -465,7 +465,8 @@ fn plays(lowering: &mut Lowering, count: &ir::Count, optional: bool) -> Lowered<
 /// The cost and the destination of a spell that the offer casts. Each other
 /// term has no operand.
 fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferTerms> {
-    let read = play_terms::read(Some(terms), None).and_then(|read| {
+    let read = play_terms::read(Some(terms), None).and_then(|mut read| {
+        read.price_in_life();
         let gap = [
             (read.limit.is_some(), play_terms::USE_LIMIT),
             (read.during.is_some(), play_terms::TURNS),

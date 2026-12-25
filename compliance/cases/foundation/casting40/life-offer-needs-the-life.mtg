@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.casting40.life_offer_needs_the_life";
+case = "An offered spell with a mana value above the life total cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-cards"];
+covers = ["119.4", "601.3", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "32476743-c9d4-49ca-bec2-0669c215841b" as $anrakyr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill2;
+  }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = hand; }
+  mana A = { colorless: 2 };
+  player A { life = 1; }
+}
+
+actions {
+  A attack [$anrakyr] at B;
+  A choose for $anrakyr choice 0 = $stone;
+}

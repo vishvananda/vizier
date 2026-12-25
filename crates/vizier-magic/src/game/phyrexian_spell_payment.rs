@@ -92,7 +92,7 @@ impl MagicEngine {
         let mandatory_life = if choices.warped == crate::state::WarpCost::Paid {
             super::warp::cost(self, subject.object())?.1
         } else {
-            0
+            super::play_grant::life_price(self, subject).unwrap_or(0)
         };
         Some(
             self.spell_payment_options(subject, choices)?
@@ -141,146 +141,146 @@ impl MagicEngine {
         if overload.is_some() && !super::casting_form::available(self, subject) {
             return None;
         }
-        let mut options: Vec<_> =
-            if super::delayed_free_cast::waives_mana_cost(self, object, card_owner)
-                || super::cascade::is_free_cast(self, object)
-                || (in_exile && super::plot::can_cast(self, card_owner, object))
-                || super::play_grant::free_subject(self, subject)
-                || choices.collect_evidence.is_some()
-            {
-                vec![crate::cardpack::CostPaymentOption {
-                    requirements: Vec::new(),
-                    life: 0,
-                }]
-            } else if choices.blitzed == crate::state::BlitzCost::Paid
-                || super::blitz::selected(self, object)
-            {
-                super::blitz::can_elect(self, object, card_owner).then_some(())?;
-                self.pack.locked_cost_payment_options(
-                    super::blitz::ability(self, object)?
-                        .activation
-                        .as_ref()?
-                        .mana_cost?,
-                    &choices.variables,
-                )?
-            } else if in_exile && super::airbend::can_cast(self, object, card_owner) {
-                vec![crate::cardpack::CostPaymentOption {
-                    requirements: vec![ManaRequirement::Generic(vizier_core::CheckedI64::new(2))],
-                    life: 0,
-                }]
-            } else if choices.offered.is_some() {
-                super::offered_cost::payment_options(self, card_owner, subject, choices)?
-            } else if let Some(mana) = super::play_permission::price(
-                self,
-                object,
-                matches!(subject, super::in_flight::InFlightSubject::CastBack(_)),
-                choices,
-            ) {
-                vec![crate::cardpack::CostPaymentOption {
-                    requirements: super::offered_cost::requirements(mana),
-                    life: 0,
-                }]
-            } else if super::web_slinging::elected(self, object, choices) {
-                super::web_slinging::payment_options(self, object, choices)?
-            } else if super::surge::elected(self, object, choices) {
-                super::surge::payment_options(self, object, choices)?
-            } else if super::prowl::elected(self, object, choices) {
-                super::prowl::payment_options(self, object, choices)?
-            } else if super::freerunning::elected(self, object, choices) {
-                super::freerunning::payment_options(self, object, choices)?
-            } else if super::spectacle::elected(self, object, choices) {
-                super::spectacle::payment_options(self, object, choices)?
-            } else if choices.dashed == crate::state::DashCost::Paid {
-                if !super::dash::can_elect(self, object, card_owner) {
-                    return None;
+        let mut options: Vec<_> = if let Some(life) = super::play_grant::life_price(self, subject) {
+            vec![crate::cardpack::CostPaymentOption {
+                requirements: Vec::new(),
+                life,
+            }]
+        } else if super::delayed_free_cast::waives_mana_cost(self, object, card_owner)
+            || super::cascade::is_free_cast(self, object)
+            || (in_exile && super::plot::can_cast(self, card_owner, object))
+            || super::play_grant::free_subject(self, subject)
+            || choices.collect_evidence.is_some()
+        {
+            vec![crate::cardpack::CostPaymentOption {
+                requirements: Vec::new(),
+                life: 0,
+            }]
+        } else if choices.blitzed == crate::state::BlitzCost::Paid
+            || super::blitz::selected(self, object)
+        {
+            super::blitz::can_elect(self, object, card_owner).then_some(())?;
+            self.pack.locked_cost_payment_options(
+                super::blitz::ability(self, object)?
+                    .activation
+                    .as_ref()?
+                    .mana_cost?,
+                &choices.variables,
+            )?
+        } else if in_exile && super::airbend::can_cast(self, object, card_owner) {
+            vec![crate::cardpack::CostPaymentOption {
+                requirements: vec![ManaRequirement::Generic(vizier_core::CheckedI64::new(2))],
+                life: 0,
+            }]
+        } else if choices.offered.is_some() {
+            super::offered_cost::payment_options(self, card_owner, subject, choices)?
+        } else if let Some(mana) = super::play_permission::price(
+            self,
+            object,
+            matches!(subject, super::in_flight::InFlightSubject::CastBack(_)),
+            choices,
+        ) {
+            vec![crate::cardpack::CostPaymentOption {
+                requirements: super::offered_cost::requirements(mana),
+                life: 0,
+            }]
+        } else if super::web_slinging::elected(self, object, choices) {
+            super::web_slinging::payment_options(self, object, choices)?
+        } else if super::surge::elected(self, object, choices) {
+            super::surge::payment_options(self, object, choices)?
+        } else if super::prowl::elected(self, object, choices) {
+            super::prowl::payment_options(self, object, choices)?
+        } else if super::freerunning::elected(self, object, choices) {
+            super::freerunning::payment_options(self, object, choices)?
+        } else if super::spectacle::elected(self, object, choices) {
+            super::spectacle::payment_options(self, object, choices)?
+        } else if choices.dashed == crate::state::DashCost::Paid {
+            if !super::dash::can_elect(self, object, card_owner) {
+                return None;
+            }
+            self.pack.locked_cost_payment_options(
+                super::dash::cost(self, object)?.0,
+                &choices.variables,
+            )?
+        } else if choices.warped == crate::state::WarpCost::Paid {
+            super::warp::payment_options(self, object, choices)?
+        } else if let Some(cost) = overload {
+            self.pack
+                .locked_cost_payment_options(cost, &choices.variables)?
+        } else if choices.sneak.is_some() || super::sneak::selected(self, object) {
+            self.pack.locked_cost_payment_options(
+                super::sneak::cost_id(self, object)?,
+                &choices.variables,
+            )?
+        } else if choices.emerged.is_paid() {
+            super::emerge::payment_options(self, object, choices)?
+        } else if choices.evoked {
+            self.pack.locked_cost_payment_options(
+                super::evoke::cost_id(self, object)?,
+                &choices.variables,
+            )?
+        } else if super::bestow::selected(self, object) {
+            self.pack.locked_cost_payment_options(
+                super::bestow::cost_id(self, object)?,
+                &choices.variables,
+            )?
+        } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_))
+            && super::disturb::can_cast(self, object, card_owner)
+        {
+            self.pack.locked_cost_payment_options(
+                super::disturb::cost_id(self, object, card_owner)?,
+                &choices.variables,
+            )?
+        } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_))
+            && let Some(cost) = super::converted_cast::cost_id(self, object)
+        {
+            self.pack
+                .locked_cost_payment_options(cost, &choices.variables)?
+        } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_)) {
+            self.pack.locked_face_cost_payment_options(
+                self.pack.cast_back_face(definition)?,
+                &choices.variables,
+            )?
+        } else if let Some(cost) = super::mutate::chosen_cost(self, object, choices) {
+            self.pack
+                .locked_cost_payment_options(cost, &choices.variables)?
+        } else if let Some(cost) = super::madness::cost_id(self, object, card_owner)
+            .or_else(|| super::miracle::cost_id(self, object, card_owner))
+            .or_else(|| {
+                // Jump-start, a discard permission and retrace pay the
+                // mana cost, and a cast takes them first.
+                if in_graveyard
+                    && !super::graveyard_discard::any_discard_permission(self, object, card_owner)
+                {
+                    super::escape::cost_id(self, object, card_owner)
+                        .or_else(|| super::mayhem::cost_id(self, object, card_owner))
+                        .or_else(|| super::flashback::cost_id(self, object, card_owner))
+                        .or_else(|| super::graveyard_power_cast::cost_id(self, object, card_owner))
+                } else if in_exile {
+                    super::foretell::cost_id(self, object, card_owner)
+                } else {
+                    None
                 }
-                self.pack.locked_cost_payment_options(
-                    super::dash::cost(self, object)?.0,
-                    &choices.variables,
-                )?
-            } else if choices.warped == crate::state::WarpCost::Paid {
-                super::warp::payment_options(self, object, choices)?
-            } else if let Some(cost) = overload {
-                self.pack
-                    .locked_cost_payment_options(cost, &choices.variables)?
-            } else if choices.sneak.is_some() || super::sneak::selected(self, object) {
-                self.pack.locked_cost_payment_options(
-                    super::sneak::cost_id(self, object)?,
-                    &choices.variables,
-                )?
-            } else if choices.emerged.is_paid() {
-                super::emerge::payment_options(self, object, choices)?
-            } else if choices.evoked {
-                self.pack.locked_cost_payment_options(
-                    super::evoke::cost_id(self, object)?,
-                    &choices.variables,
-                )?
-            } else if super::bestow::selected(self, object) {
-                self.pack.locked_cost_payment_options(
-                    super::bestow::cost_id(self, object)?,
-                    &choices.variables,
-                )?
-            } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_))
-                && super::disturb::can_cast(self, object, card_owner)
-            {
-                self.pack.locked_cost_payment_options(
-                    super::disturb::cost_id(self, object, card_owner)?,
-                    &choices.variables,
-                )?
-            } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_))
-                && let Some(cost) = super::converted_cast::cost_id(self, object)
-            {
-                self.pack
-                    .locked_cost_payment_options(cost, &choices.variables)?
-            } else if matches!(subject, super::in_flight::InFlightSubject::CastBack(_)) {
-                self.pack.locked_face_cost_payment_options(
-                    self.pack.cast_back_face(definition)?,
-                    &choices.variables,
-                )?
-            } else if let Some(cost) = super::mutate::chosen_cost(self, object, choices) {
-                self.pack
-                    .locked_cost_payment_options(cost, &choices.variables)?
-            } else if let Some(cost) = super::madness::cost_id(self, object, card_owner)
-                .or_else(|| super::miracle::cost_id(self, object, card_owner))
-                .or_else(|| {
-                    // Jump-start, a discard permission and retrace pay the
-                    // mana cost, and a cast takes them first.
-                    if in_graveyard
-                        && !super::graveyard_discard::any_discard_permission(
-                            self, object, card_owner,
-                        )
-                    {
-                        super::escape::cost_id(self, object, card_owner)
-                            .or_else(|| super::mayhem::cost_id(self, object, card_owner))
-                            .or_else(|| super::flashback::cost_id(self, object, card_owner))
-                            .or_else(|| {
-                                super::graveyard_power_cast::cost_id(self, object, card_owner)
-                            })
-                    } else if in_exile {
-                        super::foretell::cost_id(self, object, card_owner)
-                    } else {
-                        None
-                    }
-                })
-            {
-                self.pack
-                    .locked_cost_payment_options(cost, &choices.variables)?
-            } else if self.chose_adventure_face(object) {
-                let face = super::adventure_layout::spell_face(&self.pack, definition)?;
-                self.pack
-                    .locked_face_cost_payment_options(face, &choices.variables)?
-            } else if let Some(face) = super::prepared::cast_face(query, object) {
-                self.pack
-                    .locked_face_cost_payment_options(face, &choices.variables)?
-            } else if self.pack.split_halves(definition).is_some() {
-                self.pack.locked_face_cost_payment_options(
-                    self.selected_spell_face(object)?,
-                    &choices.variables,
-                )?
-            } else {
-                self.pack
-                    .locked_card_cost_payment_options(definition, &choices.variables)?
-            };
+            })
+        {
+            self.pack
+                .locked_cost_payment_options(cost, &choices.variables)?
+        } else if self.chose_adventure_face(object) {
+            let face = super::adventure_layout::spell_face(&self.pack, definition)?;
+            self.pack
+                .locked_face_cost_payment_options(face, &choices.variables)?
+        } else if let Some(face) = super::prepared::cast_face(query, object) {
+            self.pack
+                .locked_face_cost_payment_options(face, &choices.variables)?
+        } else if self.pack.split_halves(definition).is_some() {
+            self.pack.locked_face_cost_payment_options(
+                self.selected_spell_face(object)?,
+                &choices.variables,
+            )?
+        } else {
+            self.pack
+                .locked_card_cost_payment_options(definition, &choices.variables)?
+        };
         if let Some(cost) = super::entwine::selected_cost(self, subject, choices)
             .or_else(|| super::casting_branch::selected_cost(self, subject, choices))
         {

@@ -924,6 +924,7 @@ fn a_cast_from_each_opposing_graveyard_is_one_offer() {
         lands: false,
         terms: vizier_rules::PlayTerms {
             free: true,
+            life: false,
             exiles: true,
             ..vizier_rules::PlayTerms::default()
         },

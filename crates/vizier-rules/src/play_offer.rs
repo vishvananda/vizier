@@ -40,6 +40,8 @@ impl OfferTerms {
     const COPIES: i64 = 8;
     /// Above each number of copies.
     const ONE_PER_OWNER: i64 = Self::COPIES * (MAXIMUM_CARD_COPIES as i64 + 1);
+    /// A spell costs life equal to its mana value instead of its mana cost.
+    const LIFE: i64 = 2 * Self::ONE_PER_OWNER;
 
     #[must_use]
     pub const fn code(self) -> i64 {
@@ -52,6 +54,7 @@ impl OfferTerms {
             } else {
                 0
             })
+            | (if self.terms.life { Self::LIFE } else { 0 })
     }
 
     /// The terms of a code. An unknown bit gives no terms.
@@ -61,7 +64,8 @@ impl OfferTerms {
         reason = "the first test bounds the number of copies"
     )]
     pub const fn from_code(code: i64) -> Option<Self> {
-        if code < 0 || code >= 2 * Self::ONE_PER_OWNER {
+        if code < 0 || code >= 2 * Self::LIFE || (code & Self::LIFE != 0 && code & Self::PAID == 0)
+        {
             return None;
         }
         Some(Self {
@@ -70,6 +74,7 @@ impl OfferTerms {
             copies: ((code % Self::ONE_PER_OWNER) / Self::COPIES) as u8,
             terms: PlayTerms {
                 free: code & Self::PAID == 0,
+                life: code & Self::LIFE != 0,
                 mana: crate::GrantMana::Normal,
                 exiles: code & Self::EXILES != 0,
                 entry: crate::EntryTerm::None,

@@ -110,6 +110,7 @@ fn a_waived_cost_and_a_spending_rule_are_terms_of_the_grant() {
             .gather::<Vec<_>>();
         let expected = PlayTerms {
             free,
+            life: false,
             mana,
             ..PlayTerms::NORMAL
         };

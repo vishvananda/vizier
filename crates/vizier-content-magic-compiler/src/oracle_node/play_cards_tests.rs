@@ -30,6 +30,7 @@ const FREE: OfferTerms = OfferTerms {
     lands: false,
     terms: PlayTerms {
         free: true,
+        life: false,
         mana: GrantMana::Normal,
         exiles: false,
         entry: EntryTerm::None,

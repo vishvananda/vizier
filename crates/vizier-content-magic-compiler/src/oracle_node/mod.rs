@@ -180,6 +180,8 @@ mod hand_symbols_tests;
 mod joint_step;
 mod keyword_gains;
 pub(crate) mod land_mana;
+#[cfg(test)]
+mod life_price_tests;
 mod linked_exile;
 mod name_choice;
 mod named_top;

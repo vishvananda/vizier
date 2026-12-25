@@ -354,7 +354,8 @@ fn grant_terms(
     cast_effects: Option<&[ir::PermissionCastEffect]>,
     turn_only: bool,
 ) -> Result<(PlayTerms, PlayFrequency), &'static str> {
-    let read = play_terms::read(terms, cast_effects)?;
+    let mut read = play_terms::read(terms, cast_effects)?;
+    read.price_in_life();
     let uses = match read.limit {
         None => None,
         // "You may play one of those cards": the grant counts its uses.

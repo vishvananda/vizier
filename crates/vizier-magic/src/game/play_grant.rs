@@ -423,7 +423,8 @@ pub(super) fn may_cast_paid(engine: &MagicEngine, player: PlayerId, object: Obje
     };
     card.faces.iter().any(|face| {
         !engine.pack.is_land_face(*face)
-            && permitting(engine, player, object, *face).any(|grant| !grant.terms.free)
+            && permitting(engine, player, object, *face)
+                .any(|grant| !grant.terms.free && !grant.terms.life)
     })
 }
 
@@ -436,10 +437,96 @@ pub(super) fn exiles(engine: &MagicEngine, player: PlayerId, object: ObjectId) -
     }
 }
 
-/// Whether the cast of this exiled card by `player` pays no mana cost.
+/// How the grants of a player price the cast of a card. A grant that waives
+/// the cost is taken first. A price in life applies when no grant keeps the
+/// mana cost (rule 118.9).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Price {
+    Mana,
+    Free,
+    Life,
+}
+
+fn price(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Price {
+    if !awaits_cast(engine, object) {
+        return Price::Mana;
+    }
+    let mut price = None;
+    for grant in grants(engine.rules_query(), player, object) {
+        if grant.terms.free {
+            return Price::Free;
+        }
+        let life = if grant.terms.life {
+            Price::Life
+        } else {
+            Price::Mana
+        };
+        price = Some(if price == Some(Price::Mana) {
+            Price::Mana
+        } else {
+            life
+        });
+    }
+    price.unwrap_or(Price::Mana)
+}
+
+/// Whether the cast of this card by `player` pays no mana: it is free, or its
+/// price is life. X is then zero (rule 107.3b) and no other alternative cost
+/// can be taken (rule 118.9a).
 pub(super) fn free(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
-    awaits_cast(engine, object)
-        && grants(engine.rules_query(), player, object).any(|grant| grant.terms.free)
+    price(engine, player, object) != Price::Mana
+}
+
+/// The life that the cast of this subject pays instead of its mana cost: the
+/// mana value of the face or half that is cast, with X zero (rules 119.4 and
+/// 202.3). `None` when the mana cost or nothing is paid.
+pub(super) fn life_price(
+    engine: &MagicEngine,
+    subject: super::in_flight::InFlightSubject,
+) -> Option<u32> {
+    use super::in_flight::InFlightSubject;
+    use super::resolution_evaluation::draw_cast;
+    let back = match subject {
+        InFlightSubject::Cast(_) => false,
+        InFlightSubject::CastBack(_) => true,
+        InFlightSubject::PlayLand(_)
+        | InFlightSubject::ActivatedAbility(_)
+        | InFlightSubject::ResolutionAbility(_)
+        | InFlightSubject::ResolutionSpell(_)
+        | InFlightSubject::ReturnEntry(_)
+        | InFlightSubject::SpecialAction(_)
+        | InFlightSubject::TurnUntap(_)
+        | InFlightSubject::CombatDamage
+        | InFlightSubject::CombatDamageAssignment
+        | InFlightSubject::CombatDeclaration
+        | InFlightSubject::TurnBoundary
+        | InFlightSubject::TriggerPlacement(_)
+        | InFlightSubject::OpeningHand => return None,
+    };
+    let object = subject.object();
+    let player = caster(engine, subject)?;
+    // A cast that an instruction offers takes the terms of the offer only.
+    let offered = draw_cast::request_player(engine)
+        .is_some_and(|player| draw_cast::cast_context(engine, object, player).is_some());
+    let life = if offered {
+        draw_cast::instruction(engine)
+            .and_then(|request| request.offer.as_ref())
+            .is_some_and(|offer| offer.terms.terms.life)
+    } else {
+        price(engine, player, object) == Price::Life
+    };
+    if !life {
+        return None;
+    }
+    let face = if back {
+        super::play_permission::announced_face(engine, object, true)
+    } else {
+        engine.selected_spell_face(object)
+    }?;
+    let value = engine
+        .pack
+        .mana_value(face, &std::collections::BTreeMap::new())?;
+    u32::try_from(value.get()).ok()
 }
 
 /// How mana can be spent to cast this card.

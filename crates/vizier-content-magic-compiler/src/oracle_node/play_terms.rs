@@ -158,6 +158,37 @@ pub(super) fn read<'a>(
     Ok(read)
 }
 
+impl Read<'_> {
+    /// Take "pay life equal to its mana value rather than pay its mana cost"
+    /// as a term. A grant and an offer price a cast so; a static permission
+    /// states its price in its own way.
+    pub(super) fn price_in_life(&mut self) {
+        if self.alternate.is_some_and(life_for_mana_value) {
+            self.alternate = None;
+            self.terms.life = true;
+        }
+    }
+}
+
+/// "... by paying life equal to its mana value": "it" is the spell that is
+/// cast.
+fn life_for_mana_value(cost: &ir::Operand) -> bool {
+    let ir::Operand::Cost(cost) = cost else {
+        return false;
+    };
+    matches!(
+        cost.parts.as_slice(),
+        [ir::CostPart::LifeEqualToOwnManaValue]
+            | [ir::CostPart::Life(ir::Expr::Earlier {
+                what: ir::EarlierObjects::It,
+                measure: ir::ObjectMeasure::Of(ir::Property::ManaValue),
+                result: None,
+                filter: None,
+                by: None,
+            })]
+    )
+}
+
 fn entry(
     counters: &[(oracle_ir::counter::CounterKind, ir::Expr)],
 ) -> Result<EntryTerm, &'static str> {
