@@ -87,7 +87,12 @@ fn derive_controller_since_fresh(
         ObjectRole::Permanent(permanent) => Some(permanent.controlled_since),
         // Nonpermanent roles carry their controller directly. In particular,
         // stack abilities and emblems have no card characteristics to derive.
-        _ => return Ok((super::role_controller(&object.role), None)),
+        _ => {
+            let controller = super::role_controller(&object.role).or_else(|| {
+                crate::state::variant_deck::face_up_plane_controller(state, catalog, object_id)
+            });
+            return Ok((controller, None));
+        }
     };
     let mut current = base_characteristics(object, catalog, rules)?;
     super::defined_choices::apply(state, object_id, catalog, rules, &mut current)?;

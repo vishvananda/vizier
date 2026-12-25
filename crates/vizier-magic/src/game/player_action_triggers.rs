@@ -68,10 +68,19 @@ pub(super) fn collect(
     writes: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     // A position setup is not an action of a player.
-    // A scheme set in motion has no flag: the deck that it leaves tells of it.
-    let scheme = matches!(&event.kind, MagicEventKind::ZoneChanged(batch)
-        if batch.transitions.iter().any(|transition| set_in_motion(state, transition).is_some()));
-    if !(pack.watches_any_player_action() || scheme)
+    // An act of a command zone deck has no flag: the card that moves or the
+    // record of the act tells of it.
+    let deck = match &event.kind {
+        MagicEventKind::ZoneChanged(batch) => batch.transitions.iter().any(|transition| {
+            set_in_motion(state, pack, transition).is_some()
+                || planeswalked(state, pack, transition).is_some()
+        }),
+        MagicEventKind::KeywordActionPerformed { action, .. } => {
+            *action == PerformedKeywordAction::ChaosEnsues
+        }
+        _ => false,
+    };
+    if !(pack.watches_any_player_action() || deck)
         || event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE)
         || (!crate::state::verifying_memos()
             && super::graveyard_watchers::none_waits(state, pack)
@@ -81,8 +90,7 @@ pub(super) fn collect(
     }
     let mut performed = performed(state, pack, &event.kind);
     performed.retain(|action| {
-        action.action == PlayerAction::SetSchemeInMotion
-            || pack.watches_player_action(action.action)
+        !action.action.has_release_flag() || pack.watches_player_action(action.action)
     });
     let solved =
         solved_case(&event.kind).filter(|_| pack.watches_player_action(PlayerAction::SolveCase));
@@ -137,8 +145,13 @@ pub(super) fn collect(
             }
         }
     }
-    // A face-up scheme watches from the command zone (rule 904.8). The work
-    // is linear in the sources there and in their abilities.
+    if let MagicEventKind::ZoneChanged(batch) = &event.kind {
+        for transition in &batch.transitions {
+            departed_plane(query, transition, event, output)?;
+        }
+    }
+    // A face-up scheme or plane watches from the command zone (rules 901.7 and
+    // 904.8). The work is linear in the sources there and in their abilities.
     for source in super::triggers::step_sources::command_zone(query) {
         let Some((controller, definition)) = super::variant_deck::command_source(query, source)
         else {
@@ -267,6 +280,7 @@ fn performed(
                 PerformedKeywordAction::DeclineCumulativeUpkeep => {
                     (PlayerAction::DeclineCumulativeUpkeep, None)
                 }
+                PerformedKeywordAction::ChaosEnsues => (PlayerAction::ChaosEnsues, None),
                 PerformedKeywordAction::BottomWhileScry => {
                     (PlayerAction::BottomWhileScrying, count)
                 }
@@ -395,7 +409,8 @@ fn performed(
         // A spell that was already a spell is not cast again.
         MagicEventKind::ZoneChanged(batch) => {
             for transition in &batch.transitions {
-                performed.extend(set_in_motion(state, transition));
+                performed.extend(set_in_motion(state, pack, transition));
+                performed.extend(planeswalked(state, pack, transition));
                 if matches!(transition.last_known.object.role, ObjectRole::Spell(_)) {
                     continue;
                 }
@@ -433,14 +448,92 @@ fn performed(
     performed
 }
 
+/// A plane card that leaves a planar deck turns face up: the player of the
+/// deck planeswalked to it (rules 701.31b and 701.31d).
+fn planeswalked(
+    state: &MagicState,
+    pack: &CardPack,
+    transition: &ZoneTransition,
+) -> Option<Performed> {
+    let player = super::variant_deck::deck_owner(state, transition.from.location)?;
+    let face_up = transition
+        .successors
+        .iter()
+        .find(|row| super::variant_deck::deck_owner(state, row.object.location).is_none())?;
+    super::variant_deck::plane(pack, &transition.last_known.object)?;
+    Some(Performed {
+        object: Some(face_up.object.id),
+        ..Performed::new(player, PlayerAction::Planeswalk)
+    })
+}
+
+/// "When you planeswalk away from" a plane (rule 701.31d): the plane that was
+/// face up went back to a deck or left the game, so its ability is read as the
+/// card last existed. The work is linear in its abilities.
+fn departed_plane(
+    query: RulesQuery<'_>,
+    transition: &ZoneTransition,
+    event: &CommittedEvent,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let was_face_up = transition.from.location == query.location(ZoneKind::Command, None) && {
+        matches!(transition.last_known.object.role, ObjectRole::ZoneCard)
+            && transition.successors.iter().all(|row| {
+                super::variant_deck::deck_owner(query.magic_state(), row.object.location).is_some()
+            })
+    };
+    if !was_face_up {
+        return Ok(());
+    }
+    let Some(definition) = super::variant_deck::plane(query.pack, &transition.last_known.object)
+    else {
+        return Ok(());
+    };
+    let face = query
+        .pack
+        .default_face(definition)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let Some(controller) = super::variant_deck::planar_controller(query) else {
+        return Ok(());
+    };
+    let kind = TriggerEventKind::PlayerAction(PlayerAction::PlaneswalkAway);
+    for ability in face
+        .abilities
+        .iter()
+        .filter_map(|id| query.pack.catalog().ability(*id))
+        .filter(|ability| {
+            ability.active_zones.zones.contains(&AbilityZone::Command)
+                && ability
+                    .trigger
+                    .as_ref()
+                    .is_some_and(|trigger| trigger.observes(kind))
+        })
+    {
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: ability.clone(),
+            source: ObjectReference::LastKnown(transition.last_known.id),
+            controller,
+            caused_by: event.sequence,
+            captured: Vec::new(),
+        });
+    }
+    Ok(())
+}
+
 /// A card that leaves a deck of the command zone turns face up: its owner set
-/// that scheme in motion (rule 701.32b).
-fn set_in_motion(state: &MagicState, transition: &ZoneTransition) -> Option<Performed> {
+/// that scheme in motion (rule 701.32b). A plane card is no scheme.
+fn set_in_motion(
+    state: &MagicState,
+    pack: &CardPack,
+    transition: &ZoneTransition,
+) -> Option<Performed> {
     let owner = super::variant_deck::deck_owner(state, transition.from.location)?;
     let face_up = transition
         .successors
         .iter()
         .find(|row| super::variant_deck::deck_owner(state, row.object.location).is_none())?;
+    super::variant_deck::scheme(pack, &transition.last_known.object)?;
     Some(Performed {
         object: Some(face_up.object.id),
         ..Performed::new(owner, PlayerAction::SetSchemeInMotion)
@@ -564,6 +657,7 @@ fn matches(
             PlayerAction::PayCumulativeUpkeep
                 | PlayerAction::DeclineCumulativeUpkeep
                 | PlayerAction::SetSchemeInMotion
+                | PlayerAction::Planeswalk
         );
     if trigger.subject != TriggerSubject::Any && !grouped && !about_source
         || trigger.step.is_some()
@@ -605,7 +699,10 @@ fn matches(
                     | PlayerAction::BottomWhileScrying
                     | PlayerAction::RollNatural20
                     | PlayerAction::RollHighestNatural
-                    | PlayerAction::SetSchemeInMotion,
+                    | PlayerAction::SetSchemeInMotion
+                    | PlayerAction::Planeswalk
+                    | PlayerAction::PlaneswalkAway
+                    | PlayerAction::ChaosEnsues,
                 None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
             ) | (
                 PlayerAction::Expend,

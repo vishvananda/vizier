@@ -275,6 +275,7 @@ pub(super) fn plan(
         | CoreActionEffect::DrainOpponentLife { .. }
         | CoreActionEffect::BecomeMonarch { .. }
         | CoreActionEffect::MakeDayOrNight { .. }
+        | CoreActionEffect::Planar { .. }
         | CoreActionEffect::TakeAbilityAction { .. }
         | CoreActionEffect::Ascend { .. }
         | CoreActionEffect::IncreaseSpeed { .. }

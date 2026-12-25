@@ -184,6 +184,7 @@ pub(super) fn lower<'e>(
             | Layout::Transform
             | Layout::Meld
             | Layout::Scheme
+            | Layout::Planar
     ) || card.dungeon.is_some()
     {
         return Err(FaceRefusal::Layout);

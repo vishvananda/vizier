@@ -106,6 +106,11 @@ pub(super) fn lower(
         ir::PlayerEvent::RingTempts => PlayerAction::RingTempts,
         // Rule 701.32: the event object is the scheme.
         ir::PlayerEvent::SetsSchemeInMotion => PlayerAction::SetSchemeInMotion,
+        // Rule 701.31d: the event object is the plane.
+        ir::PlayerEvent::Planeswalks => PlayerAction::Planeswalk,
+        ir::PlayerEvent::PlaneswalksAway => PlayerAction::PlaneswalkAway,
+        // Rule 311.7.
+        ir::PlayerEvent::ChaosEnsues => PlayerAction::ChaosEnsues,
         // Rule 701.54a: the event object is the chosen creature.
         ir::PlayerEvent::ChoosesRingBearer => PlayerAction::ChooseRingBearer,
         ir::PlayerEvent::BecomesMonarch => PlayerAction::BecomeMonarch,
@@ -126,8 +131,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::Attacks
         | ir::PlayerEvent::Sacrifices
         | ir::PlayerEvent::UnlocksDoor
-        | ir::PlayerEvent::ChaosEnsues
-        | ir::PlayerEvent::Planeswalks
         | ir::PlayerEvent::EncountersPhenomenon
         | ir::PlayerEvent::FullyUnlocksRoom
         | ir::PlayerEvent::Expends
@@ -171,7 +174,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::OpensAttraction
         | ir::PlayerEvent::ClaimsPrize
         | ir::PlayerEvent::DiscardsAtRandom
-        | ir::PlayerEvent::PlaneswalksAway
         | ir::PlayerEvent::BecomesTarget
         | ir::PlayerEvent::UntapsDuringUntapStep
         | ir::PlayerEvent::Guesses
@@ -197,13 +199,26 @@ pub(super) fn lower(
         objects,
         Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
     ) && lowering.battlefield_only();
-    // "When you set this scheme in motion" is an act on the source.
+    // "When you set this scheme in motion" and "when you planeswalk here" are
+    // acts on the source.
     let about_source = about_source
-        || action == PlayerAction::SetSchemeInMotion
-            && matches!(
-                objects,
-                Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
-            );
+        || matches!(
+            action,
+            PlayerAction::SetSchemeInMotion
+                | PlayerAction::Planeswalk
+                | PlayerAction::PlaneswalkAway
+        ) && matches!(
+            objects,
+            Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+        );
+    // Only the plane that leaves is read after its departure.
+    if action == PlayerAction::PlaneswalkAway && !about_source {
+        return Err(lowering.refuse(
+            TYPE,
+            event,
+            NodeCapability::Engine("planeswalk away from another plane"),
+        ));
+    }
     let (subject, filter) = if about_source {
         (TriggerSubject::Source, None)
     } else {
@@ -293,7 +308,8 @@ PlayerAction::SearchLibrary | PlayerAction::FaceDilemma |
 PlayerAction::ManifestDread | PlayerAction::Clash | PlayerAction::WinClash |
 PlayerAction::SolveCase | PlayerAction::PayCumulativeUpkeep |
 PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying |
-PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural, None) => Some(None),
+PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural |
+PlayerAction::Planeswalk | PlayerAction::ChaosEnsues, None) => Some(None),
         (
             PlayerAction::Scry
             | PlayerAction::Surveil
@@ -326,7 +342,10 @@ PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural, None) => Some(No
             | PlayerAction::BottomWhileScrying
             | PlayerAction::RollNatural20
             | PlayerAction::RollHighestNatural
-            | PlayerAction::SetSchemeInMotion,
+            | PlayerAction::SetSchemeInMotion
+            | PlayerAction::Planeswalk
+            | PlayerAction::PlaneswalkAway
+            | PlayerAction::ChaosEnsues,
             _,
         ) => None,
     };

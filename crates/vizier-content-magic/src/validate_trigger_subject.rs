@@ -406,6 +406,8 @@ fn act_subject(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) 
             crate::PlayerAction::PayCumulativeUpkeep
                 | crate::PlayerAction::DeclineCumulativeUpkeep
                 | crate::PlayerAction::SetSchemeInMotion
+                | crate::PlayerAction::Planeswalk
+                | crate::PlayerAction::PlaneswalkAway
         )
     );
     (named && trigger.subject == crate::TriggerSubject::Source)

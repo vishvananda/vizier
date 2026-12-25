@@ -1440,6 +1440,7 @@ fn zone_kind(value: &str, statement: &Statement) -> Result<proto::ZoneKind, Comp
         "command" => Ok(proto::ZoneKind::Command),
         "ante" => Ok(proto::ZoneKind::Ante),
         "scheme_deck" => Ok(proto::ZoneKind::SchemeDeck),
+        "planar_deck" => Ok(proto::ZoneKind::PlanarDeck),
         _ => Err(invalid_at(&statement.span, "unknown zone")),
     }
 }

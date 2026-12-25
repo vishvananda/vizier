@@ -282,6 +282,8 @@ pub enum PerformedKeywordAction {
     RollHighestNatural,
     /// CR 701.44b: the object explored.
     Explore,
+    /// CR 311.7: chaos ensued for the planar controller.
+    ChaosEnsues,
 }
 
 impl PerformedKeywordAction {
@@ -304,6 +306,7 @@ impl PerformedKeywordAction {
             Self::Enlist => 14,
             Self::RollHighestNatural => 15,
             Self::Explore => 16,
+            Self::ChaosEnsues => 17,
         }
     }
 
@@ -326,6 +329,7 @@ impl PerformedKeywordAction {
             14 => Some(Self::Enlist),
             15 => Some(Self::RollHighestNatural),
             16 => Some(Self::Explore),
+            17 => Some(Self::ChaosEnsues),
             _ => None,
         }
     }

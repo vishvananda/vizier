@@ -253,6 +253,8 @@ enum ZoneKind {
   ZONE_KIND_EXTENSION = 9;
   // A player's scheme deck: a hidden, ordered part of the command zone.
   ZONE_KIND_SCHEME_DECK = 10;
+  // A player's planar deck: a hidden, ordered part of the command zone.
+  ZONE_KIND_PLANAR_DECK = 11;
 }
 
 enum ZoneOrder {

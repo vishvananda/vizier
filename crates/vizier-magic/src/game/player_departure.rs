@@ -146,6 +146,10 @@ pub(super) fn mutations(
             departed.contains(&owner)
         })?);
         removals.extend(dungeon::clear_visits(state, game, departed));
+        requests.extend(super::variant_deck::replaces_departed_plane(
+            query,
+            |owner| departed.contains(&owner),
+        ));
     }
     removals.extend(super::speed::retirement_events(state, &mut requests)?);
     if requests.is_empty() {
@@ -203,7 +207,7 @@ fn control_effects(
     Ok(removals)
 }
 
-pub(super) fn priority_recipient(
+pub(crate) fn priority_recipient(
     state: &MagicState,
     game: GameInstanceId,
     player: PlayerId,

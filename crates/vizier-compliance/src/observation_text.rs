@@ -643,10 +643,14 @@ fn zone_path(value: &proto::ZoneRef) -> Result<String, ComplianceError> {
         Ok(proto::ZoneKind::Exile) => "exile",
         Ok(proto::ZoneKind::Command) => "command",
         Ok(proto::ZoneKind::SchemeDeck) => "scheme_deck",
+        Ok(proto::ZoneKind::PlanarDeck) => "planar_deck",
         Ok(proto::ZoneKind::Ante) => "ante",
         _ => return Err(fault("unsupported zone reference")),
     };
-    if matches!(name, "library" | "hand" | "graveyard" | "scheme_deck") {
+    if matches!(
+        name,
+        "library" | "hand" | "graveyard" | "scheme_deck" | "planar_deck"
+    ) {
         let player = value
             .player
             .as_deref()

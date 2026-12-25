@@ -1,6 +1,6 @@
-use std::collections::{BTreeMap, btree_map::Entry};
+use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
 
-use vizier_content_magic::{ColorSet, ManaColor};
+use vizier_content_magic::{ColorSet, Layout, ManaColor};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_magic::state::{
     CardLikeRepresentation, CardSubstrate, CombatStage as EngineCombatStage, EndReason,
@@ -10,6 +10,7 @@ use vizier_magic::state::{
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 use crate::{ComplianceError, ExecutedFixture};
+use vizier_magic::MagicEngine;
 
 #[path = "observe_mana.rs"]
 mod mana;
@@ -54,6 +55,7 @@ pub fn observe(
         }
     }
     let game = engine.state().active_instance();
+    let planar = planar_players(engine);
     state.mana_pools = mana::pools(engine, &labels, &aliases)?;
     let mut outside_component_ordinal = 1_u32;
     for player in &mut state.players {
@@ -105,7 +107,7 @@ pub fn observe(
             .regions
             .get(current.location.region)
             .ok_or_else(|| ComplianceError::fault("engine region disappeared"))?;
-        object.zone = Some(portable_zone(region.kind, region.scope, &labels)?);
+        object.zone = Some(portable_zone(region.kind, region.scope, &labels, &planar)?);
         object.owner = engine
             .object_owner(id)
             .map(|player| label(&labels, player).map(str::to_owned))
@@ -205,7 +207,7 @@ pub fn observe(
             continue;
         };
         let Some(region) = game.regions.iter().find_map(|(_, region)| {
-            region_matches(region.kind, region.scope, reference, &labels).then_some(region)
+            region_matches(region.kind, region.scope, reference, &labels, &planar).then_some(region)
         }) else {
             zone.objects.clear();
             continue;
@@ -622,6 +624,7 @@ fn portable_zone(
     kind: ZoneKind,
     scope: RegionScope,
     labels: &BTreeMap<PlayerId, String>,
+    planar: &BTreeSet<PlayerId>,
 ) -> Result<proto::ZoneRef, ComplianceError> {
     let player = match scope {
         RegionScope::Player(player) => Some(label(labels, player)?.to_owned()),
@@ -633,7 +636,7 @@ fn portable_zone(
         }
     };
     Ok(proto::ZoneRef {
-        kind: scoped_zone_kind(kind, scope).into(),
+        kind: scoped_zone_kind(kind, scope, planar).into(),
         player,
         team: None,
         extension_key: None,
@@ -645,8 +648,9 @@ fn region_matches(
     scope: RegionScope,
     reference: &proto::ZoneRef,
     labels: &BTreeMap<PlayerId, String>,
+    planar: &BTreeSet<PlayerId>,
 ) -> bool {
-    if scoped_zone_kind(kind, scope) != reference.kind() {
+    if scoped_zone_kind(kind, scope, planar) != reference.kind() {
         return false;
     }
     match scope {
@@ -681,13 +685,47 @@ const fn participation(value: &PlayerParticipation) -> proto::Participation {
     }
 }
 
-/// The part of the command zone that one player owns is a scheme deck.
-fn scoped_zone_kind(kind: ZoneKind, scope: RegionScope) -> proto::ZoneKind {
-    if kind == ZoneKind::Command && matches!(scope, RegionScope::Player(_)) {
-        proto::ZoneKind::SchemeDeck
-    } else {
-        zone_kind(kind)
+/// The part of the command zone that one player owns is a planar deck when it
+/// holds a plane card, and else a scheme deck.
+fn scoped_zone_kind(
+    kind: ZoneKind,
+    scope: RegionScope,
+    planar: &BTreeSet<PlayerId>,
+) -> proto::ZoneKind {
+    match scope {
+        RegionScope::Player(player) if kind == ZoneKind::Command => {
+            if planar.contains(&player) {
+                proto::ZoneKind::PlanarDeck
+            } else {
+                proto::ZoneKind::SchemeDeck
+            }
+        }
+        RegionScope::Player(_)
+        | RegionScope::Shared
+        | RegionScope::Team(_)
+        | RegionScope::Flow(_) => zone_kind(kind),
     }
+}
+
+/// The players whose command zone deck holds a plane card.
+fn planar_players(engine: &MagicEngine) -> BTreeSet<PlayerId> {
+    let pack = engine.card_pack();
+    let game = engine.state().active_instance();
+    engine
+        .state()
+        .objects()
+        .iter()
+        .filter_map(|(_, object)| {
+            let region = game.regions.get(object.location.region)?;
+            let RegionScope::Player(player) = region.scope else {
+                return None;
+            };
+            let definition = object.representation.card_like()?.card_definition()?;
+            (region.kind == ZoneKind::Command
+                && pack.catalog().card(definition)?.layout == Layout::Planar)
+                .then_some(player)
+        })
+        .collect()
 }
 
 const fn zone_kind(value: ZoneKind) -> proto::ZoneKind {

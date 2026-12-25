@@ -894,14 +894,17 @@ const fn zone_order(kind: proto::ZoneKind) -> proto::ZoneOrder {
         proto::ZoneKind::Library
         | proto::ZoneKind::Graveyard
         | proto::ZoneKind::Stack
-        | proto::ZoneKind::SchemeDeck => proto::ZoneOrder::BottomToTop,
+        | proto::ZoneKind::SchemeDeck
+        | proto::ZoneKind::PlanarDeck => proto::ZoneOrder::BottomToTop,
         _ => proto::ZoneOrder::Unordered,
     }
 }
 
 const fn zone_visibility(kind: proto::ZoneKind) -> proto::Visibility {
     match kind {
-        proto::ZoneKind::Library | proto::ZoneKind::SchemeDeck => proto::Visibility::Hidden,
+        proto::ZoneKind::Library | proto::ZoneKind::SchemeDeck | proto::ZoneKind::PlanarDeck => {
+            proto::Visibility::Hidden
+        }
         proto::ZoneKind::Hand => proto::Visibility::OwnerOnly,
         _ => proto::Visibility::Public,
     }

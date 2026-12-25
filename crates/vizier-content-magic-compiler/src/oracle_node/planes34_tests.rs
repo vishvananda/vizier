@@ -46,3 +46,24 @@ fn a_scheme_rule_that_no_command_zone_reader_asks_for_refuses() {
         compile("scheme", "Ongoing Scheme", text).expect_err(text);
     }
 }
+
+#[test]
+fn a_plane_lowers_its_planar_abilities_to_the_command_zone() {
+    for text in [
+        "When you planeswalk to Node Probe, you draw a card.\nWhenever chaos ensues, you draw a card.",
+        "When you planeswalk away from Node Probe, destroy all creatures.\nWhenever chaos ensues, you draw a card.",
+        "All creatures have vigilance.\nWhenever chaos ensues, you may planeswalk.",
+    ] {
+        compile("planar", "Plane — Dominaria", text).expect(text);
+    }
+}
+
+#[test]
+fn a_plane_rule_that_no_command_zone_reader_asks_for_refuses() {
+    for text in [
+        "Spells you cast cost {1} less to cast.\nWhenever chaos ensues, you draw a card.",
+        "You may play an additional land on each of your turns.\nWhenever chaos ensues, you draw a card.",
+    ] {
+        compile("planar", "Plane — Dominaria", text).expect_err(text);
+    }
+}

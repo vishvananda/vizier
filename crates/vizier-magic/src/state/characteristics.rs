@@ -413,6 +413,9 @@ fn derive_fresh_kept(
         .get(object_id)
         .ok_or(CharacteristicError::UnknownObject)?;
     let mut current = base_characteristics(object, catalog, rules)?;
+    current.controller = current.controller.or_else(|| {
+        crate::state::variant_deck::face_up_plane_controller(state, catalog, object_id)
+    });
     defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
     if !memo::verifying() && unmodified::applies(query, object, &current)? {
         #[cfg(any(test, feature = "runtime-profiling"))]
@@ -585,6 +588,9 @@ fn derive_without_static_fresh(
         .get(object_id)
         .ok_or(CharacteristicError::UnknownObject)?;
     let mut current = base_characteristics(object, catalog, rules)?;
+    current.controller = current.controller.or_else(|| {
+        crate::state::variant_deck::face_up_plane_controller(state, catalog, object_id)
+    });
     defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
     bestow::apply(state, object_id, catalog, &mut current);
     impending::apply(state, object_id, catalog, &mut current);

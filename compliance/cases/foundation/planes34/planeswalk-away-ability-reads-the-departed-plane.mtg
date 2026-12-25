@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.planes34.planeswalk_away_ability_reads_the_departed_plane";
+case = "Planeswalking puts the plane on the bottom of the planar deck, turns the next plane face up and triggers the ability of the plane that left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["311.2", "701.31b", "701.31d", "901.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f0c8ce35-b627-485c-bd64-d7eae47b8efa" as $serra { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top {
+    card oracle "13e801cd-e537-4ea6-8c3d-21b142bdc026" as $sphere { owner = A; }
+    card oracle "2387edac-765b-4502-bd3d-88be8ba7d0a4" as $gavony { owner = A; }
+  }
+  card oracle "31b72bcc-2f45-4ff8-8e4b-27c020ff0e32" as $tardis { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; }
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $tardis hold;
+  A pass priority;
+  B pass priority;
+  A choose for $tardis choice 0 = ordered [];
+  A choose for $tardis choice 0 = ordered [$l3, $l2];
+  A choose for $tardis choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

@@ -40,6 +40,11 @@ impl MagicEngine {
                     .rules_query()
                     .last_known(id)
                     .ok_or(SimulationError::IncompleteKnowledge)?;
+                // A plane that was planeswalked away from was no permanent,
+                // so it has no permanent facts to state.
+                if matches!(known.object.role, ObjectRole::ZoneCard) {
+                    continue;
+                }
                 needed
                     .entry(known.object.id)
                     .or_insert_with(|| (id, Vec::new()))

@@ -70,6 +70,14 @@ pub(super) fn plan(
             super::trigger_once_each_turn::take_action(engine, &source.source, *ability, sink.mutations)?;
         }
         CoreActionEffect::MakeDayOrNight { night } => sink.mutations.extend(super::day_night::designate(engine.active_game(), *night)),
+        CoreActionEffect::Planar { player, chaos } => {
+            super::variant_deck::planar_action(
+                engine,
+                *player,
+                *chaos,
+                (sink.mutations, &mut sink.requests),
+            )?;
+        }
         CoreActionEffect::Ascend { player } => {
             super::ascend::plan(game, *player, sink.mutations)?;
         }

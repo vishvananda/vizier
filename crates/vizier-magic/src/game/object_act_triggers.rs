@@ -345,7 +345,8 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 | PerformedKeywordAction::PayCumulativeUpkeep
                 | PerformedKeywordAction::DeclineCumulativeUpkeep
                 | PerformedKeywordAction::BottomWhileScry
-                | PerformedKeywordAction::Explore => None,
+                | PerformedKeywordAction::Explore
+                | PerformedKeywordAction::ChaosEnsues => None,
             };
             acts.extend(act.map(|act| Act::new(act, *first, *second)));
         }

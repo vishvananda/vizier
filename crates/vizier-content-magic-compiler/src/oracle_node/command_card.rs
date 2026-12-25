@@ -1,5 +1,5 @@
-//! Rules 314.4 and 904.8: the abilities of a scheme function while its card is
-//! face up in the command zone. Each ability lowers as that of a permanent and
+//! Rules 311.4, 314.4, 901.7 and 904.8: the abilities of a scheme or a plane
+//! function while its card is face up in the command zone. Each ability lowers as that of a permanent and
 //! then moves to that zone. An ability that no observer of the zone reads
 //! refuses, so that no ability of the card stays silent.
 
@@ -15,11 +15,16 @@ use vizier_rules::{
     Capability, ContributionKind, Operation, Program, ProposalKind, RegionKind, ValueType,
 };
 
-/// Moves the abilities of a scheme to the command zone, or names the first one
-/// that does not function there.
+/// Moves the abilities of a scheme or a plane to the command zone, or names the
+/// first one that does not function there.
 pub(crate) fn place(card: &mut CompiledCard) -> Result<(), &'static str> {
-    if card.card.layout != Layout::Scheme {
+    if !matches!(card.card.layout, Layout::Scheme | Layout::Planar) {
         return Ok(());
+    }
+    // A named card is linked only for a conjuring card, and the evidence of a
+    // command zone card has no such card to link.
+    if card.named_conjure_dependencies().next().is_some() {
+        return Err("a command zone card that names another card [engine:named card]");
     }
     for ability in card
         .abilities
@@ -27,11 +32,13 @@ pub(crate) fn place(card: &mut CompiledCard) -> Result<(), &'static str> {
         .filter(|ability| ability.intrinsic)
     {
         if ability.spec.active_zones != [AbilityZone::Battlefield] {
-            return Err("an ability of a scheme that names another zone [engine:command zone]");
+            return Err(
+                "an ability of a command zone card that names another zone [engine:command zone]",
+            );
         }
         if !functions(&ability.spec, &ability.program) {
             return Err(
-                "an ability of a scheme that no command zone observer reads [engine:command zone]",
+                "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
             );
         }
         ability.spec.active_zones = vec![AbilityZone::Command];

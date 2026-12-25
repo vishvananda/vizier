@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.planes34.planar_controller_is_the_active_player";
+case = "The active player controls a face up plane that another player owns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["311.5", "901.6", "603.3a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "13e801cd-e537-4ea6-8c3d-21b142bdc026" as $sphere { owner = B; zone = command; }
+  zone B.planar_deck bottom_to_top {
+    card oracle "2387edac-765b-4502-bd3d-88be8ba7d0a4" as $gavony { owner = B; }
+  }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; }
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

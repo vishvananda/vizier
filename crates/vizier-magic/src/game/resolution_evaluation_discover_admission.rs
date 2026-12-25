@@ -36,6 +36,7 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::WarpExileSource { .. }
         | CoreActionEffect::BecomeMonarch { .. }
         | CoreActionEffect::MakeDayOrNight { .. }
+        | CoreActionEffect::Planar { .. }
         | CoreActionEffect::TakeAbilityAction { .. }
         | CoreActionEffect::TakeInitiative { .. }
         | CoreActionEffect::Ascend { .. }

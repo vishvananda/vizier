@@ -263,6 +263,7 @@ fn compile_with_reading<'e>(
         (
             Layout::Normal
                 | Layout::Scheme
+                | Layout::Planar
                 | Layout::Saga
                 | Layout::Leveler
                 | Layout::Prototype

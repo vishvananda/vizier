@@ -273,6 +273,7 @@ mod piles_tests;
 #[cfg(test)]
 mod planeswalker_damage_tests;
 mod player_departure;
+pub(crate) use player_departure::priority_recipient as departure_priority_recipient;
 pub(crate) mod player_facts;
 pub(in crate::game) mod player_relations;
 mod random_block_assignment;

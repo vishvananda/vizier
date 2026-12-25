@@ -251,6 +251,14 @@ pub enum PlayerAction {
     /// A player set a scheme in motion, which is the event object
     /// (CR 701.32).
     SetSchemeInMotion,
+    /// A player planeswalked to the plane, which is the event object
+    /// (CR 701.31d).
+    Planeswalk,
+    /// A player planeswalked away from the plane, which is the source
+    /// (CR 701.31d).
+    PlaneswalkAway,
+    /// Chaos ensued for the planar controller (CR 311.7).
+    ChaosEnsues,
 }
 
 impl PlayerAction {
@@ -288,8 +296,19 @@ impl PlayerAction {
             | Self::DeclineCumulativeUpkeep
             | Self::RollNatural20
             | Self::RollHighestNatural
-            | Self::SetSchemeInMotion => false,
+            | Self::SetSchemeInMotion
+            | Self::Planeswalk
+            | Self::PlaneswalkAway
+            | Self::ChaosEnsues => false,
         }
+    }
+
+    /// Whether the card pack keeps a flag for this act. The flags are full, so
+    /// an act of a command zone deck has none: the engine reads it from the
+    /// move of the card or from the record of the act.
+    #[must_use]
+    pub const fn has_release_flag(self) -> bool {
+        self.tag() < Self::SetSchemeInMotion.tag()
     }
 
     #[must_use]
@@ -325,6 +344,9 @@ impl PlayerAction {
             Self::RollNatural20 => 28,
             Self::RollHighestNatural => 29,
             Self::SetSchemeInMotion => 30,
+            Self::Planeswalk => 31,
+            Self::PlaneswalkAway => 32,
+            Self::ChaosEnsues => 33,
         }
     }
 
@@ -361,6 +383,9 @@ impl PlayerAction {
             28 => Some(Self::RollNatural20),
             29 => Some(Self::RollHighestNatural),
             30 => Some(Self::SetSchemeInMotion),
+            31 => Some(Self::Planeswalk),
+            32 => Some(Self::PlaneswalkAway),
+            33 => Some(Self::ChaosEnsues),
             _ => None,
         }
     }

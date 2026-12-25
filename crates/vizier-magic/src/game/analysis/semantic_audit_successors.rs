@@ -137,13 +137,25 @@ pub(in crate::game::analysis) fn audit_successors(
                 continue;
             }
         }
-        let zone = engine
+        let region = engine
             .state()
             .active_instance()
             .regions
             .get(object.location.region)
-            .ok_or(SimulationError::IncompleteKnowledge)?
-            .kind;
+            .ok_or(SimulationError::IncompleteKnowledge)?;
+        // A card in a deck of the command zone is face down again. No later
+        // reference finds it, so the past card stands alone.
+        if crate::state::variant_deck::is_variant_deck(region) {
+            let definition = snapshot
+                .representation
+                .card_definition()
+                .ok_or(SimulationError::IncompleteKnowledge)?;
+            successors
+                .retired_successors
+                .insert(snapshot.handle, definition);
+            continue;
+        }
+        let zone = region.kind;
         let cards = engine.objects_in(object.location);
         let position = cards
             .iter()

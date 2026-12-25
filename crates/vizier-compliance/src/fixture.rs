@@ -765,10 +765,10 @@ fn target_region(
         .instances
         .get(record.root_game)
         .ok_or_else(|| ComplianceError::fault("base fixture has no root game"))?;
-    if zone.kind() == proto::ZoneKind::SchemeDeck {
+    if is_deck_zone(zone.kind()) {
         return root
             .variant_deck(owner)
-            .ok_or_else(|| ComplianceError::fault("fixture omitted a scheme deck"));
+            .ok_or_else(|| ComplianceError::fault("fixture omitted a command zone deck"));
     }
     root.regions
         .iter()
@@ -793,7 +793,15 @@ fn is_deck_region(region: &vizier_magic::state::RegionState) -> bool {
     region.kind == ZoneKind::Command && matches!(region.scope, RegionScope::Player(_))
 }
 
-/// Gives each player who states a scheme deck the region that holds it.
+/// A player has one deck in the command zone, a scheme deck or a planar deck.
+const fn is_deck_zone(kind: proto::ZoneKind) -> bool {
+    matches!(
+        kind,
+        proto::ZoneKind::SchemeDeck | proto::ZoneKind::PlanarDeck
+    )
+}
+
+/// Gives each player who states such a deck the region that holds it.
 fn add_decks(
     record: &mut vizier_magic::state::MagicStateRecord,
     source: &proto::StateDescriptor,
@@ -803,20 +811,20 @@ fn add_decks(
         .objects
         .iter()
         .filter_map(|object| object.zone.as_ref())
-        .filter(|zone| zone.kind() == proto::ZoneKind::SchemeDeck);
+        .filter(|zone| is_deck_zone(zone.kind()));
     for zone in zones {
         let owner = zone
             .player
             .as_ref()
             .and_then(|label| players.get(label))
             .copied()
-            .ok_or_else(|| ComplianceError::invalid("a scheme deck names its player"))?;
+            .ok_or_else(|| ComplianceError::invalid("a command zone deck names its player"))?;
         record
             .instances
             .get_mut(record.root_game)
             .ok_or_else(|| ComplianceError::fault("base fixture has no root game"))?
             .add_variant_deck(owner)
-            .map_err(|_| ComplianceError::fault("fixture cannot add a scheme deck"))?;
+            .map_err(|_| ComplianceError::fault("fixture cannot add a command zone deck"))?;
     }
     Ok(())
 }
@@ -1013,7 +1021,9 @@ fn map_zone(value: proto::ZoneKind) -> Result<ZoneKind, ComplianceError> {
         proto::ZoneKind::Graveyard => Ok(ZoneKind::Graveyard),
         proto::ZoneKind::Stack => Ok(ZoneKind::Stack),
         proto::ZoneKind::Exile => Ok(ZoneKind::Exile),
-        proto::ZoneKind::Command | proto::ZoneKind::SchemeDeck => Ok(ZoneKind::Command),
+        proto::ZoneKind::Command | proto::ZoneKind::SchemeDeck | proto::ZoneKind::PlanarDeck => {
+            Ok(ZoneKind::Command)
+        }
         proto::ZoneKind::Ante => Ok(ZoneKind::Ante),
         proto::ZoneKind::Extension | proto::ZoneKind::Unspecified => Err(
             ComplianceError::unsupported("extension or unspecified zone"),

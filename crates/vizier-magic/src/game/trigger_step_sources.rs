@@ -30,8 +30,8 @@ pub(super) fn iter(query: RulesQuery<'_>) -> impl Iterator<Item = ObjectId> + '_
     )
 }
 
-/// Live emblems and face-up schemes in the shared command region, in canonical
-/// zone order.
+/// Live emblems, face-up schemes and face-up planes in the shared command
+/// region, in canonical zone order.
 pub(in crate::game) fn command_zone(query: RulesQuery<'_>) -> impl Iterator<Item = ObjectId> + '_ {
     query
         .optional_location(ZoneKind::Command, None)

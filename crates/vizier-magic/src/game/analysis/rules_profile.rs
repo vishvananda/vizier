@@ -886,6 +886,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::FlipCalledCoins,
     vizier_rules::ActionKind::FlipUntilLoss,
     vizier_rules::ActionKind::MakeDayOrNight,
+    vizier_rules::ActionKind::PlanarAction,
     vizier_rules::ActionKind::TakeAbilityAction,
     vizier_rules::ActionKind::DuplicateDepartedCounters,
     vizier_rules::ActionKind::ApplyObjectPowerDamageToSelf,

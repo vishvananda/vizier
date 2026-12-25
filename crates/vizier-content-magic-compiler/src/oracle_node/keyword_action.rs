@@ -417,6 +417,10 @@ pub fn lower_keyword(
             controller_acts(lowering, operation, actor)?;
             saddle(lowering, scope, object)
         }
+        // Rules 311.7 and 701.31: the planar controller planeswalks, or chaos
+        // ensues.
+        ir::KeywordAction::Planeswalk => planar_action(lowering, scope, actor, PLANESWALK),
+        ir::KeywordAction::ChaosEnsues => planar_action(lowering, scope, actor, CHAOS),
         // Rule 725.1 and 725.3: the monarch is a designation of one player,
         // taken from the player who has it.
         ir::KeywordAction::BecomeMonarch => {
@@ -620,12 +624,10 @@ pub fn lower_keyword(
         | ir::KeywordAction::OpenAttraction { .. }
         | ir::KeywordAction::GetTickets { .. }
         | ir::KeywordAction::Awaken { .. }
-        | ir::KeywordAction::Planeswalk
         | ir::KeywordAction::Suspect { .. }
         | ir::KeywordAction::Endure { .. }
         | ir::KeywordAction::TimeTravel { .. }
         | ir::KeywordAction::Forage
-        | ir::KeywordAction::ChaosEnsues
         | ir::KeywordAction::Harness { .. }
         | ir::KeywordAction::Fateseal { .. }
         | ir::KeywordAction::Cipher { .. }
@@ -1951,6 +1953,22 @@ pub(super) fn controller_acts(
             NodeCapability::Engine("a keyword action that this player cannot perform here"),
         ))
     }
+}
+
+/// The numbers of `ActionKind::PlanarAction`.
+const PLANESWALK: i64 = 1;
+const CHAOS: i64 = 2;
+
+fn planar_action(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    actor: &ir::PlayerSet,
+    action: i64,
+) -> Lowered<()> {
+    let player = single_actor(lowering, scope, actor)?;
+    let action = scope.emitter.constant(action);
+    apply(scope, ActionKind::PlanarAction, vec![player, action], 1);
+    Ok(())
 }
 
 fn set_day_night(

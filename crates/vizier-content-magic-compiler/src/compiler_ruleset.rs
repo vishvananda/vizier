@@ -242,6 +242,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(ActionKind::FlipCalledCoins));
         builder.provide_capability(Capability::CoreAction(ActionKind::FlipUntilLoss));
         builder.provide_capability(Capability::CoreAction(ActionKind::MakeDayOrNight));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PlanarAction));
         builder.provide_capability(Capability::CoreAction(ActionKind::TakeAbilityAction));
         builder.provide_capability(Capability::CoreAction(ActionKind::RevealedDraw));
         builder.provide_capability(Capability::CoreAction(

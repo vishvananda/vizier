@@ -21,6 +21,7 @@ pub(super) fn evaluate(
             inputs, registers, effects,
         )),
         ActionKind::MakeDayOrNight => Some(set_day_night(inputs, registers, effects)),
+        ActionKind::PlanarAction => Some(planar_action(inputs, registers, effects)),
         ActionKind::TakeAbilityAction => Some(take_ability_action(inputs, registers, effects)),
         ActionKind::Ascend => Some(crate::game::ascend::evaluate_action(
             inputs, registers, effects,
@@ -33,6 +34,29 @@ pub(super) fn evaluate(
         )),
         _ => None,
     }
+}
+
+/// Rules 311.7 and 701.31: the number 1 planeswalks and the number 2 makes
+/// chaos ensue.
+fn planar_action(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let refused = EvaluationError::UnsupportedAction(ActionKind::PlanarAction);
+    let [player, action] = inputs else {
+        return Err(refused);
+    };
+    let chaos = match super::int_value(registers, action.index)? {
+        1 => false,
+        2 => true,
+        _ => return Err(refused),
+    };
+    effects.push(ProgramEffect::CoreAction(super::CoreActionEffect::Planar {
+        player: super::player_value(registers, player.index)?,
+        chaos,
+    }));
+    Ok(())
 }
 
 /// Rule 731.1: the instruction names the designation that the game gains.

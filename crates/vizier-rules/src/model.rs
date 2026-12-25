@@ -1195,6 +1195,8 @@ tagged_kinds! {
         FlipCalledCoins = 851 => effect_action_contract::contract(kind),
         FlipUntilLoss = 852 => effect_action_contract::contract(kind),
         MakeDayOrNight = 319 => effect_action_contract::contract(kind),
+        /// A player planeswalks (rule 701.31) or chaos ensues (rule 311.7).
+        PlanarAction = 992 => effect_action_contract::contract(kind),
         /// Attach each member of a set to one host (rule 701.3).
         AttachObjects = 320 => action_contract::attach_objects_contract(),
         /// Counter a spell and put its card somewhere else (rule 701.6a).

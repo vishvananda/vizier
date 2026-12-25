@@ -1104,6 +1104,7 @@ pub(in crate::oracle_node) fn cannot_discard(operation: &Operation) -> bool {
                 | ActionKind::SacrificeObject
                 | ActionKind::BatchSacrifice
                 | ActionKind::MakeDayOrNight
+                | ActionKind::PlanarAction
                 | ActionKind::BecomeMonarch
         );
     }

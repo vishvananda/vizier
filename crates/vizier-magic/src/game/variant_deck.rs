@@ -1,23 +1,31 @@
-//! Schemes and the scheme deck (rules 314 and 904). A deck is a hidden region
-//! of the command zone. A face-up card is a card object in the shared command
-//! region, where its abilities function (rule 904.8). Work is linear in the
-//! objects of the shared command region, which holds commanders and emblems.
+//! Schemes, planes and their decks (rules 311, 314, 901 and 904). A deck is a
+//! hidden region of the command zone. A face-up card is a card object in the
+//! shared command region, where its abilities function (rules 901.7 and
+//! 904.8). Work is linear in the objects of the shared command region, which
+//! holds commanders, emblems, planes and schemes.
 
 use super::EngineFault;
 use super::query::RulesQuery;
 use super::query_environment::RulesEnvironment;
 use super::triggers::ObservedTrigger;
 use crate::state::{
-    MagicState, ObjectLocation, ObjectReference, ObjectRole, ObjectState, PendingTriggerOrigin,
-    RegionPlacement, RegionScope, ZoneChangeRequest, ZoneKind,
+    MagicEventKind, MagicState, ObjectLocation, ObjectReference, ObjectRole, ObjectState,
+    PendingTriggerOrigin, PerformedKeywordAction, RegionPlacement, RegionScope, ZoneChangeRequest,
+    ZoneKind,
 };
 use vizier_content_magic::{CardDefId, Layout};
 use vizier_core::{ObjectId, PlayerId};
 
 /// The definition of `object` when it is a scheme card.
-fn scheme(pack: &crate::CardPack, object: &ObjectState) -> Option<CardDefId> {
+pub(in crate::game) fn scheme(pack: &crate::CardPack, object: &ObjectState) -> Option<CardDefId> {
     let definition = object.representation.card_like()?.card_definition()?;
     (pack.catalog().card(definition)?.layout == Layout::Scheme).then_some(definition)
+}
+
+/// The definition of `object` when it is a plane card.
+pub(in crate::game) fn plane(pack: &crate::CardPack, object: &ObjectState) -> Option<CardDefId> {
+    let definition = object.representation.card_like()?.card_definition()?;
+    (pack.catalog().card(definition)?.layout == Layout::Planar).then_some(definition)
 }
 
 /// The face-up scheme cards, in zone order.
@@ -35,8 +43,8 @@ pub(in crate::game) fn face_up(query: RulesQuery<'_>) -> impl Iterator<Item = Ob
 }
 
 /// The controller and the ability definition of a source in the command zone
-/// that is no commander: an emblem or a face-up scheme (rules 114.4 and
-/// 314.5).
+/// that is no commander: an emblem, a face-up scheme or a face-up plane (rules
+/// 114.4, 311.4 and 314.5).
 pub(in crate::game) fn command_source(
     query: RulesQuery<'_>,
     id: ObjectId,
@@ -48,11 +56,14 @@ pub(in crate::game) fn command_source(
             crate::state::emblem::object_template(query.pack, object)?,
         )),
         ObjectRole::ZoneCard => {
-            let definition = scheme(query.pack, object)?;
             let region = query.active_game().regions.get(object.location.region)?;
             (region.kind == ZoneKind::Command && region.scope == RegionScope::Shared)
                 .then_some(())?;
-            Some((query.owner(id)?, definition))
+            if let Some(definition) = scheme(query.pack, object) {
+                return Some((query.owner(id)?, definition));
+            }
+            let definition = plane(query.pack, object)?;
+            Some((planar_controller(query)?, definition))
         }
         ObjectRole::Permanent(_)
         | ObjectRole::Spell(_)
@@ -91,13 +102,7 @@ pub(in crate::game) fn set_in_motion(
     let Some(top) = query.objects_in(deck).last() else {
         return Ok(None);
     };
-    Ok(Some(ZoneChangeRequest::move_to(
-        *top,
-        query.address().game,
-        query.location(ZoneKind::Command, None),
-        RegionPlacement::Top,
-        ObjectRole::ZoneCard,
-    )))
+    Ok(Some(turn_face_up(query, *top)))
 }
 
 /// Whether the scheme is not ongoing (rule 314.6).
@@ -191,4 +196,105 @@ pub(in crate::game) fn bottom_of_deck(
         RegionPlacement::Bottom,
         ObjectRole::ZoneCard,
     ))
+}
+
+/// Rules 311.5 and 901.6: the planar controller is the active player, or the
+/// next player in turn order when the active player has left the game.
+pub(in crate::game) fn planar_controller(query: RulesQuery<'_>) -> Option<PlayerId> {
+    crate::state::variant_deck::planar_controller(
+        query.magic_state(),
+        query.address().game,
+        query.active_flow().turn.player.id(),
+    )
+}
+
+/// Rule 701.31b: each face-up plane goes to the bottom of its owner's planar
+/// deck, then the top card of the deck of `player` turns face up. Only the
+/// planar controller planeswalks (rule 701.31a), and only with a planar deck.
+pub(in crate::game) fn planeswalk(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
+    if planar_controller(query) != Some(player) {
+        return Ok(Vec::new());
+    }
+    let Some(deck) = query.optional_location(ZoneKind::Command, Some(player)) else {
+        return Ok(Vec::new());
+    };
+    let Some(top) = query.objects_in(deck).last().copied() else {
+        return Ok(Vec::new());
+    };
+    if query
+        .object(top)
+        .and_then(|object| plane(query.pack, object))
+        .is_none()
+    {
+        return Ok(Vec::new());
+    }
+    let mut requests = face_up_planes(query)
+        .map(|id| bottom_of_deck(query, id))
+        .collect::<Result<Vec<_>, _>>()?;
+    requests.push(turn_face_up(query, top));
+    Ok(requests)
+}
+
+fn face_up_planes(query: RulesQuery<'_>) -> impl Iterator<Item = ObjectId> + '_ {
+    query
+        .optional_location(ZoneKind::Command, None)
+        .into_iter()
+        .flat_map(move |location| query.objects_in(location))
+        .copied()
+        .filter(move |id| {
+            query.object(*id).is_some_and(|object| {
+                matches!(object.role, ObjectRole::ZoneCard) && plane(query.pack, object).is_some()
+            })
+        })
+}
+
+fn turn_face_up(query: RulesQuery<'_>, card: ObjectId) -> ZoneChangeRequest {
+    ZoneChangeRequest::move_to(
+        card,
+        query.address().game,
+        query.location(ZoneKind::Command, None),
+        RegionPlacement::Top,
+        ObjectRole::ZoneCard,
+    )
+}
+
+/// Performs a planeswalk or makes chaos ensue for `player`.
+pub(in crate::game) fn planar_action(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    chaos: bool,
+    (mutations, requests): (&mut Vec<MagicEventKind>, &mut Vec<ZoneChangeRequest>),
+) -> Result<(), EngineFault> {
+    if chaos {
+        if planar_controller(query) == Some(player) && face_up_planes(query).next().is_some() {
+            mutations.push(MagicEventKind::KeywordActionPerformed {
+                game: query.address().game,
+                player,
+                action: PerformedKeywordAction::ChaosEnsues,
+                amount: 0,
+                object: None,
+                other: None,
+            });
+        }
+        return Ok(());
+    }
+    requests.extend(planeswalk(query, player)?);
+    Ok(())
+}
+
+/// Rule 901.10: when the owner of the face-up plane leaves the game, the
+/// planar controller turns the top card of their planar deck face up.
+pub(in crate::game) fn replaces_departed_plane(
+    query: RulesQuery<'_>,
+    departed: impl Fn(PlayerId) -> bool,
+) -> Option<ZoneChangeRequest> {
+    face_up_planes(query).find(|id| query.owner(*id).is_some_and(&departed))?;
+    let controller = planar_controller(query)?;
+    let deck = query.optional_location(ZoneKind::Command, Some(controller))?;
+    let top = query.objects_in(deck).last().copied()?;
+    plane(query.pack, query.object(top)?)?;
+    Some(turn_face_up(query, top))
 }

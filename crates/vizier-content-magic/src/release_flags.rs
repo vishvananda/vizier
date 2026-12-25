@@ -381,10 +381,8 @@ impl ReleaseFlags {
                 if matches!(event, TriggerEventKind::ObjectAct(_)) {
                     self.player_actions |= OBJECT_ACTS;
                 }
-                // Every bit is in use, so a scheme set in motion has none: the
-                // engine reads it from the deck that the card leaves.
                 if let TriggerEventKind::PlayerAction(action) = event
-                    && *action != PlayerAction::SetSchemeInMotion
+                    && action.has_release_flag()
                 {
                     self.player_actions |= 1 << action.tag();
                     // What a player expended is read from the turn history.

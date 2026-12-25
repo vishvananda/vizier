@@ -133,6 +133,12 @@ pub(in crate::game) enum CoreActionEffect {
     MakeDayOrNight {
         night: bool,
     },
+    /// Rules 311.7 and 701.31: `player` planeswalks, or chaos ensues. Only the
+    /// planar controller does either.
+    Planar {
+        player: PlayerId,
+        chaos: bool,
+    },
     Ascend {
         player: PlayerId,
     },
