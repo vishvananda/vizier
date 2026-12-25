@@ -269,9 +269,9 @@ mod object_filters_tests;
 mod performed;
 pub(crate) use flow::inspection::compose as compose_inspection;
 mod amass_result;
-mod any_zone;
 #[cfg(test)]
 mod ante_exchange_tests;
+mod any_zone;
 pub(crate) mod aura_return;
 mod beam_me_up;
 #[cfg(test)]
@@ -607,6 +607,7 @@ mod staged_choice;
 mod state_atoms_tests;
 mod static_ability;
 mod static_mirror;
+mod static_spell_grant;
 #[cfg(test)]
 mod statics_tests;
 pub(crate) mod station;

@@ -167,6 +167,34 @@ pub(super) fn active_at_registration(player: &ir::PlayerRef) -> bool {
             && matches!(player.as_ref(), ir::PlayerRef::Active))
 }
 
+fn lower_event_subject_player(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: &ir::PlayerRef,
+) -> Lowered<Register> {
+    match scope.event_player {
+        EventPlayer::Unavailable | EventPlayer::Defender(_) | EventPlayer::GroupDefender(_) => {
+            Err(lowering.refuse(
+                "PlayerRef",
+                player,
+                NodeCapability::Engine("the player of this event at its observer"),
+            ))
+        }
+        EventPlayer::Available
+        | EventPlayer::ManaActivator { .. }
+        | EventPlayer::TurnPlayer
+        | EventPlayer::SpellCaster(_)
+        | EventPlayer::EntryActor
+        | EventPlayer::CaptureOnRead
+        | EventPlayer::Requested => {
+            let register = scope.emitter.parameter(ValueType::Player);
+            scope.event_player = EventPlayer::Read(register);
+            Ok(register)
+        }
+        EventPlayer::Read(register) | EventPlayer::ManaRecipient(register) => Ok(register),
+    }
+}
+
 /// The register holding one referenced player.
 pub fn lower_player(
     lowering: &mut Lowering,
@@ -277,27 +305,7 @@ pub fn lower_player(
             scope.event_player = EventPlayer::GroupDefender(Some(player));
             Ok(player)
         }
-        ir::PlayerRef::EventSubject => match scope.event_player {
-            EventPlayer::Unavailable | EventPlayer::Defender(_) | EventPlayer::GroupDefender(_) => {
-                Err(lowering.refuse(
-                    "PlayerRef",
-                    player,
-                    NodeCapability::Engine("the player of this event at its observer"),
-                ))
-            }
-            EventPlayer::Available
-            | EventPlayer::ManaActivator { .. }
-            | EventPlayer::TurnPlayer
-            | EventPlayer::SpellCaster(_)
-            | EventPlayer::EntryActor
-            | EventPlayer::CaptureOnRead
-            | EventPlayer::Requested => {
-                let register = scope.emitter.parameter(ValueType::Player);
-                scope.event_player = EventPlayer::Read(register);
-                Ok(register)
-            }
-            EventPlayer::Read(register) | EventPlayer::ManaRecipient(register) => Ok(register),
-        },
+        ir::PlayerRef::EventSubject => lower_event_subject_player(lowering, scope, player),
         ir::PlayerRef::Target { slot, index } => match scope.bindings.target(slot.0, *index) {
             Some(target) if target.register.value_type == ValueType::Player => Ok(target.register),
             Some(_) => Err(lowering.refuse(

@@ -157,22 +157,23 @@ impl ScalarChoiceKind {
     #[must_use]
     pub const fn from_wire_tag(tag: u32) -> Option<Self> {
         if tag >= CARD_TYPE_SUBSET_WIRE_BASE && tag <= CARD_TYPE_SUBSET_WIRE_BASE | 0b1_1111_1111 {
-            let mask = (tag & 0b1_1111_1111) as u16;
+            let bytes = (tag & 0b1_1111_1111).to_le_bytes();
+            let mask = u16::from_le_bytes([bytes[0], bytes[1]]);
             if mask == 0 {
                 None
             } else {
                 Some(Self::CardTypeSubset(mask))
             }
         } else if tag >= NUMBER_RANGE_WIRE_BASE && tag <= NUMBER_RANGE_WIRE_BASE | 0x0FFF {
-            let min = ((tag >> 6) & 0x3F) as u8;
-            let max = (tag & 0x3F) as u8;
+            let min = ((tag >> 6) & 0x3F).to_le_bytes()[0];
+            let max = (tag & 0x3F).to_le_bytes()[0];
             if min <= max && max <= NUMBER_RANGE_MAX {
                 Some(Self::NumberRange { min, max })
             } else {
                 None
             }
         } else if tag <= u8::MAX as u32 {
-            Self::from_tag(tag as u8)
+            Self::from_tag(tag.to_le_bytes()[0])
         } else {
             None
         }

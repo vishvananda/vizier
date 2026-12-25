@@ -588,20 +588,7 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         ir::Expr::CountCoinOutcomes { source, outcome } => {
             super::coin_receipt::count(lowering, scope, expr, source, outcome)
         }
-        ir::Expr::BoundValue(result) if scope.offered_x == Some(result.0) => scope
-            .announced_x()
-            .ok_or_else(|| lowering.refuse("Expr", expr, NodeCapability::Binding("offered X"))),
-        ir::Expr::BoundValue(result) => bound(scope, result.0)
-            .map(|binding| binding.value)
-            .ok_or_else(|| {
-                lowering.refuse(
-                    "Expr",
-                    expr,
-                    NodeCapability::Engine(
-                        "a number that no event or instruction of this program supplies",
-                    ),
-                )
-            }),
+        ir::Expr::BoundValue(result) => lower_bound_value(lowering, scope, expr, result.0),
         ir::Expr::Performed(result)
             if scope
                 .life_paid
@@ -950,6 +937,31 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         | ir::Expr::EntryLifePaid(..)
         | ir::Expr::ConvokeCount(..) => Err(lowering.refuse("Expr", expr, unlowered::gap(expr))),
     }
+}
+
+/// The register holding a bound integer result or offered X value.
+fn lower_bound_value(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    result: u32,
+) -> Lowered<Register> {
+    if scope.offered_x == Some(result) {
+        return scope
+            .announced_x()
+            .ok_or_else(|| lowering.refuse("Expr", expr, NodeCapability::Binding("offered X")));
+    }
+    bound(scope, result)
+        .map(|binding| binding.value)
+        .ok_or_else(|| {
+            lowering.refuse(
+                "Expr",
+                expr,
+                NodeCapability::Engine(
+                    "a number that no event or instruction of this program supplies",
+                ),
+            )
+        })
 }
 
 /// The life that the source recorded as it entered.

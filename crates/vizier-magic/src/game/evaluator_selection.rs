@@ -379,17 +379,7 @@ pub(super) fn evaluate(
             Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
         }
         (SelectorKind::TargetsFromObjects, [objects]) => {
-            let objects = object_set_value(registers, objects.index)?;
-            let targets = objects
-                .iter()
-                .map(|object| match object {
-                    ObjectReference::Live(object) => Ok(TargetRef::Object(*object)),
-                    ObjectReference::LastKnown(_) => {
-                        Err(EvaluationError::MissingSelectorQuery(selector))
-                    }
-                })
-                .collect::<Result<Vec<_>, _>>()?;
-            Ok(RuntimeValue::TargetSet(bounded(targets, maximum)?))
+            targets_from_objects(selector, *objects, maximum, registers)
         }
         (
             SelectorKind::ObjectsInSetWithOriginalExpansion
@@ -422,6 +412,24 @@ pub(super) fn evaluate(
         }
         _ => Err(EvaluationError::UnsupportedOperation("Select")),
     }
+}
+
+/// Converts a set of live objects into a bounded target set.
+fn targets_from_objects(
+    selector: SelectorKind,
+    objects: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?;
+    let targets = objects
+        .iter()
+        .map(|object| match object {
+            ObjectReference::Live(object) => Ok(TargetRef::Object(*object)),
+            ObjectReference::LastKnown(_) => Err(EvaluationError::MissingSelectorQuery(selector)),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(RuntimeValue::TargetSet(bounded(targets, maximum)?))
 }
 
 /// The targets in the turn order of the controllers of their objects.

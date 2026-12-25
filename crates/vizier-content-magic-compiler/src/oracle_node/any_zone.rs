@@ -83,13 +83,13 @@ fn lower_owned(
         RegionKind::Exile,
         RegionKind::Command,
     ];
-    let owned = [RegionKind::Graveyard, RegionKind::Hand, RegionKind::Library];
+    let player_regions = [RegionKind::Graveyard, RegionKind::Hand, RegionKind::Library];
     let mut all = select_region(scope, shared[0], None);
     for kind in &shared[1..] {
         let next = select_region(scope, *kind, None);
         all = union(scope, all, next);
     }
-    for kind in owned {
+    for kind in player_regions {
         let next = select_region(scope, kind, Some(owner));
         all = union(scope, all, next);
     }

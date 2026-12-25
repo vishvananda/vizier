@@ -23,7 +23,7 @@ pub(super) const GAP: &str = "condition of a permission";
 
 /// The window, the predicate that its question reads and the subtype words
 /// that the predicate names by position.
-pub(super) struct Window {
+pub(super) struct GatedWindow {
     pub window: PlayWindow,
     pub predicate: Option<ObjectPredicate>,
     pub words: Vec<String>,
@@ -34,9 +34,9 @@ pub(super) fn read(
     lowering: &mut Lowering,
     scope: &mut Scope,
     condition: &ir::Condition,
-) -> Lowered<Option<Window>> {
+) -> Lowered<Option<GatedWindow>> {
     if attacked_with_source(condition) {
-        return Ok(Some(Window {
+        return Ok(Some(GatedWindow {
             window: PlayWindow::AttackedWithSource,
             predicate: None,
             words: Vec::new(),
@@ -57,7 +57,7 @@ pub(super) fn read(
         && let Some(stated) = controlled(objects)
     {
         return Ok(
-            predicate(lowering, scope, stated)?.map(|(predicate, words)| Window {
+            predicate(lowering, scope, stated)?.map(|(predicate, words)| GatedWindow {
                 window: PlayWindow::Controls,
                 predicate: Some(predicate),
                 words,
@@ -75,7 +75,7 @@ pub(super) fn read(
     };
     let window = PlayWindow::Attacked(count);
     if rest.is_empty() {
-        return Ok(Some(Window {
+        return Ok(Some(GatedWindow {
             window,
             predicate: None,
             words: Vec::new(),
@@ -89,7 +89,7 @@ pub(super) fn read(
         event: HistoryEvent::Attack,
         reduction: HistoryReduction::Count,
     };
-    Ok(attacks.answers(&predicate).then_some(Window {
+    Ok(attacks.answers(&predicate).then_some(GatedWindow {
         window,
         predicate: Some(predicate),
         words,

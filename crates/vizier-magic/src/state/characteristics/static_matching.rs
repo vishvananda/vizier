@@ -277,14 +277,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                     matches!(target.role, ObjectRole::Spell(_))
                         && filter.matches_spell(catalog, &current.type_line, current.colors)
                 });
-                let graveyard_grant = selector.object_relation
-                    == vizier_content_magic::StaticObjectRelation::CardsInSourceControllerGraveyard
-                    && selector.controller == vizier_content_magic::StaticControllerScope::Any
-                    && catalog
-                        .registries
-                        .card_types
-                        .id_for("Creature")
-                        .is_some_and(|creature| selector.permanent_types.as_slice() == [creature]);
+                let graveyard_grant = is_graveyard_creature_grant(catalog, &selector);
                 // Nonpermanent sources only grant their own zone-scoped abilities.
                 if !supplies_others && !self_grant {
                     continue;
@@ -364,6 +357,12 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                     == Some(StaticObjectFilter::State(
                         vizier_rules::ObjectStateFact::NoAbilities,
                     ));
+                let excludes_creatures = excludes_creature_type(catalog, &selector);
+                let condition = substituted_condition(
+                    catalog,
+                    contribution.condition.as_ref(),
+                    text_substitutions,
+                )?;
                 for (operation_ordinal, operation) in operations.iter().cloned().enumerate() {
                     let operation = substitute_static_operation(operation, text_substitutions);
                     if gates_no_abilities {
@@ -371,13 +370,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                     }
                     contributions.push(MatchingStaticContribution {
                         started_before_power_toughness,
-                        excludes_creatures: catalog
-                            .registries
-                            .card_types
-                            .id_for("Creature")
-                            .is_some_and(|creature| {
-                                selector.excluded_permanent_types.contains(&creature)
-                            }),
+                        excludes_creatures,
                         source: source_id,
                         source_controller,
                         source_ability: ability_id,
@@ -394,18 +387,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                             .filter(|_| grants_in_the_ability_layer(&operation)),
                         operation,
                         value: contribution.value,
-                        condition: contribution
-                            .condition
-                            .as_ref()
-                            .map(|condition| {
-                                substitute_permanent_condition(
-                                    catalog,
-                                    condition,
-                                    text_substitutions,
-                                )
-                                .map(condition_text::StaticCondition::from)
-                            })
-                            .transpose()?,
+                        condition: condition.clone(),
                     });
                 }
             }
@@ -432,19 +414,61 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
             &contributions,
         )?
     {
-        let mut drop = no_abilities_gated.into_iter().peekable();
-        let mut index = 0_usize;
-        contributions.retain(|_| {
-            let keep = drop.peek().copied() != Some(index);
-            if !keep {
-                drop.next();
-            }
-            index += 1;
-            keep
-        });
+        retain_unindexed(&mut contributions, &no_abilities_gated);
     }
     contributions.sort_by_key(MatchingStaticContribution::order_key);
     Ok(contributions)
+}
+
+fn retain_unindexed<T>(items: &mut Vec<T>, excluded: &[usize]) {
+    let mut drop = excluded.iter().copied().peekable();
+    let mut index = 0_usize;
+    items.retain(|_| {
+        let keep = drop.peek().copied() != Some(index);
+        if !keep {
+            drop.next();
+        }
+        index += 1;
+        keep
+    });
+}
+
+fn is_graveyard_creature_grant(
+    catalog: &DefinitionCatalog,
+    selector: &vizier_content_magic::StaticSelectorDefinition,
+) -> bool {
+    selector.object_relation
+        == vizier_content_magic::StaticObjectRelation::CardsInSourceControllerGraveyard
+        && selector.controller == vizier_content_magic::StaticControllerScope::Any
+        && catalog
+            .registries
+            .card_types
+            .id_for("Creature")
+            .is_some_and(|creature| selector.permanent_types.as_slice() == [creature])
+}
+
+fn excludes_creature_type(
+    catalog: &DefinitionCatalog,
+    selector: &vizier_content_magic::StaticSelectorDefinition,
+) -> bool {
+    catalog
+        .registries
+        .card_types
+        .id_for("Creature")
+        .is_some_and(|creature| selector.excluded_permanent_types.contains(&creature))
+}
+
+fn substituted_condition<'a>(
+    catalog: &DefinitionCatalog,
+    condition: Option<&'a vizier_content_magic::PermanentSetCondition>,
+    text_substitutions: &[crate::state::TextWordSubstitution],
+) -> Result<Option<condition_text::StaticCondition<'a>>, CharacteristicError> {
+    condition
+        .map(|condition| {
+            substitute_permanent_condition(catalog, condition, text_substitutions)
+                .map(condition_text::StaticCondition::from)
+        })
+        .transpose()
 }
 
 /// Whether `object` holds a protection grant outside its derived ability list

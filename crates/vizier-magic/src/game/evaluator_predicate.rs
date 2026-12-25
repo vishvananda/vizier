@@ -373,6 +373,27 @@ struct Context<'a> {
     negated: bool,
 }
 
+/// Whether `object` has any region card type set in `mask`.
+fn has_card_types(
+    queries: &dyn RuntimeQueries,
+    object: &ObjectReference,
+    mask: u8,
+) -> Result<bool, EvaluationError> {
+    // The runtime type mask has a fixed vocabulary. Reuse its stack storage
+    // instead of allocating a list per candidate.
+    let mut types = RegionCardType::ALL;
+    let mut count = 0;
+    for kind in RegionCardType::ALL {
+        if mask & kind.runtime_bit() != 0 {
+            types[count] = kind;
+            count += 1;
+        }
+    }
+    queries
+        .object_has_any_region_card_type(object, &types[..count])
+        .ok_or(EvaluationError::MissingPredicateQuery)
+}
+
 impl Context<'_> {
     fn holds(
         &self,
@@ -421,21 +442,7 @@ impl Context<'_> {
                     .object_has_card_name(object, id)
                     .ok_or_else(missing)?
             }
-            ObjectPredicate::CardTypes(mask) => {
-                // The runtime type mask has a fixed vocabulary. Reuse its
-                // stack storage instead of allocating a list per candidate.
-                let mut types = RegionCardType::ALL;
-                let mut count = 0;
-                for kind in RegionCardType::ALL {
-                    if mask & kind.runtime_bit() != 0 {
-                        types[count] = kind;
-                        count += 1;
-                    }
-                }
-                queries
-                    .object_has_any_region_card_type(object, &types[..count])
-                    .ok_or_else(missing)?
-            }
+            ObjectPredicate::CardTypes(mask) => has_card_types(queries, object, *mask)?,
             ObjectPredicate::Supertype(tag) => {
                 let supertype = Supertype::from_runtime_tag(*tag).ok_or_else(missing)?;
                 queries
