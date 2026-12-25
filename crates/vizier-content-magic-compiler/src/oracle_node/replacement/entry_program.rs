@@ -33,6 +33,35 @@ pub(super) fn offers(body: &ir::Program) -> bool {
         .any(|instruction| payment(instruction).is_some())
 }
 
+/// Whether the filter names lands, untapped ones or any, of one subtype or of
+/// every land.
+fn lands(filter: &ir::ObjectFilter) -> Option<(bool, Option<&'static str>)> {
+    let parts = if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(filter)
+    };
+    let (mut untapped, mut subtype, mut land) = (false, None, false);
+    for part in parts {
+        if let ir::ObjectFilter::Not(inner) = part
+            && matches!(inner.as_ref(), ir::ObjectFilter::Tapped)
+        {
+            untapped = true;
+        } else if let ir::ObjectFilter::CardType(kind) = part
+            && vocabulary::permanent_type(kind) == Some(crate::PermanentType::Land)
+        {
+            land = true;
+        } else if let Some([name]) = subtypes(part).as_deref()
+            && subtype.is_none()
+        {
+            subtype = Some(*name);
+        } else {
+            return None;
+        }
+    }
+    (land || subtype.is_some()).then_some((untapped, subtype))
+}
+
 struct Offer<'a> {
     result: u32,
     player: &'a ir::PlayerRef,
@@ -86,12 +115,23 @@ pub(super) fn lower(lowering: &mut Lowering, body: &ir::Program) -> Lowered<Node
         answers: Vec::new(),
         keyword: None,
     };
-    for (index, instruction) in body.instructions.iter().enumerate() {
+    if let Some(offer) = body
+        .instructions
+        .first()
+        .and_then(payment)
+        .filter(|offer| !offer.optional)
+    {
         lowering.at(PathStep::Field("instructions"), |lowering| {
-            lowering.at(PathStep::Index(index), |lowering| {
-                steps.step(lowering, instruction)
-            })
+            steps.compulsory(lowering, body, &offer)
         })?;
+    } else {
+        for (index, instruction) in body.instructions.iter().enumerate() {
+            lowering.at(PathStep::Field("instructions"), |lowering| {
+                lowering.at(PathStep::Index(index), |lowering| {
+                    steps.step(lowering, instruction)
+                })
+            })?;
+        }
     }
     steps.operations.push(Operation::Return);
     let capabilities = steps.capabilities.into_iter().gather::<Vec<_>>();
@@ -155,6 +195,81 @@ impl Steps {
             return Ok(());
         }
         self.change(lowering, instruction)
+    }
+
+    /// "Sacrifice [lands] instead. If you do, put this land onto the
+    /// battlefield. If you don't, put it into its owner's graveyard." The
+    /// offer alone states that program: a payer who sacrifices fewer lands
+    /// than it names sends the card to the graveyard. Any other instructions
+    /// beside it have no operation here.
+    fn compulsory(
+        &mut self,
+        lowering: &mut Lowering,
+        body: &ir::Program,
+        offer: &Offer<'_>,
+    ) -> Lowered<()> {
+        let refuse = |lowering: &mut Lowering| {
+            lowering.refuse(
+                "Instruction",
+                &body.instructions[0],
+                NodeCapability::Engine(
+                    "compulsory entry payment but a sacrifice of lands or else the graveyard",
+                ),
+            )
+        };
+        let graveyard_otherwise = matches!(body.instructions.as_slice(), [
+            _,
+            ir::Instruction::If {
+                condition: ir::Condition::PaymentChosen(result),
+                then,
+                otherwise,
+            },
+        ] if result.0 == offer.result
+            && then.instructions.is_empty()
+            && matches!(otherwise.instructions.as_slice(), [instruction]
+                if matches!(
+                    modification(instruction),
+                    Some(ir::EventChange::SetDestination(ir::Destination::OwnersGraveyard))
+                )));
+        let sacrifice = if let [
+            ir::CostPart::Sacrifice {
+                objects:
+                    ir::ObjectSet::Zone {
+                        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                        filter,
+                        ..
+                    },
+                choose: Some(ir::Count::Exactly(ir::Expr::Constant(count))),
+            },
+        ] = offer.cost.parts.as_slice()
+        {
+            u8::try_from(*count)
+                .ok()
+                .filter(|count| {
+                    (1..=vizier_content_magic::MAXIMUM_ENTRY_SACRIFICES).contains(count)
+                })
+                .zip(lands(filter))
+        } else {
+            None
+        };
+        let code = sacrifice
+            .filter(|_| {
+                graveyard_otherwise && matches!(offer.player, ir::PlayerRef::AbilityController)
+            })
+            .and_then(|(count, (untapped, subtype))| {
+                vizier_content_magic::entry_sacrifice_code(count, untapped, subtype)
+            });
+        let Some(code) = code else {
+            return Err(refuse(lowering));
+        };
+        let inputs = vec![self.integer(code)];
+        self.question(ActionKind::ElectEntryCost, inputs);
+        let out = self.register(ValueType::Bool);
+        self.operations.push(Operation::LoadCapture {
+            out,
+            capture_tag: ENTRY_OFFER_CAPTURE,
+        });
+        Ok(())
     }
 
     fn offer(

@@ -41,6 +41,20 @@ pub(crate) enum EntryPayment {
     /// Reveal one hand card with any of these subtypes. A subtype that no
     /// card of the pack has is absent.
     Reveal([Option<vizier_content_magic::SubtypeId>; 2]),
+    /// Sacrifice this many lands, or the card goes to the graveyard.
+    Sacrifice {
+        count: u8,
+        untapped: bool,
+        lands: SacrificedLands,
+    },
+}
+
+/// Which lands an entry sacrifice names.
+#[derive(Clone, Copy)]
+pub(crate) enum SacrificedLands {
+    Any,
+    /// A subtype that no card of the pack has is absent.
+    Subtype(Option<vizier_content_magic::SubtypeId>),
 }
 
 impl EntryValueChoice {
@@ -1046,6 +1060,17 @@ impl CardPack {
     pub(crate) fn entry_payment(&self, cost: &EntryCost) -> EntryPayment {
         match cost {
             EntryCost::Life(amount) => EntryPayment::Life(*amount),
+            EntryCost::Sacrifice {
+                count,
+                untapped,
+                subtype,
+            } => EntryPayment::Sacrifice {
+                count: *count,
+                untapped: *untapped,
+                lands: subtype.as_ref().map_or(SacrificedLands::Any, |name| {
+                    SacrificedLands::Subtype(self.catalog.registries.subtypes.id_for(name))
+                }),
+            },
             EntryCost::Reveal(names) => {
                 let mut ids = names
                     .iter()

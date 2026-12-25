@@ -22,3 +22,24 @@ fn a_card_perpetually_gains_a_rule_or_a_trigger_of_its_spell() {
     let error = compile("Sorcery", tapped).expect_err(tapped);
     assert!(error.contains("grant of a keyword"), "{error}");
 }
+
+#[test]
+fn a_land_enters_for_a_sacrifice_of_lands_or_goes_to_the_graveyard() {
+    let program = |cost: &str, place: &str| {
+        format!(
+            "If this land would enter, {cost} instead. If you do, put this land onto the battlefield. If you don't, put it into {place}."
+        )
+    };
+    for cost in [
+        "sacrifice a Forest",
+        "sacrifice an untapped Mountain",
+        "sacrifice two untapped lands",
+    ] {
+        let text = program(cost, "its owner's graveyard");
+        compile("Land", &text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    // A sacrifice of anything but lands has no entry question.
+    let creature = program("sacrifice a creature", "its owner's graveyard");
+    let error = compile("Land", &creature).expect_err(&creature);
+    assert!(error.contains("compulsory entry payment"), "{error}");
+}

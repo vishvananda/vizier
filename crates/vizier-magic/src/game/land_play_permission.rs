@@ -65,13 +65,21 @@ pub(super) fn entry_events(
             added.as_ref(),
         )?;
     }
-    super::entry_payment::apply_to_request(&offers, &mut request)?;
+    super::entry_payment::apply_to_request(engine, &offers, &mut request)?;
+    // The sacrifices of the entry move with it, ahead of the land.
+    let mut requests = super::entry_payment::sacrifice_requests(engine, &offers.sacrifices)?;
+    let entry = requests.len();
+    requests.push(if offers.to_graveyard {
+        request
+    } else {
+        request.with_battlefield_actor(player)
+    });
     let mut batch = engine
-        .zone_batch(&[request.with_battlefield_actor(player)])
+        .zone_batch(&requests)
         .map_err(|_| EngineFault::ZoneChange)?;
     let successor = batch
         .transitions
-        .first_mut()
+        .get_mut(entry)
         .and_then(|transition| transition.successors.first_mut())
         .ok_or(EngineFault::ZoneChange)?;
     let successor_id = successor.object.id;

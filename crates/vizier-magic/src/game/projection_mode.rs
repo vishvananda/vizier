@@ -269,10 +269,11 @@ impl MagicEngine {
                 if entry_values::current_payment(self, in_flight).is_some() =>
             {
                 let (payment, options) = entry_values::current_payment(self, in_flight)?;
+                let (picks, modes) = crate::game::entry_payment::modes(payment, options);
                 (
-                    1,
-                    1,
-                    crate::game::entry_payment::modes(options),
+                    picks,
+                    picks,
+                    modes,
                     crate::game::entry_payment::labels(
                         self,
                         in_flight.decision_player,

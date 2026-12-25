@@ -10,7 +10,7 @@ use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 use super::evaluator::{PredicateInput, predicate_holds};
 use super::{EngineFault, MagicEngine};
-use crate::cardpack::{EntryPayment, EntryValueChoice};
+use crate::cardpack::{EntryPayment, EntryValueChoice, SacrificedLands};
 use crate::state::{
     CHOSEN_INTEGER_DESIGNATION, CardObservation, CardSubstrate, DesignationOccurrenceId,
     DesignationState, Duration, MagicEventKind, MagicState, ModeId, ObjectReference, ObjectRole,
@@ -27,6 +27,79 @@ pub(super) struct Settlement {
     pub counters: Vec<(CounterKind, u32)>,
     pub life: i64,
     pub reveals: Vec<ObjectId>,
+    /// Permanents that the payer sacrifices as the card enters.
+    pub sacrifices: Vec<ObjectId>,
+    /// The card goes to its owner's graveyard instead of entering.
+    pub to_graveyard: bool,
+}
+
+/// Marks the permanents that the controller chose to sacrifice until the entry
+/// commits.
+const ENTRY_SACRIFICE_RULE: RuleTag = RuleTag(614_122);
+
+/// Each chosen place among the candidates is one digit of this base.
+const SACRIFICE_BASE: i64 = 4096;
+
+/// The permanents that a sacrifice of lands can name, in object order. One
+/// test for each permanent on the battlefield.
+fn sacrificeable(
+    engine: &MagicEngine,
+    player: PlayerId,
+    entrant: ObjectId,
+    untapped: bool,
+    lands: SacrificedLands,
+) -> Vec<ObjectId> {
+    let query = engine.rules_query();
+    let land = engine.pack.catalog().registries.card_types.id_for("Land");
+    let mut permanents = engine
+        .objects_in(engine.location(ZoneKind::Battlefield, None))
+        .iter()
+        .copied()
+        .filter(|id| {
+            let Some(ObjectRole::Permanent(permanent)) = query.object(*id).map(|o| &o.role) else {
+                return false;
+            };
+            *id != entrant
+                && !permanent.phased_out
+                && !(untapped && permanent.tapped)
+                && query
+                    .current_characteristics_shared(*id)
+                    .is_ok_and(|current| {
+                        current.controller == Some(player)
+                            && match lands {
+                                SacrificedLands::Any => land.is_some_and(|land| {
+                                    current.type_line.card_types.contains(&land)
+                                }),
+                                SacrificedLands::Subtype(subtype) => {
+                                    subtype.is_some_and(|subtype| {
+                                        current.type_line.subtypes.contains(&subtype)
+                                    })
+                                }
+                            }
+                    })
+        })
+        .collect::<Vec<_>>();
+    permanents.sort_unstable();
+    permanents.truncate(usize::try_from(SACRIFICE_BASE - 1).unwrap_or(usize::MAX));
+    permanents
+}
+
+/// The places that one recorded number names, in rising order. `None` is a
+/// number that names none or one that no choice makes.
+fn places(value: i64, candidates: usize, count: u8) -> Option<Vec<usize>> {
+    let mut rest = value;
+    let mut places = Vec::new();
+    while rest > 0 {
+        let place = usize::try_from(rest % SACRIFICE_BASE)
+            .ok()?
+            .checked_sub(1)?;
+        if place >= candidates || places.last().is_some_and(|last| *last >= place) {
+            return None;
+        }
+        places.push(place);
+        rest /= SACRIFICE_BASE;
+    }
+    (places.len() == usize::from(count).min(candidates) && !places.is_empty()).then_some(places)
 }
 
 /// One predicate test for each card in the payer's hand, in object order.
@@ -91,6 +164,10 @@ pub(super) fn options(
         EntryPayment::Reveal(subtypes) => {
             u32::try_from(revealable(engine, player, entrant, subtypes).len()).unwrap_or(u32::MAX)
         }
+        EntryPayment::Sacrifice {
+            untapped, lands, ..
+        } => u32::try_from(sacrificeable(engine, player, entrant, untapped, lands).len())
+            .unwrap_or(u32::MAX),
     }
 }
 
@@ -107,9 +184,9 @@ pub(super) fn skips(
     reserved_life: i64,
 ) -> bool {
     match choice {
-        EntryValueChoice::Payment(payment @ EntryPayment::Life(_)) => {
-            options(engine, player, entrant, payment, reserved_life) == 0
-        }
+        EntryValueChoice::Payment(
+            payment @ (EntryPayment::Life(_) | EntryPayment::Sacrifice { .. }),
+        ) => options(engine, player, entrant, payment, reserved_life) == 0,
         EntryValueChoice::Payment(EntryPayment::Reveal(_)) => engine
             .objects_in(engine.location(ZoneKind::Hand, Some(player)))
             .iter()
@@ -178,11 +255,15 @@ pub(super) fn admits(
     ordinal: i64,
 ) -> bool {
     let options = options(engine, player, entrant, payment, reserved_life);
+    if let EntryPayment::Sacrifice { count, .. } = payment {
+        return usize::try_from(options)
+            .is_ok_and(|options| places(ordinal, options, count).is_some());
+    }
     u32::try_from(ordinal).is_ok_and(|ordinal| {
         ordinal > 0
             && (ordinal <= options
                 || match payment {
-                    EntryPayment::Life(_) => false,
+                    EntryPayment::Life(_) | EntryPayment::Sacrifice { .. } => false,
                     EntryPayment::Reveal(_) => hand_is_hidden(engine, player),
                 })
     })
@@ -192,11 +273,19 @@ pub(super) fn admits(
 /// offer cannot be taken. The ways to take it follow.
 const DECLINE: u32 = 1;
 
-/// The modes of an offer that can be taken in `options` ways.
-pub(super) fn modes(options: u32) -> Vec<ModeId> {
-    (DECLINE..=options.saturating_add(DECLINE))
-        .map(ModeId)
-        .collect()
+/// The modes of an offer that can be taken in `options` ways, and how many of
+/// them the payer picks. A sacrifice has no mode that declines it.
+pub(super) fn modes(payment: EntryPayment, options: u32) -> (u32, Vec<ModeId>) {
+    if let EntryPayment::Sacrifice { count, .. } = payment {
+        let picks = u32::from(count).min(options);
+        return (picks, (1..=options).map(ModeId).collect());
+    }
+    (
+        1,
+        (DECLINE..=options.saturating_add(DECLINE))
+            .map(ModeId)
+            .collect(),
+    )
 }
 
 /// The typed answer to an offer, or an outer `None` to refuse the command.
@@ -212,6 +301,23 @@ pub(super) fn answer(
     reserved_life: i64,
     modes: &[ModeId],
 ) -> Option<Option<TypedValue>> {
+    if let EntryPayment::Sacrifice { count, .. } = payment {
+        let options = options(engine, player, entrant, payment, reserved_life);
+        let mut picked = modes.iter().map(|mode| mode.0).collect::<Vec<_>>();
+        picked.sort_unstable();
+        picked.dedup();
+        if picked.len() != modes.len()
+            || picked.len() != usize::try_from(u32::from(count).min(options)).ok()?
+            || picked.iter().any(|mode| *mode == 0 || *mode > options)
+            || picked.is_empty()
+        {
+            return None;
+        }
+        let value = picked.iter().rev().fold(0_i64, |value, mode| {
+            value * SACRIFICE_BASE + i64::from(*mode)
+        });
+        return Some(Some(TypedValue::Integer(CheckedI64::new(value))));
+    }
     let [mode] = modes else {
         return None;
     };
@@ -241,6 +347,20 @@ pub(super) fn labels(
                 Some((ordinal, format!("Reveal {}", name.external_id)))
             })
             .collect(),
+        EntryPayment::Sacrifice {
+            untapped, lands, ..
+        } => {
+            return (1_u32..)
+                .zip(sacrificeable(engine, player, entrant, untapped, lands))
+                .filter_map(|(place, permanent)| {
+                    let face = engine
+                        .pack
+                        .default_face(engine.card_definition(permanent)?)?;
+                    let name = engine.pack.catalog().registries.card_names.get(face.name)?;
+                    Some((place, format!("Sacrifice {}", name.external_id)))
+                })
+                .collect();
+        }
     };
     std::iter::once((DECLINE, "Decline".to_owned()))
         .chain(
@@ -262,6 +382,15 @@ pub(super) fn accepted(
         EntryPayment::Life(amount) => {
             super::entry_life_payment::designation(engine, slot, CheckedI64::new(i64::from(amount)))
         }
+        EntryPayment::Sacrifice { .. } => DesignationState {
+            id: DesignationOccurrenceId(engine.state.next_transaction.0),
+            kind: CHOSEN_INTEGER_DESIGNATION,
+            slot,
+            value,
+            source: RulesSource::Rule(ENTRY_SACRIFICE_RULE),
+            created_at: engine.state.next_timestamp,
+            duration: Duration::Permanent,
+        },
         EntryPayment::Reveal(_) => DesignationState {
             id: DesignationOccurrenceId(engine.state.next_transaction.0),
             kind: CHOSEN_INTEGER_DESIGNATION,
@@ -280,6 +409,10 @@ fn records(designation: &DesignationState, payment: EntryPayment) -> bool {
         EntryPayment::Reveal(_) => {
             designation.kind == CHOSEN_INTEGER_DESIGNATION
                 && designation.source == RulesSource::Rule(ENTRY_REVEAL_RULE)
+        }
+        EntryPayment::Sacrifice { .. } => {
+            designation.kind == CHOSEN_INTEGER_DESIGNATION
+                && designation.source == RulesSource::Rule(ENTRY_SACRIFICE_RULE)
         }
     }
 }
@@ -313,6 +446,8 @@ pub(super) fn settle(
             if let Some(index) = record {
                 let record = designations.remove(index);
                 take(engine, player, entrant, payment, &record, &mut settlement)?;
+            } else if matches!(payment, EntryPayment::Sacrifice { .. }) {
+                settlement.to_graveyard = true;
             }
             slot = slot
                 .checked_add(1)
@@ -336,6 +471,23 @@ fn take(
         return Err(EngineFault::InvalidInFlightChoices);
     };
     match payment {
+        EntryPayment::Sacrifice {
+            count,
+            untapped,
+            lands,
+        } => {
+            let candidates = sacrificeable(engine, player, entrant, untapped, lands);
+            let places = places(value.get(), candidates.len(), count)
+                .ok_or(EngineFault::InvalidInFlightChoices)?;
+            // The same permanent pays for one entry only (rule 614.13b).
+            let picked = places
+                .iter()
+                .map(|place| candidates[*place])
+                .filter(|id| !settlement.sacrifices.contains(id))
+                .collect::<Vec<_>>();
+            settlement.to_graveyard |= picked.len() < usize::from(count);
+            settlement.sacrifices.extend(picked);
+        }
         EntryPayment::Life(_) => {
             settlement.life = settlement.life.saturating_add(value.get());
         }
@@ -441,6 +593,10 @@ pub(super) fn apply(
     role: &mut ObjectRole,
     counters: &mut crate::state::CounterBag,
 ) -> Result<(), EngineFault> {
+    if settlement.to_graveyard {
+        // A token that would go to a graveyard instead has no path here.
+        return Err(EngineFault::UnsupportedSpellProgram);
+    }
     if settlement.tapped
         && let ObjectRole::Permanent(permanent) = role
     {
@@ -458,13 +614,38 @@ pub(super) fn apply(
 }
 
 pub(super) fn apply_to_request(
+    engine: &MagicEngine,
     settlement: &Settlement,
     request: &mut ZoneChangeRequest,
 ) -> Result<(), EngineFault> {
+    if settlement.to_graveyard {
+        let owner = engine
+            .owner(request.object)
+            .ok_or(EngineFault::CreatureOwner)?;
+        *request = ZoneChangeRequest::move_to(
+            request.object,
+            engine.state.active_game_id(),
+            engine.location(ZoneKind::Graveyard, Some(owner)),
+            crate::state::RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        );
+        return Ok(());
+    }
     if let ZoneDestination::Move { role, counters, .. } = &mut request.destination {
         apply(settlement, role, counters)?;
     }
     Ok(())
+}
+
+/// The movements that sacrifice the chosen permanents.
+pub(super) fn sacrifice_requests(
+    engine: &MagicEngine,
+    sacrifices: &[ObjectId],
+) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
+    sacrifices
+        .iter()
+        .map(|object| super::forced_sacrifice::sacrifice_request(engine, *object))
+        .collect()
 }
 
 /// Show the revealed hand cards to every player (CR 701.20a). One batch

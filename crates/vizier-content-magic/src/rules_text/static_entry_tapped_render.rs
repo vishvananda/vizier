@@ -85,6 +85,14 @@ pub(super) fn render_program(program: &crate::EntryProgram) -> Vec<RulesTextToke
             crate::EntryQuestion::Offer(crate::EntryCost::Reveal(subtypes)) => {
                 format!("you may reveal {} card from your hand", a_or_an(subtypes))
             }
+            crate::EntryQuestion::Offer(crate::EntryCost::Sacrifice {
+                count,
+                untapped,
+                subtype,
+            }) => format!(
+                "you sacrifice {} or else it goes to its owner's graveyard",
+                sacrificed(*count, *untapped, subtype.as_deref())
+            ),
             crate::EntryQuestion::Choice(kind) => format!("choose {}", domain(*kind)),
         })
         .collect::<Vec<_>>();
@@ -164,7 +172,7 @@ fn tested(offers: &[&crate::EntryCost], test: &crate::EntryTest) -> String {
             Some(crate::EntryCost::Reveal(subtypes)) => {
                 format!("you revealed {} card this way", a_or_an(subtypes))
             }
-            None => "you did".to_owned(),
+            Some(crate::EntryCost::Sacrifice { .. }) | None => "you did".to_owned(),
         },
         crate::EntryTest::Permanents {
             inputs,
@@ -192,6 +200,17 @@ fn tested(offers: &[&crate::EntryCost], test: &crate::EntryTest) -> String {
             };
             format!("you control {count} {bound} {}", names.join(" or "))
         }
+    }
+}
+
+/// The lands of an entry sacrifice, as a noun phrase.
+fn sacrificed(count: u8, untapped: bool, subtype: Option<&str>) -> String {
+    let state = if untapped { "untapped " } else { "" };
+    let noun = subtype.unwrap_or("land");
+    if count == 1 {
+        format!("one {state}{noun}")
+    } else {
+        format!("{count} {state}{noun}s")
     }
 }
 

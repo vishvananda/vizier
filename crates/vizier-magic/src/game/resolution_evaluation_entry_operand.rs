@@ -222,18 +222,25 @@ impl EntryOperand<'_> {
     /// meld result has no entry program.
     pub(in crate::game) fn apply_entry_changes(
         &mut self,
+        engine: &MagicEngine,
         settlement: &crate::game::entry_payment::Settlement,
     ) -> Result<(), EngineFault> {
         match self {
             Self::Move(request) => {
-                crate::game::entry_payment::apply_to_request(settlement, request)
+                crate::game::entry_payment::apply_to_request(engine, settlement, request)
             }
             Self::Created(object) => crate::game::entry_payment::apply(
                 settlement,
                 &mut object.role,
                 &mut object.counters,
             ),
-            Self::Meld(_) if !settlement.tapped && settlement.counters.is_empty() => Ok(()),
+            Self::Meld(_)
+                if !settlement.tapped
+                    && !settlement.to_graveyard
+                    && settlement.counters.is_empty() =>
+            {
+                Ok(())
+            }
             Self::Meld(_) => Err(EngineFault::UnsupportedSpellProgram),
         }
     }

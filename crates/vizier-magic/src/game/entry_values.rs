@@ -659,7 +659,8 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
     let authority = engine.decision_authority(in_flight.decision_player)?;
     let choice = current_choice(engine, in_flight)?;
     if matches!(choice, EntryValueChoice::Payment(_)) {
-        let (_, options) = current_payment(engine, in_flight)?;
+        let (payment, options) = current_payment(engine, in_flight)?;
+        let (picks, modes) = super::entry_payment::modes(payment, options);
         return Some(MagicOutcome::SuspendedModes(PendingModeDecision {
             allow_repetition: false,
             id: in_flight.decision,
@@ -667,9 +668,9 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
             authority,
             spell: in_flight.subject.object(),
             expected_revision: in_flight.decision_revision,
-            minimum: 1,
-            maximum: 1,
-            modes: super::entry_payment::modes(options),
+            minimum: picks,
+            maximum: picks,
+            modes,
         }));
     }
     if matches!(choice, EntryValueChoice::CopySource) {

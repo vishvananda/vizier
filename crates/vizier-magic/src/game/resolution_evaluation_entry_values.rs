@@ -57,6 +57,7 @@ pub(in crate::game) fn settle_offers(
 ) -> Result<(), EngineFault> {
     super::host::settle(view, mutations)?;
     let mut reveals = Vec::new();
+    let mut sacrifices = Vec::new();
     let mut first = None;
     let face_down = turned_face_down(mutations);
     super::visit(mutations, &mut |mut operand| {
@@ -74,7 +75,18 @@ pub(in crate::game) fn settle_offers(
             &abilities,
             operand.designations(),
         )?;
-        operand.apply_entry_changes(&settlement)?;
+        // An earlier entrant's sacrifice pays for that entrant only.
+        let mut settlement = settlement;
+        if settlement
+            .sacrifices
+            .iter()
+            .any(|id| sacrifices.contains(id))
+        {
+            settlement.to_graveyard = true;
+            settlement.sacrifices.retain(|id| !sacrifices.contains(id));
+        }
+        sacrifices.extend_from_slice(&settlement.sacrifices);
+        operand.apply_entry_changes(view, &settlement)?;
         if !settlement.reveals.is_empty() {
             first.get_or_insert(object);
             reveals.extend(settlement.reveals.into_iter().map(|card| (player, card)));
@@ -84,6 +96,10 @@ pub(in crate::game) fn settle_offers(
     if let Some(entrant) = first {
         let events = crate::game::entry_payment::reveal_events(view, entrant, &reveals)?;
         mutations.insert(0, ResolutionMutation::Events(events));
+    }
+    if !sacrifices.is_empty() {
+        let requests = crate::game::entry_payment::sacrifice_requests(view, &sacrifices)?;
+        mutations.insert(0, ResolutionMutation::ZoneChanges(requests));
     }
     Ok(())
 }

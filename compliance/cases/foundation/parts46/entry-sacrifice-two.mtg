@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.parts46.entry_sacrifice_two_of_three";
+case = "Two untapped lands are sacrificed and a tapped land cannot pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacement", "persistence:parts46-sacrifice-two"];
+covers = ["614.1a", "614.13a", "614.13b"];
+
+state {
+  card oracle "6ee68855-c8c5-422b-88da-163c09a96416" as $land { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A play $land;
+  checkpoint;
+  A choose for $land choice 0 = [1, 2];
+}

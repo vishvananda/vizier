@@ -30,6 +30,14 @@ pub enum EntryCost {
     Life(u32),
     /// Reveal one card with any of these subtypes from hand (CR 701.20a).
     Reveal(Vec<String>),
+    /// Sacrifice this many lands, or else the card goes to its owner's
+    /// graveyard instead of entering (CR 614.1a). The payer has no choice to
+    /// decline. A subtype restricts the lands.
+    Sacrifice {
+        count: u8,
+        untapped: bool,
+        subtype: Option<String>,
+    },
 }
 
 /// An operand of the predicate of a state condition.
@@ -84,6 +92,13 @@ impl EntryProgram {
         for question in &self.questions {
             if let EntryQuestion::Offer(EntryCost::Reveal(subtypes)) = question {
                 names.extend(subtypes.iter().map(String::as_str));
+            }
+            if let EntryQuestion::Offer(EntryCost::Sacrifice {
+                subtype: Some(subtype),
+                ..
+            }) = question
+            {
+                names.push(subtype);
             }
         }
         condition_names(&self.changes, &mut names);
@@ -198,6 +213,48 @@ enum Value {
     Count(ObjectPredicate, Vec<EntryInput>),
     Test(EntryTest),
 }
+
+/// The number that states a sacrifice beside the life amounts of an offer. It
+/// is negative: eight times twice the count, one more eight for untapped lands,
+/// and the place of the basic land type among [`BASIC_LAND_TYPES`], counted
+/// from one, with zero for every land. `None` is another subtype.
+#[must_use]
+pub fn entry_sacrifice_code(count: u8, untapped: bool, subtype: Option<&str>) -> Option<i64> {
+    let place = match subtype {
+        Some(name) => BASIC_LAND_TYPES.iter().position(|land| *land == name)? + 1,
+        None => 0,
+    };
+    let tens = 2 * i64::from(count) + i64::from(untapped);
+    Some(-(SACRIFICE_PLACES * tens + i64::try_from(place).ok()?))
+}
+
+const BASIC_LAND_TYPES: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+const SACRIFICE_PLACES: i64 = 8;
+
+fn sacrifice(code: i64) -> Result<EntryCost, StaticProgramError> {
+    let magnitude = code.checked_neg().ok_or(StaticProgramError)?;
+    let (tens, place) = (magnitude / SACRIFICE_PLACES, magnitude % SACRIFICE_PLACES);
+    let count = u8::try_from(tens / 2)
+        .ok()
+        .filter(|count| (1..=MAXIMUM_ENTRY_SACRIFICES).contains(count))
+        .ok_or(StaticProgramError)?;
+    let subtype = match usize::try_from(place)
+        .map_err(|_| StaticProgramError)?
+        .checked_sub(1)
+    {
+        Some(index) => Some((*BASIC_LAND_TYPES.get(index).ok_or(StaticProgramError)?).to_owned()),
+        None => None,
+    };
+    Ok(EntryCost::Sacrifice {
+        count,
+        untapped: tens % 2 == 1,
+        subtype,
+    })
+}
+
+/// The most permanents one entry sacrifice names, which one recorded number
+/// holds.
+pub const MAXIMUM_ENTRY_SACRIFICES: u8 = 4;
 
 struct Reader {
     values: BTreeMap<u16, Value>,
@@ -391,6 +448,7 @@ impl Reader {
             .collect::<Result<Vec<_>, _>>()?;
         if kind == ActionKind::ElectEntryCost && suspends && outer {
             let cost = match values.as_slice() {
+                [Value::Int(code)] if *code < 0 => sacrifice(*code)?,
                 [Value::Int(amount)] => EntryCost::Life(
                     u32::try_from(*amount)
                         .ok()

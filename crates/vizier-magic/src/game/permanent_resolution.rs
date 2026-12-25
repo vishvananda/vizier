@@ -604,7 +604,7 @@ impl MagicEngine {
             super::actions::permanent(controller, self.state.next_timestamp, tapped),
         )
         .with_counters(counters);
-        super::entry_payment::apply_to_request(offers, &mut request)?;
+        super::entry_payment::apply_to_request(self, offers, &mut request)?;
         if super::bestow::bestowed(&self.state, object) {
             request =
                 request.with_cast_method(attachment.as_ref().map(|_| super::bestow::BESTOW_CAST));
