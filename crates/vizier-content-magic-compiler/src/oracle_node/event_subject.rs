@@ -575,8 +575,13 @@ impl ObservedPermanent {
             return Some(Self::Arrival);
         }
         // A permanent that left is read as it last existed, wherever it
-        // went (rule 603.10a).
-        if (observed || spec.subject == TriggerSubject::AttachedObject)
+        // went (rule 603.10a). A creature that the source damaged and that
+        // died is one (rule 608.2h).
+        if (observed
+            || matches!(
+                spec.subject,
+                TriggerSubject::AttachedObject | TriggerSubject::DamagedBySourceThisTurn
+            ))
             && spec.from_zone == Some(AbilityZone::Battlefield)
             && spec.to_zone != Some(AbilityZone::Battlefield)
         {

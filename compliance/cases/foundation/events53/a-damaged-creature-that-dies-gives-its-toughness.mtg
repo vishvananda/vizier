@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events53.a_damaged_creature_that_dies_gives_its_toughness";
+case = "Life equals the toughness that the damaged creature had";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events"];
+covers = ["603.10a", "608.2h"];
+
+state {
+  card oracle "2b211adb-de44-4468-b65d-907a09aa7e9d" as $ghoul { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "5f601f48-d24b-4883-9fde-b3f620e7c9ea" as $spider { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $peak { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine2 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs0 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs1 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs2 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs3 { owner = B; } }
+}
+
+actions {
+  A attack [$ghoul] at B hold;
+  B block [$spider -> $ghoul];
+  A pass priority; B pass priority;
+  A cast $bolt targeting $spider;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
