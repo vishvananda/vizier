@@ -1460,6 +1460,30 @@ fn legal_target_identity_union(
     Some(Ok(Objects::Set(selected, MAXIMUM_BOUNDED_ITEMS)))
 }
 
+/// "Damage from a red source is prevented this way": in the body of a
+/// prevention that names one source, the sources of that damage are the one
+/// that the body reads as "that source" (rule 615.5).
+fn replaced_dealer(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Register> {
+    if !lowering.replaced_source
+        || !matches!(objects, ir::ObjectSet::Damage(ir::DamageSubject::Source))
+    {
+        return None;
+    }
+    let dealer = *scope
+        .dealer
+        .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
+    let set = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::AsObjectSet {
+        out: set,
+        input: dealer,
+    });
+    Some(set)
+}
+
 /// Rule 608.2h. Only a read can consume last-known objects. Never expose
 /// them as live recipients of a later tap, move or destruction.
 pub(super) fn counted_set(
@@ -1504,6 +1528,17 @@ fn past_set(
     } else {
         (objects, None)
     };
+    if let Some(dealer) = replaced_dealer(lowering, scope, source) {
+        let Some(predicate) = predicate else {
+            return Ok(dealer);
+        };
+        // The body follows the prevention at once, so the source is the
+        // object that dealt the damage.
+        let filter = lowering.field("filter", |lowering| {
+            filter::lower_filter(lowering, scope, predicate)
+        })?;
+        return select_matching(lowering, scope, dealer, 1, filter);
+    }
     if let Some(paid) = super::payment_input::set(scope, source) {
         let Some(predicate) = predicate else {
             return Ok(paid);
