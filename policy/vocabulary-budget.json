@@ -1271,6 +1271,24 @@
         "\"If this creature was kicked, it enters with two +1/+1 counters on it and with\" a quoted ability (`replacement/kicked_entry.rs`, `compiler_kicked_entry.rs`).",
         "GrantEntryKeyword names a keyword by its number and cannot name a definition of an ability, and a continuous effect that starts after the entry misses the entry triggers and the state of the new permanent."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "GiveAnotherOfEachCounter",
+      "operation": "Put one more counter of each kind that a permanent or player has on it, as one event (rules 122.1 and 701.34a).",
+      "consumers": [
+        "\"For each kind of counter on target permanent or player, give that permanent or player another counter of that kind\" (`duplicate_counters.rs`).",
+        "Proliferate chooses its recipients itself and takes any number of them, and a loop of counter placements makes one event for each kind, which a counter replacement reads apart."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "DemonstrateCopy",
+      "operation": "Copy the spell of a cast trigger for its controller and then for one opponent that they choose, each with new targets (rule 702.144a).",
+      "consumers": [
+        "Each spell with demonstrate, which one keyword trigger gives (`mechanic_trigger.rs`, `demonstrate_copy.rs`).",
+        "CopyStackObject makes copies for one controller, and no program part chooses the opponent and hands them a copy with its own choice of targets."
+      ]
     }
   ]
 }
