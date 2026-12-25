@@ -1,15 +1,12 @@
 use super::*;
 use crate::game::{
     controlled_play, in_flight::InFlightAction, library_search, library_top_reorder,
-    ordered_zone_move,
 };
 use crate::state::SpellState;
 
 const TUTOR: &str = "82004860-e589-4e38-8d61-8c0210e4ea39";
 const SELECTION: &str = "57f90b30-bcb0-447e-8788-5c5ded187207";
 const WORD: &str = "e8ad3a77-b293-4d69-b080-27ca9f95d443";
-const RESTORATION: &str = "24a78116-d5e0-4e30-b192-d8bffe347a0c";
-const ORNITHOPTER: &str = "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba";
 
 struct Board {
     engine: MagicEngine,
@@ -40,8 +37,6 @@ fn cast(engine: &mut MagicEngine, oracle: &str, object: ObjectId) -> ObjectId {
             &mut 10,
             MagicCommand::CastSpell { object },
         );
-    } else if oracle == RESTORATION {
-        cast_restoration(engine, object);
     } else {
         cast_target(
             engine,
@@ -54,43 +49,11 @@ fn cast(engine: &mut MagicEngine, oracle: &str, object: ObjectId) -> ObjectId {
     *engine.stack_objects().last().unwrap()
 }
 
-fn cast_restoration(engine: &mut MagicEngine, object: ObjectId) {
-    let player = PlayerId(1);
-    let command_meta = meta(engine, player, 10);
-    let MagicOutcome::Suspended(choice) =
-        engine.submit(command_meta, MagicCommand::CastSpell { object })
-    else {
-        panic!("restoration targets");
-    };
-    let cards = engine.objects_in(engine.location(ZoneKind::Graveyard, Some(PlayerId(2))));
-    let groups = vec![
-        TargetSelection {
-            group_id: choice.groups[0].id,
-            targets: vec![Target::Player(PlayerId(2))],
-            divisions: Vec::new(),
-        },
-        TargetSelection {
-            group_id: choice.groups[1].id,
-            targets: cards.iter().copied().map(Target::Object).collect(),
-            divisions: Vec::new(),
-        },
-    ];
-    committed(&engine.submit(
-        command_meta,
-        MagicCommand::ChooseTargets {
-            decision_id: choice.id,
-            decision_revision: choice.expected_revision,
-            groups,
-        },
-    ));
-}
-
 fn board(oracle: &str) -> Board {
     let source = include_str!("../../../../fixtures/cards/unlimited-candidates.jsonl")
         .lines()
-        .chain(include_str!("../../../../fixtures/cards/sets/ATQ/candidates.jsonl").lines())
         .filter(|line| {
-            [TUTOR, SELECTION, WORD, FOREST, RESTORATION, ORNITHOPTER]
+            [TUTOR, SELECTION, WORD, FOREST]
                 .iter()
                 .any(|id| line.contains(id))
         })
@@ -98,11 +61,7 @@ fn board(oracle: &str) -> Board {
         .join("\n");
     let pack = CardPack::from_json_lines(&source).unwrap();
     let spell = pack.id_for_oracle(oracle).unwrap();
-    let (filler, source_zone) = if oracle == RESTORATION {
-        (ORNITHOPTER, ZoneKind::Graveyard)
-    } else {
-        (FOREST, ZoneKind::Library)
-    };
+    let (filler, source_zone) = (FOREST, ZoneKind::Library);
     let filler_definition = pack.id_for_oracle(filler).unwrap();
     let mut deck = vec![spell, spell];
     deck.extend([filler_definition; 7]);
@@ -165,14 +124,13 @@ fn candidates(query: RulesQuery<'_>, source: ObjectId, oracle: &str) -> Option<V
         TUTOR => library_search::current_candidates(query, source),
         SELECTION => library_top_reorder::current_candidates(query, source, &[]),
         WORD => controlled_play::current_candidates(query, source),
-        RESTORATION => ordered_zone_move::current_candidates(query, source, &[]),
         _ => panic!("fixture action"),
     }
 }
 
 #[test]
 fn library_and_controlled_hand_choices_use_only_their_source_game() {
-    for oracle in [TUTOR, SELECTION, WORD, RESTORATION] {
+    for oracle in [TUTOR, SELECTION, WORD] {
         let Board {
             engine,
             parent,
@@ -190,7 +148,6 @@ fn library_and_controlled_hand_choices_use_only_their_source_game() {
                 TUTOR => (ZoneKind::Library, PlayerId(1)),
                 SELECTION => (ZoneKind::Library, PlayerId(2)),
                 WORD => (ZoneKind::Hand, PlayerId(2)),
-                RESTORATION => (ZoneKind::Graveyard, PlayerId(2)),
                 _ => unreachable!(),
             };
             let mut expected = query
@@ -206,7 +163,6 @@ fn library_and_controlled_hand_choices_use_only_their_source_game() {
                 assert_eq!(library_search::current_choice(query, rejected), None);
                 assert_eq!(controlled_play::decision_player(query, rejected), None);
                 assert_eq!(library_top_reorder::decision_player(query, rejected), None);
-                assert_eq!(ordered_zone_move::decision_player(query, rejected), None);
                 assert_eq!(
                     library_top_reorder::visible_region_objects(
                         query,
@@ -273,52 +229,48 @@ fn reorder_resume_rejects_a_foreign_flow_even_with_current_objects() {
     crate::game::resolution_evaluation::return_precedes_surveil_and_subset_choices_resume_without_repeating_it();
     library_top_reorder::scry::tests::check_scry_choice_separates_bottom_selection_from_top_order();
     library_top_reorder::assert_surveil_choice_sequences();
-    for (oracle, player) in [(SELECTION, PlayerId(1)), (RESTORATION, PlayerId(2))] {
-        let Board {
-            mut engine,
-            parent,
-            spells,
-        } = board(oracle);
-        let current = candidates(engine.rules_query(), spells[1], oracle).unwrap();
-        let command_meta = meta(&engine, player, 11);
-        let mut pending = InFlightAction::for_spell_resolution_object_choice(
-            &engine.state,
+    let Board {
+        mut engine,
+        parent,
+        spells,
+    } = board(SELECTION);
+    let current = candidates(engine.rules_query(), spells[1], SELECTION).unwrap();
+    let command_meta = meta(&engine, PlayerId(1), 11);
+    let mut pending = InFlightAction::for_spell_resolution_object_choice(
+        &engine.state,
+        command_meta,
+        spells[1],
+        PlayerId(1),
+        current.clone(),
+    )
+    .unwrap();
+    let address = pending.address;
+    pending.address = parent;
+    let before = engine.serialization_record();
+    let stale = pending.clone();
+    assert!(matches!(
+        resume_ordering(
+            &mut engine,
             command_meta,
             spells[1],
-            player,
-            current.clone(),
-        )
-        .unwrap();
-        let address = pending.address;
-        pending.address = parent;
-        let before = engine.serialization_record();
-        let stale = pending.clone();
-        assert!(matches!(
-            resume_ordering(
-                &mut engine,
-                command_meta,
-                spells[1],
-                current[0],
-                &mut pending,
-                oracle,
-            ),
-            MagicOutcome::Faulted(crate::EngineFault::InvalidInFlightCursor)
-        ));
-        assert_eq!(pending, stale);
-        assert_eq!(engine.serialization_record(), before);
-        pending.address = address;
-        assert!(matches!(
-            resume_ordering(
-                &mut engine,
-                command_meta,
-                spells[1],
-                current[0],
-                &mut pending,
-                oracle,
-            ),
-            MagicOutcome::SuspendedObjectChoice(_)
-        ));
-    }
+            current[0],
+            &mut pending,
+        ),
+        MagicOutcome::Faulted(crate::EngineFault::InvalidInFlightCursor)
+    ));
+    assert_eq!(pending, stale);
+    assert_eq!(engine.serialization_record(), before);
+    pending.address = address;
+    assert!(matches!(
+        resume_ordering(
+            &mut engine,
+            command_meta,
+            spells[1],
+            current[0],
+            &mut pending,
+        ),
+        MagicOutcome::SuspendedObjectChoice(_)
+    ));
 }
 
 fn resume_ordering(
@@ -327,13 +279,8 @@ fn resume_ordering(
     source: ObjectId,
     selected: ObjectId,
     pending: &mut InFlightAction,
-    oracle: &str,
 ) -> MagicOutcome {
-    if oracle == SELECTION {
-        library_top_reorder::finish_suspended(engine, meta, source, Some(selected), &[], pending)
-    } else {
-        ordered_zone_move::finish_suspended(engine, meta, source, selected, &[], pending)
-    }
+    library_top_reorder::finish_suspended(engine, meta, source, Some(selected), &[], pending)
 }
 
 #[test]

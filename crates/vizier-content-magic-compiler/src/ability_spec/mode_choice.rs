@@ -29,6 +29,8 @@ pub enum CastingBranchSpec {
     TeamworkBoth,
     /// A kicked spell may choose any number of its printed modes.
     KickerModes,
+    /// Mode 2 pays the bargain cost of the face.
+    Bargain,
     /// An optional additional cost that mode 2 pays.
     AdditionalCost(EntwineCostSpec),
 }
@@ -105,7 +107,8 @@ impl ModeChoiceExtension {
                 | CastingBranchSpec::Gift
                 | CastingBranchSpec::Teamwork
                 | CastingBranchSpec::TeamworkBoth
-                | CastingBranchSpec::KickerModes,
+                | CastingBranchSpec::KickerModes
+                | CastingBranchSpec::Bargain,
             )
             | None => None,
         };

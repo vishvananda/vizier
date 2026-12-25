@@ -55,7 +55,8 @@ pub(super) fn bindings(
                         | vizier_content_magic::CastingBranch::Gift
                         | vizier_content_magic::CastingBranch::Teamwork
                         | vizier_content_magic::CastingBranch::TeamworkBoth
-                        | vizier_content_magic::CastingBranch::KickerModes,
+                        | vizier_content_magic::CastingBranch::KickerModes
+                        | vizier_content_magic::CastingBranch::Bargain,
                     )
                     | None => None,
                 }),
@@ -70,7 +71,8 @@ pub(super) fn bindings(
                         | crate::CastingBranchSpec::Gift
                         | crate::CastingBranchSpec::Teamwork
                         | crate::CastingBranchSpec::TeamworkBoth
-                        | crate::CastingBranchSpec::KickerModes,
+                        | crate::CastingBranchSpec::KickerModes
+                        | crate::CastingBranchSpec::Bargain,
                     )
                     | None => None,
                 }),

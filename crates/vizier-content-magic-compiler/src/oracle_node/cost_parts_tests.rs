@@ -59,21 +59,21 @@ fn an_instruction_of_a_cost_says_whether_it_is_possible() {
 /// read what happened, not what the player chose.
 #[test]
 fn an_instruction_without_a_possibility_test_is_named() {
-    for (type_line, text) in [
+    for (type_line, text, gap) in [
         (
             "Artifact Creature — Construct",
             "When this creature enters, you may destroy another target creature. If a creature is destroyed this way, you gain life equal to its toughness.",
+            "no record of the performed amount",
         ),
         (
             "Instant",
             "Regenerate target creature. You gain control of that creature if it regenerates this way.",
+            "payment possibility",
         ),
     ] {
         let found = refusals(type_line, text);
         assert!(
-            found
-                .iter()
-                .any(|refusal| refusal.contains("payment possibility")),
+            found.iter().any(|refusal| refusal.contains(gap)),
             "{text}: {found:?}"
         );
     }

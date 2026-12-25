@@ -1,6 +1,6 @@
 compliance = 3;
 id = "foundation.effects.ordered_target_group_zone_move";
-case = "A selected target group moves simultaneously in the destination owner's chosen order";
+case = "A selected target group moves simultaneously in the order that the caster chooses";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -19,6 +19,5 @@ actions {
     target_group 1 = [B];
     target_group 2 = [$first, $second];
   };
-  B choose for $restore choice 0 = $second;
-  B choose for $restore choice 0 = $first;
+  A choose for $restore choice 0 = ordered [$second, $first];
 }

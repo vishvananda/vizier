@@ -32,6 +32,7 @@ fn bounds(choice: &ModeChoiceDefinition) -> bool {
             crate::CastingBranch::Kicker
             | crate::CastingBranch::Gift
             | crate::CastingBranch::Teamwork
+            | crate::CastingBranch::Bargain
             | crate::CastingBranch::AdditionalCost(_),
         ) => (minimum, maximum, modes) == (1, 1, 2),
     }

@@ -16,6 +16,11 @@ const RANDOM_CHOICE: u16 = 1 << 10;
 const OPPONENT_CHOICE: u16 = 1 << 9;
 /// The value of those bits for a count condition.
 const COUNT_CONDITION: u16 = 5;
+/// The value of the history bits when the branch follows in a word of its
+/// own. The three branch bits have no free value, and a branch has no history.
+const FURTHER_BRANCH: u16 = 3;
+/// The branch in that word. It starts above the values of the three bits.
+const BARGAIN: u16 = 8;
 
 pub(super) fn encode(
     encoder: &mut Encoder,
@@ -62,13 +67,18 @@ pub(super) fn encode(
     if !choice.spree_costs.is_empty() {
         encode_ids(encoder, &choice.spree_costs)?;
     }
+    let further = matches!(choice.branch, Some(crate::CastingBranch::Bargain)).then_some(BARGAIN);
+    if further.is_some() && (choice.unchosen.is_some() || choice.maximum_condition.is_some()) {
+        return Err(ArtifactError::InvalidReference);
+    }
     let history = match choice.unchosen {
+        None if further.is_some() => FURTHER_BRANCH,
         None => 0,
         Some(crate::ModeHistory::ThisTurn) => 1,
         Some(crate::ModeHistory::ThisGame) => 2,
     };
     let branch = match &choice.branch {
-        None => 0,
+        None | Some(crate::CastingBranch::Bargain) => 0,
         Some(crate::CastingBranch::Kicker) => 1,
         Some(crate::CastingBranch::Gift) => 2,
         Some(crate::CastingBranch::Teamwork) => 3,
@@ -91,6 +101,9 @@ pub(super) fn encode(
         crate::ModeChooser::Opponent => OPPONENT_CHOICE,
     };
     encoder.u16(choice.maximum | random | branch << BRANCH_SHIFT | history << HISTORY_SHIFT);
+    if let Some(further) = further {
+        encoder.u16(further);
+    }
     if let Some(crate::CastingBranch::AdditionalCost(cost)) = &choice.branch {
         encode_id(encoder, cost.mana_cost);
         encode_vec(encoder, &cost.additional_costs, additional_cost::encode)?;
@@ -212,13 +225,19 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
         maximum: decoder.u16()?,
         modes: Vec::new(),
     };
-    definition.unchosen = match definition.maximum >> HISTORY_SHIFT {
-        0 => None,
+    let history = definition.maximum >> HISTORY_SHIFT;
+    definition.unchosen = match history {
+        0 | FURTHER_BRANCH => None,
         1 => Some(crate::ModeHistory::ThisTurn),
         2 => Some(crate::ModeHistory::ThisGame),
         _ => return Err(ArtifactError::InvalidReference),
     };
     definition.branch = match (definition.maximum >> BRANCH_SHIFT) & 0b111 {
+        0 if history == FURTHER_BRANCH => match decoder.u16()? {
+            BARGAIN => Some(crate::CastingBranch::Bargain),
+            _ => return Err(ArtifactError::InvalidReference),
+        },
+        _ if history == FURTHER_BRANCH => return Err(ArtifactError::InvalidReference),
         0 => None,
         COUNT_CONDITION => {
             let test = match decoder.u16()? {
@@ -289,3 +308,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
     })?;
     Ok(definition)
 }
+
+#[cfg(test)]
+#[path = "catalog_mode_choice_tests.rs"]
+mod tests;

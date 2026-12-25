@@ -685,6 +685,7 @@ pub fn lower_ability(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<
             "Madness" => super::gift::madness_branch(lowering, ability, cost, paid, unpaid),
             "Teamwork" => super::gift::teamwork(lowering, ability, cost, paid, unpaid),
             "Kicker" => super::kicker::lower(lowering, ability, cost, paid, unpaid),
+            "Bargain" => super::bargain::lower(lowering, ability, cost, paid, unpaid),
             "Entwine" => super::entwine::lower(lowering, ability, keyword, cost, paid, unpaid),
             "Awaken" | "Cleave" | "Overload" => {
                 super::alternative::lower(lowering, ability, keyword, cost, paid, unpaid)
@@ -1463,8 +1464,7 @@ fn lower_spell(
     }
     if frame == Frame::Spell
         && announcement.modes.is_none()
-        && let Some(body) = super::ordered_targets::lower(announcement, program)
-            .or_else(|| super::land_mana::lower(announcement, program))
+        && let Some(body) = super::land_mana::lower(announcement, program)
     {
         return Ok(body);
     }

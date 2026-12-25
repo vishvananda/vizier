@@ -129,8 +129,7 @@ pub(super) fn validate_instruction(
         || candidates.len() != request.candidates.len()
         || players.len() != request.answers.len()
         || request.descriptions.len() > vizier_rules::MAXIMUM_DESCRIPTIONS
-        || (!request.descriptions.is_empty()
-            && (request.hands || request.choosers == ChoosingPlayers::Owners))
+        || (!request.descriptions.is_empty() && (request.hands || request.choosers.arranges()))
         || request.answers.iter().any(|answer| {
             !engine.active_game().players.contains_key(&answer.player)
                 || answer.objects.len() > usize::from(request.maximum)
@@ -218,13 +217,15 @@ fn choosers(query: RulesQuery<'_>, request: &PlayersObjectSelectionInstruction) 
             ChoosingPlayers::All | ChoosingPlayers::Owners => true,
             ChoosingPlayers::Opponents => query.players_are_opponents(request.player, *player),
             ChoosingPlayers::Others => *player != request.player,
+            ChoosingPlayers::Arranger => *player == request.player,
         })
         .collect()
 }
 
 /// Rule 401.4. Each owner of two or more of the cards arranges them, in APNAP
 /// order (rule 101.4). A token is not a card and ceases to exist in a library
-/// (rule 111.7), so its place is not asked. One pass over the candidates.
+/// (rule 111.7), so its place is not asked. An arranger answers once for the
+/// cards of all owners. One pass over the candidates.
 fn walk_orders(
     query: RulesQuery<'_>,
     source: ObjectId,
@@ -232,6 +233,8 @@ fn walk_orders(
 ) -> Result<Walk, EngineFault> {
     let mut walk = Walk::default();
     let mut owned = BTreeMap::<PlayerId, BTreeSet<ObjectId>>::new();
+    let mut owners = BTreeSet::new();
+    let mut cards = 0_usize;
     for &object in &request.candidates {
         let Some(state) = query.object(object) else {
             continue;
@@ -239,7 +242,14 @@ fn walk_orders(
         if state.is_token() {
             walk.chosen.push(object);
         } else if let Some(owner) = query.owner(object) {
-            owned.entry(owner).or_default().insert(object);
+            owners.insert(owner);
+            cards += 1;
+            let arranger = if request.choosers == ChoosingPlayers::Arranger {
+                request.player
+            } else {
+                owner
+            };
+            owned.entry(arranger).or_default().insert(object);
         }
     }
     let mut answers = request
@@ -249,7 +259,10 @@ fn walk_orders(
         .collect::<BTreeMap<_, _>>();
     for player in choosers(query, request) {
         let domain = owned.remove(&player).unwrap_or_default();
-        if domain.len() < 2 {
+        // One card of each owner has one order in its library.
+        let settled = domain.len() < 2
+            || request.choosers == ChoosingPlayers::Arranger && owners.len() == cards;
+        if settled {
             walk.chosen.extend(domain);
             continue;
         }
@@ -278,6 +291,8 @@ fn walk_orders(
     if !answers.is_empty() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
+    // An arranger who left the game is not asked (rule 800.4a).
+    walk.chosen.extend(owned.into_values().flatten());
     Ok(walk)
 }
 
@@ -287,7 +302,9 @@ fn walk(
     request: &PlayersObjectSelectionInstruction,
 ) -> Result<Walk, EngineFault> {
     match request.choosers {
-        ChoosingPlayers::Owners => return walk_orders(query, source, request),
+        ChoosingPlayers::Owners | ChoosingPlayers::Arranger => {
+            return walk_orders(query, source, request);
+        }
         ChoosingPlayers::All | ChoosingPlayers::Opponents | ChoosingPlayers::Others => {}
     }
     let mut domains = domains(query, request);
@@ -428,8 +445,7 @@ pub(in crate::game) fn concealed(
     viewer: PlayerId,
     player: PlayerId,
 ) -> bool {
-    front(evaluation)
-        .is_ok_and(|request| request.hands || request.choosers == ChoosingPlayers::Owners)
+    front(evaluation).is_ok_and(|request| request.hands || request.choosers.arranges())
         && engine.decision_authority(player) != Some(viewer)
 }
 
@@ -440,7 +456,7 @@ pub(in crate::game) fn orders(engine: &MagicEngine) -> bool {
         .as_ref()
         .and_then(|cursor| cursor.evaluation.as_ref())
         .and_then(|evaluation| front(evaluation).ok())
-        .is_some_and(|request| request.choosers == ChoosingPlayers::Owners)
+        .is_some_and(|request| request.choosers.arranges())
 }
 
 pub(super) fn group(

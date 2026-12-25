@@ -93,7 +93,7 @@ fn an_action_on_destroyed_objects_in_an_unnamed_zone_stays_refused() {
         "Destroy all enchantments.\nThreshold — If there are seven or more cards in your \
          graveyard, instead destroy all enchantments, then return all cards in your graveyard \
          destroyed this way to the battlefield.",
-        "selection that no choice of this program records",
+        "zone condition in a predicate of this reader",
     );
 }
 

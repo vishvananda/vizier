@@ -1,6 +1,7 @@
 //! Cards that one move puts together on the top or bottom of libraries. Each
 //! owner arranges its own cards (rule 401.4): one question for each owner of
-//! two or more cards, in APNAP order. All cards then move as one event.
+//! two or more cards, in APNAP order. A text that names the player who orders
+//! the cards asks that player once. All cards then move as one event.
 //!
 //! The question is the choice by several players that other instructions use,
 //! so it can follow and precede other instructions of a program.
@@ -53,7 +54,7 @@ pub(super) fn lower(
     }
     let ir::MovementDestination::Library {
         position,
-        order: ir::MovementOrder::DestinationDefault,
+        order: order @ (ir::MovementOrder::DestinationDefault | ir::MovementOrder::By(_)),
         arrival,
     } = destination
     else {
@@ -71,6 +72,15 @@ pub(super) fn lower(
         plain_card_arrival(lowering, arrival)?;
         let refuse = |lowering: &mut Lowering, gap| {
             Err(lowering.refuse(TYPE, destination, NodeCapability::Engine(gap)))
+        };
+        let choosers = match order {
+            ir::MovementOrder::By(ir::PlayerRef::AbilityController) => ChoosingPlayers::Arranger,
+            ir::MovementOrder::By(_) => {
+                return refuse(lowering, "library order that another player chooses");
+            }
+            ir::MovementOrder::DestinationDefault | ir::MovementOrder::Random => {
+                ChoosingPlayers::Owners
+            }
         };
         // A wait inside a repeated body has no rebuild.
         if scope.loop_player.is_some()
@@ -99,7 +109,7 @@ pub(super) fn lower(
         let (ordered, _) = select_by_players(
             scope,
             controller,
-            ChoosingPlayers::Owners,
+            choosers,
             set,
             false,
             (0, MAXIMUM_BOUNDED_ITEMS),

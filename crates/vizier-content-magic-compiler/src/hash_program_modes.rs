@@ -109,6 +109,9 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
                 Some(crate::CastingBranchSpec::KickerModes) => {
                     hash.bytes(b"casting-branch-kicker-modes-v1");
                 }
+                Some(crate::CastingBranchSpec::Bargain) => {
+                    hash.bytes(b"casting-branch-bargain-v1");
+                }
                 Some(crate::CastingBranchSpec::AdditionalCost(cost)) => {
                     hash.bytes(b"casting-branch-cost-v1");
                     hash_mana_cost(hash, &cost.mana_cost);

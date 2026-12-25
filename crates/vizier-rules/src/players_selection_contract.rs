@@ -20,6 +20,9 @@ pub enum ChoosingPlayers {
     /// cards that reach a library together (rule 401.4). The minimum, maximum
     /// and hands operands are not read.
     Owners,
+    /// The reference player arranges all candidates of every owner, for a text
+    /// that names who orders the cards. It reads the operands as `Owners` does.
+    Arranger,
 }
 
 impl ChoosingPlayers {
@@ -30,6 +33,16 @@ impl ChoosingPlayers {
             Self::Opponents => 1,
             Self::Others => 2,
             Self::Owners => 3,
+            Self::Arranger => 4,
+        }
+    }
+
+    /// Whether the players put cards in an order and leave none out.
+    #[must_use]
+    pub const fn arranges(self) -> bool {
+        match self {
+            Self::Owners | Self::Arranger => true,
+            Self::All | Self::Opponents | Self::Others => false,
         }
     }
 
@@ -40,6 +53,7 @@ impl ChoosingPlayers {
             1 => Some(Self::Opponents),
             2 => Some(Self::Others),
             3 => Some(Self::Owners),
+            4 => Some(Self::Arranger),
             _ => None,
         }
     }

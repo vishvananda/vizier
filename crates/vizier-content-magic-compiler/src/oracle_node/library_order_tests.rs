@@ -96,6 +96,32 @@ fn a_group_move_asks_each_owner_for_an_order() {
 }
 
 #[test]
+fn a_text_that_names_who_orders_asks_that_player_once() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Put up to three target cards from an opponent's graveyard on top of their library in any order.",
+        ),
+        (
+            "Sorcery",
+            "Put any number of target artifact cards from target player's graveyard on top of their library in any order.",
+        ),
+    ] {
+        let program = program(type_line, text);
+        let asked = actions(&program, ActionKind::PlayersObjectSelection);
+        let [(_, choosers)] = asked.as_slice() else {
+            panic!("{text}: {program:?}");
+        };
+        assert_eq!(
+            *choosers,
+            Some(ChoosingPlayers::Arranger.operand()),
+            "{text}"
+        );
+        assert!(staged_sequence(&program), "{text}: {program:?}");
+    }
+}
+
+#[test]
 fn near_misses_stay_refused() {
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     // The last field says whether cards print the form. A form that no card

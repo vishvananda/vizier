@@ -11,13 +11,33 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.31.0
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.31.0-r4)
+uses AST schema 244, Oracle IR 0.21.0 and Oracle IR Contract 0.23.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.29.0, 10 of 34,896 faces have a changed
+reading. The releases 0.30.0 and 0.31.0 close issues
+[95](https://github.com/vishvananda/oracle-grammar/issues/95) to
+[100](https://github.com/vishvananda/oracle-grammar/issues/100).
+
+- `MovementOrder::By` names the player who orders the cards that a move puts
+  on a library (Misinformation, Drafna's Restoration, Lodestone Bauble). The
+  controller arranges the cards of every owner with one answer,
+  `ChoosingPlayers::Arranger`. Another player is a named engine gap.
+- Brave the Wilds has a bargained and an ordinary body, because only the
+  bargained spell has a target. The caster elects the cost with the form,
+  before the targets (`CastingBranch::Bargain`).
+- "It" in the unattach cost of Razor Boomerang names the Equipment, which
+  deals the damage.
+- The cases `grammar-031/*` prove all three.
+
 ## Oracle Grammar 0.29.0
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s243-g0.29.0-r4)
-uses AST schema 243, Oracle IR 0.20.0 and Oracle IR Contract 0.22.1. The
-[snapshot manifest](../research/snapshot-manifest.json) pins the same
-December 19 source. Compared with 0.27.0, 39 of 34,896 faces have a changed
-reading. The releases 0.28.0 and 0.29.0 close issues
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s243-g0.29.0-r4)
+uses AST schema 243, Oracle IR 0.20.0 and Oracle IR Contract 0.22.1. It
+has the same December 19 source. Compared with 0.27.0, 39 of 34,896 faces
+have a changed reading. The releases 0.28.0 and 0.29.0 close issues
 [93](https://github.com/vishvananda/oracle-grammar/issues/93) and
 [94](https://github.com/vishvananda/oracle-grammar/issues/94).
 

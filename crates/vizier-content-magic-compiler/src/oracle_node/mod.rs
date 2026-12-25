@@ -35,6 +35,7 @@ pub(crate) mod attachment;
 mod attack_cap;
 mod aura_combat;
 mod backup;
+mod bargain;
 #[cfg(test)]
 mod batch_events_tests;
 #[cfg(test)]
@@ -441,7 +442,6 @@ mod opening_hand;
 mod operation;
 #[cfg(test)]
 mod operations_tests;
-pub(crate) mod ordered_targets;
 mod other_members;
 mod outside;
 #[cfg(test)]

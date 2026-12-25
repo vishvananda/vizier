@@ -77,7 +77,7 @@ fn put_lotus_in_graveyard(
 }
 
 #[test]
-fn checkpoint_restores_partially_ordered_target_group_move() {
+fn checkpoint_restores_the_order_choice_of_a_target_group_move() {
     let pack = CardPack::from_json_lines(CARDS).expect("ordered-zone-move pack");
     let restoration = pack.id_for_oracle(RESTORATION).expect("restoration");
     let lotus = pack.id_for_oracle(LOTUS).expect("lotus");
@@ -141,18 +141,15 @@ fn checkpoint_restores_partially_ordered_target_group_move() {
         player_meta(&engine, p2, next_command),
         MagicCommand::PassPriority,
     );
-    let MagicOutcome::SuspendedObjectChoice(first_choice) = outcome else {
-        panic!("first order choice: {outcome:?}")
-    };
-    let first = first_choice.candidates[0];
-    let outcome = engine.submit(
-        player_meta(&engine, p1, next_command),
-        first_choice.choose(first).expect("first candidate"),
-    );
-    let MagicOutcome::SuspendedObjectChoice(second_choice) = outcome else {
-        panic!("second order choice: {outcome:?}")
-    };
-    assert_eq!(second_choice.candidates.len(), 1);
+    assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+    // The caster arranges all cards with one answer.
+    let choice = engine
+        .pending_object_group_decision()
+        .expect("the order of the cards");
+    assert_eq!(choice.player, p1);
+    assert!(choice.ordered);
+    assert_eq!((choice.minimum, choice.maximum), (2, 2));
+    assert_eq!(choice.candidates.len(), 2);
 
     let bytes = encode_checkpoint_bytes(&engine);
     let mut restored = decode_checkpoint_bytes(&bytes, pack).expect("ordered move checkpoint");
@@ -161,12 +158,12 @@ fn checkpoint_restores_partially_ordered_target_group_move() {
         engine.serialization_record()
     );
     assert_eq!(
-        restored.pending_object_choice_decision(),
-        Some(second_choice.clone())
+        restored.pending_object_group_decision(),
+        Some(choice.clone())
     );
 
-    let second = second_choice.candidates[0];
-    let answer = second_choice.choose(second).expect("second candidate");
+    let order: Vec<_> = choice.candidates.iter().rev().copied().collect();
+    let answer = choice.choose(order).expect("the other order");
     let expected_meta = player_meta(&engine, p1, next_command);
     let actual_meta = player_meta(&restored, p1, next_command);
     let expected = engine.submit(expected_meta, answer.clone());
@@ -175,4 +172,5 @@ fn checkpoint_restores_partially_ordered_target_group_move() {
     assert_eq!(actual, expected);
     assert_eq!(restored.state(), engine.state());
     assert_eq!(restored.batches(), engine.batches());
+    assert!(objects(&engine, lotus, ZoneKind::Graveyard).is_empty());
 }

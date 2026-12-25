@@ -33,6 +33,7 @@ pub(super) fn elected(
             CastingBranch::Kicker
             | CastingBranch::KickerModes
             | CastingBranch::TeamworkBoth
+            | CastingBranch::Bargain
             | CastingBranch::AdditionalCost(_),
         )
         | None => return false,
@@ -42,8 +43,8 @@ pub(super) fn elected(
     true
 }
 
-/// The caster elects a kicker by the choice of the form, and teamwork by the
-/// choice of both modes. A number of modes that only a kicked spell allows
+/// The caster elects a kicker or a bargain by the choice of the form, and
+/// teamwork by the choice of both modes. A number of modes that only a kicked spell allows
 /// elects the kicker, and one mode leaves it open until payment (rule 601.4).
 pub(super) fn record_choice(
     engine: &MagicEngine,
@@ -56,6 +57,9 @@ pub(super) fn record_choice(
         }
         Some(CastingBranch::KickerModes) => {
             choices.times_kicked = u32::from(choices.modes.len() != 1);
+        }
+        Some(CastingBranch::Bargain) => {
+            choices.bargained = (choices.modes.as_slice() == [WITH]).into();
         }
         // A declined election cannot be made again at payment.
         Some(CastingBranch::TeamworkBoth) => {
@@ -75,6 +79,11 @@ pub(super) fn kicks(engine: &MagicEngine, subject: InFlightSubject) -> bool {
     matches!(of(engine, subject), Some(CastingBranch::Kicker))
 }
 
+/// Whether the form of this spell is its bargain election.
+pub(super) fn bargains(engine: &MagicEngine, subject: InFlightSubject) -> bool {
+    matches!(of(engine, subject), Some(CastingBranch::Bargain))
+}
+
 /// Whether the teamwork election selects the form of this spell.
 pub(super) fn follows_teamwork(engine: &MagicEngine, subject: InFlightSubject) -> bool {
     matches!(of(engine, subject), Some(CastingBranch::Teamwork))
@@ -84,7 +93,7 @@ pub(super) fn follows_teamwork(engine: &MagicEngine, subject: InFlightSubject) -
 pub(super) fn has_cost(engine: &MagicEngine, subject: InFlightSubject) -> bool {
     matches!(
         of(engine, subject),
-        Some(CastingBranch::Kicker | CastingBranch::AdditionalCost(_))
+        Some(CastingBranch::Kicker | CastingBranch::Bargain | CastingBranch::AdditionalCost(_))
     )
 }
 
@@ -121,6 +130,7 @@ pub(in crate::game) fn selected_mode_cost<'a>(
             | CastingBranch::Gift
             | CastingBranch::Teamwork
             | CastingBranch::TeamworkBoth
+            | CastingBranch::Bargain
             | CastingBranch::KickerModes,
         )
         | None => None,

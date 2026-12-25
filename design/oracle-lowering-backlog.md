@@ -4366,8 +4366,8 @@ whose rows carry every node refusal since phase 0. It writes these tables.
   matcher pipeline. They rank whole abilities, which is the unit the reset
   stops implementing.
 
-The inventory expands the six vocabulary enums omitted from the schema 243
-descriptor using the [pinned enum variants](../research/oracle-ast-vocabulary-243.json).
+The inventory expands the six vocabulary enums omitted from the schema 244
+descriptor using the [pinned enum variants](../research/oracle-ast-vocabulary-244.json).
 It reports any remaining type whose variants are unavailable.
 
 Review the forms one at a time in [oracle-lowering-status.json](oracle-lowering-status.json).

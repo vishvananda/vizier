@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.grammar_031.one_card_asks_nobody";
+case = "One card on a library has one order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "library", "ordering"];
+covers = ["401.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  card oracle "03dc8820-ec10-42c1-8200-d323cfcbf2b0" as $spell { owner = A; zone = hand; }
+  zone B.graveyard bottom_to_top {
+    card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $first;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third;
+  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$first]; };
+  A pass priority;
+  B pass priority;
+}

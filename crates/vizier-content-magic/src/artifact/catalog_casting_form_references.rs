@@ -38,7 +38,8 @@ pub(super) fn validate(
             | crate::CastingBranch::Gift
             | crate::CastingBranch::Teamwork
             | crate::CastingBranch::TeamworkBoth
-            | crate::CastingBranch::KickerModes,
+            | crate::CastingBranch::KickerModes
+            | crate::CastingBranch::Bargain,
         )
         | None => {}
     }

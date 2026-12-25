@@ -87,6 +87,15 @@ fn a_promise_selects_the_announced_targets() {
 }
 
 #[test]
+fn a_bargained_target_belongs_to_the_bargained_form_alone() {
+    let card = admit(
+        "Bargain (You may sacrifice an artifact, enchantment, or token as you cast this spell.)\nIf this spell was bargained, target land you control becomes a 3/3 Elemental creature with haste that's still a land.\nSearch your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+        &["Bargain"],
+    );
+    assert_eq!(forms(&card), Some((CastingBranchSpec::Bargain, vec![0, 1])));
+}
+
+#[test]
 fn a_kicked_delayed_trigger_has_no_form_of_its_own() {
     assert!(refused(
         "Kicker {2}\nDestroy target creature. If this spell was kicked, destroy target artifact and draw a card at the beginning of the next turn's upkeep.",

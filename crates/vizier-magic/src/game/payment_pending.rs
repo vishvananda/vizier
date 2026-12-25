@@ -174,7 +174,7 @@ impl MagicEngine {
         let mut result = PendingManaPaymentDecision {
             teamwork_available: match &in_flight.stage { super::in_flight::InFlightStage::Payment(choices) => super::teamwork_announcement::offer(self, in_flight.subject, choices), _ => super::TeamworkAvailability::Unavailable },
             replicate_available: super::replicate::available(self, in_flight.subject),
-            bargain_available: (super::bargain::available(self, in_flight.subject)
+            bargain_available: (super::bargain::elects_at_payment(self, in_flight.subject)
                 && matches!(&in_flight.stage, super::in_flight::InFlightStage::Payment(choices) if !choices.bargained.is_paid() && choices.ordered_objects.is_empty())).into(),
             buyback_available: self.buyback_cost(in_flight.subject).is_some()
                 && matches!(&in_flight.stage, super::in_flight::InFlightStage::Payment(choices) if !choices.buyback_paid),

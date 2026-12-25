@@ -359,6 +359,13 @@ fn shared_quality(first: &NodeAbility, next: &NodeAbility) -> bool {
     }
 }
 
+fn holds_spell(group: &oracle_node::NodeGroup) -> bool {
+    group
+        .parts
+        .iter()
+        .any(|part| matches!(part.ability, NodeAbility::Spell(_)))
+}
+
 fn is_keyword(ability: &NodeAbility) -> bool {
     match ability {
         NodeAbility::Keyword(_) => true,
@@ -374,21 +381,16 @@ fn is_keyword(ability: &NodeAbility) -> bool {
             | oracle_node::GroupKind::StationSymbol { .. }
             | oracle_node::GroupKind::Leveler => false,
             // "Rampage 2" prints as a keyword line, but the face's keyword
-            // list does not repeat it.
+            // list does not repeat it. A keyword that owns the spell below its
+            // line prints more than that line.
             oracle_node::GroupKind::Mechanic => {
-                group.listed
+                group.listed && !holds_spell(group)
                     || group
                         .parts
                         .iter()
                         .any(|part| part.role == oracle_node::PartRole::RampageGrant)
             }
-            oracle_node::GroupKind::Cast => {
-                !group.keyword.is_empty()
-                    && !group
-                        .parts
-                        .iter()
-                        .any(|part| matches!(part.ability, NodeAbility::Spell(_)))
-            }
+            oracle_node::GroupKind::Cast => !group.keyword.is_empty() && !holds_spell(group),
         },
         NodeAbility::DeckRule(_)
         | NodeAbility::Prototype
@@ -1856,7 +1858,8 @@ fn bind_spell_headers(abilities: &mut [NodeLine]) -> Result<(), FaceRefusal> {
             line.source = text.to_owned();
         }
         if matches!(&line.ability, NodeAbility::Group(group)
-            if matches!(group.declaration, Some(oracle_node::NodeDeclaration::Kicker(..))) && !group.parts.is_empty())
+            if matches!(group.declaration, Some(oracle_node::NodeDeclaration::Kicker(..))) && !group.parts.is_empty()
+                || group.kind == oracle_node::GroupKind::Mechanic && group.listed && holds_spell(group))
             && !strip_header(&mut line.display)
         {
             return Err(FaceRefusal::PrintedLine);

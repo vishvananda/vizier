@@ -61,6 +61,8 @@ pub enum CastingBranch {
     /// "If this spell was kicked, choose any number instead." The modes are
     /// the printed ones. Another number than one elects the kicker.
     KickerModes,
+    /// Mode 2 pays the bargain cost of the face.
+    Bargain,
     /// Mode 2 pays this optional additional cost.
     AdditionalCost(EntwineDefinition),
 }

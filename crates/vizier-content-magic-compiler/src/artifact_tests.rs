@@ -1257,37 +1257,23 @@ mod tests {
         let evidence = draft_evidence(std::slice::from_ref(&card)).expect("evidence");
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
-        assert!(matches!(
-            &loaded.catalog.abilities[0].targets[1].predicate,
-            TargetPredicate::TargetPlayerZoneCards {
-                zone: AbilityZone::Graveyard,
-                player_target_group: 1,
-                card_types,
-            } if card_types.len() == 1
-        ));
-        let program = loaded
-            .catalog
-            .programs
-            .iter()
-            .find(|program| {
-                program.operations.iter().any(|operation| {
-                    matches!(
-                        operation,
-                        vizier_rules::Operation::ApplyAction {
-                            kind: vizier_rules::ActionKind::MoveTargetsToRegionInChosenOrder,
-                            ..
-                        }
-                    )
-                })
+        let [player, cards] = loaded.catalog.abilities[0].targets.as_slice() else {
+            panic!("a player and the cards");
+        };
+        assert!(matches!(player.predicate, TargetPredicate::Player));
+        assert_eq!(cards.minimum, 0);
+        assert!(loaded.catalog.programs.iter().any(|program| {
+            program.operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    vizier_rules::Operation::ApplyAction {
+                        kind: vizier_rules::ActionKind::PlayersObjectSelection,
+                        ..
+                    }
+                )
             })
-            .expect("ordered target move program");
-        assert!(program.operations.iter().any(|operation| matches!(
-            operation,
-            vizier_rules::Operation::Select {
-                selector: vizier_rules::SelectorKind::LegalTargetsInGroup,
-                ..
-            }
-        )));
+        }));
+        assert_eq!(encode_cardpack(&loaded).expect("re-encoded"), artifact);
     }
 
     #[test]

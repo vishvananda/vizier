@@ -43,13 +43,31 @@ fn a_granted_trigger_does_not_name_its_grantor() {
     assert!(compile("Artifact — Equipment", text).is_err());
 }
 
-/// Rule 201.5a: after the cost unattaches its grantor, "it" is the grantor,
-/// and the grammar states the creature. That reading stays refused.
+/// Rule 201.5a: after the cost unattaches its grantor, "it" is the grantor.
 #[test]
-fn it_after_the_grantor_is_unattached_is_no_dealer() {
+fn it_after_the_grantor_is_unattached_is_the_grantor() {
     let text = "Equipped creature has \"{T}, Unattach Test Torch: It deals 1 damage \
                 to any target. Return Test Torch to its owner's hand.\"\nEquip {2}";
-    assert!(compile("Artifact — Equipment", text).is_err());
+    let card = compile("Artifact — Equipment", text).unwrap();
+    // The record of the source holds the grantor before the damage.
+    let dealt_by_the_grantor = card.abilities.iter().any(|ability| {
+        ability.program.operations.windows(4).any(|steps| {
+            matches!(steps, [
+                vizier_rules::Operation::Query {
+                    out,
+                    kind: vizier_rules::QueryKind::GrantingObject,
+                    ..
+                },
+                vizier_rules::Operation::Capture { value, .. },
+                vizier_rules::Operation::ConstInt { .. },
+                vizier_rules::Operation::ProposeEvent {
+                    kind: vizier_rules::ProposalKind::Damage,
+                    ..
+                },
+            ] if out == value)
+        })
+    });
+    assert!(dealt_by_the_grantor, "{:?}", card.abilities);
 }
 
 /// Rules 509.3a and 509.3d: a subtype test of the other creature, and "a

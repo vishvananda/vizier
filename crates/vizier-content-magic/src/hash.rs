@@ -939,6 +939,7 @@ fn hash_mode_choice(hash: &mut CanonicalHasher, choice: Option<&crate::ModeChoic
         Some(crate::CastingBranch::KickerModes) => {
             hash.bytes(b"casting-branch-kicker-modes-v1");
         }
+        Some(crate::CastingBranch::Bargain) => hash.bytes(b"casting-branch-bargain-v1"),
         Some(crate::CastingBranch::AdditionalCost(cost)) => {
             hash.bytes(b"casting-branch-cost-v1");
             hash.u32(cost.mana_cost.index());

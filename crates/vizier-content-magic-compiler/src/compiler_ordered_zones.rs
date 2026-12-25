@@ -11,7 +11,6 @@ use vizier_rules::{
 use crate::TriggerSubject;
 use crate::ability_spec::{
     AbilitySpec, EffectPlayer, EffectRecipient, EffectSpec, ObjectSetSelector, TargetSpecPredicate,
-    one,
 };
 #[cfg(test)]
 use crate::ability_spec::{
@@ -113,24 +112,6 @@ pub(crate) fn ordered_creatures_above_source_condition(minimum_count: i64) -> Pr
             },
         ],
     }
-}
-
-pub(crate) fn player_graveyard_targets(card_type: PermanentType) -> Vec<crate::TargetSpec> {
-    vec![
-        one(TargetSpecPredicate::Player),
-        crate::TargetSpec {
-            count_binding: crate::TargetCountBinding::Fixed,
-            minimum: 0,
-            maximum: MAXIMUM_BOUNDED_ITEMS,
-            predicate: TargetSpecPredicate::TargetPlayerZoneCards {
-                zone: AbilityZone::Graveyard,
-                card_types: vec![card_type],
-                player_target_group: 1,
-            },
-            distinct: true,
-            chooser: crate::TargetChooser::AbilityController,
-        },
-    ]
 }
 
 include!("compiler_ordered_zones_attached_tap.rs");
@@ -472,7 +453,7 @@ fn lower_move_target_group_in_chosen_order(effects: &[EffectSpec]) -> Option<Pro
     ordered_group(*target_group, *region)
 }
 
-pub(crate) fn ordered_group(target_group: u16, region: RegionKind) -> Option<Program> {
+fn ordered_group(target_group: u16, region: RegionKind) -> Option<Program> {
     if target_group == 0 {
         return None;
     }

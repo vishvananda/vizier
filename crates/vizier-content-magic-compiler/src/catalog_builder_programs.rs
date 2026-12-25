@@ -443,6 +443,9 @@ pub(super) fn push_mode_choice(
                     Some(crate::CastingBranchSpec::KickerModes) => {
                         Some(vizier_content_magic::CastingBranch::KickerModes)
                     }
+                    Some(crate::CastingBranchSpec::Bargain) => {
+                        Some(vizier_content_magic::CastingBranch::Bargain)
+                    }
                     Some(crate::CastingBranchSpec::AdditionalCost(cost)) => {
                         entwine::add(catalog, Some(cost))?
                             .map(vizier_content_magic::CastingBranch::AdditionalCost)

@@ -356,7 +356,7 @@ mod receipt_restock_tests {
     #[test]
     fn printed_flamecaller_full_card_compiles_and_renders_all_three_loyalty_abilities() {
         let face: serde_json::Value =
-            serde_json::from_str(include_str!("testdata/flamecaller-v243-face.json")).unwrap();
+            serde_json::from_str(include_str!("testdata/flamecaller-v244-face.json")).unwrap();
         assert_eq!(
             face["schema_version"],
             oracle_ir_grammar::model::ir::SCHEMA_VERSION

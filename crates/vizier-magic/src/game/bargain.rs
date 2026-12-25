@@ -25,6 +25,12 @@ pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> bool 
         })
 }
 
+/// Whether the caster elects the cost at payment. A spell with a bargained
+/// form elects it by the choice of the form, before its targets (rule 601.2b).
+pub(super) fn elects_at_payment(engine: &MagicEngine, subject: InFlightSubject) -> bool {
+    available(engine, subject) && !super::casting_branch::bargains(engine, subject)
+}
+
 pub(super) fn matches(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     let query = engine.rules_query();
     let reference = ObjectReference::Live(object);
@@ -44,7 +50,7 @@ pub(super) fn elect(
     choices: &StackChoices,
 ) -> MagicOutcome {
     if choices.bargained.is_paid()
-        || !available(engine, subject)
+        || !elects_at_payment(engine, subject)
         || !choices.ordered_objects.is_empty()
     {
         return super::command::rejected(CommandRejection::IllegalPaymentDecision);
@@ -68,7 +74,7 @@ pub(super) fn has_payable_election(
     subject: InFlightSubject,
     choices: &StackChoices,
 ) -> bool {
-    if !available(engine, subject) {
+    if !elects_at_payment(engine, subject) {
         return false;
     }
     let mut elected = choices.clone();

@@ -1068,10 +1068,13 @@ pub fn lower_move(
         } if batch => {
             return Err(lowering.refuse(TYPE, destination, library::set_gap(position, order)));
         }
-        // One card has one order, so a random order places it the same way.
+        // One card has one order, so every order places it the same way.
         ir::MovementDestination::Library {
             position,
-            order: ir::MovementOrder::DestinationDefault | ir::MovementOrder::Random,
+            order:
+                ir::MovementOrder::DestinationDefault
+                | ir::MovementOrder::Random
+                | ir::MovementOrder::By(_),
             arrival,
         } => {
             let placement = match position {
