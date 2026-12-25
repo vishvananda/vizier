@@ -176,12 +176,14 @@ pub(in crate::game) fn reduce_by_mana_cost(
                 }
             }
             ManaSymbol::Snow => generic = generic.checked_add(1)?,
-            ManaSymbol::Hybrid(..) | ManaSymbol::GenericHybrid(..) => hybrids.push(symbol.clone()),
+            ManaSymbol::Hybrid(..)
+            | ManaSymbol::GenericHybrid(..)
+            | ManaSymbol::PhyrexianHybrid(..) => hybrids.push(symbol.clone()),
         }
     }
     for symbol in hybrids {
         match symbol {
-            ManaSymbol::Hybrid(left, right) => {
+            ManaSymbol::Hybrid(left, right) | ManaSymbol::PhyrexianHybrid(left, right) => {
                 let kind = match (holds(requirements, left), holds(requirements, right)) {
                     (true, true) => {
                         either.push((left, right));

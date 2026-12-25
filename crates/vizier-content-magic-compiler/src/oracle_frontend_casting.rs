@@ -84,12 +84,17 @@ fn lower_mana_symbol(symbol: &ir::ManaSymbol) -> Option<ManaSymbol> {
             }
             ManaSymbol::Hybrid(left, right)
         }
-        ir::ManaSymbol::Phyrexian(colors) => {
-            let [color] = colors.as_slice() else {
-                return None;
-            };
-            ManaSymbol::Phyrexian(mana_kind(color)?)
-        }
+        ir::ManaSymbol::Phyrexian(colors) => match colors.as_slice() {
+            [color] => ManaSymbol::Phyrexian(mana_kind(color)?),
+            [left, right] => {
+                let (left, right) = (mana_kind(left)?, mana_kind(right)?);
+                if left == right || left == ManaKind::Colorless || right == ManaKind::Colorless {
+                    return None;
+                }
+                ManaSymbol::PhyrexianHybrid(left, right)
+            }
+            [] | [_, _, _, ..] => return None,
+        },
         ir::ManaSymbol::MonocoloredHybrid(color) => {
             let kind = mana_kind(color)?;
             if kind == ManaKind::Colorless {

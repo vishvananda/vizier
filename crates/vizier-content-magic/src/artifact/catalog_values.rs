@@ -125,6 +125,11 @@ pub(super) fn encode_mana_symbol(
             encoder.u8(*value);
             encoder.u8(mana_kind_tag(*kind));
         }
+        ManaSymbol::PhyrexianHybrid(left, right) => {
+            encoder.u8(17);
+            encoder.u8(mana_kind_tag(*left));
+            encoder.u8(mana_kind_tag(*right));
+        }
     }
     Ok(())
 }
@@ -140,6 +145,10 @@ pub(super) fn decode_mana_symbol(decoder: &mut Decoder<'_>) -> Result<ManaSymbol
         ),
         6 => ManaSymbol::Phyrexian(decode_mana_kind(decoder.u8()?)?),
         7 => ManaSymbol::GenericHybrid(decoder.u8()?, decode_mana_kind(decoder.u8()?)?),
+        17 => ManaSymbol::PhyrexianHybrid(
+            decode_mana_kind(decoder.u8()?)?,
+            decode_mana_kind(decoder.u8()?)?,
+        ),
         tag => return Err(unknown("mana_symbol", tag)),
     })
 }

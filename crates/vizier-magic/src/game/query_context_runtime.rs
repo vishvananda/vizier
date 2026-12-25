@@ -1601,16 +1601,22 @@ impl RuntimeQueries for RulesQuery<'_> {
                             symbol,
                             vizier_content_magic::ManaSymbol::Hybrid(..)
                                 | vizier_content_magic::ManaSymbol::GenericHybrid(..)
+                                | vizier_content_magic::ManaSymbol::PhyrexianHybrid(..)
                         )
                     }),
                 )
             }
-            CardProperty::ManaCostContainsPhyrexian => Some(self.object_mana_cost_has(
-                reference,
-                object,
-                card,
-                |symbol| matches!(symbol, vizier_content_magic::ManaSymbol::Phyrexian(..)),
-            )),
+            CardProperty::ManaCostContainsPhyrexian => {
+                Some(
+                    self.object_mana_cost_has(reference, object, card, |symbol| {
+                        matches!(
+                            symbol,
+                            vizier_content_magic::ManaSymbol::Phyrexian(..)
+                                | vizier_content_magic::ManaSymbol::PhyrexianHybrid(..)
+                        )
+                    }),
+                )
+            }
             CardProperty::Transformed => Some(self.is_transformed(object, card)),
             // Rule 702.33d. The choice is a fact of the spell.
             CardProperty::WasKicked => Some(crate::game::kicker_record::times_kicked(object) > 0),

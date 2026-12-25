@@ -86,6 +86,9 @@ pub fn mana_symbol_text(symbol: &ManaSymbol) -> String {
         ManaSymbol::GenericHybrid(value, kind) => {
             format!("{{{value}/{}}}", mana_letter(*kind))
         }
+        ManaSymbol::PhyrexianHybrid(left, right) => {
+            format!("{{{}/{}/P}}", mana_letter(*left), mana_letter(*right))
+        }
     }
 }
 

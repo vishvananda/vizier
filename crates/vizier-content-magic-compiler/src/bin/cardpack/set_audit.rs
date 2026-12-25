@@ -448,21 +448,13 @@ fn clause_semantics(kind: &str, clause: &str) -> (Vec<String>, Vec<String>, Stri
 }
 
 /// Classifies a mana cost the engine cannot pay by the symbol family its
-/// clause names first, as in `phyrexian cost {mana}`: every Phyrexian cost is
-/// one cluster, needing one payment path.
+/// clause names first, as in `unpayable cost {mana}`: every such cost is one
+/// cluster, needing one payment path.
 fn unpayable_cost_semantics(clause: &str) -> (Vec<String>, Vec<String>, String) {
     let family = clause.split_whitespace().next().unwrap_or("unpayable");
-    let symbols: &[&str] = match family {
-        "phyrexian" => &["ManaSymbol::Phyrexian"],
-        _ => &[],
-    };
     (
         vec![format!("cost:{family}")],
-        ["ManaRequirement"]
-            .iter()
-            .chain(symbols)
-            .map(|primitive| (*primitive).to_owned())
-            .collect(),
+        vec!["ManaRequirement".to_owned()],
         "B".to_owned(),
     )
 }

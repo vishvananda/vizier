@@ -51,6 +51,11 @@ fn hash_mana_symbol(hash: &mut CanonicalHasher, symbol: &crate::ManaSymbol) {
             hash.tag(*value);
             hash_mana_kind(hash, *kind);
         }
+        crate::ManaSymbol::PhyrexianHybrid(left, right) => {
+            hash.tag(17);
+            hash_mana_kind(hash, *left);
+            hash_mana_kind(hash, *right);
+        }
     }
 }
 

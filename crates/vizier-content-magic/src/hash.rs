@@ -328,6 +328,11 @@ fn hash_mana_cost(hash: &mut CanonicalHasher, cost: &crate::ManaCostExpr) {
                 hash.tag(*value);
                 hash_mana_kind(hash, *kind);
             }
+            ManaSymbol::PhyrexianHybrid(left, right) => {
+                hash.tag(17);
+                hash_mana_kind(hash, *left);
+                hash_mana_kind(hash, *right);
+            }
         }
     }
 }

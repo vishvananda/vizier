@@ -260,7 +260,8 @@ mod mana_value {
                         ManaSymbol::Kind(_)
                         | ManaSymbol::Snow
                         | ManaSymbol::Hybrid(_, _)
-                        | ManaSymbol::Phyrexian(_) => 1,
+                        | ManaSymbol::Phyrexian(_)
+                        | ManaSymbol::PhyrexianHybrid(_, _) => 1,
                         ManaSymbol::Variable => chosen_x,
                     };
                     total.checked_add(contribution)

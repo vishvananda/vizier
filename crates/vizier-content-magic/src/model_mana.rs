@@ -110,6 +110,8 @@ pub enum ManaSymbol {
     Hybrid(ManaKind, ManaKind),
     Phyrexian(ManaKind),
     GenericHybrid(u8, ManaKind),
+    /// A hybrid Phyrexian symbol: either color or 2 life (rule 107.4f).
+    PhyrexianHybrid(ManaKind, ManaKind),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -289,6 +289,9 @@ fn mana_symbol(symbol: &ManaSymbol) -> String {
         ManaSymbol::Hybrid(left, right) => format!("{}/{}", kind(*left), kind(*right)),
         ManaSymbol::Phyrexian(value) => format!("{}/P", kind(*value)),
         ManaSymbol::GenericHybrid(value, kind_value) => format!("{value}/{}", kind(*kind_value)),
+        ManaSymbol::PhyrexianHybrid(left, right) => {
+            format!("{}/{}/P", kind(*left), kind(*right))
+        }
     }
 }
 

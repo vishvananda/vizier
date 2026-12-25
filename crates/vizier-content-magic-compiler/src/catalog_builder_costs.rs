@@ -47,10 +47,19 @@ pub(crate) fn parse_mana_symbol(symbol: &str) -> Result<ManaSymbol, CatalogError
     if symbol == "S" {
         return Ok(ManaSymbol::Snow);
     }
+    if let Some(paid) = symbol.strip_suffix("/P") {
+        return match parse_mana_symbol(paid)? {
+            ManaSymbol::Kind(kind) => Ok(ManaSymbol::Phyrexian(kind)),
+            ManaSymbol::Hybrid(left, right) => Ok(ManaSymbol::PhyrexianHybrid(left, right)),
+            ManaSymbol::Generic(_)
+            | ManaSymbol::Variable
+            | ManaSymbol::Snow
+            | ManaSymbol::Phyrexian(_)
+            | ManaSymbol::GenericHybrid(_, _)
+            | ManaSymbol::PhyrexianHybrid(_, _) => Err(CatalogError::UnsupportedManaSymbol),
+        };
+    }
     if let Some((left, right)) = symbol.split_once('/') {
-        if right == "P" {
-            return Ok(ManaSymbol::Phyrexian(parse_mana_kind(left)?));
-        }
         let right_kind = parse_mana_kind(right)?;
         if let Ok(generic) = left.parse() {
             if generic != 2 || right_kind == ManaKind::Colorless {

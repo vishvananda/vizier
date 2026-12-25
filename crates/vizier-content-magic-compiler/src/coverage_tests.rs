@@ -36,6 +36,7 @@ fn payable_cost_symbols_compile() {
         "{R/G}{G/W}",
         "{W/P}{U/P}{B/P}{R/P}{G/P}",
         "{1}{B/P}{B/P}",
+        "{1}{G}{G/W/P}{W}",
     ] {
         let card = vanilla_bear(cost).unwrap_or_else(|coverage| panic!("{cost}: {coverage:?}"));
         assert_eq!(card.coverage.status, CoverageStatus::Parsed, "{cost}");
@@ -43,10 +44,9 @@ fn payable_cost_symbols_compile() {
 }
 
 #[test]
-fn phyrexian_and_unrecognized_costs_are_unsupported_blockers() {
+fn unrecognized_costs_are_unsupported_blockers() {
     for (cost, expected) in [
-        ("{G/W/P}", vec!["phyrexian cost {G/W/P}"]),
-        ("{1}{G/W}{G/W/P}", vec!["phyrexian cost {G/W/P}"]),
+        ("{1}{G/W}{Y}", vec!["unpayable cost {Y}"]),
         ("{Y}", vec!["unpayable cost {Y}"]),
         ("{HW}", vec!["unpayable cost {HW}"]),
     ] {
@@ -73,15 +73,15 @@ fn every_face_cost_is_checked() {
         "card_faces": [
             {"name": "Left", "mana_cost": "{1}{G}", "type_line": "Instant",
              "oracle_text": "Draw a card."},
-            {"name": "Right", "mana_cost": "{G/W/P}", "type_line": "Instant",
+            {"name": "Right", "mana_cost": "{HW}", "type_line": "Instant",
              "oracle_text": "Draw a card."},
         ],
     });
     let coverage =
         crate::compile_oracle_fixture(&source.to_string(), &default_ruleset().expect("ruleset"))
-            .expect_err("composite phyrexian face");
+            .expect_err("unrecognized face");
     assert_eq!(
         unpayable_details(&coverage),
-        vec![(Some(1), "phyrexian cost {G/W/P}")]
+        vec![(Some(1), "unpayable cost {HW}")]
     );
 }

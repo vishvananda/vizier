@@ -181,6 +181,26 @@ fn symbol_choices(
             let second = map_state_color(*second)?;
             ManaRequirement::Hybrid(first.min(second), first.max(second), 1_i64.into())
         }
+        ManaSymbol::PhyrexianHybrid(first, second) => {
+            let first = map_state_color(*first)?;
+            let second = map_state_color(*second)?;
+            return Some(vec![
+                SymbolChoice {
+                    requirement: Some(ManaRequirement::Hybrid(
+                        first.min(second),
+                        first.max(second),
+                        1_i64.into(),
+                    )),
+                    life: 0,
+                    phyrexian: false,
+                },
+                SymbolChoice {
+                    requirement: None,
+                    life: 2,
+                    phyrexian: true,
+                },
+            ]);
+        }
         ManaSymbol::Phyrexian(kind) => {
             return Some(vec![
                 SymbolChoice {

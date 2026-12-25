@@ -8,7 +8,9 @@ pub fn has_color(symbol: &ManaSymbol, color: ManaKind) -> bool {
         ManaSymbol::Kind(kind)
         | ManaSymbol::Phyrexian(kind)
         | ManaSymbol::GenericHybrid(_, kind) => *kind == color,
-        ManaSymbol::Hybrid(left, right) => *left == color || *right == color,
+        ManaSymbol::Hybrid(left, right) | ManaSymbol::PhyrexianHybrid(left, right) => {
+            *left == color || *right == color
+        }
         ManaSymbol::Generic(_) | ManaSymbol::Variable | ManaSymbol::Snow => false,
     }
 }

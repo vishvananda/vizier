@@ -35,8 +35,8 @@ fn unpayable_costs_are_route_b_blockers_clustered_by_symbol_family() {
         ),
         source(
             "00000000-0000-4000-8000-00000000c104",
-            "Phyrexian Chant",
-            "{G/W/P}",
+            "Unknown Chant",
+            "{HW}",
             "Destroy target artifact or enchantment.",
         ),
     ];
@@ -66,11 +66,11 @@ fn unpayable_costs_are_route_b_blockers_clustered_by_symbol_family() {
     let dismember = &audit["cards"][0];
     assert_eq!(dismember["name"], "Dismember");
     assert_eq!(dismember["status"], "parsed");
-    let hybrid_phyrexian = &audit["cards"][3];
-    assert_eq!(hybrid_phyrexian["name"], "Phyrexian Chant");
+    let unknown = &audit["cards"][3];
+    assert_eq!(unknown["name"], "Unknown Chant");
     assert_eq!(
-        hybrid_phyrexian["blockers"][0]["semantic_fragments"],
-        serde_json::json!(["cost:phyrexian"])
+        unknown["blockers"][0]["semantic_fragments"],
+        serde_json::json!(["cost:unpayable"])
     );
     let clusters = audit["semantic_clusters"]
         .as_array()
@@ -87,8 +87,8 @@ fn unpayable_costs_are_route_b_blockers_clustered_by_symbol_family() {
     assert_eq!(
         clusters,
         vec![(
-            serde_json::json!(["cost:phyrexian"]),
-            serde_json::json!(["phyrexian cost {mana}"]),
+            serde_json::json!(["cost:unpayable"]),
+            serde_json::json!(["unpayable cost {mana}"]),
             serde_json::json!(1),
         )]
     );
