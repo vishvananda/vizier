@@ -22,6 +22,7 @@ pub(super) fn two_forms(
         program: normal.program.clone(),
         continuous: normal.continuous.clone(),
         reads_event_object: false,
+        event_player: None,
     };
     let changed = NodeMode {
         targets: std::mem::replace(&mut other.targets, normal.targets.clone()),
@@ -31,6 +32,7 @@ pub(super) fn two_forms(
         program: std::mem::replace(&mut other.program, normal.program.clone()),
         continuous: std::mem::replace(&mut other.continuous, normal.continuous.clone()),
         reads_event_object: false,
+        event_player: None,
     };
     // Revelation is checked and emitted inside an instruction-bound search.
     // It can differ across the forms (e.g. a hidden unrestricted search).

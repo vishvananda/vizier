@@ -325,6 +325,26 @@ fn remaining_work_base(
     Ok(remaining)
 }
 
+/// What the event of a triggered ability gives to the target tests of its
+/// modes, as `AbilityTargetQueries` reads it elsewhere (rule 608.2b). A spell
+/// has no event.
+fn observation(
+    query: RulesQuery<'_>,
+    context: &Context<'_>,
+    definition: &AbilityDefinition,
+) -> crate::game::query::TargetObservation {
+    match context {
+        Context::Ability(ability) => crate::game::query::TargetObservation::for_ability(
+            definition,
+            &ability.captured,
+            query.active_flow().combat.as_ref(),
+        ),
+        Context::Spell { .. } | Context::Inherent { .. } => {
+            crate::game::query::TargetObservation::default()
+        }
+    }
+}
+
 pub(super) fn resume(
     query: RulesQuery<'_>,
     object: ObjectId,
@@ -343,7 +363,7 @@ pub(super) fn resume(
         .continuation
         .resume(
             &AbilityTargetQueries {
-                observation: crate::game::query::TargetObservation::default(),
+                observation: observation(query, context, definition),
                 query,
                 ability: definition.id,
                 groups: &mode.targets,
@@ -394,7 +414,7 @@ pub(super) fn all_targets_illegal(
             .iter()
             .any(|group| !group.targets.is_empty())
             && !(AbilityTargetQueries {
-                observation: crate::game::query::TargetObservation::default(),
+                observation: observation(query, context, definition),
                 query,
                 ability: definition.id,
                 groups: &mode.targets,

@@ -6,6 +6,7 @@ use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{CaptureKind, CaptureSpec, Operation, Program, Register, ValueType};
 
 use super::{Frame, NodeBody, NodeCapability, NodeMode, TYPE};
+use crate::oracle_node::bindings::EventPlayer;
 use crate::oracle_node::context::{Lowered, Lowering};
 use crate::oracle_node::ir;
 use crate::oracle_node::trigger::NodeTrigger;
@@ -20,6 +21,14 @@ pub(super) fn bind(
     body: &mut NodeBody,
 ) -> Lowered<()> {
     if trigger.supports_modes() {
+        // These events supply their inputs to a mode as they are.
+        let reads_player = body
+            .modes
+            .as_ref()
+            .is_some_and(|modes| modes.modes.iter().any(|mode| mode.event_player.is_some()));
+        if reads_player {
+            return Err(refuse_event_value(lowering, ability));
+        }
         return Ok(());
     }
     let Some(modes) = body.modes.as_mut() else {
@@ -46,7 +55,14 @@ pub(super) fn bind(
             ..
         }
     );
-    if reads_event(ability, source_subject || observed.is_some()) {
+    let holds_player = matches!(
+        frame,
+        Frame::Triggered {
+            event_player: EventPlayer::Available,
+            ..
+        }
+    );
+    if reads_event(ability, source_subject || observed.is_some(), holds_player) {
         return Err(refuse_event_value(lowering, ability));
     }
     // An entry or a departure stores its object as a capture, which the
@@ -67,6 +83,7 @@ pub(super) fn bind(
         && let Some(primary) = modes.modes.get(captured_read.unwrap_or(0))
     {
         body.program = primary.program.clone();
+        body.event_player = primary.event_player;
     }
     Ok(())
 }
@@ -81,6 +98,7 @@ fn bind_mode(
         targets: mode.targets.clone(),
         ..NodeBody::from_program(mode.program.clone())
     };
+    own.event_player = mode.event_player;
     // "You" is the controller of the ability, whoever the event names.
     super::bind_controller(lowering, &mut own)?;
     let mut program = own.program;
@@ -147,12 +165,13 @@ fn refuse_event_value(
 
 /// Whether a mode names an object or a player that no parameter of a mode
 /// can hold. The work is linear in the size of the modes.
-fn reads_event(ability: &ir::Ability, holds_subject: bool) -> bool {
+fn reads_event(ability: &ir::Ability, holds_subject: bool, holds_player: bool) -> bool {
     let ir::Ability::Triggered { announcement, .. } = ability else {
         return false;
     };
     let mut read = EventRead {
         holds_subject,
+        holds_player,
         found: false,
     };
     if let Some(selection) = &announcement.modes {
@@ -165,6 +184,8 @@ struct EventRead {
     /// The subject of each event is the source of the ability, or the frame
     /// binds the permanent of the event.
     holds_subject: bool,
+    /// The ability stores the player of its event.
+    holds_player: bool,
     found: bool,
 }
 
@@ -182,10 +203,8 @@ impl Visitor for EventRead {
     }
 
     fn player_ref(&mut self, player: &ir::PlayerRef) -> bool {
-        self.found |= matches!(
-            player,
-            ir::PlayerRef::EventSubject | ir::PlayerRef::EventOtherPlayer
-        );
+        self.found |= matches!(player, ir::PlayerRef::EventOtherPlayer)
+            || !self.holds_player && matches!(player, ir::PlayerRef::EventSubject);
         true
     }
 }

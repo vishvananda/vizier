@@ -63,6 +63,13 @@ pub(super) fn names_event_player(catalog: &DefinitionCatalog, ability: &AbilityD
     ]
     .into_iter()
     .flatten()
+    // The player is stored before the modes are chosen.
+    .chain(
+        ability
+            .mode_choice
+            .iter()
+            .flat_map(|choice| choice.modes.iter().map(|mode| mode.program)),
+    )
     .filter_map(|id| catalog.program(id))
     .any(|program| event_parameter(program, EventRole::Player).is_some())
 }

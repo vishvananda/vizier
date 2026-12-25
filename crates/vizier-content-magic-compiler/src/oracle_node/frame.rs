@@ -506,6 +506,8 @@ pub struct NodeMode {
     pub continuous: Vec<Program>,
     /// Whether the program takes the permanent of the trigger's event.
     pub(super) reads_event_object: bool,
+    /// The parameter that takes the player of the trigger's event.
+    pub(super) event_player: Option<vizier_rules::Register>,
 }
 
 /// Rule 309.4. The diagram supplies the trigger and zone. Its instructions
@@ -1818,6 +1820,7 @@ pub(super) fn modal_body(
             program: mode.program,
             continuous: mode.continuous,
             reads_event_object: mode.observed_permanent.is_some(),
+            event_player: mode.event_player,
         });
     }
     let first = lowered.first().expect("a mode selection has options");
@@ -1944,7 +1947,6 @@ fn lower_mode(lowering: &mut Lowering, frame: Frame, mode: &ir::Mode) -> Lowered
             || spell.object_choice.is_some()
             || spell.cast_spell.is_some()
             || spell.spell_payment.is_some()
-            || spell.event_player.is_some()
             || spell.instruction_library_search
             || spell.event_successor_read
             || spell.exploit_read
@@ -2045,8 +2047,10 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool) -> Scope {
         } else {
             super::delayed::general::Parent::Unproved
         },
+        // A mode can read the player of the event: the ability stores that
+        // player before its controller chooses the modes (rule 603.3c).
         event_player: if let Frame::Triggered { event_player, .. } = frame
-            && !modal
+            && (!modal || event_player == EventPlayer::Available)
         {
             event_player
         } else {

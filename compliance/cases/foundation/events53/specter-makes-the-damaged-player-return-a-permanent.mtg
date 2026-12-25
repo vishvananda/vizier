@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.events53.specter_makes_the_damaged_player_return_a_permanent";
+case = "Blizzard Specter makes the player it damaged return a permanent they control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-specter-makes-the-damaged-player-return-a-permanent"];
+covers = ["510.2", "603.3c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "b6f4148d-8511-46b3-93ec-2f5eb1e4ffad" as $specter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = B; zone = hand; }
+  card oracle "d26b27db-a567-4631-b4b6-7294222fbdd1" as $kept { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $far { owner = C; zone = hand; }
+  card oracle "d26b27db-a567-4631-b4b6-7294222fbdd1" as $rock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d26b27db-a567-4631-b4b6-7294222fbdd1" as $stone { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs0 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs1 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs2 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other0 { owner = C; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other1 { owner = C; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other2 { owner = C; } }
+}
+
+actions {
+  A attack [$specter] at C;
+  A choose for $specter choice 0 = 1;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+  C choose for $specter choice 0 = $stone;
+}
