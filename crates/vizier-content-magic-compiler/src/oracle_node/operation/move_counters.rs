@@ -37,9 +37,9 @@ pub(super) fn move_counters(
     if !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController)) {
         return Err(gap(lowering, operation, "counters moved by another player"));
     }
-    let Some(kind) = kind else {
+    if kind.is_none() && !matches!(amount, ir::MovedCounters::All) {
         return chosen_kind(lowering, scope, operation, from, to, amount);
-    };
+    }
     let number = match amount {
         ir::MovedCounters::One | ir::MovedCounters::Exactly(ir::Expr::Constant(1)) => Number::One,
         ir::MovedCounters::Exactly(number) => Number::Stated(number),
@@ -67,7 +67,13 @@ pub(super) fn move_counters(
             "moving counters from several objects at once",
         ));
     };
-    let counter = lowering.field("kind", |lowering| vocabulary::counter_kind(lowering, kind))?;
+    // No kind is every kind on the donor (rule 122.5).
+    let counter = match kind {
+        Some(kind) => {
+            Some(lowering.field("kind", |lowering| vocabulary::counter_kind(lowering, kind))?)
+        }
+        None => None,
+    };
     let recipients =
         lowering.field("to", |lowering| objects::lower_objects(lowering, scope, to))?;
     if matches!(recipients, objects::Objects::Set(_, 2..)) {
@@ -83,13 +89,18 @@ pub(super) fn move_counters(
     let source = objects::as_target(scope, donor);
     scope
         .keywords
-        .extend(crate::GrantedKeyword::from_counter(counter));
+        .extend(counter.and_then(crate::GrantedKeyword::from_counter));
     let emit = |lowering: &mut Lowering, scope: &mut Scope, recipient: Register| {
         // The action names the recipient as one object.
         let recipient = super::super::object_refs::object_of(scope, recipient);
-        let tag = scope.emitter.constant(counter.runtime_tag());
+        let every = vizier_rules::EVERY_COUNTER_KIND;
+        let tag = scope
+            .emitter
+            .constant(counter.map_or(every, |counter| counter.runtime_tag()));
         let count = match number {
             Number::One => scope.emitter.constant(1),
+            // The action counts each kind of an every-kind move itself.
+            Number::All if counter.is_none() => scope.emitter.constant(0),
             Number::All => present(scope, donor, tag),
             Number::Stated(stated) => {
                 let stated = lowering.field("amount", |lowering| {
@@ -165,8 +176,8 @@ fn chosen_kind(
 ) -> Lowered<()> {
     let missing = match amount {
         ir::MovedCounters::One => None,
-        ir::MovedCounters::All => Some("moving counters of every kind"),
-        ir::MovedCounters::Exactly(_)
+        ir::MovedCounters::All
+        | ir::MovedCounters::Exactly(_)
         | ir::MovedCounters::AnyNumber
         | ir::MovedCounters::AtLeast(_)
         | ir::MovedCounters::OneOfEachKindMissing => Some("choosing which counters to move"),

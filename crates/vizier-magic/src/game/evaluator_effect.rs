@@ -375,7 +375,8 @@ pub(in crate::game) enum CoreActionEffect {
     TransferCounters {
         source: TargetRef,
         destination: ObjectReference,
-        counter: crate::state::CounterKindId,
+        /// `None` moves every counter of every kind, without a count.
+        counter: Option<crate::state::CounterKindId>,
         count: i64,
     },
     DuplicateDepartedCounters {

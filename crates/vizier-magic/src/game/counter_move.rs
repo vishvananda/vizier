@@ -90,14 +90,34 @@ pub(super) fn plan(
     else {
         return Err(EngineFault::InvalidResolutionEffect);
     };
-    let mut hooks = Hooks {
-        engine,
-        source: source.clone(),
-        destination: destination.clone(),
-        counter: *counter,
-        mutations,
+    let kinds: Vec<CounterKindId> = if let Some(counter) = counter {
+        vec![*counter]
+    } else {
+        let TargetRef::Object(donor) = source else {
+            return Ok(());
+        };
+        let Some(donor) = engine.rules_query().object(*donor) else {
+            return Ok(());
+        };
+        donor.counters.keys().copied().collect()
     };
-    move_counters(&mut hooks, *count)
+    // Each kind of an every-kind move goes whole, in one batch of changes.
+    // Work: one pass over the kinds on the donor.
+    for kind in kinds {
+        let mut hooks = Hooks {
+            engine,
+            source: source.clone(),
+            destination: destination.clone(),
+            counter: kind,
+            mutations: &mut *mutations,
+        };
+        let amount = match counter {
+            Some(_) => *count,
+            None => hooks.available_counters(),
+        };
+        move_counters(&mut hooks, amount)?;
+    }
+    Ok(())
 }
 
 pub(super) fn available(engine: &MagicEngine, ability: &crate::state::StackAbilityState) -> bool {

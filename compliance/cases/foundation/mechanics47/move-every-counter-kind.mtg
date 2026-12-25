@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mechanics47.move_every_counter_kind";
+case = "Every counter of each kind moves from one creature to another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mechanics47", "counter-move", "persistence:mechanics47-move-all"];
+covers = ["122.5", "601.2c"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "7a07451f-70b3-4bfd-af54-6b4182369652" as $transfer { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $donor { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $recipient { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $transfer hold choosing { target_group 1 = [$donor]; target_group 2 = [$recipient]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

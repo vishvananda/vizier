@@ -38,6 +38,7 @@ pub use cloak_action_contract::CloakProcedure;
 pub(crate) mod bounded_draw_action;
 mod count_rule;
 mod counter_move_action_contract;
+pub use counter_move_action_contract::EVERY_COUNTER_KIND;
 mod craft_action_contract;
 mod crafted_attacker_action_contract;
 mod damage_prevention;

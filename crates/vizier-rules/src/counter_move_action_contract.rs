@@ -22,6 +22,10 @@ pub(super) const fn contract() -> ActionContract {
 
 /// A spell, an activated ability and a triggered ability can each move a
 /// named number of counters.
+/// The counter operand of a transfer that moves the counters of every kind
+/// (rule 122.5). No counter kind has this tag, and the count is not read.
+pub const EVERY_COUNTER_KIND: i64 = -1;
+
 pub(super) const fn transfer_contract() -> ActionContract {
     ActionContract {
         allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],

@@ -24,16 +24,18 @@ pub(super) fn evaluate(
         else {
             return Err(EvaluationError::UnsupportedAction(action));
         };
-        (ObjectReference::Live(*object), *kind)
+        (ObjectReference::Live(*object), Some(*kind))
     } else {
-        (
-            object_value(registers, destination.index)?.clone(),
-            crate::game::source_counter::kind_id_from_runtime_tag(int_value(
-                registers,
-                counter.index,
-            )?)
-            .ok_or(EvaluationError::UnsupportedAction(action))?,
-        )
+        let tag = int_value(registers, counter.index)?;
+        let kind = if tag == vizier_rules::EVERY_COUNTER_KIND {
+            None
+        } else {
+            Some(
+                crate::game::source_counter::kind_id_from_runtime_tag(tag)
+                    .ok_or(EvaluationError::UnsupportedAction(action))?,
+            )
+        };
+        (object_value(registers, destination.index)?.clone(), kind)
     };
     let count = int_value(registers, count.index)?;
     if count < 0 {

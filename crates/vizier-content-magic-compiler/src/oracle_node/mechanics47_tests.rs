@@ -54,3 +54,23 @@ fn a_player_observer_names_the_cause_that_an_observer_can_test() {
         "{refused}"
     );
 }
+
+#[test]
+fn a_move_of_every_counter_takes_no_kind() {
+    fn loads_every_kind(operations: &[Operation]) -> bool {
+        operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ConstInt { value, .. }
+                    if *value == vizier_rules::EVERY_COUNTER_KIND
+            ) || vizier_rules::register_flow::blocks(operation)
+                .into_iter()
+                .any(loads_every_kind)
+        })
+    }
+    let program = accepted(
+        "Instant",
+        "Move all counters from target creature onto another target creature.",
+    );
+    assert!(loads_every_kind(&program.operations));
+}
