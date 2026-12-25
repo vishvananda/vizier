@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.acts34.each_opponent_discards_as_the_mode_of_a_spell";
+case = "A discard mode asks each opponent in turn order and not its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "multiplayer", "persistence:acts34-mode-discard-one-group"];
+covers = ["101.4", "608.2c", "700.2", "701.9a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "dd893746-e8bd-49fa-a1ce-755d5bd4f513" as $game { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a1 { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b1 { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b2 { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b3 { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c1 { owner = C; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c2 { owner = C; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c3 { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $game choosing { mode_group 1 = [mode 2]; };
+  B choose for $game choice 0 = [$b1, $b3];
+  checkpoint;
+  C choose for $game choice 0 = [$c2, $c3];
+}

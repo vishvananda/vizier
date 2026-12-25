@@ -527,7 +527,8 @@ pub(super) fn discard(
     // discard of each chosen card. The frame admits only a sequence that the
     // engine can resume.
     if let Some(choosers) = each_player_choice::choosing_players(players)
-        && scope.resolution != Resolution::Other
+        // A chosen mode of a spell or a trigger can wait as its own body.
+        && (scope.resolution != Resolution::Other || scope.spell_mode || scope.triggered_mode)
         && scope.loop_player.is_none()
         && !scope.optional_resolution
         && scope.payment.is_none()

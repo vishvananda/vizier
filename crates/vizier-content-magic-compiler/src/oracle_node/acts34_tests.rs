@@ -248,3 +248,18 @@ fn each_player_keeps_one_permanent_of_each_kind() {
         "Each player chooses a party from among creatures they control, then sacrifices the rest.";
     compile("Sorcery", party).expect_err(party);
 }
+
+/// A chosen mode is a body of its own, so each player of a set can choose the
+/// cards to discard inside it (rules 101.4 and 700.2).
+#[test]
+fn a_mode_asks_each_player_of_a_set_to_discard() {
+    for text in [
+        "Choose one —\n• Each player discards two cards.\n• Draw a card.",
+        "Choose one —\n• Each opponent discards a card.\n• Draw a card.",
+    ] {
+        compile("Sorcery", text).unwrap();
+    }
+    let text = "Choose one —\n• Each opponent discards X cards.\n• Draw a card.";
+    let error = compile("Sorcery", text).expect_err("the number is read at resolution");
+    assert!(error.contains("several players"), "{error}");
+}
