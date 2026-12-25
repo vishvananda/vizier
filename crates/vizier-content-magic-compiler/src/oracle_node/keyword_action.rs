@@ -322,6 +322,7 @@ pub fn lower_keyword(
         ir::KeywordAction::Paradigm {
             object: ir::ObjectRef::Source,
         } => super::paradigm::lower(lowering, scope, operation, actor),
+        ir::KeywordAction::Epic => super::epic::lower(lowering, scope, operation, actor),
         ir::KeywordAction::CollectEvidence { .. } if scope.optional_payment_context => {
             collect_evidence_receipt(lowering, scope, operation, actor, action)
         }
@@ -640,7 +641,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::Fateseal { .. }
         | ir::KeywordAction::Cipher { .. }
         | ir::KeywordAction::Unsuspect { .. }
-        | ir::KeywordAction::Epic
         | ir::KeywordAction::Paradigm { .. }
         | ir::KeywordAction::CollectEvidence { .. }
         | ir::KeywordAction::PhaseIn { .. }

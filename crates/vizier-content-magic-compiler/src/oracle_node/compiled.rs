@@ -412,6 +412,7 @@ fn compiled_node(
         NodeAbility::Spell(body) => {
             let cipher = body.keyword_actions.contains("Cipher");
             let paradigm = body.keyword_actions.contains("Paradigm");
+            let epic = body.keyword_actions.contains("Epic");
             let mut abilities = vec![spell(printed.clone(), NODE_SPELL, body, ruleset)?];
             if cipher {
                 let mut companion = compiled(
@@ -443,6 +444,19 @@ fn compiled_node(
                     ruleset,
                 )?;
                 companion.ordinal = vizier_content_magic::cipher_program::PARADIGM_ORDINAL;
+                companion.intrinsic = false;
+                companion.display = None;
+                abilities.push(companion);
+            }
+            if epic {
+                let mut companion = compiled(
+                    printed.clone(),
+                    "internal.epic_copy",
+                    super::epic::companion_ast(),
+                    (vizier_content_magic::casualty::copy_program(), Vec::new()),
+                    ruleset,
+                )?;
+                companion.ordinal = vizier_content_magic::cipher_program::EPIC_ORDINAL;
                 companion.intrinsic = false;
                 companion.display = None;
                 abilities.push(companion);

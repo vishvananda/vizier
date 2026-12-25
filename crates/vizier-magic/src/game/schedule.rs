@@ -1256,7 +1256,7 @@ const fn captured_controller_schedule_registration(
     }
 }
 
-const REGISTRATIONS: [DelayedTriggerRegistration; 21] = [
+const REGISTRATIONS: [DelayedTriggerRegistration; 22] = [
     scheduled_registration(ScheduleBoundaryKind::any(ScheduleStep::Cleanup)),
     scheduled_registration(ScheduleBoundaryKind::controller(ScheduleStep::Cleanup)),
     captured_controller_schedule_registration(ScheduleBoundaryKind::any(ScheduleStep::Cleanup)),
@@ -1288,6 +1288,15 @@ const REGISTRATIONS: [DelayedTriggerRegistration; 21] = [
         captures: CapturePolicy::All,
         recurrence: Recurrence::Once,
         controller: ControllerPredicate::Any,
+        order: 0,
+    },
+    DelayedTriggerRegistration {
+        event_kind: super::epic::EPIC_SCHEDULE,
+        boundary: BoundarySelector::start(ScheduledPart::Step(StepKind::Upkeep)),
+        resolution: DelayedResolution::Catalog,
+        captures: CapturePolicy::All,
+        recurrence: Recurrence::Recurring,
+        controller: ControllerPredicate::ActivePlayer,
         order: 0,
     },
     DelayedTriggerRegistration {

@@ -583,6 +583,7 @@ mod open_decision;
 mod opponent_marks;
 mod spent_mana_sources;
 pub use open_decision::OpenDecision;
+mod epic;
 mod paradigm;
 #[cfg(test)]
 mod paradox_tests;

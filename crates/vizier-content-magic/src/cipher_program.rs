@@ -36,6 +36,9 @@ pub fn encoding_program() -> Program {
 /// The ordinal of the paradigm trigger of a face. A face has at most one.
 pub const PARADIGM_ORDINAL: u32 = u32::MAX / 4;
 
+/// The ordinal of the epic trigger of a face. A face has at most one.
+pub const EPIC_ORDINAL: u32 = u32::MAX / 8;
+
 /// A damage trigger casts a copy of the encoded card. It does not copy the
 /// original spell's targets, choices, or payments.
 #[must_use]

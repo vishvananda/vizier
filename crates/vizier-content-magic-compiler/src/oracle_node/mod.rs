@@ -312,6 +312,7 @@ mod empower_tests;
 #[cfg(test)]
 mod entry_changes_tests;
 pub(crate) mod entry_counts;
+mod epic;
 #[cfg(test)]
 mod events34_tests;
 #[cfg(test)]

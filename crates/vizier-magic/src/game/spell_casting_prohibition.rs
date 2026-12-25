@@ -50,6 +50,9 @@ pub(super) fn allowed(query: RulesQuery<'_>) -> bool {
 /// its source lifts the restriction, but countering a spell never undoes a cast.
 pub(super) fn within_spell_limit(engine: &super::MagicEngine, caster: PlayerId) -> bool {
     use vizier_content_magic::{SpellLimitSubject, StaticRestriction};
+    if super::epic::cannot_cast(engine.rules_query(), caster) {
+        return false;
+    }
     let Some(minimum) = engine.pack.minimum_spell_limit() else {
         return true;
     };

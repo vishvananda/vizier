@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.flow53.eternal_dominion_takes_a_creature_of_the_opponent";
+case = "Eternal Dominion puts a creature of the opponent onto the battlefield for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "epic", "copy"];
+covers = ["702.50a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 4, blue: 6, colorless: 8 };
+  card oracle "ede2a435-bf9a-4f87-b579-259cfdebc13f" as $dom { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $prize;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1;
+  }
+}
+
+actions {
+  A cast $dom targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $dom choice 0 = [$prize];
+}

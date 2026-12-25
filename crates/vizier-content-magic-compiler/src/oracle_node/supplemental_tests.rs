@@ -142,11 +142,6 @@ fn paradigm_adds_the_first_main_phase_cast_to_the_face() {
 #[test]
 fn a_keyword_action_without_its_engine_part_is_named() {
     refuses_for(
-        "Sorcery",
-        "Each player loses 1 life.\nEpic",
-        "no copy of a resolved spell at each upkeep",
-    );
-    refuses_for(
         "Creature — Squirrel",
         "When this creature enters, you may forage. If you do, draw a card.",
         "no choice between the two ways to forage",

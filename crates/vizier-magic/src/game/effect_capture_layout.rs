@@ -410,7 +410,8 @@ pub(crate) fn delayed_trigger_captures_disclosable<O: Ord, C>(
     {
         return true;
     }
-    if event_kind == super::paradigm::PARADIGM_SCHEDULE {
+    if event_kind == super::paradigm::PARADIGM_SCHEDULE || event_kind == super::epic::EPIC_SCHEDULE
+    {
         return matches!(captured, [TypedValue::Object(_)]);
     }
     if event_kind == super::marked_land::COUNTER_CLEANUP_UPKEEP {

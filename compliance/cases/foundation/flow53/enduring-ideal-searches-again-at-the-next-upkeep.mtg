@@ -1,0 +1,61 @@
+compliance = 5;
+id = "foundation.flow53.enduring_ideal_searches_again_at_the_next_upkeep";
+case = "The copy of Enduring Ideal searches for a second enchantment at the next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "epic", "copy"];
+covers = ["702.50a", "707.10", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 3, colorless: 8 };
+  card oracle "d2045055-197c-436a-9874-199db5fe1c96" as $ideal { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep;
+    card oracle "eb4188bb-62df-4309-bde1-f66318fe2f05" as $honor;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3;
+  }
+}
+
+actions {
+  A cast $ideal hold;
+  A pass priority;
+  B pass priority;
+  A choose for $ideal choice 0 = [$anthem];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $created_copy_1 choice 0 = [$honor];
+}

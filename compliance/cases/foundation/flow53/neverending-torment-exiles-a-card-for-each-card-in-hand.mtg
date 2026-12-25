@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.flow53.neverending_torment_exiles_a_card_for_each_card_in_hand";
+case = "Neverending Torment exiles as many cards as its controller holds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "epic", "copy"];
+covers = ["702.50a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 4, blue: 6, colorless: 8 };
+  card oracle "0f07d3d0-1f79-4d50-ab3e-f9dc5ef59482" as $torment { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $prize;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1;
+  }
+}
+
+actions {
+  A cast $torment targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $torment choice 0 = [$prize];
+}

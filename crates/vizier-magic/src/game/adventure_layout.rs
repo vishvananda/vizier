@@ -277,6 +277,15 @@ pub(super) fn resolved_spell_move<'a>(
     owner: PlayerId,
 ) -> Result<ZoneChangeRequest, EngineFault> {
     let query = query.into();
+    let request = destination(query, object, owner)?;
+    Ok(super::epic::resolved_move(query, object, request))
+}
+
+fn destination(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    owner: PlayerId,
+) -> Result<ZoneChangeRequest, EngineFault> {
     // An instruction that moved the spell leaves no graveyard move for rebound,
     // buyback or Adventure to replace.
     if let Some(request) = super::spell_exit::resolved_move(query, object, owner)? {

@@ -62,6 +62,7 @@ const RULES_KEYWORDS: &[&str] = &[
     "Jump-start",
     "Beam me up",
     "Paradigm",
+    "Epic",
     "Lifelink",
     "Mobilize",
     "Mountainwalk",

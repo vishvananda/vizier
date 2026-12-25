@@ -25,6 +25,8 @@ pub(super) struct CopyContext {
     pub(super) base_choices: StackChoices,
     replacement_colors: Option<ColorSet>,
     loyalty_x: bool,
+    /// The copies are those of an epic trigger (rule 702.50a).
+    epic: bool,
     /// The definition that lists the exceptions of each copy (rule 707.9).
     exceptions: Option<vizier_content_magic::TokenDefId>,
     /// The uses of a limit that the resolution records with its copies.
@@ -98,6 +100,7 @@ pub(super) fn resolve_ability(
     };
     context.before_effects = beside.before;
     context.after_effects = beside.after;
+    context.epic = is_epic(engine, ability.definition);
     Some(if context.groups.is_empty() {
         finish(engine, meta, object, &context, None)
     } else {
@@ -465,10 +468,18 @@ fn resolving_context(
         &ability.choices,
     )?;
     let beside = split_ability_effects(&effects).ok_or(EngineFault::ProgramEvaluation)?;
+    context.epic = is_epic(engine, ability.definition);
     context.marks = marks(engine, &ability.source, &beside.taken)?;
     context.before_effects = beside.before;
     context.after_effects = beside.after;
     Ok(context)
+}
+
+fn is_epic(engine: &MagicEngine, ability: AbilityDefId) -> bool {
+    let catalog = engine.pack.catalog();
+    catalog
+        .ability(ability)
+        .is_some_and(|ability| super::epic::is_ability_for_catalog(catalog, ability))
 }
 
 fn each_request(
@@ -578,6 +589,7 @@ fn context_for_effect(
         before_effects: Vec::new(),
         after_effects: Vec::new(),
         loyalty_x: false,
+        epic: false,
         exceptions: *exceptions,
     })
 }
@@ -799,6 +811,9 @@ pub(super) fn created_copies(
         ) else {
             return Err(EngineFault::SpellDefinition);
         };
+        if context.epic {
+            super::epic::mark_copy(&mut object);
+        }
         if context.loyalty_x
             && super::casualty_variable::apply_copy_exception(engine, &mut object).is_none()
         {
@@ -1027,6 +1042,7 @@ pub(super) fn context_for_source(
         base_choices,
         replacement_colors: None,
         loyalty_x,
+        epic: false,
         marks: Vec::new(),
         before_effects: Vec::new(),
         after_effects: Vec::new(),

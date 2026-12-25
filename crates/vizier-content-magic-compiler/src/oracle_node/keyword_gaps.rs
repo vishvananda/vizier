@@ -39,7 +39,7 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         A::Cipher { .. } => "no encoding outside the resolving cipher spell",
         // Rule 702.50a: the copy is of the spell, which has left the stack,
         // with its modes, targets and announced values.
-        A::Epic => "no copy of a resolved spell at each upkeep",
+        A::Epic => "epic other than once as the last step of its spell",
         A::Paradigm { .. } => "no paradigm of another object than the resolving spell",
         A::CollectEvidence { .. } => "no evidence collected outside an optional payment",
         A::PhaseIn { .. } => "no action that phases a permanent in",

@@ -173,6 +173,9 @@ pub(super) fn valid(
     {
         return matches!(values, [TypedValue::Object(_)]);
     }
+    if super::epic::is_ability_for_catalog(catalog, ability) {
+        return matches!(values, [TypedValue::Object(_)]);
+    }
     if super::paradigm::is_ability_for_catalog(catalog, ability) {
         return matches!(values, [TypedValue::Object(_)])
             && ability.active_zones.zones == [vizier_content_magic::AbilityZone::Stack];

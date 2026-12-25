@@ -212,6 +212,16 @@ pub(super) fn stage_zone_changes_with_attachment(
     if !rebound.is_empty() {
         append_followup_events(transaction, context, &mut events, rebound)?;
     }
+    let epic = super::super::epic::resolved_events(
+        transaction.state(),
+        context.pack,
+        context.rules,
+        &requests,
+        &batch,
+    )?;
+    if !epic.is_empty() {
+        append_followup_events(transaction, context, &mut events, epic)?;
+    }
     let paradigm = super::super::paradigm::exile_events(
         transaction.state(),
         context.pack,

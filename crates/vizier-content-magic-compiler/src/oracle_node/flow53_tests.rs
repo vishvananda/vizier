@@ -220,3 +220,29 @@ fn a_targeted_discard_reads_what_the_source_devoured() {
     )
     .unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// Epic is one non-intrinsic trigger beside the spell ability (rule 702.50a).
+/// The spell program says nothing of it.
+#[test]
+fn epic_adds_a_companion_trigger_to_its_spell() {
+    let card = compile("Sorcery", "Each player loses 1 life.\nEpic")
+        .unwrap_or_else(|error| panic!("{error}"));
+    let [spell, companion] = card.abilities.as_slice() else {
+        panic!("one spell ability and one companion")
+    };
+    assert!(spell.intrinsic && !companion.intrinsic);
+    assert_eq!(
+        companion.program,
+        vizier_content_magic::casualty::copy_program()
+    );
+}
+
+/// Only the resolving spell can have epic, so an ability refuses it.
+#[test]
+fn epic_in_an_ability_is_refused() {
+    compile(
+        "Creature — Elemental",
+        "When this creature enters, each player loses 1 life.\nEpic",
+    )
+    .unwrap_err();
+}
