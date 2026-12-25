@@ -97,3 +97,27 @@ fn a_condition_that_no_test_states_still_refuses() {
         );
     }
 }
+
+/// A choice among the cards at the top of a library stays the private library
+/// selection, with and without a condition on the answer.
+#[test]
+fn a_choice_among_seen_library_cards_is_a_library_selection() {
+    for text in [
+        "Look at the top three cards of your library. Put one of them into your hand and the \
+         rest on the bottom of your library in any order.",
+        "If you would draw a card, instead look at the top three cards of your library, then put \
+         one of those cards into your hand and the rest on the bottom of your library in any \
+         order.",
+    ] {
+        let type_line = if text.starts_with("If") {
+            "Enchantment"
+        } else {
+            "Sorcery"
+        };
+        let (_, card) = compile(type_line, text);
+        let card = card.unwrap_or_else(|error| panic!("{text}: {error}"));
+        let programs = format!("{:?}", card.abilities);
+        assert!(programs.contains("BindLibrarySelection"), "{text}");
+        assert!(!programs.contains("kind: ObjectSelection"), "{text}");
+    }
+}

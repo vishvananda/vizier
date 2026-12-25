@@ -1148,28 +1148,29 @@ fn choose_cards(
     let candidates = choose_domain::allowed(scope, candidates, constraints);
     let chosen = if constraints.at_random {
         choose_domain::draw(lowering, scope, choice.count, candidates, amount)?
-    } else if let Some(test) = constraints.test {
+    } else if let Some(owner) = owner.filter(|_| private || constraints.test.is_none()) {
         // A choice among the cards of a library is private to the chooser.
-        if let Some(owner) = owner.filter(|_| private) {
-            let test = choose_domain::test_operands(lowering, scope, candidates, test)?;
-            select(
-                scope,
-                &Selection {
-                    test,
-                    chooser,
-                    owner,
-                    candidates,
-                    amount: amount.register,
-                    maximum: amount.maximum,
-                    required: amount.required,
-                    ordered: false,
-                    open: None,
-                    every: None,
-                },
-            )
-        } else {
-            choose_domain::select_tested(lowering, scope, chooser, candidates, amount, test)?
-        }
+        let test = match constraints.test {
+            Some(test) => choose_domain::test_operands(lowering, scope, candidates, test)?,
+            None => Vec::new(),
+        };
+        select(
+            scope,
+            &Selection {
+                test,
+                chooser,
+                owner,
+                candidates,
+                amount: amount.register,
+                maximum: amount.maximum,
+                required: amount.required,
+                ordered: false,
+                open: None,
+                every: None,
+            },
+        )
+    } else if let Some(test) = constraints.test {
+        choose_domain::select_tested(lowering, scope, chooser, candidates, amount, test)?
     } else {
         super::choose::select_counted(scope, chooser, candidates, amount.register, amount.required)
     };
