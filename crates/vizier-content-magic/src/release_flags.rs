@@ -464,10 +464,13 @@ impl ReleaseFlags {
         minimum_spell_limit: Option<u16>,
         prevention_prohibitions: bool,
     ) -> Option<Self> {
-        let known_actions = (0..=u8::MAX).filter_map(PlayerAction::from_tag).fold(
-            OBJECT_ACTS | OBJECT_HAPPENINGS | GAME_TOTALS,
-            |mask, action| mask | (1 << action.tag()),
-        );
+        let known_actions = (0..=u8::MAX)
+            .filter_map(PlayerAction::from_tag)
+            .filter(|action| action.has_release_flag())
+            .fold(
+                OBJECT_ACTS | OBJECT_HAPPENINGS | GAME_TOTALS,
+                |mask, action| mask | (1 << action.tag()),
+            );
         (player_actions & !known_actions == 0).then_some(Self {
             bits,
             player_actions,
@@ -632,7 +635,7 @@ impl ReleaseFlags {
 
     #[must_use]
     pub const fn watches_player_action(self, action: PlayerAction) -> bool {
-        self.player_actions & (1 << action.tag()) != 0
+        action.has_release_flag() && self.player_actions & (1 << action.tag()) != 0
     }
 
     #[must_use]
@@ -820,4 +823,31 @@ fn counts_for_mana(ability: &AbilityDefinition) -> bool {
                 )
             })
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_player_act_has_one_bit_of_its_own_or_no_flag() {
+        let shared = OBJECT_ACTS | OBJECT_HAPPENINGS | GAME_TOTALS;
+        let mut taken = shared;
+        for action in (0..=u8::MAX).filter_map(PlayerAction::from_tag) {
+            if action.has_release_flag() {
+                let bit = 1 << action.tag();
+                assert_eq!(taken & bit, 0, "{action:?}");
+                taken |= bit;
+                let flags = ReleaseFlags::from_parts(0, bit, None, false).unwrap();
+                assert!(flags.watches_player_action(action));
+            } else {
+                let every = ReleaseFlags {
+                    player_actions: u32::MAX,
+                    ..ReleaseFlags::default()
+                };
+                assert!(!every.watches_player_action(action), "{action:?}");
+            }
+        }
+        assert!(ReleaseFlags::from_parts(0, taken, None, false).is_some());
+    }
 }

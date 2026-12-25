@@ -519,10 +519,12 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::PlayerCount, 139),
         (QueryKind::DamageUntilLethal, 247),
         (QueryKind::SpellAnnouncedX, 248),
+        (QueryKind::SpellObjectTarget, 244),
         (QueryKind::DamageUntilLethalFromResolving, 241),
         (QueryKind::PlayerInSet, 253),
         (QueryKind::StackCopiesOfCards, 251),
         (QueryKind::PlayerSeatedAfter, 160),
+        (QueryKind::GrantingObject, 230),
     ];
     assert_eq!(QueryKind::ALL.as_slice(), queries.map(|(kind, _)| kind));
     for (kind, tag) in queries {
