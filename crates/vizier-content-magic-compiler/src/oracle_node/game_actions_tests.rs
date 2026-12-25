@@ -52,27 +52,14 @@ fn applied(scope: Scope) -> Vec<(ActionKind, usize)> {
 }
 
 #[test]
-fn a_win_refuses_after_an_effect_that_a_condition_could_not_see() {
+fn a_win_can_follow_any_effect() {
     let mut scope = triggered();
+    scope.emitter.push(Operation::ProposeEvent {
+        kind: ProposalKind::CounterChange,
+        inputs: Vec::new(),
+    });
     assert!(lower(&mut scope, &ir::KeywordAction::WinGame));
     assert_eq!(applied(scope), [(ActionKind::WinGame, 1)]);
-
-    for (kind, accepted) in [
-        (ProposalKind::Draw, true),
-        (ProposalKind::CounterChange, false),
-        (ProposalKind::LifeChange, false),
-    ] {
-        let mut scope = triggered();
-        scope.emitter.push(Operation::ProposeEvent {
-            kind,
-            inputs: Vec::new(),
-        });
-        assert_eq!(
-            lower(&mut scope, &ir::KeywordAction::WinGame),
-            accepted,
-            "{kind:?}"
-        );
-    }
 }
 
 fn target(slot: u16) -> ir::ObjectRef {

@@ -372,6 +372,45 @@ fn follower(operation: &Operation) -> Follower {
     }
 }
 
+/// Rules 104.2b and 608.2c. "If ..., you win the game" reads what the
+/// instructions before it left, so those commit first. Work is linear in
+/// the program.
+pub(super) fn wins_after_effect(program: &Program) -> bool {
+    use vizier_rules::Operation;
+
+    fn walk(operations: &[Operation], effect: &mut bool) -> bool {
+        operations.iter().any(|operation| {
+            if let Operation::ApplyAction { kind, .. } = operation {
+                if *kind == ActionKind::WinGame {
+                    return *effect;
+                }
+                *effect = true;
+                false
+            } else if let Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } = operation
+            {
+                let (mut taken, mut other) = (*effect, *effect);
+                let won = walk(then_operations, &mut taken) || walk(else_operations, &mut other);
+                *effect = taken || other;
+                won
+            } else if let Operation::ForEach { operations, .. }
+            | Operation::Simultaneous { operations, .. } = operation
+            {
+                walk(operations, effect)
+            } else {
+                *effect |=
+                    !super::read_only_operation(operation) && *operation != Operation::Return;
+                false
+            }
+        })
+    }
+
+    walk(&program.operations, &mut false)
+}
+
 /// Stage each player proposal before evaluating the following operands.
 pub(super) fn has_ordered_player_proposals(program: &Program) -> bool {
     use vizier_rules::{Operation, ProposalKind};
@@ -869,3 +908,35 @@ pub(super) fn reads_after_move(program: &Program) -> bool {
 #[cfg(test)]
 #[path = "resolution_evaluation_history_count_tests.rs"]
 mod history_count_tests;
+
+#[cfg(test)]
+mod win_tests {
+    use super::*;
+    use vizier_rules::{CONTINUATION_VERSION, IR_VERSION, Operation, ProgramKind};
+
+    #[test]
+    fn only_a_win_after_an_effect_commits_first() {
+        let act = |kind| Operation::ApplyAction {
+            kind,
+            inputs: Vec::new(),
+            continuation_slot: None,
+            item_bound: 1,
+        };
+        let program = |operations| Program {
+            version: IR_VERSION,
+            continuation_version: CONTINUATION_VERSION,
+            kind: ProgramKind::TriggerResolution,
+            parameters: Vec::new(),
+            captures: Vec::new(),
+            required_capabilities: std::collections::BTreeSet::new(),
+            operations,
+        };
+        let win = act(ActionKind::WinGame);
+        let other = act(ActionKind::ShuffleLibrary);
+        assert!(wins_after_effect(&program(vec![
+            other.clone(),
+            win.clone()
+        ])));
+        assert!(!wins_after_effect(&program(vec![win, other])));
+    }
+}

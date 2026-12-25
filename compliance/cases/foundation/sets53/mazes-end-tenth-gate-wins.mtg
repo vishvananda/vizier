@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.sets53.mazes_end_tenth_gate_wins";
+case = "The tenth Gate name that Maze's End finds wins the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "game-win"];
+covers = ["104.2b", "608.2c", "701.23b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3 };
+  card oracle "49479778-c4c0-43ba-a7b7-45f00d067462" as $maze { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate0 { owner = A; zone = battlefield; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $gate1 { owner = A; zone = battlefield; }
+  card oracle "57b37df5-fee4-4720-931f-f0cb0a8b338c" as $gate2 { owner = A; zone = battlefield; }
+  card oracle "73c423b7-cab8-4e69-8070-9edbf96a6c2c" as $gate3 { owner = A; zone = battlefield; }
+  card oracle "75b235d3-595a-4859-be45-9559d8445db5" as $gate4 { owner = A; zone = battlefield; }
+  card oracle "ad1712d8-809f-410c-8b91-ffe6fb8a69a1" as $gate5 { owner = A; zone = battlefield; }
+  card oracle "bf75a3d1-f184-4b48-a913-21caee1db084" as $gate6 { owner = A; zone = battlefield; }
+  card oracle "d38476e9-2e47-4c0c-8129-483c0bd09ec0" as $gate7 { owner = A; zone = battlefield; }
+  card oracle "e8705df9-6439-4930-91b6-229f818559af" as $gate8 { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "fa2da325-6859-45bb-b185-35526b01bcc1" as $found; }
+}
+
+actions {
+  A activate $maze ability printed 3 choosing { return = [$maze]; };
+  A choose for $maze choice 0 = [$found];
+}

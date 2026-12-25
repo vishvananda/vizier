@@ -5,7 +5,7 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, AddedPhaseSet, Capability, MAXIMUM_BOUNDED_ITEMS, Operation, ProgramKind,
-    ProposalKind, QueryKind, Register, SelectorKind, TurnSkipPart, ValueType,
+    QueryKind, Register, SelectorKind, TurnSkipPart, ValueType,
 };
 
 use super::bindings::{Resolution, Scope};
@@ -48,70 +48,9 @@ pub(super) fn lower(
 
 /// "You win the game" (CR 104.2b).
 fn win(lowering: &mut Lowering, scope: &mut Scope, actor: &ir::PlayerSet) -> Lowered<()> {
-    // The engine reads each condition of a resolution before it applies an
-    // earlier effect, except across a draw. A later "if ..., you win" could
-    // then test the old state.
-    if !earlier_effects_are_staged(scope) {
-        return Err(lowering.field("actor", |lowering| {
-            lowering.refuse(
-                "PlayerSet",
-                actor,
-                NodeCapability::Engine("game win after an effect"),
-            )
-        }));
-    }
     let player = single_actor(lowering, scope, actor)?;
     apply(scope, ActionKind::WinGame, vec![player], 1);
     Ok(())
-}
-
-/// True if the body has no effect yet, or only draws and life changes that
-/// include a draw: the resolution cursor commits those before its next read.
-/// The work is linear in the operations of this body.
-fn earlier_effects_are_staged(scope: &Scope) -> bool {
-    let (mut draws, mut lives, mut other) = (false, false, false);
-    let mut pending: Vec<&Operation> = scope.emitter.effects().collect();
-    while let Some(operation) = pending.pop() {
-        if let Operation::If {
-            then_operations,
-            else_operations,
-            ..
-        } = operation
-        {
-            pending.extend(then_operations.iter().chain(else_operations));
-        } else if let Operation::ProposeEvent { kind, .. } = operation {
-            draws |= *kind == ProposalKind::Draw;
-            lives |= *kind == ProposalKind::LifeChange;
-            other |= !matches!(kind, ProposalKind::Draw | ProposalKind::LifeChange);
-        } else {
-            // Only a plain read is safe. An operation that this list does not
-            // name counts as an effect.
-            other |= !matches!(
-                operation,
-                Operation::ConstInt { .. }
-                    | Operation::ConstBool { .. }
-                    | Operation::ConstSubtype { .. }
-                    | Operation::LoadCapture { .. }
-                    | Operation::AsObjectSet { .. }
-                    | Operation::AsTarget { .. }
-                    | Operation::CheckedSubtractFloorZero { .. }
-                    | Operation::CheckedDivide { .. }
-                    | Operation::CheckedNegate { .. }
-                    | Operation::IntegerFunction { .. }
-                    | Operation::ValidateTarget { .. }
-                    | Operation::Query { .. }
-                    | Operation::Select { .. }
-                    | Operation::SelectMatching { .. }
-                    | Operation::AggregateObjects { .. }
-                    | Operation::ResolveRegion { .. }
-                    | Operation::CompareInt { .. }
-                    | Operation::CheckedAdd { .. }
-                    | Operation::CheckedSubtract { .. }
-                    | Operation::CheckedMultiply { .. }
-            );
-        }
-    }
-    !other && (draws || !lives)
 }
 
 /// "Exchange control of A and B" (CR 701.12b). The action takes the set of
