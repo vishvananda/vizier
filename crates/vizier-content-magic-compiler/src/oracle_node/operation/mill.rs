@@ -10,7 +10,11 @@ use vizier_rules::{
 
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering};
-use super::super::{card_choice, movement, objects, players, values};
+use super::super::{movement, objects, players, targeted_players, values};
+
+/// The grammar numbers the results that an instruction names from zero, and
+/// the others from the top down.
+const FIRST_UNNAMED_RESULT: u32 = u32::MAX / 2;
 
 pub(super) fn mill(
     lowering: &mut Lowering,
@@ -35,29 +39,29 @@ pub(super) fn mill(
     scope.keyword_actions.insert("Mill");
     // A later instruction can read the milled cards, so the cards of all
     // the players move as one set, each to its owner's graveyard (CR 400.3).
-    // The grammar numbers the results that an instruction names from zero.
     let opponents = matches!(
         players,
         ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
-    ) && scope.result.is_some_and(|id| id < u32::MAX / 2);
+    ) && scope.result.is_some_and(|id| id < FIRST_UNNAMED_RESULT);
     if opponents
         || matches!(players, ir::PlayerSet::All) && scope.result.is_some_and(|id| id != u32::MAX)
     {
-        let order = players::turn_order(scope);
-        let mut cards = scope.emitter.register(ValueType::ObjectSet);
+        // Only a player who mills is in the set: a rule can ask that player
+        // about the number of cards.
+        let milling = if opponents {
+            targeted_players::gather(lowering, scope, players)?
+        } else {
+            players::turn_order(scope)
+        };
+        let cards = scope.emitter.register(ValueType::ObjectSet);
         scope.emitter.require(Capability::CandidateSelection);
         let mill = scope.emitter.constant(1);
         scope.emitter.push(Operation::Select {
             out: cards,
             selector: SelectorKind::TopLibraryCardsOfPlayers,
-            inputs: vec![order, count, mill],
+            inputs: vec![milling, count, mill],
             maximum: MAXIMUM_BOUNDED_ITEMS,
         });
-        if opponents {
-            let theirs = ir::ObjectFilter::OwnedBy(players.clone());
-            let test = card_choice::card_filter(lowering, scope, &theirs)?;
-            cards = objects::select_matching(lowering, scope, cards, MAXIMUM_BOUNDED_ITEMS, test)?;
-        }
         let player = scope.controller();
         let graveyard = movement::resolve_region(scope, RegionKind::Graveyard, Some(player));
         return movement::move_batch(
