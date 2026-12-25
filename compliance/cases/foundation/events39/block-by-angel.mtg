@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events39.block_by_angel";
+case = "A Serra Angel that blocks Catacomb Dragon is no Dragon and no artifact and loses half its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "block-pair", "persistence:events39-angel"];
+covers = ["509.3d", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a5e9f72b-7628-4265-8b43-592a0bf678b3" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$dragon] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $dragon];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

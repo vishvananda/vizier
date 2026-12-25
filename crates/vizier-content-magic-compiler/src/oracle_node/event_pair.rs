@@ -80,7 +80,7 @@ fn block_pair(
 ) -> Option<(bool, TargetSpecPredicate, bool)> {
     let ir::EventSpec::Pair {
         event,
-        objects: ir::ObjectFilter::SameObject(subject),
+        objects,
         others,
     } = event
     else {
@@ -90,6 +90,15 @@ fn block_pair(
         true
     } else if matches!(event, ir::PairEvent::BecomesBlockedBy) {
         false
+    } else {
+        return None;
+    };
+    // "A creature blocks this creature" is this creature becoming blocked by
+    // that one (rule 509.3d): the observer is on the source's side.
+    let (subject, others, blocks) = if let ir::ObjectFilter::SameObject(subject) = objects {
+        (subject, others, blocks)
+    } else if let ir::ObjectFilter::SameObject(source @ ir::ObjectRef::Source) = others {
+        (source, objects, !blocks)
     } else {
         return None;
     };
@@ -125,7 +134,11 @@ pub(super) fn described_counterpart(
             .predicate
             .as_ref()
             .is_some_and(|predicate| !super::group_trigger::reads_block_state(predicate))
-            && lowered.inputs.is_empty();
+            // A subtype operand needs no source and no frame.
+            && lowered
+                .inputs
+                .iter()
+                .all(|input| matches!(input, filter::Input::Subtype(_)));
         described
             .then(|| targets::matching(TargetObjectDomain::Permanent, lowered))
             .flatten()

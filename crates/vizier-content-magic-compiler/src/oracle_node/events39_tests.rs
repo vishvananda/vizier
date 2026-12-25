@@ -51,3 +51,19 @@ fn it_after_the_grantor_is_unattached_is_no_dealer() {
                 to any target. Return Test Torch to its owner's hand.\"\nEquip {2}";
     assert!(compile("Artifact — Equipment", text).is_err());
 }
+
+/// Rules 509.3a and 509.3d: a subtype test of the other creature, and "a
+/// creature blocks this creature" as this creature becoming blocked. A test
+/// against a number of the source stays refused: the observer has no source.
+#[test]
+fn a_block_pair_is_observed_from_the_side_of_the_source() {
+    for text in [
+        "Whenever this creature becomes blocked by a nonartifact, non-Dragon creature, draw a card.",
+        "Whenever a creature blocks this creature, that creature gets -1/-1 until end of turn.",
+    ] {
+        assert!(compile("Creature — Dragon", text).is_ok(), "{text}");
+    }
+    let text =
+        "Whenever this creature becomes blocked by a creature with lesser power, draw a card.";
+    assert!(compile("Creature — Dragon", text).is_err());
+}
