@@ -368,3 +368,20 @@ fn a_created_trigger_watches_the_attack_of_one_target() {
          turn, it gains flying until end of turn.",
     );
 }
+
+#[test]
+fn a_created_trigger_watches_the_damage_of_each_member_of_a_set() {
+    accepts(
+        "Enchantment — Saga",
+        "I — For each opponent, tap up to one target creature that player controls. Goad those \
+         creatures. Until your next turn, whenever any of those creatures deals combat damage \
+         to a player, draw a card.",
+    );
+    // A delayed trigger that fires once is one trigger for the whole set.
+    refuses(
+        "Artifact",
+        "{6}, Exile this artifact: Create a 5/5 blue Dragon Spirit creature token with flying. \
+         Return this artifact to the battlefield under its owner's control when that token \
+         dies.",
+    );
+}

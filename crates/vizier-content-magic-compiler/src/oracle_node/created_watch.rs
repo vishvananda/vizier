@@ -16,7 +16,8 @@
 //! the attacker. The creation records a named permanent, so the watcher sees
 //! only the incarnation it names (rules 400.7 and 603.7c). A
 //! departure body reads it as the event's object. A damage watch stores no
-//! object, so a damage body cannot read it.
+//! object, so a damage body cannot read it. Damage by any member of a set
+//! arms one watcher for each member.
 //!
 //! A delayed trigger that waits for an event is the same watcher, which
 //! fires once (rule 603.7b).
@@ -24,7 +25,10 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::mtg_types::CardType;
 use oracle_ir_grammar::model::visit::{Visitor, VisitorMut, Walk, WalkMut};
 use vizier_content_magic::DamageRecorded;
-use vizier_rules::{ActionKind, Capability, DurationKind, DurationPlayer, Operation, ValueType};
+use vizier_rules::{
+    ActionKind, Capability, DurationKind, DurationPlayer, IterationAuthority, Operation, Register,
+    ValueType,
+};
 
 use crate::oracle_node::bindings::{Extent, Resolution, Scope};
 use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability, Refused};
@@ -185,12 +189,22 @@ fn create(
     let departed = take_watched_object(&mut event);
     let damaged = take_damage_object(&mut event);
     let attacker = take_attacker(&mut event);
+    let dealers = take_dealer_set(&mut event);
     let named = departed
         .map(|departed| departed.object)
         .or_else(|| damaged.map(|(object, _)| object))
         .or(attacker);
     let damage = matches!(event, ir::EventSpec::Damage(_));
-    let unchanged = check_creation(lowering, scope, operation, named.is_some(), damage)?;
+    let one_object = named.is_some() || dealers.is_some();
+    let unchanged = check_creation(lowering, scope, operation, one_object, damage)?;
+    // A watcher that fires once stands for the whole set (rule 603.7b).
+    if once && dealers.is_some() {
+        return Err(refuse(
+            lowering,
+            operation,
+            "one trigger for a set of objects",
+        ));
+    }
     let fixed = match named {
         Some(Watched::Target(slot, index)) => {
             let Some(target) = scope
@@ -261,19 +275,16 @@ fn create(
     {
         return Err(refuse(lowering, operation, "created trigger event"));
     }
-    check_timing(
-        lowering,
-        scope,
-        operation,
-        &watcher,
-        fixed.is_some(),
-        unchanged,
-    )?;
+    let watches = fixed.is_some() || dealers.is_some();
+    check_timing(lowering, scope, operation, &watcher, watches, unchanged)?;
     if departed.is_some_and(|departed| departed.alone) {
         // The record names the object, whatever it is when it leaves.
         watcher.trigger.spec.object_filter = None;
     }
-    if let Some((_, recorded)) = damaged {
+    let recorded = damaged
+        .map(|(_, recorded)| recorded)
+        .or_else(|| dealers.is_some().then_some(DamageRecorded::Dealer));
+    if let Some(recorded) = recorded {
         let TriggerSubject::MatchingDamage(watch) = &mut watcher.trigger.spec.subject else {
             return Err(refuse(
                 lowering,
@@ -293,6 +304,9 @@ fn create(
         NodeAbility::Triggered(watcher),
         group::PartRole::CreatedWatch(role),
     )));
+    if let Some(set) = dealers {
+        return register_each(lowering, scope, &set, until);
+    }
     // The subject of the registration is the object it watches. A watcher of
     // any object is given its controller, which names none.
     let subject = if let Some(target) = fixed {
@@ -301,6 +315,37 @@ fn create(
         let controller = scope.controller();
         objects::as_target(scope, controller)
     };
+    register(scope, subject, until);
+    Ok(())
+}
+
+/// One watcher for each member of a set, each with its own record: "whenever
+/// any of those creatures" triggers once for each of them (rule 603.2c), and
+/// a member that left is a new object (rule 400.7).
+fn register_each(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    set: &ir::ObjectSet,
+    until: DurationKind,
+) -> Lowered<()> {
+    let members = lowering.field("set", |lowering| objects::counted_set(lowering, scope, set))?;
+    let item = scope.emitter.register(ValueType::Object);
+    scope.emitter.open_block();
+    let subject = objects::as_target(scope, item);
+    register(scope, subject, until);
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::ForEach {
+        collection: members,
+        item,
+        maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        authority: IterationAuthority::FiniteCollection,
+        operations,
+    });
+    Ok(())
+}
+
+/// Arm the created ability for `subject`.
+fn register(scope: &mut Scope, subject: Register, until: DurationKind) {
     let ability = scope.ability();
     let length = scope.emitter.register(ValueType::Duration);
     scope.emitter.push(Operation::ConstDuration {
@@ -316,7 +361,6 @@ fn create(
         continuation_slot: None,
         item_bound: 1,
     });
-    Ok(())
 }
 
 /// Each limit here is a limit of the engine's created triggers.
@@ -401,6 +445,24 @@ fn take_attacker(event: &mut ir::EventSpec) -> Option<Watched> {
     let object = watched(attackers)?;
     *attackers = ir::ObjectFilter::CardType(CardType::Creature);
     Some(object)
+}
+
+/// Replace the set of dealers that a damage event names with any object, and
+/// return the set. The creation records each member. Damage that is one
+/// occurrence for several dealers is another event.
+fn take_dealer_set(event: &mut ir::EventSpec) -> Option<ir::ObjectSet> {
+    let ir::EventSpec::Damage(damage) = event else {
+        return None;
+    };
+    if !matches!(damage.grouping, ir::DamageGrouping::SourceRecipient) {
+        return None;
+    }
+    let ir::ObjectFilter::InSet(set) = &damage.sources else {
+        return None;
+    };
+    let set = (**set).clone();
+    damage.sources = ir::ObjectFilter::Any;
+    Some(set)
 }
 
 /// Replace the object that damage names as its dealer or as the damaged one
