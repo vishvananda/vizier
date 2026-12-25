@@ -90,7 +90,7 @@ pub(super) fn filtered(
         attacking_source &= spec.event == TriggerEventKind::AttackersDeclared
             && spec.additional_events.is_empty()
             && spec.subject == TriggerSubject::Source;
-        any_time &= reads_after_event(spec);
+        any_time &= reads_after_event(spec) || keeps_source_counters(condition, spec);
     }
     // A departure looks back (rule 603.10a), and a cast is observed while its
     // costs can still change the game. There, only facts that neither changes.
@@ -306,6 +306,24 @@ fn reads_after_event(spec: &TriggerSpec) -> bool {
                 && spec.to_zone == Some(AbilityZone::Battlefield)
                 && spec.from_zone != Some(AbilityZone::Battlefield))
         })
+}
+
+/// "While it has a -1/-1 counter on it" of a tap, or of cards that arrive
+/// in a graveyard from anywhere. Neither event changes the counters of the
+/// source, and neither looks back (rule 603.10), so the observer reads them
+/// from the permanent as it is.
+fn keeps_source_counters(condition: &ir::Condition, spec: &TriggerSpec) -> bool {
+    matches!(
+        condition,
+        ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::Source,
+            filter: ir::ObjectFilter::Counters { .. },
+        }
+    ) && spec.additional_events.is_empty()
+        && (spec.event == TriggerEventKind::PermanentTapped
+            || spec.event == TriggerEventKind::ZoneChange
+                && spec.from_zone.is_none()
+                && spec.to_zone == Some(AbilityZone::Graveyard))
 }
 
 /// Whose turn and which part of it, whether it is night, and who holds a

@@ -290,3 +290,19 @@ fn a_token_attacks_the_opponent_that_another_player_attacked() {
         "{conditional}"
     );
 }
+
+#[test]
+fn a_tap_and_an_arrival_test_the_counters_of_the_source() {
+    for text in [
+        "Whenever this creature becomes tapped while it has a -1/-1 counter on it, remove a \
+         -1/-1 counter from it.",
+        "Whenever one or more permanent cards are put into your graveyard from anywhere while \
+         this creature has a -1/-1 counter on it, remove a -1/-1 counter from this creature.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Elf", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+}
