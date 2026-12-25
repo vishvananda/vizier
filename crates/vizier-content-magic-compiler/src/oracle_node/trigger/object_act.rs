@@ -35,7 +35,40 @@ fn single_act(event: ir::ObjectEvent) -> Option<ObjectAct> {
     match event {
         ir::ObjectEvent::Explores => Some(ObjectAct::Explores),
         ir::ObjectEvent::BecomesRenowned => Some(ObjectAct::BecomesRenowned),
-        _ => None,
+        ir::ObjectEvent::LeavesBattlefield
+        | ir::ObjectEvent::Attacks
+        | ir::ObjectEvent::AttacksAlone
+        | ir::ObjectEvent::Blocks
+        | ir::ObjectEvent::BecomesBlocked
+        | ir::ObjectEvent::AttacksAndIsNotBlocked
+        | ir::ObjectEvent::BecomesTapped
+        | ir::ObjectEvent::BecomesUntapped
+        | ir::ObjectEvent::TurnsFaceUp
+        | ir::ObjectEvent::Transforms
+        | ir::ObjectEvent::BecomesMonstrous
+        | ir::ObjectEvent::Mutates
+        | ir::ObjectEvent::Specializes
+        | ir::ObjectEvent::TappedForMana
+        | ir::ObjectEvent::LeavesGraveyard
+        | ir::ObjectEvent::Crewed
+        | ir::ObjectEvent::LeavesWithoutDying
+        | ir::ObjectEvent::PhasesIn
+        | ir::ObjectEvent::PhasesOut
+        | ir::ObjectEvent::Connives
+        | ir::ObjectEvent::Fights
+        | ir::ObjectEvent::BecomesSaddled
+        | ir::ObjectEvent::Evolves
+        | ir::ObjectEvent::Devoured
+        | ir::ObjectEvent::Destroyed
+        | ir::ObjectEvent::Sacrificed
+        | ir::ObjectEvent::Trains
+        | ir::ObjectEvent::CumulativeUpkeepPaid
+        | ir::ObjectEvent::EchoPaid
+        | ir::ObjectEvent::TappedForTeamwork
+        | ir::ObjectEvent::FinalChapterResolves
+        | ir::ObjectEvent::FinalChapterTriggers
+        | ir::ObjectEvent::Countered
+        | ir::ObjectEvent::Plotted => None,
     }
 }
 

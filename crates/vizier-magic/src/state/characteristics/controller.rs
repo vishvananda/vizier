@@ -83,17 +83,14 @@ fn derive_controller_since_fresh(
         .objects()
         .get(object_id)
         .ok_or(CharacteristicError::UnknownObject)?;
-    let mut controlled_since = match &object.role {
-        ObjectRole::Permanent(permanent) => Some(permanent.controlled_since),
-        // Nonpermanent roles carry their controller directly. In particular,
-        // stack abilities and emblems have no card characteristics to derive.
-        _ => {
-            let controller = super::role_controller(&object.role).or_else(|| {
-                crate::state::variant_deck::face_up_controller(state, catalog, object_id)
-            });
-            return Ok((controller, None));
-        }
+    // Nonpermanent roles carry their controller directly. In particular,
+    // stack abilities and emblems have no card characteristics to derive.
+    let ObjectRole::Permanent(permanent) = &object.role else {
+        let controller = super::role_controller(&object.role)
+            .or_else(|| crate::state::variant_deck::face_up_controller(state, catalog, object_id));
+        return Ok((controller, None));
     };
+    let mut controlled_since = Some(permanent.controlled_since);
     let mut current = base_characteristics(object, catalog, rules)?;
     super::defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
     super::bestow::apply(state, object_id, catalog, &mut current);

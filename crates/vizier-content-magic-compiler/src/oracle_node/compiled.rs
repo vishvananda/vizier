@@ -1356,11 +1356,11 @@ fn compiled_modes(
             } else {
                 Vec::new()
             },
-            choose_on_resolution: modes.choose_on_resolution,
+            choose_on_resolution: modes.decision.on_resolution,
             unchosen: modes.unchosen,
             commander_both: modes.commander_both,
             distinct_players: modes.distinct_players,
-            chooser: modes.chooser,
+            chooser: modes.decision.chooser,
             maximum_condition: modes.maximum_condition.map(|count| *count),
             overload,
             cleave,

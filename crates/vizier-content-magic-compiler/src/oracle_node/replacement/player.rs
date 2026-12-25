@@ -499,6 +499,16 @@ fn draw_step(
     }))
 }
 
+/// The restriction that replaces a gain by more life, with its number.
+fn gain_change(amount: &ir::Expr) -> Option<(RestrictionKind, u32)> {
+    values::event_amount_increase(amount)
+        .map(|added| (RestrictionKind::IncreaseLifeGain, added))
+        .or_else(|| {
+            values::event_amount_factor(amount)
+                .map(|factor| (RestrictionKind::MultiplyLifeGain, factor))
+        })
+}
+
 #[cfg(test)]
 mod draw_tests {
     use super::*;
@@ -741,14 +751,4 @@ mod draw_tests {
             assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
         }
     }
-}
-
-/// The restriction that replaces a gain by more life, with its number.
-fn gain_change(amount: &ir::Expr) -> Option<(RestrictionKind, u32)> {
-    values::event_amount_increase(amount)
-        .map(|added| (RestrictionKind::IncreaseLifeGain, added))
-        .or_else(|| {
-            values::event_amount_factor(amount)
-                .map(|factor| (RestrictionKind::MultiplyLifeGain, factor))
-        })
 }

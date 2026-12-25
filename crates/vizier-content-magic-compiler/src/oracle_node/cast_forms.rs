@@ -88,8 +88,7 @@ pub(super) fn two_forms(
         normal.program = super::emit::Emitter::default().finish(normal.program.kind);
     }
     normal.modes = Some(NodeModes {
-        choose_on_resolution: false,
-        chooser: vizier_content_magic::ModeChooser::default(),
+        decision: super::frame::NodeModeDecision::default(),
         unchosen: None,
         commander_both: false,
         distinct_players: false,

@@ -113,12 +113,11 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
         engine.in_flight = interrupted;
         return outcome;
     }
-    match reask {
-        Some(reask) => chooser::ask_again(engine, reask, outcome),
-        None => {
-            retire_interrupted_choice(engine, interrupted_meta);
-            outcome
-        }
+    if let Some(reask) = reask {
+        chooser::ask_again(engine, reask, outcome)
+    } else {
+        retire_interrupted_choice(engine, interrupted_meta);
+        outcome
     }
 }
 

@@ -106,11 +106,12 @@ pub(super) fn lower(
         ir::PlayerEvent::RingTempts => PlayerAction::RingTempts,
         // Rule 701.32: the event object is the scheme.
         ir::PlayerEvent::SetsSchemeInMotion => PlayerAction::SetSchemeInMotion,
-        // Rule 701.31d: the event object is the plane.
-        ir::PlayerEvent::Planeswalks => PlayerAction::Planeswalk,
-        // Rule 312.5: to encounter a phenomenon is to turn it face up off a
-        // planar deck, which is the same act.
-        ir::PlayerEvent::EncountersPhenomenon => PlayerAction::Planeswalk,
+        // Rule 701.31d: the event object is the plane. To encounter a
+        // phenomenon is to turn it face up off a planar deck (rule 312.5),
+        // which is the same act.
+        ir::PlayerEvent::Planeswalks | ir::PlayerEvent::EncountersPhenomenon => {
+            PlayerAction::Planeswalk
+        }
         ir::PlayerEvent::PlaneswalksAway => PlayerAction::PlaneswalkAway,
         // Rule 311.7.
         ir::PlayerEvent::ChaosEnsues => PlayerAction::ChaosEnsues,

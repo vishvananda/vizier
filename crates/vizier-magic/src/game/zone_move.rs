@@ -313,7 +313,10 @@ fn plan_with_overrides<'a>(
     if destination_kind == ZoneKind::Command
         && let Some(abandoned) = crate::game::variant_deck::abandoned(engine, *object)?
     {
-        return Ok(abandoned);
+        return Ok(match abandoned {
+            crate::game::variant_deck::Abandonment::Stays => None,
+            crate::game::variant_deck::Abandonment::ToBottom(request) => Some(*request),
+        });
     }
     if !permits_destination(engine, *object, destination_kind, controller, selected_face)? {
         return Ok(None);

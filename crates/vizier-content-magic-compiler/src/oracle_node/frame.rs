@@ -449,11 +449,17 @@ impl NodeBody {
     }
 }
 
+/// Who chooses the modes, and when.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct NodeModeDecision {
+    pub on_resolution: bool,
+    pub chooser: vizier_content_magic::ModeChooser,
+}
+
 /// The modes a spell's controller chooses as it is cast (rule 700.2).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NodeModes {
-    pub choose_on_resolution: bool,
-    pub chooser: vizier_content_magic::ModeChooser,
+    pub decision: NodeModeDecision,
     pub commander_both: bool,
     /// Each chosen mode targets a different player.
     pub distinct_players: bool,
@@ -1676,7 +1682,7 @@ fn lower_modal(
     if let Some(modes) = &mut result.modes {
         modes.commander_both = commander_both;
         modes.distinct_players = selection.rules.targets == ir::ModeTargetPolicy::Distinct;
-        modes.chooser = chooser;
+        modes.decision.chooser = chooser;
         modes.maximum_condition = maximum_condition;
         modes.unchosen = unchosen;
     }
@@ -1797,8 +1803,7 @@ pub(super) fn modal_body(
         keyword_actions,
         keywords,
         modes: Some(NodeModes {
-            choose_on_resolution: false,
-            chooser: vizier_content_magic::ModeChooser::default(),
+            decision: NodeModeDecision::default(),
             commander_both: false,
             distinct_players: false,
             maximum_condition: None,

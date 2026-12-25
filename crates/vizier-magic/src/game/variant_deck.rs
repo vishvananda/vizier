@@ -95,14 +95,10 @@ pub(in crate::game) fn deck_owner(
 pub(in crate::game) fn set_in_motion(
     query: RulesQuery<'_>,
     player: PlayerId,
-) -> Result<Option<ZoneChangeRequest>, EngineFault> {
-    let Some(deck) = query.optional_location(ZoneKind::Command, Some(player)) else {
-        return Ok(None);
-    };
-    let Some(top) = query.objects_in(deck).last() else {
-        return Ok(None);
-    };
-    Ok(Some(turn_face_up(query, *top)))
+) -> Option<ZoneChangeRequest> {
+    let deck = query.optional_location(ZoneKind::Command, Some(player))?;
+    let top = query.objects_in(deck).last()?;
+    Some(turn_face_up(query, *top))
 }
 
 /// Whether the scheme is not ongoing (rule 314.6).
@@ -117,13 +113,20 @@ fn leaves_alone(query: RulesQuery<'_>, id: ObjectId) -> bool {
         })
 }
 
+/// What an instruction to abandon a face-up scheme does.
+pub(in crate::game) enum Abandonment {
+    /// The scheme is not ongoing and stays (rule 701.33a).
+    Stays,
+    ToBottom(Box<ZoneChangeRequest>),
+}
+
 /// A move of a face-up scheme to the command zone. Rule 701.33a: only an
 /// ongoing scheme is abandoned, and nothing else moves a scheme there. `None`
 /// means that the object is no face-up scheme.
 pub(in crate::game) fn abandoned(
     query: RulesQuery<'_>,
     id: ObjectId,
-) -> Result<Option<Option<ZoneChangeRequest>>, EngineFault> {
+) -> Result<Option<Abandonment>, EngineFault> {
     let face_up_scheme = command_source(query, id).is_some()
         && query
             .object(id)
@@ -132,9 +135,9 @@ pub(in crate::game) fn abandoned(
         return Ok(None);
     }
     if leaves_alone(query, id) {
-        return Ok(Some(None));
+        return Ok(Some(Abandonment::Stays));
     }
-    bottom_of_deck(query, id).map(|request| Some(Some(request)))
+    bottom_of_deck(query, id).map(|request| Some(Abandonment::ToBottom(Box::new(request))))
 }
 
 /// Whether a triggered ability of a source that `is_source` names has

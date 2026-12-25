@@ -75,7 +75,7 @@ pub(crate) fn is_face_up(
         && object
             .representation
             .card_like()
-            .and_then(|card| card.card_definition())
+            .and_then(super::entity::CardLikeRepresentation::card_definition)
             .and_then(|definition| catalog.card(definition))
             .is_some_and(|card| matches!(card.layout, Layout::Scheme | Layout::Planar))
 }

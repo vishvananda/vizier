@@ -1117,7 +1117,8 @@ pub(super) fn on_resolution(modes: Vec<NodeBody>) -> NodeBody {
     body.modes
         .as_mut()
         .expect("modal body")
-        .choose_on_resolution = true;
+        .decision
+        .on_resolution = true;
     body
 }
 

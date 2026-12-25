@@ -486,7 +486,7 @@ fn modal_gift_body(
         return Err(refuse(lowering));
     };
     if body != other
-        || modes.choose_on_resolution
+        || modes.decision.on_resolution
         || modes.minimum != 1
         || modes.maximum != 1
         || modes.allow_repetition

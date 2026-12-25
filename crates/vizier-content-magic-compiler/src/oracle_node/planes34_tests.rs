@@ -37,9 +37,8 @@ fn a_scheme_lowers_its_abilities_to_the_command_zone() {
 /// A rule that only permanents are asked for would be silent on a scheme.
 #[test]
 fn a_scheme_rule_that_no_command_zone_reader_asks_for_refuses() {
-    for text in ["{T}: You draw a card."] {
-        compile("scheme", "Ongoing Scheme", text).expect_err(text);
-    }
+    let text = "{T}: You draw a card.";
+    compile("scheme", "Ongoing Scheme", text).expect_err(text);
 }
 
 #[test]
@@ -55,9 +54,8 @@ fn a_plane_lowers_its_planar_abilities_to_the_command_zone() {
 
 #[test]
 fn a_plane_rule_that_no_command_zone_reader_asks_for_refuses() {
-    for text in ["{T}: You draw a card.\nWhenever chaos ensues, you draw a card."] {
-        compile("planar", "Plane — Dominaria", text).expect_err(text);
-    }
+    let text = "{T}: You draw a card.\nWhenever chaos ensues, you draw a card.";
+    compile("planar", "Plane — Dominaria", text).expect_err(text);
 }
 
 /// Rules 901.7 and 904.8: the cost rules, the player rules and the combat

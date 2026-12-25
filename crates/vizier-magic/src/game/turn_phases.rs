@@ -202,7 +202,7 @@ impl MagicEngine {
         &self,
         player: vizier_core::PlayerId,
     ) -> Result<Option<MagicEventKind>, EngineFault> {
-        let Some(request) = crate::game::variant_deck::set_in_motion(self.rules_query(), player)?
+        let Some(request) = crate::game::variant_deck::set_in_motion(self.rules_query(), player)
         else {
             return Ok(None);
         };

@@ -45,13 +45,13 @@ pub(super) fn amount(
             }
         }
     }
-    let increased = vizier_engine::life_gain::increase_life_gain(amount, increases)
+    let raised = vizier_engine::life_gain::increase_life_gain(amount, increases)
         .map_err(|_| EngineFault::LifeOverflow)?;
     // The affected player orders the replacements (rule 616.1). The order that
     // gives the most is taken, as for counters and tokens: additions first.
     factors
         .into_iter()
-        .try_fold(increased, i64::checked_mul)
+        .try_fold(raised, i64::checked_mul)
         .ok_or(EngineFault::LifeOverflow)
 }
 
