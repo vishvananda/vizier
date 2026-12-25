@@ -1262,6 +1262,15 @@
         "Each gift delivery of a spell or a permanent, for \"whenever you give a gift\" (`cost_branch.rs`, `gift.rs`).",
         "The delivery itself is a draw or a token of the recipient, and no event of it names the player who gives."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "GrantEntryAbility",
+      "operation": "A permanent has one quoted ability from the moment that it enters, for as long as it stays on the battlefield (rules 614.1c and 702.33e).",
+      "consumers": [
+        "\"If this creature was kicked, it enters with two +1/+1 counters on it and with\" a quoted ability (`replacement/kicked_entry.rs`, `compiler_kicked_entry.rs`).",
+        "GrantEntryKeyword names a keyword by its number and cannot name a definition of an ability, and a continuous effect that starts after the entry misses the entry triggers and the state of the new permanent."
+      ]
     }
   ]
 }

@@ -802,10 +802,13 @@ fn makes(did: Did, made: &Operation) -> bool {
             Did::Move { .. } => *kind == ProposalKind::ZoneMove,
             Did::Counters { .. } => *kind == ProposalKind::CounterChange,
             Did::Tap { .. } => *kind == ProposalKind::TapState,
-            Did::Transform | Did::Attach => false,
             Did::Destroy => *kind == ProposalKind::DestroyObjects,
             Did::Damage => *kind == ProposalKind::Damage,
-            Did::Always | Did::Discard { .. } | Did::Sacrifice { .. } => false,
+            Did::Always
+            | Did::Discard { .. }
+            | Did::Sacrifice { .. }
+            | Did::Transform
+            | Did::Attach => false,
         };
     }
     if discards_each(made) {

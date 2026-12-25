@@ -222,12 +222,49 @@ pub(super) fn lower(
     })
 }
 
+/// A loop over players at the start of `rest` in which each player has cards
+/// of their own: the part of an exile that the player owns, or a card of the
+/// player's library that a later instruction names. `None` is another loop.
+pub(super) fn own_cards(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    rest: &[ir::Instruction],
+) -> Option<Lowered<()>> {
+    let (instruction, later) = rest.split_first()?;
+    if scope.loop_player.is_some() {
+        return None;
+    }
+    if let Some(result) = permits_own_part(scope, instruction) {
+        return Some(grant_own_parts(lowering, scope, instruction, result));
+    }
+    let (moved, depth) = named_library_exile(instruction, later)?;
+    // Each card of a player's library is that player's own.
+    if let ir::Instruction::Effect { result, .. } = &moved
+        && matches!(
+            instruction,
+            ir::Instruction::ForEachPlayer {
+                players: ir::PlayerSet::All,
+                ..
+            }
+        )
+    {
+        scope.each_player_moves.insert(result.0);
+    }
+    scope.library_depth = Some(depth);
+    let moved = ir::Program {
+        instructions: vec![moved],
+    };
+    let lowered = lower_program(lowering, scope, &moved);
+    scope.library_depth = None;
+    Some(lowered)
+}
+
 /// "Each opponent exiles the top two cards of their library" whose cards a
 /// later instruction permits a player to play. The parts are one move of those cards of all the
 /// libraries (rule 608.2f), so the move reports what arrived. Returns that
 /// move and the number of cards of each library. `None` is another loop, or
 /// a move whose cards no later instruction permits.
-pub(super) fn named_library_exile(
+fn named_library_exile(
     instruction: &ir::Instruction,
     later: &[ir::Instruction],
 ) -> Option<(ir::Instruction, u16)> {
@@ -284,7 +321,7 @@ pub(super) fn named_library_exile(
 /// body permits the player of the pass to play their part of an earlier move
 /// of all players. Each pass makes its own permission (rule 611.2c). Returns
 /// the result of that move. `None` is another loop.
-pub(super) fn permits_own_part(scope: &Scope, instruction: &ir::Instruction) -> Option<u32> {
+fn permits_own_part(scope: &Scope, instruction: &ir::Instruction) -> Option<u32> {
     let ir::Instruction::ForEachPlayer {
         players: ir::PlayerSet::All,
         binding,
@@ -323,7 +360,7 @@ pub(super) fn permits_own_part(scope: &Scope, instruction: &ir::Instruction) -> 
 
 /// The loop of [`permits_own_part`]. The move reports its arrivals before the
 /// loop, so every pass reads the same set.
-pub(super) fn grant_own_parts(
+fn grant_own_parts(
     lowering: &mut Lowering,
     scope: &mut Scope,
     instruction: &ir::Instruction,

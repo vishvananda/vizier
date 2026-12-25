@@ -166,17 +166,11 @@ fn granted(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<group::Nod
     let lowered = lowering.field("body", |lowering| frame::lower_ability(lowering, ability))?;
     let mut companion = match lowered {
         NodeAbility::Group(mut lowered) if lowered.parts.len() == 1 => lowered.parts.remove(0),
-        NodeAbility::Group(_) => {
-            return Err(lowering.refuse(
-                "Ability",
-                ability,
-                NodeCapability::Slot("one entry grant"),
-            ));
-        }
         node @ (NodeAbility::Activated(_) | NodeAbility::Triggered(_) | NodeAbility::Static(_)) => {
             group::part(node, PartRole::SourceCompanion)
         }
-        NodeAbility::Spell(_)
+        NodeAbility::Group(_)
+        | NodeAbility::Spell(_)
         | NodeAbility::Keyword(_)
         | NodeAbility::Prototype
         | NodeAbility::DeckRule(_)

@@ -32,6 +32,32 @@ struct CostModifierChoices<'a> {
     targeting: Option<&'a StackChoices>,
 }
 
+/// The colored symbols that `modifier` lets a payment of life take, each with
+/// that life. `None` is a modifier without such an offer.
+fn life_for_colored(modifier: StaticCostModifier) -> Option<impl Iterator<Item = (Color, u32)>> {
+    let StaticCostModifier::FilteredSpellAdjustment {
+        colored: Some(colored),
+        life: Some(life),
+        ..
+    } = modifier
+    else {
+        return None;
+    };
+    Some(
+        [
+            Color::White,
+            Color::Blue,
+            Color::Black,
+            Color::Red,
+            Color::Green,
+        ]
+        .into_iter()
+        .zip(colored.units)
+        .filter(|(_, units)| *units > 0)
+        .map(move |(color, _)| (color, life)),
+    )
+}
+
 impl AppliedStaticCostModifiers {
     pub(super) fn record_in(self, cost: &mut LockedCost) {
         cost.add_object_costs(self.land_sacrifices.count());
@@ -440,25 +466,8 @@ impl MagicEngine {
                         }
                     }
                 {
-                    if let StaticCostModifier::FilteredSpellAdjustment {
-                        colored: Some(colored),
-                        life: Some(life),
-                        ..
-                    } = modifier
-                    {
-                        life_for_color.extend(
-                            [
-                                Color::White,
-                                Color::Blue,
-                                Color::Black,
-                                Color::Red,
-                                Color::Green,
-                            ]
-                            .into_iter()
-                            .zip(colored.units)
-                            .filter(|(_, units)| *units > 0)
-                            .map(|(color, _)| (color, life)),
-                        );
+                    if let Some(offered) = life_for_colored(modifier) {
+                        life_for_color.extend(offered);
                         continue;
                     }
                     if let Some(colored) = super::cost_count::colored_units(

@@ -691,26 +691,30 @@ fn moved<'a>(scope: &Scope, chosen: &[u32], objects: &'a ir::ObjectSet) -> Optio
 }
 
 fn every_card_of_a_set(objects: &ir::ObjectSet) -> bool {
-    match objects {
-        ir::ObjectSet::InZone {
-            objects,
-            zone: ir::EventZone::Hand,
-        } => matches!(
+    if let ir::ObjectSet::InZone {
+        objects,
+        zone: ir::EventZone::Hand,
+    } = objects
+    {
+        return matches!(
             objects.as_ref(),
             ir::ObjectSet::Matching { objects, .. }
                 if matches!(objects.as_ref(), ir::ObjectSet::Observed(..))
-        ),
-        ir::ObjectSet::Zone {
-            kind: ir::ObjectKind::Card,
-            scope:
-                ir::ZoneScope::Players {
-                    zone: ir::EventZone::Hand,
-                    ..
-                },
-            filter: ir::ObjectFilter::InSet(set),
-        } => matches!(set.as_ref(), ir::ObjectSet::Transition { .. }),
-        _ => false,
+        );
     }
+    let ir::ObjectSet::Zone {
+        kind: ir::ObjectKind::Card,
+        scope:
+            ir::ZoneScope::Players {
+                zone: ir::EventZone::Hand,
+                ..
+            },
+        filter: ir::ObjectFilter::InSet(set),
+    } = objects
+    else {
+        return false;
+    };
+    matches!(set.as_ref(), ir::ObjectSet::Transition { .. })
 }
 
 /// A move of one named object. A lone illegal target removes the ability, and

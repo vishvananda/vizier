@@ -1225,6 +1225,15 @@
         "reason": "FlipCoins counts heads, FlipCalledCoins lets the player call each flip and counts wins, and FlipUntilLoss stops at the first loss (rule 705). The first two differ only in the call and are candidates to merge. FlipObject turns a flip card and has only the word in common (rule 710)."
       },
       {
+        "id": "ActionKind::prefix:Grant",
+        "members": [
+          "GrantEntryAbility",
+          "GrantEntryKeyword",
+          "GrantExtraTurn"
+        ],
+        "reason": "GrantEntryKeyword and GrantEntryAbility share one contract, one decoder and one entry replacement: the first gives a keyword by its number, the second gives a quoted ability by its definition. GrantExtraTurn adds a turn (rule 500.7) and shares only the word."
+      },
+      {
         "id": "ActionKind::prefix:Inspect",
         "members": [
           "InspectHand",

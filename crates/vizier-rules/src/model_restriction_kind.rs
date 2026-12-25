@@ -362,7 +362,8 @@ impl RestrictionKind {
             | Self::PermanentTypesEnterTapped
             | Self::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand
             | Self::DyingSourceToLibrary
-            | Self::LookAtFaceDownCreatures => &[ValueType::Int],
+            | Self::LookAtFaceDownCreatures
+            | Self::SpellCostReductionCostsLife => &[ValueType::Int],
             Self::ReplaceLifeGain | Self::KeepsUnspentMana | Self::UnspentManaBecomes | Self::Companion
             | Self::PlayLibraryTopTypes
             | Self::TapPowerBonus
@@ -410,7 +411,9 @@ impl RestrictionKind {
             }
             Self::ActivationCostAdjustment => &[ValueType::Int, ValueType::Int, ValueType::Int],
             Self::AuraAttachment => &[ValueType::Bool, ValueType::Bool],
-            Self::DamageInterception | Self::CardTypeDamageInterception => &[
+            Self::DamageInterception
+            | Self::CardTypeDamageInterception
+            | Self::UntapMaximumOf => &[
                 ValueType::Int,
                 ValueType::Int,
                 ValueType::Int,
@@ -442,14 +445,6 @@ impl RestrictionKind {
             | Self::ActivatedAbilityCostIncrease => {
                 &[ValueType::Int, ValueType::Int, ValueType::Int]
             }
-            Self::SpellCostReductionCostsLife => &[ValueType::Int],
-            Self::UntapMaximumOf => &[
-                ValueType::Int,
-                ValueType::Int,
-                ValueType::Int,
-                ValueType::Int,
-                ValueType::Int,
-            ],
             Self::MayAssignCombatDamageAsUnblocked
             | Self::AttacksEachCombatIfAble
             | Self::AssignCombatDamageUsingToughness
