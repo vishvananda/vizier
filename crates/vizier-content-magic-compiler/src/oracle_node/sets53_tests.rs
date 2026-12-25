@@ -78,3 +78,11 @@ fn a_cost_reduction_can_read_a_target_that_is_a_spell_or_a_card() {
         "This spell costs {2} less to cast if it targets a creature card with mana value 3 or less.\nReturn target creature card from your graveyard to the battlefield.",
     );
 }
+
+#[test]
+fn a_shield_reads_the_color_chosen_for_its_source_object() {
+    accepts(
+        "Enchantment",
+        "As this enchantment enters, choose a color.\n{W}: The next time a source of your choice of the chosen color would deal damage to you this turn, prevent that damage.",
+    );
+}

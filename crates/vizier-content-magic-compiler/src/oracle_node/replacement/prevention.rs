@@ -24,7 +24,7 @@ use vizier_rules::{
 };
 
 use super::super::bindings::{ChosenDamageSource, Resolution, Scope};
-use super::super::context::{Lowered, Lowering};
+use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::operation::apply;
 use super::super::{filter, objects, players};
 
@@ -696,7 +696,17 @@ fn choose_source(
     let chosen_color = matches!(kind, ChosenSourceFilterKind::ChosenColor);
     let kind = scope.emitter.constant(kind.runtime_tag());
     let mask = if chosen_color {
-        let this = objects::lower_object(lowering, scope, &ir::ObjectRef::Source)?;
+        // The query reads the object and not a target value of it.
+        let this = scope
+            .source_object()
+            .or_else(|| scope.bindings.source_characteristics(&mut scope.emitter))
+            .ok_or_else(|| {
+                lowering.refuse(
+                    "ObjectRef",
+                    &ir::ObjectRef::Source,
+                    NodeCapability::Engine("the source as an object in this frame"),
+                )
+            })?;
         let color = scope.emitter.register(ValueType::Int);
         scope.emitter.require(Capability::StateQuery);
         scope.emitter.push(Operation::Query {
