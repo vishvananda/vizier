@@ -112,3 +112,18 @@ fn a_timed_spell_rule_reads_a_counted_reduction() {
          is the amount of life you lost this turn. Activate only as a sorcery.",
     );
 }
+
+#[test]
+fn a_static_rule_changes_the_cost_of_a_keyword_cast() {
+    lowers(
+        "Artifact",
+        "Flashback costs you pay cost {2} less.\nFlashback costs your opponents pay cost {2} more.",
+    );
+    lowers("Creature", "Dash costs you pay cost {2} less.");
+    lowers("Artifact", "Buyback costs cost {2} less.");
+    refuses(
+        "Artifact",
+        "Unlock costs you pay cost {1} less.",
+        NodeCapability::Engine("no cost change of this keyword action"),
+    );
+}

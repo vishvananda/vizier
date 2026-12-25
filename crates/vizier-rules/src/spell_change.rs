@@ -34,6 +34,46 @@ pub enum SpellChange {
     /// the operation holds as the effect is created (rules 608.2h and
     /// 601.2f).
     ReduceGenericRead,
+    /// A spell that is cast for this keyword cost costs more or less generic
+    /// mana (rule 601.2f). Only a static rule makes this change.
+    KeywordCost {
+        cast: KeywordCast,
+        increase: bool,
+        amount: u32,
+    },
+}
+
+/// The keyword cost that a spell is cast for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum KeywordCast {
+    /// Rule 702.34.
+    Flashback,
+    /// Rule 702.109.
+    Dash,
+    /// Rule 702.27.
+    Buyback,
+}
+
+impl KeywordCast {
+    /// The tag in hashes and on the wire.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Flashback => 1,
+            Self::Dash => 2,
+            Self::Buyback => 3,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Flashback),
+            2 => Some(Self::Dash),
+            3 => Some(Self::Buyback),
+            _ => None,
+        }
+    }
 }
 
 /// An ability that a waiting effect gives to the next spell.
@@ -117,6 +157,7 @@ impl SpellChange {
             Self::AsThoughFlash => 6,
             Self::EntersTapped => 7,
             Self::ReduceGenericRead => 8,
+            Self::KeywordCost { .. } => 9,
         }
     }
 
@@ -129,7 +170,8 @@ impl SpellChange {
             | Self::IncreaseGeneric(_)
             | Self::ReduceGenericRead
             | Self::GrantAbility(_)
-            | Self::AsThoughFlash => true,
+            | Self::AsThoughFlash
+            | Self::KeywordCost { .. } => true,
             Self::CantBeCountered | Self::EntersWithCounters { .. } | Self::EntersTapped => false,
         }
     }
@@ -145,7 +187,8 @@ impl SpellChange {
             | Self::EntersWithCounters { .. }
             | Self::AsThoughFlash
             | Self::EntersTapped
-            | Self::ReduceGenericRead => false,
+            | Self::ReduceGenericRead
+            | Self::KeywordCost { .. } => false,
         }
     }
 
@@ -156,7 +199,7 @@ impl SpellChange {
     #[must_use]
     pub const fn stands(&self) -> bool {
         match self {
-            Self::AsThoughFlash | Self::CantBeCountered => true,
+            Self::AsThoughFlash | Self::CantBeCountered | Self::KeywordCost { .. } => true,
             Self::GrantAbility(ability) => match ability {
                 SpellAbility::Convoke
                 | SpellAbility::Improvise
@@ -183,7 +226,9 @@ impl SpellChange {
             | Self::AsThoughFlash
             | Self::EntersTapped
             | Self::ReduceGenericRead => true,
-            Self::ReduceGeneric(amount) | Self::IncreaseGeneric(amount) => *amount > 0,
+            Self::ReduceGeneric(amount)
+            | Self::IncreaseGeneric(amount)
+            | Self::KeywordCost { amount, .. } => *amount > 0,
             Self::EntersWithCounters { count, .. } => *count > 0,
             Self::GrantAbility(ability) => match ability {
                 SpellAbility::Affinity(SpellAffinity::PermanentType(bit)) => bit.is_power_of_two(),

@@ -96,8 +96,8 @@ fn a_resolving_spell_asks_for_one_color_for_each_mana() {
 fn a_cost_rule_names_the_alternative_or_the_keyword_it_cannot_read() {
     refuses(
         "Artifact",
-        "Buyback costs cost {2} less.",
-        NodeCapability::Engine("no cost change reads which keyword cost a spell is cast with"),
+        "Unlock costs you pay cost {1} less.",
+        NodeCapability::Engine("no cost change of this keyword action"),
     );
 }
 

@@ -670,6 +670,15 @@ fn hash_spell_change(hash: &mut CanonicalHasher, change: &crate::SpellChange) {
             hash.u32(u32::from(*count));
         }
         crate::SpellChange::GrantAbility(ability) => hash_spell_ability(hash, ability),
+        crate::SpellChange::KeywordCost {
+            cast,
+            increase,
+            amount,
+        } => {
+            hash.tag(cast.tag());
+            hash.bool(*increase);
+            hash.u32(*amount);
+        }
     }
 }
 

@@ -37,6 +37,7 @@ mod activation_allowance;
 mod attack_ban;
 mod attack_charge;
 mod evasion;
+mod keyword_cast_cost;
 pub(super) mod player_combat;
 pub(super) mod prohibition;
 mod spell_abilities;
@@ -2694,6 +2695,11 @@ pub(super) fn player_static(
             rule,
             NodeCapability::Engine("no maximum hand size for this player or value"),
         ));
+    }
+    if let Some(program) = keyword_cast_cost::lower(players, rule)
+        && battlefield
+    {
+        return Ok(program);
     }
     if let Some(program) = super::activation_scope::keyword_cost(lowering, players, rule) {
         return program;

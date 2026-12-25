@@ -38,7 +38,8 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                 | SpellChange::ReduceGenericRead
                 | SpellChange::EntersWithCounters { .. }
                 | SpellChange::AsThoughFlash
-                | SpellChange::EntersTapped => continue,
+                | SpellChange::EntersTapped
+                | SpellChange::KeywordCost { .. } => continue,
             };
             if !keywords.contains(&keyword) {
                 keywords.push(keyword);

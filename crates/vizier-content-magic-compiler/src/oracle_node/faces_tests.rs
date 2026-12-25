@@ -3,7 +3,7 @@ use super::CompilePath;
 use crate::{CardSource, CatalogRulesTextPolicy, OracleGrammarCompiler};
 
 /// A printed sentence that no card pack can hold yet.
-const UNSUPPORTED: &str = "Buyback costs cost {2} less.";
+const UNSUPPORTED: &str = "Unlock costs you pay cost {1} less.";
 
 /// The card is refused for that sentence and for no other reason.
 fn refused_for_the_unsupported_sentence(source: &CardSource) {
@@ -20,7 +20,7 @@ fn refused_for_the_unsupported_sentence(source: &CardSource) {
     assert_eq!(
         refusals,
         [&super::NodeCapability::Engine(
-            "no cost change reads which keyword cost a spell is cast with"
+            "no cost change of this keyword action"
         )]
     );
 }

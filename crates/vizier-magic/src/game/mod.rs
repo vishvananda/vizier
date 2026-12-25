@@ -759,6 +759,7 @@ mod turn_history;
 #[doc(hidden)]
 pub use payment_stage::PaymentPart;
 mod happenings;
+mod keyword_cost;
 mod loyalty_activation;
 mod object_act_triggers;
 mod payment_memo;

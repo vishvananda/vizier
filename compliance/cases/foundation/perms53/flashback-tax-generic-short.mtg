@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.perms53.flashback_tax_generic_short";
+case = "The reduced and taxed flashback cost is still whole";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["118.7c", "601.2f", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "7aa31280-12c3-479d-a6dd-f1c669043083" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "d32f7af3-b371-4883-b619-5a569767ff89" as $stone { owner = A; controller = A; zone = battlefield; }
+  card oracle "9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee" as $thalia { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare;
+  }
+}
+
+actions {
+  A cast $bolt targeting B;
+}

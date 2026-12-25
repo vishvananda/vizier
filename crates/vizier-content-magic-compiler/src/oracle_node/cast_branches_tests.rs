@@ -184,7 +184,7 @@ fn activation_cost_changes_name_their_payer_objects_class_and_floor() {
     // A count and a keyword that is no activated ability have no reader.
     for text in [
         "Boast abilities you activate cost {1} less to activate for each Dragon you control.",
-        "Buyback costs cost {2} less.",
+        "Unlock costs you pay cost {1} less.",
     ] {
         assert!(refused("Artifact", text, &[]), "{text}");
     }

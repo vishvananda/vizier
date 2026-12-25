@@ -567,7 +567,9 @@ pub(super) fn cost_change(
         SpellChange::CantBeCountered
         | SpellChange::EntersWithCounters { .. }
         | SpellChange::AsThoughFlash
-        | SpellChange::EntersTapped => 0,
+        | SpellChange::EntersTapped
+        // `keyword_cost::modifications` reads how the spell is cast.
+        | SpellChange::KeywordCost { .. } => 0,
     };
     Some(
         (reduction > 0).then_some(StaticGenericCostModification::Reduce {
@@ -643,6 +645,7 @@ fn standing_cost_modifications(
         cost_spell_filter::announced(query, object, face, characteristics, &choices.variables)?;
     let changes =
         super::standing_spells::changes_to(query, &standing, caster, object, &spell, reduces_cost);
+    super::keyword_cost::modifications(engine, object, caster, choices, &changes, matched);
     for change in &changes {
         if let Some(modification) = cost_change(engine, object, caster, None, change)? {
             matched.push((RulesSource::Rule(AWAITED_SPELL_CHANGE), modification));
@@ -656,6 +659,7 @@ fn reduces_cost(change: &SpellChange) -> bool {
     matches!(
         change,
         SpellChange::GrantAbility(SpellAbility::Affinity(_) | SpellAbility::Undaunted)
+            | SpellChange::KeywordCost { .. }
     )
 }
 

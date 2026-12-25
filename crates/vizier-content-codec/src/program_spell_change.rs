@@ -6,8 +6,8 @@ use crate::program_predicate::{decode_predicate, encode_predicate};
 use crate::program_tags::unknown;
 use crate::{CodecError, Decoder, Encoder, encode_vec};
 use vizier_rules::{
-    CastOrigin, CounterKind, NextSpell, ProhibitedPlayers, SpellAbility, SpellAffinity,
-    SpellChange, SpellFrequency, StandingSpan, StandingSpells,
+    CastOrigin, CounterKind, KeywordCast, NextSpell, ProhibitedPlayers, SpellAbility,
+    SpellAffinity, SpellChange, SpellFrequency, StandingSpan, StandingSpells,
 };
 
 pub(super) fn encode_next_spell<E: From<CodecError>>(
@@ -93,6 +93,15 @@ pub(super) fn encode_spell_changes<E: From<CodecError>>(
                 encoder.u16(*count);
             }
             SpellChange::GrantAbility(ability) => encode_spell_ability(encoder, ability)?,
+            SpellChange::KeywordCost {
+                cast,
+                increase,
+                amount,
+            } => {
+                encoder.u8(cast.tag());
+                encoder.u8(u8::from(*increase));
+                encoder.u32(*amount);
+            }
         }
         Ok(())
     })
@@ -161,6 +170,21 @@ pub(super) fn decode_spell_change<E: From<CodecError>>(
         6 => SpellChange::AsThoughFlash,
         7 => SpellChange::EntersTapped,
         8 => SpellChange::ReduceGenericRead,
+        9 => {
+            let tag = decoder.u8()?;
+            let cast =
+                KeywordCast::from_tag(tag).ok_or_else(|| unknown::<E>("keyword_cast", tag))?;
+            let increase = match decoder.u8()? {
+                0 => false,
+                1 => true,
+                tag => return Err(unknown::<E>("keyword_cost_direction", tag)),
+            };
+            SpellChange::KeywordCost {
+                cast,
+                increase,
+                amount: decoder.u32()?,
+            }
+        }
         tag => return Err(unknown::<E>("spell_change", tag)),
     })
 }

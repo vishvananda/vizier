@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.perms53.buyback_cost_short";
+case = "The rest of the buyback cost is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["601.2f", "702.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "f5fd3141-6fd9-4491-9f29-7fd81209bd57" as $crystal { owner = A; controller = A; zone = battlefield; }
+  card oracle "c53d6d3e-64e3-48b9-afab-3bde3164888f" as $rats { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare;
+  }
+}
+
+actions {
+  A cast $rats choosing { choice 0 = true; };
+}
